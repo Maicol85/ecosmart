@@ -117,6 +117,7 @@ grep -nE '^#{1,4} ' docs/historial/CLAUDE_historial_2026-10-01.md > /tmp/idx.txt
 | **Tocar una COLUMNA del EXCEL del Laboratorio**: `LAB_XLS_MAP`, las 440 claves, los tipos, los alias de cabecera del importador o las dos columnas del G2 | `docs/mapa/excel-laboratorio.md` |
 | **Tocar la IMPORTACIÓN del Excel**: el guardián de columnas, las listas de valores, los rangos, el mensaje de las columnas calculadas o la exportación JSON | `docs/mapa/importacion-excel.md` |
 | **Tocar un CORTE del SGL, el SIGNO del strain en el papel, el RÓTULO de pantalla, los TERRITORIOS coronarios con su aviso, los PATRONES del ojo de buey o el 2,9 del score de amiloidosis** | `docs/mapa/aj9-sgl-patrones.md` |
+| **Tocar el FLUJO del Strain VI del visor** —el cineloop abierto que se da por elegido, los botones de ventana, la lista filtrada, el contorno por cuadro, «Rehacer»/«Quitar»/«Empezar de nuevo», «Elegir otro cineloop»—, **la CALIBRACIÓN** —el aviso al lado de «Etiqueta:», la puerta al tocar la imagen, la vuelta a la herramienta—, **el «Guardar en biblioteca» y el «Limpiar» ÚNICOS de los dos cajones**, o **el reparto de texto entre la columna y el globo ⓘ de los tres paneles de deformación** | `docs/mapa/lote14-strain-calibracion-guardar.md` |
 | **Tocar el MAPA DE STRAIN POR TERRITORIOS del VISOR** —sus SEIS sectores, su leyenda de nueve rótulos entre cuadritos, el color del texto sobre cada tramo, el radio derivado del alto de la leyenda o la fórmula por pared— | `docs/mapa/pr13-mapa-sgl-visor.md` |
 | **Tocar el TAMAÑO DE LETRA de los textos que la app copia con formato, el corte de ESPESOR PARIETAL RELATIVO, el rango de NT-proBNP de la casilla del HFA-ICOS, o la PALETA del mapa de SGL del VISOR** —sus ocho tramos, su gris, su leyenda o por qué TC-201 cambió de lado— | `docs/mapa/pr12-copiado-rwt-paleta.md` |
 | **Tocar la TABLA «Cálculos de strain»** —su línea única por celda, los nombres cortos, los tres íconos en SVG, el motivo que vive en el tooltip del ícono apagado o sus medidas—, **el CUERPO ÚNICO de letra del PDF «Tipo Word»**, **el AIRE que separa un recuadro de nota del bloque que sigue** en las nueve plantillas, **la REGLA de lo que una celda del bull's eye acepta**, **el cartel de FEVI/SGL** o **el REDONDEO de los promedios y las razones del strain** | `docs/mapa/pr9-tabla-pdf-sgl.md` |
@@ -306,7 +307,28 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,20 MB / 197.182 líneas**, medido con `wc -c` y `wc -l` el 2026-11-28 al cierre del **lote BIB-1** (el índice de la miniatura de la biblioteca: cada una abría otro archivo), sobre el árbol ya sellado: sello **`v20261128-1227`**, md5 **`72f3013e`**.
+  sin frameworks. Hoy **14,23 MB / 197.653 líneas**, medido con `wc -c` y `wc -l` el 2026-11-28 al cierre del **lote 14** (el flujo del Strain VI, la calibración, un solo «Guardar en biblioteca» y menos texto en la columna), sobre el árbol ya sellado: sello **`v20261128-1550`**, md5 **`c4b55dec`**.
+  El diff del lote 14 son **617 líneas agregadas y 146 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `9dc1c9b` **sobre el árbol ya sellado**, de las que **305 son código
+  de verdad**, 290 comentario y 22 en blanco — las 617 cierran exacto, y el filtro lleva el estado
+  del comentario de bloque.
+  Con **CERO** `innerHTML`, `eval(` y `new Function` nuevos, **CERO** claves y contraseñas, y
+  **CERO** `<input>`, `<select>` y `<textarea>` nuevos: **cero campos guardados nuevos** y las
+  **457** columnas quietas **por construcción**. **UN solo id nuevo en el marcado** —`cine-cal-nota`,
+  que es un `span` y no un control— y **no cae en ninguno de los barridos destructivos por sufijo o
+  prefijo de id del archivo**, verificado uno por uno.
+  ⚠️ **SU PRIMER NOMBRE TERMINABA EN «-aviso» Y HUBO QUE RENOMBRARLO**: `limpiarCampos` —«Nuevo
+  estudio»— barre `[id$="-aviso"]` poniendo `textContent` vacío, que es la trampa que PANT-30 pagó
+  con `doc-aviso`. Acá el daño habría sido menor —ese nodo lo reescribe `_medCalAvisoSync` en cada
+  repintado— pero el id se eligió fuera del barrido, que es la única forma de que no dependa de ese
+  orden.
+  **Y CERO cortes clínicos, cero umbrales y cero fórmulas**: lo que cambia es el flujo del Strain
+  VI, dónde vive un texto y cuántos botones hay.
+  ⚠️ **POR SEPTUAGÉSIMA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó de las
+  dos formas que esta casa manda: `git show 9dc1c9b:index.html` da **197.182** líneas,
+  **14.201.489** bytes y el md5 **`72f3013e`**, los tres idénticos a lo que el renglón decía, y el
+  sello del pie coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: 14,20 MB / 197.182 al cierre del **lote BIB-1** (el índice de la miniatura de la biblioteca: cada una abría otro archivo), sobre el árbol ya sellado: sello **`v20261128-1227`**, md5 **`72f3013e`**.
   El diff del lote BIB-1 son **45 líneas agregadas y 1 quitada** en `index.html`, medido con
   `git diff --numstat` contra `0c59a41` **sobre el árbol ya sellado**, de las que **8 son código de
   verdad**, 34 comentario y 4 en blanco — las 45 cierran exacto, y el filtro lleva el estado del
@@ -1880,6 +1902,39 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 14: `9dc1c9b`**, el cierre del **lote BIB-1**
+—sello `v20261128-1227`, md5 `72f3013e`, 197.182 líneas—. **Es lo último que hay en `main`, y a la
+vez `origin/main`**: verificado, `git rev-parse origin/main` da **`9dc1c9b`** y
+`git rev-list --count origin/main..main` da **CUATRO**, que son exactamente los cuatro commits de
+este lote —uno por tarea—, todos **sin pushear**.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, que sólo se mueve al hacer `fetch` o `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit 9dc1c9b..main && git commit -m "Revertir el lote 14: volver al arbol de 9dc1c9b" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout 9dc1c9b -- index.html version.json && git commit -m "Volver index.html y version.json a 9dc1c9b" && git push origin main
+```
+
+⚠️ **PERO OJO: ESTE REVERT DEVUELVE LOS OCHO DEFECTOS QUE EL MÉDICO REPORTÓ.** Volver a `9dc1c9b`
+deja otra vez el Strain VI pidiendo elegir un cineloop que ya está abierto, la lista mezclando
+cuadros sueltos y tablas guardadas, los tres botones de ventana encendidos sin elegir ninguno, el
+contorno de la diástole dibujado sobre el cuadro de la sístole, «Empezar de nuevo» llevándose el
+bull's eye, el aviso de calibración ocupando la columna, los dos «Guardar en biblioteca» y el ⓘ del
+cajón 2D contradiciendo a su propio botón. **Las cuatro tareas son independientes**: si hay que
+revertir una sola, es un `git revert` de su commit.
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan
+al día. No es un defecto de la app: es el caso haciendo lo suyo.
+
+**El punto de retorno que el lote BIB-1 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE BIB-1: `0c59a41`**, el cierre del **lote
 post-PR13** —sello `v20261128-0316`, md5 `c1c7de77`, 197.138 líneas—. **Es lo último que hay en
 `main`, y a la vez `origin/main`**: verificado, `git rev-parse origin/main` da **`0c59a41`** y
@@ -2126,6 +2181,239 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md`, textuales y en su orden. Se buscan con
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
+
+**El lote 14 (2026-11-28) — el flujo del Strain VI, la calibración, un solo «Guardar en biblioteca»
+y menos texto en la columna.** CUATRO tareas y CUATRO commits, uno por tarea. Sello
+**`v20261128-1550`**, md5 **`c4b55dec`**, **197.653** líneas. Línea base **`9dc1c9b`**, el cierre
+del lote BIB-1 y a la vez `origin/main`. **Sin push: lo corre Maicol.**
+
+**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas. **CERO**
+`<input>`, `<select>` y `<textarea>` nuevos —así que **cero campos guardados nuevos** y las **457**
+columnas quietas **por construcción**— y **UN** solo id nuevo en el marcado, `cine-cal-nota`, que es
+un `span` y no un control.
+
+⚠️ **SU PRIMER NOMBRE TERMINABA EN «-aviso» Y HUBO QUE RENOMBRARLO**: `limpiarCampos` —«Nuevo
+estudio»— barre `[id$="-aviso"]` poniendo `textContent` vacío, que es la trampa que **PANT-30** pagó
+con `doc-aviso`, donde ese barrido se llevó puesto el botón del aviso. Acá el daño habría sido menor
+—ese nodo lo reescribe `_medCalAvisoSync` en cada repintado— pero el id se eligió **fuera** del
+barrido, que es la única forma de que no dependa de ese orden. Verificado uno por uno contra los
+barridos por sufijo y por prefijo del archivo.
+
+**TAREA 1 · EL FLUJO DEL STRAIN VI, SIETE CAMBIOS Y LOS SIETE MEDIDOS EN EL NAVEGADOR.**
+**(1a)** Con un cineloop **abierto y real** —más de un cuadro— el panel abre **directo en el
+trazado**, con el selector de ventana arriba: ya no se pide elegir de una lista el archivo que el
+médico tiene delante. ⚠️ **EXIGE MÁS DE UN CUADRO Y NO ES UN DETALLE**: una imagen fija no tiene
+diástole y sístole, así que darla por elegida mandaría a trazar los dos contornos sobre el **mismo**
+cuadro —un strain de cero por construcción—.
+**(1b)** Los tres botones A4C/A2C/A3C **nacen neutros**. Iban en `btn-primary` mientras la ventana
+**no** estaba hecha, así que recién abierto el panel los **tres** se veían azules: el color decía
+«elegido» sobre tres botones de los que ninguno lo estaba. Medido: tres botones, cero primary, cero
+con acento; elegida una, el acento queda en **una**.
+**(1c)** La lista trae **sólo cineloops reales**. Mezclaba los cuadros sueltos guardados —«Cuadro
+110 de 161 · 1 cuadros»— y las tablas guardadas —«Medición», «Doppler — Aórtica»—, porque su filtro
+sólo descartaba el tipo `'fija'` y una tabla se guarda con tipo **`'doc'`**. Elegir uno de ésos como
+segunda vista dejaba el visor con UN cuadro: «no reproducía» y el contador decía «1 / 1», que es
+exactamente lo reportado. El predicado es **`_vEsFija`**, el mismo del selector de «+ Vista», que da
+verdadero para el tipo `'fija'` **y** para cualquier registro de un solo cuadro. Y una fija
+**abierta** en el visor tampoco entra.
+⚠️ **CENSADO: NINGUNA OTRA HERRAMIENTA USA ESTA LISTA.** El LARS y el strain del VD miden sobre el
+cineloop abierto y no tienen selector; la segunda ventana del Simpson se declara dentro de la misma
+vista. `_vElegirLoop` es **otra** lista —la del selector de vistas— y ofrece imágenes fijas **por
+orden expresa de MEDIR-4a**: no se tocó, y queda declarado.
+**(1d)** Cada contorno se dibuja **sólo en su cuadro** mientras la ventana está a medio medir, y los
+**dos juntos** recién con las dos fases —ahí mirarlos superpuestos es justamente lo que hay que
+poder hacer—. El trazado del strain guarda `loop` y `cuadro`, que es lo que el LARS ya hacía por
+`_contornoLargo`, y el predicado salió a **`_medTrazoAqui`**, dueño único que comparten el LARS, el
+strain del VI y el strain del VD. **Falla HACIA DIBUJAR**: un trazo sin cuadro —de antes de este
+lote— se sigue mostrando. Medido **por píxeles**: 4577 en su cuadro, **CERO** en otro con una fase,
+8614 con el par completo.
+⚠️ **SIMPSON NO COMPARTE EL MECANISMO, y queda reportado sin tocar**: su dato sale de `_simpAceptar`
+y no de `_contornoLargo`, y sus cuatro contornos son de **una sola** medición —la FEVI sale de
+comparar diástole con sístole—, así que verlos juntos **es** el punto del método. → **L14-a**
+**(1e)** Tres salidas en vez de una. «Rehacer este trazado» borra sólo lo pendiente; «Quitar» por
+ventana borra **una** confirmada, preguntando y nombrándola; «Empezar de nuevo en X» reinicia **sólo
+la ventana en curso** y avisa si hay algo confirmado en juego. ⚠️ **NINGUNA TOCA EL BULL'S EYE NI
+LAS OTRAS VENTANAS, Y ES POR CONSTRUCCIÓN**: ninguna escribe fuera de `_strain.vistas[k]`.
+⚠️ **`medStrainReiniciar` NO CAMBIÓ**: sigue siendo el reseteo **completo** que usa «🗑️ Limpiar»
+—que lo avisa con todas las letras— y las **trece** escenas de la batería. Lo que cambió es **a qué
+se ata el botón**.
+**(1f)** «‹ Elegir otro cineloop» entra al paso de trazado —el punto 5 del reporte: elegido el
+cineloop de la vista nueva no había cómo volver— y la lista gana «‹ Volver al trazado» **sólo si hay
+algo a lo que volver**.
+**(1g)** Los valores de dos ventanas no se mezclan, y es por construcción: cada par vive en su
+casillero. Medido quitando una y reiniciando otra: el SGL baja de cuatro territorios a dos y la otra
+queda intacta.
+
+**TAREA 2 · LA CALIBRACIÓN, TRES PIEZAS Y UN DUEÑO POR PIEZA.**
+**(2a)** El aviso deja la columna y pasa **arriba, a la derecha de «Etiqueta:»**, en una línea
+corta. Sale de `_medCalFalta`, que ya era el dueño único de «qué falta calibrar», con un campo
+`corto` por eje — así el cartel de MEDIR-5 y la línea de arriba no pueden decir que falta calibrar
+cosas distintas sobre la misma imagen. Desaparece en cuanto la escala queda puesta, y «Recalibrar»
+sobre la escala **del archivo** no lo trae de vuelta. Medido: con la escala descartada a mano **sí**
+vuelve, porque entonces de verdad falta. Y la rama larga del panel guía queda en **una** oración.
+**(2b)** `_medCalPuerta` se consulta cuando el médico **toca la imagen**: el arrastre de las **seis**
+herramientas de contorno, el clic de Distancia y el de Velocidad. Si la herramienta necesita una
+escala que no está, la app pasa **sola** a la de calibrar y anota a cuál volver.
+⚠️ **SÓLO SI CALIBRAR VA A SERVIR EN ESE PUNTO.** `_medEscalaEn` **no** usa la calibración manual
+**dentro** de una región declarada no medible: ahí gana el rechazo de la región, y con razón —sobre
+un trazo Doppler el eje horizontal es TIEMPO y un milímetro no significa nada—. Sin esa guarda la
+puerta mandaba a calibrar y el trazo se rechazaba igual: **dos gestos para el mismo «no se puede»**.
+Medido con el dedo dentro de un Doppler: no interrumpe, y queda el rechazo explicado.
+⚠️ **Y LA PUERTA DE VELOCIDAD PASA POR `_medEscalaVelFalta`**, el dueño único de «corresponde
+ofrecer calibrar la velocidad». Sin eso reintroducía un defecto que esa función tenía cerrado: sobre
+una imagen **2D** —los dos ejes en distancia— abría la calibración de una escala de **velocidad**, y
+el número habría salido plausible. Medido en los dos lados.
+⚠️ **CON EL EJE DEL TIEMPO DEVUELVE FALSO, y es una medición y no una omisión**: ese eje **no se
+puede calibrar a mano** en esta aplicación, lo tiene que traer el archivo. No hay herramienta a la
+que pasar, el gesto sigue su curso con el rechazo explicado de cada herramienta, y el aviso de
+arriba lo **dice** con palabras.
+**(2c)** `_medCalVolver` devuelve la herramienta elegida en cuanto la calibración sale bien, en los
+dos caminos. Es estado **por vista** (`medHerrVolver`): con las dos vistas abiertas, calibrar en la
+B devolvería la herramienta de la A. Elegir una herramienta **a mano** cancela la vuelta.
+**(2d)** No se pierde nada: lo único que la puerta toca es la herramienta activa. Medido, la sesión
+de strain sigue viva y traza en cuanto vuelve con la escala puesta.
+⚠️ **LO QUE QUEDA DESALINEADO, DECLARADO**: con la herramienta Velocidad sobre una imagen 2D el
+aviso de arriba dice que falta la escala de velocidad —y es cierto— pero ahí esa calibración no
+corresponde. **La puerta sí lo distingue** y no se abre. → **L14-c**
+
+**TAREA 3 · UN SOLO «GUARDAR EN BIBLIOTECA» Y UN SOLO «LIMPIAR».** Había **dos** de cada uno, uno
+por cajón, a diez centímetros de distancia y sin nada que dijera cuál era cuál. Hoy la fila salió a
+`_medAccionesHTML` y se emite en **un** solo cajón: «el Doppler si se ve, el 2D si no», que es una
+función pura del estado, así que no puede emitir los dos ni ninguno mientras haya un cajón a la
+vista. Medido en los dos estados: **un** «Limpiar», **un** «Guardar» y **un** globo.
+**LO QUE SE GUARDABA NO SE PIERDE, y las fichas quedan como antes**: `medGuardarMedidas` llama a los
+**dos** dueños, cada uno con **su** tabla, **sus** descargos quemados y **su** nombre. Medido: un
+gesto deja «Doppler — Aórtica · HH:MM» y «2D — VI + Aorta · HH:MM», con la meta del Doppler intacta.
+⚠️ **EN SERIE Y NO EN PARALELO**: las dos escriben en IndexedDB por `_bibGuardarJpeg` y repintan la
+tira al terminar; lanzadas juntas, la segunda puede pisar el repintado de la primera.
+**EL GLOBO ES UNO**, y junta los textos de los dos cajones **sin repetir ninguno** —la leyenda de
+origen y la nota del número vivían en los dos—. Medido: siete textos, cero repetidos.
+**Y LA CONTRADICCIÓN SE CIERRA**: el ⓘ del cajón 2D decía «Estas mediciones NO se guardan» a diez
+centímetros de un botón que las guarda. Las dos cosas eran ciertas de cosas **distintas** —los
+valores no son campos del informe y no viajan con el estudio; la **imagen de la tabla** sí queda— y
+la frase mezclaba las dos. Hoy lo dice separado.
+⚠️ **«LIMPIAR» ES MÁS DESTRUCTIVO QUE LOS DOS DE ANTES** —cada uno borraba sólo el grupo abierto— y
+por eso la confirmación **enumera estructura por estructura** en vez de decir «todo»: lo que el
+médico tiene que poder leer antes de apretar es qué pierde. Las fichas ya guardadas no se tocan, y
+se dice. Medido: al cancelar no borra nada. El «Limpiar» del **aviso de valores viejos** sigue siendo
+el acotado de su cajón.
+⚠️ **Y `_medAccRefrescar` PONE LA FILA AL DÍA CUANDO CAMBIA EL OTRO CAJÓN**: vive en uno, pero su
+contenido sale de los dos, así que medir en el 2D con la fila en el Doppler dejaba la lista y el
+globo con el estado anterior. Pestillo anti-círculo.
+⚠️ **LO QUE CUESTA, DECLARADO**: midiendo sólo Doppler, el gesto único deja además una ficha «2D —
+Aorta» cuya única fila es el **alias** del mismo número. Se dejó así porque filtrarla exigiría un
+predicado nuevo cuyo riesgo es **perder** una medición, que es lo que la orden prohíbe. → **L14-d**
+
+**TAREA 4 · UNA LÍNEA POR PASO, Y EL DETALLE AL GLOBO.** En los tres paneles de deformación queda a
+la vista el título del paso, en qué fase pausar y por dónde trazar; al globo ⓘ pasan el momento
+correcto del ciclo, la advertencia de que el orden de los rótulos importa y las notas de método.
+Nace **`_STR_NOTAS`** con siete notas y el globo `str-metodo`; **`_STR_MOMENTO`** se **retira** con
+su lápida, y el campo **`guia`** de `_LARS_PASOS` y `_VD_PASOS` también: con dos dueños del mismo
+texto, el día que una frase se corrija una de las dos queda vieja.
+⚠️ **LAS GUÍAS DEL CICLO DEL LARS Y DEL VD NO ESTABAN EN SUS GLOBOS, y se agregaron al mudarlas.**
+Medido antes de mover: `_VD_NOTAS` no contenía «inicio del QRS» y `_LARS_NOTAS` no contenía ni «AI
+mínima» ni «final de la sístole». Mudar sin eso habría **perdido** esas frases.
+⚠️ **LOS DESCARGOS NO SE MUEVEN Y SIGUEN A LA VISTA**: la regla de esta casa dice que van **siempre**
+y junto al resultado, porque lo que se lee primero es el número y un descargo tres bloques abajo
+llega tarde. No son notas de método: son el reparo del número. Lo fija TC-1088 (A7) como control.
+⚠️ **EL AVISO DEL SEPTO TAMPOCO SE MUEVE**: «No incluyas el septo interventricular» es parte de
+**qué** trazar. Lo que se mudó es la **consecuencia** de incluirlo, que el globo ya tenía. Control en
+TC-1088 (C2).
+⚠️ **Y ESTO REVIERTE EL GRUPO F6 DEL LOTE POST-PR13**, que había puesto la explicación de la
+pre-contracción y el aviso de fibrilación auricular **en el panel** para que no vivieran sólo en el
+globo. La TAREA 4 lo da vuelta por orden expresa; las dos frases están en `_LARS_NOTAS`, palabra por
+palabra, desde antes de esta tanda: eran las **dos copias** que esta tarea reduce a una. → **L14-e**
+⚠️ **LOS AVISOS DE ESTADO SE QUEDAN EN LA COLUMNA** —«Trazado listo», «Cambiaste de cuadro»,
+«Cambiaste de imagen»—: no son notas de método sino lo que está pasando ahora.
+
+**COBERTURA: CUATRO casos nuevos, TC-1085 a TC-1088**, uno por tarea, y los cuatro caen contra el
+commit anterior **por condición y no por excepción**. **ONCE casos adaptados y ninguno aflojado**,
+**nueve con condiciones INVERTIDAS**: **TC-199** —con su denominador corregido, que quedó **más
+fuerte**: las dos mediciones del «ocultar» se toman en el **mismo** cuadro, así que lo único que
+puede explicar la diferencia es esa bandera—, **TC-200** y **TC-207** (hoy fallan si la lista vuelve
+a pedirse con un cineloop abierto), **TC-889** (lee el globo **que existe** en vez de suponer la
+clave), **TC-251** (dos condiciones invertidas por el alcance de «Limpiar», el conteo de registros al
+día, y la ficha buscada **por su nombre** y no por su posición), **TC-204**, **TC-205** y **TC-1077**
+(el texto en el globo **y** ya no en la columna).
+⚠️ **Y LA FICHA SE BUSCABA POR SU POSICIÓN, QUE ES UNA LOTERÍA**: `CeiboCine.listar` devuelve en
+orden de **clave primaria** —un uuid—, así que con dos registros nuevos «el primero nuevo» era la
+tabla 2D la mitad de las veces. Es la misma trampa que el lote BIB-1 documenta. Esa condición quedó
+**más fuerte**: nombra lo que busca.
+
+⚠️ **CUATRO TRAMPAS DE ESTA CASA, PAGADAS OTRA VEZ.** (1) El **acento grave dentro de mis propios
+comentarios** en el cuerpo de un caso, por **cuadragésima** tanda seguida: **cuatro** veces, y las
+cuatro las cazó `check_backticks.py`, que señala el archivo y la línea donde `node --check` sólo dice
+«missing ) after argument list». (2) **La barra invertida no sobrevive al template literal**: escribí
+`/ASE|AHA|ESC\/|…/` y el `\/` llega como `/`, así que la expresión regular **termina ahí** y el
+caso reventó con «Unexpected token '.'». (3) **`ESC` con la bandera `i` empareja dentro de «escala»
+y de «escribí»**, y la condición daba un rojo falso sobre un texto que no nombra ninguna guía. (4)
+**Un `nohup` lanzado dentro de una llamada que termina muere con ella**: el primer barrido no corrió
+una sola mutación y su log quedó en cero bytes — y el worktree había quedado con una mutación
+aplicada, así que el md5 que imprimió **no era el del árbol sellado**. Se limpió con
+`git checkout -- index.html` y se volvió a verificar el md5 **antes** de rehacerlo.
+
+**CINCO CASOS MÁS ADAPTADOS, Y LOS CINCO LOS DESTAPÓ LA BANDA Y NO MI CENSO**: **TC-208** —la
+advertencia del orden de los rótulos, hoy en el globo; nada se pierde, porque **la pared con la que
+arranca cada vista la sigue publicando el paso 3 del panel**—, **TC-236** —partido en tres: la
+receta en la columna, «Antes de medir» fuera de ella y el aviso de arriba leído del nodo que el
+médico VE—, **TC-257** —la contradicción de «NO se guardan» ya no está, y el pie lo dice separado en
+**tres** condiciones donde había una—, **TC-264** —la salvedad se conserva entera y se exige la
+**afirmación** en vez de la palabra «excepción»— y **TC-1021 (C2) y (C3)**, las dos **INVERTIDAS**:
+la app pasa **sola** a calibrar en vez de abrir un cartel, que es lo que el punto 2b manda.
+**Ninguno aflojado y tres más fuertes.** → **L14-g**
+
+**VERIFICACIÓN. LA SUITE COMPLETA NO SE CORRIÓ, POR ORDEN EXPRESA.** Se corrió la **banda
+relacionada** —el visor, la biblioteca, la medición, el SGL y la banda del pendrive entera—: los
+**194** casos cuyo cuerpo toca alguna de esas zonas, seleccionados por el **patrón de su propio
+cuerpo** y no a ojo (`scripts/_lotes_lote14.sh`). Los demás **no se ejecutaron**, y se declara.
+**186/194 en CINCO lotes**, con los **194 ejecutados**, **ningún lote cortado por tiempo** y el md5
+de `index.html` **idéntico** al abrir y al cerrar (`c4b55dec`).
+Los **OCHO** rojos quedan caracterizados y **ninguno es de este lote**: **TC-1000**, **TC-244**,
+**TC-551**, **TC-791**, **TC-899** y **TC-900** son los que la orden declara, y **TC-1007** y
+**TC-1013** —que no estaban en ninguna lista— se midieron de las **dos** formas que esta casa manda,
+con el mismo archivo de casos y sólo el `index.html` distinto:
+· **TC-1007** pasa **2/2** corrido aislado y su **lote 4 contra `9dc1c9b` sale ROJO igual** —esa
+  pasada dio 45/45 ejecutados con TC-1000, TC-1007 y TC-1021 en rojo, los dos primeros preexistentes
+  y el tercero por las condiciones que esta tanda le invirtió—: **sensibilidad de lote
+  preexistente**.
+· **TC-1013** pasa **3/3** corrido aislado y es **INTERMITENTE EN LOS DOS ÁRBOLES**, que es el único
+  veredicto que la medición sostiene: su lote 4 salió verde en la base, pero el grupo de cinco que
+  lo rompe —TC-1009 a TC-1013— da **rojo y verde en la base** y **verde y rojo en el árbol vivo**,
+  dos corridas de cada lado. Su condición es «el segundo Esc sí cierra», o sea el oyente genérico de
+  accesibilidad eligiendo qué diálogo cerrar, y ninguno de los cinco vecinos lo rompe **solo**: la
+  falla es acumulativa. **Preexistente, y no de este lote.**
+**Los nueve casos —los cuatro nuevos y los cinco adaptados— caen 0/9 contra `9dc1c9b`.**
+**Semgrep 126 WARNING / 0 ERROR**, la línea base exacta, sin un aviso nuevo. **Sin huérfanos
+nuevos.** **17 de 17** bloques de JS inline parsean. **CELULAR: 38 ALTA**, la línea base exacta
+—y ninguno es de este lote: son los `input.ind-chk` de los acordeones de Evidencia, que es el
+**M5-n** que decide el médico—.
+**TRES ANCHOS** de lo que cambió (1440×900, 900×800, 390×844): el aviso **visible, dentro de la
+pantalla y al lado de «Etiqueta:»** en los tres; **SEIS** botones de **44 px exactos** y todos
+dentro; **UN** «Limpiar», **UN** «Guardar en biblioteca» y **UN** globo; los tres globos nuevos
+presentes; **cero** textos recortados y **cero** errores de consola y de página. El control contra
+`9dc1c9b` reproduce las premisas —el aviso **no existe**, **cinco** botones, y **DOS** «Limpiar» y
+**DOS** «Guardar»—, y el **desplazamiento horizontal de 30 px a 900 px es PREEXISTENTE**: idéntico
+en los dos árboles.
+
+⚠️ **Y EL CORREDOR DE LOTES TENÍA DOS DEFECTOS PROPIOS, que la primera pasada destapó y que están
+arreglados (L14-h)**: su contador leía **hasta el final del log** —publicaba «132 de 45»— y su
+`kill` mataba **al padre y no al grupo**, así que el `node` seguía imprimiendo mientras el corredor
+ya había arrancado el lote siguiente: de ahí los renglones interleaveados y los **106** casos
+contados dos veces. Lo que esa pasada **sí** midió y vale: los 194 distintos se ejecutaron, y los
+106 que corrieron dos veces dieron **el mismo veredicto las dos veces** —cero intermitentes—, que es
+un control de determinismo que no se buscaba.
+
+⚠️ **LA MUDANZA DE «ESTADO VIGENTE» A `docs/archivo/` TAMPOCO SE HIZO**, por trigésima tanda
+seguida, y se declara en vez de dejarlo pasar: la orden acotaba a cuatro tareas y no la pedía. Lo
+que hay que mudar hoy es todo lo anterior al **lote BIB-1**.
+
+Lo declarado, en **L14-a** a **L14-i**; el mapa, en
+`docs/mapa/lote14-strain-calibracion-guardar.md`; las fichas, en
+`docs/mapa/tests-fichas-1085.md`; la guía manual gana sus cuatro pasos **L14-1** a **L14-4** en
+`docs/GUIA_PRUEBA_LOTE_POST_PR13.md`; las sondas, en `scripts/_probe_lote14_t1.mjs` a `_t4.mjs` y
+`scripts/_probe_lote14_anchos.mjs`, cada una con su cuerpo aparte; el barrido, en
+`scripts/_mut_lote14.py`; el corredor de lotes, en `scripts/_lotes_lote14.sh`; el insertador de
+casos con su guardián, en `scripts/_casos_lote14.py`.
 
 **El lote BIB-1 (2026-11-28) — el índice de la miniatura de la biblioteca: cada una abría otro
 archivo.** CUATRO commits. Sello **`v20261128-1227`**, md5 **`72f3013e`**, **197.182** líneas. Línea base

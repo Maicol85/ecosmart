@@ -40,6 +40,137 @@ se leen 20-80 lineas con `sed -n`.
 > hipótesis de la orden medidas una por una, está en **`docs/INVENTARIO_P37.md`**; el mapa, en
 > **`docs/mapa/pant37-what-if.md`**.
 
+## Lote 14 — el flujo del Strain VI, la calibración y un solo «Guardar» (2026-11-28)
+
+Cuatro commits —uno por tarea— sobre `9dc1c9b`. El mapa está en
+`docs/mapa/lote14-strain-calibracion-guardar.md`; la guía manual, en los cuatro pasos **L14-1** a
+**L14-4** de `docs/GUIA_PRUEBA_LOTE_POST_PR13.md`.
+
+### L14-a — Simpson no entra al filtro por cuadro, y es una medición
+
+La TAREA 1d manda que cada contorno se dibuje sólo en su cuadro, «y a Simpson biplano si comparte
+el mecanismo; reportá el resto sin tocarlo». **No lo comparte, y queda sin tocar**: su dato sale de
+`_simpAceptar` y no de `_contornoLargo`, así que no guarda `loop` ni `cuadro`; y sus cuatro
+contornos son de **una sola** medición —la FEVI sale de comparar diástole con sístole—, así que
+verlos juntos **es** el punto del método. Lo que sí tiene es su propio `ocultar`, que el cambio de
+cuadro enciende, igual que los otros tres.
+
+**Lo que costaría**, si alguna vez se decide: agregarle el par `loop`/`cuadro` en `_simpAceptar` y
+el predicado `_medTrazoAqui` en su rama de `_medPintar` — las mismas dos líneas que el strain del
+VI. **Decisión del médico.**
+
+### L14-b — `_vElegirLoop` sigue ofreciendo imágenes fijas, y es por orden expresa
+
+La TAREA 1c manda aplicar el filtro de «sólo cineloops reales» «a toda otra lista de cineloops».
+Censado: **la única lista de cineloops para trazar es la del Strain VI**, y se filtró. La otra lista
+—`_vElegirLoop`, el selector de **«+ Vista»** del visor— ofrece **cineloops e imágenes fijas** por
+**orden expresa de MEDIR-4a**, con su motivo escrito ahí: una fija del estudio es una imagen del
+paciente, se le puede medir distancia, área y Doppler, y lo único que no admite es el Simpson, que
+ya tiene su propia compuerta (`esFija`). **No se tocó.**
+
+Si alguna vez el médico quiere que esa lista tampoco ofrezca fijas, es una línea: el predicado ya
+existe y es el mismo (`_vEsFija`).
+
+### L14-c — el aviso de calibración sobre una imagen 2D con la herramienta Velocidad
+
+`_medCalAvisoSync` lee `_medCalFalta(_medHerr)`, que para `vel` sólo pregunta si hay escala de
+velocidad. Sobre una imagen **2D** —los dos ejes en distancia— eso es verdadero, así que con la
+herramienta Velocidad puesta el aviso dice «Falta la escala de velocidad: marcá dos puntos del eje
+y escribí su valor» en una imagen donde esa calibración **no corresponde**.
+
+**La frase no es falsa** —esa imagen no trae escala de velocidad— y **la puerta sí lo distingue**:
+pasa por `_medEscalaVelFalta`, el dueño único, así que tocar la imagen **no** abre la calibración y
+el panel guía sigue explicando que ahí los dos ejes son distancia. Lo que queda desalineado es la
+línea de arriba, que invita a un gesto que no va a funcionar.
+
+**Cerrarlo es una condición más** en `_medCalAvisoSync` o un `corto` que `_medCalFalta` devuelva
+sólo cuando la acción corresponde; lo segundo cambiaría también el cartel de MEDIR-5 (B9), que usa
+la misma función, así que **se declara y no se toca**. Medido en TC-1086 (G1), que fija que la
+puerta **no** se abre.
+
+### L14-d — el gesto único de guardar deja una ficha 2D que puede traer sólo un alias
+
+`medGuardarMedidas` guarda las tablas de los **dos** cajones, y `_d2HayValores()` es verdadero
+cuando el único valor del cajón 2D es un **alias** del Doppler —el Diam TSVI o el Diam TSVD—. Así
+que midiendo sólo Doppler, el gesto único deja además una ficha «2D — Aorta» cuya única fila es el
+mismo número que la ficha Doppler ya publica.
+
+**Se dejó así a propósito**: la orden dice que «lo que antes entraba por un botón o por el otro
+entra por el único», y antes el médico podía pedir esa ficha apretando el botón del cajón 2D.
+Filtrarla exigiría un predicado nuevo —«¿esta tabla aporta algo que la otra no?»— y el riesgo de
+ese predicado es **perder** una medición, que es justo lo que la orden prohíbe. Medido en TC-251,
+cuyo conteo de registros se puso al día.
+
+### L14-e — la TAREA 4 revierte el GRUPO F6 del lote post-PR13
+
+El GRUPO F6 había puesto la explicación de la pre-contracción y el aviso de fibrilación auricular
+**en el panel** del LARS, para que no vivieran sólo en el globo. La TAREA 4 lo da vuelta por orden
+expresa: cada paso queda en una línea corta y el detalle pasa al globo.
+
+**Las dos frases están en `_LARS_NOTAS`, palabra por palabra, desde antes de esta tanda**: eran las
+**dos copias** que esta tarea reduce a una. TC-1077 quedó con sus dos condiciones **INVERTIDAS** y
+falla por los dos lados. Si el médico quiere la explicación de vuelta en la columna, es la línea
+del `guia` que la lápida de `_LARS_PASOS` describe.
+
+### L14-f — la suite completa no se corrió, por orden expresa
+
+La orden dice «NO corras la suite completa en este prompt. Sí la banda relacionada del visor, de la
+biblioteca y del SGL». Se corrió esa banda, seleccionada por el **patrón del propio cuerpo** de
+cada caso y no a ojo. **Los casos que no entraron en la banda no se ejecutaron**, y se declara.
+
+### L14-g — cinco casos adaptados que destapó la banda y no el censo
+
+**TC-208**, **TC-236**, **TC-257**, **TC-264** y **TC-1021**, los cinco consecuencia autorizada de
+las TAREAS 2, 3 y 4, **ninguno aflojado** y tres de ellos más fuertes. La tabla con el antes y el
+después de cada uno está en `docs/mapa/lote14-strain-calibracion-guardar.md` → «Los dieciséis casos
+adaptados».
+
+⚠️ **El censo no los vio y la corrida sí**, y es el modo de falla que este archivo ya documenta una
+decena de veces: afirmaban el texto de la columna, el pie del cajón 2D o la palabra «excepción» con
+sus propios nombres de variable, así que buscarlos por el texto que la tanda movió no los
+encontraba.
+
+⚠️ **Y de TC-208 queda una precisión que no es pérdida de información**: la advertencia que se mudó
+al globo nombraba, en la columna y en cada paso, **las paredes de esa vista**; la nota del globo es
+impersonal y no las nombra. La pared con la que **arranca** cada vista la sigue publicando el
+**paso 3 del panel** —lo mide `p3PorVista`, que quedó verde—, así que lo único que se movió es la
+**consecuencia** de trazar al revés. Si el médico quiere la enumeración por vista también en el
+globo, es una línea.
+
+### L14-h — el corredor de lotes tenía dos defectos propios, los dos arreglados
+
+La **primera** pasada de la banda publicó «ejecutados en el lote: 132 de 45» y dejó cuatro de cinco
+lotes «CORTADOS POR TIEMPO», y las dos cosas eran del corredor y no de la app:
+
+1. **El contador contaba hasta el final del archivo.** `sed -n "/-- LOTE N:/,$p"` llega al final
+   del log, así que el lote 1 contaba todo lo que vino después. Hoy se lee cuánto medía el log
+   **antes** de arrancar el lote y se cuenta sólo lo que se agregó.
+2. **El `kill` mataba al padre y no al grupo.** Con un TERM al pid, el `node` seguía vivo,
+   terminaba su lote a su ritmo y **seguía imprimiendo** mientras el corredor ya había arrancado el
+   siguiente: de ahí los renglones interleaveados y los **106** casos contados dos veces. Hoy va un
+   TERM, dos segundos y un KILL.
+
+**Lo que esa pasada sí midió, y vale**: los **194** casos distintos se ejecutaron, y los 106 que
+corrieron dos veces dieron **el mismo veredicto las dos veces** —cero intermitentes—, que es un
+control de determinismo que no se buscaba.
+
+### L14-i — TC-1013 es intermitente en los DOS árboles, y queda declarado
+
+Salió rojo en el lote 4 de la banda y **no estaba en ninguna lista de rojos conocidos**. Medido:
+pasa **3/3** corrido aislado, y el grupo de cinco que lo rompe —**TC-1009 a TC-1013**, porque
+ninguno de sus vecinos lo rompe solo: la falla es **acumulativa**— da **rojo y verde contra
+`9dc1c9b`** y **verde y rojo en el árbol vivo**, dos corridas de cada lado, con el mismo archivo de
+casos y sólo el `index.html` distinto.
+
+Su condición es **«el segundo Esc sí cierra»**: el oyente genérico de accesibilidad eligiendo a qué
+diálogo visible le aprieta el botón de cerrar. Es la misma clase de defecto de **aislamiento del
+suite** que este archivo ya declara para TC-244 desde MEDIR-3 —«los cuatro verdes con `--solo` y
+rojos en el suite»— y que la tanda EQ pagó con un panel de Evidencia que un caso dejó abierto.
+
+**Lo que falta medirle**: cuál de los cuatro vecinos deja el diálogo de más, y si alcanza con que
+ese caso lo cierre en su `finally`. **No se tocó**: no es de este lote y arreglarlo a ciegas es
+cómo se afloja un caso maduro.
+
 ## Lote BIB-1 — el índice de la miniatura de la biblioteca (2026-11-28)
 
 Causa raíz corregida en `36a23c4`; el mapa está en `docs/mapa/bib1-indice-miniaturas.md`.

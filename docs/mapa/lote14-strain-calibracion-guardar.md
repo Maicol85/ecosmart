@@ -222,4 +222,23 @@ palabra, desde antes de esta tanda: eran las **dos copias** que esta tarea reduc
 
 Las fichas, en `docs/mapa/tests-fichas-1085.md`. El barrido, en `scripts/_mut_lote14.py` (39
 mutaciones). Las sondas, en `scripts/_probe_lote14_t1.mjs` a `_t4.mjs`, cada una con su cuerpo
-aparte por la lección de los acentos graves.
+aparte por la lección de los acentos graves, más `scripts/_probe_lote14_anchos.mjs` para los tres
+anchos.
+
+### Los dieciséis casos adaptados
+
+Once salieron con sus tareas —**TC-199**, **TC-200**, **TC-207**, **TC-889**, **TC-251**,
+**TC-204**, **TC-205** y **TC-1077**, con nueve condiciones invertidas—. Los **CINCO** que
+quedan los destapó la **banda completa y no el censo**, y los cinco son consecuencia autorizada:
+
+| caso | qué afirmaba | qué afirma hoy |
+|---|---|---|
+| **TC-208** | que la advertencia del orden de los rótulos seguía en la columna, nombrando las paredes de esa vista | que **ya no** ocupa la columna y que la advertencia vive en el globo `str-metodo` — **invertida**. ⚠️ Nada se perdió de lo que esa condición protegía: **la pared con la que arranca cada vista la sigue publicando el paso 3 del panel**, que es lo que `p3PorVista` mide dos líneas más arriba y que quedó verde; lo que se movió es la **consecuencia** de trazar al revés |
+| **TC-236** | que la barra sin calibrar decía «Antes de medir» **y** «distancia conocida» | **partida en tres**: la receta sigue en la columna, «Antes de medir» **ya no** está ahí, y el aviso de arriba —leído del nodo `cine-cal-nota`, o sea de lo que el médico VE— lo dice. Falla por los dos lados |
+| **TC-257** | que el pie del cajón 2D decía «NO se guardan» | que esa contradicción **ya no está** y que el pie lo dice **separado**: los valores no viajan con el estudio, la imagen de la tabla sí queda. **Tres** condiciones donde había una, así que quedó más fuerte |
+| **TC-264** | que la salvedad se encadenaba con la palabra «excepción» | que el pie **nombra el Diam TSVD y dice que va con su valor**. La salvedad se conserva entera —se deriva de `_D2_ALIAS`—; lo que se fue es la palabra con que se oponía a la frase retirada. Antes pedía una palabra, ahora pide la afirmación |
+| **TC-1021** | **(C2)** y **(C3)**: que tocar una zona espectral sin escala abría un **cartel** que explicaba qué hacer | que la app **pasa sola a calibrar** y **no** abre cartel, y que el aviso de arriba dice que falta la escala de velocidad — las dos **invertidas**. Nada se perdió: la receta sigue en `MED_CAL_VEL_RECETA` —(A1) a (A4)— y el qué hacer en `MED_COMO_CALIBRAR_VEL` —(B1) a (B3)—, las seis verdes |
+
+**Los nueve —los cuatro nuevos y los cinco adaptados— caen 0/9 contra `9dc1c9b`** con el mismo
+archivo de casos y sólo el `index.html` distinto: los cuatro por su denominador declarado y los
+cinco por sus condiciones nuevas.

@@ -16472,7 +16472,17 @@ caso('TC-257', 'Cajon 2D de Distancia: cinco grupos, el Diam TSVI alimenta el AV
       /* ── EL DESCARGO DICE LO QUE HAY QUE DECIR ── */
       const disc = _d2Disc();
       const diceQueNoEscribe = disc.some(t => t.indexOf('NO escribe ningún campo') >= 0);
-      const diceQueNoSeGuarda = disc.some(t => t.indexOf('NO se guardan') >= 0);
+      /* ** ADAPTADO EL 2026-11-28 POR LA TAREA 3c DEL LOTE 14, Y LA CONDICION QUEDA INVERTIDA.
+         El pie decia «estas mediciones NO se guardan» a diez centimetros de un «Guardar en
+         biblioteca» que las guarda, y es el defecto que el medico reporto. Las dos cosas eran
+         ciertas de cosas DISTINTAS -los valores no son campos del informe y no viajan con el
+         estudio; la IMAGEN de la tabla si queda- y la frase mezclaba las dos. Hoy se exige que
+         la frase vieja YA NO ESTE y que el pie lo diga SEPARADO, o sea las dos mitades: falla
+         si vuelve la contradiccion y falla si se pierde cualquiera de las dos. */
+      const sinLaContradiccion = !disc.some(t => t.indexOf('NO se guardan') >= 0);
+      const diceQueNoViajan = disc.some(t => t.indexOf('no son campos del informe') >= 0 &&
+                                             t.indexOf('no viajan con el estudio') >= 0);
+      const diceQueLaImagenSi = disc.some(t => t.indexOf('la imagen de la tabla') >= 0);
 
       /* ── EL CUADRO DE VENTANA DE SIMPSON ── los cuatro contextos del pedido, por separado. */
       const cajaVis = () => { const c = document.getElementById('cine-simp-uni');
@@ -16568,7 +16578,10 @@ caso('TC-257', 'Cajon 2D de Distancia: cinco grupos, el Diam TSVI alimenta el AV
         ['DENOMINADOR: el cajon 2D mostraba el Diam TSVI', mostraba22, ''],
         ['«Limpiar» del Doppler REPINTA el cajon 2D', yaNoMuestra22, ''],
         ['el pie dice que no escribe el informe', diceQueNoEscribe, disc.join(' | ').slice(0,120)],
-        ['  y que NO se guarda en ningun lado', diceQueNoSeGuarda, ''],
+        ['  la contradiccion de «NO se guardan» YA NO esta (TAREA 3c)', sinLaContradiccion,
+          disc.join(' | ').slice(0,160)],
+        ['  dice que los VALORES no viajan con el estudio', diceQueNoViajan, ''],
+        ['  y que la IMAGEN de la tabla si queda guardada', diceQueLaImagenSi, ''],
         ['DENOMINADOR: el cuadro de ventana se ve con Simpson', cuadroConSimpson, ''],
         ['EL CUADRO YA NO QUEDA PEGADO: Distancia lo esconde', !cuadroConDistancia, ''],
         ['  Area lo muestra (hay ventana que declarar)', cuadroConArea, ''],
@@ -17610,8 +17623,15 @@ caso('TC-264', 'Diam TSVD: UN solo valor en el visor — medido en el cajon 2D a
         ['«Limpiar» del 2D borra el valor de verdad', limpiaLosDos, ''],
         ['  y «Limpiar» del Doppler tambien', dopLimpiaTambien, ''],
         ['el descargo del 2D dice que alimenta el volumen del VD', discLoDice, disc.slice(0, 140)],
+        /* ** ADAPTADO EL 2026-11-28 POR LA TAREA 3c DEL LOTE 14. La salvedad se conserva
+           ENTERA -se deriva de _D2_ALIAS, no se escribe a mano- pero ya no se encadena con la
+           palabra «excepcion», porque la frase a la que se oponia -«estas mediciones NO se
+           guardan»- se retiro por contradecir a su propio boton. Lo que esta condicion protege
+           es que el pie siga declarando que ESE valor viaja, y eso se exige igual: nombra el
+           Diam TSVD y dice que va CON SU VALOR. No se aflojo: antes pedia una palabra, ahora
+           pide la afirmacion. */
         ['  y declara que ESE valor SI sobrevive al guardado',
-          disc.indexOf('excepción') > -1 && disc.indexOf('Diam TSVD') > -1, ''],
+          disc.indexOf('Diam TSVD') > -1 && disc.indexOf('van con sus valores') > -1, ''],
         ['«LIMPIAR» DEL DOPPLER AVISA QUE SE LLEVA EL TSVD DEL 2D', avisaTsvd, dicho.slice(0, 120)],
         ['  y con la pulmonar abierta nombra SOLO el suyo (A4)', avisaSoloElSuyo, dicho.slice(0, 120)],
         ['  el Diam TSVI de la aortica sobrevive (A4)', tsviSobrevive, tsviSobrevive],
@@ -26756,8 +26776,22 @@ caso('TC-208', 'Strain: barra lateral por grupos, rotulos de pared por vista y b
     /* Y no estan CABLEADOS: si lo estuvieran, los tres dirian lo mismo. */
     R.p3NoCableado = new Set(['a4c','a2c','a3c'].map(k => R.p3[k])).size === 3;
     R.a3cArrancaAnteroseptal = R.p3.a3c.indexOf('ANTEROSEPTAL') >= 0;
-    R.ordenPorVista = ['a4c','a2c','a3c'].every(k =>
-      R.orden[k].toUpperCase().indexOf(_strVista(k).paredes[0].toUpperCase()) >= 0);
+    /* ** ADAPTADO EL 2026-11-28 POR LA TAREA 4 DEL LOTE 14, Y LA CONDICION QUEDA INVERTIDA.
+       La advertencia de que el orden de los rotulos importa vivia EN LA COLUMNA, repetida en
+       cada paso y nombrando las paredes de esa vista; la TAREA 4 la manda al globo de metodo.
+       NO se pierde nada que esta condicion protegiera: la pared con la que ARRANCA cada vista
+       la sigue publicando el paso 3 del panel, que es lo que p3PorVista mide dos lineas mas
+       arriba; lo que se movio es la CONSECUENCIA de trazar al reves. Asi que hoy se exige que
+       la columna ya NO la traiga y que el globo SI, o sea que falla por los dos lados. */
+    R.ordenFueraDeLaColumna = ['a4c','a2c','a3c'].every(k => R.orden[k] === '(no)');
+    R.ordenEnElGlobo = (() => {
+      try {
+        const g = _MED_INFO['str-metodo'];
+        const t = g ? g.txts.join(' ') : '';
+        return t.indexOf('El orden del trazado importa') >= 0 &&
+               t.indexOf('rótulos quedan') >= 0;
+      } catch (e) { return false; }
+    })();
     /* el punto 1 que se marca y la pared que se publica son EL MISMO */
     R.pideLoQuePublica = ['a4c','a2c','a3c'].every(k =>
       R.p3[k].toUpperCase().indexOf(R.terr[k].split('/')[0].toUpperCase()) >= 0);
@@ -26916,7 +26950,9 @@ caso('TC-208', 'Strain: barra lateral por grupos, rotulos de pared por vista y b
       ['los 3 puntos se nombran por la VISTA',        R.p3PorVista, JSON.stringify(R.p3)],
       ['y NO con las paredes de la A4C',              R.p3NoCableado, JSON.stringify(R.p3)],
       ['la A3C arranca en el ANTEROSEPTAL',           R.a3cArrancaAnteroseptal, R.p3.a3c],
-      ['el aviso de orden tambien sigue a la vista',  R.ordenPorVista, R.orden.a2c],
+      ['el aviso de orden YA NO ocupa la columna (TAREA 4)', R.ordenFueraDeLaColumna,
+                                                     'a2c=' + R.orden.a2c],
+      ['  y la advertencia vive en el globo de metodo', R.ordenEnElGlobo, ''],
       ['lo que se PIDE marcar es lo que se PUBLICA',  R.pideLoQuePublica, JSON.stringify(R.terr)],
       /* 3 · botones */
       ['el confirmar aparece con el trazo listo',     R.confirmarPresente, R.confirmarPresente],
@@ -31401,6 +31437,15 @@ caso('TC-236', 'Visor: columna derecha, y la calibracion se explica antes de med
       R.tiempoNoEntra = (() => { const h = _medHerr; _medHerr = 'tiempo';
         const v = _medSinCalibrar(); _medHerr = h; return v === false; })();
       R.sinCalTxt = barra();
+      /* TAREA 2a: el renglon corto que subio al lado de «Etiqueta:». Se lee del nodo que lo
+         dibuja y no del dueno, para que la condicion mida lo que el medico VE. */
+      R.notaArriba = (() => {
+        try {
+          const n = document.getElementById('cine-cal-nota');
+          const t = n ? String(n.textContent || '') : '';
+          return t.indexOf('Antes de medir') >= 0 && n.style.display !== 'none';
+        } catch (e) { return false; }
+      })();
       R.sinCalRecal = vis('cine-med-recal');
       R.sinCalBorrar = vis('cine-med-borrar');
       R.salidaConMedicionOn = rend('cine-medir');
@@ -31444,6 +31489,9 @@ caso('TC-236', 'Visor: columna derecha, y la calibracion se explica antes de med
       R.conCalPred = _medSinCalibrar();
       R.conCalTxt = barra();
       R.conCalBorrar = vis('cine-med-borrar');
+      /* TAREA 2a: el renglon corto del aviso, el que subio al lado de «Etiqueta:». Se lee del
+         nodo que lo dibuja, no del dueno, para que la condicion mida lo que el medico VE. */
+      R.notaConCal = String((document.getElementById('cine-cal-nota') || {}).textContent || '');
 
     } catch (e) {
       R.err = String(e && e.message || e);
@@ -31462,8 +31510,18 @@ caso('TC-236', 'Visor: columna derecha, y la calibracion se explica antes de med
                                                      'addB=' + R.nAddB + ' cerrar=' + R.nCerrar],
       ['UNA barra unica y SIN separadores adentro',  R.barras >= 1 && R.seps === 0, R.barras + ' barra(s), ' + R.seps + ' separadores'],
       ['DENOMINADOR: la imagen no trae escala',      R.sinCalPred === true, R.sinCalPred],
-      ['sin calibrar, el aviso dice QUE HACER',      T1.indexOf('Antes de medir') >= 0 &&
-                                                     T1.indexOf('distancia conocida') >= 0, T1.slice(0,110)],
+      /* ** ADAPTADO EL 2026-11-28 POR LA TAREA 2a DEL LOTE 14, Y LA CONDICION SE PARTE EN DOS.
+         «Antes de medir, calibra la escala...» ocupaba un renglon de la COLUMNA; hoy sale del
+         mismo dueno -el campo corto de _medCalFalta- y se dibuja ARRIBA, al lado de
+         «Etiqueta:». La receta -«distancia conocida»- se queda en la columna, que es donde el
+         medico la lee mientras traza. Asi que se exige lo mismo de antes en DOS lugares: la
+         primera mitad fuera de la columna y en el aviso de arriba, la segunda adentro. Falla
+         por los dos lados. */
+      ['sin calibrar, la receta sigue en la columna', T1.indexOf('distancia conocida') >= 0,
+                                                     T1.slice(0,110)],
+      ['  y «Antes de medir» ya NO ocupa la columna', T1.indexOf('Antes de medir') < 0,
+                                                     T1.slice(0,110)],
+      ['  porque se mudo al aviso de arriba (TAREA 2a)', R.notaArriba === true, String(R.notaArriba)],
       ['y de los de medicion queda solo Recalibrar', R.sinCalRecal === true && R.sinCalBorrar === false,
                                                      'recal=' + R.sinCalRecal + ' borrar=' + R.sinCalBorrar],
       ['el interruptor se ve con la medicion ENCENDIDA', R.salidaConMedicionOn === true, R.salidaConMedicionOn],
@@ -160989,6 +161047,18 @@ caso('TC-1021', 'P12 (3.3 y 3.4): la receta de la calibracion manual y la frase 
       R.cartelPropio = !!c;
       R.texto = c ? String(c.textContent || '') : '';
       R.diceQueHacer = R.texto.indexOf('Calibrar vel.') > -1;
+      /* TAREA 2b: lo que se mide ahora es la PUERTA -que la app entre sola en la calibracion de
+         velocidad- y el renglon corto que subio al lado de «Etiqueta:». */
+      R.entroACalibrar = (() => {
+        try { return window._medCalibrandoVel === true; } catch (e) { return false; }
+      })();
+      R.notaTxt = (() => {
+        try {
+          const n = document.getElementById('cine-cal-nota');
+          return n ? String(n.textContent || '') : '';
+        } catch (e) { return ''; }
+      })();
+      R.notaArriba = R.notaTxt.indexOf('escala de velocidad') > -1;
       R.sinNativo = (nat.length === 0);
       cerrar();
     } finally {
@@ -161013,9 +161083,19 @@ caso('TC-1021', 'P12 (3.3 y 3.4): la receta de la calibracion manual y la frase 
       ['(B3) y nombra el control por el rotulo que el medico LEE: «Calibrar vel.»',
         R.comoNombraElBoton === true, String(COMO).slice(0,140)],
       ['(C1) hay lienzo de medicion (denominador)', R.hayLienzo === true, String(R.hayLienzo)],
-      ['(C2) una zona espectral sin escala de velocidad abre un cartel PROPIO',
-        R.cartelPropio === true, R.texto.slice(0,110)],
-      ['(C3) y ese cartel DICE que hacer: nombra «Calibrar vel.»', R.diceQueHacer === true, R.texto.slice(0,160)],
+      /* ** ADAPTADAS EL 2026-11-28 POR LA TAREA 2b DEL LOTE 14, Y LAS DOS QUEDAN INVERTIDAS.
+         Hasta hoy, tocar una zona espectral sin escala de velocidad abria un cartel que
+         EXPLICABA que habia que calibrar: dos gestos para una cosa. El punto 2b manda que la
+         app pase SOLA a la herramienta de calibrar y que el aviso de arriba diga que falta.
+         Asi que hoy se exige que el cartel NO salga y que la app haya entrado en la
+         calibracion de velocidad, mas el aviso de arriba diciendo que hacer. Nada se perdio:
+         la receta sigue en MED_CAL_VEL_RECETA -(A1) a (A4)- y el que hacer en
+         MED_COMO_CALIBRAR_VEL -(B1) a (B3)-, las dos verdes. Falla por los dos lados. */
+      ['(C2) la app pasa SOLA a calibrar y NO abre un cartel (TAREA 2b)',
+        R.cartelPropio === false && R.entroACalibrar === true,
+        'cartel=' + R.cartelPropio + ' calibrando=' + R.entroACalibrar],
+      ['(C3) y el aviso de arriba DICE que falta la escala de velocidad',
+        R.notaArriba === true, R.notaTxt.slice(0,160)],
       ['(C4) y no se llamo a ningun alert nativo', R.sinNativo === true, String(R.sinNativo)]
     ] };
   })();
@@ -168255,6 +168335,24 @@ caso('TC-1085', 'Lote 14 (TAREA 1): el Strain VI usa el cineloop abierto, los bo
         'paso=' + _strainPaso() + ' pideLista=' + /Elegí el cineloop/.test(barra())]);
       ex.push(['(A3) con el selector de ventana a la vista, que es «elegir ventana»',
         /Ventana:/.test(barra()) && bots().length === 3, 'botones=' + bots().length]);
+      /* CONTROL NEGATIVO: una imagen de UN cuadro NO cuenta como cineloop elegido, y ahi la lista
+         tiene que volver a pedirse. Sin esto, el predicado podia aceptar cualquier cosa abierta
+         -una fija incluida- y la escena de arriba, que monta un cineloop de seis cuadros, no
+         distinguia las dos formas. */
+      const _loopsPrev = _cineDatos.loops; const _iPrev = _cineDatos.i;
+      _cineDatos.loops = [{ nombre:'fija.dcm', cuadros:1,
+        d:{ frags:[jpeg], cols:600, filas:500, msCuadro:40, regiones:[reg2d] } }];
+      _cineDatos.i = 0;
+      const _okFija = _strainLoopAbiertoOK();
+      medStrainReiniciar(); await esp(200);
+      const _pasoFija = _strainPaso();
+      const _pideFija = /Elegí el cineloop/.test(barra());
+      _cineDatos.loops = _loopsPrev; _cineDatos.i = _iPrev;
+      medStrainReiniciar(); await esp(200);
+      ex.push(['(A4) CONTROL: una imagen de UN cuadro abierta NO cuenta, y ahi SI se pide la lista',
+        _okFija === false && _pasoFija === 'loop' && _pideFija === true &&
+        _strainLoopAbiertoOK() === true,
+        'okFija=' + _okFija + ' paso=' + _pasoFija + ' pide=' + _pideFija]);
 
       /* ── (B) 1b: los tres botones NACEN NEUTROS ── */
       ex.push(['(B1) ninguno de los tres nace en btn-primary',
@@ -168263,6 +168361,19 @@ caso('TC-1085', 'Lote 14 (TAREA 1): el Strain VI usa el cineloop abierto, los bo
       ex.push(['(B2) y ninguno nace con el relleno de acento',
         bots().every(b => (b.getAttribute('style')||'').indexOf('var(--accent)') < 0),
         bots().map(b => (b.getAttribute('style')||'').indexOf('var(--accent)')).join(',')]);
+
+      /* (B4) Y EN EL PASO DEDICADO A ELEGIR VENTANA TAMBIEN. Ese paso es OTRA rama del panel
+         -la que se alcanza por «‹ Cambiar vista»- y tenia su propio emisor de botones: era ahi
+         donde iban en btn-primary mientras la ventana no estaba hecha. */
+      __t.strVista('a4c'); await esp(150);
+      medStrainCambiarVista(); await esp(200);
+      const _enVista = _strainPaso() === 'vista';
+      const _botsV = bots();
+      ex.push(['(B4) en el paso dedicado a elegir ventana los tres tambien nacen neutros',
+        _enVista && _botsV.length === 3 &&
+        _botsV.every(b => b.className.indexOf('btn-primary') < 0),
+        'paso=' + _strainPaso() + ' clases=' + _botsV.map(b => b.className).join(' / ')]);
+      medStrainSeguirEnVista(); await esp(180);
 
       /* ── (C) 1f: la salida «Elegir otro cineloop» en el paso de trazado ── */
       ex.push(['(C1) «Elegir otro cineloop» esta en el paso de trazado',
@@ -168325,7 +168436,14 @@ caso('TC-1085', 'Lote 14 (TAREA 1): el Strain VI usa el cineloop abierto, los bo
       await trazar(tri(300,440,100,100,300)); medStrainConfirmar(); await esp(160);
       ex.push(['(F0) DENOMINADOR: la A4C vuelve a tener su diastole',
         !!_strain.vistas.a4c.d, 'd=' + !!_strain.vistas.a4c.d]);
-      await medStrainEmpezarDeNuevo(); await esp(200);
+      /* ⚠️ POR EL BOTON Y NO POR LA FUNCION: lo que hay que fijar es a QUE se ata «Empezar de
+         nuevo», porque el cambio de esta tarea es justamente ese cableado. Llamando a la funcion
+         directo, volver a atar el boton al reseteo COMPLETO pasaba en verde. */
+      const _bReset = document.getElementById('cine-str-reset');
+      ex.push(['(F0b) DENOMINADOR: el boton «Empezar de nuevo» esta en el panel',
+        !!_bReset, 'boton=' + !!_bReset]);
+      if (_bReset) _bReset.click();
+      await esp(260);
       const RC = _strainCalcular();
       ex.push(['(F1) «Empezar de nuevo» reinicia la ventana en curso y NO toca la otra ni el bulls eye',
         !_strain.vistas.a4c.d && !!(_strain.vistas.a2c.d && _strain.vistas.a2c.s) &&
@@ -168333,15 +168451,28 @@ caso('TC-1085', 'Lote 14 (TAREA 1): el Strain VI usa el cineloop abierto, los bo
         'a4c=' + !!_strain.vistas.a4c.d + ' a2c=' + !!_strain.vistas.a2c.d +
         ' terr=' + (RC && RC.terr.length)]);
 
-      /* ── (G) 1e: «Rehacer este trazado» ── */
-      await trazar(tri(300,440,100,100,300)); await esp(150);
+      /* ── (G) 1e: «Rehacer este trazado» ──
+         ⚠️ CON ALGO CONFIRMADO EN LA VENTANA EN CURSO, que es lo que de verdad hay que proteger:
+         sin eso apuntaba a una ventana ya vacia y borrarla no cambiaba nada observable. Se traza de la A4C otra vez y recien despues se rehace. */
+      /* ⚠️ LA VENTANA EN CURSO QUEDA A MEDIO MEDIR A PROPOSITO: con el par COMPLETO el panel pasa
+         a «¿Agregás otra vista?» y esa rama no emite ninguna salida de trazado. Asi que se confirma
+         la DIASTOLE de una tercera ventana -la A3C, vacia- y se deja un trazado pendiente encima:
+         ahi lo que se protege es algo real. */
+      __t.strVista('a3c'); await esp(170);
+      await trazar(tri(300,440,100,100,300)); medStrainConfirmar(); await esp(190);
+      const _parA4C = !!_strain.vistas.a3c.d;
+      await trazar(tri(300,440,90,90,280)); await esp(150);
       const hayPend = !!_strain.pendiente;
       const hayBot = !!document.getElementById('cine-str-rehacer');
-      medStrainRehacerTrazado(); await esp(150);
-      ex.push(['(G1) «Rehacer este trazado» borra SOLO lo pendiente',
-        hayPend && hayBot && !_strain.pendiente &&
+      medStrainRehacerTrazado(); await esp(170);
+      ex.push(['(G1) «Rehacer este trazado» borra SOLO lo pendiente, y el par confirmado de ESTA ' +
+        'ventana y el de la otra siguen',
+        _parA4C && hayPend && hayBot && !_strain.pendiente &&
+        !!_strain.vistas.a3c.d &&
         !!(_strain.vistas.a2c.d && _strain.vistas.a2c.s),
-        'pend=' + hayPend + ' boton=' + hayBot + ' quedo=' + !!_strain.pendiente]);
+        'dA3C=' + _parA4C + ' pend=' + hayPend + ' boton=' + hayBot +
+        ' a3cSigue=' + !!_strain.vistas.a3c.d +
+        ' a2cSigue=' + !!(_strain.vistas.a2c.d && _strain.vistas.a2c.s)]);
 
       /* ── (H) 1f: «Volver al trazado» desde la lista, sin perder nada ── */
       medStrainOtroLoop(); await esp(190);

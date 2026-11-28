@@ -153245,7 +153245,14 @@ function _strainPanel() {
       ? ' <button type="button" class="btn btn-ghost" data-str-quitar="' + V.k + '" ' +
         'title="Quitar la ventana ' + E(V.k.toUpperCase()) + ' — las otras no se tocan" ' +
         'aria-label="Quitar la ventana ' + E(V.k.toUpperCase()) + '" ' +
-        'style="padding:1px 7px;font-size:10px;min-height:0;">Quitar</button>'
+        /* ⚠️ SIN `min-height:0`, A PROPOSITO: asi le aplica el piso tactil global de 44 px y la
+           fila crece a ese alto. Se probo al reves —un boton de 14 px para no engordar la columna,
+           que es lo que la TAREA 4 viene a achicar— y es el peor de los dos: este boton BORRA una
+           medicion del medico, y un destructivo de 14 px en una fila de tres es el que se aprieta
+           por error. Y la clase `med-fbot` —22 px visibles con 44 de area— tampoco sirve aca: las
+           tres filas se apilan con unos 22 px de alto, asi que dos areas de 44 se encimarian, que
+           es la cuenta que MEDIR-2 dejo escrita para el selector. */
+        'style="padding:2px 9px;font-size:10px;">Quitar</button>'
       : '';
     return '<div style="font-size:11px;line-height:1.6;' +
            ((extra && extra.tenue) ? 'opacity:.72;' : '') +
@@ -164013,10 +164020,13 @@ window._d2Visible = _d2Visible;
 const _D2_DISC_BASE =
   'Anotador del visor: mediciones manuales, NO escribe ningún campo del informe. Verificar antes de usar.';
 function _d2Disc() {
-  /* ⚠️ DECLARA QUE NO QUEDA GUARDADO EN NINGÚN LADO, y esto es una diferencia REAL con el cajón
-     Doppler, que sí tiene «💾 Guardar tabla» hacia la biblioteca. Acá no se agregó —no estaba en
-     el pedido— así que estos valores viven sólo en memoria y se pierden al recargar. El hermano
-     tiene artefacto y éste no: callarlo dejaría al médico suponiendo la misma salida. */
+  /* ⚠️ LÁPIDA — ESTE COMENTARIO DECÍA QUE EL CAJÓN 2D NO TENÍA FORMA DE GUARDAR, Y DESDE LA
+     TAREA 3 DEL LOTE 14 ES FALSO. Decía que el hermano Doppler «sí tiene 💾 Guardar tabla hacia
+     la biblioteca» y que acá no se había agregado porque no estaba en el pedido. Hoy hay UN solo
+     «Guardar en biblioteca» —`medGuardarMedidas`— que llama a los DOS dueños, cada uno con su
+     tabla y su nombre, así que las dos salidas existen y el pie ya no tiene que declarar una
+     asimetría que no hay. Lo que el pie sí declara es la distinción de abajo: los VALORES no son
+     campos del informe y no viajan con el estudio; la IMAGEN de la tabla sí queda. */
   /* ⚠️ LA SALVEDAD NO ES ADORNO: DOS DE ESTAS FILAS SÍ SOBREVIVEN. `vi.tsvi` y `vd.tsvd` son
      alias que viven en el cajón Doppler, así que entran en su «💾 Guardar tabla» y viajan a la
      biblioteca con su marca de origen. Decir «ninguna se guarda» a secas es la misma clase de
@@ -188715,8 +188725,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261128-1502';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1795888976938;                 /* eco-build-ms */
+const ECO_BUILD    = '20261128-1550';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1795891826623;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -188802,7 +188812,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261128-1502</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261128-1550</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

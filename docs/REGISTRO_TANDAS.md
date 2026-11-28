@@ -1,3 +1,82 @@
+## Lote 14 — el flujo del Strain VI, la calibración, un solo «Guardar» y menos texto (2026-11-28)
+
+**Sello** `v20261128-1550` · **md5** `c4b55dec` · **197.653** líneas · línea base `9dc1c9b`.
+**Cuatro commits, uno por tarea. Sin push: lo corre Maicol.**
+
+Lo que el médico vio probando el sitio publicado, y qué se hizo con cada cosa.
+
+| lo reportado | qué se midió | qué se hizo |
+|---|---|---|
+| con un cineloop abierto, Strain VI pide elegirlo de una lista | confirmado | el abierto **ES** el elegido, si tiene más de un cuadro |
+| la lista mezcla cuadros sueltos y tablas guardadas | confirmado: el filtro sólo descartaba el tipo `'fija'`, y una tabla se guarda con tipo `'doc'` | el predicado pasa a ser `_vEsFija`, que descarta **todo registro de un solo cuadro** |
+| los botones A4C/A2C/A3C se ven encendidos sin elegir ninguno | confirmado: iban en `btn-primary` mientras la ventana **no** estaba hecha | nacen neutros; el acento es de la ventana en curso |
+| al medir la sístole ya se ve el contorno de la diástole | confirmado | cada contorno en **su** cuadro mientras falta una fase; los dos juntos con el par completo |
+| «Empezar de nuevo» tira todo, incluso el bull's eye | confirmado | reinicia **sólo** la ventana en curso, y entran «Rehacer este trazado» y «Quitar» por ventana |
+| al agregar otra vista no hay forma de volver | confirmado | «‹ Elegir otro cineloop» en el paso de trazado y «‹ Volver al trazado» en la lista |
+| demasiado texto en la columna | confirmado | una línea por paso en los tres paneles; el detalle al globo ⓘ |
+| el cartel de calibración ocupa lugar en la columna | confirmado | sube a una línea corta al lado de «Etiqueta:» |
+| DOS «Guardar en biblioteca» que confunden, y los ⓘ se contradicen | confirmado: el del 2D decía «NO se guardan» al lado de su propio botón que las guarda | UNO de cada uno para los dos cajones, y un solo ⓘ sin contradicción |
+
+### Lo que cambió el diseño al medirlo
+
+- **`_medEscalaEn` no usa la calibración manual dentro de una región declarada no medible.** Así
+  que la puerta de calibración se acotó al punto tocado: sin eso mandaba a calibrar y el trazo se
+  rechazaba igual — dos gestos para el mismo «no se puede».
+- **`_medEscalaVelFalta` es el dueño único de «corresponde ofrecer calibrar la velocidad»**, y la
+  puerta tuvo que pasar por él: sin eso reintroducía un defecto cerrado —abrir la calibración de
+  una escala de **velocidad** sobre una imagen **2D**—.
+- **Las guías del momento del ciclo del LARS y del VD no estaban en sus globos**: se agregaron al
+  mudarlas, porque la mudanza no puede perder nada.
+- **`CeiboCine.listar` devuelve en orden de clave primaria —un uuid—**, así que con dos fichas
+  nuevas «la primera nueva» es una lotería: TC-251 pasó a buscar la suya por nombre.
+
+### Verificación
+
+**Cobertura:** TC-1085 a TC-1088, uno por tarea, los cuatro cayendo contra el commit anterior por
+condición y no por excepción. **ONCE casos adaptados y ninguno aflojado**, nueve con condiciones
+**INVERTIDAS**: TC-199, TC-200, TC-207 (TAREA 1), TC-889, TC-251 (TAREA 3), TC-204, TC-205, TC-1077
+(TAREA 4).
+
+**39 mutaciones dirigidas**, al menos dos por tarea, seis de ellas aplicando la regla **DE MÁS**
+—porque las condiciones que las matan son controles negativos—. En un worktree y nunca sobre el
+árbol vivo.
+
+**El diff** son **617** líneas agregadas y **146** quitadas en `index.html`, de las que **305** son
+código de verdad, 290 comentario y 22 en blanco. **CERO** `innerHTML`, `eval(` y `new Function`
+nuevos, **CERO** claves, **CERO** `<input>`, `<select>` y `<textarea>` nuevos —cero campos
+guardados nuevos y las **457** columnas quietas por construcción— y **UN** id nuevo en el marcado,
+`cine-cal-nota`, que es un `span` y no un control. **Y cero cortes clínicos, cero umbrales y cero
+fórmulas.**
+
+### Verificación
+
+**La suite completa NO se corrió, por orden expresa.** Se corrió la **banda relacionada** —el visor,
+la biblioteca, la medición, el SGL y la banda del pendrive entera—, seleccionada por el **patrón del
+propio cuerpo** de cada caso y no a ojo: **186/194, con los 194 ejecutados en CINCO lotes**, ningún
+lote cortado por tiempo y el md5 de `index.html` **idéntico** al abrir y al cerrar (`c4b55dec`).
+
+**Los OCHO rojos quedan caracterizados y ninguno es de este lote**: **TC-1000**, **TC-244**,
+**TC-551**, **TC-791**, **TC-899** y **TC-900** son los que la orden declara; **TC-1007** y
+**TC-1013** no estaban en ninguna lista y se midieron de las dos formas que esta casa manda, con el
+mismo archivo de casos y sólo el `index.html` distinto: **TC-1007** pasa **2/2** aislado y su lote 4
+contra `9dc1c9b` sale **rojo igual** —sensibilidad de lote preexistente—, y **TC-1013** pasa **3/3**
+aislado y es **intermitente en los DOS árboles** —el grupo de cinco que lo rompe da rojo y verde en
+la base y verde y rojo en el vivo, dos corridas de cada lado—. **Ninguno de este lote.**
+
+**CINCO casos más adaptados, los cinco que destapó la banda**: TC-208, TC-236, TC-257, TC-264 y
+TC-1021 → **L14-g**. **Los nueve —los cuatro nuevos y los cinco— caen 0/9 contra `9dc1c9b`.**
+
+**Semgrep 126 WARNING / 0 ERROR**, la línea base exacta. **Sin huérfanos nuevos.** **17 de 17**
+bloques de JS inline parsean. **CELULAR: 38 ALTA**, la línea base exacta.
+**TRES anchos** (1440×900, 900×800, 390×844) de lo que cambió: el aviso visible, dentro de la
+pantalla y al lado de «Etiqueta:» en los tres; **SEIS** botones de **44 px exactos**; **UN**
+«Limpiar», **UN** «Guardar en biblioteca» y **UN** globo; cero textos recortados y cero errores de
+consola y de página. El control contra `9dc1c9b` reproduce las premisas —el aviso no existe, cinco
+botones, **DOS** «Limpiar» y **DOS** «Guardar»— y el desplazamiento de 30 px a 900 px es
+**preexistente**, idéntico en los dos árboles.
+
+Lo declarado, en **L14-a** a **L14-i**.
+
 ## Lote BIB-1 — el índice de la miniatura de la biblioteca: cada una abría otro archivo (2026-11-28)
 
 **Sello** `v20261128-1227` · **md5** `72f3013e` · **197.182** líneas · línea base `0c59a41`.

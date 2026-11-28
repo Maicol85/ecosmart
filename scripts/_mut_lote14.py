@@ -100,17 +100,20 @@ MUT = [
  ('20 DE MAS: el aviso nombra una guia y su folio', 'TC-1086',
   "      corto: 'Antes de medir, calibrá la escala: trazá una distancia conocida y escribí sus milímetros.',",
   "      corto: 'Antes de medir, calibrá la escala (ASE 2015, Tabla 4, folio 12).',"),
+ # ** REAPUNTADA: la primera version insertaba accion '2d' ANTES de corto, y el literal ya
+ # trae accion null mas abajo -- en JS la ULTIMA clave repetida gana, asi que era EQUIVALENTE y
+ # sobrevivio sin probar nada. Hoy cambia el valor que de verdad se lee.
  ('21 el eje del tiempo pasa a ofrecer una calibracion que no existe', 'TC-1086',
-  "        corto: 'Esta imagen no trae el eje del tiempo, y ese no se puede fijar a mano.',\n        txts: ['Esta imagen no declara la escala del eje horizontal, que es el del tiempo.',",
-  "        accion: '2d',\n        corto: 'Esta imagen no trae el eje del tiempo, y ese no se puede fijar a mano.',\n        txts: ['Esta imagen no declara la escala del eje horizontal, que es el del tiempo.',"),
+  "               'Se mide sobre un Doppler espectral o un modo M del ecógrafo, que sí la traen.'],\n        accion: null",
+  "               'Se mide sobre un Doppler espectral o un modo M del ecógrafo, que sí la traen.'],\n        accion: '2d'"),
 
  # == TAREA 3 ==
  ('22 vuelven los DOS «Guardar» y los DOS «Limpiar», uno por cajon', 'TC-1087',
   "  if (!_medBotonesEnDop()) h += _medAccionesHTML('d2', null, F.length);",
   "  h += _medAccionesHTML('d2', null, F.length);"),
- ('22b los botones se emiten siempre en el cajon Doppler, tambien escondido: desaparecen', 'TC-1087',
-  "  if (_medBotonesEnDop()) h += _medAccionesHTML('dop', _faltaTxt, F.length || S.length);",
-  "  h += _medAccionesHTML('dop', _faltaTxt, F.length || S.length);"),
+ ('22b con el Doppler escondido NO se emite ninguna fila: ni ahi ni en el 2D', 'TC-1087',
+  "  if (!_medBotonesEnDop()) h += _medAccionesHTML('d2', null, F.length);",
+  "  if (false) h += _medAccionesHTML('d2', null, F.length);"),
  ('23 el gesto unico guarda SOLO la ficha Doppler: la tabla 2D se pierde', 'TC-1087',
   "  try { if (_d2HayValores()) { algo = true; await d2GuardarBiblioteca(); } } catch (e) {}",
   "  void 0;"),

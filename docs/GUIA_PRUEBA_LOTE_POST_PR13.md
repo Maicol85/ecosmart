@@ -197,3 +197,117 @@ no pausar el video.
 
 Decime **cuál paso** y **qué viste**. Todo lo de este lote está en commits locales, **sin push**:
 volver atrás es un comando.
+
+---
+
+# Lote 14 (2026-11-28) — cuatro pasos nuevos
+
+Estos cuatro son de la tanda del **28/11 a la tarde**, la que rehízo el flujo del Strain VI. Van
+después de los de arriba y cada uno es de una tarea.
+
+---
+
+## L14-1 · Strain VI: ya no pide elegir el cineloop, y se puede corregir
+
+1. Abrí un **cineloop** del pendrive —uno de verdad, de muchos cuadros— y tocá **Medir**.
+2. Si la imagen no trae escala, tocá la imagen: te lleva a calibrar (eso es el paso L14-2).
+3. Tocá **Deformación → Strain VI**.
+
+**Qué tiene que pasar:**
+
+- **NO** aparece la lista de cineloops: el panel abre **directo** en el trazado, con la fila
+  **«Ventana: A4C A2C A3C»** arriba.
+- Los tres botones de ventana se ven **apagados** (grises). Ninguno azul.
+- Tocá **A4C**: ése y sólo ése queda **azul**.
+- Trazá la **diástole** y apretá «Confirmar diástole». Movete de cuadro y trazá la **sístole**.
+  ⚠️ **Mientras falta una fase, el contorno de la otra NO se ve en este cuadro.** Con las **dos**
+  medidas, los dos se dibujan juntos: ahí es cuando hay algo que comparar.
+- Con el par listo, en la fila de **A4C** aparece un botón chico **«Quitar»**.
+
+**Ahora probá las salidas, en este orden:**
+
+4. Empezá a trazar algo y apretá **«Rehacer este trazado»** → se borra **sólo** lo que estabas
+   dibujando. El bull's eye y la A4C siguen.
+5. Apretá **«Empezar de nuevo en A4C»** → pregunta, y al aceptar borra **sólo la A4C**. Las otras
+   ventanas y el bull's eye **no se tocan**.
+6. Tocá **«➕ Sí, agregar otra vista»** → ahí **sí** aparece la lista.
+   ⚠️ **Mirá la lista con atención: tiene que traer SOLO cineloops.** Ningún «Cuadro 110 de
+   161 · 1 cuadros», ninguna «Medición», ningún «Doppler — Aórtica». Eso era lo que hacía que
+   «no reprodujera» y dijera «1 / 1».
+7. En la lista, apretá **«‹ Volver al trazado»** → vuelve sin elegir nada y **sin perder** lo
+   confirmado.
+8. Elegí otro cineloop real, y una vez ahí apretá **«‹ Elegir otro cineloop»** → vuelve a la lista.
+   Lo confirmado en la otra ventana **sigue**.
+
+**Si algo de esto borra el bull's eye o una ventana que no era, pará y avisá.**
+
+---
+
+## L14-2 · La calibración: el aviso arriba, y vuelve sola a tu herramienta
+
+1. Abrí una imagen **que no traiga escala** (una captura de pantalla, o un archivo sin la regla
+   declarada) y tocá **Medir**.
+2. Elegí una herramienta que necesite escala: **Simpson**, **Área** o **Strain VI**.
+
+**Qué tiene que pasar:**
+
+- Arriba, **a la derecha del cuadro «Etiqueta:»**, aparece una línea corta en amarillo:
+  «⚠️ Antes de medir, calibrá la escala…». **Ya no ocupa lugar en la columna de medidas.**
+- **Tocá la imagen para medir.** La herramienta que tenías se apaga, la app pasa **sola** a
+  **Distancia** en modo calibrar, y el aviso sigue arriba.
+- Marcá dos puntos de una distancia conocida y escribí los **milímetros**.
+- **Al aceptar, la app vuelve SOLA a la herramienta que habías elegido** y el aviso **desaparece**.
+- Nada de lo que tenías trazado se perdió.
+
+**Probá también:**
+
+- Sobre una imagen que **sí** trae su escala: **no** sale ningún aviso y el trazado arranca
+  derecho. Y «Recalibrar» ahí **no** trae el aviso de vuelta.
+- Sobre un **Doppler espectral** sin escala de velocidad, con la herramienta **Velocidad**: el
+  aviso dice que falta la **escala de velocidad** y tocar la imagen te lleva a calibrarla.
+- Sobre una imagen donde el **eje del tiempo** no viene en el archivo, con **Tiempo** o **VTI**: el
+  aviso lo **dice** —ese eje no se puede fijar a mano— y la herramienta **no** cambia.
+
+---
+
+## L14-3 · Un solo «Guardar en biblioteca» y un solo «Limpiar»
+
+1. Con un estudio abierto, medí **algo de Doppler** (por ejemplo la Vmax aórtica) y **algo de 2D**
+   (por ejemplo el DDVI).
+
+**Qué tiene que pasar:**
+
+- En la columna hay **UN** botón «💾 Guardar en biblioteca», **UN** «🗑️ Limpiar» y **UN** ⓘ. Ya no
+  hay uno debajo de «Elegí una válvula…» y otro debajo de «Elegí un grupo…».
+- Abrí el **ⓘ**: dice qué se guarda y qué no, **sin contradecirse**. Ya no dice «estas mediciones
+  NO se guardan» al lado de un botón que las guarda.
+- Apretá **«Guardar en biblioteca»** y andá a **Imágenes → Archivos del estudio**: tienen que
+  aparecer **las dos** tarjetas, «Doppler — …» y «2D — …», con su hora. **Nada de lo que medías se
+  pierde.**
+- Apretá **«Limpiar»**: **pregunta** y **nombra** lo que va a borrar, estructura por estructura.
+  Cancelá: no se borra nada. Aceptá: se borran **las dos** tablas.
+  ⚠️ **Esto es más amplio que antes**: antes cada «Limpiar» se llevaba sólo la válvula o el grupo
+  que tenías abierto. Hoy se lleva todo lo medido en esa imagen, y por eso pregunta nombrándolo.
+- Las tarjetas que ya guardaste en la biblioteca **no se tocan**.
+
+---
+
+## L14-4 · Menos texto en la columna
+
+1. Entrá a **Strain VI**, después a **LARS** y después a **Strain VD**.
+
+**Qué tiene que pasar, en los tres:**
+
+- Cada paso es **una línea corta**: qué paso es, en qué fase pausar y por dónde trazar.
+- El recuadro de colores con «Momento correcto para diástole / sístole» y sus tres renglones
+  **ya no está en la columna**.
+- Al lado del paso hay un **ⓘ**. Abrilo: ahí están el momento del ciclo, la advertencia de que el
+  orden de los rótulos importa y las notas de método. **No se perdió nada, sólo se movió.**
+- **Lo que sigue a la vista**, y tiene que seguir:
+  - el **descargo** de método, junto al resultado («dos contornos manuales», «no se integra al
+    informe firmado»);
+  - en el **Strain VD**, el aviso **«No incluyas el septo interventricular»**;
+  - los avisos de **lo que está pasando**: «Trazado listo», «Cambiaste de cuadro», «Cambiaste de
+    imagen».
+
+**Si falta alguno de esos tres, pará y avisá**: son los que evitan un error, no notas de método.
