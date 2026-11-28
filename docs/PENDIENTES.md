@@ -40,6 +40,72 @@ se leen 20-80 lineas con `sed -n`.
 > hipótesis de la orden medidas una por una, está en **`docs/INVENTARIO_P37.md`**; el mapa, en
 > **`docs/mapa/pant37-what-if.md`**.
 
+## Lote BIB-1 — el índice de la miniatura de la biblioteca (2026-11-28)
+
+Causa raíz corregida en `36a23c4`; el mapa está en `docs/mapa/bib1-indice-miniaturas.md`.
+
+### BIB1-a — CERRADO: L13-h, la banda del pendrive, corrida con el disco puesto
+
+**El pendrive `DISK_IMG` estaba montado en esta tanda**, así que los diecisiete casos que
+dependen de él —TC-181 a TC-197— se corrieron y son cobertura. Es lo que **L13-h** dejó pendiente,
+y queda cerrado.
+
+Y el defecto de este lote se reprodujo y se verificó con los **DICOM reales** del pendrive, por el
+camino del médico: importar, guardar, abrir la biblioteca y tocar cada miniatura. **Sólo lectura:
+los archivos se sirven por el servidor local de la sonda y la página los baja con `fetch`; no se
+copió uno solo al repositorio.**
+
+### BIB1-b — cuando el contorno no se puede medir, no se dice por qué
+
+Medido con una imagen cuyas regiones son **espectrales** —un Doppler—: el contorno **se dibuja**,
+registra sus puntos, y al soltar **se descarta sin un solo aviso**. `_strainAceptar` devuelve su
+motivo y `_medAreaUp` lo pasa a `avisoProp`, pero sobre una región espectral la cadena no llega
+ahí: `_medAreaValidar` corta antes.
+
+**Para el médico eso se vive como «no logro trazar el contorno»**, y es exactamente lo que
+reportó — aunque la causa de este lote era otra: lo que la miniatura le abría no era su cineloop.
+
+**No se tocó**, y es deliberado: la orden de este lote acota a la causa del defecto reportado, y
+agregar un aviso donde hoy no hay ninguno es contenido nuevo. **Lo decide el médico.** Lo fija
+TC-1083 (D1) como control: si algún día empieza a avisar, ese control sigue en verde y hay que
+agregarle la condición del aviso.
+
+### BIB1-c — una mutación EQUIVALENTE, declarada con su medición
+
+Del barrido de 10, una resultó equivalente y se reapuntó. La razón importa:
+
+**Quitarle el `idNodo &&` a la guarda del enganche.** Medido: el marcado emite `data-cine-id`
+**si y sólo si** `f.id` —es un ternario sobre `f.id` en la misma línea del `div`—, así que una
+ficha sin id produce `idNodo` vacío **y** `String(f.id || '')` vacío, y la comparación da falso por
+los dos lados. **El `idNodo &&` es redundante hoy** y queda como defensa para el día que una
+tarjeta se emita sin el atributo teniendo id.
+
+Y otras dos lo fueron en su primera forma, las dos medidas: mutar `esCine` para que **ninguna**
+ficha cayera en el grupo de cineloops —con **un** solo grupo el defecto no existe, y que el
+arreglo sea inmune al reparto es justo lo que vino a conseguir— y dejar sin número a los
+`cinepend`, que **ninguno** de los cinco casos tiene en su escena.
+
+### BIB1-d — lo que no se pudo precisar del reporte, declarado
+
+El médico reportó que su biblioteca tenía **dos registros con el mismo nombre, `Q9JG9U02`**, los
+dos de 161 cuadros y 16 MB. Con dos nombres iguales **no se puede saber cuál de los dos le abrió**
+la miniatura 2, así que la frase «abre el cineloop correcto pero no reproduce» no se pudo atribuir
+a un archivo concreto.
+
+**Lo que sí quedó medido**, con los dos cineloops reales abiertos por su propio id: los dos
+**reproducen** —`Q9JGBP12` de `1 / 41` a `9 / 41` y `Q9JG9U02` de `1 / 161` a `36 / 161`— y en los
+dos **se traza** el contorno del strain. Y el play funciona **también con la medición activa**. O
+sea que lo que no reproduce es un registro de **un** cuadro, que es lo que el defecto del índice le
+abría. No se inventó una cuarta causa.
+
+### BIB1-e — la suite completa no se corrió, por orden expresa
+
+Se corrió la **banda relacionada**: el visor, la biblioteca del estudio, la medición y la banda del
+pendrive entera, seleccionadas por el **patrón del propio cuerpo** de cada caso y no a ojo
+(`scripts/_lotes_bib1.sh`). Los demás **no se ejecutaron**.
+
+---
+
 ## PR13 — el mapa de strain por territorios del visor: la leyenda y los seis sectores (2026-11-25)
 
 > Sello **`v20261125-0728`**, md5 **`a1b7f9a3`**. Línea base **`e4ee124`** (cierre de PR12).
@@ -138,6 +204,10 @@ identificar y **sólo el reservorio es confiable** — sin bloquear nada.
 pedir el tercero como opcional. Hoy no: los tres son obligatorios.
 
 ### L13-h — el pendrive DISK_IMG no estaba montado en esta corrida
+
+⚠️ **CERRADO el 2026-11-28 por el lote BIB-1 (BIB1-a): la banda TC-181 a TC-197 se corrio con el
+disco PUESTO.** El texto de abajo queda como estaba, porque es el registro de lo que esa corrida
+midio en su momento.
 
 **Los DIECISIETE casos que dependen de él —TC-181 a TC-197— NO prueban nada en la verificación de
 este lote y no son cobertura.** El arnés lo dice: «no se encontró /Volumes/DISK_IMG/GEMS_IMG: quedó

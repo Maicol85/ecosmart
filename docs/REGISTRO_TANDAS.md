@@ -1,3 +1,131 @@
+## Lote BIB-1 — el índice de la miniatura de la biblioteca: cada una abría otro archivo (2026-11-28)
+
+**Sello** `v20261128-1227` · **md5** `72f3013e` · **197.182** líneas · línea base `0c59a41`.
+**Sin push: lo corre Maicol.**
+
+**UNA sola causa raíz y cuatro síntomas.** Regresión de **`cdfc823`** —la TAREA 2 de la tanda
+**P13**, del 22/11/2026—, **no del lote post-PR13**. La hipótesis (d) de la orden, confirmada por
+bisección.
+
+### Qué pasaba, y qué se midió
+
+| lo reportado | lo medido, con cuatro DICOM reales del pendrive |
+|---|---|
+| la miniatura de «161 cuadros» abre una imagen fija, «1/1» | **confirmado**: abre `memoria:Q9JGCAJM/1c` |
+| la de otro cineloop abre un cineloop que no reproduce | **confirmado**: abre el cineloop **equivocado**; y un registro de **un** cuadro dice «1/1» y no avanza |
+| «todas las imágenes que toco abajo abren otra cosa» | **confirmado**: **3 de 4** miniaturas, y **2 índices `data-strip-i` duplicados** |
+| no se puede trazar el contorno del strain | **consecuencia**: sobre regiones **espectrales** el contorno se dibuja y al soltar se descarta |
+| *(no reportado, y más grave)* | **la ✕ pedía borrar OTRO archivo del dispositivo: 2 de 4**, y el 📄 mandaba otro al informe |
+
+### La causa, en una línea
+
+`data-strip-i` **es**, por contrato, la posición en `fichas`, y el manejador resuelve
+`fichas[parseInt(...)]`. Hasta P13 la tira se dibujaba de **una** grilla —`fichas.map(tarjeta)`— y
+el índice que el `map` pasaba era justamente ése. La TAREA 2 de P13 la partió en **dos grupos** y
+cada uno pasó a `fs.map(tarjeta)`: **`Array.map` numera dentro de su propio arreglo**, así que los
+dos arrancan en 0 y el número dejó de significar lo que su contrato dice.
+
+⚠️ **Y CUÁL SE ABRE ES OTRA LOTERÍA EN CADA ESTUDIO**: `CeiboCine.listar` devuelve en orden de
+**clave primaria** —un uuid—, así que las fijas y los cineloops vuelven **intercalados**.
+
+⚠️ **POR QUÉ VIVIÓ SEIS DÍAS.** Sólo se ve si la tira dibuja algo que **no** sea un cineloop, y por
+la regla de **P9 (1.6)** la tira muestra lo que **no tiene casilla**: una fija importada **sí** la
+tiene. Hace falta una **captura**, un original cuyo slot se borró, o un documento. Medido: con tres
+cineloops y nada más, **3 de 3 correctas**; agregando dos fijas sin casilla, **1 de 4**.
+
+### La bisección, limpia
+
+| árbol | índices duplicados | miniaturas que abren la suya |
+|---|---|---|
+| `c047112` — P12, **antes** de P13 | **0** | **4 de 4** |
+| `cdfc823` — **P13 TAREA 2** | 2 | 1 de 4 |
+| `d3e08ed` — antes del lote post-PR13 | 2 | 1 de 4 |
+| `0c59a41` — HEAD | 2 | 1 de 4 |
+| **este lote** | **0** | **4 de 4** |
+
+⚠️ **Y LA PRIMERA COMPARACIÓN TENÍA UN FALSO POSITIVO PROPIO**: comparaba contra el **id**, y la vía
+`memoria` —`_cineAbrir` con el original que ya está en memoria— no recibe un id sino el loop, así
+que las dos fijas salían «MAL» en un árbol donde abrían **bien**. Hoy se compara por **nombre de
+archivo**, que las cuatro vías tienen.
+
+### El arreglo — dos capas
+
+**Capa 1 · el número tiene un solo dueño.** `fichas.forEach((f, k) => { f._i = k; })`, una vez,
+**antes** de cualquier reparto, y `tarjeta` lo **LEE** de la ficha. ⚠️ **No recibe el índice**: con
+un segundo parámetro, `fs.map(tarjeta)` se lo pasaría otra vez numerado dentro del grupo.
+
+**Capa 2 · la ficha resuelta tiene que SER la que la tarjeta dice ser.** Si el id del nodo no
+coincide, la tarjeta queda **sin manejadores** y lo dice en la consola. ⚠️ **Es la mitad que
+importa**: abrir, borrar o mandar al PDF el archivo equivocado **no tiene síntoma propio** —la
+miniatura se ve, el clic responde y lo que aparece es una ecografía del mismo paciente—.
+
+### Los otros tres síntomas no tienen causa propia, y está medido
+
+Sobre el archivo **correcto**: `Q9JGBP12` (41 cuadros) pasa de `1 / 41` a `9 / 41` y `Q9JG9U02`
+(161) de `1 / 161` a `36 / 161`; pausa; y **también reproduce con la medición activa**. Y se traza:
+`regsMedibles 1`, `calibrando false`, 17 puntos y el trazado **pendiente**.
+
+- **«no reproduce»** sale de un registro de **un** cuadro: el visor dice «1 / 1» y el contador no se
+  mueve aunque el temporizador arranque.
+- **«no se traza»** sale de que lo abierto era una fija de **Doppler**: ahí el eje horizontal es
+  tiempo y no hay strain que medir. ⚠️ **Y no dice por qué** → **BIB1-b**, declarado y no tocado.
+
+### Dos trampas de medición que esta tanda pagó
+
+⚠️ **`medHerramienta('strain')` CAE A `'dist'`** sin el módulo Deformación prendido: la primera
+corrida midió «no se puede trazar» con la herramienta **de distancia** puesta.
+
+⚠️ **UNA IMAGEN SIN NINGUNA REGIÓN PRENDE EL MODO CALIBRAR**, y ahí el arrastre no registra un
+punto. Censado sobre los **335 DICOM** del pendrive: **21 de los 22 multicuadro** declaran sus
+regiones, y el único que **no** es `Q9JGACOI` — justo el que una elección por tamaño agarra primero.
+
+Y una tercera, del arnés: **`pg.evaluate` con un STRING descarta el argumento**, así que la sonda
+devolvía vacío en los dos lados.
+
+### El diff
+
+**45 líneas agregadas y 1 quitada** en `index.html`, medido con `git diff --numstat` contra
+`0c59a41`, de las que **8 son código de verdad**, 34 comentario y 4 en blanco.
+
+**CERO** `innerHTML`, `eval(`, `new Function`, claves, `fetch`, `iframe` y `localStorage` nuevos.
+**CERO** `<input>`, `<select>` y `<textarea>` nuevos y **CERO ids nuevos** —no hay un solo `id="` en
+las líneas agregadas—, así que **cero campos guardados nuevos** y las **457** columnas quietas **por
+construcción**. **Semgrep 126 WARNING / 0 ERROR**, la línea base exacta.
+
+### Cobertura
+
+**CINCO casos nuevos, TC-1080 a TC-1084**, y los cinco **caen 0/5 contra `0c59a41`** con el mismo
+archivo de casos y sólo el `index.html` distinto, **por condición y ninguno por excepción**. Uno
+abre **cada tipo** de miniatura —fija DICOM, cineloop, documento—, uno mide la **✕ y el 📄**, uno la
+**reproducción**, uno el **trazado** y uno **tres órdenes de llegada**. **Ningún caso existente hubo
+que adaptar.**
+
+**10/10 MUTACIONES DIRIGIDAS MUERTAS**, en un worktree y **nunca** sobre el vivo, con el md5 del
+vivo **idéntico** antes y después y las diez anclas verificadas **ANTES** de correr: seis a la capa
+1, **tres a la capa 2 aplicadas DE MÁS** —porque las condiciones que las matan son controles
+negativos— y una a la otra forma de resolver la ficha, por su posición en el DOM.
+⚠️ **TRES SE REAPUNTARON POR EQUIVALENTES, las tres medidas** → **BIB1-c**.
+
+### Verificación
+
+**La suite completa NO se corrió, por orden expresa.** Se corrió la **banda relacionada** —el visor,
+la biblioteca, la medición y la banda del pendrive entera—, seleccionada por el **patrón del propio
+cuerpo** de cada caso: **183/189, con los 189 ejecutados en CINCO lotes y el md5 idéntico al abrir y al cerrar**.
+
+⚠️ **EL PENDRIVE ESTABA MONTADO, así que TC-181 a TC-197 se corrieron y son cobertura** — es lo que
+**L13-h** dejó pendiente, y **BIB1-a** lo cierra.
+
+**Semgrep 126 / 0**, la línea base. **17 de 17** bloques de JS inline parsean. **CELULAR: 38 ALTA, la línea base exacta**.
+**TRES anchos** de lo que cambió.
+
+Lo declarado, en **BIB1-a** a **BIB1-e**; el mapa, en `docs/mapa/bib1-indice-miniaturas.md`; las
+fichas, en `docs/mapa/tests-fichas-1080.md`; la guía manual gana su **paso 0** en
+`docs/GUIA_PRUEBA_LOTE_POST_PR13.md`; las sondas, en `scripts/_probe_bib0.mjs`, `_probe_bib0b.mjs`,
+`_probe_bib0c.mjs` y `_probe_bibpd.mjs`; el barrido, en `scripts/_mut_bib1.py`; el corredor de
+lotes, en `scripts/_lotes_bib1.sh`; el insertador de casos con su guardián, en
+`scripts/_casos_bib1.py`.
+
+
 ## Lote post-PR13 — ocho grupos: la captura del mapa, el copiado, los textos, el trazado, la vista, el LARS y el VD, la tabla del SGL y la pantalla completa (2026-11-28)
 
 **Sello** `v20261128-0316` · **md5** `c1c7de77` · **197.138** líneas · línea base `d3e08ed`.

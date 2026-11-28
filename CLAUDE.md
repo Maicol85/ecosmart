@@ -170,6 +170,7 @@ grep -nE '^#{1,4} ' docs/historial/CLAUDE_historial_2026-10-01.md > /tmp/idx.txt
 | **Tocar el «WHAT IF» de la estenosis aórtica**: el botón y su azul, las cuatro situaciones, el globo, el panel flotante con su arrastre, las fórmulas del flujo y del gradiente, el área que se abre con el flujo, o lo que le hace al dibujo 2D | `docs/mapa/pant37-what-if.md` |
 | **Tocar la ALINEACIÓN de las dos vistas del visor** —la plantilla única de barra, el «✕ Cerrar vista» de cada vista, el prefijo libre, la columna de 340 px con su corte de 1369 px—, **el RESULTADO integrado abajo y centrado**, **la TABLA que se muda a la columna de la vista activa**, **«+ Vista» con IMÁGENES FIJAS** —su marca, la deduplicación por nombre/cuadros/bytes o los homónimos distinguidos— o **el SIMPSON bloqueado en una vista de imagen fija** | `docs/mapa/medir4a-vistas-cierre.md` |
 | **Tocar el PANEL del visor** —el negro de los costados, el tope del modal, el selector FIJO con su scroller—, **la TABLA de una medida por fila** con su valor grande, **el GLOBO ⓘ del panel de medición**, **el orden del VI o el Diam TSVI en Aorta**, **los BOTONES de la barra y su contraste**, **la CALIBRACIÓN DE VELOCIDAD con dos valores** con su línea del cero y el modo M, **el FAC del VD** o **la banda de «Vmax pulmonar»** | `docs/mapa/medir3-panel-botones-calibracion.md` |
+| **Tocar la MINIATURA de la biblioteca del estudio** —qué archivo abre al tocarla, su ✕, su 📄, el índice `data-strip-i` con su dueño único y la guarda del enganche— | `docs/mapa/bib1-indice-miniaturas.md` |
 | **Tocar la BIBLIOTECA de imágenes o la GRILLA DEL PDF de la pestaña Imágenes** —las dos secciones, la ✕ de arriba contra la de abajo, con qué marca nace una imagen, el contador de fijas y cines, la tira que no repite lo que ya tiene casilla—, **el REPOBLADO de la reimpresión**, **la deduplicación de CINELOOPS**, **el registro de lo que ya entró y el cartel de las tres opciones**, o **la galería de «Imágenes guardadas» que se caía al marcar todo** | `docs/mapa/p9-biblioteca-pdf-duplicados.md` |
 | **Tocar la BURBUJA que queda al cerrar un cartel TERMINADO, la VENTANA DE SILENCIO de la app con su pestillo, la CADENCIA del sondeo ocioso, los CINCO botones del cartel de la tanda —los tres apagados y los dos vivos—, los NOMBRES que un dato tiene en el ecógrafo, las MINIATURAS de «Imágenes sin estudio» con el borrado de a una, o el mensaje de MEDIR una fija** | `docs/mapa/p7-burbuja-silencio-botones.md` |
 | **Tocar el CARTEL que sale con la PRIMERA imagen, la BURBUJA de abajo a la derecha, el texto que cuenta imágenes, cineloops, informes y los que no se pueden ver, las imágenes REPETIDAS, el ruteo por FORMATO de la vista previa y del visor, la tarjeta de los formatos que no se ven, los DATOS PARA EL ECÓGRAFO con su rótulo de cable o Wi-Fi y su carpeta compartida, el umbral de ESPACIO del puente, los NOMBRES de la fila de Permitir, o la COMPATIBILIDAD con un puente 1.3.x** | `docs/mapa/p6-tanda-burbuja-formatos.md` |
@@ -305,7 +306,22 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,20 MB / 197.138 líneas**, medido con `wc -c` y `wc -l` el 2026-11-28 al cierre del **lote post-PR13** (ocho grupos: la captura del mapa, el copiado a Pages, los textos, el retroceso del trazado, «Cambiar vista», el LARS y el strain del VD, la flecha del SGL y la pantalla completa del visor), sobre el árbol ya sellado: sello **`v20261128-0316`**, md5 **`c1c7de77`**.
+  sin frameworks. Hoy **14,20 MB / 197.182 líneas**, medido con `wc -c` y `wc -l` el 2026-11-28 al cierre del **lote BIB-1** (el índice de la miniatura de la biblioteca: cada una abría otro archivo), sobre el árbol ya sellado: sello **`v20261128-1227`**, md5 **`72f3013e`**.
+  El diff del lote BIB-1 son **45 líneas agregadas y 1 quitada** en `index.html`, medido con
+  `git diff --numstat` contra `0c59a41` **sobre el árbol ya sellado**, de las que **8 son código de
+  verdad**, 34 comentario y 4 en blanco — las 45 cierran exacto, y el filtro lleva el estado del
+  comentario de bloque.
+  Con **CERO** `innerHTML`, `eval(`, `new Function`, claves, contraseñas, `fetch`, `iframe` y
+  `localStorage` nuevos; **CERO** `<input>`, `<select>` y `<textarea>` nuevos y **CERO ids nuevos**
+  —no hay un solo `id="` en las líneas agregadas—, así que **cero campos guardados nuevos** y las
+  **457** columnas quietas **por construcción**. **Semgrep queda en su línea base exacta de 126.**
+  **Y CERO cortes clínicos, cero umbrales y cero fórmulas**: lo que cambia es **de qué archivo es
+  la tarjeta que se toca**.
+  ⚠️ **POR SEXAGÉSIMA NOVENA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó
+  de las dos formas que esta casa manda: `git show 0c59a41:index.html` da **197.138** líneas,
+  **14.198.023** bytes y el md5 **`c1c7de77`**, los tres idénticos a lo que el renglón decía, y el
+  sello del pie coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: 14,20 MB / 197.138 al cierre del **lote post-PR13** (ocho grupos: la captura del mapa, el copiado a Pages, los textos, el retroceso del trazado, «Cambiar vista», el LARS y el strain del VD, la flecha del SGL y la pantalla completa del visor), sello **`v20261128-0316`**, md5 **`c1c7de77`**.)
   El diff del lote son **683 líneas agregadas y 51 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `d3e08ed` **sobre el árbol ya sellado**, de las que **343 son código
   de verdad**, 312 comentario y 28 en blanco —las 683 cierran exacto, y el filtro lleva el estado
@@ -1864,6 +1880,38 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE BIB-1: `0c59a41`**, el cierre del **lote
+post-PR13** —sello `v20261128-0316`, md5 `c1c7de77`, 197.138 líneas—. **Es lo último que hay en
+`main`, y a la vez `origin/main`**: verificado, `git rev-parse origin/main` da **`0c59a41`** y
+`git rev-list --count origin/main..main` daba **CERO** al abrir esta tanda, o sea que el lote
+post-PR13 **ya está publicado** y el párrafo de más abajo, que declara `d3e08ed` y nueve commits
+sin pushear, es el registro de lo que ese lote midió en su momento y ya no es el estado de hoy.
+Los commits del lote BIB-1 quedan en `main` local **sin pushear**.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, que sólo se mueve al hacer `fetch` o `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit 0c59a41..main && git commit -m "Revertir el lote BIB-1: volver al arbol de 0c59a41" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout 0c59a41 -- index.html version.json && git commit -m "Volver index.html y version.json a 0c59a41" && git push origin main
+```
+
+⚠️ **PERO OJO CON ESTE REVERT EN PARTICULAR: devuelve el defecto que el lote vino a cerrar.**
+Volver a `0c59a41` deja otra vez cada miniatura de la biblioteca abriendo **otro archivo**, con la
+✕ pidiendo borrar el equivocado. Si hay que revertir, es mejor revertir **lo de arriba** y dejar
+`36a23c4` —el commit de la causa raíz, 8 líneas— en pie.
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan
+al día. No es un defecto de la app: es el caso haciendo lo suyo.
+
+**El punto de retorno que el lote post-PR13 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE POST-PR13: `d3e08ed`**, el cierre de la tanda
 **PR13** —sello `v20261125-0728`, md5 `a1b7f9a3`, 196.460 líneas—. **Es lo último que hay en
 `main` antes de este lote**; los **nueve** commits del lote quedan en `main` local **sin pushear**.
@@ -2078,6 +2126,164 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md`, textuales y en su orden. Se buscan con
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
+
+**El lote BIB-1 (2026-11-28) — el índice de la miniatura de la biblioteca: cada una abría otro
+archivo.** CUATRO commits. Sello **`v20261128-1227`**, md5 **`72f3013e`**, **197.182** líneas. Línea base
+**`0c59a41`**, el cierre del lote post-PR13 y a la vez `origin/main`.
+**Sin push: lo corre Maicol.**
+
+**UNA SOLA CAUSA RAÍZ Y CUATRO SÍNTOMAS, Y NO ES DEL LOTE POST-PR13.** Es regresión de
+**`cdfc823`** —la TAREA 2 de la tanda **P13**, del 22/11/2026—, confirmado por bisección: la
+hipótesis (d) de la orden. Las otras tres quedaron descartadas con su medición.
+
+**LA CAUSA, EN UNA LÍNEA.** `data-strip-i` **es**, por contrato, la posición en `fichas`, y el
+manejador de cada tarjeta resuelve `fichas[parseInt(card.getAttribute('data-strip-i'))]`. Hasta P13
+la tira se dibujaba de **una** grilla —`fichas.map(tarjeta)`— y el índice que el `map` pasaba era
+justamente ése. La TAREA 2 de P13 la partió en **dos grupos** —«Imágenes fijas» y «Cineloops»— y
+cada uno pasó a dibujarse con `fs.map(tarjeta)`: **`Array.map` numera DENTRO de su propio arreglo**,
+así que los dos arrancan en 0 y el número dejó de significar lo que su contrato dice. Resultado:
+**dos tarjetas con el mismo `data-strip-i`**, las dos resolviendo a la misma ficha.
+⚠️ **Y CUÁL SE ABRE ES OTRA LOTERÍA EN CADA ESTUDIO**: `CeiboCine.listar` usa
+`index('uuid').getAll(uuid)`, que devuelve en orden de **clave primaria** —un uuid aleatorio—, así
+que las fijas y los cineloops vuelven **intercalados**. Eso explica «1 y 3 abren otra cosa, 2 abre
+un cineloop».
+
+**LO MEDIDO CON CUATRO DICOM REALES DEL PENDRIVE, por el camino del médico** —importar, guardar,
+abrir la biblioteca y tocar cada miniatura—: **2 índices duplicados**, **3 de 4 miniaturas abriendo
+otro archivo**, la de **«161 cuadros» abriendo `memoria:Q9JGCAJM/1c`**, o sea **una imagen fija de
+un cuadro**, que es exactamente lo reportado. Y **dos cosas más graves que el reporte no nombra,
+porque no tienen síntoma propio: la ✕ pedía borrar OTRO archivo del dispositivo (2 de 4) y el 📄
+mandaba otro al informe firmado.**
+
+⚠️ **POR QUÉ VIVIÓ SEIS DÍAS EN PRODUCCIÓN SIN QUE NADIE LO VIERA.** Sólo se ve si la tira dibuja
+algo que **no** sea un cineloop, y por la regla de **P9 (1.6)** la tira muestra **lo que NO tiene
+casilla**: una fija DICOM importada **sí** la tiene —queda deduplicada por su `_dcmId`—. En un
+estudio de puros cineloops los dos grupos no existen a la vez y los índices coinciden por
+casualidad. Hace falta una **captura** —que entra al disco **sin** casilla, como P13 declara—, un
+original cuyo slot el médico borró, o un **documento**. Medido: con tres cineloops y nada más,
+**3 de 3 correctas**; agregando dos fijas sin casilla, **1 de 4**.
+
+**LA BISECCIÓN.** `c047112` (P12, **antes** de P13): **cero duplicados y 4 de 4 correctas**.
+`cdfc823` (P13 TAREA 2): **2 duplicados y 1 de 4**. `d3e08ed` (antes del lote post-PR13) y
+`0c59a41` (HEAD): igual. Este lote: **cero duplicados y 4 de 4**.
+⚠️ **Y LA PRIMERA COMPARACIÓN TENÍA UN FALSO POSITIVO PROPIO, que hubo que cerrar antes de creerle
+a la bisección**: comparaba contra el **id**, y la vía `memoria` —`_cineAbrir` con el original que
+ya está en memoria— no recibe un id sino el loop, así que las dos fijas salían «MAL» en un árbol
+donde abrían **bien**. Hoy se compara por **nombre de archivo**, que las cuatro vías tienen.
+
+**EL ARREGLO, EN DOS CAPAS.** La primera: **el número tiene un solo dueño** —`fichas.forEach((f, k)
+=> { f._i = k; })`, una vez, **antes** de cualquier reparto— y **`tarjeta` lo LEE de la ficha**.
+⚠️ **NO RECIBE EL ÍNDICE, y eso es lo que lo cierra**: con un segundo parámetro, `fs.map(tarjeta)`
+se lo pasaría otra vez numerado dentro del grupo y el defecto volvería sin que nada avise. Así el
+reparto en grupos —o en los que vengan— no puede volver a corromperlo.
+La segunda: **la ficha resuelta tiene que SER la que la tarjeta dice ser**; si el id del nodo no
+coincide, la tarjeta queda **sin manejadores** y lo dice en la consola.
+⚠️ **ES LA MITAD QUE IMPORTA, y es la que convierte un defecto silencioso en uno ruidoso**: abrir,
+borrar o mandar al PDF el archivo equivocado **no tiene ninguna señal propia** —la miniatura se ve,
+el clic responde, y lo que aparece es una ecografía del mismo paciente—. Mejor un toque que no hace
+nada que uno que borra otro archivo.
+⚠️ **Y PIDE `idNodo` ANTES DE COMPARAR**: el marcado emite `data-cine-id` **si y sólo si** `f.id`,
+así que un cineloop **adjuntado y sin guardar** no lo lleva; sin esa guarda quedarían mudos.
+
+**LOS OTROS TRES SÍNTOMAS NO TIENEN CAUSA PROPIA, Y ESTÁ MEDIDO.** Sobre el archivo **correcto**:
+`Q9JGBP12` (41 cuadros) pasa de `1 / 41` a `9 / 41` y `Q9JG9U02` (161) de `1 / 161` a `36 / 161`;
+pausa; y **reproduce también con la medición activa**. Y se traza: `regsMedibles 1`,
+`calibrando false`, **17 puntos** en el arrastre y el trazado **pendiente**, o sea el paso 1
+completo. Entonces **«no reproduce»** sale de un registro de **un** cuadro —ahí el visor dice
+**«1 / 1»** y el contador **no se mueve** aunque el temporizador arranque: es un reproductor sobre
+un archivo que no tiene nada que reproducir— y **«no se traza el contorno»** sale de que lo abierto
+era una fija de **Doppler**, donde el eje horizontal es tiempo y no hay strain que medir.
+⚠️ **Y AHÍ NO SE DICE POR QUÉ**: medido, **cero avisos** — el contorno se dibuja y al soltar se
+descarta en silencio. **No se tocó** y queda declarado en **BIB1-b**: agregar un aviso donde hoy no
+hay ninguno es contenido nuevo y lo decide el médico.
+⚠️ **Y LO QUE NO SE PUDO PRECISAR SE DECLARA EN VEZ DE INVENTARLO (BIB1-d)**: el reporte dice que
+la biblioteca tenía **dos registros con el mismo nombre `Q9JG9U02`**, los dos de 161 cuadros, así
+que **no se puede saber cuál de los dos abrió** la miniatura 2. No se inventó una cuarta causa.
+
+⚠️ **TRES TRAMPAS DE MEDICIÓN QUE ESTA TANDA PAGÓ, Y LAS TRES DIERON UN DENOMINADOR VACÍO.**
+(1) **`medHerramienta('strain')` CAE A `'dist'`** sin el módulo Deformación prendido
+(`localStorage.ett_deformacion = '1'`): la primera corrida midió «no se puede trazar» con la
+herramienta **de distancia** puesta. (2) **UNA IMAGEN SIN NINGUNA REGIÓN PRENDE EL MODO CALIBRAR**,
+y ahí `_medAreaDown` sale sin trazar — censado sobre los **335 DICOM** del pendrive, **21 de los 22
+multicuadro declaran sus regiones** y el único que **no** es `Q9JGACOI`, justo el que una elección
+por tamaño agarra primero. (3) **`pg.evaluate` con un STRING descarta el argumento**, así que la
+sonda devolvía vacío en los dos lados.
+⚠️ **Y una cuarta, de escritura: el acento grave dentro de mis propios comentarios**, por trigésima
+novena tanda seguida — **ocho** veces en el preludio del arnés y **dos** en el cuerpo de un caso.
+Lo que las cazó es el guardián de `scripts/_casos_bib1.py`, que cuenta los acentos graves y
+**aborta antes de escribir** exigiendo exactamente dos por caso.
+
+**EL DIFF son 45 líneas agregadas y 1 quitada** en `index.html`, medido con `git diff --numstat`
+contra `0c59a41`, de las que **8 son código de verdad**, 34 comentario y 4 en blanco. Con **CERO**
+`innerHTML`, `eval(`, `new Function`, claves, `fetch`, `iframe` y `localStorage` nuevos, **CERO**
+`<input>`, `<select>` y `<textarea>` nuevos y **CERO ids nuevos** —no hay un solo `id="` en las
+líneas agregadas—, así que **cero campos guardados nuevos** y las **457** columnas quietas **por
+construcción**. **Y cero cortes clínicos, cero umbrales y cero fórmulas**: lo que cambia es de qué
+archivo es la tarjeta que se toca.
+
+**COBERTURA: CINCO casos nuevos, TC-1080 a TC-1084**, y los cinco **caen 0/5 contra `0c59a41`** con
+el mismo archivo de casos y sólo el `index.html` distinto, **por condición y NINGUNO por
+excepción** —los diagnósticos nombran la causa: `indices=0,1,2,0,1,2`, `C1->F1`, `XC1->XF1`,
+`contador=1 / 1` y `cuadros=1`—. Uno abre **cada tipo** de miniatura, uno mide **la ✕ y el 📄**, uno
+la **reproducción**, uno el **trazado** y uno **tres órdenes de llegada**. **Ningún caso existente
+hubo que adaptar.**
+⚠️ **Y UNA CONDICIÓN SE ESCRIBIÓ Y SE SACÓ**: la primera versión de TC-1084 medía la segunda capa
+leyendo el **texto fuente** de `cineStripRender`, y eso es **tautológico** —pasaba porque mi propio
+comentario lo mencionaba—, que es la lección que MEDIR-5 ya dejó escrita.
+
+**10/10 MUTACIONES DIRIGIDAS MUERTAS**, en un worktree y **nunca** sobre el vivo, con el md5 del
+vivo **idéntico** antes y después (`72f3013e`) y las diez anclas verificadas **ANTES** de correr: seis
+a la capa 1, **tres a la capa 2 aplicadas DE MÁS** —las condiciones que las matan son controles
+negativos, y uno que ninguna mutación puede romper no prueba nada— y una a la otra forma de resolver
+la ficha, por su **posición en el DOM**, que es la que alguien escribiría y que vuelve a romperse
+con dos grupos.
+⚠️ **TRES SE REAPUNTARON POR EQUIVALENTES, las tres con su medición (BIB1-c)**: mutar `esCine` para
+que ninguna ficha cayera en el grupo de cineloops —con **un** solo grupo el defecto no existe, y
+que el arreglo sea inmune al reparto es justo lo que vino a conseguir—, quitarle el `idNodo &&` a la
+guarda —el atributo se emite si y sólo si hay id, así que la comparación da falso por los dos
+lados— y dejar sin número a los `cinepend`, que ninguno de los cinco casos tiene en su escena.
+
+**VERIFICACIÓN. LA SUITE COMPLETA NO SE CORRIÓ, POR ORDEN EXPRESA.** Se corrió la **banda
+relacionada**: los **189** casos cuyo cuerpo toca el visor, la biblioteca del estudio o la
+medición, **más la banda del pendrive entera**, seleccionados por el **patrón de su propio cuerpo**
+y no a ojo (`scripts/_lotes_bib1.sh`).
+****183/189**, con los **189 ejecutados****, en CINCO lotes, en UNA sola pasada sobre el árbol sellado, con el md5 de
+`index.html` **idéntico** antes y después (`72f3013e`).
+⚠️ **EL PENDRIVE `DISK_IMG` ESTABA MONTADO, así que los DIECISIETE casos que dependen de él —TC-181
+a TC-197— se corrieron y SON cobertura**: es lo que **L13-h** dejó pendiente y **BIB1-a** lo cierra.
+Los **SEIS** rojos quedan caracterizados y **ninguno es de esta tanda**: **TC-551**, **TC-1000** y
+**TC-900** son los que la orden declara —los dos primeros sensibles al lote y el tercero
+preexistente—; **TC-791** y **TC-899** son los que este archivo ya declara como preexistentes
+sensibles al lote (PANT-32, P9, PR12 y PR13); y **TC-244** es el que el **propio preludio del
+arnés** declara desde MEDIR-3 como un defecto de **aislamiento del suite** —«los cuatro verdes con
+--solo y rojos en el suite»—: medido, **pasa 3 de 3 corrido aislado**, con el diagnóstico
+`192,153 0x0`, o sea el canvas sin geometría porque un caso anterior del lote se lo dejó así.
+**Ningún rojo nuevo**, y **los cinco casos nuevos y la banda del pendrive entera en verde**.
+**Semgrep 126 WARNING / 0 ERROR**, la línea base exacta, sin un aviso nuevo. **Sin huérfanos
+nuevos.** **17 de 17** bloques de JS inline parsean. **CELULAR: 38 ALTA, la línea base exacta**.
+**TRES ANCHOS** de lo que cambió: 1440, 768 y 390 px, con **6 de 6** miniaturas abriendo la suya en los tres, cero índices duplicados, las dos secciones en su lugar, la tarjeta en **150 × 167 px** idéntica en los tres, **cero** desplazamiento horizontal del documento, **cero** tarjetas fuera de la pantalla, **cero** botones por debajo de 44 px y **cero** errores de consola y de página. A 390 px envuelve en cuatro filas en vez de dos, que es lo correcto.
+
+⚠️ **LA MUDANZA DE «ESTADO VIGENTE» A `docs/archivo/` TAMPOCO SE HIZO**, por vigésima novena tanda
+seguida, y se declara en vez de dejarlo pasar: la orden acotaba a este defecto y decía
+expresamente «no mezcles nada que no sea este defecto». Lo que hay que mudar hoy es todo lo
+anterior al **lote post-PR13**.
+
+⚠️ **Y UN ANÁLISIS DE VARIANTES, porque esta clase de defecto ya se había pagado antes.** Censados
+los **cuatro** lugares del archivo que escriben un índice en un atributo del DOM y lo vuelven a
+leer: `data-frase-i` y el `data-i` del importador DICOM resuelven contra **la misma** lista de la
+que salen —no sufren—, y **`data-vti-i` del visor es la misma clase de defecto, arreglado por
+MEDIR-6** con estas palabras: «con el de la lista filtrada el botón asigna **otra medición del
+paciente**, en silencio». Es la **segunda vez** que esta casa paga que un índice de una sublista se
+use contra la lista entera. **La regla que queda: un índice que viaja por el DOM se escribe en la
+lista que lo va a resolver, y nunca en una proyección de ella.** El censo está en el § 7 del mapa.
+
+Lo declarado, en **BIB1-a** a **BIB1-e** —con **L13-h CERRADO**—; el mapa, en
+`docs/mapa/bib1-indice-miniaturas.md`; las fichas, en `docs/mapa/tests-fichas-1080.md`; la guía
+manual gana su **paso 0** en `docs/GUIA_PRUEBA_LOTE_POST_PR13.md`; las sondas, en
+`scripts/_probe_bib0.mjs` (sintético), `_probe_bib0b.mjs` y `_probe_bib0c.mjs` (reproducir y
+trazar) y `_probe_bibpd.mjs` (los DICOM del pendrive, sólo lectura); el barrido, en
+`scripts/_mut_bib1.py`; el corredor de lotes, en `scripts/_lotes_bib1.sh`; el insertador de casos
+con su guardián, en `scripts/_casos_bib1.py`.
 
 **El lote post-PR13 (2026-11-28) — ocho grupos: la captura del mapa, el copiado a Pages, los
 textos, el retroceso del trazado, «Cambiar vista», el LARS y el strain del VD, la flecha del SGL y

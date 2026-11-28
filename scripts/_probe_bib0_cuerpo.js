@@ -126,6 +126,20 @@
     }
     R.correctas = R.tarjetas.filter(t => t.coincide).length;
     R.equivocadas = R.tarjetas.filter(t => !t.coincide).length;
+    /* ── geometria de la tira, por ancho ── */
+    R.secciones = [...cont.querySelectorAll('div')]
+      .filter(d => /^(IM.GENES FIJAS|CINELOOPS)$/i.test((d.textContent || '').trim()))
+      .map(d => (d.textContent || '').trim()).join(' | ');
+    R.anchoTarjeta = cards.length ? Math.round(cards[0].getBoundingClientRect().width) : 0;
+    R.altoTarjeta = cards.length ? Math.round(cards[0].getBoundingClientRect().height) : 0;
+    R.filas = (function () { const ys = {}; cards.forEach(c => {
+        ys[Math.round(c.getBoundingClientRect().top)] = 1; }); return Object.keys(ys).length; })();
+    R.scrollXdoc = Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    R.tarjetasFuera = cards.filter(c => { const b = c.getBoundingClientRect();
+      return b.right > document.documentElement.clientWidth + 1 || b.left < -1; }).length;
+    R.botonesChicos = (function () { let n = 0;
+      cont.querySelectorAll('button').forEach(b => { const r = b.getBoundingClientRect();
+        if (r.width > 0 && (r.width < 44 || r.height < 44)) n++; }); return n; })();
   } catch (e) { R.err.push('EXC ' + String(e && e.message || e).slice(0, 300)); }
   try { if (typeof toastOrig !== 'undefined') { window.toast = toastOrig; window.confirm = confOrig; window.alert = alertOrig; } } catch (e) {}
   return R;

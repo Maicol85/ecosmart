@@ -5,6 +5,43 @@ consola: todo se ve en pantalla.
 
 ---
 
+## 0 · Antes que nada: tocá CADA miniatura de la biblioteca
+
+**Este paso va primero porque es el que encontró el defecto del lote BIB-1 (28/11/2026): cada
+miniatura abría OTRO archivo.**
+
+1. Abrí un estudio **guardado** que tenga de todo en la biblioteca: imágenes fijas del pendrive,
+   **al menos una captura** o una imagen cuyo espacio del informe hayas borrado con la ✕ de la
+   grilla, y **dos o tres cineloops**.
+   ⚠️ **La captura o la fija sin espacio en el informe es la parte que importa.** Con **sólo**
+   cineloops el defecto no se veía: hace falta que la zona de abajo tenga las dos secciones
+   —«IMÁGENES FIJAS» **y** «CINELOOPS»— a la vez.
+2. Andá a **Imágenes** y bajá hasta **«🎞️ Archivos del estudio»**.
+3. **Tocá cada miniatura, una por una, en las dos secciones.** Después de cada una, cerrá el
+   visor y seguí con la siguiente.
+
+**Qué tiene que pasar, en cada una:**
+
+- La que dice **«▶️ N cuadros»** abre un **cineloop de esos N cuadros** —el contador de abajo dice
+  «1 / N»—, **no** una imagen fija que diga «1 / 1».
+- La que dice **«📏 DICOM»** abre **esa** imagen.
+- La que dice **«📋 documento»** abre **ese** documento en grande.
+- **El cineloop reproduce**: apretá ▶️ y el contador tiene que avanzar. Volvé a apretarlo y tiene
+  que pausar.
+- **Se puede medir**: con un cineloop abierto, **Medir** → **Deformación** → **Strain VI** →
+  elegí la vista → **Paso 1** y arrastrá el contorno del endocardio, del anillo lateral al septal
+  pasando por el ápex. El contorno tiene que quedar dibujado y el panel pasar al paso 2.
+
+4. Y mirá **la ✕ roja** de una tarjeta cualquiera: el cartel que pregunta tiene que nombrar **ese**
+   archivo —sus cuadros o su peso— y no los de otro.
+   ⚠️ **Esto era lo más grave y no se veía:** la ✕ pedía borrar el archivo equivocado.
+
+**Si alguna miniatura abre otra cosa, o si un toque no hace nada, pará y avisá.** «Un toque que no
+hace nada» es la segunda red del arreglo: prefiere quedarse muda antes que abrir o borrar el
+archivo de al lado.
+
+---
+
 ## A · El aviso quemado en la captura del mapa
 
 1. Visor → **Medir** → herramienta **Deformación** (strain del VI) → trazá las dos fases de una
