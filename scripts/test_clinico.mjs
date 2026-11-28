@@ -24583,11 +24583,21 @@ caso('TC-199', 'Strain: trazado guiado, eje largo compartido con Simpson, y el b
       const trazos = [];
       const so = CanvasRenderingContext2D.prototype.stroke;
       CanvasRenderingContext2D.prototype.stroke = function () { trazos.push(1); return so.apply(this, arguments); };
+      /* ADAPTADO — LOTE 14 (TAREA 1d). LAS DOS MEDICIONES SE TOMAN EN EL CUADRO DEL TRAZO, y la
+         condicion queda MAS FUERTE que antes. Desde esta tanda un contorno con UNA sola fase
+         medida se dibuja solo en el cuadro en que se trazo, asi que con el visor en el cuadro 2
+         el pintor no dibujaba nada y el denominador -«visible > 0»- daba cero sobre una app que
+         se porta bien. Midiendo las dos en el MISMO cuadro, lo unico que puede explicar la
+         diferencia es el propio «ocultar», que es lo que esta condicion fija. */
+      const _cuG = _cineDatos.cuadro;
+      _cineDatos.cuadro = (_strain.pares.d && _strain.pares.d.cuadro != null)
+        ? _strain.pares.d.cuadro : _cuG;
       _medPintar();
       const conOculto = trazos.length;
       trazos.length = 0;
       _strain.ocultar = false; _medPintar();
       const conVisible = trazos.length;
+      _cineDatos.cuadro = _cuG;
       CanvasRenderingContext2D.prototype.stroke = so;
       _strain.ocultar = true;
       R.dibujaOculto = conOculto; R.dibujaVisible = conVisible;
@@ -24772,11 +24782,17 @@ caso('TC-200', 'Strain: SGL por territorios de pared con 1, 2 y 3 vistas, sin to
       await new Promise(r => setTimeout(r, 120));
       /* El flujo ya NO arranca en A4C ni la declara obligatoria: el medico elige el cineloop
          y despues dice que vista es. La condicion pasa a fijar el flujo nuevo. */
+      /* ADAPTADO — LOTE 14 (TAREA 1a): CON UN CINELOOP ABIERTO YA NO SE PIDE LA LISTA. El
+         fixture monta un cineloop de cuatro cuadros, o sea uno real, asi que el panel abre
+         directo en el trazado. La variable se conserva con el mismo nombre y la condicion de
+         abajo queda INVERTIDA: hoy falla si la lista VUELVE a aparecer con un cineloop abierto. */
       R.pideCineloop = /Elegí el cineloop/.test(barra());
+      R.noPideCineloop = !R.pideCineloop;
+      R.abreEnTrazado = _strainPaso() === 'trazar';
       __t.strVista('a4c');
       await new Promise(r=>setTimeout(r,110));
       R.arrancaEnA4C = _strain.vista === 'a4c';
-      R.panelPide4C = R.pideCineloop;
+      R.panelPide4C = R.noPideCineloop;
 
       /* ── UNA vista: 2 territorios. Las dos paredes se acortan DISTINTO a proposito. ── */
       await trazar(vent(CX, YB, 100, 100, 300)); medStrainConfirmar();
@@ -24860,7 +24876,12 @@ caso('TC-200', 'Strain: SGL por territorios de pared con 1, 2 y 3 vistas, sin to
     } finally { window.alert = alertOrig; }
 
     return { extra: [
-      ['arranca pidiendo el cineloop, no una vista fija', R.pideCineloop && R.arrancaEnA4C, R.pideCineloop],
+      /* INVERTIDA — LOTE 14 (TAREA 1a). Antes exigia que el panel arrancara PIDIENDO el cineloop;
+         hoy exige lo contrario con uno abierto, mas que se pueda declarar la ventana igual. Asi
+         falla por los dos lados: si volviera la lista y si se perdiera el paso de ventana. */
+      ['con un cineloop abierto NO pide la lista y abre en el trazado',
+        R.noPideCineloop && R.abreEnTrazado && R.arrancaEnA4C,
+        'pide=' + R.pideCineloop + ' paso=' + R.abreEnTrazado],
       ['1 vista da 2 territorios',                  R.n1 === 2 && R.v1 === 1, R.n1],
       /* La A4C aporta inferoseptal y anterolateral, que es la asignacion del modelo de 17
          segmentos. Antes decia «Septal + Lateral», paredes anchas que se hacian cargo de dos
@@ -26524,7 +26545,15 @@ caso('TC-207', 'Strain VI: miniaturas de los cineloops abiertos y guardados, y s
       __t.herr('cine-med-str');
       await new Promise(r=>setTimeout(r,180));
 
-      /* ── 1 · el selector aparece y lista los TRES abiertos ── */
+      /* ── 1 · el selector aparece y lista los TRES abiertos ──
+         ADAPTADO — LOTE 14 (TAREA 1a): con un cineloop ABIERTO el panel abre directo en el
+         trazado, asi que la lista hay que PEDIRLA con «‹ Elegir otro cineloop». Lo que este caso
+         fija sigue siendo lo mismo -que la lista existe y trae los tres abiertos-; lo que cambia
+         es por donde se llega. La condicion de abajo queda INVERTIDA para la entrada. */
+      R.noPideLoopAlEntrar = !/Elegí el cineloop/.test(barra());
+      R.hayOtroAlEntrar = !!document.getElementById('cine-str-otro');
+      medStrainOtroLoop();
+      await new Promise(r=>setTimeout(r,180));
       R.pideLoop = /Elegí el cineloop/.test(barra());
       R.nMinis = minis().length;
       R.listaAbiertos = R.nMinis === 3;
@@ -26601,7 +26630,13 @@ caso('TC-207', 'Strain VI: miniaturas de los cineloops abiertos y guardados, y s
 
     return { extra: [
       ['el guardado de imagenes esta apagado (denominador)', R.guardadoApagado, R.guardadoApagado],
-      ['al activar Strain VI se pide el cineloop', R.pideLoop, R.pideLoop],
+      /* INVERTIDA — LOTE 14 (TAREA 1a): al activar Strain VI con un cineloop abierto NO se pide
+         la lista, y la salida para pedirla esta a la vista. La lista sigue existiendo y se mide
+         un renglon mas abajo con sus tres miniaturas. */
+      ['al activar Strain VI NO se pide la lista, y «Elegir otro cineloop» esta a la vista',
+        R.noPideLoopAlEntrar && R.hayOtroAlEntrar,
+        'pideAlEntrar=' + !R.noPideLoopAlEntrar + ' hayOtro=' + R.hayOtroAlEntrar],
+      ['y pedida, la lista aparece con los tres abiertos', R.pideLoop, R.pideLoop],
       ['LISTA LOS ABIERTOS, no solo los guardados', R.listaAbiertos, R.nMinis + ' miniaturas'],
       ['con vista previa de cada uno',             R.conPoster, R.conPoster],
       ['y con su nombre',                          R.nombresEnMini, R.nombresEnMini],
@@ -168083,6 +168118,208 @@ caso('TC-1084', 'Lote BIB-1: el indice de la tarjeta aguanta CUALQUIER orden de 
   })();
 `);
 
+caso('TC-1085', 'Lote 14 (TAREA 1): el Strain VI usa el cineloop abierto, los botones de ventana nacen neutros, la lista trae solo cineloops reales, cada contorno se dibuja en SU cuadro y las tres salidas corrigen sin perder lo confirmado', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert, pOrig = window.preguntaProp;
+    window.alert = () => {}; window.preguntaProp = () => Promise.resolve(true);
+    const defPrev = localStorage.getItem('ett_deformacion');
+    const togPrev = localStorage.getItem('cfg-guardar-imagenes');
+    try {
+      /* DENOMINADOR: sin las piezas de esta tanda el caso no mide nada y lo dice. */
+      if (typeof _strainLoopAbiertoOK !== 'function' || typeof _medTrazoAqui !== 'function' ||
+          typeof medStrainQuitarVista !== 'function' || typeof medStrainEmpezarDeNuevo !== 'function' ||
+          typeof medStrainRehacerTrazado !== 'function' || typeof medStrainVolverAlTrazado !== 'function') {
+        return { extra: [['DENOMINADOR: este arbol trae el flujo nuevo del Strain VI', false,
+          'faltan: ' + ['_strainLoopAbiertoOK','_medTrazoAqui','medStrainQuitarVista',
+            'medStrainEmpezarDeNuevo','medStrainRehacerTrazado','medStrainVolverAlTrazado']
+            .filter(n => typeof window[n] !== 'function').join(', ')]] };
+      }
+      localStorage.setItem('cfg-guardar-imagenes','0');
+      localStorage.setItem('ett_deformacion','1');
+      const mkJpeg = () => { const c = document.createElement('canvas'); c.width = 600; c.height = 500;
+        const g = c.getContext('2d'); g.fillStyle = '#223'; g.fillRect(0,0,600,500);
+        const bin = atob(c.toDataURL('image/jpeg').split(',')[1]);
+        const u = new Uint8Array(bin.length);
+        for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return u; };
+      const jpeg = mkJpeg();
+      const reg2d = { tipo:1, x0:20, y0:20, x1:580, y1:480, ux:3, uy:3, dx:0.05, dy:0.05,
+                      rx0:20, ry0:20, rvx:0, rvy:0 };
+      const mkLoop = (nom, n) => ({ nombre:nom, cuadros:n,
+        d: { frags:new Array(n).fill(jpeg), cols:600, filas:500, msCuadro:40, regiones:[reg2d] } });
+      const barra = () => document.getElementById('cine-med-barra').innerHTML;
+      const cv = () => document.getElementById('cine-med');
+      const ac = (x,y) => { const c = cv(), r = c.getBoundingClientRect();
+        return { clientX: r.left + x*(r.width/c.width), clientY: r.top + y*(r.height/c.height) }; };
+      const trazar = async pts => { const c = cv();
+        c.dispatchEvent(new MouseEvent('mousedown', Object.assign({bubbles:true}, ac(pts[0].x,pts[0].y))));
+        for (let i=1;i<pts.length;i++)
+          c.dispatchEvent(new MouseEvent('mousemove', Object.assign({bubbles:true}, ac(pts[i].x,pts[i].y))));
+        document.dispatchEvent(new MouseEvent('mouseup', { bubbles:true })); await esp(120); };
+      const tri = (cx,yb,wi,wd,h) => { const p=[], ya=yb-h;
+        const n1=Math.ceil(Math.hypot(wi,h)/10), n2=Math.ceil(Math.hypot(wd,h)/10);
+        for (let i=0;i<=n1;i++) p.push({x:Math.round(cx-wi+wi*i/n1), y:Math.round(yb+(ya-yb)*i/n1)});
+        for (let i=1;i<=n2;i++) p.push({x:Math.round(cx+wd*i/n2), y:Math.round(ya+(yb-ya)*i/n2)});
+        return p; };
+      const bots = () => Array.prototype.slice.call(
+        document.querySelectorAll('#cine-med-barra [data-str-vista]'));
+      const tinta = () => { const c = cv(); const d = c.getContext('2d')
+        .getImageData(0,0,c.width,c.height).data;
+        let n=0; for (let i=3;i<d.length;i+=4) if (d[i] > 10) n++; return n; };
+
+      __t.limpiar(); imgVaciar();
+      _cineAbrir([ mkLoop('4C.dcm', 6) ]);
+      await esp(240);
+      if (!_medOn) medToggle();
+      await esp(130);
+      medHerramienta('strain'); medStrainReiniciar();
+      await esp(180);
+
+      /* ── (A) 1a: con el cineloop YA abierto no se pide la lista ── */
+      ex.push(['(A1) el cineloop abierto cuenta como elegido',
+        _strainLoopAbiertoOK() === true && _strain.loopListo === true,
+        'abiertoOK=' + _strainLoopAbiertoOK() + ' loopListo=' + _strain.loopListo]);
+      ex.push(['(A2) y el panel abre DIRECTO en el trazado, sin la lista previa',
+        _strainPaso() === 'trazar' && !/Elegí el cineloop/.test(barra()),
+        'paso=' + _strainPaso() + ' pideLista=' + /Elegí el cineloop/.test(barra())]);
+      ex.push(['(A3) con el selector de ventana a la vista, que es «elegir ventana»',
+        /Ventana:/.test(barra()) && bots().length === 3, 'botones=' + bots().length]);
+
+      /* ── (B) 1b: los tres botones NACEN NEUTROS ── */
+      ex.push(['(B1) ninguno de los tres nace en btn-primary',
+        bots().length === 3 && bots().every(b => b.className.indexOf('btn-primary') < 0),
+        bots().map(b => b.className).join(' / ')]);
+      ex.push(['(B2) y ninguno nace con el relleno de acento',
+        bots().every(b => (b.getAttribute('style')||'').indexOf('var(--accent)') < 0),
+        bots().map(b => (b.getAttribute('style')||'').indexOf('var(--accent)')).join(',')]);
+
+      /* ── (C) 1f: la salida «Elegir otro cineloop» en el paso de trazado ── */
+      ex.push(['(C1) «Elegir otro cineloop» esta en el paso de trazado',
+        !!document.getElementById('cine-str-otro'), 'presente=' + !!document.getElementById('cine-str-otro')]);
+
+      __t.strVista('a4c'); await esp(150);
+      ex.push(['(B3) elegida una ventana, el acento queda en UNA sola',
+        bots().filter(b => (b.getAttribute('style')||'').indexOf('var(--accent)') >= 0).length === 1,
+        'conAcento=' + bots().filter(b => (b.getAttribute('style')||'').indexOf('var(--accent)') >= 0).length]);
+
+      /* ── (D) 1d: cada contorno en SU cuadro, y los dos juntos con el par completo ── */
+      await trazar(tri(300,440,100,100,300)); medStrainConfirmar(); await esp(150);
+      const D1 = _strain.vistas.a4c.d;
+      ex.push(['(D1) el trazado guarda en que cuadro se dibujo',
+        !!(D1 && D1.cuadro != null && D1.loop != null),
+        'cuadro=' + (D1 && D1.cuadro) + ' loop=' + (D1 && D1.loop)]);
+      const t0 = tinta();
+      await cineIr(3); await esp(220);
+      _strain.ocultar = false; _medPintar(); await esp(60);
+      const t1 = tinta();
+      ex.push(['(D2) con UNA sola fase medida, el contorno NO se dibuja en otro cuadro',
+        t0 > 0 && t1 === 0, 'suCuadro=' + t0 + ' otroCuadro=' + t1]);
+      await cineIr(0); await esp(220);
+      await trazar(tri(300,440,70,78,250)); medStrainConfirmar(); await esp(170);
+      await cineIr(4); await esp(220);
+      _strain.ocultar = false; _medPintar(); await esp(60);
+      const t2 = tinta();
+      ex.push(['(D3) con las DOS fases medidas se dibujan juntas, que es lo que hay que comparar',
+        !!(_strain.vistas.a4c.d && _strain.vistas.a4c.s) && t2 > 0,
+        'par=' + !!(_strain.vistas.a4c.d && _strain.vistas.a4c.s) + ' tinta=' + t2]);
+      ex.push(['(D4) y el predicado es el dueno unico, compartido con el LARS',
+        _medTrazoAqui(null) === true && _medTrazoAqui({ cuadro:null }) === true &&
+        _medTrazoAqui({ loop:_cineDatos.i, cuadro:_cineDatos.cuadro }) === true &&
+        _medTrazoAqui({ loop:_cineDatos.i, cuadro:_cineDatos.cuadro + 1 }) === false,
+        'aqui=' + _medTrazoAqui({ loop:_cineDatos.i, cuadro:_cineDatos.cuadro }) +
+        ' alla=' + _medTrazoAqui({ loop:_cineDatos.i, cuadro:_cineDatos.cuadro + 1 })]);
+
+      /* ── (E) 1e: «Quitar esta vista» borra UNA y no toca las otras ── */
+      await cineIr(0); await esp(200);
+      __t.strVista('a2c'); await esp(160);
+      await trazar(tri(300,440,96,96,296)); medStrainConfirmar(); await esp(130);
+      await trazar(tri(300,440,68,76,246)); medStrainConfirmar(); await esp(180);
+      const RA = _strainCalcular();
+      ex.push(['(E0) DENOMINADOR: dos ventanas confirmadas y cuatro territorios',
+        !!(RA && RA.terr.length === 4), 'terr=' + (RA && RA.terr.length)]);
+      ex.push(['(E1) cada ventana confirmada ofrece su «Quitar»',
+        !!document.querySelector('#cine-med-barra [data-str-quitar="a4c"]') &&
+        !!document.querySelector('#cine-med-barra [data-str-quitar="a2c"]'),
+        'a4c=' + !!document.querySelector('#cine-med-barra [data-str-quitar="a4c"]')]);
+      await medStrainQuitarVista('a4c'); await esp(200);
+      const RB = _strainCalcular();
+      ex.push(['(E2) quitar la A4C la borra y deja la A2C intacta',
+        !_strain.vistas.a4c.d && !_strain.vistas.a4c.s &&
+        !!(_strain.vistas.a2c.d && _strain.vistas.a2c.s) && !!(RB && RB.terr.length === 2),
+        'a4c=' + !!_strain.vistas.a4c.d + ' a2c=' + !!_strain.vistas.a2c.d +
+        ' terr=' + (RB && RB.terr.length)]);
+
+      /* ── (F) 1e: «Empezar de nuevo» toca SOLO la ventana en curso ── */
+      __t.strVista('a4c'); await esp(160);
+      await trazar(tri(300,440,100,100,300)); medStrainConfirmar(); await esp(160);
+      ex.push(['(F0) DENOMINADOR: la A4C vuelve a tener su diastole',
+        !!_strain.vistas.a4c.d, 'd=' + !!_strain.vistas.a4c.d]);
+      await medStrainEmpezarDeNuevo(); await esp(200);
+      const RC = _strainCalcular();
+      ex.push(['(F1) «Empezar de nuevo» reinicia la ventana en curso y NO toca la otra ni el bulls eye',
+        !_strain.vistas.a4c.d && !!(_strain.vistas.a2c.d && _strain.vistas.a2c.s) &&
+        !!(RC && RC.terr.length === 2),
+        'a4c=' + !!_strain.vistas.a4c.d + ' a2c=' + !!_strain.vistas.a2c.d +
+        ' terr=' + (RC && RC.terr.length)]);
+
+      /* ── (G) 1e: «Rehacer este trazado» ── */
+      await trazar(tri(300,440,100,100,300)); await esp(150);
+      const hayPend = !!_strain.pendiente;
+      const hayBot = !!document.getElementById('cine-str-rehacer');
+      medStrainRehacerTrazado(); await esp(150);
+      ex.push(['(G1) «Rehacer este trazado» borra SOLO lo pendiente',
+        hayPend && hayBot && !_strain.pendiente &&
+        !!(_strain.vistas.a2c.d && _strain.vistas.a2c.s),
+        'pend=' + hayPend + ' boton=' + hayBot + ' quedo=' + !!_strain.pendiente]);
+
+      /* ── (H) 1f: «Volver al trazado» desde la lista, sin perder nada ── */
+      medStrainOtroLoop(); await esp(190);
+      const enLista = _strainPaso() === 'loop';
+      const bv = document.getElementById('cine-str-volver');
+      if (bv) bv.click();
+      await esp(190);
+      ex.push(['(H1) desde la lista se puede VOLVER sin elegir, y no se pierde lo confirmado',
+        enLista && !!bv && _strainPaso() === 'trazar' &&
+        !!(_strain.vistas.a2c.d && _strain.vistas.a2c.s),
+        'enLista=' + enLista + ' boton=' + !!bv + ' paso=' + _strainPaso()]);
+
+      /* ── (I) 1c: la lista trae SOLO cineloops reales ── */
+      medStrainOtroLoop(); await esp(170);
+      _strainRecs = [
+        { id:'r1', tipo:'loop', nombre:'LOOP-REAL.dcm', cuadros:120, bytes:9000 },
+        { id:'r2', tipo:'loop', nombre:'Cuadro 110 de 161', cuadros:1, bytes:800 },
+        { id:'r3', tipo:'doc',  nombre:'Doppler aortica', cuadros:1, bytes:700 },
+        { id:'r4', tipo:'fija', nombre:'fija.dcm', cuadros:1, bytes:600 }
+      ];
+      _medEstado(); await esp(180);
+      const ops = _strainLoopsDisponibles();
+      const noms = ops.map(o => o.nombre).join(' | ');
+      ex.push(['(I1) la lista trae el cineloop real y NINGUN cuadro suelto, tabla ni fija',
+        ops.length > 0 && ops.every(o => (o.cuadros|0) > 1) &&
+        ops.some(o => o.nombre === 'LOOP-REAL.dcm') &&
+        !ops.some(o => o.nombre === 'Cuadro 110 de 161') &&
+        !ops.some(o => o.nombre === 'Doppler aortica') &&
+        !ops.some(o => o.nombre === 'fija.dcm'), noms]);
+      _cineDatos.loops.push({ nombre:'abierta-fija.dcm', cuadros:1,
+        d:{ frags:[jpeg], cols:600, filas:500, msCuadro:40, regiones:[reg2d] } });
+      ex.push(['(I2) CONTROL: una imagen fija ABIERTA en el visor tampoco entra a la lista',
+        !_strainLoopsDisponibles().some(o => /abierta-fija/.test(o.nombre)),
+        _strainLoopsDisponibles().map(o => o.nombre).join(' | ')]);
+
+      cineCerrar(); await esp(150);
+      return { extra: ex };
+    } finally {
+      window.alert = aOrig; window.preguntaProp = pOrig;
+      if (defPrev === null) localStorage.removeItem('ett_deformacion');
+      else localStorage.setItem('ett_deformacion', defPrev);
+      if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
+      else localStorage.setItem('cfg-guardar-imagenes', togPrev);
+      try { cineCerrar(); } catch (x) {}
+      try { medStrainReiniciar(); } catch (x) {}
+      imgVaciar();
+    }
+  })();
+`);
 
 
 

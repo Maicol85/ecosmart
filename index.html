@@ -152758,8 +152758,26 @@ function _strPuntos3(V) {
           '3. anillo mitral ' + P[1].toUpperCase()];
 }
 
+/* ══ TAREA 1a — CON UN CINELOOP ABIERTO EN EL VISOR, ESE ES EL QUE SE USA ════════════════════
+   El medico que viene de abrir un cineloop y toca «Strain VI» tenia que elegirlo otra vez de una
+   lista, con el archivo ya delante. Aca se pregunta si el visor tiene uno ABIERTO y REAL -mas de
+   un cuadro-: si lo tiene, el paso de la lista se saltea y el panel abre directo en el trazado,
+   con el selector de ventana arriba.
+   /!\ EXIGE MAS DE UN CUADRO, y no es un detalle: una imagen fija no tiene diastole y sistole,
+   asi que darla por elegida mandaria a trazar los dos contornos sobre el MISMO cuadro -un strain
+   de cero por construccion-. Sin cineloop real se sigue mostrando la lista, que es lo de hoy. */
+function _strainLoopAbiertoOK() {
+  try {
+    const D = _cineDatos;
+    if (!D || !D.loops || !D.loops.length) return false;
+    const L = D.loops[D.i | 0];
+    return !!(L && (L.cuadros | 0) > 1);
+  } catch (e) { return false; }
+}
+window._strainLoopAbiertoOK = _strainLoopAbiertoOK;
+
 function _strainIniciar() {
-  _strain = { vista:null, loopListo:false, fase:'d', modo:'libre', pts3:[], ctrl:[], arrastrando:null,
+  _strain = { vista:null, loopListo:_strainLoopAbiertoOK(), fase:'d', modo:'libre', pts3:[], ctrl:[], arrastrando:null,
               vistas: { a4c:{d:null,s:null}, a2c:{d:null,s:null}, a3c:{d:null,s:null} },
               /* Donde viven los trazados CONFIRMADOS todavia sin ventana declarada. Es un
                  objeto REAL y no el descartable del getter: confirmar sin declarar tiene que
@@ -152828,7 +152846,13 @@ function _strainAceptar(pts) {
     /* Con QUE metodo se obtuvo. Mezclar trazado libre en una fase y 3 puntos en la otra mete
        ±4 pp en el strain —medido—, veinte veces el sesgo de usar el mismo en las dos. */
     metodo: (_strain && _strain.modo === '3pt') ? '3pt' : 'libre',
-    imagen: (_cineDatos && _cineDatos.loops[_cineDatos.i].nombre) || ''
+    imagen: (_cineDatos && _cineDatos.loops[_cineDatos.i].nombre) || '',
+    /* ⚠️ TAREA 1d — EN QUE CUADRO SE TRAZO. Es el mismo par que `_contornoLargo` guarda para el
+       LARS y el strain del VD, y sirve para lo mismo: que un contorno se dibuje SOLO en su propio
+       cuadro mientras la ventana esta a medio medir. Sin esto, al pausar en la sistole se veia
+       encima el contorno de la diastole, trazado en otro fotograma. */
+    loop: _cineDatos ? (_cineDatos.i | 0) : null,
+    cuadro: _cineDatos ? (_cineDatos.cuadro | 0) : null
   };
   return null;
 }
@@ -153087,12 +153111,24 @@ function _strainPanel() {
       ? ' — ' + P.d.bordeCm.toFixed(1) + ' → ' + P.s.bordeCm.toFixed(1) + ' cm' +
         (P.d.imagen ? ' · <span style="opacity:.75;">' + E(P.d.imagen) + '</span>' : '')
       : (P.d ? ' — diástole trazada' : '');
+    /* ⚠️ TAREA 1e — EL BOTON DE QUITAR VIVE EN LA FILA DE SU VENTANA, y solo si esa ventana
+       tiene algo. Es la unica forma de que el gesto no pueda equivocarse de ventana: no hay un
+       selector que elegir, se aprieta el de la fila que se esta leyendo. Va por `data-*` y con
+       oyente delegado, nunca interpolado en un `onclick` -ahi el parser decodifica la entidad
+       ANTES de compilar el manejador, asi que escapar no protegeria-. */
+    const quitar = (P && (P.d || P.s))
+      ? ' <button type="button" class="btn btn-ghost" data-str-quitar="' + V.k + '" ' +
+        'title="Quitar la ventana ' + E(V.k.toUpperCase()) + ' — las otras no se tocan" ' +
+        'aria-label="Quitar la ventana ' + E(V.k.toUpperCase()) + '" ' +
+        'style="padding:1px 7px;font-size:10px;min-height:0;">Quitar</button>'
+      : '';
     return '<div style="font-size:11px;line-height:1.6;' +
            ((extra && extra.tenue) ? 'opacity:.72;' : '') +
            (hecha ? '' : 'color:var(--text2);') + '">' +
            marca + ' <b>' + V.k.toUpperCase() + '</b> ' + V.rot.replace(/^[^—]*— /, '') + det +
            ((extra && extra.nota)
              ? ' <span style="font-size:10px;color:var(--text2);">' + extra.nota + '</span>' : '') +
+           quitar +
            '</div>';
   };
   const _vDe = k => _STR_VISTAS.filter(x => x.k === k)[0];
@@ -153204,7 +153240,10 @@ function _strainPanel() {
       '</div>';
   }
 
-  const reset = b('cine-str-reset', 'btn-ghost', 'Empezar de nuevo', 'margin-left:6px;');
+  /* TAREA 1e: el rotulo dice de QUE se empieza de nuevo. «Empezar de nuevo» a secas se leia
+     -con razon- como que se perdia todo, que es lo que hacia hasta esta tanda. */
+  const reset = b('cine-str-reset', 'btn-ghost', 'Empezar de nuevo' +
+    (_strain.vista ? ' en ' + String(_strain.vista).toUpperCase() : ' este trazado'), 'margin-left:6px;');
 
   /* ── Paso 1: elegir el cineloop ── */
   const etapa = _strainPaso();
@@ -153240,6 +153279,11 @@ function _strainPanel() {
         }).join('') + '</div>';
     }
     const listas0 = _strainVistasListas();
+    /* ⚠️ TAREA 1f — LA SALIDA DE LA LISTA. Solo se emite si hay algo a lo que volver: una ventana
+       declarada o un par confirmado. Sin eso seria un boton que no lleva a ninguna parte, que es
+       justamente el control muerto que este archivo persigue. */
+    const _hayVuelta = !!(_strain.vista || listas0.length ||
+                          _strain.sinVista.d || _strain.sinVista.s);
     return cab +
       '<div style="font-size:12px;line-height:1.6;margin-top:7px;">' +
         '<b>📍 Elegí el cineloop</b> sobre el que vas a trazar.' +
@@ -153249,14 +153293,20 @@ function _strainPanel() {
           'porque una adquisición es una vista y usarla dos veces casi siempre es un error.' +
         '</div>' + mini +
       '</div>' + res +
-      '<div style="margin-top:7px;">' + reset + '</div>';
+      '<div style="margin-top:7px;">' +
+        (_hayVuelta ? b('cine-str-volver', 'btn-ghost', '\u2039 Volver al trazado') + ' ' : '') +
+        reset + '</div>';
   }
 
   /* ── Paso 2: decir qué vista es ── */
   if (etapa === 'vista') {
     const bot = _STR_VISTAS.map(V => {
       const hecha = _strain.vistas[V.k].d && _strain.vistas[V.k].s;
-      return '<button type="button" class="btn ' + (hecha ? 'btn-ghost' : 'btn-primary') + '" ' +
+      /* ⚠️ TAREA 1b — NACEN NEUTROS. Iban en `btn-primary` mientras la ventana NO estaba hecha,
+         asi que recien abierto el panel los TRES se veian azules: el color decia «elegido» sobre
+         tres botones de los que ninguno lo estaba. El azul queda para la ventana en curso, que lo
+         pinta el selector del paso de trazado. */
+      return '<button type="button" class="btn btn-ghost" ' +
         'data-str-vista="' + V.k + '" title="' + E(V.rot) + '" ' +
         'style="padding:4px 12px;font-size:11px;margin-right:6px;">' + V.k.toUpperCase() +
         (hecha ? ' ✓' : '') + '</button>';
@@ -153391,8 +153441,19 @@ function _strainPanel() {
      declarada, o sea mientras se esta en una vista, que es lo que la orden pide. Va antes de
      «Empezar de nuevo» —es la salida chica— y despues de confirmar, que es la accion. */
   const camb = VA ? b('cine-str-cambiar', 'btn-ghost', '\u2039 Cambiar vista', 'margin-left:6px;') : '';
+  /* ⚠️ TAREA 1e y 1f — LAS DOS SALIDAS QUE FALTABAN EN EL PASO DE TRAZADO. «Rehacer este trazado»
+     solo si hay algo a medio hacer: en modo 3 puntos esa salida ya existia -«Rehacer los 3
+     puntos»- y en trazado libre no habia ninguna, asi que la unica forma de deshacer un contorno
+     mal cerrado era «Empezar de nuevo», que se llevaba la ventana. Y «‹ Elegir otro cineloop» es
+     el punto 5 del reporte: una vez elegido el cineloop de la vista nueva no habia como volver. */
+  const hayPend = !!(_strain.pendiente || (_strain.pts3 && _strain.pts3.length) ||
+                     (_strain.ctrl && _strain.ctrl.length));
+  const rehacer = (hayPend && _strain.modo !== '3pt')
+    ? b('cine-str-rehacer', 'btn-ghost', 'Rehacer este trazado', 'margin-left:6px;') : '';
+  const otro = b('cine-str-otro', 'btn-ghost', '\u2039 Elegir otro cineloop', 'margin-left:6px;');
   return cab + paso +
-    '<div style="margin-top:7px;">' + seguir + (_strainCompleto() ? '' : conf + ' ') + camb + reset + '</div>' +
+    '<div style="margin-top:7px;">' + seguir + (_strainCompleto() ? '' : conf + ' ') +
+      rehacer + camb + otro + reset + '</div>' +
     res;
 }
 
@@ -153430,15 +153491,24 @@ window.medStrainVistaSiguiente = medStrainVistaSiguiente;
    trazados salieron de la misma imagen SE CONSERVA: una adquisición es una vista, así que
    usarla como 4C y como 2C casi siempre es un error, y el panel lo dice sin impedirlo. */
 
+/* ⚠️ TAREA 1c — LA LISTA TRAE SOLO CINELOOPS REALES. Hasta esta tanda mezclaba los cuadros
+   sueltos guardados -«Cuadro 110 de 161 · 1 cuadros»- y las tablas guardadas en la biblioteca
+   -«Medición», «Doppler — Aórtica»-, porque el filtro de los guardados solo descartaba el tipo
+   'fija' y una tabla se guarda con tipo 'doc'. Elegir uno de esos como segunda vista dejaba el
+   visor con UN cuadro: «no reproducia» y el contador decia «1 / 1». El predicado es `_vEsFija`,
+   el mismo que el selector de «+ Vista» usa para marcar una imagen fija, que da verdadero tanto
+   para el tipo 'fija' como para cualquier registro de un solo cuadro -los 'doc' entre ellos-. */
 function _strainLoopsDisponibles() {
   const out = [];
   const D = _cineDatos;
   if (D && D.loops) D.loops.forEach((L, i) => {
+    if ((L.cuadros | 0) <= 1) return;        // una imagen fija abierta no es un cineloop
     out.push({ k:'a' + i, tipo:'abierto', idx:i, nombre:L.nombre || ('Cineloop ' + (i + 1)),
                cuadros:L.cuadros, frag:(L.d && L.d.frags && L.d.frags[0]) || null,
                actual: i === D.i });
   });
   (_strainRecs || []).forEach((r, i) => {
+    if (typeof _vEsFija === 'function' && _vEsFija(r)) return;   // TAREA 1c
     /* Los ya abiertos no se repiten: se comparan por nombre, que es lo que el médico ve. */
     if (out.some(o => o.nombre === r.nombre)) return;
     out.push({ k:'g' + i, tipo:'guardado', rec:r, nombre:r.nombre || 'Cineloop guardado',
@@ -153540,6 +153610,88 @@ function medStrainSeguirEnVista() {
   _medPintar(); _medEstado();
 }
 window.medStrainSeguirEnVista = medStrainSeguirEnVista;
+
+/* ══ TAREA 1e — CORREGIR SIN PERDER LO HECHO ═════════════════════════════════════════════════
+   El medico que se equivocaba tenia UNA sola salida, «Empezar de nuevo», y se llevaba todo: el
+   bull's eye y las ventanas ya confirmadas. Ahora son tres salidas de tres tamaños distintos, y
+   cada una toca exactamente lo suyo.
+
+   /!\ LAS TRES RESPETAN EL REPARTO DE `_strain.vistas[k]`, que es lo que hace que no puedan
+   mezclar dos ventanas: cada par vive en su propio casillero y ninguna de las tres escribe en
+   el de otra. */
+
+/* La chica: borra SOLO el trazado que se esta haciendo. No pregunta nada porque no hay nada
+   confirmado en juego -lo pendiente es lo que el medico acaba de dibujar y quiere rehacer-. */
+function medStrainRehacerTrazado() {
+  if (!_strain) return;
+  _strain.pendiente = null;
+  _strain.pts3 = []; _strain.ctrl = []; _strain.arrastrando = null;
+  _medPintar(); _medEstado();
+}
+window.medStrainRehacerTrazado = medStrainRehacerTrazado;
+
+/* La del medio: borra UNA ventana ya confirmada. Pregunta siempre -es una medicion del medico- y
+   nombra la ventana en la pregunta, porque el boton vive en una fila de tres y el que se aprieta
+   por error es el de al lado. */
+function medStrainQuitarVista(k) {
+  if (!_strain || !_strVista(k)) return;
+  const P = _strain.vistas[k];
+  if (!P || (!P.d && !P.s)) return;
+  const K = String(k).toUpperCase();
+  return preguntaProp('¿Quitar la ventana ' + K + '?',
+    ['Se borran sus dos contornos y sus territorios salen del SGL y del bull’s eye.',
+     'Las otras ventanas no se tocan.'], 'Quitar ' + K).then(function (si) {
+    if (!si) return;
+    P.d = null; P.s = null;
+    /* Si la que se quita es la que se estaba trazando, se vuelve a la diastole: el paso siguiente
+       es trazarla de nuevo, y dejar la fase en sistole mandaria a medir la segunda primero. */
+    if (_strain.vista === k) { _strain.fase = 'd'; _strain.pendiente = null;
+                               _strain.pts3 = []; _strain.ctrl = []; }
+    _medPintar(); _medEstado();
+    _strRepintarOtraVista();
+  });
+}
+window.medStrainQuitarVista = medStrainQuitarVista;
+
+/* La grande del panel: reinicia SOLO la ventana que se esta trazando.
+   /!\ NO ES `medStrainReiniciar`, Y LA DIFERENCIA ES EL PEDIDO ENTERO. Esa funcion sigue siendo
+   el reseteo COMPLETO de la sesion -la llaman el boton «🗑️ Limpiar» del bull's eye, que avisa que
+   borra todo, y las decenas de escenas de la bateria, que necesitan una pizarra limpia-. Lo que
+   cambia es a que se ata el boton: a esta, que no puede tocar el bull's eye ni las otras
+   ventanas porque no escribe fuera de `vistas[_strain.vista]`.
+   Con una ventana declarada y algo confirmado en ella se PREGUNTA; sin nada que perder, es
+   sincronica de punta a punta -la misma receta de `medStrainCambiarVista`-. */
+function medStrainEmpezarDeNuevo() {
+  if (!_strain) return;
+  const k = _strain.vista;
+  const P = k ? _strain.vistas[k] : _strain.sinVista;
+  const hayConf = !!(P && (P.d || P.s));
+  const borrar = function () {
+    if (P) { P.d = null; P.s = null; }
+    _strain.fase = 'd';
+    _strain.pendiente = null; _strain.pts3 = []; _strain.ctrl = []; _strain.arrastrando = null;
+    _strain.ocultar = false; _strain.avisoCuadro = false; _strain.avisoImagen = false;
+    _medPintar(); _medEstado();
+    _strRepintarOtraVista();
+  };
+  if (!hayConf) { borrar(); return; }
+  return preguntaProp('¿Empezar de nuevo ' + (k ? 'en ' + String(k).toUpperCase() : 'este trazado') + '?',
+    ['Se borra lo trazado en esta ventana y nada mas.',
+     'El bull’s eye y las otras ventanas no se tocan.'], 'Empezar de nuevo')
+    .then(function (si) { if (si) borrar(); });
+}
+window.medStrainEmpezarDeNuevo = medStrainEmpezarDeNuevo;
+
+/* TAREA 1f — la salida de la LISTA de cineloops, cuando se llego ahi por «agregar otra vista» y
+   hay algo a lo que volver. Sin esto, abrir la lista por error dejaba al medico obligado a elegir
+   un cineloop para poder salir. No borra nada: solo vuelve a dar el loop por elegido. */
+function medStrainVolverAlTrazado() {
+  if (!_strain) return;
+  _strain.loopListo = true;
+  _strain.eligiendoVista = false;
+  _medPintar(); _medEstado();
+}
+window.medStrainVolverAlTrazado = medStrainVolverAlTrazado;
 
 function medStrainElegirLoop(k) {
   if (!_strain) return;
@@ -154295,6 +154447,10 @@ function medStrainLimpiar() {
 function _medStrainLimpiarYa() {
   const el = document.getElementById('strain_manual');
   if (el) el.value = '';
+  /* ⚠️ ACA SI SE LLAMA AL RESETEO COMPLETO, y es la unica puerta que lo hace desde la pantalla:
+     este boton pregunta con todas las letras que borra lo guardado con el estudio y los trazados
+     de la sesion. El «Empezar de nuevo» del panel pasó a `medStrainEmpezarDeNuevo`, que toca una
+     sola ventana (TAREA 1e). */
   if (typeof medStrainReiniciar === 'function') { try { medStrainReiniciar(); } catch (e) {} }
   if (typeof _medEstado === 'function') _medEstado();
   if (typeof toast === 'function') toast('🗑️ Strain borrado');
@@ -154441,6 +154597,21 @@ function _contornoLargo(pts, queEs) {
                             loop: _cineDatos ? (_cineDatos.i | 0) : null,
                             cuadro: _cineDatos ? (_cineDatos.cuadro | 0) : null } };
 }
+
+/* ══ TAREA 1d — UN TRAZO SE DIBUJA SOLO EN EL CUADRO EN QUE SE TRAZO ═════════════════════════
+   Sale del `_aqui` local que el LARS tenia desde el GRUPO F5 del lote post-PR13 y pasa a ser el
+   dueño unico de la regla, porque desde esta tanda la comparten TRES herramientas -el LARS, el
+   strain del VI y el strain del VD-. Con una copia por herramienta, el dia que la regla cambie
+   una de las tres se queda con la anterior y nadie se entera: lo unico que se ve es un contorno
+   de mas sobre una ecografia.
+   /!\ FALLA HACIA DIBUJAR: un trazo sin cuadro -uno de antes de este lote, o uno restaurado- se
+   sigue mostrando, porque esconderlo le sacaria al medico algo que hoy ve. */
+function _medTrazoAqui(T) {
+  if (!T) return true;
+  if (T.cuadro == null || !_cineDatos) return true;
+  return T.loop === (_cineDatos.i | 0) && T.cuadro === (_cineDatos.cuadro | 0);
+}
+window._medTrazoAqui = _medTrazoAqui;
 
 function _larsAceptar(pts) {
   const r = _contornoLargo(pts, 'la aurícula');
@@ -155524,8 +155695,13 @@ function _medPintar() {
     /* `ocultar` lo pone el cambio de cuadro: lo confirmado SIGUE GUARDADO y deja de
        dibujarse, para no leerlo como si se hubiera trazado sobre el cuadro que se ve ahora. */
     if (!_strain.ocultar) {
-      dibujarTr(_strain.pares.d, COL.d, 'Diástole');
-      dibujarTr(_strain.pares.s, COL.s, 'Sístole');
+      /* ⚠️ TAREA 1d — CADA CONTORNO EN SU CUADRO MIENTRAS LA VENTANA ESTA A MEDIO MEDIR, y LOS
+         DOS JUNTOS recien cuando estan las dos fases. Con el par completo, mirarlos superpuestos
+         es justamente lo que hay que poder hacer -cuanto se movio el borde-; con una sola fase
+         medida, el contorno de la otra es de otro fotograma y se leia como si fuera de este. */
+      const _ambas = !!(_strain.pares.d && _strain.pares.s);
+      if (_ambas || _medTrazoAqui(_strain.pares.d)) dibujarTr(_strain.pares.d, COL.d, 'Diástole');
+      if (_ambas || _medTrazoAqui(_strain.pares.s)) dibujarTr(_strain.pares.s, COL.s, 'Sístole');
     }
     if (_strain.pendiente) dibujarTr(_strain.pendiente, '#fbbf24', null);
 
@@ -155595,8 +155771,8 @@ function _medPintar() {
        pone tres paredes superpuestas y ninguna es la de la imagen que se esta viendo.
        /!\ FALLA HACIA DIBUJAR: un trazo sin cuadro -uno guardado antes de este lote, o uno
        restaurado- se sigue mostrando, porque esconderlo le sacaria al medico algo que hoy ve. */
-    const _aqui = (T) => !T || T.cuadro == null || !_cineDatos
-      || (T.loop === (_cineDatos.i | 0) && T.cuadro === (_cineDatos.cuadro | 0));
+    /* TAREA 1d: el predicado salio a `_medTrazoAqui`, que es el dueño unico de la regla. */
+    const _aqui = _medTrazoAqui;
     if (!_lars.ocultar) {
       if (_aqui(_lars.trazos.min))  dibujarAI(_lars.trazos.min,  COLS.min,  'AI mín.');
       if (_aqui(_lars.trazos.max))  dibujarAI(_lars.trazos.max,  COLS.max,  'AI máx.');
@@ -155630,8 +155806,10 @@ function _medPintar() {
       }
     };
     if (!_vd.ocultar) {
-      dibujarVD(_vd.trazos.d, CV.d, 'Diástole');
-      dibujarVD(_vd.trazos.s, CV.s, 'Sístole');
+      /* TAREA 1d: la misma regla que el strain del VI, con el mismo dueño unico. */
+      const _ambasVD = !!(_vd.trazos.d && _vd.trazos.s);
+      if (_ambasVD || _medTrazoAqui(_vd.trazos.d)) dibujarVD(_vd.trazos.d, CV.d, 'Diástole');
+      if (_ambasVD || _medTrazoAqui(_vd.trazos.s)) dibujarVD(_vd.trazos.s, CV.s, 'Sístole');
     }
     if (_vd.pendiente) dibujarVD(_vd.pendiente, '#fbbf24', null);
   }
@@ -157251,11 +157429,21 @@ function _medEstado() {
     _barra.querySelectorAll('[data-str-vista]').forEach(el => {
       el.onclick = _vBind(_V0, () => medStrainElegirVista(el.getAttribute('data-str-vista')));
     });
+    /* TAREA 1e: «Quitar» por ventana, por `data-*` y atado a SU vista. */
+    _barra.querySelectorAll('[data-str-quitar]').forEach(el => {
+      el.onclick = _vBind(_V0, () => medStrainQuitarVista(el.getAttribute('data-str-quitar')));
+    });
   }
   _on(_medEl('cine-str-3conf'), medStrain3Confirmar);
   _on(_medEl('cine-str-3re'),   medStrain3Rehacer);
+  /* TAREA 1e y 1f — las tres salidas nuevas, atadas a SU vista como todo lo de esta barra. */
+  _on(_medEl('cine-str-rehacer'), medStrainRehacerTrazado);
+  _on(_medEl('cine-str-volver'),  medStrainVolverAlTrazado);
   _on(sxc, medStrainConfirmar);
-  _on(sxr, medStrainReiniciar);
+  /* ⚠️ «Empezar de nuevo» YA NO LLAMA A `medStrainReiniciar`: esa es el reseteo COMPLETO y sigue
+     siendo la que usa «🗑️ Limpiar» -que lo avisa- y la bateria. El boton del panel reinicia UNA
+     ventana (TAREA 1e). */
+  _on(sxr, medStrainEmpezarDeNuevo);
   _on(sxm, medStrainVistaSiguiente);
   _on(sxb, medStrainCapturar);
   _on(_medEl('cine-str-limpiar'), medStrainLimpiar);
