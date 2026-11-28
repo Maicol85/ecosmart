@@ -411,6 +411,66 @@ const PRELUDIO = `
                    'tavi','amiloidosis','asoc','comparar','contractilidad','hemo']);
     },
 
+    /* ══ LOTE BIB-1 · SEMBRAR LA BIBLIOTECA DE UN ESTUDIO, CON IMAGENES SINTETICAS ════════════
+       ** VIVE EN EL PRELUDIO por la misma razon que los cinco de ECO-CONECTOR-5: el cuerpo de un
+       caso es una CADENA que se evalua EN EL NAVEGADOR, asi que una funcion de nivel de modulo de
+       este archivo no existe ahi. Y vive en UN lugar porque lo usan cinco casos: con una copia por
+       caso, el dia que la forma del registro cambie cuatro quedan viejos.
+
+       ** LAS IMAGENES SON SINTETICAS -un canvas con un numero- y no del pendrive: ningun dato de
+       ningun paciente entra a este archivo.
+
+       ** LOS ids SE ELIGEN ALFABETICAMENTE ALTERNADOS, y no es decorativo: CeiboCine.listar usa
+       index('uuid').getAll(uuid), que devuelve en orden de CLAVE PRIMARIA, asi que con ids
+       alternados las fijas y los cineloops vuelven INTERCALADOS -- que es la condicion en la que
+       el defecto del indice aparecia. Un orden agrupado lo esconderia.
+
+       ** Y UNA REGION 2D MEDIBLE EN LOS LOOPS: sin NINGUNA region, _medAutoCalibrar prende el
+       modo calibrar y el arrastre no registra un punto. Medido sobre los 335 DICOM del pendrive,
+       21 de los 22 multicuadro declaran sus regiones. Sin esto el caso del trazado mide un
+       denominador vacio que se lee igual que «no se puede trazar».
+
+       lista es [{ nombre, cuadros, tipo }]; devuelve lo que quedo en disco. */
+    async bibSembrar(uuid, lista) {
+      const jpg = (txt) => {
+        const cv = document.createElement('canvas'); cv.width = 240; cv.height = 180;
+        const g = cv.getContext('2d');
+        g.fillStyle = '#123'; g.fillRect(0, 0, 240, 180);
+        g.fillStyle = '#eee'; g.font = 'bold 40px sans-serif'; g.fillText(String(txt), 12, 100);
+        const du = cv.toDataURL('image/jpeg', 0.7);
+        const bin = atob(du.split(',')[1]); const u = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        return { bytes: u, dataURL: du };
+      };
+      /* ** 240x180 Y NO 120x90, y no es cosmetico: _strainAceptar rechaza un eje largo de menos
+         de 20 PIXELES DE IMAGEN, asi que sobre un canvas chico un trazo que en pantalla se ve
+         grande entra degenerado y el caso mide «no se pudo tomar el contorno» sobre un producto
+         que si lo toma. */
+      const REG2D = { x0:0, y0:0, x1:240, y1:180, dx:0.02, dy:0.02,
+                      ux: (typeof DCMIMG_UNI_CM !== 'undefined' ? DCMIMG_UNI_CM : 3),
+                      uy: (typeof DCMIMG_UNI_CM !== 'undefined' ? DCMIMG_UNI_CM : 3) };
+      const LETRAS = 'abcdefghijklmnop';
+      for (let k = 0; k < lista.length; k++) {
+        const it = lista[k];
+        const L = LETRAS[k] || 'z';
+        const id = L + L + L + L + L + L + L + L + '-' + '000' + (k + 1) + '-000' + (k + 1) +
+                   '-000' + (k + 1) + '-00000000000' + (k + 1);
+        const im = jpg(it.nombre);
+        const nc = it.cuadros || 1;
+        const frags = []; for (let j = 0; j < nc; j++) frags.push(im.bytes);
+        let total = 0; frags.forEach(f => { total += f.length; });
+        const datos = new Uint8Array(total);
+        const offs = new Int32Array(frags.length);
+        let q = 0; frags.forEach((f, i) => { offs[i] = q; datos.set(f, q); q += f.length; });
+        await CeiboCine.guardar({ id, uuid, nombre: it.nombre, cuadros: nc,
+          tipo: it.tipo || (nc > 1 ? 'loop' : 'fija'), ms: 40, cols: 240, filas: 180,
+          datos, offs, poster: im.dataURL, bytes: total,
+          regiones: (nc > 1 || it.tipo === 'fija') ? [REG2D] : [],
+          ts: new Date().toISOString() });
+      }
+      return await CeiboCine.listar(uuid);
+    },
+
     /* ══ ECO-CONECTOR-5 · LOS CINCO AYUDANTES DE SUS CASOS ════════════════════════════════════
        ** VIVEN EN EL PRELUDIO Y NO EN UNA FUNCION DE ESTE ARCHIVO, y no es una preferencia: el
        cuerpo de un caso es una CADENA que se evalua EN EL NAVEGADOR, asi que una funcion de nivel
@@ -167456,6 +167516,573 @@ caso('TC-1079',
       String(R.h.espacioConBoton)]
   ] };
 `);
+
+caso('TC-1080', 'Lote BIB-1: cada miniatura de la biblioteca abre SU archivo -- los cuatro tipos -- y ningun indice se repite', `
+  return (async () => {
+    const R = {}; const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    if (typeof __t.bibSembrar !== 'function' || typeof cineStripRender !== 'function') {
+      return { extra: [['DENOMINADOR: este arbol tiene el sembrador de la biblioteca y la tira',
+        false, 'falta __t.bibSembrar o cineStripRender']] };
+    }
+    const o = { c:window.cineAbrirGuardado, f:window.medFijaAbrirGuardada, d:window._docVer,
+                a:window._cineAbrir, s:window.medImagenAbrir, v:window.videoAbrir, t:window.toast };
+    const togPrev = localStorage.getItem('cfg-guardar-imagenes');
+    let eid = null;
+    try {
+      window.toast = () => {}; window.confirm = () => true; window.alert = () => {};
+      localStorage.setItem('cfg-guardar-imagenes', '1');
+      imgVaciar(); __t.limpiar();
+      __t.set('nombre', 'BIB-1080'); __t.set('ci', '1080108-0'); __t.set('edad', '50');
+      const g = await __t.guardar(); eid = g.estudioId;
+      const inf = getInformes().find(i => i.estudioId === g.estudioId);
+      if (!inf) return { extra: [['DENOMINADOR: el estudio se guardo', false, 'sin informe']] };
+      await imgRestaurar(inf.uuid); await esp(250);
+      /* ids alternados a proposito: listar devuelve en orden de clave primaria, asi que las fijas
+         y los cineloops vuelven INTERCALADOS, que es la condicion del defecto. */
+      const recs = await __t.bibSembrar(inf.uuid, [
+        { nombre:'F1', cuadros:1,  tipo:'fija' },
+        { nombre:'C1', cuadros:11, tipo:'loop' },
+        { nombre:'F2', cuadros:1,  tipo:'fija' },
+        { nombre:'C2', cuadros:22, tipo:'loop' },
+        { nombre:'D1', cuadros:1,  tipo:'doc'  },
+        { nombre:'C3', cuadros:33, tipo:'loop' }]);
+      R.sembrados = recs.length;
+      R.orden = recs.map(r => r.nombre).join(',');
+      ex.push(['(A1) DENOMINADOR: seis archivos en disco, y listar los devuelve INTERCALADOS ' +
+        '-- sin fijas y cineloops mezclados el defecto no se ve, porque los dos grupos no ' +
+        'existen a la vez', R.sembrados === 6 && R.orden === 'F1,C1,F2,C2,D1,C3',
+        'n=' + R.sembrados + ' orden=' + R.orden]);
+      await esp(250);
+      try { showTab('imagenes'); } catch (e) {}
+      await esp(300);
+      await cineStripRender(); await esp(500);
+      const cont = document.getElementById('cine-strip');
+      const cards = cont ? [].slice.call(cont.querySelectorAll('[data-strip-i]')) : [];
+      R.nCards = cards.length;
+      ex.push(['(A2) DENOMINADOR: la tira dibujo las seis tarjetas -- la biblioteca muestra lo ' +
+        'que NO tiene casilla, y estas seis no la tienen', R.nCards === 6, 'cards=' + R.nCards]);
+      if (R.nCards !== 6) return { extra: ex };
+      /* ── (B) NINGUN INDICE SE REPITE ── */
+      const vistos = {}; let dup = 0;
+      cards.forEach(c => { const k = c.getAttribute('data-strip-i');
+        if (vistos[k]) dup++; vistos[k] = 1; });
+      R.dup = dup;
+      ex.push(['(B1) ninguna tarjeta comparte su data-strip-i con otra: dos que lo comparten ' +
+        'resuelven a la MISMA ficha, y ahi las dos abren el mismo archivo',
+        dup === 0, 'duplicados=' + dup]);
+      R.indices = cards.map(c => c.getAttribute('data-strip-i')).join(',');
+      ex.push(['(B2) y los seis indices son las seis posiciones de la lista completa, no 0,1,2 ' +
+        'por grupo: ordenados dan 0..5',
+        R.indices.split(',').map(Number).sort((a, b) => a - b).join(',') === '0,1,2,3,4,5',
+        'indices=' + R.indices]);
+      /* ── (C) QUE ABRE CADA UNA, POR TIPO ── */
+      const nomDe = {}; recs.forEach(r => { nomDe[r.id] = String(r.nombre || ''); });
+      const ab = [];
+      window.cineAbrirGuardado = id => ab.push({ via:'cine', id:nomDe[id] || String(id) });
+      window.medFijaAbrirGuardada = id => ab.push({ via:'fija', id:nomDe[id] || String(id) });
+      window._docVer = id => ab.push({ via:'doc', id:nomDe[id] || String(id) });
+      window._cineAbrir = ls => ab.push({ via:'memoria', id:(ls && ls[0] && ls[0].nombre) || '?' });
+      window.medImagenAbrir = i => ab.push({ via:'slot', id:'idx' + i });
+      window.videoAbrir = i => ab.push({ via:'video', id:'idx' + i });
+      const filas = [];
+      for (let k = 0; k < cards.length; k++) {
+        ab.length = 0;
+        const b = cards[k].querySelector('.cine-abrir');
+        if (b) { b.click(); await esp(80); }
+        const espera = String(nomDe[cards[k].getAttribute('data-cine-id') || ''] || '');
+        const a0 = ab.length ? ab[0] : null;
+        filas.push({ espera, abrio: a0 ? a0.id : 'NADA', via: a0 ? a0.via : '-',
+                     rot: (cards[k].querySelector('b') || {}).textContent || '' });
+      }
+      R.filas = filas.map(f => f.espera + '->' + f.abrio).join(' ');
+      const okTodas = filas.length === 6 && filas.every(f => f.espera && f.espera === f.abrio);
+      ex.push(['(C1) las SEIS miniaturas abren su propio archivo: la del cineloop abre su ' +
+        'cineloop y no una imagen fija, que es lo que el medico reporto', okTodas, R.filas]);
+      /* por tipo, uno por uno, para que el rojo diga QUE tipo se rompio */
+      const porNom = {}; filas.forEach(f => { porNom[f.espera] = f; });
+      ['F1', 'F2'].forEach(n => { const f = porNom[n] || {};
+        ex.push(['(C2) la miniatura DICOM ' + n + ' abre ' + n,
+          f.abrio === n, 'via=' + f.via + ' abrio=' + f.abrio]); });
+      ['C1', 'C2', 'C3'].forEach(n => { const f = porNom[n] || {};
+        ex.push(['(C3) la miniatura de cineloop ' + n + ' abre ' + n + ' por la via del disco',
+          f.abrio === n && f.via === 'cine', 'via=' + f.via + ' abrio=' + f.abrio]); });
+      const fd = porNom['D1'] || {};
+      ex.push(['(C4) la miniatura de DOCUMENTO abre el documento -- se MIRA, no se abre el visor',
+        fd.abrio === 'D1' && fd.via === 'doc', 'via=' + fd.via + ' abrio=' + fd.abrio]);
+      /* ── (D) CONTROL NEGATIVO: con SOLO cineloops los indices coinciden igual ──
+         Es la escena en la que el defecto NO se ve, y por eso vivio seis dias: la sonda tiene
+         que distinguirla de la de arriba en vez de decir que si a todo. */
+      imgVaciar(); __t.limpiar();
+      __t.set('nombre', 'BIB-1080B'); __t.set('ci', '1080108-1'); __t.set('edad', '51');
+      const g2 = await __t.guardar();
+      const inf2 = getInformes().find(i => i.estudioId === g2.estudioId);
+      if (inf2) {
+        await imgRestaurar(inf2.uuid); await esp(200);
+        const r2 = await __t.bibSembrar(inf2.uuid, [
+          { nombre:'Z1', cuadros:9, tipo:'loop' }, { nombre:'Z2', cuadros:8, tipo:'loop' }]);
+        await esp(200);
+        await cineStripRender(); await esp(400);
+        const c2 = document.getElementById('cine-strip');
+        const cd2 = c2 ? [].slice.call(c2.querySelectorAll('[data-strip-i]')) : [];
+        const nd = {}; r2.forEach(r => { nd[r.id] = String(r.nombre || ''); });
+        /* ** LOS INTERCEPTORES SE REASIGNAN CON EL MAPA DE ESTA ESCENA. Con el del bloque de
+           arriba en el closure, las dos tarjetas devolvian los nombres del estudio ANTERIOR
+           -- Z1 abriendo «F1» -- y el control negativo salia rojo sobre un arbol que anda. */
+        window.cineAbrirGuardado = id => ab.push({ via:'cine', id:nd[id] || String(id) });
+        window.medFijaAbrirGuardada = id => ab.push({ via:'fija', id:nd[id] || String(id) });
+        window._docVer = id => ab.push({ via:'doc', id:nd[id] || String(id) });
+        const f2 = [];
+        for (let k = 0; k < cd2.length; k++) {
+          ab.length = 0;
+          const b = cd2[k].querySelector('.cine-abrir');
+          if (b) { b.click(); await esp(70); }
+          const esperaK = String(nd[cd2[k].getAttribute('data-cine-id') || ''] || '');
+          f2.push(esperaK + '->' + (ab.length ? ab[0].id : 'NADA'));
+        }
+        R.soloCines = f2.join(' ');
+        ex.push(['(D1) CONTROL NEGATIVO: con SOLO cineloops las dos abren lo suyo tambien -- es ' +
+          'la escena en la que el defecto no se veia, y la sonda la distingue',
+          cd2.length === 2 && f2.every(x => x.split('->')[0] && x.split('->')[0] === x.split('->')[1]),
+          'cards=' + cd2.length + ' ' + R.soloCines]);
+        try { await __t.borrar(g2.estudioId); } catch (e) {}
+      }
+      return { extra: ex };
+    } finally {
+      window.cineAbrirGuardado = o.c; window.medFijaAbrirGuardada = o.f; window._docVer = o.d;
+      window._cineAbrir = o.a; window.medImagenAbrir = o.s; window.videoAbrir = o.v;
+      window.toast = o.t;
+      if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
+      else localStorage.setItem('cfg-guardar-imagenes', togPrev);
+      if (eid) { try { await __t.borrar(eid); } catch (e) {} }
+      imgVaciar();
+    }
+  })();
+`);
+
+caso('TC-1081', 'Lote BIB-1: la X y el boton del PDF de una tarjeta operan sobre SU archivo y no sobre el de al lado', `
+  return (async () => {
+    const R = {}; const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    if (typeof __t.bibSembrar !== 'function' || typeof window._bibBorrar !== 'function') {
+      return { extra: [['DENOMINADOR: este arbol tiene el sembrador y _bibBorrar', false,
+        'falta __t.bibSembrar o _bibBorrar']] };
+    }
+    const o = { b:window._bibBorrar, p:window._bibAlSlot, t:window.toast };
+    const togPrev = localStorage.getItem('cfg-guardar-imagenes');
+    let eid = null;
+    try {
+      window.toast = () => {}; window.confirm = () => true; window.alert = () => {};
+      localStorage.setItem('cfg-guardar-imagenes', '1');
+      imgVaciar(); __t.limpiar();
+      __t.set('nombre', 'BIB-1081'); __t.set('ci', '1081108-1'); __t.set('edad', '52');
+      const g = await __t.guardar(); eid = g.estudioId;
+      const inf = getInformes().find(i => i.estudioId === g.estudioId);
+      if (!inf) return { extra: [['DENOMINADOR: el estudio se guardo', false, 'sin informe']] };
+      await imgRestaurar(inf.uuid); await esp(250);
+      const recs = await __t.bibSembrar(inf.uuid, [
+        { nombre:'XF1', cuadros:1,  tipo:'fija' },
+        { nombre:'XC1', cuadros:12, tipo:'loop' },
+        { nombre:'XF2', cuadros:1,  tipo:'fija' },
+        { nombre:'XC2', cuadros:24, tipo:'loop' }]);
+      await esp(250);
+      try { showTab('imagenes'); } catch (e) {}
+      await esp(300);
+      await cineStripRender(); await esp(500);
+      const cont = document.getElementById('cine-strip');
+      const cards = cont ? [].slice.call(cont.querySelectorAll('[data-strip-i]')) : [];
+      ex.push(['(A1) DENOMINADOR: la tira dibujo las cuatro tarjetas', cards.length === 4,
+        'cards=' + cards.length]);
+      if (cards.length !== 4) return { extra: ex };
+      /* ── la X: se intercepta la funcion que DECIDE, asi no se borra nada de verdad ── */
+      const nomDe = {}; recs.forEach(r => { nomDe[r.id] = String(r.nombre || ''); });
+      const ped = [];
+      window._bibBorrar = f => ped.push({ k:'X', nom: nomDe[(f && f.id) || ''] || '?' });
+      window._bibAlSlot = id => ped.push({ k:'PDF', nom: nomDe[id] || '?' });
+      const filas = [];
+      for (let k = 0; k < cards.length; k++) {
+        const espera = String(nomDe[cards[k].getAttribute('data-cine-id') || ''] || '');
+        ped.length = 0;
+        const bx = cards[k].querySelector('.cine-borrar');
+        if (bx) { bx.click(); await esp(70); }
+        const px = ped.length ? ped[0].nom : 'NADA';
+        ped.length = 0;
+        const bp = cards[k].querySelector('.cine-alpdf');
+        let pp = 'sin boton';
+        if (bp) { bp.click(); await esp(70); pp = ped.length ? ped[0].nom : 'NADA'; }
+        filas.push({ espera, x:px, pdf:pp });
+      }
+      R.deLaX = filas.map(f => f.espera + '->' + f.x).join(' ');
+      R.delPdf = filas.map(f => f.espera + '->' + f.pdf).join(' ');
+      ex.push(['(B1) la X de cada tarjeta pide borrar SU archivo: con la ficha equivocada pedia ' +
+        'borrar otro archivo del dispositivo, que es perdida de datos y no un error de pantalla',
+        filas.every(f => f.espera && f.x === f.espera), R.deLaX]);
+      ex.push(['(B2) y el boton del PDF manda SU archivo al informe donde se ofrece -- en un ' +
+        'cineloop no se ofrece, porque no es una pagina del informe',
+        filas.every(f => f.pdf === 'sin boton' || f.pdf === f.espera), R.delPdf]);
+      ex.push(['(B3) CONTROL: el boton del PDF se ofrece en las dos fijas y en ningun cineloop',
+        filas.filter(f => f.pdf !== 'sin boton').length === 2 &&
+        filas.filter(f => f.pdf === 'sin boton').length === 2,
+        'conPdf=' + filas.filter(f => f.pdf !== 'sin boton').map(f => f.espera).join('+')]);
+      /* ── nada se borro de verdad: los cuatro siguen en disco ── */
+      const quedan = await CeiboCine.listar(inf.uuid);
+      ex.push(['(C1) DENOMINADOR: el caso no borro nada -- se intercepto la funcion que decide, ' +
+        'no la que escribe', quedan.length === 4, 'quedan=' + quedan.length]);
+      return { extra: ex };
+    } finally {
+      window._bibBorrar = o.b; window._bibAlSlot = o.p; window.toast = o.t;
+      if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
+      else localStorage.setItem('cfg-guardar-imagenes', togPrev);
+      if (eid) { try { await __t.borrar(eid); } catch (e) {} }
+      imgVaciar();
+    }
+  })();
+`);
+
+caso('TC-1082', 'Lote BIB-1: la miniatura de un cineloop abre un cineloop que REPRODUCE, y un registro de un cuadro se queda en 1/1 -- que es lo que se vio como que el video no reproduce', `
+  return (async () => {
+    const R = {}; const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    if (typeof __t.bibSembrar !== 'function' || typeof cineAbrirGuardado !== 'function') {
+      return { extra: [['DENOMINADOR: este arbol tiene el sembrador y cineAbrirGuardado', false,
+        'falta __t.bibSembrar o cineAbrirGuardado']] };
+    }
+    const o = { t:window.toast };
+    const togPrev = localStorage.getItem('cfg-guardar-imagenes');
+    let eid = null;
+    try {
+      window.toast = () => {}; window.confirm = () => true; window.alert = () => {};
+      localStorage.setItem('cfg-guardar-imagenes', '1');
+      imgVaciar(); __t.limpiar();
+      __t.set('nombre', 'BIB-1082'); __t.set('ci', '1082108-2'); __t.set('edad', '53');
+      const g = await __t.guardar(); eid = g.estudioId;
+      const inf = getInformes().find(i => i.estudioId === g.estudioId);
+      if (!inf) return { extra: [['DENOMINADOR: el estudio se guardo', false, 'sin informe']] };
+      await imgRestaurar(inf.uuid); await esp(250);
+      const recs = await __t.bibSembrar(inf.uuid, [
+        { nombre:'RF1', cuadros:1,  tipo:'fija' },
+        { nombre:'RC1', cuadros:20, tipo:'loop' }]);
+      await esp(250);
+      try { showTab('imagenes'); } catch (e) {}
+      await esp(300);
+      await cineStripRender(); await esp(500);
+      const cont = document.getElementById('cine-strip');
+      const cards = cont ? [].slice.call(cont.querySelectorAll('[data-strip-i]')) : [];
+      const nomDe = {}; recs.forEach(r => { nomDe[r.id] = String(r.nombre || ''); });
+      const cardCine = cards.filter(c => nomDe[c.getAttribute('data-cine-id') || ''] === 'RC1')[0];
+      ex.push(['(A1) DENOMINADOR: la tira tiene las dos tarjetas y una es la del cineloop',
+        cards.length === 2 && !!cardCine, 'cards=' + cards.length + ' cine=' + !!cardCine]);
+      if (!cardCine) return { extra: ex };
+      /* ── se abre POR LA MINIATURA, que es el gesto del medico ── */
+      const bAb = cardCine.querySelector('.cine-abrir');
+      if (bAb) bAb.click();
+      await esp(900);
+      const V = (typeof _vistaA !== 'undefined') ? _vistaA : null;
+      const num = () => { const n = document.getElementById('cine-num'); return n ? n.textContent : ''; };
+      R.abrio = num();
+      ex.push(['(B1) tocar la miniatura del cineloop abre UN CINELOOP de sus 20 cuadros, y no ' +
+        'una imagen fija de uno: la de un cuadro decia 1/1 y no avanzaba',
+        R.abrio === '1 / 20', 'contador=' + R.abrio]);
+      const play = document.getElementById('cine-play');
+      ex.push(['(B2) DENOMINADOR: el boton de reproducir esta y se ve',
+        !!play && play.offsetWidth > 0, 'play=' + !!play]);
+      R.timerAntes = !!(V && V.datos && V.datos.timer);
+      if (play) play.click();
+      await esp(650);
+      R.timerDespues = !!(V && V.datos && V.datos.timer);
+      R.trasPlay = num();
+      ex.push(['(B3) reproduce: el temporizador arranca y el contador avanza',
+        R.timerAntes === false && R.timerDespues === true && R.trasPlay !== R.abrio,
+        'antes=' + R.timerAntes + ' despues=' + R.timerDespues + ' ' + R.abrio + '->' + R.trasPlay]);
+      if (play) play.click();
+      await esp(300);
+      R.timerPausa = !!(V && V.datos && V.datos.timer);
+      ex.push(['(B4) y pausa', R.timerPausa === false, 'timer=' + R.timerPausa]);
+      cineCerrar(); await esp(300);
+      /* ── (C) CONTROL: un registro de UN cuadro abierto como cineloop no avanza ──
+         Es lo que el defecto del indice producia, y lo que se leyo como «el video no reproduce». */
+      const idF = Object.keys(nomDe).filter(k => nomDe[k] === 'RF1')[0];
+      if (idF) {
+        await cineAbrirGuardado(idF);
+        await esp(800);
+        const V2 = (typeof _vistaA !== 'undefined') ? _vistaA : null;
+        R.unoAntes = num();
+        const p2 = document.getElementById('cine-play');
+        if (p2) p2.click();
+        await esp(600);
+        R.unoDespues = num();
+        ex.push(['(C1) CONTROL: un registro de UN cuadro abierto como cineloop dice 1/1 y el ' +
+          'contador NO se mueve -- es lo que el defecto del indice le abria al medico cuando ' +
+          'tocaba la miniatura de un cineloop',
+          R.unoAntes === '1 / 1' && R.unoDespues === '1 / 1',
+          'antes=' + R.unoAntes + ' despues=' + R.unoDespues]);
+        cineCerrar(); await esp(250);
+      }
+      return { extra: ex };
+    } finally {
+      window.toast = o.t;
+      try { cineCerrar(); } catch (e) {}
+      if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
+      else localStorage.setItem('cfg-guardar-imagenes', togPrev);
+      if (eid) { try { await __t.borrar(eid); } catch (e) {} }
+      imgVaciar();
+    }
+  })();
+`);
+
+caso('TC-1083', 'Lote BIB-1: abierta por su miniatura, el cineloop deja trazar el contorno del strain -- y sobre una imagen cuyas regiones son espectrales no deja, que es de donde salia que no se podia trazar', `
+  return (async () => {
+    const R = {}; const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    if (typeof __t.bibSembrar !== 'function' || typeof medHerramienta !== 'function') {
+      return { extra: [['DENOMINADOR: este arbol tiene el sembrador y medHerramienta', false,
+        'falta __t.bibSembrar o medHerramienta']] };
+    }
+    const o = { t:window.toast };
+    const togPrev = localStorage.getItem('cfg-guardar-imagenes');
+    const defPrev = localStorage.getItem('ett_deformacion');
+    let eid = null;
+    try {
+      window.toast = () => {}; window.confirm = () => true; window.alert = () => {};
+      localStorage.setItem('cfg-guardar-imagenes', '1');
+      /* Sin el modulo Deformacion prendido, medHerramienta('strain') CAE a 'dist' y el caso
+         mediria un denominador vacio que se lee igual que «no se puede trazar». */
+      localStorage.setItem('ett_deformacion', '1');
+      imgVaciar(); __t.limpiar();
+      __t.set('nombre', 'BIB-1083'); __t.set('ci', '1083108-3'); __t.set('edad', '54');
+      const g = await __t.guardar(); eid = g.estudioId;
+      const inf = getInformes().find(i => i.estudioId === g.estudioId);
+      if (!inf) return { extra: [['DENOMINADOR: el estudio se guardo', false, 'sin informe']] };
+      await imgRestaurar(inf.uuid); await esp(250);
+      const recs = await __t.bibSembrar(inf.uuid, [
+        { nombre:'SF1', cuadros:1,  tipo:'fija' },
+        { nombre:'SC1', cuadros:20, tipo:'loop' }]);
+      await esp(250);
+      try { showTab('imagenes'); } catch (e) {}
+      await esp(300);
+      await cineStripRender(); await esp(500);
+      const cont = document.getElementById('cine-strip');
+      const cards = cont ? [].slice.call(cont.querySelectorAll('[data-strip-i]')) : [];
+      const nomDe = {}; recs.forEach(r => { nomDe[r.id] = String(r.nombre || ''); });
+      const cardCine = cards.filter(c => nomDe[c.getAttribute('data-cine-id') || ''] === 'SC1')[0];
+      ex.push(['(A1) DENOMINADOR: la tarjeta del cineloop esta en la tira', !!cardCine,
+        'cards=' + cards.length]);
+      if (!cardCine) return { extra: ex };
+      const bAb = cardCine.querySelector('.cine-abrir');
+      if (bAb) bAb.click();
+      await esp(900);
+      const V = (typeof _vistaA !== 'undefined') ? _vistaA : null;
+      if (!V) return { extra: ex.concat([['DENOMINADOR: hay vista', false, '']]) };
+      R.cuadros = (function () { try { const D = V.datos; return D.loops[D.i].cuadros; } catch (e) { return -1; } })();
+      ex.push(['(A2) y lo que se abrio son sus 20 cuadros: sobre una fija de un cuadro no hay ' +
+        'contorno de strain que trazar', R.cuadros === 20, 'cuadros=' + R.cuadros]);
+      const bm = document.getElementById('cine-medir');
+      if (bm) bm.click();
+      await esp(400);
+      R.medOn = !!V.medOn;
+      try { medHerramienta('strain'); } catch (e) {}
+      await esp(250);
+      R.herr = String(V.medHerr);
+      ex.push(['(B1) DENOMINADOR: la medicion esta prendida y la herramienta es la de strain, no ' +
+        'la de distancia a la que cae con el modulo Deformacion apagado',
+        R.medOn === true && R.herr === 'strain', 'medOn=' + R.medOn + ' herr=' + R.herr]);
+      R.regsMed = (function () { try { const D = V.datos;
+        return (D.loops[D.i].d.regiones || []).filter(_dcmImgRegionMedible).length; } catch (e) { return -1; } })();
+      R.calibrando = !!V.medCalibrando;
+      ex.push(['(B2) DENOMINADOR: la imagen declara su region medible, asi que no entra al modo ' +
+        'calibrar -- sin NINGUNA region el arrastre no registra un punto y el rojo no seria suyo',
+        R.regsMed === 1 && R.calibrando === false,
+        'regsMed=' + R.regsMed + ' calibrando=' + R.calibrando]);
+      try { if (typeof medStrainElegirVista === 'function') await medStrainElegirVista('a4c'); } catch (e) {}
+      await esp(300);
+      const cvm = (typeof _medEl === 'function') ? _medEl('cine-med') : document.getElementById('cine-med');
+      if (!cvm) return { extra: ex.concat([['DENOMINADOR: el canvas de trazos esta', false, '']]) };
+      const bb = cvm.getBoundingClientRect();
+      ex.push(['(B3) DENOMINADOR: el canvas de trazos tiene caja -- sin caja _medPunto devuelve ' +
+        'null y nada se traza', bb.width > 50 && bb.height > 50,
+        'caja=' + Math.round(bb.width) + 'x' + Math.round(bb.height)]);
+      const cx = Math.round(bb.left + bb.width / 2), cy = Math.round(bb.top + bb.height / 2);
+      /* Los oyentes son onmousedown / onmousemove: eventos de MOUSE. Con PointerEvent no llegan. */
+      const dd = (t, x, y) => cvm.dispatchEvent(new MouseEvent(t, { bubbles:true, cancelable:true,
+        clientX:x, clientY:y, buttons: t === 'mouseup' ? 0 : 1, button:0 }));
+      /* ** EL TRAZO VA EN FORMA DE U Y PROPORCIONAL A LA CAJA, no en diagonal: _strainAceptar
+         pide un eje largo de 20 pixeles de IMAGEN o mas y determina el apex, asi que una
+         diagonal corta sale «demasiado chica para medir un ventriculo» y el rojo no es del
+         producto. Se recorre medio elipse del anillo lateral al septal pasando por el apex. */
+      const rx = bb.width * 0.26, ry = bb.height * 0.34;
+      const U = [];
+      for (let k = 0; k <= 20; k++) {
+        const t = Math.PI * (k / 20);
+        U.push([Math.round(cx - rx * Math.cos(t)), Math.round(cy - ry * Math.cos(t * 2) * 0.5 + ry * Math.sin(t) * 0.9)]);
+      }
+      dd('mousedown', U[0][0], U[0][1]);
+      for (let k = 1; k < U.length; k++) dd('mousemove', U[k][0], U[k][1]);
+      R.pts = V.medTrazo ? V.medTrazo.length : 0;
+      ex.push(['(C1) el arrastre registra los puntos del contorno sobre el cineloop que la ' +
+        'miniatura abrio', R.pts >= 5, 'puntos=' + R.pts]);
+      dd('mouseup', U[U.length - 1][0], U[U.length - 1][1]);
+      await esp(350);
+      R.cerrado = !!(V.strain && V.strain.pendiente);
+      ex.push(['(C2) y al soltar queda un trazado pendiente, o sea el paso 1 completo',
+        R.cerrado === true, 'pendiente=' + R.cerrado]);
+      cineCerrar(); await esp(300);
+      /* ── (D) CONTROL: sobre una region ESPECTRAL no hay strain que medir ──
+         Es lo que el defecto del indice le abria: una fija de Doppler. El contorno se dibuja y al
+         soltar se descarta, que es como se vive «no logro trazar el contorno». */
+      const REGESP = { x0:0, y0:0, x1:240, y1:180, dx:0.004, dy:0.9, ux:4, uy:7, rx0:0, ry0:90 };
+      const jp = (function () {
+        const cv = document.createElement('canvas'); cv.width = 240; cv.height = 180;
+        const gg = cv.getContext('2d'); gg.fillStyle = '#135'; gg.fillRect(0, 0, 240, 180);
+        const du = cv.toDataURL('image/jpeg', 0.7);
+        const bn = atob(du.split(',')[1]); const u = new Uint8Array(bn.length);
+        for (let i = 0; i < bn.length; i++) u[i] = bn.charCodeAt(i);
+        return u;
+      })();
+      _cineAbrir([{ nombre:'DOP', cuadros:1, d:{ frags:[jp], cols:240, filas:180, msCuadro:0,
+        fabricante:'', modelo:'', regiones:[REGESP] } }], 'bib');
+      await esp(800);
+      const V2 = (typeof _vistaA !== 'undefined') ? _vistaA : null;
+      const bm2 = document.getElementById('cine-medir');
+      if (bm2) bm2.click();
+      await esp(350);
+      try { medHerramienta('strain'); } catch (e) {}
+      await esp(250);
+      R.espRegsMed = (function () { try { const D = V2.datos;
+        return (D.loops[D.i].d.regiones || []).filter(_dcmImgRegionMedible).length; } catch (e) { return -1; } })();
+      const cv2 = (typeof _medEl === 'function') ? _medEl('cine-med') : document.getElementById('cine-med');
+      const b2 = cv2.getBoundingClientRect();
+      const x2 = Math.round(b2.left + b2.width / 2), y2 = Math.round(b2.top + b2.height / 2);
+      const d2 = (t, x, y) => cv2.dispatchEvent(new MouseEvent(t, { bubbles:true, cancelable:true,
+        clientX:x, clientY:y, buttons: t === 'mouseup' ? 0 : 1, button:0 }));
+      const rx2 = b2.width * 0.26, ry2 = b2.height * 0.34;
+      const U2 = [];
+      for (let k = 0; k <= 20; k++) {
+        const t = Math.PI * (k / 20);
+        U2.push([Math.round(x2 - rx2 * Math.cos(t)), Math.round(y2 - ry2 * Math.cos(t * 2) * 0.5 + ry2 * Math.sin(t) * 0.9)]);
+      }
+      d2('mousedown', U2[0][0], U2[0][1]);
+      for (let k = 1; k < U2.length; k++) d2('mousemove', U2[k][0], U2[k][1]);
+      R.espPts = V2.medTrazo ? V2.medTrazo.length : 0;
+      d2('mouseup', U2[U2.length - 1][0], U2[U2.length - 1][1]);
+      await esp(350);
+      R.espCerrado = !!(V2.strain && V2.strain.pendiente);
+      ex.push(['(D1) CONTROL: sobre una imagen cuyas regiones son ESPECTRALES el contorno se ' +
+        'dibuja y al soltar NO queda nada -- el eje horizontal es tiempo y ahi no hay strain que ' +
+        'medir. Es de donde salia que no se podia trazar: lo que la miniatura abria no era el ' +
+        'cineloop del medico',
+        R.espRegsMed === 0 && R.espPts >= 5 && R.espCerrado === false,
+        'regsMed=' + R.espRegsMed + ' pts=' + R.espPts + ' pendiente=' + R.espCerrado]);
+      cineCerrar();
+      return { extra: ex };
+    } finally {
+      window.toast = o.t;
+      try { cineCerrar(); } catch (e) {}
+      if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
+      else localStorage.setItem('cfg-guardar-imagenes', togPrev);
+      if (defPrev === null) localStorage.removeItem('ett_deformacion');
+      else localStorage.setItem('ett_deformacion', defPrev);
+      if (eid) { try { await __t.borrar(eid); } catch (e) {} }
+      imgVaciar();
+    }
+  })();
+`);
+
+caso('TC-1084', 'Lote BIB-1: el indice de la tarjeta aguanta CUALQUIER orden de llegada -- tres repartos distintos, y en los tres cada miniatura abre la suya y ninguna queda muda', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    if (typeof __t.bibSembrar !== 'function' || typeof cineStripRender !== 'function') {
+      return { extra: [['DENOMINADOR: este arbol tiene el sembrador y la tira', false,
+        'falta __t.bibSembrar o cineStripRender']] };
+    }
+    /* ** POR QUE TRES ORDENES Y NO UNO. El defecto no estaba en un orden: estaba en que el numero
+       de la tarjeta se volvia a contar DENTRO de su grupo. Cuanto se corre depende de como
+       CeiboCine.listar devuelva los registros, que es el orden de la CLAVE PRIMARIA -- un uuid
+       -- o sea otra loteria en cada estudio. Con un solo orden, un arreglo que acomode ESE caso
+       pasaria. Con los tres -- fijas primero, cineloops primero e intercalado -- lo unico que
+       pasa es que el numero tenga un solo dueno.
+       Y se mide tambien que NINGUNA tarjeta quede MUDA: la segunda capa deja sin manejadores la
+       tarjeta cuyo id no resuelve a su ficha, asi que un indice corrido se ve como un toque que
+       no hace nada. Ese es el denominador de la guarda. */
+    const ESCENAS = [
+      { k:'fijas primero', lista:[ { nombre:'AF1', cuadros:1, tipo:'fija' },
+                                   { nombre:'AF2', cuadros:1, tipo:'fija' },
+                                   { nombre:'AC1', cuadros:10, tipo:'loop' },
+                                   { nombre:'AC2', cuadros:11, tipo:'loop' } ] },
+      { k:'cineloops primero', lista:[ { nombre:'BC1', cuadros:12, tipo:'loop' },
+                                       { nombre:'BC2', cuadros:13, tipo:'loop' },
+                                       { nombre:'BF1', cuadros:1, tipo:'fija' },
+                                       { nombre:'BF2', cuadros:1, tipo:'fija' } ] },
+      { k:'intercalado con documento', lista:[ { nombre:'CF1', cuadros:1, tipo:'fija' },
+                                               { nombre:'CC1', cuadros:14, tipo:'loop' },
+                                               { nombre:'CD1', cuadros:1, tipo:'doc' },
+                                               { nombre:'CC2', cuadros:15, tipo:'loop' },
+                                               { nombre:'CF2', cuadros:1, tipo:'fija' } ] }
+    ];
+    const o = { c:window.cineAbrirGuardado, f:window.medFijaAbrirGuardada, d:window._docVer,
+                a:window._cineAbrir, s:window.medImagenAbrir, v:window.videoAbrir, t:window.toast };
+    const togPrev = localStorage.getItem('cfg-guardar-imagenes');
+    const eids = [];
+    try {
+      window.toast = () => {}; window.confirm = () => true; window.alert = () => {};
+      localStorage.setItem('cfg-guardar-imagenes', '1');
+      const ab = [];
+      for (let e = 0; e < ESCENAS.length; e++) {
+        const E = ESCENAS[e];
+        imgVaciar(); __t.limpiar();
+        __t.set('nombre', 'BIB-1084-' + e); __t.set('ci', '108410' + e + '-' + e); __t.set('edad', '56');
+        const g = await __t.guardar(); eids.push(g.estudioId);
+        const inf = getInformes().find(i => i.estudioId === g.estudioId);
+        if (!inf) { ex.push(['DENOMINADOR: se guardo el estudio de ' + E.k, false, '']); continue; }
+        await imgRestaurar(inf.uuid); await esp(200);
+        const recs = await __t.bibSembrar(inf.uuid, E.lista);
+        await esp(200);
+        try { showTab('imagenes'); } catch (x) {}
+        await esp(250);
+        await cineStripRender(); await esp(450);
+        const cont = document.getElementById('cine-strip');
+        const cards = cont ? [].slice.call(cont.querySelectorAll('[data-strip-i]')) : [];
+        ex.push(['(D' + e + 'a) DENOMINADOR: con ' + E.k + ' la tira dibujo sus ' +
+          E.lista.length + ' tarjetas', cards.length === E.lista.length,
+          'cards=' + cards.length]);
+        if (cards.length !== E.lista.length) continue;
+        const vistos = {}; let dup = 0;
+        cards.forEach(c => { const q = c.getAttribute('data-strip-i');
+          if (vistos[q]) dup++; vistos[q] = 1; });
+        ex.push(['(D' + e + 'b) con ' + E.k + ' ningun indice se repite', dup === 0,
+          'duplicados=' + dup + ' indices=' + cards.map(c => c.getAttribute('data-strip-i')).join(',')]);
+        const nomDe = {}; recs.forEach(r => { nomDe[r.id] = String(r.nombre || ''); });
+        window.cineAbrirGuardado = id => ab.push(nomDe[id] || String(id));
+        window.medFijaAbrirGuardada = id => ab.push(nomDe[id] || String(id));
+        window._docVer = id => ab.push(nomDe[id] || String(id));
+        window._cineAbrir = ls => ab.push((ls && ls[0] && ls[0].nombre) || '?');
+        window.medImagenAbrir = i => ab.push('idx' + i);
+        window.videoAbrir = i => ab.push('idx' + i);
+        const filas = [];
+        for (let k = 0; k < cards.length; k++) {
+          ab.length = 0;
+          const b = cards[k].querySelector('.cine-abrir');
+          if (b) { b.click(); await esp(70); }
+          filas.push({ espera: String(nomDe[cards[k].getAttribute('data-cine-id') || ''] || ''),
+                       abrio: ab.length ? ab[0] : 'NADA' });
+        }
+        const detalle = filas.map(f => f.espera + '->' + f.abrio).join(' ');
+        ex.push(['(D' + e + 'c) con ' + E.k + ' las ' + cards.length +
+          ' miniaturas abren la suya', filas.every(f => f.espera && f.espera === f.abrio), detalle]);
+        ex.push(['(D' + e + 'd) y NINGUNA queda muda: una tarjeta sin manejadores es lo que deja ' +
+          'la segunda capa cuando el indice esta corrido, asi que cero mudas es su denominador',
+          filas.filter(f => f.abrio === 'NADA').length === 0,
+          'mudas=' + filas.filter(f => f.abrio === 'NADA').length]);
+      }
+      return { extra: ex };
+    } finally {
+      window.cineAbrirGuardado = o.c; window.medFijaAbrirGuardada = o.f; window._docVer = o.d;
+      window._cineAbrir = o.a; window.medImagenAbrir = o.s; window.videoAbrir = o.v;
+      window.toast = o.t;
+      if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
+      else localStorage.setItem('cfg-guardar-imagenes', togPrev);
+      for (const id of eids) { try { await __t.borrar(id); } catch (x) {} }
+      imgVaciar();
+      try { await cineStripRender(); } catch (x) {}
+    }
+  })();
+`);
+
 
 
 
