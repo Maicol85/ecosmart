@@ -34782,18 +34782,24 @@ caso('TC-251', 'Cajon Doppler: una valvula por cajon, persistente entre imagenes
          medico el boton pasa a borrar SOLO la estructura abierta, asi que hoy se exige lo
          contrario: nombra la abierta -la aortica- y NO la mitral, que no se toca. Puede fallar
          por los dos lados. */
-      R.limpiarNombraSoloLaAbierta = textoConfirm.indexOf('rtica') > -1 && textoConfirm.indexOf('Mitral') < 0;
+      /* INVERTIDA — LOTE 14 (TAREA 3): «Limpiar» pasa a ser UNO para todo lo medido en la imagen,
+         por orden expresa, asi que la confirmacion nombra TODAS las estructuras con datos y no
+         solo la abierta. Lo que la condicion protege sigue siendo lo mismo -que el medico pueda
+         leer QUE pierde antes de apretar- y hoy es mas exigente: tiene que nombrar las dos. */
+      R.limpiarNombraSoloLaAbierta = textoConfirm.indexOf('rtica') > -1 &&
+                                     textoConfirm.indexOf('Mitral') > -1;
       R.limpiarDiceQueQuedan = textoConfirm.indexOf('NO se tocan') > -1;
       R.limpiarCancelaNoBorra = _dop.ao.diam === 24 && _dop.mit.ondaE === R.img2OndaE;
       window.confirm = () => { confirms++; return true; };
       confirms = 0;
       cajon.querySelector('[data-dop-acc="limpiar"]').click(); await esperar(160);
-      /* ⚠️ INVERTIDA EN MEDIR-6 (A4): antes exigia que aceptar vaciara las dos valvulas. Hoy
-         vacia la ABIERTA y la otra SOBREVIVE -- que es el pedido-. La mitral se comprueba contra
-         el valor que tenia, no contra «no es null»: asi se detecta tambien que se haya cambiado
-         por otro en vez de borrarse. */
+      /* ⚠️ INVERTIDA OTRA VEZ — LOTE 14 (TAREA 3). MEDIR-6 (A4) la habia invertido para que
+         «Limpiar» vaciara SOLO la valvula abierta; el lote 14 lo da vuelta por orden expresa: hay
+         UN «Limpiar» para los dos cajones y borra todo lo medido en esa imagen. Hoy se exige que
+         las DOS se vacien, y la que antes sobrevivia se comprueba en null — asi la condicion
+         falla si vuelve el alcance acotado. */
       R.limpiarAceptaBorraLaAbierta = _dop.ao.diam === null;
-      R.limpiarDejaLaOtra = _dop.mit.ondaE === R.img2OndaE;
+      R.limpiarDejaLaOtra = _dop.mit.ondaE === null;
       /* Y con el cajon vacio NO pregunta: un dialogo sobre nada entrena a contestar que si. */
       confirms = 0;
       cajon.querySelector('[data-dop-acc="limpiar"]').click(); await esperar(160);
@@ -34854,11 +34860,22 @@ caso('TC-251', 'Cajon Doppler: una valvula por cajon, persistente entre imagenes
       let regs2 = [];
       try { regs2 = (await CeiboCine.listar(_imgUuidActual)) || []; } catch (e) { regs2 = []; }
       R.entroLaImagen = regs1.length === regs0.length + 1;
-      R.entroLaTabla = regs2.length === regs1.length + 1;
-      R.dosEntradas = regs2.length === regs0.length + 2;
+      /* ⚠️ ADAPTADO — LOTE 14 (TAREA 3): UN gesto guarda las tablas de LOS DOS cajones, asi que
+         el guardado deja DOS registros y no uno. Y el cajon 2D tiene valores en esta escena
+         porque el Diam TSVI es un ALIAS del ao.diam que este caso mide, o sea que su tabla
+         existe de verdad. Lo que la condicion fija sigue siendo lo mismo -que la ECOGRAFIA y la
+         TABLA son entradas distintas- con el conteo puesto al dia. */
+      R.entroLaTabla = regs2.length >= regs1.length + 1;
+      R.dosEntradas = regs2.length === regs0.length + 3;
       const ids0 = regs0.map(r => r.id), ids1 = regs1.map(r => r.id);
       const recImg = regs1.filter(r => ids0.indexOf(r.id) < 0)[0];
-      const recTab = regs2.filter(r => ids1.indexOf(r.id) < 0)[0];
+      /* ⚠️ ADAPTADO — LOTE 14 (TAREA 3): LA TABLA SE BUSCA POR SU NOMBRE Y NO POR SU POSICION.
+         El gesto unico deja DOS registros nuevos -la tabla Doppler y la 2D- y CeiboCine.listar
+         devuelve en orden de CLAVE PRIMARIA, que es un uuid: o sea otra loteria en cada estudio,
+         exactamente la que el lote BIB-1 documenta. Tomando «el primero nuevo» este bloque medía
+         la tabla 2D la mitad de las veces. Queda MAS FUERTE: nombra lo que busca. */
+      const recTab = regs2.filter(r => ids1.indexOf(r.id) < 0 &&
+                                       /^Doppler/.test(String(r.nombre || '')))[0];
       R.nombreImg = recImg ? recImg.nombre : null;
       R.nombreTab = recTab ? recTab.nombre : null;
       /* ⚠️ EL NOMBRE DE LA TABLA LLEVA LA HORA. El cajon acumula, asi que guardar parcial y
@@ -34895,7 +34912,9 @@ caso('TC-251', 'Cajon Doppler: una valvula por cajon, persistente entre imagenes
          lado de dos secciones con numeros se lee como una valvula valorada y normal. */
       R.tablaOmiteVacias = !secDe('tri') && !secDe('pul') && secsTab.length === 2;
       /* Y es UNA entrada, no una por valvula. */
-      R.unaSolaEntrada = regs2.length === regs1.length + 1;
+      /* ADAPTADO — LOTE 14 (TAREA 3): la tabla Doppler sigue siendo UNA sola para las cuatro
+         valvulas -que es lo que esta condicion protege- y al lado entra la del cajon 2D. */
+      R.unaSolaEntrada = regs2.filter(r => /^Doppler/.test(String(r.nombre || ''))).length === 1;
       R.avisoNombraTabla = dichos.some(m => m.toLowerCase().indexOf('tabla') > -1);
       /* Y las DOS tarjetas traen sus dos controles. */
       try { await cineStripRender(); } catch (e) {}
@@ -144421,20 +144440,36 @@ caso('TC-889', 'MEDIR-3 bloque A4: los textos de advertencia y de metodo del pan
       if (!_d2Estado() || _d2Estado().modo !== 'vi') d2Modo('vi');
       _d2Poner('vi.sivd', 14); _d2Poner('vi.sivs', 11); _d2Render();
       await esperar(320);
-      const i2 = (typeof _medPanelInfo === 'function') ? (_medPanelInfo('d2') || {}) : {};
+      /* ADAPTADO — LOTE 14 (TAREA 3): HOY HAY UN SOLO GLOBO PARA LOS DOS CAJONES, asi que los
+         descargos del 2D viven en el globo que este emitido -clave «dop» cuando el cajon Doppler
+         se ve, «d2» cuando no-. Lo que este bloque fija sigue siendo lo mismo: que el descargo
+         del engrosamiento NEGATIVO y el de que estos valores no viajan con el estudio estan en un
+         globo accesible y NO a la vista en el panel. Se busca el que exista en vez de suponer la
+         clave, que es lo que lo deja medir la propiedad y no la implementacion. */
+      const _cl2 = (function () {
+        const b2 = document.querySelector('#dop-cajon [data-med-info], #d2-cajon [data-med-info]');
+        return b2 ? b2.getAttribute('data-med-info') : 'd2';
+      })();
+      const i2 = (typeof _medPanelInfo === 'function') ? (_medPanelInfo(_cl2) || {}) : {};
       R.d_n = (i2.txts || []).length;
       const u2 = (i2.txts || []).join(' || ');
       R.d_muestra = u2.slice(0, 140);
       /* El descargo del engrosamiento NEGATIVO es texto CLINICO y tiene que seguir existiendo:
          distingue un adelgazamiento real de dos fases invertidas. */
       R.d_negativo = u2.indexOf('NEGATIVO') >= 0;
-      R.d_noSeGuardan = u2.indexOf('NO se guardan') >= 0;
+      /* INVERTIDA EN SU LITERAL — LOTE 14 (TAREA 3c): la frase «NO se guardan» era la que se
+         contradecia con el propio boton «Guardar en biblioteca» del mismo cajon. Hoy la nota dice
+         lo mismo sin mentir: que estos valores no son campos del informe y no viajan con el
+         estudio. La condicion exige la NUEVA y que la vieja ya no este, asi que falla por los dos
+         lados. */
+      R.d_noSeGuardan = u2.indexOf('no son campos del informe') >= 0 &&
+                        u2.indexOf('NO se guardan') < 0;
       R.d_noALaVista = ($('d2-cajon').textContent || '').indexOf('NEGATIVO') < 0;
       /* CONTROL NEGATIVO: sin la fila del engrosamiento, ese texto NO esta — o sea que el globo
          sigue el estado y no publica una lista fija. */
       _d2Poner('vi.sivs', null); _d2Render();
       await esperar(300);
-      const u3 = ((typeof _medPanelInfo === 'function') ? ((_medPanelInfo('d2') || {}).txts || []) : []).join(' || ');
+      const u3 = ((typeof _medPanelInfo === 'function') ? ((_medPanelInfo(_cl2) || {}).txts || []) : []).join(' || ');
       R.d_control = u3.indexOf('NEGATIVO') < 0;
     } catch (e) { R.err = String((e && e.message) || e); }
     try { cineCerrar(); } catch (e) {}
@@ -168527,6 +168562,152 @@ caso('TC-1086', 'Lote 14 (TAREA 2): el aviso de calibracion vive arriba al lado 
       else localStorage.setItem('cfg-guardar-imagenes', togPrev);
       try { cineCerrar(); } catch (x) {}
       try { medStrainReiniciar(); } catch (x) {}
+      imgVaciar();
+    }
+  })();
+`);
+caso('TC-1087', 'Lote 14 (TAREA 3): UN solo «Guardar en biblioteca» y UN solo «Limpiar» para los dos cajones, las dos fichas se siguen creando con su nombre de siempre y el globo unico no se contradice', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert, pOrig = window.preguntaProp, tOrig = window.toast;
+    const bibOrig = window._bibGuardarJpeg;
+    const guardadas = [];
+    window.alert = () => {};
+    window.toast = () => {};
+    window._bibGuardarJpeg = async (bytes, cols, filas, nombre, poster, meta) => {
+      guardadas.push({ nombre:String(nombre), meta:!!meta, bytes: bytes ? bytes.length : 0 });
+      return { ok:true, id:'fake-' + guardadas.length };
+    };
+    const togPrev = localStorage.getItem('cfg-guardar-imagenes');
+    try {
+      if (typeof medGuardarMedidas !== 'function' ||
+          typeof medLimpiarMedidasConfirmar !== 'function' ||
+          typeof _medAccionesHTML !== 'function' || typeof _medBotonesEnDop !== 'function') {
+        return { extra: [['DENOMINADOR: este arbol trae el gesto unico de guardar y limpiar', false,
+          'faltan: ' + ['medGuardarMedidas','medLimpiarMedidasConfirmar','_medAccionesHTML',
+            '_medBotonesEnDop'].filter(n => typeof window[n] !== 'function').join(', ')]] };
+      }
+      localStorage.setItem('cfg-guardar-imagenes','0');
+      const mkJpeg = () => { const c = document.createElement('canvas'); c.width = 600; c.height = 500;
+        const g = c.getContext('2d'); g.fillStyle = '#223'; g.fillRect(0,0,600,500);
+        const bin = atob(c.toDataURL('image/jpeg').split(',')[1]);
+        const u = new Uint8Array(bin.length);
+        for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return u; };
+      const jpeg = mkJpeg();
+      const reg2d = { tipo:1, x0:20, y0:20, x1:580, y1:480, ux:3, uy:3, dx:0.05, dy:0.05,
+                      rx0:20, ry0:20, rvx:0, rvy:0 };
+      const mkLoop = nom => ({ nombre:nom, cuadros:6,
+        d: { frags:new Array(6).fill(jpeg), cols:600, filas:500, msCuadro:40, regiones:[reg2d] } });
+      const sel = s2 => Array.prototype.slice.call(document.querySelectorAll(s2));
+      const cuenta = () => ({
+        limpiar: sel('#cine-ov [data-dop-acc="limpiar"], #cine-ov [data-d2-acc="limpiar"]').length,
+        guardar: sel('#cine-ov [data-dop-acc="guardar"], #cine-ov [data-d2-acc="guardar"]').length,
+        globos: sel('#dop-cajon [data-med-info], #d2-cajon [data-med-info]').length
+      });
+
+      __t.limpiar(); imgVaciar();
+      _cineAbrir([ mkLoop('2d.dcm') ]);
+      await esp(270);
+      if (!_medOn) medToggle();
+      await esp(150);
+      medHerramienta('vel'); dopModo('ao'); await esp(250);
+
+      /* ── (A) sin nada medido: UN «Limpiar», UN globo y ningun «Guardar» ── */
+      const c0 = cuenta();
+      ex.push(['(A1) con el cajon vacio hay UN «Limpiar» y UN globo, y ningun «Guardar»',
+        c0.limpiar === 1 && c0.globos === 1 && c0.guardar === 0,
+        'limpiar=' + c0.limpiar + ' guardar=' + c0.guardar + ' globos=' + c0.globos]);
+
+      /* ── (B) con valores en LOS DOS cajones sigue habiendo UNO de cada uno ── */
+      _dopEstado().ao.diam = 22;
+      _dopEstado().ao.vmax = 3.4;
+      _d2Poner('vi.ddvi', 48);
+      _dopRender(); _d2Render(); await esp(250);
+      const c1 = cuenta();
+      ex.push(['(B0) DENOMINADOR: los DOS cajones tienen valores',
+        _dopHayValores() === true && _d2HayValores() === true,
+        'dop=' + _dopHayValores() + ' d2=' + _d2HayValores()]);
+      ex.push(['(B1) con los dos cajones cargados hay UN «Guardar», UN «Limpiar» y UN globo',
+        c1.limpiar === 1 && c1.guardar === 1 && c1.globos === 1,
+        'limpiar=' + c1.limpiar + ' guardar=' + c1.guardar + ' globos=' + c1.globos]);
+      ex.push(['(B2) y la lista de lo que entra nombra las estructuras de los DOS cajones',
+        _medSeccionesTodas().length >= 2 &&
+        _medSeccionesTodas().some(x => /2D/.test(x)) &&
+        _medSeccionesTodas().some(x => !/2D/.test(x)),
+        _medSeccionesTodas().join(' | ')]);
+
+      /* ── (C) UN gesto crea LAS DOS fichas, con el nombre de siempre ── */
+      guardadas.length = 0;
+      await medGuardarMedidas();
+      await esp(700);
+      ex.push(['(C1) un solo gesto deja las DOS fichas y no se pierde ninguna medicion',
+        guardadas.length === 2 &&
+        guardadas.some(x => /^Doppler/.test(x.nombre)) &&
+        guardadas.some(x => /^2D/.test(x.nombre)),
+        guardadas.map(x => x.nombre).join(' || ')]);
+      ex.push(['(C2) el nombre queda como hoy -estructura y hora- y la ficha Doppler conserva su meta',
+        guardadas.every(x => /\\d\\d:\\d\\d$/.test(x.nombre)) &&
+        guardadas.filter(x => /^Doppler/.test(x.nombre)).every(x => x.meta === true),
+        guardadas.map(x => x.nombre + '(meta=' + x.meta + ')').join(' || ')]);
+
+      /* ── (D) el globo UNICO: corto, sin repetidos y sin contradecirse ── */
+      const gb = sel('#dop-cajon [data-med-info], #d2-cajon [data-med-info]');
+      const clave = gb.length ? gb[0].getAttribute('data-med-info') : null;
+      const txts = ((_MED_INFO || {})[clave] || {}).txts || [];
+      ex.push(['(D1) hay UN globo y declara qué se guarda y qué hace «Limpiar»',
+        gb.length === 1 && txts.length > 0 &&
+        txts.some(t => /Guardar en biblioteca/.test(t)) &&
+        txts.some(t => /Limpiar/.test(t)),
+        'globos=' + gb.length + ' txts=' + txts.length]);
+      ex.push(['(D2) sin textos repetidos: los dos cajones aportaban la misma leyenda dos veces',
+        txts.length === new Set(txts.map(String)).size,
+        'n=' + txts.length + ' distintos=' + new Set(txts.map(String)).size]);
+      ex.push(['(D3) y NO se contradice: la linea que decia «Estas mediciones NO se guardan» ya no está',
+        !txts.some(t => /Estas mediciones NO se guardan/.test(t)) &&
+        txts.some(t => /no son campos del informe/.test(t)),
+        txts.filter(t => /no se guardan|campos del informe/i.test(t)).join(' // ').slice(0,160)]);
+
+      /* ── (E) UN «Limpiar» para los dos, y PREGUNTA nombrando lo que se va ── */
+      let preg = null;
+      window.preguntaProp = (t, cuerpo) => {
+        preg = String(t) + ' // ' + [].concat(cuerpo).join(' ');
+        return Promise.resolve(false);
+      };
+      await medLimpiarMedidasConfirmar(); await esp(220);
+      ex.push(['(E1) «Limpiar» pregunta antes y nombra lo que se borra',
+        !!preg && /Borrar todo lo medido/.test(preg) && /rtica|VI|Aorta/i.test(preg),
+        String(preg).slice(0,150)]);
+      ex.push(['(E2) y al cancelar NO borra nada',
+        _dopHayValores() === true && _d2HayValores() === true,
+        'dop=' + _dopHayValores() + ' d2=' + _d2HayValores()]);
+      window.preguntaProp = () => Promise.resolve(true);
+      await medLimpiarMedidasConfirmar(); await esp(300);
+      ex.push(['(E3) aceptando, el mismo boton borra LOS DOS cajones',
+        _dopHayValores() === false && _d2HayValores() === false,
+        'dop=' + _dopHayValores() + ' d2=' + _d2HayValores()]);
+
+      /* ── (F) con el cajon Doppler escondido, la fila la emite el 2D: nunca hay dos ni cero ── */
+      _d2Poner('vi.ddvi', 48);
+      medHerramienta('dist'); _medGrupo = '2d';
+      _dopRender(); _d2Render(); await esp(260);
+      const c2 = cuenta();
+      const gb2 = sel('#dop-cajon [data-med-info], #d2-cajon [data-med-info]');
+      ex.push(['(F1) con el Doppler escondido la fila la emite el 2D, y sigue habiendo UNA sola',
+        _dopVisible() === false && c2.limpiar === 1 && c2.guardar === 1 && c2.globos === 1 &&
+        gb2.length === 1 && gb2[0].getAttribute('data-med-info') === 'd2',
+        'dopVis=' + _dopVisible() + ' limpiar=' + c2.limpiar + ' guardar=' + c2.guardar +
+        ' clave=' + (gb2.length ? gb2[0].getAttribute('data-med-info') : null)]);
+
+      cineCerrar(); await esp(160);
+      return { extra: ex };
+    } finally {
+      window.alert = aOrig; window.preguntaProp = pOrig; window.toast = tOrig;
+      window._bibGuardarJpeg = bibOrig;
+      if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
+      else localStorage.setItem('cfg-guardar-imagenes', togPrev);
+      try { cineCerrar(); } catch (x) {}
+      try { _dopLimpiar(); } catch (x) {}
+      try { _d2Limpiar(); } catch (x) {}
       imgVaciar();
     }
   })();

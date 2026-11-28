@@ -162759,6 +162759,142 @@ function _dopInfoTxts(faltaTxt, hayFilas) {
 }
 window._dopInfoTxts = _dopInfoTxts;
 
+/* ══ TAREA 3 — UN SOLO «GUARDAR EN BIBLIOTECA» Y UN SOLO «LIMPIAR» ═══════════════════════════
+   Habia DOS de cada uno, uno por cajon, a diez centimetros de distancia y sin nada que dijera
+   cual era cual: el de abajo de «Elegí una válvula…» guardaba la tabla Doppler y el de abajo de
+   «Elegí un grupo…» la tabla 2D. Y los dos globos se contradecian: el del 2D decia que esas
+   mediciones NO se guardan mientras su propio boton las guardaba.
+
+   AHORA ES UNO DE CADA UNO PARA TODO LO MEDIDO EN LA IMAGEN, y lo que se guarda NO SE PIERDE:
+   «Guardar» emite las MISMAS fichas que antes -«Doppler — … · HH:MM» y «2D — … · HH:MM», cada
+   una por su propio dueño- una detras de la otra. Lo unico que cambia es que las dos salen de un
+   solo gesto.
+   /!\ EN SERIE Y NO EN PARALELO: las dos escriben en IndexedDB por `_bibGuardarJpeg` y repintan
+   la tira al terminar; lanzadas juntas, la segunda puede pisar el repintado de la primera.
+
+   /!\ Y LOS BOTONES VIVEN EN UN SOLO CAJON: «el Doppler si se ve, el 2D si no». Los dos cajones
+   son hermanos y cualquiera de los dos puede estar escondido; la regla es una funcion pura del
+   estado, asi que no puede emitir los dos ni ninguno mientras haya un cajon a la vista. */
+function _medBotonesEnDop() {
+  try { return !!_dopVisible(); } catch (e) { return false; }
+}
+window._medBotonesEnDop = _medBotonesEnDop;
+
+/* Que entra al guardado y al borrado, de los DOS cajones, en una lista de nombres que el medico
+   reconoce. Es el dueño unico de esa enumeracion: la usan el globo, la confirmacion de «Limpiar»
+   y la compuerta del boton, asi que no pueden decir cosas distintas. */
+function _medSeccionesTodas() {
+  const out = [];
+  try { if (_dopHayValores()) _dopSeccionesGuardado().forEach(function (x) {
+    out.push(x.m === 'gen' ? 'las mediciones sin asignar' : x.rot); }); } catch (e) {}
+  try { if (_d2HayValores()) _d2SeccionesGuardado().forEach(function (x) {
+    out.push('2D ' + x.rot); }); } catch (e) {}
+  return out;
+}
+window._medSeccionesTodas = _medSeccionesTodas;
+
+/* El globo UNICO. Junta los textos de los dos cajones SIN REPETIR NINGUNO -la leyenda de origen
+   y la nota del numero vivian en los dos- y ninguno se pierde: el caso los busca ahi adentro. */
+function _medInfoTxtsUnico(faltaTxt, hayFilas) {
+  const out = [];
+  const vistos = Object.create(null);
+  const agregar = function (t) {
+    if (t == null) return;
+    const k = String(t).trim();
+    if (!k || vistos[k]) return;
+    vistos[k] = 1; out.push(k);
+  };
+  agregar(faltaTxt);
+  const secs = _medSeccionesTodas();
+  if (secs.length)
+    /* ⚠️ LA PALABRA «incluye» SE CONSERVA A PROPOSITO: es la que TC-251 busca desde MEDIR-3 para
+       fijar que esta linea vive en el globo y no impresa en el panel. Lo que cambia es que ahora
+       enumera los DOS cajones. */
+    agregar('«Guardar en biblioteca» incluye las tablas de ' + secs.join(', ') +
+            ' — todo lo medido en esta imagen, Doppler y 2D juntos, y no sólo lo que está en ' +
+            'pantalla. No sale en el informe: con 📄 lo mandás al PDF.');
+  agregar('«Limpiar» borra todo lo medido en esta imagen, en los dos cajones, y pregunta antes. ' +
+          'Lo que ya guardaste en la biblioteca no se toca.');
+  /* ⚠️ LA NOTA DEL NUMERO VA PALABRA POR PALABRA COMO LA TENIAN LOS DOS CAJONES, sin tocarle un
+     acento: era IDENTICA en los dos —es la de MEDIR-5 (B2)— asi que escrita igual se deduplica
+     sola, y asi TC-889, que la busca por su literal, sigue encontrandola. */
+  if (hayFilas)
+    agregar('TOCA EL NUMERO de una fila para escribirlo a mano, y volver a medirla lo reemplaza. Los calculados se recalculan solos y no se editan.');
+  try { _dopDisc().forEach(agregar); } catch (e) {}
+  try { _d2Disc().forEach(agregar); } catch (e) {}
+  try {
+    if (_dopMarcarOrigenes() || _d2MarcarOrigenes())
+      agregar('· A y · B indican en qué VISTA del visor se midió cada valor; · mano, que se ' +
+              'escribió a mano. No indican en qué IMAGEN: el cajón acumula entre cineloops de ' +
+              'una misma vista.');
+  } catch (e) {}
+  return out;
+}
+window._medInfoTxtsUnico = _medInfoTxtsUnico;
+
+/* La fila de acciones, una sola, con su globo. El `pfx` decide de que cajon es el `data-*`, que
+   es por donde el oyente delegado de ESE cajon la escucha — y los dos rutean a las mismas dos
+   funciones de abajo, asi que de que cajon salio el clic no cambia nada. */
+function _medAccionesHTML(pfx, faltaTxt, hayFilas) {
+  let hay = false;
+  try { hay = !!(_dopHayValores() || _d2HayValores()); } catch (e) { hay = false; }
+  return '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px;">' +
+    '<button type="button" class="btn btn-ghost" style="padding:4px 10px;font-size:12px;" ' +
+      'data-' + pfx + '-acc="limpiar" title="Borra todo lo medido en esta imagen, en los dos ' +
+      'cajones. Pregunta antes.">🗑️ Limpiar</button>' +
+    (hay
+      ? '<button type="button" class="btn btn-primary" style="padding:4px 10px;font-size:12px;" ' +
+        'data-' + pfx + '-acc="guardar" title="Guarda las tablas de TODO lo medido en esta ' +
+        'imagen como archivo del estudio. NO sale en el PDF.">💾 Guardar en biblioteca</button>'
+      : '') +
+    _medInfoBoton(pfx, 'Mediciones del visor', _medInfoTxtsUnico(faltaTxt, hayFilas)) +
+    '</div>';
+}
+window._medAccionesHTML = _medAccionesHTML;
+
+/* UN gesto, las dos fichas. Cada una por su dueño, que es el que sabe armar SU tabla y ponerle
+   SU nombre: con un tercer armador, la ficha del gesto unico podria dejar de llevar los mismos
+   descargos quemados que la de antes. */
+async function medGuardarMedidas() {
+  let algo = false;
+  try { if (_dopHayValores()) { algo = true; await dopGuardarBiblioteca(); } } catch (e) {}
+  try { if (_d2HayValores()) { algo = true; await d2GuardarBiblioteca(); } } catch (e) {}
+  if (!algo && typeof toast === 'function') toast('No hay ninguna medición todavía.');
+}
+window.medGuardarMedidas = medGuardarMedidas;
+
+/* Y UN «Limpiar» para los dos cajones, que PREGUNTA nombrando lo que se va.
+   /!\ ES MAS DESTRUCTIVO QUE LOS DOS DE ANTES —cada uno borraba sólo el grupo abierto— y por eso
+   la confirmacion enumera estructura por estructura en vez de decir «todo»: lo que el medico
+   tiene que poder leer antes de apretar es qué pierde. Las fichas ya guardadas no se tocan, y se
+   dice. */
+function medLimpiarMedidasConfirmar() {
+  const q = _medSeccionesTodas();
+  if (!q.length) { if (typeof toast === 'function') toast('No hay ninguna medición todavía.'); return; }
+  return preguntaProp('¿Borrar todo lo medido en esta imagen?',
+    ['Se borra ' + q.join(', ') + '.',
+     'Las tablas que ya guardaste en la biblioteca NO se tocan.'], 'Borrar todo')
+    .then(function (si) {
+      if (!si) return;
+      try { _dopLimpiar(); } catch (e) {}
+      try { _d2Limpiar(); } catch (e) {}
+    });
+}
+window.medLimpiarMedidasConfirmar = medLimpiarMedidasConfirmar;
+
+/* ⚠️ Y LA FILA UNICA SE PONE AL DIA CUANDO CAMBIA EL OTRO CAJON. Vive en UNO de los dos, pero su
+   contenido —lo que entra al guardado, los descargos del globo— sale de LOS DOS, asi que medir
+   algo en el 2D con la fila viviendo en el Doppler dejaba la lista y el globo con el estado
+   anterior. `_d2Render` llama a esto al terminar; el pestillo impide que los dos repintados se
+   llamen en circulo. */
+let _medAccRefrescando = false;
+function _medAccRefrescar() {
+  if (_medAccRefrescando) return;
+  _medAccRefrescando = true;
+  try { if (_medBotonesEnDop() && typeof _dopRender === 'function') _dopRender(); } catch (e) {}
+  _medAccRefrescando = false;
+}
+window._medAccRefrescar = _medAccRefrescar;
 
 /* ══ MEDIR-5 (B4, B5, B8) — EL BLOQUE DE CALCULADOS, DEBAJO DE LA IMAGEN ══════════════════════
    B4 y B5 piden que los calculados salgan de la tabla de medidas y vayan «debajo de la imagen».
@@ -163000,28 +163136,12 @@ function _dopRender() {
     }
   }
 
-  h += '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px;">' +
-    '<button type="button" class="btn btn-ghost" style="padding:4px 10px;font-size:12px;" data-dop-acc="limpiar">🗑️ Limpiar</button>' +
-    /* ⚠️ EL RÓTULO DICE «TABLA», y no es cosmético: a dos centímetros está «📸 Capturar+Med»,
-       que guarda la ECOGRAFÍA con sus calipers. Son dos gestos que producen dos entradas
-       distintas de la biblioteca, y un «Guardar» pelado al lado del otro no dice cuál es cuál —
-       el médico aprieta el que tiene más cerca y descubre qué guardó al abrir la tira. */
-    /* ⚠️ LA COMPUERTA MIRA EL CAJÓN ENTERO (`_dopHayValores`), no las tablas en pantalla. Pasó por
-       dos redacciones y las dos quedaron escritas acá hasta que `/sharp-edges` las señaló
-       contradiciéndose a nueve líneas de distancia — el patrón que garantiza que el próximo pase
-       lo vuelva a dar vuelta. La versión vieja miraba «las dos tablas» (`F.length || S.length`) y
-       cerraba el caso de las mediciones sin asignar sin válvula elegida; desde que «Guardar tabla»
-       emite las cuatro, eso escondía el botón justo en el caso que el cambio vino a resolver:
-       cuatro imágenes medidas, el selector cerrado, y ningún control para guardar lo que el propio
-       panel marca con un punto en cada botón. El predicado de hoy cubre los dos. */
-    (_dopHayValores()
-      ? '<button type="button" class="btn btn-primary" style="padding:4px 10px;font-size:12px;" data-dop-acc="guardar">💾 Guardar en biblioteca</button>'
-      : '') +
-    /* El globo va en la MISMA fila que los botones y no debajo: es un control de 22 px al lado de
-       dos de 44, y colgado aparte agregaria un renglon a una columna que el pedido quiere
-       compacta. */
-    _medInfoBoton('dop', 'Mediciones Doppler', _dopInfoTxts(_faltaTxt, F.length || S.length)) +
-    '</div>';
+  /* ⚠️ TAREA 3 — LA FILA DE ACCIONES SALIO A `_medAccionesHTML`, Y ES UNA SOLA PARA LOS DOS
+     CAJONES. Se emite aca cuando este cajon se ve; si no, la emite el 2D. Los dos rotulos y los
+     dos rutes son los mismos, asi que de que cajon salio el clic no cambia nada.
+     ⚠️ LA LAPIDA DEL ROTULO «TABLA»: el aviso de que hay un «📸 Capturar+Med» a dos centimetros
+     que guarda OTRA cosa no se perdio — pasó al titulo del boton y al globo. */
+  if (_medBotonesEnDop()) h += _medAccionesHTML('dop', _faltaTxt, F.length || S.length);
   cont.innerHTML = h;
   _dopObservar();
 }
@@ -163064,8 +163184,9 @@ function _dopObservar() {
     const bo = b.getAttribute('data-dop-borrar');
     if (bo) { dopBorrar(bo); return; }
     const acc = b.getAttribute('data-dop-acc');
-    if (acc === 'limpiar') { _dopLimpiarConfirmar(); return; }
-    if (acc === 'guardar') { dopGuardarBiblioteca(); return; }
+    /* TAREA 3: las dos acciones son las UNICAS y valen para los dos cajones. */
+    if (acc === 'limpiar') { medLimpiarMedidasConfirmar(); return; }
+    if (acc === 'guardar') { medGuardarMedidas(); return; }
     if (acc === 'avisook') { dopAvisoConservar(); return; }
     if (acc === 'avisolimpiar') { _dopLimpiarConfirmar(); return; }
   });
@@ -163884,10 +164005,16 @@ function _d2Disc() {
   const guardables = (() => {
     try { return Object.keys(_D2_ALIAS).map(c => _D2_ROT[c]).filter(Boolean); } catch (e) { return []; }
   })();
-  const d = [_D2_DISC_BASE, 'Estas mediciones NO se guardan: viven sólo mientras la pestaña está ' +
-             'abierta. Anotá lo que necesites antes de cerrar.' +
-             (guardables.length ? ' La excepción son ' + guardables.join(' y ') +
-              ', que viven en el cajón Doppler y entran en su «Guardar en biblioteca».' : '')];
+  /* ⚠️ TAREA 3c — ESTA LINEA SE CONTRADECIA CON SU PROPIO BOTON, y es el defecto que el medico
+     reporto: decia «estas mediciones NO se guardan» a diez centimetros de un «Guardar en
+     biblioteca» que las guarda. Las dos cosas eran ciertas de cosas DISTINTAS -los valores no son
+     campos del informe y no viajan con el estudio; la IMAGEN de la tabla si queda- y la frase
+     mezclaba las dos. Hoy lo dice separado y en el mismo orden en que al medico le importa. */
+  const d = [_D2_DISC_BASE, 'Estos valores no son campos del informe y no viajan con el estudio: ' +
+             'viven mientras la pestaña está abierta. Lo que SÍ queda guardado es la imagen de la ' +
+             'tabla que deja «Guardar en biblioteca».' +
+             (guardables.length ? ' Y ' + guardables.join(' y ') +
+              ', que viven en el cajón Doppler y van con sus valores.' : '')];
   const F = _d2Filas();
   if (F.some(f => String(f[0]).indexOf('Engrosamiento') === 0)) {
     d.push('Engrosamiento parietal = (sistólico − diastólico) / diastólico. NO es la FEVI: ' +
@@ -164045,22 +164172,17 @@ function _d2Render() {
      explicitamente que no se pierda ninguno. El caso los busca DENTRO del globo, uno por uno.
      Lo que queda a la vista en el panel es UNA sola linea de instruccion, que es la de
      «Midiendo para …» o la de «Elegi un grupo …» segun el estado. */
-  h += '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px;">' +
-    '<button type="button" class="btn btn-ghost" style="padding:4px 10px;font-size:12px;" data-d2-acc="limpiar">🗑️ Limpiar</button>' +
-    /* ══ MEDIR-5 (C3) — AL LADO DE «LIMPIAR», IGUAL QUE EN EL CAJON DOPPLER ════════════════
-       ⚠️ LA COMPUERTA MIRA EL CAJON ENTERO (`_d2HayValores`) y no el grupo abierto, que es la
-       leccion que el hermano ya pago: con el selector cerrado y el VI cargado, mirar el grupo
-       abierto escondia el boton justo en el caso en que hace falta. */
-    (_d2HayValores()
-      ? '<button type="button" class="btn btn-primary" style="padding:4px 10px;font-size:12px;" data-d2-acc="guardar">💾 Guardar en biblioteca</button>'
-      : '') +
-    _medInfoBoton('d2', 'Mediciones 2D',
-      /* ⚠️ MEDIR-5 (B2) — igual que su hermana del cajon Doppler: la puerta es el numero. */
-      (F.length ? ['TOCA EL NUMERO de una fila para escribirlo a mano, y volver a medirla lo reemplaza. Los calculados se recalculan solos y no se editan.'] : [])
-        .concat(_d2Disc())) +
-    '</div>';
+  /* ⚠️ TAREA 3 — LA MISMA FILA UNICA, emitida aca SOLO cuando el cajon Doppler esta escondido.
+     Asi hay exactamente UN «Guardar en biblioteca» y UN «Limpiar» en pantalla, y los dos valen
+     para todo lo medido en la imagen — los dos cajones juntos.
+     ⚠️ LAS DOS NOTAS QUE VIVIAN ACA NO SE PERDIERON: la del numero que se toca y los descargos de
+     `_d2Disc()` entran al globo UNICO por `_medInfoTxtsUnico`, sin repetir los que el cajon
+     Doppler ya aportaba. */
+  if (!_medBotonesEnDop()) h += _medAccionesHTML('d2', null, F.length);
   cont.innerHTML = h;
   _d2Observar();
+  /* TAREA 3: y la fila unica, si vive en el otro cajon, se pone al dia con lo que cambio aca. */
+  try { _medAccRefrescar(); } catch (e) {}
 }
 window._d2Render = _d2Render;
 
@@ -164185,12 +164307,15 @@ function _d2Observar() {
     const bo = b.getAttribute('data-d2-borrar');
     if (bo) { d2Borrar(bo); return; }
     const acc = b.getAttribute('data-d2-acc');
-    if (acc === 'limpiar' || acc === 'avisolimpiar') { _d2LimpiarConfirmar(); return; }
+    /* TAREA 3: «Limpiar» es el UNICO de los dos cajones. El de el AVISO de valores viejos sigue
+       siendo el acotado de este cajon: ahi lo que el medico decide es sobre ESTA tabla. */
+    if (acc === 'limpiar') { medLimpiarMedidasConfirmar(); return; }
+    if (acc === 'avisolimpiar') { _d2LimpiarConfirmar(); return; }
     if (acc === 'avisook') { d2AvisoConservar(); return; }
     /* ══ MEDIR-5 (C3) — el guardado de la tabla 2D a la biblioteca de imagenes ══════════════
        Va por el mismo oyente delegado que los demas: el cajon se repinta entero en cada cambio,
        asi que un `onclick` por boton se perderia en el siguiente repintado. */
-    if (acc === 'guardar') { d2GuardarBiblioteca(); return; }
+    if (acc === 'guardar') { medGuardarMedidas(); return; }
   });
 }
 
