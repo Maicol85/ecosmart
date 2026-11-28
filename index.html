@@ -164241,6 +164241,34 @@ async function cineStripRender() {
                     nombre: pend[k].nombre || '', bytes: by, deDisco: false });
     }
   } catch (e) { console.warn('[tira/pendientes]', e); }
+  /* ══ EL INDICE DE CADA FICHA LO PONE LA LISTA, Y NO EL `map` DE SU GRUPO ═══════════════════
+     ⚠️ ACA VIVIA EL DEFECTO POR EL QUE CADA MINIATURA ABRIA OTRO ARCHIVO. Hasta P13 la tira se
+     dibujaba de una sola grilla —`fichas.map(tarjeta)`— y el indice que `tarjeta` recibia del
+     `map` era el indice en `fichas`, el mismo contra el que el manejador resuelve la ficha. La
+     TAREA 2 de P13 (commit cdfc823, 22/11/2026) la partio en DOS grupos —«Imagenes fijas» y
+     «Cineloops»— y cada grupo pasó a dibujarse con `fs.map(tarjeta)`: `Array.map` numera DENTRO
+     de su propio arreglo, asi que los dos grupos arrancan en 0 y el numero dejo de significar
+     «posicion en `fichas`».
+
+     QUE PRODUCIA, medido con cuatro archivos reales del pendrive: DOS tarjetas con el mismo
+     `data-strip-i`, y 3 de 4 miniaturas abriendo OTRO archivo —la de «161 cuadros» abria una
+     imagen fija de un cuadro, que es lo que el medico reporto—. Y no solo abrir: la ✕ pedia
+     borrar el archivo equivocado del dispositivo y el 📄 mandaba el equivocado al informe.
+     `listar` devuelve en orden de clave primaria —un uuid— asi que cineloops y fijas vienen
+     INTERCALADOS y cual se abre es una loteria distinta en cada estudio.
+
+     ⚠️ Y SOLO SE VE SI LA TIRA DIBUJA ALGO QUE NO SEA UN CINELOOP. Por la regla de P9 (1.6) la
+     tira muestra lo que NO tiene casilla, y una fija importada SI la tiene, asi que en un estudio
+     de puros cineloops los dos grupos no existen a la vez y los indices coinciden por casualidad.
+     Hace falta una fija sin casilla —una captura, un original cuyo slot se borro— o un documento.
+     Medido: con tres cineloops y nada mas, 3 de 3 correctas; agregando dos fijas sin casilla,
+     3 de 4 equivocadas.
+
+     EL ARREGLO ES QUE EL NUMERO TENGA UN SOLO DUEÑO: lo escribe la lista completa, una vez, antes
+     de cualquier reparto, y `tarjeta` lo LEE de la ficha en vez de recibirlo de su `map`. Asi el
+     reparto en grupos —o en los que vengan— no puede volver a corromperlo, y `data-strip-i` sigue
+     significando exactamente lo que su contrato dice: la posicion en `fichas`. */
+  fichas.forEach((f, k) => { f._i = k; });
   /* ══ P9 · 1.5 · LA TIRA PUBLICA CUANTOS CINES HAY ══════════════════════════════════════
      Es el unico lugar que lo sabe --los cineloops viven en IndexedDB y en la cola de lo
      adjuntado sin guardar, y ninguno ocupa casilla-- y el renglon de la cuenta es sincrono. Se
@@ -164269,7 +164297,11 @@ async function cineStripRender() {
   const ICONO = { imagen: '📷', video: '🎬', dicom: '📏', cine: '▶️', cinepend: '▶️', doc: '📋' };
   const hayVideo = fichas.filter(f => f.clase === 'video').length > 0;
 
-  const tarjeta = (f, i) => {
+  /* ⚠️ NO RECIBE EL INDICE: lo LEE de la ficha (`f._i`), que es la posicion en `fichas` que la
+     lista escribio arriba. Con un segundo parametro, `fs.map(tarjeta)` se lo pasaria otra vez
+     numerado dentro del grupo y el defecto volveria sin que nada avise. */
+  const tarjeta = (f) => {
+    const i = f._i;
     const src = _imgSrcOK(f.poster) ? f.poster : '';
     const medible = f.clase !== 'video';
     const alPdf = _bibVaAlSlot(f);
@@ -164368,6 +164400,18 @@ async function cineStripRender() {
   cont.querySelectorAll('[data-strip-i]').forEach(card => {
     const f = fichas[parseInt(card.getAttribute('data-strip-i'), 10)];
     if (!f) return;
+    /* ══ SEGUNDA CAPA: LA FICHA RESUELTA TIENE QUE SER LA QUE LA TARJETA DICE SER ═════════════
+       La primera capa es el dueño unico del numero, arriba. Esta es la que convierte un defecto
+       SILENCIOSO en uno ruidoso, y es la mitad que importa: abrir, borrar o mandar al PDF el
+       archivo equivocado no tiene ningun sintoma propio —la miniatura se ve, el clic responde, y
+       lo que aparece es una ecografia del mismo paciente—, asi que vivio seis dias en produccion.
+       Si el id del nodo y el de la ficha no coinciden, la tarjeta se queda SIN manejadores: mejor
+       un toque que no hace nada que uno que borra otro archivo. */
+    const idNodo = card.getAttribute('data-cine-id') || '';
+    if (idNodo && String(f.id || '') !== idNodo) {
+      console.warn('[tira] la tarjeta', idNodo, 'no resuelve a su ficha; queda sin manejadores');
+      return;
+    }
     const abrir = card.querySelector('.cine-abrir');
     const borrar = card.querySelector('.cine-borrar');
     const alPdfBtn = card.querySelector('.cine-alpdf');
