@@ -77,6 +77,32 @@ MUT = [
  ('13 el paso de trazado deja de ofrecer «Elegir otro cineloop»', 'TC-1085',
   "  const otro = b('cine-str-otro', 'btn-ghost', '\\u2039 Elegir otro cineloop', 'margin-left:6px;');",
   "  const otro = '';"),
+
+ # == TAREA 2 ==
+ ('14 el aviso de arriba no se muestra nunca', 'TC-1086',
+  "  const txt = F ? (F.corto || '') : '';",
+  "  const txt = '';"),
+ ('15 el aviso se esconde justo mientras se calibra', 'TC-1086',
+  "  el.textContent = txt ? '\u26a0\ufe0f ' + txt : '';\n  el.style.display = txt ? '' : 'none';",
+  "  const _cal = _medCalibrando || _medCalibrandoVel;\n  el.textContent = (txt && !_cal) ? '\u26a0\ufe0f ' + txt : '';\n  el.style.display = (txt && !_cal) ? '' : 'none';"),
+ ('16 tocar la imagen ya no pasa a calibrar: la puerta del arrastre se va', 'TC-1086',
+  "  const _pPuerta = _medPuntoCanvas(ev);\n  if (_medCalPuerta(_medHerr, _pPuerta)) return;",
+  "  void ev;"),
+ ('17 calibrada la escala, no se vuelve a la herramienta elegida', 'TC-1086',
+  "function _medCalVolver() {\n  const h = _medHerrVolver;",
+  "function _medCalVolver() {\n  const h = null;\n  void _medHerrVolver;"),
+ ('18 DE MAS: la puerta se abre tambien dentro de un trazo Doppler, donde calibrar no sirve', 'TC-1086',
+  "        if (rr && !_dcmImgRegionMedible(rr)) return false;",
+  "        void rr;"),
+ ('19 DE MAS: la puerta de velocidad ignora al dueno unico y se abre sobre una imagen 2D', 'TC-1086',
+  "    if (F.accion === 'vel' && typeof _medEscalaVelFalta === 'function' && !_medEscalaVelFalta())\n      return false;",
+  "    void 0;"),
+ ('20 DE MAS: el aviso nombra una guia y su folio', 'TC-1086',
+  "      corto: 'Antes de medir, calibrá la escala: trazá una distancia conocida y escribí sus milímetros.',",
+  "      corto: 'Antes de medir, calibrá la escala (ASE 2015, Tabla 4, folio 12).',"),
+ ('21 el eje del tiempo pasa a ofrecer una calibracion que no existe', 'TC-1086',
+  "        corto: 'Esta imagen no trae el eje del tiempo, y ese no se puede fijar a mano.',\n        txts: ['Esta imagen no declara la escala del eje horizontal, que es el del tiempo.',",
+  "        accion: '2d',\n        corto: 'Esta imagen no trae el eje del tiempo, y ese no se puede fijar a mano.',\n        txts: ['Esta imagen no declara la escala del eje horizontal, que es el del tiempo.',"),
 ]
 
 def aplicar(viejo, nuevo):

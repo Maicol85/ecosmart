@@ -148245,6 +148245,10 @@ function _vNueva(pfx, rot) {
        con el valor que el medico tipeo en la A y la escala saldria de dos imagenes distintas.
        Guarda `{ y, cms }` — la altura en pixeles de imagen y el valor ya convertido a cm/s. */
     medCalVelP0: null,
+    /* ⚠️ TAREA 2c — A QUE HERRAMIENTA VOLVER DESPUES DE CALIBRAR. Es estado POR VISTA y no una
+       variable de modulo, por lo mismo que `medCalVelP0`: con las dos vistas abiertas, calibrar
+       en la B devolveria la herramienta que el medico habia elegido en la A. */
+    medHerrVolver: null,
     /* ══ P11 (2.2) — LAS MEDIDAS QUEDAN ATADAS AL CUADRO DONDE SE HICIERON ══════════════════
        Hasta esta tanda cambiar de cuadro las BORRABA —medido: una regla puesta en el cuadro 1
        desaparecia al pasar al 3 y no volvia al regresar—, y el motivo escrito era correcto para
@@ -148348,7 +148352,7 @@ window._medSello = _medSello;
     _medVtis:'medVtis',
     _medCalib:'medCalib', _medCalibrando:'medCalibrando', _medUltimoCuadro:'medUltimoCuadro',
     _medCalibVel:'medCalibVel', _medCalibrandoVel:'medCalibrandoVel',
-    _medCalVelP0:'medCalVelP0', _strain:'strain',
+    _medCalVelP0:'medCalVelP0', _medHerrVolver:'medHerrVolver', _strain:'strain',
     _medPorCuadro:'medPorCuadro', _medCuadroClave:'medCuadroClave',
     _medEtiqueta:'medEtiqueta', _medEtiqAuto:'medEtiqAuto',
     _medGrupo:'medGrupo', _lars:'lars', _vd:'vd'
@@ -148525,6 +148529,14 @@ function _vPanelHTML(p, esB) {
             'style="font-size:10.5px;padding:3px 6px;width:100%;min-width:0;border-radius:5px;' +
             'border:1px solid var(--border);background:var(--bg3);color:var(--text);">' +
         '</span>' +
+        /* ══ TAREA 2a — EL AVISO DE CALIBRACION VIVE ARRIBA, A LA DERECHA DE «Etiqueta:» ════════
+           Vivia en el panel guia, o sea en la columna de medicion, donde ocupaba tres renglones
+           de lo que el medico quiere compacto. Aca es UNA linea corta al lado del campo.
+           /!\ ES UN `span` SIN NINGUN CONTROL, y por eso no entra al censo del estudio ni al
+           Excel: los dos recorren `input[id]` y `select[id]`. Nace vacio y lo escribe
+           `_medCalAvisoSync`, que es su dueño unico. */
+        '<span id="' + p + 'cine-cal-aviso" style="display:none;flex:1 1 160px;min-width:0;' +
+          'font-size:10px;line-height:1.35;color:#fbbf24;align-self:center;"></span>' +
       '</div>' +
       '</div>' +
       /* ZONA 1 (imagen) + ZONA 3 (reproductor) a la IZQUIERDA; el panel de medicion a la
@@ -148986,6 +148998,10 @@ function _medCalFalta(h) {
         (typeof _medRegs === 'function' && _medRegs().filter(_dcmImgRegionVelocidad).length > 0);
       if (!hayVel) return {
         eje: 'vel',
+        /* TAREA 2a — LA LINEA CORTA SALE DE ACA, que es el dueño unico de «que falta calibrar».
+           Con un texto escrito al lado del aviso, el cartel y la linea de arriba podrian decir
+           que falta calibrar cosas distintas sobre la misma imagen. Describe y no cita nada. */
+        corto: 'Falta la escala de velocidad: marcá dos puntos del eje y escribí su valor.',
         txts: ['Esta imagen no trae la escala de velocidad, así que todavía no se puede medir acá.',
                escHtml(MED_CAL_VEL_RECETA),
                escHtml(MED_CAL_VEL_RECETA2),
@@ -148998,6 +149014,7 @@ function _medCalFalta(h) {
           _medRegs().filter(_dcmImgRegionTiempo).length > 0;
         if (!hayT) return {
           eje: 'tiempo',
+          corto: 'El VTI necesita el eje del tiempo y esta imagen no lo trae: a mano no se puede fijar.',
           txts: ['El VTI necesita los DOS ejes —velocidad y tiempo— y esta imagen no declara el del tiempo.',
                  'El eje del tiempo NO se puede calibrar a mano: lo tiene que traer el archivo. ' +
                  'Suele faltar en una captura de pantalla o en una imagen reencodeada.',
@@ -149012,6 +149029,7 @@ function _medCalFalta(h) {
         _medRegs().filter(_dcmImgRegionTiempo).length > 0;
       if (!hayT) return {
         eje: 'tiempo',
+        corto: 'Esta imagen no trae el eje del tiempo, y ese no se puede fijar a mano.',
         txts: ['Esta imagen no declara la escala del eje horizontal, que es el del tiempo.',
                'Para medir un intervalo hacen falta DOS puntos sobre el eje del tiempo, y esa escala ' +
                'NO se puede calibrar a mano: la tiene que traer el archivo.',
@@ -149031,6 +149049,7 @@ function _medCalFalta(h) {
       ((typeof _medRegs === 'function') && _medRegs().filter(_dcmImgRegionMedible).length > 0);
     if (!hay2D) return {
       eje: '2d',
+      corto: 'Antes de medir, calibrá la escala: trazá una distancia conocida y escribí sus milímetros.',
       txts: ['Esta imagen no trae su escala, así que todavía no se puede medir en milímetros.',
              'Marcá DOS puntos sobre la regla de profundidad que el ecógrafo deja quemada en la ' +
              'imagen —el costado o la base— y escribí cuántos MILÍMETROS hay entre los dos ' +
@@ -149042,6 +149061,87 @@ function _medCalFalta(h) {
   } catch (e) { return null; }
 }
 window._medCalFalta = _medCalFalta;
+
+/* ══ TAREA 2 — EL AVISO ARRIBA, LA PUERTA AL TOCAR LA IMAGEN Y LA VUELTA A LA HERRAMIENTA ════
+   Tres piezas chicas y un dueño por pieza.
+
+   2a · `_medCalAvisoSync` escribe la linea corta en `cine-cal-aviso`, arriba, al lado de
+        «Etiqueta:», y la ESCONDE en cuanto la imagen queda calibrada. El texto sale de
+        `_medCalFalta`, que ya era el dueño unico de que falta.
+        /!\ ENTRA POR `textContent`: lo que se escribe lo arma la app, pero la regla de este
+        archivo es que ningun texto llega al DOM como marcado si no hace falta.
+   2b · `_medCalPuerta` se consulta cuando el medico TOCA LA IMAGEN para medir: si la herramienta
+        necesita una escala que no esta, se pasa sola a la de calibrar y se anota a cual volver.
+        /!\ CON EL EJE DEL TIEMPO DEVUELVE FALSO, y es una medicion y no una omision: ese eje NO
+        se puede calibrar a mano en esta aplicacion -lo tiene que traer el archivo-, asi que no
+        hay herramienta a la que pasar. El gesto sigue su curso y cada herramienta da su propio
+        rechazo explicado, que es lo que hace hoy; el aviso de arriba lo dice igual.
+        /!\ Y NO BORRA NADA: lo unico que toca es la herramienta activa. Las sesiones de Simpson,
+        strain, LARS y VD viven en la vista y `medHerramienta` no las desarma.
+   2c · `_medCalVolver` devuelve la herramienta elegida en cuanto la calibracion sale bien. Si no
+        se puede volver -la herramienta sigue sin su escala, o nadie anoto ninguna- queda en la de
+        calibrar, sin perder nada. */
+function _medCalAvisoSync() {
+  const el = _medEl('cine-cal-aviso');
+  if (!el) return;
+  let F = null;
+  try { F = _medCalFalta(_medHerr); } catch (e) { F = null; }
+  /* ⚠️ SE VE TAMBIEN MIENTRAS SE CALIBRA, que es el pedido literal del punto 2b: la herramienta
+     salta sola a la de calibrar «y aparece el aviso arriba». Y DESAPARECE SOLO cuando la escala
+     queda puesta, porque entonces `_medCalFalta` devuelve null — asi que «Recalibrar» sobre una
+     imagen YA calibrada no lo trae de vuelta, que es la otra mitad de 2a. */
+  const txt = F ? (F.corto || '') : '';
+  el.textContent = txt ? '⚠️ ' + txt : '';
+  el.style.display = txt ? '' : 'none';
+}
+window._medCalAvisoSync = _medCalAvisoSync;
+
+function _medCalPuerta(h, p) {
+  try {
+    if (_medCalibrando || _medCalibrandoVel) return false;
+    const F = _medCalFalta(h);
+    if (!F || !F.accion) return false;
+    /* ⚠️ Y SOLO SI CALIBRAR A MANO VA A SERVIR EN ESE PUNTO. `_medEscalaEn` no usa la
+       calibracion manual DENTRO de una region declarada que no sea medible -ahi gana el rechazo
+       de la region, y con razon: sobre un trazo Doppler el eje horizontal es TIEMPO y un
+       milimetro no significa nada-. Sin esta guarda, la puerta mandaba a calibrar y despues el
+       trazo se rechazaba igual: dos gestos para el mismo «no se puede». Medido: con una region
+       de Doppler bajo el dedo, el motivo del rechazo es el del eje de tiempo, no la falta de
+       escala. Sin punto -no deberia pasar- se cae del lado de NO interrumpir el gesto. */
+    if (F.accion === '2d') {
+      if (!p) return false;
+      try {
+        const rr = _dcmImgRegionEn(_medRegs(), p.x, p.y);
+        if (rr && !_dcmImgRegionMedible(rr)) return false;
+      } catch (e) { return false; }
+    }
+    /* ⚠️ LA PUERTA DE VELOCIDAD PASA ADEMAS POR `_medEscalaVelFalta`, QUE ES EL DUEÑO UNICO DE
+       «¿corresponde ofrecer calibrar la velocidad?» — y sin esta linea la puerta reintroducia un
+       defecto que esa funcion ya tenia cerrado: sobre una imagen 2D, donde los DOS ejes son
+       distancia, abria la calibracion de una escala de VELOCIDAD y el numero habria salido
+       plausible y sin significado. Lo mismo con un modo M. Medido: `velEntraSola` daba falso
+       —correcto— y la puerta lo daba vuelta. Ahi la respuesta sigue siendo el rechazo explicado
+       de `_medVelClic`, que es lo que hace hoy. */
+    if (F.accion === 'vel' && typeof _medEscalaVelFalta === 'function' && !_medEscalaVelFalta())
+      return false;
+    if (F.accion === 'vel') { medHerramienta('vel'); _medCalibrandoVel = true; _medCalVelP0 = null; }
+    else { medHerramienta('dist'); _medCalibrando = true; }
+    /* `medHerramienta` lo borra al entrar -un cambio de herramienta a mano cancela la vuelta-,
+       asi que se anota DESPUES. Y solo si de verdad hay a donde volver. */
+    _medHerrVolver = (h === _medHerr) ? null : h;
+    _medPintar(); _medEstado();
+    return true;
+  } catch (e) { return false; }
+}
+window._medCalPuerta = _medCalPuerta;
+
+function _medCalVolver() {
+  const h = _medHerrVolver;
+  _medHerrVolver = null;
+  if (!h || h === _medHerr) return;
+  try { medHerramienta(h); } catch (e) {}
+}
+window._medCalVolver = _medCalVolver;
 
 /* El cartel. Mismo molde que el globo ⓘ —overlay propio, `role=dialog`, foco, Escape cortado con
    `stopImmediatePropagation` para que no cierre el VISOR— y se DESTRUYE al cerrar, asi que no
@@ -152029,6 +152129,12 @@ const _MED_HERR_ARRASTRE = { area:'dist', simpson:'dist', strain:'dist', lars:'d
 function _medAreaDown(ev) {
   const usa = _MED_HERR_ARRASTRE[_medHerr];
   if (!usa) return;
+  /* ⚠️ TAREA 2b — TOCAR LA IMAGEN SIN ESCALA PASA A CALIBRAR. Las seis herramientas de arrastre
+     entran por acá, así que la puerta alcanza a todas con una sola línea. Va ANTES de la guarda
+     de abajo: ésa es la que deja pasar el gesto cuando YA se está calibrando. */
+  /* El punto se resuelve ANTES de la puerta: la decision depende de DONDE se toco. */
+  const _pPuerta = _medPuntoCanvas(ev);
+  if (_medCalPuerta(_medHerr, _pPuerta)) return;
   if (usa === 'dist' && _medCalibrando) return;
   /* En modo 3 puntos el arrastre mueve un punto de CONTROL, no dibuja un contorno nuevo. */
   if (_medHerr === 'strain' && _strain && _strain.modo === '3pt') {
@@ -155456,6 +155562,12 @@ function medHerramienta(h) {
     h = 'dist';
     try { toast('Simpson necesita un cineloop con diástole y sístole: en una imagen fija no se puede trazar.'); } catch (e) {}
   }
+  /* ⚠️ TAREA 2c — ELEGIR UNA HERRAMIENTA A MANO CANCELA LA VUELTA PENDIENTE. Sin esto, el
+     medico que entra a calibrar por la puerta, cambia de herramienta y despues termina de
+     calibrar, se encontraba de golpe en una tercera herramienta que ya no habia pedido.
+     `_medCalPuerta` la vuelve a anotar DESPUES de llamar acá, que es lo que la deja en pie
+     cuando el salto es de la puerta y no del medico. */
+  _medHerrVolver = null;
   _medHerr = (h === 'area' || h === 'simpson' || h === 'strain' || h === 'lars' ||
               h === 'vd' || h === 'vel' || h === 'tiempo' || h === 'fc' || h === 'vti') ? h : 'dist';
   _medTrazo = null; _medPuntos = [];
@@ -156923,6 +157035,9 @@ function _medFijosSync() {
   if (bb2) bb2.style.display = sinCal ? 'none' : '';
   const et = _medEl('cine-cap-etiq');
   if (et && et.value !== (_medEtiqueta || '') && document.activeElement !== et) et.value = _medEtiqueta || '';
+  /* TAREA 2a: el aviso de calibracion se pone al dia acá, que es el embudo por el que pasa todo
+     cambio de estado de los controles fijos de la barra. */
+  try { _medCalAvisoSync(); } catch (e) {}
 }
 
 /* ══ PANEL Qp/Qs DEL VISOR ════════════════════════════════════════════════════════════════════
@@ -157189,9 +157304,10 @@ function _medEstado() {
     /* Es LA rama que el médico ve cuando la imagen no trae escala: `_medAutoCalibrar` entra
        sola en modo calibrar con cero regiones, así que la instrucción del paso tiene que estar
        acá y no sólo en la rama de abajo, que se alcanza únicamente si canceló la calibración. */
-    txt = '<b>Antes de medir, calibrá la escala.</b> Trazá una distancia conocida del ecógrafo ' +
-          '—por ejemplo 1 cm de la regla de profundidad del lateral— y después escribí cuántos ' +
-          '<b>milímetros</b> mide (1 cm = 10 mm).';
+    /* TAREA 2a — UNA LINEA. El aviso de que falta calibrar lo da la linea de arriba, al lado de
+       «Etiqueta:»; aca queda el gesto. */
+    txt = 'Marcá <b>dos puntos</b> de una distancia conocida y escribí cuántos <b>milímetros</b> ' +
+          'hay entre ellos (1 cm = 10 mm).';
   } else if (_medCalib) {
     /* ⚠️ LA CONFIRMACION VA PRIMERA Y EN UNA LINEA (punto 1d), y se ve CADA VEZ que el medico
        vuelve a medir: es lo que le permite darse cuenta de que fijo 10 mm donde queria 100 antes
@@ -157210,12 +157326,10 @@ function _medEstado() {
     /* ⚠️ SIN ESCALA, LA INSTRUCCIÓN VA PRIMERA Y SOLA. Antes esta rama describía el archivo
        —«no trae la escala»— y recién después decía qué hacer; el médico leía un diagnóstico
        sobre el archivo cuando lo que necesitaba era el paso siguiente. */
-    txt = '<b>Antes de medir, calibrá la escala.</b> Trazá una distancia conocida del ecógrafo ' +
-          '—la regla de profundidad del lateral— y escribí cuántos <b>milímetros</b> mide ' +
-          '(1 cm = 10 mm).' +
-          '<div style="font-size:10px;color:var(--text2);margin-top:3px;">' +
-          'Este archivo no declara la escala, así que cualquier número sin calibrar sería ' +
-          'inventado. Tocá <b>Recalibrar →</b> para empezar.</div>';
+    /* ⚠️ TAREA 2a — EL AVISO SE MUDO ARRIBA Y ACA QUEDA UNA LINEA. Esta rama ocupaba tres
+       renglones de la columna de medicion diciendo lo mismo que ahora dice la linea de al lado de
+       «Etiqueta:». Lo que queda es el paso, en una oracion, y la salida para empezar. */
+    txt = 'Tocá la imagen —o <b>Recalibrar →</b>— y marcá una distancia conocida del ecógrafo.';
   }
   /* CALIBRADO: la instrucción desaparece y queda la línea que dice QUÉ escala se está usando
      —eso no se saca: es lo único que permite auditar una medición cuando conviven dos fuentes—
@@ -157477,6 +157591,10 @@ async function _medVelClic(ev) {
   const cv = _medEl('cine-med');
   const p = _medPunto(ev, cv);
   if (!p) return;
+  /* TAREA 2b: ídem para la velocidad. `medHerramienta('vel')` ya entra sola a calibrar cuando el
+     archivo no declara la escala, asi que esta puerta cubre el camino en que ese modo se apagó
+     -cambiar de herramienta y volver- y el gesto encontraria la imagen sin escala. */
+  if (_medCalPuerta('vel', p)) return;
 
   /* ── MEDIR-3 — Calibrando: DOS puntos cualesquiera, y el valor de CADA UNO ──────────────────
      ⚠️ EL VALOR SE PREGUNTA JUSTO DESPUES DE CADA CLIC, y no los dos al final. Preguntados
@@ -157539,6 +157657,8 @@ async function _medVelClic(ev) {
       _medPintar(); _medEstado();
       /* La confirmación del momento, con el MISMO dueño que la del panel guía. */
       if (typeof toast === 'function') toast('📐 ' + _medCalVelFrase());
+      /* TAREA 2c — y se vuelve a la herramienta elegida, por el mismo dueño único. */
+      _medCalVolver();
     });
     return;
   }
@@ -158165,6 +158285,10 @@ async function _medClic(ev) {
   const cv = _medEl('cine-med');
   const p = _medPunto(ev, cv);
   if (!p) return;
+  /* TAREA 2b: sin escala, el primer toque abre la calibración en vez de empezar una medición que
+     después se rechaza. Devuelve falso en cuanto `_medCalibrando` esta puesto, asi que el gesto
+     de calibrar sigue su curso por el bloque de abajo. */
+  if (_medCalPuerta('dist', p)) return;
   if (_medPuntos.length === 0) { _medPuntos.push(p); _medPintar(); return; }
   const a = _medPuntos[0]; _medPuntos = [];
   const dpx = Math.sqrt((p.x - a.x) * (p.x - a.x) + (p.y - a.y) * (p.y - a.y));
@@ -158192,6 +158316,9 @@ async function _medClic(ev) {
       _medPintar(); _medEstado();
       /* La confirmacion del momento, con el MISMO dueño que la del panel (punto 1d). */
       if (typeof toast === 'function') toast('📐 ' + _medCalFrase());
+      /* TAREA 2c — y se vuelve a la herramienta que el médico había elegido. Va DESPUES del
+         toast: `medHerramienta` repinta y el mensaje de la escala es de este momento. */
+      _medCalVolver();
     });
     return;
   }
@@ -162631,6 +162758,7 @@ function _dopInfoTxts(faltaTxt, hayFilas) {
   return out;
 }
 window._dopInfoTxts = _dopInfoTxts;
+
 
 /* ══ MEDIR-5 (B4, B5, B8) — EL BLOQUE DE CALCULADOS, DEBAJO DE LA IMAGEN ══════════════════════
    B4 y B5 piden que los calculados salgan de la tabla de medidas y vayan «debajo de la imagen».

@@ -168320,6 +168320,217 @@ caso('TC-1085', 'Lote 14 (TAREA 1): el Strain VI usa el cineloop abierto, los bo
     }
   })();
 `);
+caso('TC-1086', 'Lote 14 (TAREA 2): el aviso de calibracion vive arriba al lado de la Etiqueta, tocar la imagen sin escala pasa solo a calibrar y al terminar vuelve a la herramienta elegida sin perder nada', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; const avOrig = window.avisoProp; const mmOrig = window._medCalPedirMm;
+    const dichos = [];
+    window.alert = () => {}; window.avisoProp = (t, x) => { dichos.push(String(t) + ' / ' + String(x)); };
+    const defPrev = localStorage.getItem('ett_deformacion');
+    const togPrev = localStorage.getItem('cfg-guardar-imagenes');
+    try {
+      if (typeof _medCalPuerta !== 'function' || typeof _medCalVolver !== 'function' ||
+          typeof _medCalAvisoSync !== 'function') {
+        return { extra: [['DENOMINADOR: este arbol trae la calibracion nueva', false,
+          'faltan: ' + ['_medCalPuerta','_medCalVolver','_medCalAvisoSync']
+            .filter(n => typeof window[n] !== 'function').join(', ')]] };
+      }
+      localStorage.setItem('cfg-guardar-imagenes','0');
+      localStorage.setItem('ett_deformacion','1');
+      const mkJpeg = () => { const c = document.createElement('canvas'); c.width = 600; c.height = 500;
+        const g = c.getContext('2d'); g.fillStyle = '#223'; g.fillRect(0,0,600,500);
+        const bin = atob(c.toDataURL('image/jpeg').split(',')[1]);
+        const u = new Uint8Array(bin.length);
+        for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return u; };
+      const jpeg = mkJpeg();
+      const reg2d = { tipo:1, x0:20, y0:20, x1:580, y1:480, ux:3, uy:3, dx:0.05, dy:0.05,
+                      rx0:20, ry0:20, rvx:0, rvy:0 };
+      const regDop = { tipo:2, x0:20, y0:20, x1:580, y1:480, ux:4, uy:7, dx:0.004, dy:-0.9425,
+                       rx0:20, ry0:250, rvx:0, rvy:0 };
+      const regSinUni = { tipo:1, x0:0, y0:0, x1:60, y1:40, ux:0, uy:0, dx:0, dy:0,
+                          rx0:20, ry0:20, rvx:0, rvy:0 };
+      const mkLoop = (nom, regs) => ({ nombre:nom, cuadros:6,
+        d: { frags:new Array(6).fill(jpeg), cols:600, filas:500, msCuadro:40, regiones:regs } });
+      const cv = () => document.getElementById('cine-med');
+      const ac = (x,y) => { const c = cv(), r = c.getBoundingClientRect();
+        return { clientX: r.left + x*(r.width/c.width), clientY: r.top + y*(r.height/c.height) }; };
+      const clic = (x,y) => cv().dispatchEvent(new MouseEvent('click',
+        Object.assign({bubbles:true}, ac(x,y))));
+      const arrastrar = async pts => { const c = cv();
+        c.dispatchEvent(new MouseEvent('mousedown', Object.assign({bubbles:true}, ac(pts[0].x,pts[0].y))));
+        for (let i=1;i<pts.length;i++)
+          c.dispatchEvent(new MouseEvent('mousemove', Object.assign({bubbles:true}, ac(pts[i].x,pts[i].y))));
+        document.dispatchEvent(new MouseEvent('mouseup', { bubbles:true })); await esp(130); };
+      const tri = (cx,yb,wi,wd,h) => { const p=[], ya=yb-h;
+        const n1=Math.ceil(Math.hypot(wi,h)/10), n2=Math.ceil(Math.hypot(wd,h)/10);
+        for (let i=0;i<=n1;i++) p.push({x:Math.round(cx-wi+wi*i/n1), y:Math.round(yb+(ya-yb)*i/n1)});
+        for (let i=1;i<=n2;i++) p.push({x:Math.round(cx+wd*i/n2), y:Math.round(ya+(yb-ya)*i/n2)});
+        return p; };
+      const av = () => { const e = document.getElementById('cine-cal-aviso');
+        return { hay: !!e, vis: !!e && getComputedStyle(e).display !== 'none',
+                 txt: e ? e.textContent : '' }; };
+
+      __t.limpiar(); imgVaciar();
+
+      /* ── (A) el nodo del aviso existe ARRIBA, al lado de la celda de «Etiqueta:» ── */
+      _cineAbrir([ mkLoop('sinuni.dcm', [regSinUni]) ]);
+      await esp(270);
+      if (!_medOn) medToggle();
+      await esp(150);
+      const nodo = document.getElementById('cine-cal-aviso');
+      const etiq = document.getElementById('cine-cap-etiq');
+      ex.push(['(A1) el aviso es hermano de la celda de «Etiqueta:» y va DESPUES de ella',
+        !!nodo && !!etiq && !!etiq.closest('.cine-etiq') &&
+        etiq.closest('.cine-etiq').nextElementSibling === nodo,
+        'nodo=' + !!nodo + ' hermanoSiguiente=' +
+        (etiq && etiq.closest('.cine-etiq') &&
+         etiq.closest('.cine-etiq').nextElementSibling === nodo)]);
+      ex.push(['(A2) y NO es un control: no entra al censo del estudio ni al Excel',
+        !!nodo && nodo.tagName === 'SPAN' &&
+        nodo.querySelectorAll('input,select,textarea').length === 0,
+        'tag=' + (nodo && nodo.tagName)]);
+
+      medHerramienta('strain'); await esp(190);
+      const a1 = av();
+      ex.push(['(A3) sin escala y con una herramienta que la necesita, el aviso se VE con su linea corta',
+        a1.vis && /calibr/i.test(a1.txt) && a1.txt.length < 130,
+        'vis=' + a1.vis + ' txt=' + a1.txt]);
+      /* La busqueda de las siglas va SENSIBLE A MAYUSCULAS a proposito: con la bandera «i»,
+         «ESC» empareja dentro de «escala» y «escribi», y la condicion daba un rojo falso sobre
+         un texto que no nombra ninguna guia. */
+      ex.push(['(A4) y el texto DESCRIBE: ni guia, ni folio, ni tabla, ni clase',
+        !/ASE|AHA|ESC|EACVI|EACTS|ACC|Clase [I1]/.test(a1.txt) &&
+        !/folio|tabla|figura/i.test(a1.txt), a1.txt]);
+
+      /* ── (B) 2b: tocar la imagen pasa SOLO a la herramienta de calibrar ── */
+      dichos.length = 0;
+      await arrastrar(tri(300,440,100,100,300));
+      await esp(180);
+      ex.push(['(B1) tocar la imagen apaga la herramienta y pasa a Distancia en modo calibrar',
+        _medHerr === 'dist' && _medCalibrando === true && _medHerrVolver === 'strain',
+        'herr=' + _medHerr + ' calibrando=' + _medCalibrando + ' volver=' + _medHerrVolver]);
+      ex.push(['(B2) sin consumir el gesto como una medicion: no queda nada trazado',
+        !(_strain && _strain.pendiente), 'pendiente=' + !!(_strain && _strain.pendiente)]);
+      ex.push(['(B3) y el aviso sigue a la vista mientras se calibra',
+        av().vis === true, 'vis=' + av().vis]);
+
+      /* ── (C) 2c: al terminar de calibrar se VUELVE a la herramienta elegida ── */
+      window._medCalPedirMm = () => Promise.resolve(20);
+      clic(100,100); await esp(140);
+      clic(300,100); await esp(450);
+      ex.push(['(C1) calibrada la escala, la app vuelve SOLA a la herramienta elegida',
+        _medHerr === 'strain' && !!_medCalib && _medCalibrando === false && _medHerrVolver === null,
+        'herr=' + _medHerr + ' calib=' + !!_medCalib + ' volver=' + _medHerrVolver]);
+      ex.push(['(C2) el aviso desaparece en cuanto la imagen queda calibrada',
+        av().vis === false, 'vis=' + av().vis + ' txt=' + av().txt]);
+      ex.push(['(C3) 2d: la sesion de strain sigue viva, no se perdio nada',
+        !!_strain, 'sesion=' + !!_strain]);
+      await arrastrar(tri(300,440,100,100,300)); await esp(180);
+      ex.push(['(C4) y con la escala puesta la herramienta devuelta SI traza',
+        !!(_strain && _strain.pendiente), 'pendiente=' + !!(_strain && _strain.pendiente)]);
+
+      /* ── (D) «Recalibrar» con la escala del ARCHIVO no trae el aviso de vuelta ──
+         ⚠️ Y SOBRE UNA IMAGEN CALIBRADA SOLO A MANO SI VUELVE, con razon: medRecalibrar pone
+         _medCalib en null, o sea que la escala se DESCARTA y de verdad falta otra vez. Lo que
+         el pedido pide es que no reaparezca cuando no falta nada, y eso es exactamente lo que
+         pasa con la escala del archivo, que recalibrar no toca. Se mide en la escena (E). */
+      medRecalibrar(); await esp(180);
+      ex.push(['(D1) con la escala descartada a mano, el aviso vuelve -porque de verdad falta-',
+        _medCalibrando === true && av().vis === true && !_medCalib,
+        'calibrando=' + _medCalibrando + ' vis=' + av().vis + ' calib=' + !!_medCalib]);
+      _medCalibrando = false; _medEstado(); await esp(130);
+
+      /* ── (E) CONTROL NEGATIVO: con la escala del archivo no hay aviso ni puerta ── */
+      cineCerrar(); await esp(160);
+      _cineAbrir([ mkLoop('2d.dcm', [reg2d]) ]);
+      await esp(270);
+      if (!_medOn) medToggle();
+      await esp(150);
+      medHerramienta('strain'); await esp(180);
+      await arrastrar(tri(300,440,100,100,300)); await esp(180);
+      ex.push(['(E1) CONTROL: con la escala del archivo no hay aviso, no hay salto y se traza',
+        av().vis === false && _medHerr === 'strain' && _medCalibrando === false &&
+        !!(_strain && _strain.pendiente) && _medHerrVolver === null,
+        'vis=' + av().vis + ' herr=' + _medHerr + ' pend=' + !!(_strain && _strain.pendiente)]);
+      medRecalibrar(); await esp(190);
+      ex.push(['(E2) y «Recalibrar» ahi NO trae el aviso de vuelta: la escala del archivo sigue',
+        _medCalibrando === true && av().vis === false,
+        'calibrando=' + _medCalibrando + ' vis=' + av().vis]);
+      _medCalibrando = false; _medEstado(); await esp(130);
+
+      /* ── (F) CONTROL: dentro de una region de Doppler la puerta NO interrumpe ── */
+      cineCerrar(); await esp(160);
+      _cineAbrir([ mkLoop('dop.dcm', [regDop]) ]);
+      await esp(270);
+      if (!_medOn) medToggle();
+      await esp(150);
+      medHerramienta('strain'); await esp(180);
+      dichos.length = 0;
+      await arrastrar(tri(300,440,100,100,300)); await esp(190);
+      ex.push(['(F1) CONTROL: con el dedo dentro de un trazo Doppler no se manda a calibrar ' +
+        '-ahi calibrar no sirve- y queda el rechazo explicado',
+        _medHerr === 'strain' && _medCalibrando === false &&
+        /TIEMPO/.test(dichos.join(' ')),
+        'herr=' + _medHerr + ' calibrando=' + _medCalibrando + ' motivo=' +
+        dichos.join(' ').slice(0,90)]);
+
+      /* ── (G) la velocidad: la puerta pasa por el dueno unico y respeta el 2D ── */
+      cineCerrar(); await esp(160);
+      _cineAbrir([ mkLoop('2dsolo.dcm', [reg2d]) ]);
+      await esp(270);
+      if (!_medOn) medToggle();
+      await esp(150);
+      medHerramienta('vel'); await esp(180);
+      _medCalibrandoVel = false; _medCalVelP0 = null; _medEstado(); await esp(140);
+      clic(300,200); await esp(220);
+      ex.push(['(G1) CONTROL: sobre una imagen 2D la puerta NO abre la calibracion de velocidad',
+        _medEscalaVelFalta() === false && _medCalibrandoVel === false,
+        'escalaFalta=' + _medEscalaVelFalta() + ' calibrandoVel=' + _medCalibrandoVel]);
+      cineCerrar(); await esp(160);
+      const regDopSinVel = { tipo:2, x0:20, y0:20, x1:580, y1:480, ux:4, uy:4, dx:0.004, dy:0.004,
+                             rx0:20, ry0:250, rvx:0, rvy:0 };
+      _cineAbrir([ mkLoop('dopsinvel.dcm', [regDopSinVel]) ]);
+      await esp(270);
+      if (!_medOn) medToggle();
+      await esp(150);
+      medHerramienta('vel'); await esp(180);
+      _medCalibrandoVel = false; _medCalVelP0 = null; _medEstado(); await esp(140);
+      const puertaVel = _medCalPuerta('vel', { x:300, y:200 });
+      ex.push(['(G2) y sobre un Doppler SIN escala de velocidad SI la abre',
+        puertaVel === true && _medCalibrandoVel === true,
+        'puerta=' + puertaVel + ' calibrandoVel=' + _medCalibrandoVel]);
+
+      /* ── (H) el eje del TIEMPO no se calibra a mano: se dice y no se cambia de herramienta ── */
+      _medCalibrandoVel = false; _medCalVelP0 = null;
+      cineCerrar(); await esp(160);
+      _cineAbrir([ mkLoop('2dsolo2.dcm', [reg2d]) ]);
+      await esp(270);
+      if (!_medOn) medToggle();
+      await esp(150);
+      medHerramienta('tiempo'); await esp(180);
+      const FT = _medCalFalta('tiempo');
+      ex.push(['(H1) con el eje del tiempo ausente el aviso lo DICE y la puerta no cambia nada: ' +
+        'ese eje lo tiene que traer el archivo',
+        !!FT && !FT.accion && av().vis === true && /tiempo/i.test(av().txt) &&
+        _medCalPuerta('tiempo', { x:300, y:200 }) === false && _medHerr === 'tiempo',
+        'falta=' + !!FT + ' accion=' + (FT && FT.accion) + ' vis=' + av().vis +
+        ' herr=' + _medHerr]);
+
+      cineCerrar(); await esp(160);
+      return { extra: ex };
+    } finally {
+      window.alert = aOrig; window.avisoProp = avOrig;
+      if (mmOrig) window._medCalPedirMm = mmOrig;
+      if (defPrev === null) localStorage.removeItem('ett_deformacion');
+      else localStorage.setItem('ett_deformacion', defPrev);
+      if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
+      else localStorage.setItem('cfg-guardar-imagenes', togPrev);
+      try { cineCerrar(); } catch (x) {}
+      try { medStrainReiniciar(); } catch (x) {}
+      imgVaciar();
+    }
+  })();
+`);
 
 
 
