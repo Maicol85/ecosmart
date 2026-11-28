@@ -98,6 +98,25 @@ dos **se traza** el contorno del strain. Y el play funciona **también con la me
 sea que lo que no reproduce es un registro de **un** cuadro, que es lo que el defecto del índice le
 abría. No se inventó una cuarta causa.
 
+### BIB1-f — TC-244: preexistente, medido de las dos formas que esta casa manda
+
+Salió rojo en la banda y **no está en la lista de rojos conocidos de la orden**, así que se
+caracterizó antes de afirmar nada:
+
+1. **Pasa 3 de 3 corrido aislado.**
+2. **Falla IDÉNTICO contra `0c59a41`** —el árbol con el defecto— con el **mismo** archivo de casos
+   y la **misma** composición de lote: allá el lote 2 da **43/45** con **TC-244 y TC-791** como los
+   dos rojos, los mismos dos que acá.
+
+Su diagnóstico es `192,153 0x0`: la caja del canvas en **cero**, o sea el visor sin geometría
+porque un caso anterior del lote se lo dejó así. **Y el propio preludio del arnés lo declara desde
+MEDIR-3**, con nombre y apellido: «TC-228, TC-239, TC-241 y TC-244, los cuatro verdes con `--solo`
+y rojos en el suite… es un defecto de **AISLAMIENTO del suite**, que corre los casos en UNA sola
+página».
+
+**No es de esta tanda y no se tocó.** De paso quedó medido que **TC-551 salió VERDE** en esa misma
+corrida contra la base, que es exactamente la intermitencia que su declaración describe.
+
 ### BIB1-e — la suite completa no se corrió, por orden expresa
 
 Se corrió la **banda relacionada**: el visor, la biblioteca del estudio, la medición y la banda del

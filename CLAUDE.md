@@ -2256,8 +2256,12 @@ Los **SEIS** rojos quedan caracterizados y **ninguno es de esta tanda**: **TC-55
 preexistente—; **TC-791** y **TC-899** son los que este archivo ya declara como preexistentes
 sensibles al lote (PANT-32, P9, PR12 y PR13); y **TC-244** es el que el **propio preludio del
 arnés** declara desde MEDIR-3 como un defecto de **aislamiento del suite** —«los cuatro verdes con
---solo y rojos en el suite»—: medido, **pasa 3 de 3 corrido aislado**, con el diagnóstico
-`192,153 0x0`, o sea el canvas sin geometría porque un caso anterior del lote se lo dejó así.
+--solo y rojos en el suite»—: medido de las **dos** formas que esta casa manda, **pasa 3 de 3
+corrido aislado** y **falla IDÉNTICO contra `0c59a41`** con el mismo archivo de casos y la misma
+composición de lote —allá el lote 2 da **43/45** con **TC-244 y TC-791** como los dos rojos, los
+mismos dos que acá—, con el diagnóstico `192,153 0x0`, o sea el canvas sin geometría porque un caso
+anterior del lote se lo dejó así. De paso quedó medido que **TC-551 salió VERDE** en esa corrida
+contra la base, que es la intermitencia que su declaración describe.
 **Ningún rojo nuevo**, y **los cinco casos nuevos y la banda del pendrive entera en verde**.
 **Semgrep 126 WARNING / 0 ERROR**, la línea base exacta, sin un aviso nuevo. **Sin huérfanos
 nuevos.** **17 de 17** bloques de JS inline parsean. **CELULAR: 38 ALTA, la línea base exacta**.
