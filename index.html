@@ -148534,8 +148534,13 @@ function _vPanelHTML(p, esB) {
            de lo que el medico quiere compacto. Aca es UNA linea corta al lado del campo.
            /!\ ES UN `span` SIN NINGUN CONTROL, y por eso no entra al censo del estudio ni al
            Excel: los dos recorren `input[id]` y `select[id]`. Nace vacio y lo escribe
-           `_medCalAvisoSync`, que es su dueño unico. */
-        '<span id="' + p + 'cine-cal-aviso" style="display:none;flex:1 1 160px;min-width:0;' +
+           `_medCalAvisoSync`, que es su dueño unico.
+           /!\ Y SU ID NO TERMINA EN «-aviso», QUE ERA EL PRIMER NOMBRE. `limpiarCampos` —«Nuevo
+           estudio»— barre `[id$="-aviso"]` y les pone `textContent` vacio: es la trampa que
+           PANT-30 pago con `doc-aviso`, que ahi se llevo puesto el boton del aviso. Aca el daño
+           seria menor —este nodo lo reescribe `_medCalAvisoSync` en cada repintado— pero el id
+           se eligio fuera del barrido, que es la unica forma de que no dependa de ese orden. */
+        '<span id="' + p + 'cine-cal-nota" style="display:none;flex:1 1 160px;min-width:0;' +
           'font-size:10px;line-height:1.35;color:#fbbf24;align-self:center;"></span>' +
       '</div>' +
       '</div>' +
@@ -149065,7 +149070,7 @@ window._medCalFalta = _medCalFalta;
 /* ══ TAREA 2 — EL AVISO ARRIBA, LA PUERTA AL TOCAR LA IMAGEN Y LA VUELTA A LA HERRAMIENTA ════
    Tres piezas chicas y un dueño por pieza.
 
-   2a · `_medCalAvisoSync` escribe la linea corta en `cine-cal-aviso`, arriba, al lado de
+   2a · `_medCalAvisoSync` escribe la linea corta en `cine-cal-nota`, arriba, al lado de
         «Etiqueta:», y la ESCONDE en cuanto la imagen queda calibrada. El texto sale de
         `_medCalFalta`, que ya era el dueño unico de que falta.
         /!\ ENTRA POR `textContent`: lo que se escribe lo arma la app, pero la regla de este
@@ -149082,7 +149087,7 @@ window._medCalFalta = _medCalFalta;
         se puede volver -la herramienta sigue sin su escala, o nadie anoto ninguna- queda en la de
         calibrar, sin perder nada. */
 function _medCalAvisoSync() {
-  const el = _medEl('cine-cal-aviso');
+  const el = _medEl('cine-cal-nota');
   if (!el) return;
   let F = null;
   try { F = _medCalFalta(_medHerr); } catch (e) { F = null; }
@@ -153154,25 +153159,39 @@ window.medStrainReiniciar = medStrainReiniciar;
    el nombre de la imagen, y va escapado. */
 /* EL DISCLAIMER ES OBLIGATORIO Y VA SIEMPRE, junto al resultado y no al pie: lo que se lee
    primero es el número, y un descargo tres bloques abajo llega tarde. */
-/* Cuándo trazar cada fase. Va ANTES del trazado, que es cuando sirve: después de trazar, el
-   médico ya eligió el cuadro. Los tres renglones son tres caminos al MISMO instante —el ECG,
-   la válvula, el volumen— porque no siempre hay ECG en la imagen. */
-const _STR_MOMENTO = {
-  d: '<div style="margin-top:5px;padding:6px 8px;border-radius:6px;border-left:3px solid #22d36a;' +
-       'background:rgba(34,211,106,.07);font-size:10px;line-height:1.55;">' +
-       '<b>📍 Momento correcto para diástole:</b><br>' +
-       '— Buscá el <b>inicio del QRS</b> en el ECG<br>' +
-       '— O cuando la <b>válvula mitral acaba de cerrarse</b><br>' +
-       '— Es el momento de <b>mayor volumen</b> del VI' +
-     '</div>',
-  s: '<div style="margin-top:5px;padding:6px 8px;border-radius:6px;border-left:3px solid #60a5fa;' +
-       'background:rgba(96,165,250,.07);font-size:10px;line-height:1.55;">' +
-       '<b>📍 Momento correcto para sístole:</b><br>' +
-       '— Buscá el <b>final de la onda T</b> en el ECG<br>' +
-       '— O cuando la <b>válvula mitral está a punto de abrirse</b><br>' +
-       '— Es el momento de <b>menor volumen</b> del VI' +
-     '</div>'
-};
+/* ⚠️ LAPIDA — `_STR_MOMENTO` (TAREA 4 del lote 14). Los dos recuadros de «Momento correcto para
+   diastole / sistole», con sus tres renglones cada uno, se imprimian en el panel en cada paso del
+   trazado. Su contenido vive hoy en `_STR_NOTAS`, o sea en el globo ⓘ de ese panel, con las mismas
+   palabras clave -«inicio del QRS», «mayor volumen», «final de la onda T», «menor volumen»- para
+   que lo que se movio se pueda encontrar por el mismo texto. La constante se retira: con dos
+   dueños del mismo texto, el dia que una frase se corrija una de las dos queda vieja. */
+
+/* ══ TAREA 4 — EL DETALLE DEL STRAIN DEL VI, EN SU GLOBO ⓘ ═══════════════════════════════════
+   Los dos recuadros de «Momento correcto», la advertencia de que el orden de los rotulos importa
+   y las dos notas de metodo del contorno sugerido ocupaban SEIS renglones de la columna en cada
+   paso. SE MUEVEN, no se borran: el caso los busca aca adentro, uno por uno.
+   /!\ EL DESCARGO (`_STR_DISCLAIMER`) NO ENTRA ACA Y SIGUE A LA VISTA: la regla de esta casa dice
+   que va SIEMPRE y junto al resultado, porque lo que se lee primero es el numero y un descargo
+   tres bloques abajo llega tarde. No es una nota de metodo: es el reparo del numero.
+   /!\ Y LAS FRASES CONSERVAN SU LITERAL -«Momento correcto para la diastole», «inicio del QRS»,
+   «mayor volumen»- para que lo que se movio se pueda encontrar por el mismo texto. */
+const _STR_NOTAS = [
+  'Momento correcto para la diástole: buscá el inicio del QRS en el ECG, o cuando la válvula '
+  + 'mitral acaba de cerrarse. Es el momento de mayor volumen del VI.',
+  'Momento correcto para la sístole: buscá el final de la onda T en el ECG, o cuando la válvula '
+  + 'mitral está a punto de abrirse. Es el momento de menor volumen del VI.',
+  'El orden del trazado importa: los rótulos de pared suponen que se marcó de un anillo mitral, '
+  + 'por el ápex, hasta el anillo del otro lado. Trazado al revés, los rótulos quedan '
+  + 'intercambiados.',
+  'La vista apical 4 cámaras es la obligatoria; las otras dos suman territorios.',
+  'En modo 3 puntos, el contorno que la app propone es una SUGERENCIA y no una medición del '
+  + 'borde: medido, la longitud sale 4-6 % corta. El strain —que es un cociente— apenas se mueve, '
+  + 'porque el desvío se cancela entre las dos fases.',
+  'Mezclar trazado libre en una fase y contorno de 3 puntos en la otra corre el resultado unos '
+  + '4 puntos porcentuales, veinte veces lo que corre usar el mismo método en las dos.',
+  'Cada contorno se ve sólo en el cuadro en que se trazó mientras la ventana está a medio medir; '
+  + 'con las dos fases medidas se muestran juntos, que es cuando hay algo que comparar.'
+];
 
 const _STR_DISCLAIMER =
   '<div style="margin-top:7px;padding:7px 9px;border-radius:7px;border-left:3px solid #fbbf24;' +
@@ -153467,33 +153486,24 @@ function _strainPanel() {
       '</div>';
     const nvista = sinV ? 0 : _STR_VISTAS.indexOf(VA) + 1;
     const obligatoria = !sinV && VA.k === 'a4c';
+    /* ⚠️ TAREA 4 — UNA LINEA DE INSTRUCCION Y EL DETALLE EN EL GLOBO. Lo que queda a la vista es
+       el titulo del paso, en que fase pausar y por donde trazar; los dos recuadros de «Momento
+       correcto», la advertencia del orden y las notas de metodo viven en `_STR_NOTAS`. Los
+       avisos de ESTADO -trazado listo, cambiaste de cuadro, cambiaste de imagen- se quedan: no
+       son notas de metodo sino lo que esta pasando ahora. */
     paso = '<div style="font-size:12px;line-height:1.6;margin-top:7px;">' + selV +
       '<b>' + (sinV ? 'Trazá el contorno' : 'Paso ' + nvista + ' — ' + VA.rot +
-                      (obligatoria ? ' (obligatoria)' : ' (opcional)')) + '</b><br>' +
-      (sinV
-        ? 'La vista apical 4 cámaras es la obligatoria; las otras dos suman territorios. '
-        : (obligatoria
-            ? 'Abrí la vista apical 4 cámaras. '
-            : 'Si tenés esta vista, abrila. Si no, calculá con lo que tengas. ')) +
+                      (obligatoria ? ' (obligatoria)' : ' (opcional)')) + '</b> ' +
+      _medInfoBoton('str-metodo', 'Strain del VI — notas de método', _STR_NOTAS) + '<br>' +
       'Pausá en <b>' + (esD ? 'DIÁSTOLE' : 'SÍSTOLE') + '</b> y trazá ' + orden + '.' +
-      /* Guía del momento del ciclo. Es informativa: no bloquea ni valida nada — la app no
-         tiene ECG ni forma de saber en qué fase está el cuadro, y fingir que sí lo sabe
-         sería peor que no decir nada. */
-      _STR_MOMENTO[esD ? 'd' : 's'] +
       '<div style="font-size:10px;color:var(--text2);margin-top:3px;">' +
         (_strain.modo === '3pt'
           ? (_strain.ctrl && _strain.ctrl.length
-              ? '<b style="color:#a78bfa;">Contorno sugerido.</b> Arrastrá los puntos de control ' +
-                'para ajustarlo al borde y después confirmá. Es una <b>sugerencia</b>, no una ' +
-                'medición del borde: medido, la longitud sale 4-6 % corta, aunque el strain —que ' +
-                'es un cociente— apenas se mueve porque el desvío se cancela entre las dos fases.'
+              ? '<b style="color:#a78bfa;">Contorno sugerido.</b> Arrastrá los puntos de control y confirmá.'
               : 'Marcá tres puntos: <b>' +
                 (sinV ? ['un anillo mitral','el ÁPEX','el anillo del otro lado'][(_strain.pts3||[]).length]
                       : _strPuntos3(VA)[(_strain.pts3||[]).length]) + '</b>.')
-          : 'Mantené apretado y recorré el borde; al soltar se cierra solo. Se puede rehacer antes ' +
-            'de confirmar.') +
-        ' <b>El orden importa:</b> los rótulos de pared suponen que marcaste ' + orden +
-        ' — al revés quedan intercambiadas. ' +
+          : 'Mantené apretado y recorré el borde; al soltar se cierra solo.') + ' ' +
         (_strain.pendiente
           ? '<b style="color:#fbbf24;">Trazado listo — apretá «Confirmar ' + (esD ? 'diástole' : 'sístole') + '».</b>'
           : '') +
@@ -154632,8 +154642,16 @@ const _LARS_NOTAS = [
   'El perímetro que se mide es sólo la pared que recorrés: la línea que cierra la figura por el '
   + 'plano mitral se dibuja para que se vea el contorno, pero no se suma al perímetro.',
   /* GRUPO F6 · QUE ES LA PRE-CONTRACCION, y el aviso de cuando no se puede identificar. */
+  /* ⚠️ TAREA 4 (lote 14) — LAS TRES GUIAS DEL MOMENTO DEL CICLO ENTRAN ACA. Vivian en el campo
+     `guia` de `_LARS_PASOS` y se imprimian en un recuadro del panel en cada paso; el campo se
+     retiro para que no queden dos dueños del mismo texto. No se perdio una palabra. */
+  'Momento de la AI mínima: el inicio del QRS en el electrocardiograma, o cuando la aurícula '
+  + 'izquierda se ve más pequeña.',
+  'Momento de la AI máxima: el final de la sístole, cuando la AI se ve más grande, justo antes '
+  + 'de que la válvula mitral se abra.',
   'La pre-contracción es el punto donde empieza la onda P del electrocardiograma: el final del '
-  + 'llenado pasivo, justo antes de que la aurícula se contraiga.',
+  + 'llenado pasivo, justo antes de que la aurícula se contraiga. Avanzá hasta que la válvula '
+  + 'mitral esté abierta, al final de la diástasis.',
   'Sin el electrocardiograma a la vista, o en fibrilación auricular —donde no hay onda P ni '
   + 'contracción auricular—, ese punto no se puede identificar: ahí sólo el reservorio es '
   + 'confiable. No se bloquea nada; los otros dos valores se muestran igual.',
@@ -154648,26 +154666,19 @@ const _LARS_NOTAS = [
   'El conducto y la contracción se muestran sin valor de referencia.'
 ];
 const _LARS_PASOS = [
+/* ⚠️ LAPIDA — el campo `guia` (TAREA 4 del lote 14), igual que en `_VD_PASOS`: los tres recuadros
+   del momento del ciclo viven hoy en `_LARS_NOTAS`, o sea en el globo ⓘ de este panel. */
   { k:'min', rot:'AI mínima',
-    tit:'Trazado 1 — AI en su tamaño MÍNIMO',
-    guia:'Buscá el <b>inicio del QRS</b> en el ECG, o cuando la aurícula izquierda se ve <b>más pequeña</b>.' },
+    tit:'Trazado 1 — AI en su tamaño MÍNIMO' },
   { k:'max', rot:'AI máxima',
-    tit:'Trazado 2 — AI en su tamaño MÁXIMO',
-    guia:'Avanzá hasta el <b>final de la sístole</b> — cuando la AI se ve <b>más grande</b>, justo antes de que la válvula mitral se abra.' },
+    tit:'Trazado 2 — AI en su tamaño MÁXIMO' },
   { k:'preA', rot:'Pre-contracción',
     tit:'Trazado 3 — apertura mitral',
-    /* ⚠️ LOTE POST-PR13 · GRUPO F6 · QUE ES LA PRE-CONTRACCION, EN EL PANEL Y NO SOLO EN EL
-       GLOBO. La frase decia «justo antes de la contraccion auricular (onda P)», que supone que
-       ya se sabe que es: ahora lo dice. Y AVISA sin bloquear que sin electrocardiograma a la
-       vista, o en fibrilacion auricular, ese punto no se puede identificar -no hay onda P ni
-       contraccion auricular-, asi que ahi solo el reservorio es confiable. No se bloquea nada:
-       los otros dos valores se siguen mostrando y los tres pasos se siguen pidiendo. */
-    guia:'Es el punto donde <b>empieza la onda P</b> del electrocardiograma: el final del llenado '
-       + 'pasivo del VI, <b>justo antes de que la aurícula se contraiga</b>. Avanzá hasta que la '
-       + '<b>válvula mitral esté abierta</b>, al final de la diástasis.'
-       + '<div style="margin-top:4px;color:#fbbf24;">Sin el electrocardiograma a la vista, o en '
-       + '<b>fibrilación auricular</b> —donde no hay onda P ni contracción auricular—, este punto '
-       + 'no se puede identificar: ahí sólo el <b>reservorio</b> es confiable. Se mide igual.</div>' }
+    /* ⚠️ LAPIDA DEL CAMPO `guia` — y lo que decia NO se perdio. El GRUPO F6 del lote post-PR13 lo
+       habia puesto en el PANEL para que no viviera solo en el globo: que es la pre-contraccion, y
+       el aviso de que sin electrocardiograma a la vista o en fibrilacion auricular ese punto no se
+       puede identificar. Las dos frases estan en `_LARS_NOTAS`, palabra por palabra, desde antes
+       de esta tanda — eran las DOS copias que la TAREA 4 reduce a una. */ }
 ];
 
 function _larsIniciar() {
@@ -154783,6 +154794,11 @@ const _VD_NOTAS = [
   'Con el septo adentro el número es el del strain global del ventrículo derecho, que promedia '
   + 'pared libre y septo y da valores menos negativos: los cortes de este panel no le '
   + 'corresponden.',
+  /* ⚠️ TAREA 4 (lote 14) — LAS DOS GUIAS DEL MOMENTO DEL CICLO ENTRAN ACA, por lo mismo que en
+     el LARS: vivian en el campo `guia` de `_VD_PASOS`, que se retiro. */
+  'Momento de la diástole: el inicio del QRS en el electrocardiograma, o cuando el VD se ve más '
+  + 'grande.',
+  'Momento de la sístole: el final de la onda T, o cuando el VD se ve más pequeño.',
   'Se traza en diástole y en sístole, recorriendo el mismo trayecto en las dos.',
   'Normal es más negativo que −20 %, igual en hombres y en mujeres (Mukherjee 2025, Tabla 1, '
   + 'hoja 5, folio 145, y el texto del folio 159).',
@@ -154961,11 +154977,13 @@ const _VD_DISCLAIMER =
     '— <b>Sístole:</b> final de la onda T</div>' +
   '</div>';
 
+/* ⚠️ LAPIDA — el campo `guia` (TAREA 4 del lote 14). Cada paso traia un recuadro de tres
+   renglones con el momento del ciclo, impreso en el panel; su contenido vive hoy en `_VD_NOTAS`,
+   o sea en el globo ⓘ de este panel. El campo se retira en vez de quedar sin leer: con dos dueños
+   del mismo texto, el dia que una frase se corrija una de las dos queda vieja. */
 const _VD_PASOS = {
-  d: { tit:'Diástole — VD en tamaño MÁXIMO',
-       guia:'Buscá el <b>inicio del QRS</b> en el ECG, o cuando el VD se ve <b>más grande</b>.' },
-  s: { tit:'Sístole — VD en tamaño MÍNIMO',
-       guia:'Avanzá hasta el <b>final de la onda T</b>, o cuando el VD se ve <b>más pequeño</b>. Recorré <b>el mismo trayecto</b> que en diástole.' }
+  d: { tit:'Diástole — VD en tamaño MÁXIMO' },
+  s: { tit:'Sístole — VD en tamaño MÍNIMO' }
 };
 
 function _vdPanel() {
@@ -154986,10 +155004,11 @@ function _vdPanel() {
        /!\ EL CALCULO NO HUBO QUE TOCARLO, y esta medido: `_vdCalcular` hace (Ls-Ld)/Ld sobre
        `bordeCm`, que es el largo del trazo que el medico dibujo. O sea que mide exactamente lo
        que se traza, y lo que estaba mal era lo que la pantalla le pedia trazar. */
+    /* ⚠️ TAREA 4 — LA CONSECUENCIA DE INCLUIR EL SEPTO PASO AL GLOBO, QUE YA LA TENIA. Lo que
+       NO se mueve es la advertencia en si: «No incluyas el septo interventricular» es parte de la
+       instruccion -de que trazar- y no una nota de metodo, asi que se queda en la linea. */
     'Trazá <b>sólo la pared libre</b>: del <b>anillo tricuspídeo lateral</b> hasta el <b>ápex ' +
-    'del VD</b>. <b style="color:#fbbf24;">No incluyas el septo interventricular</b> — con el ' +
-    'septo adentro el número es el del strain global del VD, que es otra magnitud, y los cortes ' +
-    'de abajo no le corresponden. ' +
+    'del VD</b>. <b style="color:#fbbf24;">No incluyas el septo interventricular.</b> ' +
     /* GRUPO F3: la fuente con su autor, su anio y su folio, en el globo. */
     _medInfoBoton('vd-metodo', 'Strain del VD — notas de método', _VD_NOTAS) + '</div>';
   const fila = (k, rot) => {
@@ -155005,14 +155024,13 @@ function _vdPanel() {
   let paso = '';
   if (!_vdCompleto()) {
     const P = _VD_PASOS[_vd.fase];
+    /* ⚠️ TAREA 4 — UNA LINEA. El recuadro con la guia del momento del ciclo paso a `_VD_NOTAS`,
+       el globo de este panel; el trayecto y la exclusion del septo ya los dice la linea de arriba.
+       Los avisos de ESTADO se quedan. */
     paso = '<div style="font-size:12px;line-height:1.6;margin-top:7px;">' +
       '<b>📍 ' + P.tit + '</b>' +
-      '<div style="margin-top:4px;padding:6px 8px;border-radius:6px;border-left:3px solid ' +
-        (_vd.fase === 'd' ? '#22d36a' : '#60a5fa') + ';background:rgba(120,140,170,.07);' +
-        'font-size:10px;line-height:1.55;">' + P.guia +
-        '<br>Trazá la pared libre: anillo tricuspídeo lateral → ápex del VD. El septo no entra.</div>' +
       '<div style="font-size:10px;color:var(--text2);margin-top:3px;">' +
-        'Mantené apretado y recorré la pared. ' +
+        'Mantené apretado y recorré la pared libre, del anillo tricuspídeo lateral al ápex. ' +
         (_vd.pendiente ? '<b style="color:#fbbf24;">Trazado listo — apretá «Confirmar».</b>' : '') +
         (_vd.avisoCuadro
           ? '<br><b style="color:#fbbf24;">Cambiaste de cuadro.</b> Lo confirmado <b>sigue guardado</b>; se dejó de dibujar. Cambiar de cuadro es parte del método.'
@@ -155116,10 +155134,11 @@ function _larsPanel() {
 
   /* GRUPO F3 del lote post-PR13: el globo con la fuente, su autor, su anio y su folio. En la
      pantalla queda la descripcion del valor; la cita vive aca. */
+  /* ⚠️ TAREA 4 — UNA LINEA. La explicacion de que es el LARS y la advertencia del cuadro vivian
+     aca en tres oraciones; estaban YA en `_LARS_NOTAS`, asi que lo unico que pasa es que dejan de
+     imprimirse dos veces. */
   let cab = '<div style="font-size:10px;color:var(--text2);line-height:1.5;margin-bottom:6px;">' +
-    'El <b>strain auricular izquierdo (LARS)</b> mide la deformación de la pared de la aurícula ' +
-    'izquierda en tres momentos del ciclo. Hay que trazar el <b>contorno interno de la AI</b> en ' +
-    'tres cuadros distintos. Cada contorno se ve sólo en el cuadro en que se trazó. ' +
+    'Trazá el <b>contorno interno de la AI</b> en tres cuadros del ciclo. ' +
     _medInfoBoton('lars-metodo', 'LARS — notas de método', _LARS_NOTAS) + '</div>';
   cab += _LARS_PASOS.map((P, i) => {
     const T = _lars.trazos[P.k];
@@ -155134,11 +155153,12 @@ function _larsPanel() {
   let paso = '';
   if (!_larsCompleto()) {
     const P = _LARS_PASOS[_lars.paso];
+    /* ⚠️ TAREA 4 — UNA LINEA DE INSTRUCCION. El recuadro con la guia del momento del ciclo
+       -«inicio del QRS», «final de la sistole», la pre-contraccion con su aviso de fibrilacion
+       auricular- paso a `_LARS_NOTAS`, que es el globo de este panel. Los avisos de ESTADO se
+       quedan. */
     paso = '<div style="font-size:12px;line-height:1.6;margin-top:7px;">' +
       '<b>📍 ' + P.tit + '</b>' +
-      '<div style="margin-top:4px;padding:6px 8px;border-radius:6px;border-left:3px solid #a78bfa;' +
-        'background:rgba(167,139,250,.07);font-size:10px;line-height:1.55;">' + P.guia +
-        '<br>Trazá el contorno interno de la AI.</div>' +
       '<div style="font-size:10px;color:var(--text2);margin-top:3px;">' +
         'Mantené apretado y recorré la pared; al soltar se cierra solo. ' +
         (_lars.pendiente ? '<b style="color:#fbbf24;">Trazado listo — apretá «Confirmar».</b>' : '') +
@@ -188695,8 +188715,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261128-1227';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1795879664640;                 /* eco-build-ms */
+const ECO_BUILD    = '20261128-1502';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1795888976938;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -188782,7 +188802,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261128-1227</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261128-1502</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

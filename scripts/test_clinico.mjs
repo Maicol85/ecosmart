@@ -25882,9 +25882,18 @@ caso('TC-204', 'Visor: grupos colapsables, guia del momento del ciclo y LARS por
       await new Promise(r=>setTimeout(r,140));
       __t.strVista('a4c');
       await new Promise(r=>setTimeout(r,100));
-      R.guiaDiastole = /Momento correcto para diástole/.test(barra()) &&
-                       /inicio del QRS/.test(barra()) && /mayor volumen/.test(barra());
-      R.noGuiaSistoleAun = !/Momento correcto para sístole/.test(barra());
+      const _gl = k => { try { return (((window._medPanelInfo && _medPanelInfo(k)) || {}).txts || []).join(' || '); } catch (e) { return ''; } };
+      /* ADAPTADO E INVERTIDO — LOTE 14 (TAREA 4): la guia del momento del ciclo se MUDO al globo
+         ⓘ del panel. Lo que este bloque fijaba -que la guia de la fase en curso este- se fija
+         igual, pero donde vive ahora, y se le agrega que ya NO esta impresa en el panel: asi
+         falla por los dos lados, si desaparece del globo y si vuelve a la columna.
+         ⚠️ Y LA FASE DEJA DE DECIDIR QUE SE MUESTRA, porque el globo lleva las DOS: el panel
+         imprimia la de la fase en curso y nada mas, y eso era parte de lo que ocupaba la columna. */
+      R.guiaDiastole = /Momento correcto para la diástole/.test(_gl('str-metodo')) &&
+                       /inicio del QRS/.test(_gl('str-metodo')) &&
+                       /mayor volumen/.test(_gl('str-metodo')) &&
+                       !/Momento correcto/.test(barra());
+      R.noGuiaSistoleAun = !/Momento correcto/.test(barra());
       const tri = (cx0,yb,Wi,Wd,H) => { const p=[], ya=yb-H;
         const n1=Math.ceil(Math.hypot(Wi,H)/10), n2=Math.ceil(Math.hypot(Wd,H)/10);
         for(let i=0;i<=n1;i++)p.push({x:Math.round(cx0-Wi+Wi*i/n1),y:Math.round(yb+(ya-yb)*i/n1)});
@@ -25893,9 +25902,11 @@ caso('TC-204', 'Visor: grupos colapsables, guia del momento del ciclo y LARS por
       await trazar(tri(300,440,100,100,300));
       medStrainConfirmar();
       await new Promise(r=>setTimeout(r,140));
-      R.guiaSistole = /Momento correcto para sístole/.test(barra()) &&
-                      /final de la onda T/.test(barra()) && /menor volumen/.test(barra());
-      R.yaNoGuiaDiastole = !/Momento correcto para diástole/.test(barra());
+      R.guiaSistole = /Momento correcto para la sístole/.test(_gl('str-metodo')) &&
+                      /final de la onda T/.test(_gl('str-metodo')) &&
+                      /menor volumen/.test(_gl('str-metodo')) &&
+                      !/Momento correcto/.test(barra());
+      R.yaNoGuiaDiastole = !/Momento correcto/.test(barra());
 
       /* ── 3 · LARS ── */
       await montar('lars.dcm');
@@ -25904,8 +25915,13 @@ caso('TC-204', 'Visor: grupos colapsables, guia del momento del ciclo y LARS por
       R.larsEnDeformacion = !!document.getElementById('cine-med-lars') &&
                             !!document.getElementById('cine-med-str');
       R.herrLars = _medHerr === 'lars';
-      R.explicaLars = /deformación de la pared de la aurícula izquierda/.test(barra());
-      R.pide1 = /AI en su tamaño MÍNIMO/.test(barra()) && /inicio del QRS/.test(barra());
+      /* ADAPTADO — LOTE 14 (TAREA 4): la explicacion del metodo y las tres guias del ciclo
+         viven en el globo del panel; en la columna queda la instruccion. Las dos mitades se
+         exigen: que este en el globo y que NO este impresa en el panel. */
+      R.explicaLars = /contorno interno de la pared de la aurícula/.test(_gl('lars-metodo')) &&
+                      !/deformación de la pared de la aurícula izquierda/.test(barra());
+      R.pide1 = /AI en su tamaño MÍNIMO/.test(barra()) &&
+                /inicio del QRS/.test(_gl('lars-metodo')) && !/inicio del QRS/.test(barra());
 
       /* Tres circunferencias: perimetros 2*pi*r exactos y crecientes segun el ciclo. */
       /* Radios GRANDES a proposito: el contorno se traza clickeando en coordenadas de pantalla
@@ -25915,9 +25931,12 @@ caso('TC-204', 'Visor: grupos colapsables, guia del momento del ciclo y LARS por
          de esa medicion, no esta elegida para que pase. */
       const R1=120, R2=168, R3=144;
       await trazar(circ(300,250,R1)); medLarsConfirmar(); await new Promise(r=>setTimeout(r,120));
-      R.pide2 = /AI en su tamaño MÁXIMO/.test(barra()) && /final de la sístole/.test(barra());
+      R.pide2 = /AI en su tamaño MÁXIMO/.test(barra()) &&
+                /final de la sístole/.test(_gl('lars-metodo')) && !/final de la sístole/.test(barra());
       await trazar(circ(300,250,R2)); medLarsConfirmar(); await new Promise(r=>setTimeout(r,120));
-      R.pide3 = /apertura mitral/.test(barra()) && /contracción auricular/.test(barra());
+      R.pide3 = /apertura mitral/.test(barra()) &&
+                /contracción auricular/.test(_gl('lars-metodo')) &&
+                !/contracción auricular/.test(barra());
       await trazar(circ(300,250,R3)); medLarsConfirmar(); await new Promise(r=>setTimeout(r,160));
 
       const L = _larsCalcular();
@@ -26115,7 +26134,15 @@ caso('TC-205', 'Strain VD pared libre: calculo y clasificacion con UN SOLO corte
                   !!document.getElementById('cine-med-vd');
       R.explica = /pared libre del VD/.test(barra()) && /RV-focused A4C/.test(barra());
       R.avisaSepto = /No incluyas el septo/.test(barra());
-      R.pideDiastole = /Diástole — VD en tamaño MÁXIMO/.test(barra()) && /inicio del QRS/.test(barra());
+      /* ADAPTADO — LOTE 14 (TAREA 4): la guia del momento del ciclo se MUDO al globo de este
+         panel; en la columna queda el titulo del paso. Se exigen las dos mitades.
+         ⚠️ EL AVISO DEL SEPTO NO SE MOVIO -la condicion de arriba lo sigue buscando en el panel-
+         porque es parte de QUE trazar y no una nota de metodo. */
+      R.pideDiastole = /Diástole — VD en tamaño MÁXIMO/.test(barra()) &&
+        (function () { try {
+          const g = (((window._medPanelInfo && _medPanelInfo('vd-metodo')) || {}).txts || []).join(' || ');
+          return /inicio del QRS/.test(g) && !/inicio del QRS/.test(barra());
+        } catch (e) { return false; } })();
 
       /* ── 2 · CALCULO contra geometria conocida ──
          Pared de 300+200=500 px en diastole y 240+160=400 px en sistole: -20 % exacto. */
@@ -167272,8 +167299,15 @@ caso('TC-1077',
      tres puestos el panel muestra el resultado y no la guia, que es el denominador. */
   L.trazos.preA = null; L.paso = 2;
   const hp = T(LAP());
-  R.panelOndaP = hp.indexOf('empieza la onda P') >= 0;
-  R.panelFA = hp.indexOf('fibrilaci') >= 0;
+  /* ADAPTADO E INVERTIDO — LOTE 14 (TAREA 4). El GRUPO F6 del lote post-PR13 habia puesto la
+     explicacion de la pre-contraccion y el aviso de fibrilacion auricular EN EL PANEL, para que no
+     vivieran solo en el globo. La TAREA 4 lo da vuelta por orden expresa: cada paso queda en una
+     linea corta y el detalle pasa al globo. Hoy se exige lo contrario -las dos frases en el globo,
+     palabra por palabra, y NO impresas en la columna- asi que falla por los dos lados. */
+  R.notaLars = (NL || []).join(' || ');
+  R.panelOndaP = R.notaLars.indexOf('empieza la onda P') >= 0 &&
+                 hp.indexOf('empieza la onda P') < 0;
+  R.panelFA = R.notaLars.indexOf('fibrilaci') >= 0 && hp.indexOf('fibrilaci') < 0;
   L.trazos.preA = mk(9.5, 14);
   /* ── EL DOBLE SIGNO: orden INVERTIDO a proposito, con L3 por encima de L2. ── */
   L.trazos.min = mk(8.0, 3); L.trazos.max = mk(9.0, 9); L.trazos.preA = mk(12.5, 14);
@@ -167307,8 +167341,10 @@ caso('TC-1077',
     ['y el globo del LARS cita autor, anio y los dos folios', R.larsGlobo && R.larsCita, nl.slice(0, 140)],
     ['el corte del reservorio no se movio', R.larsCorte === 18, String(R.larsCorte)],
     ['el globo explica que la cuerda del plano mitral no se suma al perimetro', R.larsCuerda, R.larsCuerda],
-    ['la pre-contraccion se explica EN EL PANEL: el punto donde empieza la onda P', R.panelOndaP, hp.slice(0, 160)],
-    ['y el panel avisa que sin electrocardiograma o en fibrilacion no se identifica', R.panelFA, R.panelFA],
+    ['la pre-contraccion se explica en el GLOBO y ya no en la columna: el punto donde empieza la onda P',
+      R.panelOndaP, hp.slice(0, 160)],
+    ['y el globo avisa que sin electrocardiograma o en fibrilacion no se identifica, sin imprimirlo en la columna',
+      R.panelFA, R.panelFA],
     ['con el orden invertido el conducto sale negativo', R.condNeg && R.ordenMal,
       RR ? RR.cond.toFixed(2) : 'sin calculo'],
     ['y el texto lo publica con UN SOLO signo menos', R.sinDobleMenos, h2.slice(h2.indexOf('otras publ'), h2.indexOf('otras publ') + 90)],
@@ -168401,7 +168437,7 @@ caso('TC-1086', 'Lote 14 (TAREA 2): el aviso de calibracion vive arriba al lado 
         for (let i=0;i<=n1;i++) p.push({x:Math.round(cx-wi+wi*i/n1), y:Math.round(yb+(ya-yb)*i/n1)});
         for (let i=1;i<=n2;i++) p.push({x:Math.round(cx+wd*i/n2), y:Math.round(ya+(yb-ya)*i/n2)});
         return p; };
-      const av = () => { const e = document.getElementById('cine-cal-aviso');
+      const av = () => { const e = document.getElementById('cine-cal-nota');
         return { hay: !!e, vis: !!e && getComputedStyle(e).display !== 'none',
                  txt: e ? e.textContent : '' }; };
 
@@ -168412,7 +168448,7 @@ caso('TC-1086', 'Lote 14 (TAREA 2): el aviso de calibracion vive arriba al lado 
       await esp(270);
       if (!_medOn) medToggle();
       await esp(150);
-      const nodo = document.getElementById('cine-cal-aviso');
+      const nodo = document.getElementById('cine-cal-nota');
       const etiq = document.getElementById('cine-cap-etiq');
       ex.push(['(A1) el aviso es hermano de la celda de «Etiqueta:» y va DESPUES de ella',
         !!nodo && !!etiq && !!etiq.closest('.cine-etiq') &&
@@ -168708,6 +168744,150 @@ caso('TC-1087', 'Lote 14 (TAREA 3): UN solo «Guardar en biblioteca» y UN solo 
       try { cineCerrar(); } catch (x) {}
       try { _dopLimpiar(); } catch (x) {}
       try { _d2Limpiar(); } catch (x) {}
+      imgVaciar();
+    }
+  })();
+`);
+caso('TC-1088', 'Lote 14 (TAREA 4): cada paso de Strain VI, LARS y Strain VD queda en una linea corta y el detalle -el momento del ciclo, el orden de los rotulos, las notas de metodo- vive en el globo de su panel, sin perder una palabra', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; window.alert = () => {};
+    const defPrev = localStorage.getItem('ett_deformacion');
+    const togPrev = localStorage.getItem('cfg-guardar-imagenes');
+    try {
+      const gl = k => { try {
+        return (((window._medPanelInfo && _medPanelInfo(k)) || {}).txts || []).join(' || ');
+      } catch (e) { return ''; } };
+      const NS = (function () { try { return _STR_NOTAS; } catch (e) { return null; } })();
+      if (!Array.isArray(NS)) {
+        return { extra: [['DENOMINADOR: este arbol trae las notas de metodo del Strain VI', false,
+          'sin _STR_NOTAS']] };
+      }
+      localStorage.setItem('cfg-guardar-imagenes','0');
+      localStorage.setItem('ett_deformacion','1');
+      const mkJpeg = () => { const c = document.createElement('canvas'); c.width = 600; c.height = 500;
+        const g = c.getContext('2d'); g.fillStyle = '#223'; g.fillRect(0,0,600,500);
+        const bin = atob(c.toDataURL('image/jpeg').split(',')[1]);
+        const u = new Uint8Array(bin.length);
+        for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return u; };
+      const jpeg = mkJpeg();
+      const reg2d = { tipo:1, x0:20, y0:20, x1:580, y1:480, ux:3, uy:3, dx:0.05, dy:0.05,
+                      rx0:20, ry0:20, rvx:0, rvy:0 };
+      const mkLoop = nom => ({ nombre:nom, cuadros:6,
+        d: { frags:new Array(6).fill(jpeg), cols:600, filas:500, msCuadro:40, regiones:[reg2d] } });
+      const txt = () => document.getElementById('cine-med-barra').textContent || '';
+      const cv = () => document.getElementById('cine-med');
+      const ac = (x,y) => { const c = cv(), r = c.getBoundingClientRect();
+        return { clientX: r.left + x*(r.width/c.width), clientY: r.top + y*(r.height/c.height) }; };
+      const trazar = async pts => { const c = cv();
+        c.dispatchEvent(new MouseEvent('mousedown', Object.assign({bubbles:true}, ac(pts[0].x,pts[0].y))));
+        for (let i=1;i<pts.length;i++)
+          c.dispatchEvent(new MouseEvent('mousemove', Object.assign({bubbles:true}, ac(pts[i].x,pts[i].y))));
+        document.dispatchEvent(new MouseEvent('mouseup', { bubbles:true })); await esp(130); };
+      const tri = (cx,yb,wi,wd,h) => { const p=[], ya=yb-h;
+        const n1=Math.ceil(Math.hypot(wi,h)/10), n2=Math.ceil(Math.hypot(wd,h)/10);
+        for (let i=0;i<=n1;i++) p.push({x:Math.round(cx-wi+wi*i/n1), y:Math.round(yb+(ya-yb)*i/n1)});
+        for (let i=1;i<=n2;i++) p.push({x:Math.round(cx+wd*i/n2), y:Math.round(ya+(yb-ya)*i/n2)});
+        return p; };
+
+      __t.limpiar(); imgVaciar();
+      _cineAbrir([ mkLoop('a4c.dcm') ]);
+      await esp(270);
+      if (!_medOn) medToggle();
+      await esp(150);
+
+      /* ══ (A) STRAIN VI ══ */
+      medHerramienta('strain'); medStrainReiniciar(); await esp(230);
+      __t.strVista('a4c'); await esp(200);
+      const gs = gl('str-metodo');
+      ex.push(['(A1) el panel del Strain VI tiene su globo de notas de metodo',
+        !!document.querySelector('#cine-med-barra [data-med-info="str-metodo"]') && gs.length > 0,
+        'largo=' + gs.length]);
+      ex.push(['(A2) los dos recuadros de «Momento correcto» ya NO se imprimen en la columna',
+        txt().indexOf('Momento correcto') < 0 && txt().indexOf('inicio del QRS') < 0 &&
+        txt().indexOf('final de la onda T') < 0,
+        txt().slice(0, 120)]);
+      ex.push(['(A3) y estan en el globo, con sus mismas palabras: QRS, mayor volumen, onda T, menor volumen',
+        gs.indexOf('Momento correcto para la diástole') >= 0 &&
+        gs.indexOf('inicio del QRS') >= 0 && gs.indexOf('mayor volumen') >= 0 &&
+        gs.indexOf('Momento correcto para la sístole') >= 0 &&
+        gs.indexOf('final de la onda T') >= 0 && gs.indexOf('menor volumen') >= 0,
+        gs.slice(0, 150)]);
+      ex.push(['(A4) la advertencia del ORDEN de los rotulos tambien se mudo',
+        txt().indexOf('El orden importa') < 0 &&
+        gs.indexOf('orden del trazado importa') >= 0 &&
+        gs.indexOf('quedan intercambiados') >= 0,
+        'panel=' + (txt().indexOf('El orden importa') >= 0)]);
+      ex.push(['(A5) y queda UNA linea de instruccion: en que fase pausar y por donde trazar',
+        /Pausá en/.test(txt()) && /DIÁSTOLE/.test(txt()) && /trazá/.test(txt()),
+        (/Pausá en[^.]{0,120}\\./.exec(txt()) || [''])[0]]);
+      ex.push(['(A6) la constante vieja se retiro: un solo dueno del texto',
+        typeof window._STR_MOMENTO === 'undefined', String(typeof window._STR_MOMENTO)]);
+      /* el DESCARGO no es una nota de metodo y sigue a la vista, junto al resultado */
+      await trazar(tri(300,440,100,100,300)); medStrainConfirmar(); await esp(140);
+      await trazar(tri(300,440,70,78,250)); medStrainConfirmar(); await esp(200);
+      ex.push(['(A7) CONTROL: el descargo de metodo NO se mudo y sigue junto al resultado',
+        txt().indexOf('dos contornos manuales') >= 0 &&
+        txt().indexOf('No se integra al informe firmado') >= 0,
+        'parConfirmado=' + !!(_strain.vistas.a4c.d && _strain.vistas.a4c.s)]);
+
+      /* ══ (B) LARS ══ */
+      medHerramienta('lars'); medLarsReiniciar(); await esp(240);
+      const gla = gl('lars-metodo');
+      ex.push(['(B1) el LARS deja UNA linea y su guia del ciclo vive en el globo',
+        txt().indexOf('inicio del QRS') < 0 &&
+        txt().indexOf('mide la deformación de la pared de la aurícula') < 0 &&
+        gla.indexOf('inicio del QRS') >= 0 &&
+        gla.indexOf('contorno interno de la pared de la aurícula') >= 0,
+        txt().slice(0, 120)]);
+      ex.push(['(B2) y no se perdio nada: las tres guias del ciclo estan en el globo',
+        gla.indexOf('AI mínima') >= 0 && gla.indexOf('AI máxima') >= 0 &&
+        gla.indexOf('final de la sístole') >= 0 && gla.indexOf('empieza la onda P') >= 0 &&
+        gla.indexOf('fibrilación auricular') >= 0,
+        'largo=' + gla.length]);
+      ex.push(['(B3) con el paso y la instruccion a la vista',
+        /Trazado 1/.test(txt()) && /Mantené apretado/.test(txt()) &&
+        /contorno interno de la AI/.test(txt()),
+        txt().slice(0, 120)]);
+      ex.push(['(B4) el campo viejo de guia se retiro: un solo dueno',
+        (function () { try { return _LARS_PASOS.every(P => P.guia === undefined); }
+                       catch (e) { return false; } })(),
+        (function () { try { return _LARS_PASOS.map(P => typeof P.guia).join(','); }
+                       catch (e) { return 'err'; } })()]);
+
+      /* ══ (C) STRAIN VD ══ */
+      medHerramienta('vd'); medVdReiniciar(); await esp(240);
+      const gv = gl('vd-metodo');
+      ex.push(['(C1) el VD deja UNA linea y su guia del ciclo vive en el globo',
+        txt().indexOf('inicio del QRS') < 0 && txt().indexOf('strain global del VD') < 0 &&
+        gv.indexOf('inicio del QRS') >= 0 && gv.indexOf('final de la onda T') >= 0 &&
+        gv.indexOf('strain global del ventrículo derecho') >= 0,
+        txt().slice(0, 120)]);
+      ex.push(['(C2) CONTROL: el aviso de NO incluir el septo NO se mudo -es parte de que trazar-',
+        txt().indexOf('No incluyas el septo') >= 0 && /VD en tamaño MÁXIMO/.test(txt()),
+        txt().slice(0, 140)]);
+      ex.push(['(C3) el campo viejo de guia se retiro tambien aca',
+        (function () { try {
+          return _VD_PASOS.d.guia === undefined && _VD_PASOS.s.guia === undefined;
+        } catch (e) { return false; } })(),
+        (function () { try { return typeof _VD_PASOS.d.guia; } catch (e) { return 'err'; } })()]);
+
+      /* ══ (D) los textos describen: ninguna guia ni folio en la columna ══ */
+      const todos = txt();
+      ex.push(['(D1) en la columna no hay nombre de guia, folio, tabla ni clase',
+        !/ASE 20|AHA 20|ESC 20|EACVI|Tabla [0-9]|folio [0-9]/.test(todos),
+        (/ASE 20|AHA 20|ESC 20|EACVI|Tabla [0-9]|folio [0-9]/.exec(todos) || ['(ninguno)'])[0]]);
+
+      cineCerrar(); await esp(160);
+      return { extra: ex };
+    } finally {
+      window.alert = aOrig;
+      if (defPrev === null) localStorage.removeItem('ett_deformacion');
+      else localStorage.setItem('ett_deformacion', defPrev);
+      if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
+      else localStorage.setItem('cfg-guardar-imagenes', togPrev);
+      try { cineCerrar(); } catch (x) {}
+      try { medStrainReiniciar(); } catch (x) {}
       imgVaciar();
     }
   })();

@@ -38,7 +38,7 @@
       for (let i=0;i<=n1;i++) p.push({x:Math.round(cx-wi+wi*i/n1), y:Math.round(yb+(ya-yb)*i/n1)});
       for (let i=1;i<=n2;i++) p.push({x:Math.round(cx+wd*i/n2), y:Math.round(ya+(yb-ya)*i/n2)});
       return p; };
-    const aviso = () => { const e = document.getElementById('cine-cal-aviso');
+    const aviso = () => { const e = document.getElementById('cine-cal-nota');
       return e ? { hay:!!e, vis: getComputedStyle(e).display !== 'none', txt: e.textContent } : null; };
 
     try { limpiarCampos(true); } catch (e) {}
