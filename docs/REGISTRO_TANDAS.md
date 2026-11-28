@@ -1,7 +1,7 @@
 ## Lote 14 — el flujo del Strain VI, la calibración, un solo «Guardar» y menos texto (2026-11-28)
 
 **Sello** `v20261128-1550` · **md5** `c4b55dec` · **197.653** líneas · línea base `9dc1c9b`.
-**Cuatro commits, uno por tarea. Sin push: lo corre Maicol.**
+**Seis commits —uno por tarea, el de cierre y el que corrige el conteo—. Sin push: lo corre Maicol.**
 
 Lo que el médico vio probando el sitio publicado, y qué se hizo con cada cosa.
 

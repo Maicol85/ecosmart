@@ -1905,8 +1905,9 @@ sale publicado.
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 14: `9dc1c9b`**, el cierre del **lote BIB-1**
 —sello `v20261128-1227`, md5 `72f3013e`, 197.182 líneas—. **Es lo último que hay en `main`, y a la
 vez `origin/main`**: verificado, `git rev-parse origin/main` da **`9dc1c9b`** y
-`git rev-list --count origin/main..main` da **CUATRO**, que son exactamente los cuatro commits de
-este lote —uno por tarea—, todos **sin pushear**.
+`git rev-list --count origin/main..main` da **SEIS**, que son exactamente los seis commits de
+este lote —uno por tarea, el de cierre y el que corrige este número, que entra en su propia
+cuenta—, todos **sin pushear**.
 ⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, que sólo se mueve al hacer `fetch` o `push`**:
 si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
 revertir nada. Para volver atrás SIN reescribir historia:
@@ -2183,7 +2184,8 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
 
 **El lote 14 (2026-11-28) — el flujo del Strain VI, la calibración, un solo «Guardar en biblioteca»
-y menos texto en la columna.** CUATRO tareas y CUATRO commits, uno por tarea. Sello
+y menos texto en la columna.** CUATRO tareas y SEIS commits —uno por tarea, el de cierre y el que
+corrige el conteo, contados con `git rev-list --count origin/main..main` AL CERRAR—. Sello
 **`v20261128-1550`**, md5 **`c4b55dec`**, **197.653** líneas. Línea base **`9dc1c9b`**, el cierre
 del lote BIB-1 y a la vez `origin/main`. **Sin push: lo corre Maicol.**
 
