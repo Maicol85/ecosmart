@@ -994,6 +994,18 @@
     margin: 8px 0 0 !important;
     max-width: none !important;
   }
+  /* == LOTE 17 - TAREA 2 - EL SIMPSON VIVE EN LA COLUMNA DE LA DERECHA ======================
+     Decision de Maicol: la tabla larga y el resultado dejan de estar debajo de las vistas y
+     pasan al panel de la derecha, con el aspecto del panel del area del VD. Los dos nacen con
+     `max-width:780px` y `margin-inline:auto` -su franja centrada entre las dos mitades-, que en
+     una columna de 340 px los dejaria angostos y descentrados; dentro del panel ocupan su ancho.
+     /!\ CLASE PROPIA Y NO `cine-calc-enpanel`: esa la miden los casos de MEDIR-6 sobre el bloque
+     de calculados, y compartirla haria que un cambio de uno moviera al otro. */
+  #cine-ov #cine-simp-uni.cine-simp-enpanel,
+  #cine-ov #cine-biplano.cine-simp-enpanel {
+    margin: 8px 0 0 !important;
+    max-width: none !important;
+  }
   /* ══ MEDIR-4 — LAS CUATRO COLUMNAS: 340 px POR COLUMNA Y UN CORTE PROPIO (bloque A, punto 5) ══
      ⚠️ CON DOS VISTAS LA COLUMNA BAJA DE 380 A 340 px, Y EL NUMERO SE MIDIO ANTES DE ESCRIBIRLO.
      Los 380 son lo que la fila de una medida necesita con UNA vista, y se conservan ahi. Con dos
@@ -75617,6 +75629,20 @@ function limpiarCampos(silencioso) {
      Va AL FINAL, con los campos ya borrados y el resultado de la diastolica ya en null: `oriFilas`
      los lee. */
   if (typeof oriSync === 'function') { try { oriSync(); } catch (e) {} }
+  /* == LOTE 17 - TAREA 2 - Y EL PANEL DEL SIMPSON TAMBIEN, POR EL MISMO MOTIVO ==============
+     Es la misma leccion que `oriSync` acaba de dejar escrita dos lineas arriba, y la pago esta
+     tanda: medido, despues de «Nuevo estudio» el panel seguia PINTADO con la tabla del paciente
+     anterior -VFD 260,7 / FEVI 64,0- aunque el DATO ya estuviera borrado (`simpson_manual` vacio
+     y `_simpFilasTabla()` en cero). Sus dos pintores solo corren desde `_medEstado`, o sea desde
+     un gesto dentro del visor, y esta funcion no pasa por ahi.
+     /!\ NO ALCANZA CON QUE SE CURE AL REABRIR: es cierto que `_simpUniPintar` esconde el panel
+     cuando no hay nada -lo hace su propia compuerta `_simpUniHay`- pero eso deja el invariante
+     colgado de que alguien vuelva a abrir el visor. La orden pide que «Nuevo estudio» lo deje
+     todo vacio, y aca es donde eso se cumple.
+     Van los DOS porque son los dos nodos que esta tanda mudo a la columna, y el del cruce A x B
+     se dibuja aparte. */
+  if (typeof _simpUniPintar === 'function') { try { _simpUniPintar(); } catch (e) {} }
+  if (typeof _vBiplanoPintar === 'function') { try { _vBiplanoPintar(); } catch (e) {} }
   if (!silencioso) toast('🗑 Formulario limpiado');
 }
 
@@ -151089,8 +151115,31 @@ function _vSlotSync() {
   };
   const _esDop  = V => !!(V && V.medGrupo === 'dop');
   const _esDist = V => !!(V && V.medHerr === 'dist');
+  const _esSimp = V => !!(V && V.medHerr === 'simpson');
   mudar('cine-dop-slot', dueno(_esDop),  null, _esDop);
   mudar('d2-cajon',      dueno(_esDist), null, _esDist);
+  /* == LOTE 17 - TAREA 2 - LA TABLA Y EL RESULTADO DEL SIMPSON, A LA COLUMNA ================
+     Mismo mecanismo, mismo dueño y misma pegajosidad que los dos cajones: no se reemiten por
+     vista, se MUEVEN -son nodos unicos, y reemitirlos duplicaria sus ids con las dos vistas
+     abiertas, que es el defecto que la barra de la vista B ya pago-. La tabla sigue siendo UNA
+     para las dos vistas, que es lo que MEDIR-4b decidio: su contenido sale de `_simpFilasVivas`,
+     que recorre las dos, y el resultado es del ESTUDIO y no de la vista.
+     /!\ EL ORDEN DE LAS DOS LLAMADAS ES EL ORDEN EN QUE QUEDAN: `appendChild` los agrega al final
+     de la ranura, asi que primero la tabla y despues el resultado, que es como se leen.
+     La clase dice donde estan: dentro de la columna ocupan su ancho, y al nivel del modal
+     conservan su franja centrada de 780 px. */
+  mudar('cine-simp-uni', dueno(_esSimp), null, _esSimp);
+  mudar('cine-biplano',  dueno(_esSimp), null, _esSimp);
+  try {
+    const _enp = id => {
+      const n = document.getElementById(id);
+      if (!n) return;
+      const dentro = !!(n.parentElement && n.parentElement.id &&
+        n.parentElement.id.slice(-('cine-der-slot'.length)) === 'cine-der-slot');
+      n.classList[dentro ? 'add' : 'remove']('cine-simp-enpanel');
+    };
+    _enp('cine-simp-uni'); _enp('cine-biplano');
+  } catch (e) {}
   /* ══ A1 (MEDIR-6) — LOS CALCULADOS VIAJAN A LA COLUMNA DE SU IMAGEN ═══════════════════════
      Mismo mecanismo y mismo dueño que el cajón Doppler, porque los números de ese bloque salen
      de `_dop`: el AVA, la AVM y los cocientes son de la válvula que ese cajón tiene abierta, así
@@ -151126,9 +151175,17 @@ function _vSlotSync() {
         mudar('cine-calc', dueno(_esDop), 'cine-calc-slot', _esDop);
         cc.classList.add('cine-calc-enpanel');
       } else {
+        /* == LOTE 17 - TAREA 2 - EL ANCLA PASO A SER `cine-pie` ============================
+           /!\ ERA `cine-simp-uni`, Y DESDE ESTA TANDA ESE NODO SE MUDA A LA COLUMNA. Con el ancla
+           adentro del panel, `ancla.nextSibling` no es hijo del modal y `insertBefore` LANZA
+           -`NotFoundError`-; el `try` se lo comia y el bloque de calculados se quedaba en el
+           panel, o sea el «hay que bajar para leerlo» que MEDIR-6 vino a sacar, sin un sintoma.
+           `cine-pie` es hijo directo del modal, es el ultimo, y NO se muda nunca: insertar antes
+           de el deja el bloque en el mismo lugar de siempre, al final de la franja de resultados. */
         const modal = document.getElementById('cine-modal');
-        const ancla = document.getElementById('cine-simp-uni');
-        if (modal && ancla && cc.parentElement !== modal) modal.insertBefore(cc, ancla.nextSibling);
+        const pie = document.getElementById('cine-pie');
+        if (modal && pie && pie.parentElement === modal && cc.parentElement !== modal)
+          modal.insertBefore(cc, pie);
         cc.classList.remove('cine-calc-enpanel');
       }
     }
@@ -157599,8 +157656,24 @@ function _simpPanel() {
   const nom = _simpNombre(_simp.vista);
   const rotVent = nom ? (_SIMP_VISTAS.filter(x => x.k === nom)[0] || {}).rot : null;
 
+  /* == LOTE 17 - TAREA 2 - EL PANEL ARRANCA CON LA ELECCION DE VENTANA ======================
+     Decision de Maicol: «El panel arranca con la eleccion de ventana (A4C o A2C; A4C prendido
+     por omision). Despues Diastole -> Sistole -> Listo, como hoy».
+     El selector se emite con `_simpUniSelector`, que sigue siendo su DUEÑO UNICO -no se reescribe
+     su marcado aca-: lo unico que cambia es DONDE se dibuja. Sale del panel de abajo y entra
+     arriba de los dos pasos, que es el orden en que se usa.
+     /!\ EL A4C PRENDIDO POR OMISION NO HIZO FALTA AGREGARLO: `_simpIniciar` declara la ranura 0
+     con `_simpVentanaLibre()`, que con una sola vista devuelve siempre la A4C, y el selector
+     marca el activo leyendo el DESTINO. Medido en la TAREA 0: la sesion nace con
+     `nombres: ['a4c', null]`.
+     /!\ SUS BOTONES NO LLEVAN `id` -son `data-simpuni-vista`- asi que emitirlos en el panel de
+     CADA vista no duplica ningun id, que es lo que impide hacer esto con los botones que si lo
+     llevan. Y su oyente es DELEGADO en el documento desde esta tanda, justamente para que el
+     selector funcione desde cualquier lado donde se lo dibuje. */
+  const selVent = (typeof _simpUniSelector === 'function') ? _simpUniSelector() : '';
   /* ── La barra de dos pasos, con la ventana de ESTE par a la derecha (A1) ── */
-  const barra = '<div style="display:flex;gap:5px;align-items:stretch;margin-bottom:6px;">' +
+  const barra = selVent +
+    '<div style="display:flex;gap:5px;align-items:stretch;margin-bottom:6px;">' +
       _simpPasoChip(pfx, 'd', esD, hechoD, 'Diástole') +
       '<span style="align-self:center;color:var(--text2);font-size:12px;">→</span>' +
       _simpPasoChip(pfx, 's', !esD, hechoS, 'Sístole') +
@@ -158288,8 +158361,10 @@ function _simpUniPintar() {
   c.style.display = '';
   /* Se arma y se asigna en UN paso: `innerHTML = a + b + c` es lo que matchea
      `ceibo-xss-innerhtml-concat`, y la regla de la casa es no sumar warnings. */
-  const html = _simpUniCabecera() + _simpUniTexto() + _simpTablaHTML() +
-               _simpUniSelector() + _simpUniBotones();
+  /* LOTE 17 - TAREA 2: el selector de ventana YA NO sale de aca — se dibuja arriba de los dos
+     pasos, en el panel de cada vista (`_simpPanel`). Emitirlo en los dos lugares lo duplicaria
+     con el mismo estado y dos juegos de botones para una sola decision. */
+  const html = _simpUniCabecera() + _simpUniTexto() + _simpTablaHTML() + _simpUniBotones();
   c.innerHTML = html;
   _simpUniCablear();
 }
@@ -158313,10 +158388,22 @@ function _simpUniCablear() {
   on('cine-simp-pdf2',    medSimpsonDocAlPDF);
   on('cine-simp-integ-u', () => _simpEnDestino(medSimpsonIntegrar));
 
-  c.querySelectorAll('[data-simpuni-vista]').forEach(b2 => {
-    b2.onclick = () => medSimpsonUniVentana(b2.getAttribute('data-simpuni-vista'));
-  });
+  /* LOTE 17 - TAREA 2: el selector de ventana YA NO se cablea aca. Desde esta tanda se dibuja
+     en el panel de CADA vista y su oyente es DELEGADO en el documento, que es la unica forma de
+     que funcione desde cualquier lado: `_medEstado` repinta `cine-med-barra` ENTERO en cada
+     gesto, asi que un `onclick` por nodo se iria con el nodo viejo. Es el mismo argumento que el
+     oyente de la barra de dos pasos y el del globo ⓘ. */
 }
+
+/* Un solo oyente delegado para el selector de ventana, donde sea que se lo dibuje. */
+try {
+  document.addEventListener('click', function (ev) {
+    const t = ev.target && ev.target.closest ? ev.target.closest('[data-simpuni-vista]') : null;
+    if (!t) return;
+    ev.preventDefault(); ev.stopPropagation();
+    try { medSimpsonUniVentana(t.getAttribute('data-simpuni-vista')); } catch (e) {}
+  }, true);
+} catch (e) {}
 
 /* Elegir ventana desde el panel único. Si esa ventana ya existe en alguna vista, se pasa a
    ella; si no, se DECLARA sobre el destino actual, que es exactamente lo que hace el selector
