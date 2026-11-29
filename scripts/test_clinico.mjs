@@ -67916,12 +67916,16 @@ caso('TC-471', 'Valvulas D1: la insuficiencia mitral en TRES columnas de SEIS co
        el globo de la casilla del marcador humoral basal de cardio-oncologia, que entro al sacar
        el rango 375-600 del texto de pantalla. No esta en Valvulas: lo que cambia es el
        denominador del registro, no lo que esta condicion afirma sobre los globos de Valvulas. */
-    /* ADAPTADO POR EL LOTE 15 (TAREA 4): 157 -> 166. Las NUEVE entradas nuevas son los globos
+    /* ADAPTADO POR EL LOTE 16 (TAREA 3): 166 -> 173. Las SIETE entradas nuevas son los globos de
+       las siete filas nuevas del cajon de orientacion: ori-sect, ori-ai-dil, ori-ad-dil, ori-em,
+       ori-et, ori-ep y ori-ip. Se exigen TRES por nombre -una vieja y dos nuevas- para que el
+       conteo no pase solo por el numero.
+       ADAPTADO POR EL LOTE 15 (TAREA 4): 157 -> 166. Las NUEVE entradas nuevas son los globos
        del cajon de orientacion, uno por fila: ori-vi-dil-fevi, ori-vi-hvi, ori-diast, ori-sgl,
        ori-vd, ori-im, ori-ia, ori-it y ori-ea, cada uno con el autor, la revista y el anio de su
        fuente y sin un solo folio en pantalla. NINGUNO esta en Valvulas: lo que cambia es el
        denominador del registro, no lo que estas condiciones afirman de esa pestania. */
-    Object.keys(VINFO).length === 166 && ('ori-diast' in VINFO) && ('sc-caja' in VINFO) && ('vd-tei' in VINFO)
+    Object.keys(VINFO).length === 173 && ('ori-diast' in VINFO) && ('ori-em' in VINFO) && ('ori-ad-dil' in VINFO) && ('sc-caja' in VINFO) && ('vd-tei' in VINFO)
       && ('tep-6060' in VINFO) && ('hfaicos-bnp' in VINFO)
       && ('tavi-calc' in VINFO) && ('cc9-ebs-cel' in VINFO) && ('cc9-vap-sec' in VINFO)
       && ('masa-ref' in VINFO) && ('masa-ref-ei' in VINFO) && ('wi-aplica' in VINFO),
@@ -79488,7 +79492,11 @@ caso('TC-500', 'Tanda Q: las OCHO tarjetas i de las valvulas arriba de su pastil
      strain» (sc-prom, sc-niv, sc-terr, sc-asr y sc-fsgl). Lo que este denominador afirma no
      cambia: que el mecanismo existe y que el registro es el dueno unico. */
   ex.push(['DENOMINADOR: el mecanismo de los globos existe y el registro tiene las 166 entradas',
-    /* ADAPTADO POR EL LOTE 15 (TAREA 4): 157 -> 166. Las NUEVE entradas nuevas son los globos
+    /* ADAPTADO POR EL LOTE 16 (TAREA 3): 166 -> 173. Las SIETE entradas nuevas son los globos de
+       las siete filas nuevas del cajon de orientacion: ori-sect, ori-ai-dil, ori-ad-dil, ori-em,
+       ori-et, ori-ep y ori-ip. Se exigen TRES por nombre -una vieja y dos nuevas- para que el
+       conteo no pase solo por el numero.
+       ADAPTADO POR EL LOTE 15 (TAREA 4): 157 -> 166. Las NUEVE entradas nuevas son los globos
        del cajon de orientacion, uno por fila: ori-vi-dil-fevi, ori-vi-hvi, ori-diast, ori-sgl,
        ori-vd, ori-im, ori-ia, ori-it y ori-ea, cada uno con el autor, la revista y el anio de su
        fuente y sin un solo folio en pantalla. NINGUNO esta en Valvulas: lo que cambia es el
@@ -79545,7 +79553,7 @@ caso('TC-500', 'Tanda Q: las OCHO tarjetas i de las valvulas arriba de su pastil
        strain» -- sc-prom, sc-niv, sc-terr, sc-asr y sc-fsgl --. Lo que este denominador afirma no
        cambia: que el mecanismo exista y que el registro sea el dueno unico. */
     /* ADAPTADO el 2026-11-28 (lote post-PR13, GRUPO C1): 156 -> 157, por hfaicos-bnp. */
-    FN('vInfoClic') && !!CARD() && !!REG() && Object.keys(REG() || {}).length === 166 && ('ori-diast' in (REG() || {})) && ('wi-aplica' in (REG() || {})) && ('sc-caja' in (REG() || {})) && ('hfaicos-bnp' in (REG() || {})),
+    FN('vInfoClic') && !!CARD() && !!REG() && Object.keys(REG() || {}).length === 173 && ('ori-diast' in (REG() || {})) && ('ori-sect' in (REG() || {})) && ('ori-ip' in (REG() || {})) && ('wi-aplica' in (REG() || {})) && ('sc-caja' in (REG() || {})) && ('hfaicos-bnp' in (REG() || {})),
     'VINFO=' + (REG() ? Object.keys(REG()).length : 'SIN REGISTRO') + ' card=' + !!CARD()]);
   ex.push(['(A1) los OCHO botones de lesion existen, son BUTTON, sin atributo title y con aria-expanded',
     CLAVES.every(function (k) { const b = BTN(k);
@@ -169719,6 +169727,527 @@ caso('TC-1092', 'Lote 15 (TAREA 4): el cuadradito de orientacion no existe sin h
     window.alert = aOrig;
     try { if (typeof oriCerrar === 'function') oriCerrar(); } catch (e) {}
     try { window._diastResult = null; limpiarCampos(true); } catch (e) {}
+    return { extra: ex };
+  })();
+`);
+caso('TC-1093', 'Lote 16 (TAREA 1): «Medir» en una fila del cajon Doppler pregunta si falta calibrar Y arma la herramienta contra la vista DEL CAJON y no contra la activa; con la imagen ya calibrada no sale el cartel, y cuando de verdad falta la escala SI sale -- con «Calibrar ahora» para la velocidad y SIN el para el eje del tiempo', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; window.alert = () => {};
+    const togPrev = localStorage.getItem('cfg-guardar-imagenes');
+    try {
+      if (typeof _medVistaDelCajon !== 'function' || typeof _medArmarEnCajon !== 'function') {
+        return { extra: [['DENOMINADOR: este arbol trae el dueno unico de la vista del cajon',
+          false, 'sin _medVistaDelCajon o sin _medArmarEnCajon']] };
+      }
+      __t.limpiar(); localStorage.setItem('cfg-guardar-imagenes', '0');
+      const mkJpeg = () => { const c = document.createElement('canvas'); c.width = 600; c.height = 500;
+        const g = c.getContext('2d'); g.fillStyle = '#204060'; g.fillRect(0, 0, 600, 500);
+        const b = atob(c.toDataURL('image/jpeg').split(',')[1]); const u = new Uint8Array(b.length);
+        for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+      const jpeg = mkJpeg();
+      const mkLoop = (nom, regs) => ({ nombre: nom, cuadros: 4,
+        d: { frags: [jpeg, jpeg, jpeg, jpeg], cols: 600, filas: 500, msCuadro: 40, regiones: regs } });
+      /* un 2D medible: los dos ejes en cm. Es la vista A, donde el medico mide distancias. */
+      const reg2D = { tipo: 1, x0: 20, y0: 20, x1: 580, y1: 480, ux: 3, uy: 3, dx: 0.05, dy: 0.05,
+                      rx0: 20, ry0: 20, rvx: 0, rvy: 0 };
+      /* un Doppler espectral cuya escala de VELOCIDAD el archivo NO declara: el eje del tiempo
+         si -- ux en segundos -- y el vertical SIN unidad. Con uy en CM seria un modo M y ahi la
+         herramienta Velocidad esta bloqueada a proposito, asi que el fixture no reproduciria el
+         caso del medico. */
+      const regDop = { tipo: 2, x0: 10, y0: 30, x1: 590, y1: 470, ux: 4, uy: 0, dx: 0.002, dy: 0.05,
+                       rx0: 10, ry0: 200, rvx: 0, rvy: 0 };
+      /* el mismo Doppler SIN el eje del tiempo */
+      const regDopST = { tipo: 2, x0: 10, y0: 30, x1: 590, y1: 470, ux: 0, uy: 0, dx: 0.002, dy: 0.05,
+                         rx0: 10, ry0: 200, rvx: 0, rvy: 0 };
+      const cartel = () => { const ov = document.getElementById('med-cal-ov'); if (!ov) return null;
+        const t = document.getElementById('med-cal-tit');
+        const ps = Array.prototype.map.call(ov.querySelectorAll('p'), p => p.textContent);
+        return { tit: t ? t.textContent : null, p0: ps[0] || null,
+                 ahora: !!document.getElementById('med-cal-ahora') }; };
+      const cerrar = () => { const ok = document.getElementById('med-cal-ok'); if (ok) ok.click(); };
+      const ranura = () => { const c = document.getElementById('cine-dop-slot');
+        return c && c.parentElement ? (c.parentElement.id || '(sin id)') : null; };
+
+      /* ── (A) UNA SOLA VISTA: calibrada a mano, «Medir» no saca el cartel y arma el destino ── */
+      _cineAbrir([ mkLoop('una.dcm', [regDop]) ]);
+      await esp(260);
+      if (!_medOn) medToggle();
+      await esp(140);
+      medHerramienta('vel');
+      await esp(140);
+      ex.push(['(DENOM A) sin calibrar, el dueno dice que FALTA la escala de velocidad',
+        !!_medCalFalta('vel'), 'no falta']);
+      _medCalibVel = _medCalVelDos(300, 0, 200, 100);
+      await esp(80);
+      ex.push(['(A1) con la escala puesta a mano el dueno dice que NO falta', !_medCalFalta('vel'),
+        JSON.stringify(_medCalFalta('vel'))]);
+      try { _dopRender(); } catch (e) {}
+      await esp(160);
+      dopArmar('ao.vmax');
+      await esp(200);
+      const cA = cartel();
+      ex.push(['(A2) con UNA vista calibrada «Medir» no saca ningun cartel', cA === null,
+        JSON.stringify(cA)]);
+      ex.push(['(A3) y arma el destino y la herramienta', _dopEstado().destino === 'ao.vmax' && _medHerr === 'vel',
+        'destino=' + _dopEstado().destino + ' herr=' + _medHerr]);
+      cerrar();
+
+      /* ── (B) DOS VISTAS: A un 2D sin escala de velocidad, B el Doppler calibrado a mano ── */
+      __t.limpiar(); localStorage.setItem('cfg-guardar-imagenes', '0');
+      try { if (_vistaB) vistaBCerrar(); } catch (e) {}
+      _cineAbrir([ mkLoop('dosA.dcm', [reg2D]) ]);
+      await esp(260);
+      if (!_medOn) medToggle();
+      await esp(140);
+      /* LA ESCENA SE DECLARA Y NO SE HEREDA: la A mide DISTANCIAS. Sin esta linea la A se queda
+         con la herramienta que le dejo el bloque anterior y entonces las DOS vistas son dueñas
+         posibles del cajon Doppler: el desempate cae en la activa y la condicion mediria otra
+         escena, no la del medico. */
+      medHerramienta('dist');
+      await esp(140);
+      const VB = _vNueva('b-', 'B');
+      _vMontarPanel(document.getElementById('cine-paneles'), 'b-');
+      _vistaB = VB; _vCablear(VB);
+      __t.anchoDesktop();
+      _vCon(VB, () => { VB.datos = { loops: [ mkLoop('dosB.dcm', [regDop]) ], i: 0, cuadro: 0, timer: null };
+                        _cineCargarLoop(); });
+      _vActivarMedicion(VB);
+      await esp(300);
+      _vCon(VB, () => { if (!_medOn) medToggle(); medHerramienta('vel'); });
+      await esp(180);
+      _vCon(VB, () => { _medCalibVel = _medCalVelDos(300, 0, 200, 100); });
+      await esp(120);
+      try { _dopRender(); } catch (e) {}
+      await esp(200);
+      ex.push(['(DENOM B) hay dos vistas, la A mide en 2D y la B en Doppler',
+        !!_vistaB && _vistaA.medGrupo === '2d' && _vistaB.medGrupo === 'dop',
+        'A=' + _vistaA.medGrupo + ' B=' + (_vistaB || {}).medGrupo]);
+      ex.push(['(DENOM B2) el cajon vive en la columna de la vista B', ranura() === 'b-cine-der-slot',
+        'ranura=' + ranura()]);
+      ex.push(['(B1) el ambiente dice que FALTA -- es la vista A, un 2D sin escala de velocidad',
+        !!_vCon(_vistaA, () => _medCalFalta('vel')), 'la A no falta']);
+      ex.push(['(B2) y la vista B, la del cajon, dice que NO falta',
+        !_vCon(_vistaB, () => _medCalFalta('vel')), 'la B falta']);
+      ex.push(['(B3) el dueno unico resuelve la vista del cajon y es la B',
+        (_medVistaDelCajon('cine-dop-slot') || {}).rot === 'B',
+        'resolvio=' + JSON.stringify((_medVistaDelCajon('cine-dop-slot') || {}).rot)]);
+      dopArmar('ao.vmax');
+      await esp(220);
+      const cB = cartel();
+      ex.push(['(B4) «Medir» NO saca el cartel sobre una imagen ya calibrada', cB === null,
+        JSON.stringify(cB)]);
+      ex.push(['(B5) y la herramienta se arma en la vista B, no en la A',
+        _vistaB.medHerr === 'vel' && _dopEstado().destino === 'ao.vmax',
+        'herrA=' + _vistaA.medHerr + ' herrB=' + _vistaB.medHerr + ' destino=' + _dopEstado().destino]);
+      cerrar();
+
+      /* ── (C) CONTROL: con la B SIN calibrar el cartel SI sale, y no arma nada ── */
+      _vCon(_vistaB, () => { _medCalibVel = null; });
+      _dopEstado().destino = null;
+      try { _dopRender(); } catch (e) {}
+      await esp(180);
+      dopArmar('ao.vmax');
+      await esp(220);
+      const cC = cartel();
+      ex.push(['(C1) sin calibrar, el cartel SI sale y habla de la escala de velocidad',
+        !!cC && cC.tit === 'Falta calibrar esta imagen' && String(cC.p0 || '').indexOf('escala de velocidad') > -1,
+        JSON.stringify(cC)]);
+      ex.push(['(C2) con su boton «Calibrar ahora»', !!cC && cC.ahora === true, JSON.stringify(cC)]);
+      ex.push(['(C3) y NO arma ningun destino', _dopEstado().destino === null,
+        'destino=' + _dopEstado().destino]);
+      ex.push(['(C4) el aviso de arriba sale en la vista B y no en la A',
+        (() => { const a = document.getElementById('cine-cal-nota'), b2 = document.getElementById('b-cine-cal-nota');
+          return !!b2 && b2.style.display !== 'none' && String(b2.textContent).indexOf('escala de velocidad') > -1
+                 && !!a && a.style.display === 'none'; })(),
+        'A=' + JSON.stringify((document.getElementById('cine-cal-nota') || {}).textContent) +
+        ' B=' + JSON.stringify((document.getElementById('b-cine-cal-nota') || {}).textContent)]);
+      cerrar();
+
+      /* ── (D) CONTROL: el eje del TIEMPO sale SIN boton, porque a mano no se puede fijar ── */
+      _vCon(_vistaB, () => { _vistaB.datos.loops[0].d.regiones = [regDopST];
+                             _medCalibVel = _medCalVelDos(300, 0, 200, 100); });
+      _dopEstado().destino = null;
+      try { _dopRender(); } catch (e) {}
+      await esp(180);
+      dopArmar('ao.vtiAo');
+      await esp(220);
+      const cD = cartel();
+      ex.push(['(D1) sin el eje del tiempo el cartel habla del TIEMPO y no de la velocidad',
+        !!cD && String(cD.p0 || '').indexOf('tiempo') > -1, JSON.stringify(cD)]);
+      ex.push(['(D2) y sale SIN «Calibrar ahora»: ese eje no se fija a mano',
+        !!cD && cD.ahora === false, JSON.stringify(cD)]);
+      cerrar();
+    } catch (e) { ex.push(['sin excepciones', false, String(e && e.message || e)]); }
+    window.alert = aOrig;
+    try { const ok = document.getElementById('med-cal-ok'); if (ok) ok.click(); } catch (e) {}
+    try { if (_vistaB) vistaBCerrar(); } catch (e) {}
+    try { cineCerrar(); } catch (e) {}
+    if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
+    else localStorage.setItem('cfg-guardar-imagenes', togPrev);
+    try { __t.limpiar(); } catch (e) {}
+    return { extra: ex };
+  })();
+`);
+caso('TC-1094', 'Lote 16 (TAREA 2 / D2): al darle PLAY se esconden las marcas de medicion y la linea de CALIBRACION se queda; al PAUSAR vuelven las del cuadro en el que se esta; ningun dato medido se pierde; y con dos vistas la que corre esconde mientras la quieta muestra', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; window.alert = () => {};
+    const togPrev = localStorage.getItem('cfg-guardar-imagenes');
+    try {
+      if (typeof _medMarcaVisible !== 'function' || typeof _medVideoCorriendo !== 'function') {
+        return { extra: [['DENOMINADOR: este arbol trae el dueno unico de la marca visible',
+          false, 'sin _medMarcaVisible o sin _medVideoCorriendo']] };
+      }
+      __t.limpiar(); localStorage.setItem('cfg-guardar-imagenes', '0');
+      try { if (_vistaB) vistaBCerrar(); } catch (e) {}
+      const mkJpeg = () => { const c = document.createElement('canvas'); c.width = 600; c.height = 500;
+        const g = c.getContext('2d'); g.fillStyle = '#204060'; g.fillRect(0, 0, 600, 500);
+        const b = atob(c.toDataURL('image/jpeg').split(',')[1]); const u = new Uint8Array(b.length);
+        for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+      const jpeg = mkJpeg();
+      const mkLoop = (nom, n, regs) => ({ nombre: nom, cuadros: n,
+        d: { frags: new Array(n).fill(jpeg), cols: 600, filas: 500, msCuadro: 40, regiones: regs } });
+      /* LOS ROTULOS QUE EL PINTOR ESCRIBE, interceptando fillText del canvas de medicion: es lo
+         que deja ver QUE marca se dibujo y no solo cuanta tinta hay. */
+      const rotulos = () => { const cv = _medEl('cine-med'); if (!cv) return ['SIN CANVAS'];
+        const g = cv.getContext('2d'); const orig = g.fillText.bind(g); const vistos = [];
+        g.fillText = function (t) { vistos.push(String(t)); return orig.apply(g, arguments); };
+        try { _medPintar(); } finally { g.fillText = orig; }
+        return vistos; };
+      const tinta = () => { const cv = _medEl('cine-med'); if (!cv) return -1;
+        const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+        let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 10) n++; return n; };
+
+      /* ── (A) SIN REGIONES: la escala la pone el medico y queda una linea de CALIBRACION ── */
+      _cineAbrir([ mkLoop('play.dcm', 12, []) ]);
+      await esp(300);
+      if (!_medOn) medToggle();
+      await esp(160);
+      medHerramienta('dist');
+      await esp(140);
+      _medLineas.push(_medSello({ ax: 60, ay: 60, bx: 60, by: 460, mm: 50.0, calibracion: true }));
+      _medCalib = { mmPorPx: 50 / 400 };
+      _medLineas.push(_medSello({ ax: 120, ay: 300, bx: 420, by: 300, mm: 37.5 }));
+      _medPintar();
+      const r0 = rotulos(), t0 = tinta();
+      ex.push(['(DENOM A) quieto se dibujan LAS DOS: la calibracion y la medicion',
+        r0.indexOf('50.0 mm') > -1 && r0.indexOf('37.5 mm') > -1 && t0 > 0,
+        JSON.stringify(r0) + ' tinta=' + t0]);
+      ex.push(['(A0) el dueno dice que con el video quieto hay algo que mostrar',
+        _medMarcaVisible(null) === true && _medVideoCorriendo() === false, 'quieto=false']);
+
+      /* ── PLAY ── */
+      cineToggle();
+      await esp(300);
+      const corr = !!(_V.datos && _V.datos.timer), cuadroEnMarcha = _cineDatos.cuadro;
+      const rP = rotulos();
+      ex.push(['(DENOM B) el cineloop esta corriendo y paso de cuadro', corr && cuadroEnMarcha !== 0,
+        'corriendo=' + corr + ' cuadro=' + cuadroEnMarcha]);
+      ex.push(['(B1) el dueno dice que corriendo NO se muestra nada del cuadro',
+        _medVideoCorriendo() === true && _medMarcaVisible(null) === false, 'corriendo=' + _medVideoCorriendo()]);
+      ex.push(['(B2) la MEDICION deja de dibujarse sobre un cuadro que no es el suyo',
+        rP.indexOf('37.5 mm') < 0, JSON.stringify(rP)]);
+      ex.push(['(B3) y la linea de CALIBRACION se queda visible: es de la imagen, no del cuadro',
+        rP.indexOf('50.0 mm') > -1 && tinta() > 0, JSON.stringify(rP) + ' tinta=' + tinta()]);
+      ex.push(['(B4) ningun dato medido se pierde: las dos lineas siguen guardadas',
+        _medLineas.length === 2, 'n=' + _medLineas.length]);
+
+      /* ── PAUSA, y de vuelta a su cuadro ── */
+      cineToggle();
+      await esp(300);
+      ex.push(['(C1) pausado, el dueno vuelve a decir que hay algo que mostrar',
+        _medVideoCorriendo() === false && _medMarcaVisible(null) === true, 'sigue corriendo']);
+      await cineIr(0);
+      await esp(240);
+      const rV = rotulos();
+      ex.push(['(C2) en SU cuadro vuelven las dos', rV.indexOf('50.0 mm') > -1 && rV.indexOf('37.5 mm') > -1,
+        JSON.stringify(rV)]);
+
+      /* ── (D) DOS VISTAS: la que corre esconde, la quieta muestra ── */
+      __t.limpiar(); localStorage.setItem('cfg-guardar-imagenes', '0');
+      const reg2D = { tipo: 1, x0: 20, y0: 20, x1: 580, y1: 480, ux: 3, uy: 3, dx: 0.05, dy: 0.05,
+                      rx0: 20, ry0: 20, rvx: 0, rvy: 0 };
+      _cineAbrir([ mkLoop('corre.dcm', 12, [reg2D]) ]);
+      await esp(300);
+      if (!_medOn) medToggle();
+      await esp(160);
+      medHerramienta('dist');
+      await esp(120);
+      _medLineas.push(_medSello({ ax: 100, ay: 100, bx: 300, by: 100, mm: 100.0 }));
+      const VB = _vNueva('b-', 'B');
+      _vMontarPanel(document.getElementById('cine-paneles'), 'b-');
+      _vistaB = VB; _vCablear(VB);
+      __t.anchoDesktop();
+      _vCon(VB, () => { VB.datos = { loops: [ mkLoop('quieta.dcm', 12, [reg2D]) ], i: 0, cuadro: 0, timer: null };
+                        _cineCargarLoop(); });
+      _vActivarMedicion(VB);
+      await esp(300);
+      _vCon(VB, () => { if (!_medOn) medToggle(); medHerramienta('dist');
+                        _medLineas.push(_medSello({ ax: 140, ay: 320, bx: 440, by: 320, mm: 55.5 })); });
+      await esp(220);
+      _vCon(_vistaA, () => { cineToggle(); });
+      await esp(300);
+      const cA2 = _medVideoCorriendo(_vistaA), cB2 = _medVideoCorriendo(_vistaB);
+      const rA = _vCon(_vistaA, rotulos), rB = _vCon(_vistaB, rotulos);
+      ex.push(['(DENOM D) corre SOLO la vista A', cA2 === true && cB2 === false,
+        'A=' + cA2 + ' B=' + cB2]);
+      ex.push(['(D1) la vista que corre no dibuja su medicion', rA.indexOf('100.0 mm') < 0,
+        JSON.stringify(rA)]);
+      ex.push(['(D2) y la quieta sigue mostrando la suya', rB.indexOf('55.5 mm') > -1,
+        JSON.stringify(rB)]);
+      _vCon(_vistaA, () => { cineToggle(); });
+      await esp(220);
+    } catch (e) { ex.push(['sin excepciones', false, String(e && e.message || e)]); }
+    window.alert = aOrig;
+    try { _vTodas().forEach(V => { if (V.datos && V.datos.timer) _vCon(V, _cineDetener); }); } catch (e) {}
+    try { if (_vistaB) vistaBCerrar(); } catch (e) {}
+    try { cineCerrar(); } catch (e) {}
+    if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
+    else localStorage.setItem('cfg-guardar-imagenes', togPrev);
+    try { __t.limpiar(); } catch (e) {}
+    return { extra: ex };
+  })();
+`);
+caso('TC-1095', 'Lote 16 (TAREA 2 / D3): el area del VD se dibuja SOLO en el cuadro en que se trazo -- la diastole no se ve en la sistole y al volver se da vuelta -- y las DOS areas siguen guardadas, con su FAC', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; window.alert = () => {};
+    const togPrev = localStorage.getItem('cfg-guardar-imagenes');
+    try {
+      if (typeof _medMarcaVisible !== 'function' || typeof _MED_EST_VD_D === 'undefined') {
+        return { extra: [['DENOMINADOR: este arbol trae el dueno de la marca y las dos areas del VD',
+          false, 'sin _medMarcaVisible o sin _MED_EST_VD_D']] };
+      }
+      __t.limpiar(); localStorage.setItem('cfg-guardar-imagenes', '0');
+      try { if (_vistaB) vistaBCerrar(); } catch (e) {}
+      const mkJpeg = () => { const c = document.createElement('canvas'); c.width = 600; c.height = 500;
+        const g = c.getContext('2d'); g.fillStyle = '#204060'; g.fillRect(0, 0, 600, 500);
+        const b = atob(c.toDataURL('image/jpeg').split(',')[1]); const u = new Uint8Array(b.length);
+        for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+      const jpeg = mkJpeg();
+      const reg2D = { tipo: 1, x0: 20, y0: 20, x1: 580, y1: 480, ux: 3, uy: 3, dx: 0.05, dy: 0.05,
+                      rx0: 20, ry0: 20, rvx: 0, rvy: 0 };
+      _cineAbrir([ { nombre: 'vd.dcm', cuadros: 12,
+        d: { frags: new Array(12).fill(jpeg), cols: 600, filas: 500, msCuadro: 40, regiones: [reg2D] } } ]);
+      await esp(300);
+      if (!_medOn) medToggle();
+      await esp(160);
+      medHerramienta('area');
+      await esp(140);
+      const rotulos = () => { const cv = _medEl('cine-med'); if (!cv) return ['SIN CANVAS'];
+        const g = cv.getContext('2d'); const orig = g.fillText.bind(g); const vistos = [];
+        g.fillText = function (t) { vistos.push(String(t)); return orig.apply(g, arguments); };
+        try { _medPintar(); } finally { g.fillText = orig; }
+        return vistos; };
+      /* EL AREA SE TRAZA POR SU CAMINO REAL -- _medTrazo + _medAreaUp --, que es el mismo que usa
+         el resto del suite: empujarla a mano con _medAreas.push saltea justo la linea que guarda
+         el cuadro, asi que el caso pasaria sobre un arbol que no lo guarda. */
+      const trazar = (est, lado) => { _medAreaEst = est; const pts = [];
+        for (let i = 0; i <= 12; i++) pts.push({ x: 300 + lado * Math.cos(i / 12 * 6.2832),
+                                                 y: 250 + lado * Math.sin(i / 12 * 6.2832) });
+        _medTrazo = pts; _medAreaUp(); };
+      trazar(_MED_EST_VD_D, 90);
+      await esp(140);
+      ex.push(['(DENOM) el area quedo trazada y guarda su loop y su cuadro',
+        _medAreas.length === 1 && _medAreas[0].cuadro === 0 && _medAreas[0].loop === 0,
+        JSON.stringify(_medAreas.map(a => Object.keys(a).join(',')))]);
+      const rD = rotulos();
+      ex.push(['(A1) en SU cuadro la diastole se dibuja',
+        rD.filter(t => t.indexOf('telediast') > -1).length === 1, JSON.stringify(rD)]);
+      await cineIr(5);
+      await esp(260);
+      const rS = rotulos();
+      ex.push(['(DENOM B) se cambio de cuadro y las dos areas del VD SOBREVIVEN al cambio',
+        _cineDatos.cuadro === 5 && _medAreas.length === 1,
+        'cuadro=' + _cineDatos.cuadro + ' areas=' + _medAreas.length]);
+      ex.push(['(A2) y en la SISTOLE la diastole ya NO se dibuja',
+        rS.filter(t => t.indexOf('telediast') > -1).length === 0, JSON.stringify(rS)]);
+      trazar(_MED_EST_VD_S, 70);
+      await esp(140);
+      const rS2 = rotulos();
+      ex.push(['(A3) en el cuadro de la sistole se ve SOLO la sistolica',
+        rS2.filter(t => t.indexOf('telesist') > -1).length === 1 &&
+        rS2.filter(t => t.indexOf('telediast') > -1).length === 0, JSON.stringify(rS2)]);
+      await cineIr(0);
+      await esp(260);
+      const rV = rotulos();
+      ex.push(['(A4) al volver a la diastole se da vuelta: la diastolica si y la sistolica no',
+        rV.filter(t => t.indexOf('telediast') > -1).length === 1 &&
+        rV.filter(t => t.indexOf('telesist') > -1).length === 0, JSON.stringify(rV)]);
+      ex.push(['(A5) y las DOS areas siguen guardadas -- el dato no se pierde --, con su FAC',
+        _medAreas.length === 2 && !!_medFacVD(_medAreas[0].cm2, _medAreas[1].cm2) &&
+        _medFacVD(_medAreas[0].cm2, _medAreas[1].cm2).fac > 0,
+        'areas=' + _medAreas.length + ' fac=' + JSON.stringify(_medFacVD((_medAreas[0]||{}).cm2, (_medAreas[1]||{}).cm2))]);
+      /* CONTROL: un area SIN cuadro -- de antes de este lote o restaurada -- se SIGUE mostrando.
+         La regla falla hacia dibujar, que es la que _medTrazoAqui ya traia escrita. */
+      _medAreas.push({ pts: [{x:400,y:120},{x:470,y:120},{x:470,y:190},{x:400,y:190}],
+                       cm2: 7.77, est: null, n: 99 });
+      await esp(80);
+      const rC = rotulos();
+      ex.push(['(B1) CONTROL: una marca SIN cuadro se sigue dibujando -- falla hacia mostrar',
+        rC.filter(t => t.indexOf('7.77') > -1).length === 1, JSON.stringify(rC)]);
+    } catch (e) { ex.push(['sin excepciones', false, String(e && e.message || e)]); }
+    window.alert = aOrig;
+    try { _vTodas().forEach(V => { if (V.datos && V.datos.timer) _vCon(V, _cineDetener); }); } catch (e) {}
+    try { if (_vistaB) vistaBCerrar(); } catch (e) {}
+    try { cineCerrar(); } catch (e) {}
+    if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
+    else localStorage.setItem('cfg-guardar-imagenes', togPrev);
+    try { __t.limpiar(); } catch (e) {}
+    return { extra: ex };
+  })();
+`);
+caso('TC-1096', 'Lote 16 (TAREA 3): las SIETE filas nuevas de «Causas a considerar» -- las tres estenosis, la insuficiencia pulmonar, los trastornos sectoriales y las dos auriculas -- aparecen con su condicion y NO sin ella, con su globo y su fuente, sin nombrar una guia ni publicar conducta; las NUEVE viejas no cambian y el cajon no escribe un solo campo', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; window.alert = () => {};
+    try {
+      if (typeof ORI_CAT === 'undefined' || typeof oriFilas !== 'function') {
+        return { extra: [['DENOMINADOR: este arbol trae el catalogo de la orientacion', false,
+          'sin ORI_CAT o sin oriFilas']] };
+      }
+      const NUEVAS = ['sect', 'ai-dil', 'ad-dil', 'em', 'et', 'ep', 'ip'];
+      const sel = (id, v) => { const e = document.getElementById(id); if (!e) return false;
+        e.value = v; e.dispatchEvent(new Event('change', { bubbles: true }));
+        e.dispatchEvent(new Event('input', { bubbles: true })); return true; };
+      const claves = () => oriFilas().map(f => f.e.clave);
+      try { showTab('informe'); } catch (e) {}
+      await esp(200);
+
+      /* ── (A) EL CATALOGO: dieciseis filas, cada una con su globo y su fuente ── */
+      ex.push(['(A1) el catalogo tiene DIECISEIS filas: las nueve viejas y las siete nuevas',
+        ORI_CAT.length === 16, 'n=' + ORI_CAT.length]);
+      ex.push(['(A2) las siete nuevas estan por nombre',
+        NUEVAS.every(k => ORI_CAT.filter(e => e.clave === k).length === 1),
+        JSON.stringify(ORI_CAT.map(e => e.clave))]);
+      ex.push(['(A3) cada fila del catalogo tiene su globo registrado en VINFO',
+        ORI_CAT.every(e => !!VINFO['ori-' + e.clave]),
+        JSON.stringify(ORI_CAT.filter(e => !VINFO['ori-' + e.clave]).map(e => e.clave))]);
+      ex.push(['(A4) y su fuente registrada en ORI_FUENTES, que es el dueno unico de la cita',
+        ORI_CAT.every(e => !!ORI_FUENTES[e.f]),
+        JSON.stringify(ORI_CAT.filter(e => !ORI_FUENTES[e.f]).map(e => e.clave))]);
+      ex.push(['(A5) los dos grupos siguen siendo DOS y los nombres no cambian',
+        ORI_CAT.map(e => e.grupo).filter((g, i, a) => a.indexOf(g) === i).join('|') ===
+        'Cavidades y función|Válvulas — causas de la lesión',
+        ORI_CAT.map(e => e.grupo).filter((g, i, a) => a.indexOf(g) === i).join('|')]);
+      /* NINGUNA fila nombra una guia, un folio, una clase ni una conducta */
+      const PROH = ['ASE ', 'AHA', 'ESC ', 'EACVI', 'folio', 'Tabla ', 'Clase I', 'Clase II',
+                    'nivel de evidencia', 'se recomienda', 'indicada', 'tratamiento',
+                    'anticoagul', 'debe iniciar', 'conducta', 'no se encontr', 'ninguna guía',
+                    'ninguna fuente', 'discrepan', 'no coinciden', 'difieren', 'sin resolver',
+                    'J Am Soc', 'Baumgartner', 'Mukherjee', 'Lang ', 'Zoghbi'];
+      const hits = [];
+      ORI_CAT.forEach(e => { const t = [e.hall, e.causas, e.preg, e.eco].join(' ');
+        PROH.forEach(p => { if (t.indexOf(p) > -1) hits.push(e.clave + ':' + p); }); });
+      ex.push(['(A6) ninguna fila nombra una guia, un folio, una clase ni una conducta',
+        hits.length === 0, JSON.stringify(hits)]);
+
+      /* ── (B) CADA FILA APARECE CON SU CONDICION Y NO SIN ELLA ── */
+      const probar = async (rot, k, sembrar) => {
+        try { limpiarCampos(true); } catch (e) {}
+        await esp(200);
+        const antes = claves();
+        sembrar();
+        await esp(340);
+        try { oriSync(); } catch (e) {}
+        await esp(120);
+        const desp = claves();
+        ex.push(['(B) ' + rot,
+          antes.indexOf(k) < 0 && desp.length === 1 && desp[0] === k,
+          'antes=' + JSON.stringify(antes) + ' despues=' + JSON.stringify(desp)]);
+      };
+      const noProbar = async (rot, sembrar) => {
+        try { limpiarCampos(true); } catch (e) {}
+        await esp(200);
+        sembrar();
+        await esp(340);
+        try { oriSync(); } catch (e) {}
+        await esp(120);
+        ex.push(['(B CONTROL) ' + rot, claves().length === 0, 'filas=' + JSON.stringify(claves())]);
+      };
+      await probar('la estenosis mitral aparece con un grado consignado', 'em',
+        () => sel('em_grado', 'severa'));
+      await probar('la estenosis tricuspidea, idem', 'et', () => sel('et_grado', 'Significativa'));
+      await probar('la estenosis pulmonar, idem', 'ep', () => sel('ep_grado', 'Moderada'));
+      await probar('la insuficiencia pulmonar MODERADA aparece', 'ip', () => sel('ip_grado', 'Moderada'));
+      await noProbar('la insuficiencia pulmonar LEVE no aparece', () => sel('ip_grado', 'Leve'));
+      await probar('los trastornos sectoriales con un segmento hipoquinetico', 'sect',
+        () => { contrEstado['7'] = 1; });
+      await noProbar('con todos los segmentos normales no aparece', () => { contrEstado['7'] = 0; });
+      await probar('la auricula izquierda por volumen indexado', 'ai-dil',
+        () => { sel('peso', '70'); sel('talla', '170'); sel('ai_vol', '95'); });
+      await noProbar('con volumen indexado normal no aparece',
+        () => { sel('peso', '70'); sel('talla', '170'); sel('ai_vol', '40'); });
+      await probar('la auricula izquierda por AREA, cuando no hay volumen', 'ai-dil',
+        () => sel('ai_area', '28'));
+      await probar('la auricula derecha por area', 'ad-dil', () => sel('ad_area', '26'));
+      await noProbar('con area normal de la auricula derecha no aparece', () => sel('ad_area', '15'));
+
+      /* ── (C) EL CAJON CON LAS SIETE: filas, columnas, globos, pie y CERO controles ── */
+      try { limpiarCampos(true); } catch (e) {}
+      await esp(200);
+      sel('em_grado', 'severa'); sel('et_grado', 'Significativa'); sel('ep_grado', 'Severa');
+      sel('ip_grado', 'Severa'); sel('ad_area', '26');
+      sel('peso', '70'); sel('talla', '170'); sel('ai_vol', '95');
+      contrEstado['7'] = 2;
+      await esp(360);
+      oriSync();
+      await esp(160);
+      ex.push(['(DENOM C) la escena despierta las SIETE filas nuevas y solo esas',
+        claves().length === 7 && NUEVAS.every(k => claves().indexOf(k) > -1),
+        JSON.stringify(claves())]);
+      const censoAntes = document.querySelectorAll('input[id],select[id],textarea[id]').length;
+      oriAbrir();
+      await esp(240);
+      const cj = document.querySelector('[data-ori-cajon]');
+      ex.push(['(C1) el cajon abre con SIETE filas en DOS tablas, una por grupo',
+        !!cj && cj.querySelectorAll('tbody tr').length === 7 && cj.querySelectorAll('table').length === 2,
+        cj ? ('filas=' + cj.querySelectorAll('tbody tr').length + ' tablas=' + cj.querySelectorAll('table').length) : 'no abrio']);
+      ex.push(['(C2) las cuatro columnas y ninguna celda vacia',
+        !!cj && Array.prototype.map.call(cj.querySelectorAll('thead th'), t => t.textContent).join('|')
+          === 'Hallazgo|Causas a considerar|Qué preguntar o buscar|Qué aporta el eco|Hallazgo|Causas a considerar|Qué preguntar o buscar|Qué aporta el eco'
+        && Array.prototype.filter.call(cj.querySelectorAll('tbody tr'),
+             tr => Array.prototype.some.call(tr.children, td => !String(td.textContent || '').trim())).length === 0,
+        cj ? Array.prototype.map.call(cj.querySelectorAll('thead th'), t => t.textContent).join('|') : 'no abrio']);
+      ex.push(['(C3) un globo por fila, los siete registrados',
+        !!cj && cj.querySelectorAll('[data-vinfo]').length === 7 &&
+        Array.prototype.every.call(cj.querySelectorAll('[data-vinfo]'), b => !!VINFO[b.getAttribute('data-vinfo')]),
+        cj ? ('globos=' + cj.querySelectorAll('[data-vinfo]').length) : 'no abrio']);
+      ex.push(['(C4) el pie del panel no cambio, palabra por palabra',
+        !!cj && (cj.querySelector('.ori-pie') || {}).textContent ===
+          'No constituye recomendación terapéutica. No forma parte del informe ni del PDF.',
+        cj ? JSON.stringify((cj.querySelector('.ori-pie') || {}).textContent) : 'no abrio']);
+      ex.push(['(C5) es un panel de LECTURA: cero controles y cero ids adentro',
+        !!cj && cj.querySelectorAll('input,select,textarea').length === 0 &&
+        cj.querySelectorAll('[id]').length === 0,
+        cj ? ('ctrl=' + cj.querySelectorAll('input,select,textarea').length + ' ids=' + cj.querySelectorAll('[id]').length) : 'no abrio']);
+      ex.push(['(C6) y abrirlo no agrega un solo control con id al documento',
+        document.querySelectorAll('input[id],select[id],textarea[id]').length === censoAntes,
+        'antes=' + censoAntes + ' despues=' + document.querySelectorAll('input[id],select[id],textarea[id]').length]);
+      /* el cuerpo de cada globo nuevo cita su fuente y NO lleva folio */
+      const malGlobo = [];
+      NUEVAS.forEach(k => { try { const n = VINFO['ori-' + k].dyn();
+        const t = n.textContent || '';
+        if (t.indexOf('salen de:') < 0 || t.indexOf('folio') > -1 || t.length < 80) malGlobo.push(k);
+      } catch (e) { malGlobo.push(k + ':' + e.message); } });
+      ex.push(['(C7) el globo de cada fila nueva cita su fuente y no lleva folio',
+        malGlobo.length === 0, JSON.stringify(malGlobo)]);
+      oriCerrar();
+      await esp(140);
+      ex.push(['(C8) y cierra', !document.querySelector('[data-ori-cajon]'), 'sigue abierto']);
+
+      /* ── (D) «Nuevo estudio» lo deja inexistente ── */
+      try { limpiarCampos(true); } catch (e) {}
+      await esp(340);
+      const b = document.getElementById('ori-btn');
+      ex.push(['(D1) tras «Nuevo estudio» no hay filas, el boton queda oculto y no hay cajon',
+        oriFilas().length === 0 && !!b && b.hidden === true && !document.querySelector('[data-ori-cajon]'),
+        'filas=' + oriFilas().length + ' hidden=' + (b ? b.hidden : 'sin boton')]);
+    } catch (e) { ex.push(['sin excepciones', false, String(e && e.message || e)]); }
+    window.alert = aOrig;
+    try { if (typeof oriCerrar === 'function') oriCerrar(); } catch (e) {}
+    try { contrEstado['7'] = 0; limpiarCampos(true); } catch (e) {}
     return { extra: ex };
   })();
 `);
