@@ -2,8 +2,8 @@
 
 **Sello** `v20261129-0237` · **md5** `89069c17` · **199.078** líneas · línea base `259dac1`
 (sello `v20261129-0017`, md5 `3eb7d8e6`).
-**Seis commits —uno por tarea, uno de cobertura y uno de documentación. Sin push: lo corre
-Maicol.**
+**Seis commits —uno por tarea, uno de cobertura, el del sello y la documentación, y el que
+escribe el resultado de la verificación. Sin push: lo corre Maicol.**
 
 Tres defectos que el médico reportó como «no pasaban antes» y siete filas que faltaban.
 
@@ -58,7 +58,11 @@ biblioteca con el folio comprobado en el encabezado impreso de cada hoja.
 - **Censo de ids 1138 idéntico**; 812 `input[id]`, 297 `select[id]`, 29 `textarea[id]` y 381
   claves de `LAB_XLS_MAP` sin mover: **cero campos guardados nuevos**, **457 columnas quietas**.
 - **Semgrep 126 WARNING / 0 ERROR**, la línea base exacta. **Sin huérfanos nuevos.** **17 de 17**
-  bloques de JS inline parsean.
+  bloques de JS inline parsean. **Celular 38 ALTA**, la línea base exacta.
+- **Banda de verificación: 249/255** en seis lotes, los 255 ejecutados, md5 idéntico al abrir y al
+  cerrar. Los **seis** rojos —TC-557, TC-601, TC-899, TC-900, TC-1013 y TC-1078— quedan
+  caracterizados y **ninguno es de esta tanda**: cuatro fallan idéntico contra `259dac1` en su
+  mismo lote y dos pasan aislados. **TC-601 no estaba en ninguna lista y queda declarado.**
 
 ### Cobertura
 

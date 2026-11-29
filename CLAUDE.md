@@ -2298,7 +2298,8 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 
 **El lote 16 (2026-11-29) — la vista del cajón, las marcas por cuadro y las siete filas de
 orientación.** TRES tareas y SEIS commits —uno por tarea, uno de cobertura, el que cierra el
-hueco que el barrido destapó y el de documentación—. Sello **`v20261129-0237`**, md5
+hueco que el barrido destapó junto con el sello y la documentación, y el que escribe el resultado
+de la verificación, que entra en su propia cuenta—. Sello **`v20261129-0237`**, md5
 **`89069c17`**, **199.078** líneas. Línea base **`259dac1`**, el cierre del lote 15 y a la vez
 `origin/main`. **Sin push: lo corre Maicol.**
 
@@ -2449,10 +2450,33 @@ los rótulos —**el lector de rótulos REPINTA y taparía la diferencia**— co
 y la mutación **muere**.
 
 **VERIFICACIÓN. LA SUITE COMPLETA NO SE CORRIÓ, POR ORDEN EXPRESA.** Se corrió la **banda
-relacionada** —el visor, la medición, el cajón Doppler y la orientación— más los casos nuevos y
-los adaptados. **Semgrep 126 WARNING / 0 ERROR**, la línea base exacta, sin un aviso nuevo.
+relacionada**: los **255** casos cuyo cuerpo toca el visor, la medición, el cajón Doppler o la
+orientación, seleccionados por el **patrón de su propio cuerpo** y no a ojo
+(`scripts/_lotes_l16.sh`), más **TC-753** aparte. Los demás **no se ejecutaron**, y se declara.
+**249/255 en SEIS lotes**, en UNA sola pasada sobre el árbol sellado, con los **255 ejecutados**,
+**ningún lote cortado por tiempo** y el md5 de `index.html` **idéntico** al abrir y al cerrar
+(`89069c17`). **Los cuatro casos nuevos y los dos adaptados en verde, y TC-753 también.**
+Los **SEIS** rojos quedan caracterizados y **ninguno es de esta tanda**, medido de las dos formas
+que esta casa manda:
+· **TC-899** y **TC-900** fallan **idéntico contra `259dac1`** en su mismo lote 5, con el mismo
+  archivo de casos y sólo el `index.html` distinto: **preexistentes**, los dos ya declarados.
+· **TC-557** y **TC-601** pasan **1/1 corridos aislados** y fallan **idéntico contra `259dac1`**
+  en su mismo lote 3: **sensibilidad de lote preexistente**. TC-557 ya estaba declarado (`TGA-h`);
+  **TC-601 no estaba en ninguna lista y queda declarado ahora**.
+· **TC-1013** pasa **3/3 corrido aislado**: es el intermitente que el lote 14 declara como
+  preexistente en los dos árboles.
+· **TC-1078** pasa **2/2 aislado** y falla **idéntico contra `259dac1`** en su mismo lote 6: es la
+  sensibilidad de lote que **L15-n** ya declara.
+  ⚠️ **Y ÉSTE SE MIDIÓ CON CUIDADO PORQUE TOCA EL MISMO MECANISMO QUE LA TAREA 2**: su condición es
+  «cada contorno del LARS se dibuja sólo en el cuadro en que se trazó», o sea el mismo
+  `_medTrazoAqui` que esta tanda hizo consumir a `_medMarcaVisible`. **No es regresión**: contra la
+  base, con el mismo archivo de casos y la misma composición de lote, sale rojo igual.
+⚠️ **Y DE PASO QUEDÓ MEDIDO QUE TC-551 SALIÓ ROJO EN LA BASE Y VERDE EN EL ÁRBOL VIVO**, que es
+exactamente la intermitencia que su propia declaración (`COR-f`) describe.
+**Semgrep 126 WARNING / 0 ERROR**, la línea base exacta, sin un aviso nuevo.
 **Sin huérfanos nuevos.** **17 de 17** bloques de JS inline parsean. **CELULAR: 38 ALTA**, la
-línea base exacta.
+línea base exacta, medida con la máquina sola —y ninguno es de esta tanda: son los
+`input.ind-chk` de los acordeones de Evidencia, que es el **M5-n** que decide el médico—.
 
 ⚠️ **CUATRO TRAMPAS DE ESTA CASA, PAGADAS OTRA VEZ.** (1) **El fixture del Doppler era un MODO M**:
 con `uy` en CM y `ux` no en CM, `_medVelBloqueadaM` bloquea la herramienta Velocidad **a

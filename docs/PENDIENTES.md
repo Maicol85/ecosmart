@@ -103,8 +103,17 @@ vez de darla por probada. El bloque de `ORI_CAT` no tiene una sola referencia a 
 `_cine*` ni a `_V` —censado—, así que el cruce no tiene por dónde ocurrir.
 
 ### L16-h · La suite completa NO se corrió, por orden expresa
-Se corrió la **banda relacionada** —visor, medición, cajón Doppler y orientación— más los casos
-nuevos y los adaptados. Lo que queda sin ejecutar es lo que no toca ninguna de esas zonas.
+Se corrieron los **255** casos cuyo cuerpo toca el visor, la medición, el cajón Doppler o la
+orientación —seleccionados por el patrón de su propio cuerpo y no a ojo— más TC-753: **249/255**
+en seis lotes, con los 255 ejecutados y el md5 idéntico al abrir y al cerrar. Lo que queda sin
+ejecutar es lo que no toca ninguna de esas zonas.
+
+### L16-i · TC-601 no estaba declarado y es sensibilidad de lote PREEXISTENTE
+Salió rojo en el lote 3 de la banda. Medido de las dos formas que esta casa manda: pasa **1/1
+corrido aislado** y, corrido **en su mismo lote 3 contra `259dac1`** —con el mismo archivo de
+casos y sólo el `index.html` distinto—, **sale rojo igual**. No es de esta tanda y no se tocó.
+En esa misma corrida quedó medido que **TC-551 salió rojo en la base y verde en el árbol vivo**,
+que es la intermitencia que `COR-f` describe.
 
 ---
 # TANDA PANT-37 (2026-11-11) — el «What if» de la estenosis aórtica
