@@ -149826,6 +149826,82 @@ function _medCalFalta(h) {
 }
 window._medCalFalta = _medCalFalta;
 
+/* == LOTE 16 - TAREA 1: LA VISTA QUE SE ESTA MIDIENDO, UN SOLO DUEÑO ========================
+   El defecto que el medico reporto, reproducido en la TAREA 0 y medido: con DOS vistas abiertas
+   —A un 2D sin escala de velocidad, B el Doppler ya calibrado a mano— tocar «Medir» en una fila
+   del cajon Doppler sacaba el cartel «Esta imagen no trae la escala de velocidad» sobre una
+   imagen que SI estaba calibrada. Medido: `_medCalFalta('vel')` daba `true` leido por el
+   ambiente y `false` leido en la B, y la herramienta se armaba en la A (`herrA:'vel'`,
+   `herrB:'dist'`), o sea que el defecto era DOBLE: la pregunta y el armado iban los dos a la
+   vista equivocada.
+
+   La causa: el cajon es UNO y lo comparten las dos vistas —`_dop` y `_d2` son estado de MODULO a
+   proposito, porque la ecuacion de continuidad necesita insumos de planos distintos—, su oyente
+   delegado NO esta envuelto en `_vBind`, y `_medCalFalta` lee `_medCalibVel` y `_medRegs()`, que
+   son accesores sobre `_V`. Fuera de un manejador envuelto `_V` vale SIEMPRE `_vistaA`.
+
+   ⚠️ NO RE-DERIVA QUIEN ES EL DUEÑO: LEE DONDE `_vSlotSync` PUSO EL CAJON. Esa funcion ya decide
+   a que columna va cada cajon —con su regla de pegajosidad y su desempate por visibilidad— y
+   corre dentro de `_dopRender` / `_d2Render`, o sea justo antes de pintar la fila que el medico
+   toca. Con un predicado propio habria DOS modelos de la misma pregunta y el dia que la
+   pegajosidad cambie, el cajon se veria al lado de una imagen y la pregunta se contestaria sobre
+   la otra. Lo que se lee es la SALIDA del otro dueño, no una segunda cuenta.
+
+   ⚠️ EL PREFIJO SE ELIGE POR EL MAS LARGO QUE EMPAREJA, y no es un detalle: la vista A lleva
+   prefijo VACIO, asi que `'b-cine-dop-slot'.indexOf('') === 0` tambien da cero y una comparacion
+   ingenua devolveria la A para la ranura de la B. Y despues de `vistaCerrarUna` la unica vista
+   que queda puede ser la del prefijo `b-`, asi que tampoco alcanza con preguntar por `_vistaB`.
+
+   FALLA ABIERTO: ante cualquier duda devuelve `_V`, que es la conducta de antes de este lote. */
+function _medVistaDelCajon(id) {
+  try {
+    const n = document.getElementById(id);
+    if (!n || !n.parentElement) return _V;
+    const pid = n.parentElement.id || '';
+    if (!pid) return _V;
+    const vs = (typeof _vTodas === 'function') ? _vTodas() : [_V];
+    let mejor = null, largo = -1;
+    for (let i = 0; i < vs.length; i++) {
+      const V = vs[i];
+      if (!V) continue;
+      const pf = V.pfx || '';
+      if (pid.slice(0, pf.length) !== pf) continue;
+      if (pf.length > largo) { largo = pf.length; mejor = V; }
+    }
+    return mejor || _V;
+  } catch (e) { return _V; }
+}
+window._medVistaDelCajon = _medVistaDelCajon;
+
+/* «Medir» en una fila de un cajon: la pregunta de si falta calibrar Y el armado de la
+   herramienta se resuelven los dos contra la MISMA vista, la del cajon. Devuelve true cuando
+   mostro el cartel, o sea cuando el llamador no tiene que armar nada.
+   ⚠️ LOS DOS PASOS VAN EN EL MISMO `_vCon` Y NO EN DOS: con dos contextos separados la vista
+   podria cambiar entre uno y otro, que es exactamente el cruce que esta tanda vino a cerrar. */
+function _medArmarEnCajon(id, h) {
+  const V = _medVistaDelCajon(id);
+  let freno = false;
+  try {
+    freno = !!_vCon(V, function () {
+      if (typeof _medCalCartel === 'function' && _medCalCartel(h)) {
+        /* ⚠️ EL AVISO DE ARRIBA SE PONE AL DIA EN LA MISMA VISTA, aunque el armado se frene. Lo
+           escribe `_medCalAvisoSync` -su dueño unico- y hasta ahora solo corria dentro de
+           `_medEstado`, que con el cartel en pantalla no se llama: el renglon de la columna
+           quedaba con lo que decia antes. Describe la herramienta ACTIVA y el cartel la que se
+           esta ARMANDO, asi que pueden nombrar ejes distintos sin contradecirse -velocidad y
+           tiempo son dos cosas-; lo que esta linea garantiza es que el de arriba no este viejo. */
+        try { if (typeof _medCalAvisoSync === 'function') _medCalAvisoSync(); } catch (e) {}
+        return true;
+      }
+      try { if (typeof medHerramienta === 'function') medHerramienta(h); } catch (e) {}
+      try { if (typeof _medEstado === 'function') _medEstado(); } catch (e) {}
+      return false;
+    });
+  } catch (e) { freno = false; }
+  return freno;
+}
+window._medArmarEnCajon = _medArmarEnCajon;
+
 /* ══ TAREA 2 — EL AVISO ARRIBA, LA PUERTA AL TOCAR LA IMAGEN Y LA VUELTA A LA HERRAMIENTA ════
    Tres piezas chicas y un dueño por pieza.
 
@@ -149914,6 +149990,12 @@ window._medCalVolver = _medCalVolver;
 function _medCalCartel(h) {
   const F = _medCalFalta(h);
   if (!F) return false;
+  /* ⚠️ LOTE 16 - LA VISTA SE CAPTURA ACA Y NO SE LEE EN EL MANEJADOR. «Calibrar ahora» corre
+     cuando el medico lo aprieta, o sea fuera de todo contexto de vista: sin esto, el cartel
+     salia por la vista B y la calibracion arrancaba en la A —el mismo cruce silencioso que este
+     archivo documenta para toda funcion `async` del visor—. Es la regla escrita en el MAPA de
+     `_vNueva`: capturar `const V = _V` ANTES de lo que espera. */
+  const _Vc = _V;
   const ov = document.createElement('div');
   ov.id = 'med-cal-ov';
   ov.setAttribute('role', 'dialog');
@@ -149956,8 +150038,10 @@ function _medCalCartel(h) {
     ca.addEventListener('click', () => {
       cerrar();
       try {
-        if (F.accion === 'vel') medCalibrarVelocidad();
-        else medRecalibrar();
+        _vCon(_Vc, function () {
+          if (F.accion === 'vel') medCalibrarVelocidad();
+          else medRecalibrar();
+        });
       } catch (e) {}
     });
     fila.appendChild(ca);
@@ -163234,10 +163318,20 @@ function dopArmar(campo) {
   /* ══ MEDIR-5 (B9) — SI FALTA LA CALIBRACION, SALE LA GUIA Y NO SE ARMA NADA ═══════════════
      Va ANTES de fijar el destino: armado y sin poder medir, el medico toca la imagen, no pasa
      nada y no hay quien le diga por que. El cartel lo dice y ofrece calibrar. */
-  try { if (typeof _medCalCartel === 'function' && _medCalCartel(h)) return; } catch (e) {}
+  /* ⚠️ LOTE 16 - TAREA 1: LA PREGUNTA Y EL ARMADO VAN A LA VISTA DEL CAJON. Ver
+     `_medVistaDelCajon`: hasta este lote los dos se resolvian contra `_V`, que fuera de un
+     manejador envuelto es SIEMPRE la vista A, asi que con el Doppler abierto en la B salia el
+     cartel sobre una imagen ya calibrada y la herramienta se armaba en la otra imagen.
+     El destino se fija DESPUES del freno: armado y sin poder medir, el medico toca la imagen,
+     no pasa nada y no hay quien le diga por que. */
+  /* ⚠️ EL NODO QUE SE MUDA ES `cine-dop-slot` Y NO `dop-cajon`, y la diferencia la destapo
+     medir: `#dop-cajon` NACE Y MUERE dentro de `#cine-dop-slot` y lo que `_vSlotSync` manda de
+     una columna a la otra es el ENVOLTORIO. Preguntando por el cajon se leia siempre el mismo
+     padre y el dueño devolvia la vista A sobre la escena del medico — o sea el arreglo no
+     arreglaba nada y la medicion decia que si. El del cajon 2D si es `d2-cajon`, que es el nodo
+     que esa misma funcion muda. */
+  if (_medArmarEnCajon('cine-dop-slot', h)) return;
   E.destino = campo;
-  try { if (typeof medHerramienta === 'function') medHerramienta(h); } catch (e) {}
-  try { if (typeof _medEstado === 'function') _medEstado(); } catch (e) {}
   _dopRender();
 }
 window.dopArmar = dopArmar;
@@ -164833,10 +164927,11 @@ function d2Armar(campo) {
      `_d2Poner` va a rechazar deja al médico midiendo para un campo que nunca se va a llenar. */
   if (!_D2_ROT[campo] || !_d2Ref(campo)) return;
   /* ══ MEDIR-5 (B9) — la misma guia que en el cajon Doppler, con el eje de la DISTANCIA. */
-  try { if (typeof _medCalCartel === 'function' && _medCalCartel('dist')) return; } catch (e) {}
+  /* ⚠️ LOTE 16 - TAREA 1: el MISMO dueño que el cajon Doppler. Este cajon tiene su propia
+     ranura —`d2-cajon`— y `_vSlotSync` lo muda a la columna de la vista que mide con Distancia,
+     asi que preguntar por `_V` tenia el mismo defecto medido en el otro. */
+  if (_medArmarEnCajon('d2-cajon', 'dist')) return;
   E.destino = campo;
-  try { if (typeof medHerramienta === 'function') medHerramienta('dist'); } catch (e) {}
-  try { if (typeof _medEstado === 'function') _medEstado(); } catch (e) {}
   _d2Render();
 }
 window.d2Armar = d2Armar;
