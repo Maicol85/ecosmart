@@ -158157,14 +158157,21 @@ function _simpPanel() {
     (rotVent
       ? '<div style="font-size:10px;color:var(--text2);margin-bottom:5px;">Ventana de este par: ' +
         '<b style="color:var(--text);">' + rotVent + '</b>' +
-        (_simpVentanaBloqueada() ? ' — ya no se cambia' : ' — se cambia abajo, antes de trazar') +
+        (_simpVentanaBloqueada() ? ' — ya no se cambia' : ' — se cambia arriba, antes de trazar') +
         '</div>'
       : '');
 
-  /* ── Una sola línea de instrucción. Todo lo demás es del panel de abajo ── */
+  /* ── Una sola línea de instrucción. Todo lo demás es del panel de medidas ──
+     ⚠️ LAS DOS FRASES DE UBICACIÓN SE REESCRIBIERON PORQUE LA TAREA 2 LAS VOLVIÓ FALSAS, y esta
+     casa manda reescribir un texto cuyo significado cambia en vez de dejarlo mintiendo: el
+     selector de ventana dejó de estar «abajo» —hoy va ARRIBA de los dos pasos, en este mismo
+     panel— y el resultado dejó de estar «debajo de las dos vistas» —hoy se muda a la columna de
+     la derecha—. La frase nueva dice «junto a la tabla», que es cierto en los DOS repartos: los
+     dos bloques los muda `_vSlotSync` con el mismo dueño y quedan siempre pegados, dentro de la
+     columna en escritorio y al nivel del modal en una ventana angosta. */
   const completo = hechoD && hechoS;
   const linea = completo
-    ? 'Par completo en esta vista. El resultado está debajo de las dos vistas.'
+    ? 'Par completo en esta vista. El resultado está junto a la tabla, en el panel de medidas.'
     : (_simp.pendiente
         ? 'Trazado listo — tocá «Listo» para confirmar ' + (esD ? 'la diástole' : 'la sístole') + '.'
         : 'Trazá ' + (esD ? 'la diástole' : 'la sístole') + ': mantené apretado desde un lado del ' +
@@ -158806,7 +158813,6 @@ function _simpUniSelector() {
         (hecha ? '✅ ' : '') + V.rot + '</button>';
     }).join('') +
     (actual ? '' : '<span style="font-size:10px;color:var(--text2);">sin declarar — se rotula por cantidad</span>') +
-    (pend ? '<span style="font-size:10px;color:#fbbf24;">trazado sin confirmar — los botones actúan ahí</span>' : '') +
     '</div>';
 }
 
@@ -158844,8 +158850,22 @@ function _simpUniBotones() {
     ? b('cine-simp-conf-u', 'btn-primary', 'Listo',
         'Confirma el contorno que quedó pendiente. Actúa sobre la vista donde se trazó.')
     : '';
+  /* ⚠️ EL AVISO DE QUE HAY UN TRAZADO SIN CONFIRMAR SE EMITE ACÁ, JUNTO A LOS BOTONES QUE
+     DESCRIBE, Y NO EN EL SELECTOR DE VENTANA. Vivía dentro de `_simpUniSelector`, y la TAREA 2
+     del lote 17 mudó ese selector al panel de CADA vista: con el aviso adentro, la advertencia
+     sobre cuál vista actúan «Empezar de nuevo», «Guardar en biblioteca» y «Incluir en PDF»
+     quedaba arriba, a un panel de distancia de los botones de los que habla —o sea que el
+     médico podía apretarlos sin verla—. Lo cazó **TC-245** y no la lectura. El texto es el mismo
+     palabra por palabra: lo que cambia es dónde se dibuja. */
+  /* Reusa `VP`, que es la MISMA pregunta dos lineas arriba: con una segunda llamada habria dos
+     lugares decidiendo si hay un trazado pendiente, y el boton de rescate y este aviso podrian
+     discrepar sobre el mismo estado. */
+  const avisoPend = VP
+    ? '<span style="font-size:10px;color:#fbbf24;">trazado sin confirmar — los botones actúan ahí</span>'
+    : '';
   return '<div style="margin-top:7px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;">' +
       rescate +
+      avisoPend +
       b('cine-simp-reset-u', 'btn-ghost',   'Empezar de nuevo', 'Descarta los trazados de la ventana seleccionada y vuelve a empezar.') +
       (hayTabla ? b('cine-simp-bib-u', 'btn-ghost', '💾 Guardar en biblioteca', 'Guarda la tabla como archivo del estudio. NO sale en el PDF.') : '') +
       (hayTabla ? b('cine-simp-limpiar-u', 'btn-ghost', '🗑️ Limpiar', 'Borra la tabla guardada con el estudio y los trazados de esta sesión.') : '') +
@@ -190866,8 +190886,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261129-1058';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1795960684390;                 /* eco-build-ms */
+const ECO_BUILD    = '20261129-1248';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1795967299281;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -190953,7 +190973,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261129-1058</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261129-1248</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

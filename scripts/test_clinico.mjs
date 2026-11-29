@@ -145435,6 +145435,15 @@ caso('TC-894', 'MEDIR-4a bloques A1, A5 y B: el resultado integrado vuelve ABAJO
       R.a_bipAuto = !!(bip && bip.style.margin.indexOf('auto') >= 0);
       R.a_uniAuto = !!(uni && uni.style.margin.indexOf('auto') >= 0);
       R.a_mismoAncho = R.a_bipMaxW === R.a_uniMaxW && R.a_bipMaxW !== '' && R.a_bipMaxW !== 'none';
+      /* LOTE 17 (TAREA 2): los dos se mudan a la MISMA ranura y la clase les saca el tope y el
+         centrado. Se mide la ranura y la clase, no el margen en linea: el markup sigue trayendo
+         un margen automatico y lo que de verdad manda es la hoja con !important, asi que leer el
+         estilo en linea daria «centrado» sobre un bloque que ocupa la columna entera. */
+      R.a_ranuraBip = (bip && bip.parentElement) ? bip.parentElement.id : null;
+      R.a_ranuraUni = (uni && uni.parentElement) ? uni.parentElement.id : null;
+      R.a_mismaRanura = !!(R.a_ranuraBip && R.a_ranuraBip === R.a_ranuraUni);
+      R.a_claseBip = bip ? bip.classList.contains('cine-simp-enpanel') : null;
+      R.a_claseUni = uni ? uni.classList.contains('cine-simp-enpanel') : null;
 
       /* ── (B) Y NO EMPUJA NI TAPA EL PANEL ──
          Se mide el ancho de la columna y del lienzo con el resultado OCULTO y VISIBLE: si la
@@ -145502,12 +145511,21 @@ caso('TC-894', 'MEDIR-4a bloques A1, A5 y B: el resultado integrado vuelve ABAJO
     return { extra: [
       ['sin excepciones',                                   !R.err, R.err],
       ['(A) DENOMINADOR: los dos paneles de resultado existen', R.a_hayBip && R.a_hayUni, R.a_hayBip + '/' + R.a_hayUni],
-      ['(A) el biplano NO vive en la columna de medidas',    R.a_bipEnColumna === false, R.a_bipEnColumna],
-      ['(A) el panel de Simpson tampoco',                    R.a_uniEnColumna === false, R.a_uniEnColumna],
-      ['(A) los dos van DESPUES de los paneles',             R.a_bipDespues && R.a_uniDespues,
-                                                             R.a_bipDespues + '/' + R.a_uniDespues],
-      ['(A) centrados con margen automatico',                R.a_bipAuto && R.a_uniAuto, R.a_bipAuto + '/' + R.a_uniAuto],
-      ['(A) y los dos con el MISMO ancho maximo',            R.a_mismoAncho === true, R.a_bipMaxW + ' vs ' + R.a_uniMaxW],
+      /* ⚠️ LAS TRES PRIMERAS QUEDAN **INVERTIDAS** POR LA TAREA 2 DEL LOTE 17, por decision
+         expresa del medico, y es el dia que este bloque anunciaba. MEDIR-4b habia sacado los dos
+         paneles de resultado de la columna y los habia dejado abajo y centrados; el lote 17 los
+         devuelve a la ranura de la columna derecha con la tabla del Simpson, que es donde el
+         medico los pidio. Lo que el caso protege sigue siendo lo mismo —que los dos vivan
+         JUNTOS y con el MISMO reparto, que es lo que impide que un resultado del estudio quede
+         colgado dentro de una vista—, medido al reves. Fallan por los dos lados: contra el arbol
+         anterior tambien caen. */
+      ['(A) el biplano vive en la columna de medidas',       R.a_bipEnColumna === true, R.a_bipEnColumna],
+      ['(A) el panel de Simpson tambien',                    R.a_uniEnColumna === true, R.a_uniEnColumna],
+      ['(A) los dos en la MISMA ranura, uno al lado del otro', R.a_mismaRanura === true, R.a_ranuraBip + ' vs ' + R.a_ranuraUni],
+      ['(A) y los dos pierden el tope de 780 px',            R.a_bipMaxW === 'none' && R.a_uniMaxW === 'none',
+                                                             R.a_bipMaxW + ' vs ' + R.a_uniMaxW],
+      ['(A) por la clase que lo declara',                    R.a_claseBip === true && R.a_claseUni === true,
+                                                             R.a_claseBip + '/' + R.a_claseUni],
       ['(B) DENOMINADOR: el resultado se ve',                R.b_resVisible === true, R.b_resVisible],
       ['(B) y no empuja ni tapa el panel',                   R.b_noEmpuja === true, R.b_sinRes + ' -> ' + R.b_conRes],
       ['(C) la vista activa tiene su ranura',                R.c_slotA === true, R.c_slotA],
@@ -146176,6 +146194,12 @@ caso('TC-897', 'MEDIR-4b bloques B y C: los trazados de las dos vistas conviven 
         R.c2_clas = (function () { const s = (bip ? bip.textContent : '') || '';
           return (typeof FEVI_CATS !== 'undefined' ? FEVI_CATS : []).filter(c => s.indexOf(c.adj) > -1).map(c => c.adj).join(','); })();
         R.c2_fueraDeColumna = !!(bip && !bip.closest('.cine-col-der'));
+        /* LOTE 17 (TAREA 2): hoy vive DENTRO de la columna, en la misma ranura que la tabla. */
+        R.c2_enColumna = !!(bip && bip.closest('.cine-col-der'));
+        R.c2_ranura = (bip && bip.parentElement) ? bip.parentElement.id : null;
+        R.c2_ranuraUni = (function () { const u = document.getElementById('cine-simp-uni');
+          return (u && u.parentElement) ? u.parentElement.id : null; })();
+        R.c2_mismaRanura = !!(R.c2_ranura && R.c2_ranura === R.c2_ranuraUni);
         R.c2_despuesDePaneles = (function () { const p = document.getElementById('cine-paneles');
           return (p && bip) ? !!(p.compareDocumentPosition(bip) & Node.DOCUMENT_POSITION_FOLLOWING) : null; })();
         R.c2_centrado = (function () { const m = document.getElementById('cine-modal');
@@ -146278,8 +146302,14 @@ caso('TC-897', 'MEDIR-4b bloques B y C: los trazados de las dos vistas conviven 
       ['(C2) el resultado se ve, con TRES numeros grandes',      R.c2_visible === true && R.c2_grandes === 3,
                                                                   R.c2_visible + ' | ' + R.c2_grandes],
       ['(C2) con la clasificacion que la app ya usa',            R.c2_clas !== '', R.c2_clas],
-      ['(C2) abajo, fuera de la columna y centrado',             R.c2_fueraDeColumna && R.c2_despuesDePaneles && R.c2_centrado === 0,
-                                                                  R.c2_fueraDeColumna + '/' + R.c2_despuesDePaneles + '/' + R.c2_centrado],
+      /* ⚠️ **INVERTIDA** POR LA TAREA 2 DEL LOTE 17, por decision expresa del medico: el
+         resultado dejo de estar «abajo, fuera de la columna y centrado» y pasa a la ranura de la
+         columna derecha, pegado a la tabla del Simpson. Lo que este bloque protege no cambia
+         —que el resultado del ESTUDIO no quede colgado dentro de una vista— y hoy lo sostiene que
+         los dos vivan en la MISMA ranura: por eso se exige tambien el vecino. Falla por los dos
+         lados: contra el arbol anterior cae igual. */
+      ['(C2) en la columna, pegado a la tabla del Simpson',      R.c2_enColumna === true && R.c2_mismaRanura === true,
+                                                                  R.c2_enColumna + '/' + R.c2_ranura + ' vs ' + R.c2_ranuraUni],
       ['(C2) la tabla trae A4C, A2C y Biplano',                  R.c2_tresFilas === true, R.c2_filas],
       ['(C2) con columnas en mL y en mL/m2, sin desbordar',      R.c2_tieneIX === true && R.c2_sinDesborde === true,
                                                                   R.c2_th + ' | ' + R.c2_sinDesborde],
@@ -147450,6 +147480,10 @@ caso('TC-906', 'MEDIR-6 A1: el bloque de calculados se dibuja DEBAJO de la image
          porque ese nodo lo mueve la misma funcion. */
       const su = document.getElementById('cine-simp-uni');
       R.vecinoAngosto = (su && su.nextElementSibling) ? su.nextElementSibling.id : null;
+      /* LOTE 17 (TAREA 2): el ancla pasa a cine-pie, y el bloque se inserta ANTES de el, asi que
+         lo que dice donde quedo anclado es el hermano SIGUIENTE. Medido: el anterior es
+         cine-paneles, que es otra cosa. */
+      R.anclaAngosta = (cc && cc.nextElementSibling) ? cc.nextElementSibling.id : null;
 
       /* Y vuelve a entrar al panel al ensanchar: el reacomodo no es de ida sola. */
       ponerAncho(1440);
@@ -147482,7 +147516,15 @@ caso('TC-906', 'MEDIR-6 A1: el bloque de calculados se dibuja DEBAJO de la image
       ['en ventana angosta vuelve al nivel del modal',            R.padreAngosto === 'cine-modal', R.padreAngosto],
       ['ahi recupera su franja de 780 px y pierde la clase',      R.claseAngosto === false && R.topeAngosto === '780px',
                                                                    R.claseAngosto + '/' + R.topeAngosto],
-      ['y queda pegado a cine-simp-uni, su vecino de siempre',    R.vecinoAngosto === 'cine-calc', R.vecinoAngosto],
+      /* ⚠️ **INVERTIDA** POR LA TAREA 2 DEL LOTE 17: el ancla al nivel del modal ERA
+         cine-simp-uni, y desde esa tarea ese nodo se MUDA a la columna. Con el ancla adentro de
+         lo que se muda, insertBefore lanza, el try se lo come y el bloque de calculados se queda
+         en la columna —o sea el «hay que bajar para leerlo» que MEDIR-6 vino a sacar, sin un solo
+         sintoma—. Hoy el ancla es cine-pie, que es hijo directo del modal y no se muda nunca. Lo
+         que el caso protege sigue siendo lo mismo: que en una ventana angosta el bloque vuelva al
+         nivel del modal y quede DEBAJO de la imagen, no que su vecino sea tal nodo. */
+      ['y se ancla en cine-pie, que no se muda nunca',            R.anclaAngosta === 'cine-pie', R.anclaAngosta],
+      ['con el vecino de cine-simp-uni ya mudado a la columna',   R.vecinoAngosto === 'cine-biplano', R.vecinoAngosto],
       ['al ensanchar vuelve a entrar al panel',                   R.padreVuelta === 'cine-calc-slot', R.padreVuelta],
       ['el ancho real queda repuesto',                            R.anchoRepuesto === true, R.anchoRepuesto]
     ] };
