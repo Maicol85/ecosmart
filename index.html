@@ -148888,6 +148888,83 @@ const ANAHI_CORTO = 'Bloqueado hasta que te unas a la comunidad';
    que se escribe entra por `textContent`: no hay una sola interpolación de marcado acá.
    Se arma al vuelo y se destruye al cerrar — no deja un nodo en el documento ni un id que los
    barridos de «Nuevo estudio» puedan alcanzar. */
+/* ══ LOTE 15 · TAREA 3 — UN SOLO PUNTO DE MONTAJE PARA LAS CAPAS FLOTANTES DEL VISOR ═════════
+
+   EL DEFECTO, MEDIDO: en pantalla completa real —`#cine-ov` pidiendo `requestFullscreen`— el
+   navegador pinta EL ELEMENTO EN PANTALLA COMPLETA Y SUS DESCENDIENTES, y nada más. Todo cuadro
+   del visor se montaba con `document.body.appendChild`, o sea FUERA de ese subárbol, así que
+   quedaba invisible. El síntoma que el médico reportó es ése: calibrar la distancia en pantalla
+   completa deja marcar los dos puntos —el segundo se registra— y el cuadro «Escala de la imagen»
+   se abre sin que se vea nada, y recién aparece al salir. Sin ese cuadro no se puede terminar de
+   calibrar, así que no se puede medir en milímetros.
+   Medido de las dos formas que esta casa manda: `document.fullscreenElement.contains(cuadro)`
+   da FALSO, y el píxel central de la pantalla con el cuadro abierto sigue siendo el verde puro
+   del fixture (0,255,1), o sea que no se pinta ni su velo al 55 %.
+
+   ⚠️ ES UN DUEÑO ÚNICO Y NO UN PARCHE POR CUADRO. Son DIEZ funciones las que montan una capa que
+      el médico puede abrir con el visor en pantalla completa —`_medCalPedirMm`, `_medCalPedirVel`,
+      `_medCalCartel`, `_medEscalaCartel`, `_medInfoAbrir`, `avisoProp`, `pedirProp`,
+      `preguntaProp`, `_vPickerLoop` y `anahiCartel`—, y con un `appendChild` decidido en cada una
+      la undécima que se escriba va a volver al body sin que nada avise.
+
+   ⚠️ EL DESTINO ES EL `fullscreenElement` Y NO `#cine-ov`. Hoy el único que pide pantalla
+      completa es el visor, pero preguntar por el elemento que el NAVEGADOR declara es lo que
+      hace que esto siga valiendo el día que otra pantalla la pida: la regla no es «si el visor
+      está en pantalla completa», es «si hay algo en pantalla completa, la capa va adentro».
+      Sin ninguno, el body — que es exactamente lo de hoy.
+
+   ⚠️ Y LA CAPA SE REUBICA EN LOS DOS SENTIDOS (punto 3.1 segundo párrafo y 3.2). Se puede abrir
+      un cuadro en tamaño Normal y entrar DESPUÉS a pantalla completa, y se puede salir de
+      pantalla completa con el cuadro abierto —esa Escape la gana el navegador—. Las dos las
+      atiende `_cineCapasReubicar`, que la llama `cineFsSync`, que es el dueño del estado y a
+      quien el evento `fullscreenchange` despierta en los dos sentidos. Así el cuadro no queda
+      huérfano ni invisible por ninguno de los dos caminos.
+
+   ⚠️ MOVER UN NODO ES QUITARLO Y REINSERTARLO, así que se repone el FOCO. Los oyentes viven en
+      el nodo y el `value` de un campo es propiedad del nodo, así que lo tipeado y lo medido no se
+      pierden; el foco sí, y en el cuadro de los milímetros el foco está en el campo donde el
+      médico está escribiendo el número.
+
+   ⚠️ NI UN ID NUEVO (punto 3.4): la marca es un ATRIBUTO. El censo del estudio y el Excel
+      recorren `input[id]`, y «Nuevo estudio» barre por sufijo y por prefijo de id. */
+function _cineCapaDestino() {
+  try {
+    const fs = document.fullscreenElement || document.webkitFullscreenElement || null;
+    if (fs && fs.appendChild) return fs;
+  } catch (e) {}
+  return document.body;
+}
+window._cineCapaDestino = _cineCapaDestino;
+
+function _cineCapaMontar(ov) {
+  if (!ov) return ov;
+  try { ov.setAttribute('data-cine-capa', '1'); } catch (e) {}
+  try { _cineCapaDestino().appendChild(ov); }
+  catch (e) { try { document.body.appendChild(ov); } catch (e2) {} }
+  return ov;
+}
+window._cineCapaMontar = _cineCapaMontar;
+
+function _cineCapasReubicar() {
+  let capas;
+  try { capas = document.querySelectorAll('[data-cine-capa]'); } catch (e) { return 0; }
+  if (!capas || !capas.length) return 0;
+  const destino = _cineCapaDestino();
+  /* El foco se guarda ANTES de mover: `appendChild` sobre un nodo que ya tiene padre lo quita
+     del documento, y eso se lleva el foco de su descendiente. */
+  const foco = document.activeElement;
+  let n = 0;
+  Array.prototype.forEach.call(capas, function (c) {
+    if (c.parentNode === destino) return;              // ya está donde tiene que estar
+    try { destino.appendChild(c); n++; } catch (e) {}
+  });
+  if (n && foco && foco !== document.body && destino.contains(foco)) {
+    try { foco.focus(); } catch (e) {}
+  }
+  return n;
+}
+window._cineCapasReubicar = _cineCapasReubicar;
+
 function anahiCartel() {
   if (_anahiCartelVisto) {
     try { if (typeof toast === 'function') toast('🔒 ' + ANAHI_CORTO); } catch (e) {}
@@ -148925,7 +149002,7 @@ function anahiCartel() {
   ok.addEventListener('click', cerrar);
   document.addEventListener('keydown', esc, true);
   fila.appendChild(ok); caja.appendChild(h); caja.appendChild(p); caja.appendChild(fila);
-  ov.appendChild(caja); document.body.appendChild(ov);
+  ov.appendChild(caja); _cineCapaMontar(ov);
   try { ok.focus(); } catch (e) {}
 }
 window.anahiCartel = anahiCartel;
@@ -149241,7 +149318,7 @@ function _medCalCartel(h) {
   }
   fila.appendChild(ok);
   caja.appendChild(fila);
-  ov.appendChild(caja); document.body.appendChild(ov);
+  ov.appendChild(caja); _cineCapaMontar(ov);
   document.addEventListener('keydown', esc, true);
   try { (document.getElementById('med-cal-ahora') || ok).focus(); } catch (e) {}
   return true;
@@ -149290,7 +149367,7 @@ function _medInfoAbrir(clave) {
   ok.addEventListener('click', cerrar);
   document.addEventListener('keydown', esc, true);
   fila.appendChild(ok); caja.appendChild(fila);
-  ov.appendChild(caja); document.body.appendChild(ov);
+  ov.appendChild(caja); _cineCapaMontar(ov);
   try { ok.focus(); } catch (e) {}
 }
 window._medInfoAbrir = _medInfoAbrir;
@@ -150661,6 +150738,9 @@ function cineFsSync() {
     b.innerHTML = on ? '&#9986;' : '&#9974;';
   });
   if (on) _cineFsDespertar(); else _cineFsMostrar();
+  /* LOTE 15 · TAREA 3 — las capas abiertas se mudan al destino de AHORA, en los dos sentidos:
+     al entrar a pantalla completa con un cuadro abierto y al salir con el cuadro abierto. */
+  try { _cineCapasReubicar(); } catch (e) {}
   try { _vReencajar(); } catch (e) {}
 }
 window.cineFsSync = cineFsSync;
@@ -157943,7 +158023,7 @@ function _medCalPedirMm() {
     bno.addEventListener('click', () => cerrar(null));
     ov.addEventListener('click', ev => { if (ev.target === ov) cerrar(null); });
     document.addEventListener('keydown', esc, true);
-    document.body.appendChild(ov);
+    _cineCapaMontar(ov);
     sync();
     try { inp.focus(); } catch (e) {}
   });
@@ -158023,7 +158103,7 @@ function _medEscalaCartel(motivo) {
   });
   ov.addEventListener('click', ev => { if (ev.target === ov) cerrar(); });
   document.addEventListener('keydown', esc, true);
-  document.body.appendChild(ov);
+  _cineCapaMontar(ov);
   try { bok.focus(); } catch (e) {}
 }
 window._medEscalaCartel = _medEscalaCartel;
@@ -158084,7 +158164,7 @@ function avisoProp(titulo, texto) {
   bok.addEventListener('click', cerrar);
   ov.addEventListener('click', ev => { if (ev.target === ov) cerrar(); });
   document.addEventListener('keydown', esc, true);
-  document.body.appendChild(ov);
+  _cineCapaMontar(ov);
   try { bok.focus(); } catch (e) {}
 }
 window.avisoProp = avisoProp;
@@ -158179,7 +158259,7 @@ function pedirProp(titulo, texto, inicial, pista) {
     bno.addEventListener('click', () => cerrar(null));
     ov.addEventListener('click', ev => { if (ev.target === ov) cerrar(null); });
     document.addEventListener('keydown', esc, true);
-    document.body.appendChild(ov);
+    _cineCapaMontar(ov);
     try { inp.focus(); inp.select(); } catch (e) {}
   });
 }
@@ -158314,7 +158394,7 @@ function _medCalPedirVel(cual) {
     bno.addEventListener('click', () => cerrar(null));
     ov.addEventListener('click', ev => { if (ev.target === ov) cerrar(null); });
     document.addEventListener('keydown', esc, true);
-    document.body.appendChild(ov);
+    _cineCapaMontar(ov);
     sync();
     try { inp.focus(); } catch (e) {}
   });
@@ -159153,7 +159233,7 @@ function _vPickerLoop(V, lista) {
     ov.appendChild(caja);
     ov.onclick = ev => { if (ev.target === ov) cerrar(null); };
     document.addEventListener('keydown', onEsc);
-    document.body.appendChild(ov);
+    _cineCapaMontar(ov);
   });
 }
 window._vPickerLoop = _vPickerLoop;
@@ -190998,7 +191078,7 @@ function preguntaProp(titulo, parrafos, rotuloSi, claseSi) {
       /* Un clic en el fondo cancela, igual que la ✕ de los demas modales de esta app. */
       ov.addEventListener('click', function (ev) { if (ev.target === ov) fin(false); });
       document.addEventListener('keydown', esc, true);
-      document.body.appendChild(ov);
+      _cineCapaMontar(ov);
       try { bNo.focus(); } catch (e) {}
     } catch (e) { fin(false); }
   });
