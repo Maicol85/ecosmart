@@ -153780,6 +153780,38 @@ function _simpVentanaBloqueada() {
 window._simpVentanaLibre = _simpVentanaLibre;
 window._simpVentanaBloqueada = _simpVentanaBloqueada;
 
+/* == LOTE 17 - TAREA 1 - UN SOLO DUEÑO DE «IR A LA RANURA i» ================================
+   /!\ ESTE ERA EL DEFECTO S1(b), Y ESTA REPRODUCIDO CON SUS NUMEROS EN LA TAREA 0. `fase`,
+   `pendiente` y `vista` son de la SESION y no de la ranura, asi que mover el puntero sin
+   recalcular la fase deja la sesion apuntando a una ranura con la fase de la OTRA. Medido:
+
+     1. el A2C completo en la ranura 0 (VFD 211,6 / VFS 103,1 / FEVI 51,3)
+     2. se declara el A4C en la ranura 1 y se traza SU diastole -> `fase` queda en 's'
+     3. el medico vuelve a mirar el A2C con el boton de ventana del panel:
+        `medSimpsonUniVentana` ponia `_simp.vista = 0` y DEJABA `fase` en 's'
+     4. traza la sistole del A4C creyendo que sigue ahi -> aterriza en `pares[0].s`
+
+   Resultado medido: la sistole del A2C -diametro 6,141- la PISA una del A4C -5,886-, el A2C
+   pasa de FEVI 51,3 a 55,6 sobre una medicion que el medico nunca quiso tocar, y el A4C queda
+   PARCIAL para siempre con su sistole perdida. Es literalmente lo reportado.
+
+   `medSimpsonElegirVista` SI recalculaba la fase; `medSimpsonUniVentana` -que es el boton que el
+   medico de verdad usa- y `_simpEnDestino` no. Con la regla en tres lugares, el que se olvide es
+   el que corrompe una medicion hecha. Aca queda una vez.
+
+   /!\ NO TOCA `pendiente`, a proposito: `_simpEnDestino` llama a esto para que «Listo» confirme
+   en la ranura correcta, y ahi el pendiente es justamente lo que hay que confirmar. Los dos
+   selectores lo sueltan por su cuenta, que es lo que ya hacian. */
+function _simpIrARanura(i) {
+  if (!_simp || (i !== 0 && i !== 1)) return;
+  _simp.vista = i;
+  const P = _simp.pares[i];
+  /* La MISMA expresion que `medSimpsonElegirVista` traia escrita: con la diastole hecha y la
+     sistole sin hacer toca la sistole; en cualquier otro caso, la diastole. */
+  _simp.fase = (P && P.d && !P.s) ? 's' : 'd';
+}
+window._simpIrARanura = _simpIrARanura;
+
 /* Declara QUÉ ventana es el par en curso. Es un SELECTOR, no sólo un rótulo: si esa ventana ya
    está declarada en el otro índice, se va a ese par en vez de duplicarla — dos pares con el
    mismo nombre harían que el biplano promediara la misma vista dos veces bajo dos nombres. */
@@ -153802,8 +153834,9 @@ function medSimpsonElegirVista(v) {
     if (P.d || P.s) _simp.vista = (_simp.vista === 0) ? 1 : 0;
     _simp.nombres[_simp.vista] = v;
   }
-  const P2 = _simp.pares[_simp.vista];
-  _simp.fase = (P2.d && !P2.s) ? 's' : 'd';
+  /* LOTE 17 - TAREA 1: la fase sale del dueño unico `_simpIrARanura`, que es el mismo que usan
+     el boton de ventana del panel y `_simpEnDestino`. Antes la expresion vivia aca sola. */
+  _simpIrARanura(_simp.vista);
   _simp.pendiente = null;
   _medPintar(); _medEstado();
   /* Declarar la ventana cambia el RÓTULO de una fila de la tabla compartida, así que la otra
@@ -154020,14 +154053,47 @@ function _simpAceptar(pts) {
      adquisiciones distintas y su escala también: medido en el pendrive, la escala 2D va de
      0,046 a 0,926 mm/píxel según la profundidad. Con una sola escala el volumen salía mal y
      el número seguía pareciendo razonable. Se conserva `diam` en píxeles sólo para dibujar. */
+  /* == LOTE 17 - TAREA 1 - EL TRAZADO GUARDA EN QUE CINELOOP Y EN QUE CUADRO SE HIZO =========
+     Es el mismo par `loop` + `cuadro` que `_contornoLargo` guarda desde el GRUPO F5 del lote
+     post-PR13 para el LARS, el strain del VI y el del VD, y lo lee el MISMO dueño unico
+     (`_medTrazoAqui`). Hasta este lote el Simpson guardaba solo el NOMBRE de la imagen, que
+     alcanza para avisar en el texto pero no para filtrar el DIBUJO: medido en la TAREA 0, con
+     el par del A4C hecho y el cineloop cambiado al del A2C, la tinta del canvas de medicion
+     daba los MISMOS 5134 pixeles y el pintor estaba dibujando `imagen: A4C-fix` sobre la
+     imagen del A2C. Los dos salen del mismo `_cineDatos` del que ya salia el nombre. */
   _simp.pendiente = { pts, eje, diam, cmPorPx,
                       diamCm: diam.map(d => d * cmPorPx), Lcm: eje.L * cmPorPx,
-                      imagen: (_cineDatos && _cineDatos.loops[_cineDatos.i].nombre) || '' };
+                      imagen: (_cineDatos && _cineDatos.loops[_cineDatos.i].nombre) || '',
+                      loop: _cineDatos ? (_cineDatos.i | 0) : null,
+                      cuadro: _cineDatos ? (_cineDatos.cuadro | 0) : null };
   return null;
 }
 
 function medSimpsonConfirmar() {
   if (!_simp || !_simp.pendiente) { avisoProp('Falta el contorno', 'Trazá primero el contorno: mantené apretado y recorré el borde del ventrículo, de un lado del anillo mitral al otro.'); return; }
+  /* == LOTE 17 - TAREA 1 - UNA FASE YA CONFIRMADA NO SE PISA EN SILENCIO ====================
+     /!\ LO DESTAPO EL ARREGLO DE `_simpIrARanura` Y NO LA LECTURA, y es la otra mitad del
+     defecto S1(b). Con la fase ya recalculada bien, volver a una ventana COMPLETA deja la fase
+     en 'd' -no hay nada pendiente que trazar- y el trazado siguiente pisaba su diastole sin
+     preguntar: medido, el A2C pasaba de FEVI 51,3 a **-9,9 %**, o sea una fraccion de eyeccion
+     NEGATIVA publicada sin una palabra, porque la sistole vieja quedaba al lado de una diastole
+     nueva mas chica.
+     El panel YA promete lo correcto -«Los dos pasos estan hechos. Para cambiar uno, toca su paso
+     y volve a trazarlo»-: esto es esa promesa hecha cumplir. `medSimpsonRehacer` pone la fase en
+     null antes de dejarla en curso, asi que el camino de rehacer pasa limpio por aca.
+     /!\ VA ACA Y NO EN `_simpAceptar`: el contorno pendiente es trabajo del medico y no se
+     descarta -queda dibujado y se puede confirmar despues de tocar el paso-. Lo que se frena es
+     la ESCRITURA sobre una medicion terminada.
+     /!\ Y ES SINCRONICO, con `avisoProp` y no con una pregunta: esta funcion devuelve void y hay
+     llamadores que leen el estado en la linea siguiente -el oyente de la barra, `_simpEnDestino`
+     y cuatro sitios de la bateria-. Una promesa aca convertiria ese contrato en una carrera. */
+  if (_simp.pares[_simp.vista][_simp.fase]) {
+    const _rotF = (_simp.fase === 'd') ? 'la diástole' : 'la sístole';
+    avisoProp('Esa fase ya está medida',
+      'Esta ventana ya tiene ' + _rotF + ' confirmada. Para cambiarla, tocá su paso ' +
+      'arriba y volvé a trazarla: así se reemplaza sólo esa fase y la otra queda como está.');
+    return;
+  }
   _simp.pares[_simp.vista][_simp.fase] = _simp.pendiente;
   _simp.pendiente = null;
   _simp.avisoCuadro = false; _simp.ocultar = false;
@@ -154056,7 +154122,10 @@ function _simpRepintarOtraVista() {
 
 function medSimpsonSegundaVista() {
   if (!_simp || !_simpParCompleto(0)) return;
-  _simp.vista = 1; _simp.fase = 'd'; _simp.pendiente = null;
+  /* LOTE 17 - TAREA 1: por el dueño unico. La ranura 1 esta vacia en este camino, asi que la
+     fase que calcula es la misma 'd' que estaba escrita a mano; lo que se gana es que no haya
+     una cuarta copia de la regla. */
+  _simpIrARanura(1); _simp.pendiente = null;
   /* ══ MEDIR-4b (A1) — LA SEGUNDA VENTANA DE UNA MISMA VISTA TAMBIEN NACE DECLARADA ═══════════
      Es el mismo principio del punto A1 por la otra puerta. A1 declara la ventana de la ranura en
      curso al abrir la herramienta; esta funcion es el camino del biplano trazado DENTRO de una
@@ -157193,8 +157262,22 @@ function _medPintar() {
     const _trPend = _simp.pendiente;
     const _trConf = (!_trPend && !_simp.ocultar && _simp.pares && _simp.pares[_simp.vista])
       ? _simp.pares[_simp.vista][_simp.fase] : null;
+    /* == LOTE 17 - TAREA 1 - UN TRAZADO SE DIBUJA SOLO EN SU IMAGEN Y EN SU CUADRO ===========
+       `_medTrazoAqui` es el dueño unico de esa regla desde el Lote 16, y lo comparten el LARS,
+       el strain del VI, el strain del VD y las areas. Con una copia por herramienta, el dia que
+       la regla cambie una se queda con la anterior y lo unico que se ve es un contorno de mas
+       sobre una ecografia que no es la suya.
+       /!\ FALLA HACIA DIBUJAR: un trazado sin cuadro -de antes de este lote, o restaurado- se
+       sigue mostrando, porque esconderlo le sacaria al medico algo que hoy ve.
+       /!\ SE FILTRA `tr` Y NO SOLO `_trConf`, para que haya UNA sola pregunta: `pendiente` es
+       por construccion del cuadro en curso -`medReset` lo descarta al cambiar de cuadro- asi
+       que para el el filtro no cambia nada, y preguntar dos veces es como divergen.
+       /!\ `ocultar` SE CONSERVA y sigue decidiendo: es la bandera que dice «el cambio de cuadro
+       escondio lo confirmado» y tres condiciones del suite la miden. Lo que esta linea agrega es
+       el caso que esa bandera NO cubre -el cambio de IMAGEN, donde `medCambioDeImagen` la pone
+       en falso a proposito para que el biplano entre dos cineloops siga siendo alcanzable-. */
     const tr = _trPend || _trConf;
-    if (tr) {
+    if (tr && _medTrazoAqui(tr)) {
       const col = _trPend ? '#fbbf24' : '#34d399';
       cx.strokeStyle = col; cx.fillStyle = col;
       cx.beginPath(); cx.moveTo(tr.pts[0].x, tr.pts[0].y);
@@ -157558,7 +157641,12 @@ function _simpPanel() {
       : '') +
     (_simp.avisoImagen
       ? '<div style="font-size:10px;color:#22d36a;margin-top:4px;line-height:1.45;">' +
-        'Cambiaste de imagen y los trazados confirmados siguen ahí.</div>'
+        /* LOTE 17 - TAREA 1: la leyenda decia «los trazados confirmados siguen ahi» y era
+           verdad a medias — seguian guardados Y se DIBUJABAN sobre la imagen nueva, que es el
+           defecto S1(a). Desde este lote se conservan y se dibujan solo en la suya, asi que la
+           frase lo dice: es lo que permite medir una ventana en un cineloop y la otra en otro. */
+        'Cambiaste de imagen. Lo confirmado sigue contando; cada trazado se dibuja sólo sobre ' +
+        'la imagen y el cuadro donde se hizo.</div>'
       : '');
 
   return '<div style="font-size:12px;line-height:1.5;">' + barra +
@@ -157675,7 +157763,14 @@ window._simpDestino = _simpDestino;
 function _simpEnDestino(fn) {
   const d = _simpDestino();
   if (!d) return;
-  _vCon(d.V, () => { if (_simp && _simp.vista !== d.i) _simp.vista = d.i; fn(); });
+  /* LOTE 17 - TAREA 1: mover el puntero sin recalcular la fase es el defecto S1(b); pasa por el
+     dueño unico. `_simpIrARanura` NO toca `pendiente` justamente por este llamador: «Listo»
+     entra por aca y el pendiente es lo que viene a confirmar.
+     /!\ Y LA FASE SOLO SE RECALCULA CUANDO LA RANURA CAMBIA DE VERDAD: con un pendiente en
+     juego, `_simpDestino` devuelve la vista del pendiente con SU `vista` actual, asi que la
+     igualdad se cumple y esta linea no hace nada -que es lo que conserva el contrato de
+     confirmar en la fase que el medico esta trazando-. */
+  _vCon(d.V, () => { if (_simp && _simp.vista !== d.i) _simpIrARanura(d.i); fn(); });
 }
 
 /* TABLA DE RESULTADOS. Una fila por ventana con SU monoplano, y el cierre con el BIPLANO.
@@ -158231,7 +158326,11 @@ function medSimpsonUniVentana(k) {
   if (!_SIMP_VISTAS.some(x => x.k === k)) return;
   _simpSel = k;
   const u = _simpUbicarVentana(k);
-  if (u) { _vCon(u.V, () => { if (_simp) { _simp.vista = u.i; _simp.pendiente = null; } _medPintar(); _medEstado(); }); }
+  /* LOTE 17 - TAREA 1: aca vivia el defecto S1(b). Ponia `_simp.vista = u.i` PELADO, sin
+     recalcular la fase, asi que volver a mirar una ventana ya hecha dejaba la sesion apuntando a
+     su ranura con la fase del par en curso -y el trazado siguiente aterrizaba en el casillero
+     equivocado, pisando una medicion terminada-. Hoy pasa por `_simpIrARanura`. */
+  if (u) { _vCon(u.V, () => { if (_simp) { _simpIrARanura(u.i); _simp.pendiente = null; } _medPintar(); _medEstado(); }); }
   else   { _simpEnDestino(() => medSimpsonElegirVista(k)); }
   _simpUniPintar();
 }
