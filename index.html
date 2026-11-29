@@ -543,6 +543,76 @@
     font-size: 54px; line-height: 1; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.75);
     opacity: 0; pointer-events: none; z-index: 8;
   }
+  /* ══ LOTE 15 · TAREA 4 — EL BOTON DE ORIENTACION Y SU CAJON ════════════════════════════════
+     ⚠️ EL BOTON ES `position:absolute` Y NO OCUPA FLUJO, y de eso depende el punto 4.1: al
+        aparecer o desaparecer no mueve ningun otro elemento de la pantalla. Con el boton en el
+        flujo —aunque fuera con `visibility:hidden`— aparecer y desaparecer corre la fila de
+        acciones del Informe, que es justo lo que el pedido prohibe. El envoltorio es el unico
+        `position:relative` que esto agrega, y es sobre el propio boton «Evidencia».
+     ⚠️ SE VE DE 12 px Y SE TOCA EN 26, Y EL 26 SALE DE UNA MEDICION. La regla de esta casa es
+        44 px por `::after`, pero el boton vive pegado al borde de abajo de «Evidencia» -que es
+        donde el pedido lo quiere- y un area de 44 px centrada en 12 se extiende 16 px HACIA
+        ARRIBA, o sea dentro del boton de Evidencia: el toque del borde de Evidencia caeria aca.
+        El pedido lo preve y fija 26 px como minimo en ese caso. Declarado en PENDIENTES. */
+  .ori-wrap { position: relative; display: inline-flex; }
+  #ori-btn {
+    position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
+    width: 12px; height: 12px; min-width: 12px; min-height: 12px; padding: 0; margin: 0;
+    border-radius: 3px; border: 1px solid var(--accent2); background: transparent;
+    cursor: pointer; display: block; z-index: 2; line-height: 0;
+  }
+  #ori-btn::before {
+    content: ''; position: absolute; left: 50%; top: 50%;
+    width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%;
+    background: var(--accent2);
+  }
+  #ori-btn::after { content: ''; position: absolute; left: 50%; top: 50%;
+    width: 26px; height: 26px; transform: translate(-50%, -50%); }
+  #ori-btn:hover, #ori-btn:focus-visible { background: color-mix(in srgb, var(--accent2) 22%, transparent); }
+  #ori-btn[hidden] { display: none; }
+  /* ── el cajon: FLOTANTE y SIN VELO ──
+     ⚠️ SIN VELO Y SIN `aria-modal`, y es el punto 4.2: «mientras esta abierto se puede seguir
+        escribiendo en el informe». Un velo que reciba el toque -o un modal- se come el teclado
+        del textarea del informe, que esta justo detras. El «tocar afuera» lo detecta un oyente
+        del documento, no una capa. */
+  [data-ori-cajon] {
+    position: fixed; z-index: 320; right: 16px; top: 76px;
+    width: min(980px, calc(100vw - 32px)); max-height: calc(100vh - 110px);
+    display: none; flex-direction: column;
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: 0 18px 48px rgba(0,0,0,.45); overflow: hidden;
+  }
+  [data-ori-cajon].ori-abierto { display: flex; }
+  [data-ori-cajon] .ori-cab {
+    display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+    border-bottom: 1px solid var(--border); background: var(--bg3);
+  }
+  [data-ori-cajon] .ori-cab h4 { margin: 0; font-size: 13px; font-weight: 700; flex: 1; min-width: 0; }
+  [data-ori-cajon] .ori-cuerpo { overflow: auto; padding: 10px 12px; min-height: 0; }
+  [data-ori-cajon] .ori-pie {
+    padding: 8px 12px; border-top: 1px solid var(--border); background: var(--bg3);
+    font-size: 10px; color: var(--text2); line-height: 1.45;
+  }
+  .ori-grupo {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--accent2); margin: 10px 0 5px;
+  }
+  .ori-grupo:first-child { margin-top: 0; }
+  [data-ori-cajon] .ori-cuerpo table { width: 100%; border-collapse: collapse; }
+  [data-ori-cajon] .ori-cuerpo th, [data-ori-cajon] .ori-cuerpo td {
+    text-align: left; vertical-align: top; padding: 5px 7px; font-size: 11px; line-height: 1.5;
+    border-bottom: 1px solid var(--border);
+  }
+  [data-ori-cajon] .ori-cuerpo th { font-size: 9.5px; text-transform: uppercase; letter-spacing: .03em; color: var(--text2); }
+  .ori-dato {
+    display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 10.5px;
+    font-weight: 700; background: rgba(79,142,247,.18); color: var(--accent2);
+    border: 1px solid rgba(79,142,247,.42); white-space: normal;
+  }
+  .ori-hall { font-weight: 700; }
+  /* a 760 px o menos la tabla se desplaza DENTRO de su envoltorio y el documento no se mueve */
+  .ori-tabla-env { overflow-x: auto; }
+  .ori-tabla-env > table { min-width: 720px; }
   /* ══ LOTE 15 · TAREA 2.2 — EL MODO «SOLO VIDEO» ═══════════════════════════════════════════
      Toda la pantalla en negro, el video lo mas grande posible SIN deformarlo y cuatro controles.
      ⚠️ EL VIDEO ES EL MISMO CANVAS DEL VISOR: lo que la capa hace es MUDAR el envoltorio
@@ -27804,10 +27874,27 @@ setTimeout(()=>{ eeBullInited.basal=true; eeRenderBull('basal'); eeImgRender(); 
                  Se fue el `hidden` y NO lo reemplaza ningún `display` inline: la hoja trae
                  `min-height:44px` para todo `[onclick]` y un `display` en línea ganándole a la
                  hoja es la clase de conflicto que dejaba un hueco de 44 px sin botón. -->
+            <!-- ⚠️ LOTE 15 · TAREA 4 — EL ENVOLTORIO ES LO QUE DEJA AL CUADRADITO FLOTAR.
+                 El botón de orientación va «centrado justo DEBAJO del botón Evidencia» y NO
+                 puede ocupar flujo: al aparecer o desaparecer no mueve ningún otro elemento
+                 (punto 4.1). Un `position:absolute` necesita un ancestro posicionado, y éste es
+                 el único `position:relative` que esta tanda agrega. El `<span>` no cambia nada
+                 de lo que ya estaba: `display:inline-flex` y sin margen. -->
+            <span class="ori-wrap">
             <button type="button" class="btn btn-ghost" id="indic-btn"
                     onclick="indicAbrir()" aria-haspopup="dialog" aria-controls="indic-overlay"
                     aria-label="Evidencia según guías: sin hallazgos que activen evidencia. Sólo pantalla, no va al informe"
                     title="Evidencia según guías: sin hallazgos que activen evidencia. Sólo pantalla, no va al informe">📋 Evidencia</button>
+            <!-- ⚠️ NACE OCULTO Y NO EXISTE CUANDO NO HAY NADA QUE ORIENTAR, que es el punto 4.1:
+                 el estado de arranque es el formulario vacío, donde no hay una sola fila. Lo
+                 mantiene al día `oriSync`, que es su dueño único y el mismo que decide las filas.
+                 Sin texto y sin número: el cuadradito con su puntito, y lo que dice cuántas filas
+                 tiene son el `title` y el `aria-label`. -->
+            <button type="button" id="ori-btn" hidden
+                    onclick="oriAbrir()" aria-haspopup="dialog" aria-expanded="false"
+                    aria-label="Orientación según hallazgos"
+                    title="Orientación según hallazgos"></button>
+            </span>
             <!-- ⚠️ EL BOTÓN VA A LA DERECHA DE «Evidencia», EN SU MISMA FILA (tanda CUADROS).
                  Sin texto y con el ícono de cuatro cuadraditos; el punto de aviso nace OCULTO
                  porque el estado de arranque es el de fábrica, y `cuadBtnSync` lo mantiene al día
@@ -34638,7 +34725,10 @@ function calcVI() {
 
   // Devereux mass index
   if (dd && siv && pp) {
-    const mass = 0.8 * (1.04 * ((dd/10 + siv/10 + pp/10) ** 3 - (dd/10) ** 3)) + 0.6;
+    /* LOTE 15 · TAREA 4 — la cuenta salio a `_viMasaDevereux`, su dueño unico, y aca se
+       CONSUME: leerla desde la orientacion por hallazgos habria sido una segunda derivacion del
+       mismo numero. El valor no cambia, es la misma cuenta movida. */
+    const mass = _viMasaDevereux(dd, siv, pp);
     if (bsa) {
       const idx = (mass / bsa).toFixed(0);
       /* El operador ya era `>` —o sea 115 y 95 exactos normales, que es lo que la guía dice— y
@@ -52535,6 +52625,30 @@ const VINFO = Object.freeze({
      vale lo que entre. */
   'ev-indep': { tit: 'EcoSmart es un software independiente', ancho: 460,
                 dyn: function () { return _indepGloboInfo(); } },
+  /* ══ LOTE 15 · TAREA 4 — LAS NUEVE FILAS DE «CAUSAS A CONSIDERAR» ═════════════════════════
+     Una entrada por fila, y las nueve se arman por `dyn` leyendo `ORI_FUENTES`, que es el dueño
+     unico de la cita. Con el texto escrito aca, la fuente de una fila viviria en dos lugares.
+     ⚠️ CITAN AUTOR, REVISTA Y AÑO Y NO EL FOLIO, por la regla de textos de esta casa: los folios
+        viven en `docs/fuentes/FUENTES.md` y la unica excepcion en pantalla es la linea de fuente
+        de Referencias. Y ninguna de las nueve lleva clase, nivel ni conducta. */
+  'ori-vi-dil-fevi': { tit: 'De d\u00f3nde sale esta orientaci\u00f3n', ancho: 380,
+                       dyn: function () { return _oriGloboInfo('dcm'); } },
+  'ori-vi-hvi':      { tit: 'De d\u00f3nde sale esta orientaci\u00f3n', ancho: 380,
+                       dyn: function () { return _oriGloboInfo('escmio'); } },
+  'ori-diast':       { tit: 'De d\u00f3nde sale esta orientaci\u00f3n', ancho: 380,
+                       dyn: function () { return _oriGloboInfo('hfapeff'); } },
+  'ori-sgl':         { tit: 'De d\u00f3nde sale esta orientaci\u00f3n', ancho: 380,
+                       dyn: function () { return _oriGloboInfo('strain'); } },
+  'ori-vd':          { tit: 'De d\u00f3nde sale esta orientaci\u00f3n', ancho: 380,
+                       dyn: function () { return _oriGloboInfo('vd'); } },
+  'ori-im':          { tit: 'De d\u00f3nde sale esta orientaci\u00f3n', ancho: 380,
+                       dyn: function () { return _oriGloboInfo('zoghbi'); } },
+  'ori-ia':          { tit: 'De d\u00f3nde sale esta orientaci\u00f3n', ancho: 380,
+                       dyn: function () { return _oriGloboInfo('zoghbi'); } },
+  'ori-it':          { tit: 'De d\u00f3nde sale esta orientaci\u00f3n', ancho: 380,
+                       dyn: function () { return _oriGloboInfo('zoghbi'); } },
+  'ori-ea':          { tit: 'De d\u00f3nde sale esta orientaci\u00f3n', ancho: 380,
+                       dyn: function () { return _oriGloboInfo('stenos'); } },
   /* El globo del «What if» de la estenosis aortica (PANT-37, A4). Su cuerpo lo arma
      `_wiGloboInfo` de `WI_GLOBO`, que es el dueno unico del texto. */
   'wi-aplica': { tit: 'Cu\u00e1ndo aplica el What if', ancho: 340,
@@ -74359,7 +74473,12 @@ function ESPEJOS_VIVOS() {
      pantalla y no disparan ningun evento sobre la fila del modelo. */
   /* ⚠️ Y ACA TAMBIEN VA DESPUES de `ccPuertaSync`, por lo mismo: **TC-700 (A5) y (A6)** fijan
      que ese es el primero del embudo del gesto Y del de la restauracion. */
-  return ['ccPuertaSync', 'vModSyncTodos', 'tvSync', 'dapSync', 'coaSync', 'vapSync', 'ebsSync', 'tgaSync', 'dsavSync',
+  /* LOTE 15 · TAREA 4 — `oriSync` SOLO PINTA: muestra o esconde el cuadradito de orientacion y
+     repinta su cajon si esta abierto. No escribe un solo campo del estudio, asi que entra en
+     este registro y no en la exclusion de los pintores que pelean con lo que el medico escribio.
+     Lo necesita porque sus filas salen de la FEVI, de la geometria, de la diastolica, del strain,
+     del VD y de los grados de valvula, que se cargan en cinco pestanias distintas. */
+  return ['oriSync', 'ccPuertaSync', 'vModSyncTodos', 'tvSync', 'dapSync', 'coaSync', 'vapSync', 'ebsSync', 'tgaSync', 'dsavSync',
           'cvpaSync', 'eteShuntSync', 'calcTEP',
           'popHemoSync', 'popPocusSync', 'popEsqPintar', 'popConclSync', 'popDosisTodas',
           /* B-2: el aviso del dueño único de la PAM. Lee tres pestañas —el Swan del POP,
@@ -82115,6 +82234,391 @@ function cuadPersonalizado() {
 /* El punto de aviso y las palabras. ⚠️ EL AVISO NO VIVE SÓLO EN EL COLOR: el punto es una forma
    que está o no está, y el `title` y el `aria-label` dicen el estado en los dos casos. Un cuadro
    quitado y olvidado saca un estudio sin ese dato, así que el botón tiene que delatarse. */
+/* El cuerpo de los nueve globos de la orientacion, de un solo dueño: `ORI_FUENTES`. */
+/* ⚠️ DEVUELVE UN NODO Y NO UNA CADENA, y eso es el contrato de `dyn` en `VINFO`: su llamador
+   hace `c.appendChild(VINFO[clave].dyn())` dentro de un `try`, asi que una cadena cae en el
+   `catch` y la tarjeta publica «No se pudo construir la tarjeta.» — lo cazo la sonda y no la
+   lectura. Y por nodos tambien es la regla de este registro: lo que entra no pasa por marcado. */
+function _oriGloboInfo(k) {
+  const c = (typeof ORI_FUENTES !== 'undefined' && ORI_FUENTES[k]) ? ORI_FUENTES[k] : null;
+  const box = document.createElement('div');
+  const p = (t, est) => { const n = document.createElement('p');
+    n.style.cssText = est || 'margin:0 0 6px;'; n.textContent = t; box.appendChild(n); };
+  if (!c) { p('Sin fuente registrada para esta fila.', 'margin:0;'); return box; }
+  p('Las causas a considerar, las preguntas y lo que aporta el eco de esta fila salen de:');
+  p(c, 'margin:0 0 6px;font-weight:600;');
+  p('Es orientaci\u00f3n ante un hallazgo alterado. No constituye recomendaci\u00f3n ' +
+    'terap\u00e9utica y no forma parte del informe ni del PDF.', 'margin:0;color:var(--text2);');
+  return box;
+}
+window._oriGloboInfo = _oriGloboInfo;
+
+/* ══ LOTE 15 · TAREA 4 — «CAUSAS A CONSIDERAR»: ORIENTACION POR HALLAZGO ═════════════════════
+
+   NO ES LA EVIDENCIA DE CONDUCTA, y esa es la frontera de todo este bloque. El panel de
+   Evidencia dice QUE HACER con su clase y su nivel; esto dice QUE PENSAR ante un hallazgo
+   alterado: causas a considerar, que preguntar o buscar y que aporta el eco. No hay tratamiento,
+   no hay indicacion y no hay conducta en una sola linea de este catalogo.
+
+   ⚠️ ES UN PANEL DE LECTURA Y NO TOCA NADA (punto 4.5). No escribe un campo, no entra al
+      informe, al EN SUMA, al PDF, al PPT, al Excel ni al guardado, no agrega un solo control con
+      `id` —el cajon se crea al abrirlo y se destruye al cerrarlo, alcanzable por su ATRIBUTO— y
+      no abre ningun dialogo del navegador.
+
+   ⚠️ NINGUN CORTE NUEVO (punto 4.3). Cada fila se activa con la categoria que la aplicacion YA
+      calcula, por su dueño: `feviClasificar`, `viDimCat`, `calcGeometriaVI`, `_diastResult`,
+      `sglClasificar`, `vdDisfPresente`, los grados de valvula de Valvulas y `eaGradoCalculado`.
+      Este bloque no define un umbral, no compara un numero contra una constante propia y no
+      gradua nada: sólo pregunta.
+
+   ⚠️ LA REGLA DE ACTIVACION VIVE EN UN SOLO DUEÑO (punto 4.3): la funcion `hay()` de cada
+      entrada del catalogo, recorrida por `oriFilas()`. Con la regla repartida entre el boton, el
+      cajon y el repintado, el dia que una cambie el boton diria que hay filas y el cajon
+      mostraria otras.
+
+   ⚠️ UNA FILA SIN FUENTE UTILIZABLE EN LA BIBLIOTECA NO SE MUESTRA (punto 4.4). El catalogo trae
+      SOLO lo que se leyo en la biblioteca de fuentes, con su cita en el ⓘ. Las filas que la
+      biblioteca no sostiene estan declaradas en PENDIENTES con lo que haria falta para armarlas,
+      y NO estan escritas de memoria ni completadas con el texto ilustrativo de la demo.
+
+   ⚠️ EL ⓘ CITA AUTOR, REVISTA Y AÑO Y NO EL FOLIO, por la regla de textos de esta casa: los
+      folios viven en `docs/fuentes/FUENTES.md`, y en pantalla la unica excepcion acordada es la
+      linea de fuente de Referencias.
+
+   ⚠️ Y EL DATO DEL PACIENTE SE MUESTRA, NO SE INTERPRETA (punto 4.4): la pastilla celeste lleva
+      el valor o la categoria que la app ya publica, sin una palabra agregada. */
+
+const ORI_FUENTES = Object.freeze({
+  dcm:    'Japp AG, Gulati A, Cook SA, Cowie MR, Prasad SK. «The Diagnosis and Evaluation of Dilated Cardiomyopathy». J Am Coll Cardiol, 2016. Tabla de causas de miocardiopatía dilatada.',
+  escmio: 'Arbelo E y cols. «2023 ESC Guidelines for the management of cardiomyopathies». Eur Heart J, 2023. Tabla de hallazgos ecocardiográficos que sugieren etiologías específicas, y tabla de signos y síntomas por fenotipo.',
+  hfapeff:'Pieske B y cols. «How to diagnose heart failure with preserved ejection fraction: the HFA–PEFF diagnostic algorithm». Eur Heart J, 2019. Tabla de etiologías específicas que subyacen a un síndrome tipo insuficiencia cardíaca con fracción de eyección preservada.',
+  strain: 'Thomas JD y cols. «Clinical Applications of Strain Echocardiography: A Clinical Consensus Statement». J Am Soc Echocardiogr, 2025. Figura de patrones de strain del ventrículo izquierdo y declaraciones de consenso.',
+  vd:     'Mukherjee M y cols. «Guidelines for the Echocardiographic Assessment of the Right Heart in Adults». J Am Soc Echocardiogr, 2025.',
+  zoghbi: 'Zoghbi WA y cols. «Recommendations for Noninvasive Evaluation of Native Valvular Regurgitation». J Am Soc Echocardiogr, 2017. Tablas de etiología de la insuficiencia mitral, aórtica y tricuspídea.',
+  stenos: 'Baumgartner H y cols. «Echocardiographic Assessment of Valve Stenosis: EAE/ASE Recommendations for Clinical Practice». J Am Soc Echocardiogr, 2009. Figura de morfología y etiología de la estenosis aórtica.'
+});
+
+/* ⚠️ LA MASA DEL VI SALE A SU DUEÑO UNICO Y `calcVI` LA CONSUME. La fórmula de Devereux vivía
+   dentro de `calcVI` y nada más, así que leerla desde acá habría sido una SEGUNDA DERIVACION del
+   mismo número: el día que un coeficiente se afine, la cápsula de AI/VI y esta orientación
+   publicarían dos geometrías del mismo paciente. Es la misma decisión que PR5 tomó con
+   `aorPredSenosCm`. El valor no cambia: es la misma cuenta, movida. */
+function _viMasaDevereux(dd, siv, pp) {
+  const d = PF(dd), s = PF(siv), p = PF(pp);
+  if (d == null || s == null || p == null || !d) return null;
+  const m = 0.8 * (1.04 * ((d / 10 + s / 10 + p / 10) ** 3 - (d / 10) ** 3)) + 0.6;
+  return isFinite(m) ? m : null;
+}
+window._viMasaDevereux = _viMasaDevereux;
+
+/* La geometría del VI con los MISMOS insumos y el MISMO dueño que la cápsula de AI/VI. */
+function _oriGeom() {
+  try {
+    const dd = v('ddfvi'), siv = v('siv'), pp = v('ppvi');
+    const mass = _viMasaDevereux(dd, siv, pp);
+    const bsa = (typeof getBSA === 'function') ? getBSA() : null;
+    if (mass == null || !bsa || !dd || !pp) return null;
+    const g = calcGeometriaVI(mass / bsa, (2 * pp / dd).toFixed(2), sv('sexo'));
+    return (g && g !== '—') ? g : null;
+  } catch (e) { return null; }
+}
+
+/* el grado de una insuficiencia, con el MISMO mapa que la app usa para nombrarlo */
+const ORI_GRADO_TXT = Object.freeze({ '1':'leve', '2':'moderada', '3':'moderada-severa', '4':'severa' });
+function _oriInsufModSev(id) {
+  const g = String((typeof sv === 'function') ? sv(id) : '').trim();
+  if (g !== '2' && g !== '3' && g !== '4') return null;
+  return ORI_GRADO_TXT[g] || null;
+}
+
+/* ── EL CATALOGO ──
+   Cada entrada: el grupo, el hallazgo, su `hay()` —que devuelve el DATO DEL PACIENTE para la
+   pastilla, o `null` si la fila no corresponde—, las causas, qué preguntar, qué aporta el eco y
+   la clave de su fuente. */
+const ORI_CAT = Object.freeze([
+  Object.freeze({
+    grupo: 'Cavidades y función', clave: 'vi-dil-fevi',
+    hall: 'Ventrículo izquierdo dilatado con fracción de eyección reducida',
+    hay: function () {
+      try {
+        const f = v('fevi');
+        const c = (f != null) ? feviClasificar(f) : null;
+        if (!c || c.clave === 'preservada') return null;
+        const dim = (typeof viDimCat === 'function') ? viDimCat() : null;
+        if (!dim || dim.indexOf('dilatado') < 0) return null;
+        return 'FEVI ' + f + '% · ' + c.rot.toLowerCase() + ' · VI ' + dim;
+      } catch (e) { return null; }
+    },
+    causas: 'Genética o familiar · tóxica (alcohol, cocaína, anfetaminas, antraciclinas, trastuzumab, cloroquina, cobalto, plomo, mercurio) · infecciosa (virales, enfermedad de Chagas, borreliosis) · metabólica y endocrina (tiroides, Cushing, acromegalia, feocromocitoma, déficit de carnitina, tiamina o selenio) · inflamatoria, infiltrativa y autoinmune (sarcoidosis, hemosiderosis, vasculitis, enfermedad del tejido conectivo) · isquémica.',
+    preg: 'Historia familiar detallada · consumo de alcohol y de sustancias · exposición a antraciclinas, trastuzumab o radioterapia · viaje o residencia en Centroamérica y Sudamérica · función tiroidea · ferritina y saturación de transferrina · velocidad de sedimentación y proteína C reactiva · ECG buscando bloqueo auriculoventricular.',
+    eco: 'Dimensiones y volúmenes del ventrículo izquierdo, fracción de eyección, patrón de llenado, presión pulmonar estimada y repercusión sobre las cavidades derechas.',
+    f: 'dcm'
+  }),
+  Object.freeze({
+    grupo: 'Cavidades y función', clave: 'vi-hvi',
+    hall: 'Hipertrofia o remodelado del ventrículo izquierdo',
+    hay: function () {
+      const g = _oriGeom();
+      return (g && g !== 'Normal') ? g : null;
+    },
+    causas: 'Según el hallazgo que la acompañe: septo interauricular engrosado, válvulas auriculoventriculares engrosadas, pared libre del ventrículo derecho engrosada, derrame pericárdico leve a moderado o miocardio con aspecto en vidrio deslustrado orientan a amiloidosis · engrosamiento valvular, a enfermedad de Anderson-Fabry · hipertrofia concéntrica, a enfermedad por depósito de glucógeno, Anderson-Fabry, variantes de PRKAG2 o ataxia de Friedreich · espesor de 30 mm o más, a enfermedad de Danon o de Pompe · obstrucción del tracto de salida derecho, a síndrome de Noonan y trastornos relacionados.',
+    preg: 'Historia familiar y árbol genealógico · dificultades de aprendizaje, sordera, alteraciones cutáneas o esqueléticas, dolor neuropático, proteinuria o insuficiencia renal · ECG.',
+    eco: 'Espesores parietales, masa indexada, espesor parietal relativo, obstrucción del tracto de salida, espesor del septo interauricular y de las válvulas auriculoventriculares, y el patrón del strain longitudinal.',
+    f: 'escmio'
+  }),
+  Object.freeze({
+    grupo: 'Cavidades y función', clave: 'diast',
+    hall: 'Función diastólica alterada o presiones de llenado elevadas',
+    /* ⚠️ SOLO LOS ESTADOS QUE SON DISFUNCION O PRESION ELEVADA, y las claves estan CENSADAS en
+       los cuatro algoritmos: `g1`, `g2`, `g3` y `elevada` activan; `normal`, `indeterminada`,
+       `incompleto` e `insuf` no. Sin la lista, un estudio con la diastolica a medio cargar
+       mostraba la fila con la pastilla diciendo «incompleto» — medido. */
+    hay: function () {
+      try {
+        const R = window._diastResult;
+        const k = R && R.clave ? String(R.clave) : null;
+        if (!k) return null;
+        const ACT = { g1: 'disfunci\u00f3n diast\u00f3lica grado I',
+                      g2: 'disfunci\u00f3n diast\u00f3lica grado II',
+                      g3: 'disfunci\u00f3n diast\u00f3lica grado III',
+                      elevada: 'presiones de llenado elevadas' };
+        return ACT[k] || null;
+      } catch (e) { return null; }
+    },
+    causas: 'Isquémica (infarto o escara, enfermedad coronaria epicárdica, disfunción microvascular y endotelial) · tóxica (alcohol, cocaína, esteroides anabólicos, metales pesados, cloroquina, ergotamina, antraciclinas, anticuerpos monoclonales) · radiación · enfermedades infiltrativas y de depósito · inflamatorias y autoimmunes · y entidades no miocárdicas que pueden imitar el cuadro, como la pericarditis constrictiva.',
+    preg: 'Hipertensión arterial y su control · exposición a antraciclinas, anticuerpos monoclonales o radioterapia torácica · consumo de alcohol y de sustancias · enfermedad autoinmune conocida · péptidos natriuréticos.',
+    eco: 'Relación E/A, E/e′, volumen indexado de la aurícula izquierda, velocidad de regurgitación tricuspídea, strain de la aurícula izquierda y espesores parietales.',
+    f: 'hfapeff'
+  }),
+  Object.freeze({
+    grupo: 'Cavidades y función', clave: 'sgl',
+    hall: 'Strain longitudinal global anormal',
+    hay: function () {
+      try {
+        const n = v('sgl_gls') != null ? v('sgl_gls') : v('sgl');
+        if (n == null) return null;
+        const c = (typeof sglClasificar === 'function') ? sglClasificar(n) : null;
+        if (!c || c.clave === 'normal') return null;
+        return 'SGL ' + n + '%' + (c.rot ? ' · ' + String(c.rot).toLowerCase() : '');
+      } catch (e) { return null; }
+    },
+    causas: 'Un patrón de preservación apical —con el promedio del ápex más de dos veces el del resto del ventrículo— orienta a amiloidosis cardíaca. Un strain global anormal con otras alteraciones ecocardiográficas se considera un marcador de compromiso miocárdico subclínico, y se describe en el contexto de hipertensión arterial, diabetes y obesidad.',
+    preg: 'Hipertensión arterial, diabetes y obesidad · exposición a antraciclinas o a terapia dirigida · péptidos natriuréticos y troponina · proteinuria y compromiso renal · neuropatía periférica y síndrome del túnel carpiano.',
+    eco: 'Strain longitudinal global y por segmento, el mapa por territorios, los espesores parietales y la masa indexada.',
+    f: 'strain'
+  }),
+  Object.freeze({
+    grupo: 'Cavidades y función', clave: 'vd',
+    hall: 'Disfunción sistólica del ventrículo derecho',
+    hay: function () {
+      try { return (typeof vdDisfPresente === 'function' && vdDisfPresente()) ? 'disfunción presente' : null; }
+      catch (e) { return null; }
+    },
+    causas: 'Sobrecarga de volumen —insuficiencia pulmonar o tricuspídea significativa, comunicación interauricular, drenaje venoso pulmonar anómalo— o sobrecarga de presión, como la hipertensión pulmonar. El índice de excentricidad las distingue según la fase en que el septo se aplana: al final de la diástole orienta a sobrecarga de volumen y al final de la sístole, a sobrecarga de presión.',
+    preg: 'Disnea de esfuerzo y signos de insuficiencia cardíaca derecha · enfermedad pulmonar crónica y apneas del sueño · antecedente de tromboembolia pulmonar · cortocircuito conocido.',
+    eco: 'TAPSE, onda S′, cambio de área fraccional, strain de la pared libre, índice de excentricidad del ventrículo izquierdo, diámetro de la arteria pulmonar, velocidad de regurgitación tricuspídea y presión pulmonar estimada.',
+    f: 'vd'
+  }),
+  Object.freeze({
+    grupo: 'Válvulas — causas de la lesión', clave: 'im',
+    hall: 'Insuficiencia mitral',
+    hay: function () { const g = _oriInsufModSev('im_grado'); return g ? ('insuficiencia mitral ' + g) : null; },
+    causas: 'Primaria, por alteración del aparato valvular: prolapso con cambios mixomatosos (prolapso, velo flácido, cuerdas rotas o elongadas) · cambios degenerativos con calcificación y engrosamiento · infecciosa, con vegetaciones, perforación o aneurisma · inflamatoria (reumática, enfermedad del tejido conectivo, radiación, fármacos) · congénita (hendidura del velo, válvula en paracaídas). Secundaria, por remodelado ventricular: etiología isquémica por enfermedad coronaria · miocardiopatía no isquémica · dilatación del anillo en la fibrilación auricular y en la miocardiopatía restrictiva.',
+    preg: 'Fiebre, hemocultivos y puerta de entrada ante sospecha de endocarditis · antecedente de fiebre reumática · enfermedad del tejido conectivo · radioterapia torácica y fármacos · enfermedad coronaria y su extensión · ritmo y antigüedad de la fibrilación auricular.',
+    eco: 'Mecanismo y clasificación de Carpentier, morfología de los velos, vena contracta, área del orificio regurgitante efectivo, volumen y fracción de regurgitación, dimensiones del anillo, del ventrículo y de la aurícula izquierda.',
+    f: 'zoghbi'
+  }),
+  Object.freeze({
+    grupo: 'Válvulas — causas de la lesión', clave: 'ia',
+    hall: 'Insuficiencia aórtica',
+    hay: function () { const g = _oriInsufModSev('ia_grado'); return g ? ('insuficiencia aórtica ' + g) : null; },
+    causas: 'Alteraciones congénitas de los velos: válvula bicúspide, unicúspide o cuadricúspide, comunicación interventricular · alteraciones adquiridas de los velos: calcificación senil, endocarditis infecciosa, enfermedad reumática, valvulopatía por radiación, valvulopatía por tóxicos (anorexígenos, carcinoide) · alteraciones congénitas o genéticas de la raíz: ectasia anuloaórtica, enfermedad del tejido conectivo (Loeys-Dietz, Ehlers-Danlos, Marfan, osteogénesis imperfecta) · alteraciones adquiridas de la raíz: dilatación idiopática, hipertensión arterial, enfermedad autoinmune (lupus, espondilitis ankilosante, síndrome de Reiter), aortitis (sifilítica, arteritis de Takayasu), disección aórtica y traumatismo.',
+    preg: 'Antecedentes familiares de aneurisma o de muerte súbita · rasgos sistémicos de enfermedad del tejido conectivo · fiebre y hemocultivos · hipertensión arterial · dolor torácico de comienzo brusco · radioterapia y fármacos anorexígenos.',
+    eco: 'Morfología valvular y su mecanismo, vena contracta, flujo reverso holodiastólico en la aorta descendente, tiempo de hemipresión, diámetros de los segmentos aórticos y dimensiones del ventrículo izquierdo.',
+    f: 'zoghbi'
+  }),
+  Object.freeze({
+    grupo: 'Válvulas — causas de la lesión', clave: 'it',
+    hall: 'Insuficiencia tricuspídea',
+    hay: function () { const g = _oriInsufModSev('it_grado'); return g ? ('insuficiencia tricuspídea ' + g) : null; },
+    causas: 'Alteración primaria de los velos: adquirida (degenerativa o mixomatosa, reumática, endocarditis, carcinoide, fibrosis endomiocárdica, tóxicos, traumatismo, iatrogénica por cables de marcapasos o biopsia del ventrículo derecho, rotura isquémica de un músculo papilar) o congénita (anomalía de Ebstein, displasia valvular, tracción del velo asociada a comunicación interventricular perimembranosa, tetralogía de Fallot reparada, transposición corregida congénitamente de las grandes arterias). Secundaria o funcional: enfermedad del corazón izquierdo, disfunción o isquemia del ventrículo derecho, sobrecarga de volumen, miocardiopatía del ventrículo derecho, hipertensión pulmonar, enfermedad pulmonar crónica, tromboembolia pulmonar, cortocircuito de izquierda a derecha y dilatación de la aurícula derecha en la fibrilación auricular.',
+    preg: 'Cables de marcapasos o desfibrilador y su antigüedad · ritmo y antigüedad de la fibrilación auricular · enfermedad pulmonar crónica y apneas · antecedente de tromboembolia · rubor, diarrea y sospecha de carcinoide · enfermedad del corazón izquierdo.',
+    eco: 'Morfología y coaptación de los velos, vena contracta, dimensiones del anillo, tamaño y función del ventrículo y de la aurícula derecha, velocidad de regurgitación y presión pulmonar estimada, y la vena cava inferior.',
+    f: 'zoghbi'
+  }),
+  Object.freeze({
+    grupo: 'Válvulas — causas de la lesión', clave: 'ea',
+    hall: 'Estenosis aórtica',
+    hay: function () {
+      try {
+        const g = (typeof eaGradoCalculado === 'function') ? eaGradoCalculado() : null;
+        const k = g && (g.grado || g.g || g.clave);
+        if (!k || k === 'sin' || k === 'ninguna') return null;
+        return 'estenosis aórtica ' + String(k).toLowerCase();
+      } catch (e) { return null; }
+    },
+    causas: 'Estenosis calcificada de una válvula trivalva · válvula bicúspide, con cambios calcificados sobreimpuestos · enfermedad reumática.',
+    preg: 'Edad y factores de riesgo cardiovascular · antecedente de fiebre reumática · compromiso de otras válvulas, en particular la mitral · antecedentes familiares y de aorta dilatada.',
+    eco: 'Morfología y número de valvas, apertura y calcificación, velocidad pico, gradiente medio, área por continuidad y su indexación, índice adimensional, y los segmentos de la aorta.',
+    f: 'stenos'
+  })
+]);
+
+/* UN SOLO DUEÑO de «qué filas hay»: lo consumen el botón, el cajón y el repintado. */
+function oriFilas() {
+  const out = [];
+  for (let i = 0; i < ORI_CAT.length; i++) {
+    const e = ORI_CAT[i];
+    let d = null;
+    try { d = e.hay(); } catch (err) { d = null; }
+    if (d) out.push({ e: e, dato: String(d) });
+  }
+  return out;
+}
+window.oriFilas = oriFilas;
+
+/* El botón: no existe sin filas, y lo que dice cuántas son el `title` y el `aria-label`. */
+function oriSync() {
+  const b = document.getElementById('ori-btn');
+  if (!b) return;
+  const n = oriFilas().length;
+  if (!n) {
+    b.hidden = true;
+    b.setAttribute('aria-label', 'Orientación según hallazgos');
+    b.title = 'Orientación según hallazgos';
+    if (_oriAbierto) oriCerrar();
+    return;
+  }
+  b.hidden = false;
+  const t = 'Orientación según hallazgos — ' + n + (n === 1 ? ' hallazgo' : ' hallazgos');
+  b.title = t; b.setAttribute('aria-label', t);
+  if (_oriAbierto) oriRender();
+}
+window.oriSync = oriSync;
+
+let _oriAbierto = false, _oriFuera = null, _oriTecla = null;
+
+function _oriEsc(t) { return (typeof escHtml === 'function') ? escHtml(t) : String(t); }
+
+function oriRender() {
+  const cj = document.querySelector('[data-ori-cajon]');
+  if (!cj) return;
+  const cuerpo = cj.querySelector('.ori-cuerpo');
+  if (!cuerpo) return;
+  const filas = oriFilas();
+  while (cuerpo.firstChild) cuerpo.removeChild(cuerpo.firstChild);
+  const grupos = [];
+  filas.forEach(function (f) { if (grupos.indexOf(f.e.grupo) < 0) grupos.push(f.e.grupo); });
+  grupos.forEach(function (g) {
+    const tit = document.createElement('div');
+    tit.className = 'ori-grupo';
+    tit.textContent = g;
+    cuerpo.appendChild(tit);
+    const env = document.createElement('div');
+    env.className = 'ori-tabla-env';
+    const tb = document.createElement('table');
+    const thead = document.createElement('thead');
+    const trh = document.createElement('tr');
+    ['Hallazgo', 'Causas a considerar', 'Qué preguntar o buscar', 'Qué aporta el eco'].forEach(function (h) {
+      const th = document.createElement('th'); th.textContent = h; trh.appendChild(th);
+    });
+    thead.appendChild(trh); tb.appendChild(thead);
+    const tbody = document.createElement('tbody');
+    filas.filter(function (f) { return f.e.grupo === g; }).forEach(function (f) {
+      const tr = document.createElement('tr');
+      const td1 = document.createElement('td');
+      const h = document.createElement('div');
+      h.className = 'ori-hall'; h.textContent = f.e.hall;
+      td1.appendChild(h);
+      const pas = document.createElement('span');
+      pas.className = 'ori-dato'; pas.textContent = f.dato;
+      td1.appendChild(pas);
+      /* el ⓘ de la fila, con el mecanismo de los globos de la app */
+      td1.appendChild(document.createTextNode(' '));
+      const bi = document.createElement('button');
+      bi.type = 'button';
+      bi.className = 'vinfo-btn vinfo-btn-44';
+      bi.setAttribute('data-vinfo', 'ori-' + f.e.clave);
+      bi.setAttribute('aria-label', f.e.hall + ' — de dónde sale esta orientación');
+      bi.innerHTML = '&#9432;';
+      bi.onclick = function (ev) { vInfoClic(bi, ev); };
+      td1.appendChild(bi);
+      tr.appendChild(td1);
+      [f.e.causas, f.e.preg, f.e.eco].forEach(function (t) {
+        const td = document.createElement('td'); td.textContent = t; tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    tb.appendChild(tbody);
+    env.appendChild(tb);
+    cuerpo.appendChild(env);
+  });
+}
+window.oriRender = oriRender;
+
+function oriAbrir() {
+  if (_oriAbierto) { oriCerrar(); return; }
+  if (!oriFilas().length) return;
+  const cj = document.createElement('div');
+  cj.setAttribute('data-ori-cajon', '1');
+  cj.setAttribute('role', 'dialog');
+  cj.setAttribute('aria-label', 'Orientación según hallazgos');
+  cj.className = 'ori-abierto';
+  const cab = document.createElement('div');
+  cab.className = 'ori-cab';
+  const h4 = document.createElement('h4');
+  h4.textContent = 'Orientación según hallazgos — causas a considerar';
+  const x = document.createElement('button');
+  x.type = 'button'; x.className = 'btn btn-ghost';
+  x.style.cssText = 'padding:3px 11px;font-size:11px;';
+  x.textContent = '✕';
+  x.title = 'Cerrar'; x.setAttribute('aria-label', 'Cerrar');
+  x.onclick = oriCerrar;
+  cab.appendChild(h4); cab.appendChild(x);
+  const cuerpo = document.createElement('div');
+  cuerpo.className = 'ori-cuerpo';
+  const pie = document.createElement('div');
+  pie.className = 'ori-pie';
+  pie.textContent = 'No constituye recomendación terapéutica. No forma parte del informe ni del PDF.';
+  cj.appendChild(cab); cj.appendChild(cuerpo); cj.appendChild(pie);
+  document.body.appendChild(cj);
+  _oriAbierto = true;
+  oriRender();
+  const b = document.getElementById('ori-btn');
+  if (b) b.setAttribute('aria-expanded', 'true');
+  /* ⚠️ «TOCANDO AFUERA» SE DETECTA CON UN OYENTE DEL DOCUMENTO Y NO CON UN VELO: un velo que
+     reciba el toque se come el teclado del textarea del informe, que es lo que el punto 4.2
+     manda conservar. Va en burbuja y en el turno siguiente, para no cerrarse con el mismo clic
+     que lo abrió. */
+  _oriFuera = function (ev) {
+    if (!_oriAbierto) return;
+    const t = ev.target;
+    if (cj.contains(t)) return;
+    if (t && t.closest && t.closest('#ori-btn,#vinfo-card,[data-vinfo]')) return;
+    oriCerrar();
+  };
+  setTimeout(function () { document.addEventListener('mousedown', _oriFuera, false); }, 0);
+  _oriTecla = function (ev) {
+    if (ev.key !== 'Escape' || !_oriAbierto) return;
+    /* ⚠️ NO SE CORTA LA PROPAGACION si hay algo encima: este cajon no es modal y no tiene que
+       ganarle la tecla a un cuadro que se abrio despues. */
+    oriCerrar();
+  };
+  document.addEventListener('keydown', _oriTecla, false);
+}
+window.oriAbrir = oriAbrir;
+
+function oriCerrar() {
+  const cj = document.querySelector('[data-ori-cajon]');
+  _oriAbierto = false;
+  if (_oriFuera) { try { document.removeEventListener('mousedown', _oriFuera, false); } catch (e) {} _oriFuera = null; }
+  if (_oriTecla) { try { document.removeEventListener('keydown', _oriTecla, false); } catch (e) {} _oriTecla = null; }
+  if (cj && cj.parentNode) cj.parentNode.removeChild(cj);
+  const b = document.getElementById('ori-btn');
+  if (b) b.setAttribute('aria-expanded', 'false');
+}
+window.oriCerrar = oriCerrar;
+
 function cuadBtnSync() {
   const b = document.getElementById('cuad-btn'), p = document.getElementById('cuad-pt');
   if (!b) return;
