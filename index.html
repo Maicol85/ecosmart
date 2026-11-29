@@ -74473,12 +74473,15 @@ function ESPEJOS_VIVOS() {
      pantalla y no disparan ningun evento sobre la fila del modelo. */
   /* ⚠️ Y ACA TAMBIEN VA DESPUES de `ccPuertaSync`, por lo mismo: **TC-700 (A5) y (A6)** fijan
      que ese es el primero del embudo del gesto Y del de la restauracion. */
-  /* LOTE 15 · TAREA 4 — `oriSync` SOLO PINTA: muestra o esconde el cuadradito de orientacion y
+  /* LOTE 15 · TAREA 4 — `oriSync` VA DESPUES DE `ccPuertaSync`, que es el primero del embudo
+     por **TC-700 (A5)** y **(A6)**: lo puse primero y ese caso salio rojo con razon. Su posicion
+     relativa al resto no importa —solo pinta—, la de `ccPuertaSync` si.
+     `oriSync` SOLO PINTA: muestra o esconde el cuadradito de orientacion y
      repinta su cajon si esta abierto. No escribe un solo campo del estudio, asi que entra en
      este registro y no en la exclusion de los pintores que pelean con lo que el medico escribio.
      Lo necesita porque sus filas salen de la FEVI, de la geometria, de la diastolica, del strain,
      del VD y de los grados de valvula, que se cargan en cinco pestanias distintas. */
-  return ['oriSync', 'ccPuertaSync', 'vModSyncTodos', 'tvSync', 'dapSync', 'coaSync', 'vapSync', 'ebsSync', 'tgaSync', 'dsavSync',
+  return ['ccPuertaSync', 'oriSync', 'vModSyncTodos', 'tvSync', 'dapSync', 'coaSync', 'vapSync', 'ebsSync', 'tgaSync', 'dsavSync',
           'cvpaSync', 'eteShuntSync', 'calcTEP',
           'popHemoSync', 'popPocusSync', 'popEsqPintar', 'popConclSync', 'popDosisTodas',
           /* B-2: el aviso del dueño único de la PAM. Lee tres pestañas —el Swan del POP,
@@ -75579,6 +75582,22 @@ function limpiarCampos(silencioso) {
      que sin esto «Nuevo estudio» dejaba el dibujo y el modo del paciente ANTERIOR. Va al final,
      con los campos ya borrados: `cm3dDerivar` los lee del DOM. */
   if (typeof cm3dReset === 'function') { try { cm3dReset(); } catch (e) {} }
+  /* LOTE 15 · TAREA 4 — EL RESULTADO DE LA DIASTOLICA NO SOBREVIVE A «Nuevo estudio», Y ESTO
+     CIERRA UN DEFECTO MEDIDO. `_diastResult` es un global que NINGUN barrido de esta funcion toca
+     —no es un `input`, ni un `select`, ni un `.calc-row span[id]`, ni termina en `-aviso`— y
+     `limpiarCampos` no pasa por el embudo de `RECALC_MODULOS`, asi que el grado del paciente
+     ANTERIOR quedaba vivo sobre un formulario vacio: con el formulario en cero, la fila de funcion
+     diastolica del cuadradito de orientacion seguía apareciendo. Se pone en null y NO se
+     recalcula, porque un estudio nuevo no tiene resultado; `diastValsalvaSync` ya trata el null
+     como «no fresco» y no limpia nada, y el informe llama a `calcDiastol` antes de leerlo. */
+  try { window._diastResult = null; } catch (e) {}
+  /* Y `oriSync` SE LLAMA ACA, por el mismo motivo que el Forrester, el dibujo del VD y el corazon
+     maestro de arriba: su unico enganche es el barrido de `ESPEJOS_VIVOS`, que cuelga de un evento
+     de campo, y esta funcion escribe los `value` a mano —sin disparar `input`—, asi que el
+     cuadradito y su cajon se quedaban con las filas del paciente anterior hasta el gesto siguiente.
+     Va AL FINAL, con los campos ya borrados y el resultado de la diastolica ya en null: `oriFilas`
+     los lee. */
+  if (typeof oriSync === 'function') { try { oriSync(); } catch (e) {} }
   if (!silencioso) toast('🗑 Formulario limpiado');
 }
 
@@ -152922,6 +152941,14 @@ function cineCapturar() {
 }
 
 function cineCerrar() {
+  /* ⚠️ LOTE 15 · TAREA 2.2 — PRIMERO SE SALE DEL MODO «SOLO VIDEO», y es un borde que encontró la
+     revisión del propio diff. La capa del modo es `position:fixed` y, cuando la pantalla completa
+     no está disponible —un iPad, o un navegador que la rechaza—, se monta en el BODY: cerrar el
+     visor con el modo activo dejaba una capa NEGRA tapando la aplicación entera, con el
+     envoltorio de la imagen adentro y el visor ya escondido detrás. Va primero porque
+     `cineSoloSalir` devuelve ese envoltorio a su lugar y repone el encaje, y las dos cosas tienen
+     que pasar ANTES de que esta función suelte los datos de la vista. */
+  try { if (typeof cineSoloActivo === 'function' && cineSoloActivo()) cineSoloSalir(); } catch (e) {}
   /* Las DOS vistas se detienen, cada una en su contexto. */
   _vTodas().forEach(V => _vCon(V, _cineDetener));
   /* Y se corta cualquier medición de recorte en vuelo: retiene el `L` del loop —o sea los 17 MB
@@ -160359,6 +160386,12 @@ window.vistaBAbrir = vistaBAbrir;
    cerrando la A con los cajones adentro, quitar su panel del documento se llevaria los dos nodos
    —con sus oyentes delegados— y la tabla no volveria. `_vSlotSync` los muda primero. */
 function vistaCerrarUna(V) {
+  /* ⚠️ LOTE 15 · TAREA 2.2 — SI EL MODO «SOLO VIDEO» ESTÁ MOSTRANDO ESTA VISTA, SE SALE PRIMERO.
+     El modo muda el envoltorio `cine-recorte` de la vista a su capa, y esta función destruye el
+     PANEL de la vista: sin esto, el envoltorio se quedaría en la capa con su panel ya borrado y
+     no habría a dónde devolverlo. Se pregunta por la vista: con dos abiertas, cerrar la que el
+     modo no está mostrando no tiene por qué sacarlo. */
+  try { if (typeof cineSoloActivo === 'function' && cineSoloActivo() && _cineSolo && _cineSolo.V === V) cineSoloSalir(); } catch (e) {}
   if (!V) return;
   const otra = (V === _vistaA) ? _vistaB : _vistaA;
   if (!otra) { cineCerrar(); return; }
@@ -189766,8 +189799,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261128-1550';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1795891826623;                 /* eco-build-ms */
+const ECO_BUILD    = '20261129-0017';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1795922258855;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -189853,7 +189886,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261128-1550</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261129-0017</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

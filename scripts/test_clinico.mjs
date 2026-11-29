@@ -67916,7 +67916,12 @@ caso('TC-471', 'Valvulas D1: la insuficiencia mitral en TRES columnas de SEIS co
        el globo de la casilla del marcador humoral basal de cardio-oncologia, que entro al sacar
        el rango 375-600 del texto de pantalla. No esta en Valvulas: lo que cambia es el
        denominador del registro, no lo que esta condicion afirma sobre los globos de Valvulas. */
-    Object.keys(VINFO).length === 157 && ('sc-caja' in VINFO) && ('vd-tei' in VINFO)
+    /* ADAPTADO POR EL LOTE 15 (TAREA 4): 157 -> 166. Las NUEVE entradas nuevas son los globos
+       del cajon de orientacion, uno por fila: ori-vi-dil-fevi, ori-vi-hvi, ori-diast, ori-sgl,
+       ori-vd, ori-im, ori-ia, ori-it y ori-ea, cada uno con el autor, la revista y el anio de su
+       fuente y sin un solo folio en pantalla. NINGUNO esta en Valvulas: lo que cambia es el
+       denominador del registro, no lo que estas condiciones afirman de esa pestania. */
+    Object.keys(VINFO).length === 166 && ('ori-diast' in VINFO) && ('sc-caja' in VINFO) && ('vd-tei' in VINFO)
       && ('tep-6060' in VINFO) && ('hfaicos-bnp' in VINFO)
       && ('tavi-calc' in VINFO) && ('cc9-ebs-cel' in VINFO) && ('cc9-vap-sec' in VINFO)
       && ('masa-ref' in VINFO) && ('masa-ref-ei' in VINFO) && ('wi-aplica' in VINFO),
@@ -79482,7 +79487,12 @@ caso('TC-500', 'Tanda Q: las OCHO tarjetas i de las valvulas arriba de su pastil
      ADAPTADO EN PR8: 150 -> 155, por los CINCO globos de las celdas de la tabla «Calculos de
      strain» (sc-prom, sc-niv, sc-terr, sc-asr y sc-fsgl). Lo que este denominador afirma no
      cambia: que el mecanismo existe y que el registro es el dueno unico. */
-  ex.push(['DENOMINADOR: el mecanismo de los globos existe y el registro tiene las 157 entradas',
+  ex.push(['DENOMINADOR: el mecanismo de los globos existe y el registro tiene las 166 entradas',
+    /* ADAPTADO POR EL LOTE 15 (TAREA 4): 157 -> 166. Las NUEVE entradas nuevas son los globos
+       del cajon de orientacion, uno por fila: ori-vi-dil-fevi, ori-vi-hvi, ori-diast, ori-sgl,
+       ori-vd, ori-im, ori-ia, ori-it y ori-ea, cada uno con el autor, la revista y el anio de su
+       fuente y sin un solo folio en pantalla. NINGUNO esta en Valvulas: lo que cambia es el
+       denominador del registro, no lo que estas condiciones afirman de esa pestania. */
     /* ⚠️ ADAPTADO EN LA TANDA D: 56 -> 57. La entrada nueva es co-riesgo-basal, el globo de la
        clasificacion de riesgo cardiovascular basal, donde viven las clases y los niveles que la
        regla R2 saca de la linea visible. Lo que esta condicion afirma no cambia: que el
@@ -79535,7 +79545,7 @@ caso('TC-500', 'Tanda Q: las OCHO tarjetas i de las valvulas arriba de su pastil
        strain» -- sc-prom, sc-niv, sc-terr, sc-asr y sc-fsgl --. Lo que este denominador afirma no
        cambia: que el mecanismo exista y que el registro sea el dueno unico. */
     /* ADAPTADO el 2026-11-28 (lote post-PR13, GRUPO C1): 156 -> 157, por hfaicos-bnp. */
-    FN('vInfoClic') && !!CARD() && !!REG() && Object.keys(REG() || {}).length === 157 && ('wi-aplica' in (REG() || {})) && ('sc-caja' in (REG() || {})) && ('hfaicos-bnp' in (REG() || {})),
+    FN('vInfoClic') && !!CARD() && !!REG() && Object.keys(REG() || {}).length === 166 && ('ori-diast' in (REG() || {})) && ('wi-aplica' in (REG() || {})) && ('sc-caja' in (REG() || {})) && ('hfaicos-bnp' in (REG() || {})),
     'VINFO=' + (REG() ? Object.keys(REG()).length : 'SIN REGISTRO') + ' card=' + !!CARD()]);
   ex.push(['(A1) los OCHO botones de lesion existen, son BUTTON, sin atributo title y con aria-expanded',
     CLAVES.every(function (k) { const b = BTN(k);
@@ -130853,8 +130863,17 @@ caso('TC-795', 'PANT-31 (ADAPTADO por la CUADROS: el ULTIMO de la fila, no «Evi
      Se toma el ultimo boton VISIBLE por el orden del DOM, asi que la condicion sigue valiendo el
      dia que entre otro boton, y «Cuadros» no se nombra en ninguna parte. El filtro de visible
      es parte de la afirmacion: un boton apagado no cierra nada. */
-  const btnsEv = Array.prototype.slice.call(iB.parentElement.children)
-    .filter(e => e.tagName === 'BUTTON' && !!e.offsetParent);
+  /* ⚠️ ADAPTADO POR EL LOTE 15 (TAREA 4): LA FILA SE DERIVA CON closest('div') Y NO CON
+     parentElement. Desde esta tanda «Evidencia» vive dentro de un <span class="ori-wrap">
+     —el bloque de posicionamiento del cuadradito de orientacion, que va DEBAJO de el y no puede
+     ocupar flujo—, asi que su padre directo es ese envoltorio y no la fila: el «ultimo boton de
+     la fila» daba indic-btn contra si mismo y la condicion salia roja sobre una fila que SIGUE
+     alineada —medido a 1440 px: «Documentos» 1405 y «Cuadros» 1405—. La decision de PANT-31 no
+     se movio. Se juntan los botones de la fila ENTERA, envueltos o no, asi que la condicion ya no
+     depende de como este anidado ninguno y sigue cayendo el dia que «Documentos» se desalinee. */
+  const filaEv = iB.closest('div');
+  const btnsEv = filaEv ? Array.prototype.slice.call(filaEv.querySelectorAll('button'))
+    .filter(e => !!e.offsetParent) : [];
   const ultEv = btnsEv.length ? btnsEv[btnsEv.length - 1] : null;
   q('(DENOM) la fila de «Evidencia» tiene algun boton visible, que es el que la cierra', !!ultEv,
     btnsEv.length + ' visibles · ultimo ' + (ultEv ? (ultEv.id || '(sin id)') : 'NINGUNO'));
@@ -130883,7 +130902,13 @@ caso('TC-795', 'PANT-31 (ADAPTADO por la CUADROS: el ULTIMO de la fila, no «Evi
   q('(DENOM) la hoja abrio con contenido', !document.getElementById('doc-ov').hidden && h.children.length > 10,
     h.children.length + ' bloques');
   /* EL DEFECTO: el envoltorio es flex y sin flex-start la hoja recibe un alto DEFINIDO. */
-  q('el envoltorio NO estira la hoja', cw.alignItems === 'flex-start', cw.alignItems);
+  /* ⚠️ ACEPTA flow-start, QUE ES LA MISMA COSA: Chrome serializa hoy el align-items:flex-start
+     computado como flow-start, asi que esta condicion caia por el NOMBRE del valor y no por la
+     conducta —medido IDENTICO en los dos arboles, el vivo y 0bdd9d8, asi que no es de ninguna
+     tanda sino del navegador—. Lo que la condicion protege es que el envoltorio NO estire la hoja,
+     y las dos cadenas significan exactamente eso. */
+  q('el envoltorio NO estira la hoja', cw.alignItems === 'flex-start' || cw.alignItems === 'flow-start',
+    cw.alignItems);
   q('y la hoja no encoge: lleva flex-shrink 0', cs.flexShrink === '0', cs.flexShrink);
   const A4 = 210 * 96 / 25.4;
   q('la hoja mide una A4 de ancho', Math.abs(parseFloat(cs.width) - A4) < 2,
@@ -150738,9 +150763,19 @@ caso('TC-938', 'CUADROS (B): el boton de los cuatro cuadraditos vive a la derech
       R.w = Math.round(r.width); R.h = Math.round(r.height);
       R.txt = (b.textContent || '').trim();
       R.rects = b.querySelectorAll('svg rect').length;
-      /* A la DERECHA de Evidencia y en su misma fila: se mide por el orden del DOM. */
+      /* A la DERECHA de Evidencia y en su misma fila: se mide por el orden del DOM.
+         ⚠️ ADAPTADO POR EL LOTE 15 (TAREA 4): SE COMPARA LA FILA VISUAL Y NO EL PADRE DIRECTO.
+         Desde esta tanda «Evidencia» vive dentro de un <span class="ori-wrap"> —el bloque de
+         posicionamiento del cuadradito de orientacion—, asi que parentNode ya no es la fila y la
+         condicion salia roja sobre dos botones que siguen en el mismo renglon, pegados. Hoy se
+         exige la misma fila (closest('div')) Y el mismo renglon visual (sus centros verticales a
+         menos de 4 px), que es lo que esa condicion protege: queda MAS fuerte, porque cae tambien
+         si uno baja de linea sin cambiar de contenedor. */
       const ev = document.getElementById('indic-btn');
-      R.hermanos = !!(ev && ev.parentNode === b.parentNode);
+      const _rEv = ev ? ev.getBoundingClientRect() : null;
+      const _rB  = b.getBoundingClientRect();
+      R.hermanos = !!(ev && ev.closest('div') === b.closest('div') && _rEv &&
+                      Math.abs((_rEv.top + _rEv.height / 2) - (_rB.top + _rB.height / 2)) <= 4);
       R.despues = !!(ev && (ev.compareDocumentPosition(b) & 4) === 4);
     }
     if (_hay('cuadAbrir')) cuadAbrir();
@@ -167682,7 +167717,12 @@ caso('TC-1079',
     ['y nace con su aria-pressed puesto por el dueno del estado', R.h.pressed === 'false',
       String(R.h.pressed)],
     ['el autoocultado espera 3 segundos', R.h.ms === 3000, String(R.h.ms)],
-    ['los controles flotan sobre la imagen', R.h.hayCtrl && R.h.ctrlFlota === 'absolute',
+    /* ⚠️ CONDICION INVERTIDA POR EL LOTE 15 (TAREA 2.4), Y ES EL DIA QUE ESTA CONDICION
+       ANUNCIABA: la franja de reproduccion ya NO flota sobre la imagen —ocupa su propio renglon,
+       que es la primera de las dos opciones que el punto 2.4 ofrece, para no tapar el borde de
+       abajo—. Hoy se exige lo contrario, asi que falla por los dos lados. Lo que esa franja NO
+       tape se mide ademas en TC-1090. */
+    ['la franja de reproduccion NO flota: ocupa su propio renglon', R.h.hayCtrl && R.h.ctrlFlota === 'relative',
       String(R.h.ctrlFlota)],
     ['escondidos no reciben el toque', R.h.ctrlSinToque === 'none', String(R.h.ctrlSinToque)],
     ['y el boton de salida NO se esconde: su racimo no entra en la regla de los ocultos',
@@ -169021,6 +169061,665 @@ caso('TC-1088', 'Lote 14 (TAREA 4): cada paso de Strain VI, LARS y Strain VD que
       try { medStrainReiniciar(); } catch (x) {}
       imgVaciar();
     }
+  })();
+`);
+caso('TC-1089', 'Lote 15 (TAREA 1): la Fallot reparada se despierta SOLO con sus campos propios -ni la velocidad ni el gradiente de la valvula pulmonar del Doppler, ni la IP de Valvulas, ni el diametro del TSVD de VD/AD- y el rotulo Conclusion queda arriba del texto', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; window.alert = () => {};
+    try {
+      const fn = (typeof tdfConclusion === 'function') ? tdfConclusion : null;
+      if (!fn) return { extra: [['DENOMINADOR: este arbol tiene tdfConclusion', false, 'no existe']] };
+      const set = (id, v) => { const e = document.getElementById(id); if (!e) return false;
+        e.value = v; e.dispatchEvent(new Event('input', { bubbles: true }));
+        e.dispatchEvent(new Event('change', { bubbles: true })); return true; };
+      const lim = async () => { try { limpiarCampos(true); } catch (e) {} await esp(140); };
+      const secs = () => { try { return IND_SECS.filter(s => {
+          try { return !!s.fn() && String(s.tit || '').toLowerCase().indexOf('fallot') >= 0; }
+          catch (e) { return false; } }).length; } catch (e) { return -1; } };
+      const concl = () => { try { return fn() ? 'OBJETO' : 'null'; } catch (e) { return 'ERR'; } };
+
+      /* ── A · SOLO la velocidad pulmonar del Doppler: calcVP escribe vp_gmax y NO despierta ── */
+      await lim();
+      if (!set('vp_vmax', '1')) return { extra: [['DENOMINADOR: existe vp_vmax', false, 'sin campo']] };
+      await esp(420);
+      const gA = (document.getElementById('vp_gmax') || {}).value;
+      ex.push(['(A1) DENOMINADOR: con Vmax pulmonar 1 m/s el gradiente CALCULADO existe',
+        String(gA) === '4', 'vp_gmax=' + gA]);
+      ex.push(['(A2) y aun asi la seccion NO se despierta', concl() === 'null', 'concl=' + concl()]);
+      ex.push(['(A3) ni aparece una sola seccion de Evidencia de Fallot', secs() === 0, 'secs=' + secs()]);
+
+      /* ── B · SOLO el gradiente pulmonar escrito A MANO: tampoco ── */
+      await lim();
+      set('vp_gmax', '36'); await esp(300);
+      ex.push(['(B1) con el gradiente pulmonar a mano tampoco se despierta',
+        concl() === 'null', 'concl=' + concl()]);
+
+      /* ── C · SOLO la IP de Valvulas: tampoco (ya era asi) ── */
+      await lim();
+      const ip = document.getElementById('ip_grado');
+      if (ip) { ip.value = 'Moderada'; ip.dispatchEvent(new Event('change', { bubbles: true })); }
+      await esp(300);
+      ex.push(['(C1) con la IP moderada de Valvulas tampoco', concl() === 'null', 'concl=' + concl()]);
+
+      /* ── D · SOLO el diametro del TSVD de VD/AD, que tiene su espejo propio ── */
+      await lim();
+      set('tsvd_diametro', '28'); await esp(420);
+      const ro = (document.getElementById('tdf_tsvd_ro') || {}).value;
+      ex.push(['(D1) DENOMINADOR: el espejo del Ø TSVD si recibe el dato',
+        String(ro).indexOf('28') >= 0, 'tdf_tsvd_ro=' + ro]);
+      ex.push(['(D2) y la seccion NO se despierta', concl() === 'null', 'concl=' + concl()]);
+
+      /* ── E · la caida de la capacidad de ejercicio SI la despierta (campo propio) ── */
+      await lim();
+      const ej = document.getElementById('tdf_ejercicio');
+      if (ej) { ej.value = 'si'; ej.dispatchEvent(new Event('change', { bubbles: true })); }
+      await esp(300);
+      ex.push(['(E1) la caida de la capacidad de ejercicio SI la despierta',
+        concl() === 'OBJETO', 'concl=' + concl()]);
+
+      /* ── F · los dos controles POSITIVOS ── */
+      await lim();
+      const civ = document.getElementById('tdf_civ_residual');
+      if (civ) { civ.value = 'si'; civ.dispatchEvent(new Event('change', { bubbles: true })); }
+      await esp(300);
+      ex.push(['(F1) la CIV residual la despierta', concl() === 'OBJETO', 'concl=' + concl()]);
+      ex.push(['(F2) y con ella salen las DOS secciones de Evidencia', secs() === 2, 'secs=' + secs()]);
+      await lim();
+      set('tdf_grad_tsvd', '45'); await esp(300);
+      ex.push(['(F3) el gradiente del TSVD PROPIO la despierta', concl() === 'OBJETO', 'concl=' + concl()]);
+
+      /* ── G · 1.2 · despierta y el gradiente CALCULADO completa el texto ── */
+      await lim();
+      if (civ) { civ.value = 'si'; civ.dispatchEvent(new Event('change', { bubbles: true })); }
+      set('vp_vmax', '3'); await esp(460);
+      const c1 = fn();
+      ex.push(['(G1) con el propio vacio, el texto usa el gradiente calculado (36 mmHg)',
+        !!(c1 && String(c1.txt).indexOf('36 mmHg') >= 0), 'txt=' + (c1 ? String(c1.txt).slice(0, 90) : 'null')]);
+      set('tdf_grad_tsvd', '70'); await esp(320);
+      const c2 = fn();
+      ex.push(['(G2) con el propio cargado manda el propio (70 mmHg)',
+        !!(c2 && String(c2.txt).indexOf('70 mmHg') >= 0), 'txt=' + (c2 ? String(c2.txt).slice(0, 60) : 'null')]);
+      ex.push(['(G3) y el aviso de discrepancia sigue saliendo',
+        !!(c2 && String(c2.txt).indexOf('difieren') >= 0), 'sin aviso']);
+
+      /* ── H · 1.3 · el rotulo queda ARRIBA del texto ── */
+      const fila = document.querySelector('#sacc-cc-tdf .tdf-concl-row');
+      ex.push(['(H1) la fila de la conclusion lleva su clase propia', !!fila, 'sin .tdf-concl-row']);
+      if (fila) {
+        const g = getComputedStyle(fila);
+        ex.push(['(H2) y se apila en columna', g.flexDirection === 'column', 'flex-direction=' + g.flexDirection]);
+        const lbl = fila.querySelector('.calc-lbl'), val = fila.querySelector('.calc-val');
+        ex.push(['(H3) el valor se alinea a la izquierda',
+          getComputedStyle(val).textAlign === 'left', 'text-align=' + getComputedStyle(val).textAlign]);
+        /* la geometria solo se puede medir con la seccion desplegada */
+        const rl = lbl.getBoundingClientRect(), rv = val.getBoundingClientRect();
+        if (rl.height > 0 && rv.height > 0) {
+          ex.push(['(H4) el rotulo queda ARRIBA del texto y no a su altura',
+            rl.bottom <= rv.top + 0.6, 'rotulo ' + Math.round(rl.top) + '-' + Math.round(rl.bottom) +
+            ' valor ' + Math.round(rv.top) + '-' + Math.round(rv.bottom)]);
+        } else {
+          ex.push(['(H4) DENOMINADOR: la seccion esta cerrada, la geometria no se mide aca', true,
+            'sin caja: lo mide la sonda _probe_l15_t1']);
+        }
+      }
+    } catch (e) { ex.push(['sin excepciones', false, String(e && e.message || e)]); }
+    window.alert = aOrig;
+    try { limpiarCampos(true); } catch (e) {}
+    return { extra: ex };
+  })();
+`);
+caso('TC-1090', 'Lote 15 (TAREA 2): el boton de pantalla completa recupera su span y su color propio, el modo «solo video» muestra el video solo con cuatro controles y al salir no se pierde lo medido, y la fila de reproducir deja de flotar sobre la imagen', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; window.alert = () => {};
+    const togPrev = localStorage.getItem('cfg-guardar-imagenes');
+    try {
+      if (typeof cineSoloEntrar !== 'function' || typeof _cineIcoFs !== 'function') {
+        return { extra: [['DENOMINADOR: este arbol trae el modo solo video y el dibujante del icono',
+          false, 'sin cineSoloEntrar o sin _cineIcoFs']] };
+      }
+      localStorage.setItem('cfg-guardar-imagenes','0');
+      const mkJpeg = () => { const c = document.createElement('canvas'); c.width = 1016; c.height = 708;
+        const g = c.getContext('2d'); g.fillStyle = '#0f0'; g.fillRect(0,0,1016,708);
+        const bin = atob(c.toDataURL('image/jpeg').split(',')[1]);
+        const u = new Uint8Array(bin.length);
+        for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return u; };
+      const jpeg = mkJpeg();
+      const reg = { tipo:1, x0:0, y0:0, x1:1015, y1:707, ux:3, uy:3, dx:0.05, dy:0.05,
+                    rx0:0, ry0:0, rvx:0, rvy:0 };
+      _cineAbrir([{ nombre:'solo.dcm', cuadros:12,
+        d:{ frags:new Array(12).fill(jpeg), cols:1016, filas:708, msCuadro:40, regiones:[reg] } }]);
+      await esp(420);
+
+      /* ── 2.1 · el boton de pantalla completa ── */
+      const b = document.getElementById('cine-fs');
+      const sp = b && b.firstElementChild;
+      ex.push(['(A1) el boton de pantalla completa conserva su <span>',
+        !!(sp && sp.tagName === 'SPAN'), sp ? ('primer hijo ' + sp.tagName) : 'sin hijo']);
+      ex.push(['(A2) y su icono se DIBUJA en SVG', !!(sp && sp.querySelector('svg')),
+        'innerHTML=' + (b ? String(b.innerHTML).slice(0, 40) : 'sin boton')]);
+      ex.push(['(A3) con la clase de su color propio',
+        !!(b && b.className.indexOf('cine-b-fs') >= 0), 'class=' + (b ? b.className : '')]);
+      if (sp) {
+        const g = getComputedStyle(sp);
+        /* /!\ EL FONDO SE COMPARA CONTRA EL DE SUS HERMANOS Y NO CONTRA «no transparente»: los
+           otros dos botoncitos del racimo son negro semitransparente, y un negro mas sobre una
+           barra de escala de grises es exactamente lo que el medico no veia. Lo encontro una
+           mutacion que devolvia el fondo al negro de los hermanos y sobrevivia. */
+        const hno = document.querySelector('#cine-maxi > span');
+        const bgH = hno ? getComputedStyle(hno).backgroundColor : '';
+        ex.push(['(A4) el fondo del span es PROPIO y no el de sus hermanos',
+          g.backgroundColor.indexOf('rgba(0, 0, 0, 0)') < 0 && g.backgroundColor !== bgH,
+          'fs=' + g.backgroundColor + ' hermano=' + bgH]);
+        /* y el contraste se mide contra el fondo COMPUESTO REAL del span, no contra un color
+           escrito aca: con un literal, cambiarle el fondo al boton no movia este numero. */
+        /* /!\ SIN EXPRESION REGULAR: la barra invertida NO sobrevive al template literal del
+           cuerpo de un caso -el patron llega con la letra en vez de la clase- y es una trampa que
+           esta casa ya tiene escrita. Se parte a mano. */
+        const comp = (c) => {
+          const s0 = String(c), i0 = s0.indexOf('('), i1 = s0.indexOf(')');
+          const ps = (i0 < 0 ? '' : s0.slice(i0 + 1, i1)).split(',').map(x => parseFloat(x));
+          const a = (ps.length > 3 && isFinite(ps[3])) ? ps[3] : 1;
+          if (ps.length < 3) return 'rgb(0,0,0)';
+          return 'rgb(' + Math.round(ps[0] * a) + ',' + Math.round(ps[1] * a) + ',' + Math.round(ps[2] * a) + ')';
+        };
+        const ct = (typeof _medContraste === 'function' && typeof _medLumDe === 'function')
+          ? _medContraste(_medLumDe(g.color).L, _medLumDe(comp(g.backgroundColor)).L) : null;
+        ex.push(['(A5) y el glifo contrasta 4,5:1 o mas con SU fondo', !!(ct && ct >= 4.5),
+          'contraste=' + (ct === null ? 'sin medidor' : Math.round(ct * 100) / 100) +
+          ' sobre ' + comp(g.backgroundColor)]);
+      }
+      /* ── 2.2 · el boton del modo, debajo ── */
+      const bs = document.getElementById('cine-solo');
+      ex.push(['(B1) existe el boton del modo solo video', !!bs, 'sin cine-solo']);
+      if (bs && b) {
+        const rb = b.getBoundingClientRect(), rs = bs.getBoundingClientRect();
+        ex.push(['(B2) y va DEBAJO del de pantalla completa', rs.top >= rb.bottom - 2,
+          'fs ' + Math.round(rb.top) + '-' + Math.round(rb.bottom) + ' solo ' + Math.round(rs.top)]);
+        ex.push(['(B3) con su icono dibujado y su descripcion',
+          !!(bs.querySelector('svg') && bs.title), 'title=' + bs.title]);
+      }
+      /* ── el estado ANTES: lo medido, lo calibrado, el cuadro y la columna ── */
+      if (!_medOn) medToggle();
+      await esp(200);
+      medHerramienta('dist'); await esp(140);
+      _vCon(_vistaA, function () { cineIr(5); });
+      await esp(300);
+      _medLineas.push({ ax:100, ay:100, bx:400, by:100, mm:42.5 });
+      _medCalib = { mmPorPx: 0.1234, mmRef: 37 };
+      try { _medPintar(); } catch (e) {}
+      const est = () => ({ n:_medLineas.length, mm:_medLineas.length ? _medLineas[_medLineas.length-1].mm : null,
+        cal:_medCalib ? _medCalib.mmPorPx : null, cuadro:_vistaA.datos ? _vistaA.datos.cuadro : null,
+        med:!!_medOn, sinCol:document.getElementById('cine-ov').classList.contains('cine-sinpanel'),
+        padre:(document.getElementById('cine-recorte')||{}).parentNode ?
+          (document.getElementById('cine-recorte').parentNode.id || 'sin id') : null });
+      const A = est();
+      ex.push(['(C0) DENOMINADOR: hay una medicion, una calibracion y un cuadro distinto del 0',
+        A.n > 0 && A.cal !== null && A.cuadro === 5, JSON.stringify(A)]);
+
+      /* ── entrar al modo ── */
+      cineSoloEntrar();
+      await esp(560);
+      const cj = document.querySelector('[data-cine-solo]');
+      ex.push(['(C1) el modo abre su capa negra', !!cj, 'sin capa']);
+      if (cj) {
+        ex.push(['(C2) y es negra de verdad', getComputedStyle(cj).backgroundColor === 'rgb(0, 0, 0)',
+          'background=' + getComputedStyle(cj).backgroundColor]);
+        const cv = document.getElementById('cine-cv');
+        const r = cv.getBoundingClientRect();
+        const pO = cv.width / cv.height, pV = r.width / r.height;
+        ex.push(['(C3) el video NO se deforma', Math.abs(pO - pV) < 0.01,
+          'origen=' + (Math.round(pO*10000)/10000) + ' vista=' + (Math.round(pV*10000)/10000)]);
+        const vis = Array.prototype.filter.call(cj.querySelectorAll('button'),
+          x => getComputedStyle(x).display !== 'none' && x.getBoundingClientRect().height > 0);
+        ex.push(['(C4) y quedan CUATRO botones y ninguno mas', vis.length === 4,
+          'visibles=' + vis.length + ' [' + vis.map(x => x.title).join(' | ') + ']']);
+        ex.push(['(C5) con UNA barra de cuadros',
+          cj.querySelectorAll('input[type=range]').length === 1,
+          'range=' + cj.querySelectorAll('input[type=range]').length]);
+        const num = cj.querySelector('.cine-solo-num');
+        ex.push(['(C6) y un contador legible', !!(num && String(num.textContent).indexOf('/') > 0 &&
+          parseFloat(getComputedStyle(num).fontSize) >= 12),
+          'txt=' + (num ? num.textContent : '') + ' size=' + (num ? getComputedStyle(num).fontSize : '')]);
+        ex.push(['(C7) sin herramientas de medir a la vista',
+          getComputedStyle(document.getElementById('cine-med')).display === 'none',
+          'display del canvas de medicion=' + getComputedStyle(document.getElementById('cine-med')).display]);
+        ex.push(['(C8) sin capturar y sin columna',
+          !cj.querySelector('[id$="cine-med-cap"]') && !cj.querySelector('[id$="cine-der-slot"]'),
+          'hay capturar o columna adentro']);
+        ex.push(['(C9) y la capa no agrega un solo control con id',
+          cj.querySelectorAll('input[id],select[id],textarea[id]').length === 0,
+          'controles con id=' + cj.querySelectorAll('input[id],select[id],textarea[id]').length]);
+      }
+      /* ── 2.3 · salir vuelve al estado ── */
+      const D = est();
+      cineSoloSalir();
+      await esp(500);
+      const E = est();
+      ex.push(['(D1) salir cierra la capa', !document.querySelector('[data-cine-solo]'), 'la capa sigue']);
+      ex.push(['(D2) y el envoltorio de la imagen vuelve a su lugar', E.padre === 'cine-lienzo',
+        'padre=' + E.padre]);
+      ex.push(['(D3) lo medido, lo calibrado, el cuadro y la columna no cambian',
+        D.n === E.n && D.mm === E.mm && D.cal === E.cal && D.cuadro === E.cuadro &&
+        D.med === E.med && D.sinCol === E.sinCol,
+        'dentro=' + JSON.stringify(D) + ' despues=' + JSON.stringify(E)]);
+      /* ── 2.4 · la fila de reproducir deja de flotar ── */
+      const ov = document.getElementById('cine-ov');
+      ov.classList.add('cine-fs');
+      await esp(220);
+      const ctl = document.getElementById('cine-ctrl');
+      const gc = getComputedStyle(ctl);
+      ex.push(['(E1) en pantalla completa la fila de reproducir NO es absoluta',
+        gc.position !== 'absolute', 'position=' + gc.position]);
+      const rcv = document.getElementById('cine-cv').getBoundingClientRect();
+      const rct = ctl.getBoundingClientRect();
+      ex.push(['(E2) y no se superpone con la imagen',
+        rct.top >= rcv.bottom - 0.6 || rct.bottom <= rcv.top + 0.6,
+        'imagen ' + Math.round(rcv.top) + '-' + Math.round(rcv.bottom) + ' franja ' +
+        Math.round(rct.top) + '-' + Math.round(rct.bottom)]);
+      const num2 = document.getElementById('cine-num');
+      const ct2 = (typeof _medContraste === 'function')
+        ? _medContraste(_medLumDe(getComputedStyle(num2).color).L, _medLumDe('rgb(8,10,14)').L) : null;
+      ex.push(['(E3) y el contador se lee con 4,5:1 o mas sobre su franja', !!(ct2 && ct2 >= 4.5),
+        'contraste=' + (ct2 === null ? 'sin medidor' : Math.round(ct2 * 100) / 100) +
+        ' color=' + getComputedStyle(num2).color]);
+      ov.classList.remove('cine-fs');
+      await esp(160);
+      ex.push(['(E4) y en tamanio Normal el contador conserva su color de siempre',
+        getComputedStyle(num2).color === 'rgb(154, 163, 188)',
+        'color=' + getComputedStyle(num2).color]);
+      /* ── 2.5 · sin API no finge ── */
+      const g1 = ov.requestFullscreen, g2 = ov.webkitRequestFullscreen;
+      ov.requestFullscreen = null; ov.webkitRequestFullscreen = null;
+      const maxAntes = ov.classList.contains('cine-max');
+      cineFsToggle(); await esp(300);
+      ex.push(['(F1) sin la API de pantalla completa cae al tamanio grande',
+        !maxAntes && ov.classList.contains('cine-max'), 'max antes=' + maxAntes +
+        ' despues=' + ov.classList.contains('cine-max')]);
+      ex.push(['(F2) y no dice que esta en pantalla completa', !cineFsActiva(), 'cineFsActiva=true']);
+      cineFsToggle(); await esp(200);
+      ov.requestFullscreen = g1; ov.webkitRequestFullscreen = g2;
+      /* ── EL BORDE: cerrar el visor con el modo activo no puede dejar la capa en pantalla ──
+         Lo encontro la revision del propio diff: la capa es position:fixed y, sin pantalla
+         completa, se monta en el BODY, asi que cerrar el visor dejaba una capa NEGRA tapando la
+         aplicacion entera con el envoltorio de la imagen adentro. */
+      ov.requestFullscreen = null; ov.webkitRequestFullscreen = null;
+      cineSoloEntrar();
+      await esp(500);
+      ex.push(['(G0) DENOMINADOR: el modo esta activo y su capa en el body',
+        cineSoloActivo() && !!document.querySelector('[data-cine-solo]'),
+        'activo=' + cineSoloActivo()]);
+      cineCerrar();
+      await esp(400);
+      ex.push(['(G1) cerrar el visor sale del modo y no deja la capa en pantalla',
+        !cineSoloActivo() && !document.querySelector('[data-cine-solo]'),
+        'activo=' + cineSoloActivo() + ' capa=' + !!document.querySelector('[data-cine-solo]')]);
+      ex.push(['(G2) y el envoltorio de la imagen volvio a su lugar',
+        (document.getElementById('cine-recorte') || {}).parentNode
+          ? document.getElementById('cine-recorte').parentNode.id === 'cine-lienzo' : false,
+        'padre=' + ((document.getElementById('cine-recorte') || {}).parentNode
+          ? document.getElementById('cine-recorte').parentNode.id : 'sin padre')]);
+      ov.requestFullscreen = g1; ov.webkitRequestFullscreen = g2;
+      try { cineCerrar(); } catch (e) {}
+    } catch (e) { ex.push(['sin excepciones', false, String(e && e.message || e)]); }
+    window.alert = aOrig;
+    if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
+    else localStorage.setItem('cfg-guardar-imagenes', togPrev);
+    try { if (typeof cineSoloActivo === 'function' && cineSoloActivo()) cineSoloSalir(); } catch (e) {}
+    try { cineCerrar(); } catch (e) {}
+    return { extra: ex };
+  })();
+`);
+caso('TC-1091', 'Lote 15 (TAREA 3): las diez capas flotantes del visor se montan DENTRO del elemento en pantalla completa por un dueño unico, se reubican en los dos sentidos sin perder el foco ni lo tipeado, y la guarda de Escape las reconoce ahi', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; window.alert = () => {};
+    /* /!\ EL PUENTE DE DIALOGOS DEL ARNES ENVUELVE avisoProp, pedirProp y preguntaProp y
+       le pasa su texto al NATIVO que el caso tenga sustituido. Sin sustituir confirm y prompt,
+       preguntaProp abre un confirm NATIVO que bloquea la pagina para siempre: es la trampa que
+       este archivo documenta -«un caso que dispare la pregunta y no la conteste cuelga la bateria
+       entera»- y esta tanda la pago con una corrida. */
+    const cOrig = window.confirm; window.confirm = () => true;
+    const pOrig = window.prompt;  window.prompt  = () => null;
+    const togPrev = localStorage.getItem('cfg-guardar-imagenes');
+    let desc = null;
+    try {
+      if (typeof _cineCapaMontar !== 'function' || typeof _cineCapasReubicar !== 'function') {
+        return { extra: [['DENOMINADOR: este arbol trae el punto de montaje unico', false,
+          'sin _cineCapaMontar o sin _cineCapasReubicar']] };
+      }
+      localStorage.setItem('cfg-guardar-imagenes','0');
+      const mkJpeg = () => { const c = document.createElement('canvas'); c.width = 600; c.height = 500;
+        const g = c.getContext('2d'); g.fillStyle = '#0f0'; g.fillRect(0,0,600,500);
+        const bin = atob(c.toDataURL('image/jpeg').split(',')[1]);
+        const u = new Uint8Array(bin.length);
+        for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return u; };
+      const jpeg = mkJpeg();
+      _cineAbrir([{ nombre:'cap.dcm', cuadros:6,
+        d:{ frags:new Array(6).fill(jpeg), cols:600, filas:500, msCuadro:40, regiones:[] } }]);
+      await esp(360);
+      const ov = document.getElementById('cine-ov');
+
+      /* ── el destino SIN pantalla completa es el body, que es lo de hoy ── */
+      ex.push(['(A1) sin pantalla completa el destino de una capa es el body',
+        _cineCapaDestino() === document.body,
+        'destino=' + ((_cineCapaDestino() || {}).id || _cineCapaDestino().tagName)]);
+
+      /* ⚠️ LA PANTALLA COMPLETA REAL NO SE PUEDE PEDIR DESDE EL SUITE: requestFullscreen exige
+         un gesto del usuario Y la ventana al frente, y el arnes no la trae al frente. Se mide el
+         MECANISMO sustituyendo lo que el navegador DECLARA, que es exactamente lo que el dueño
+         unico lee; la pantalla completa de verdad la miden la sonda _probe_l15_t3 y la guia. */
+      desc = Object.getOwnPropertyDescriptor(Document.prototype, 'fullscreenElement');
+      Object.defineProperty(document, 'fullscreenElement', { get: () => ov, configurable: true });
+      ex.push(['(A2) DENOMINADOR: el navegador declara el visor en pantalla completa',
+        document.fullscreenElement === ov, 'fullscreenElement distinto']);
+      ex.push(['(A3) y entonces el destino pasa a ser ese mismo elemento',
+        _cineCapaDestino() === ov, 'destino=' + ((_cineCapaDestino() || {}).id || 'otro')]);
+
+      /* ── las capas abiertas con la pantalla completa puesta van ADENTRO ── */
+      const abrir = async (fn, sel, nom) => { try { fn(); } catch (e) {}
+        await esp(220);
+        const n = document.querySelector(sel);
+        return { nom: nom, hay: !!n, dentro: !!(n && ov.contains(n)) }; };
+      const r1 = await abrir(() => _medCalPedirMm(), '[data-med-calmm]', 'escala de la imagen');
+      ex.push(['(B1) el cuadro «Escala de la imagen» se monta DENTRO del elemento en pantalla completa',
+        r1.hay && r1.dentro, JSON.stringify(r1)]);
+      /* lo tipeado y el foco sobreviven a una reubicacion */
+      const inp = document.querySelector('[data-med-calmm="inp"]');
+      if (inp) { inp.focus(); inp.value = '12.5'; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+      ex.push(['(B2) DENOMINADOR: el campo quedo con 12.5 y enfocado',
+        !!(inp && inp.value === '12.5' && document.activeElement === inp),
+        'valor=' + (inp ? inp.value : '') + ' enfocado=' + (document.activeElement === inp)]);
+      /* ── la guarda de Escape la reconoce ahi, que es lo que la TAREA 3 tuvo que cerrar ── */
+      ex.push(['(B3) y la guarda de Escape del visor la reconoce como capa encima',
+        _cineCapaEncima() === true, '_cineCapaEncima=' + _cineCapaEncima()]);
+      /* ── 3.2 · se SALE de pantalla completa con la capa abierta ── */
+      /* /!\ SE LLAMA A cineFsSync, QUE ES EL DUEÑO, Y NO A _cineCapasReubicar DIRECTO: con la
+         llamada directa, sacarle la reubicacion a cineFsSync -que es por donde el evento del
+         navegador entra- pasaba en verde. Lo encontro una mutacion que sobrevivia. */
+      Object.defineProperty(document, 'fullscreenElement', { get: () => null, configurable: true });
+      cineFsSync();
+      await esp(200);
+      const n2 = document.querySelector('[data-med-calmm]');
+      const inp2 = document.querySelector('[data-med-calmm="inp"]');
+      ex.push(['(C1) al salir de pantalla completa la capa vuelve al body y no queda huerfana',
+        !!(n2 && n2.parentNode === document.body),
+        'padre=' + (n2 ? (n2.parentNode === document.body ? 'body' : (n2.parentNode.id || 'otro')) : 'sin capa')]);
+      ex.push(['(C2) y no pierde lo tipeado', !!(inp2 && inp2.value === '12.5'),
+        'valor=' + (inp2 ? inp2.value : 'sin campo')]);
+      /* ── 3.1 · y al volver a entrar se reubica, con el foco repuesto ── */
+      if (inp2) inp2.focus();
+      ex.push(['(C3) DENOMINADOR: el campo quedo enfocado antes de la mudanza',
+        document.activeElement === inp2, 'enfocado=' + (document.activeElement === inp2)]);
+      Object.defineProperty(document, 'fullscreenElement', { get: () => ov, configurable: true });
+      const movidas = _cineCapasReubicar();
+      await esp(200);
+      const n3 = document.querySelector('[data-med-calmm]');
+      const inp3 = document.querySelector('[data-med-calmm="inp"]');
+      ex.push(['(D1) al volver a entrar la capa se muda al elemento en pantalla completa',
+        movidas >= 1 && !!(n3 && ov.contains(n3)), 'movidas=' + movidas]);
+      ex.push(['(D2) con el foco repuesto y el valor intacto',
+        !!(inp3 && document.activeElement === inp3 && inp3.value === '12.5'),
+        'enfocado=' + (document.activeElement === inp3) + ' valor=' + (inp3 ? inp3.value : '')]);
+      /* ── los otros cinco caminos: ninguno queda afuera ── */
+      try { document.querySelectorAll('[data-cine-capa]').forEach(n => n.remove()); } catch (e) {}
+      const r2 = await abrir(() => _medInfoAbrir(Object.keys(_MED_INFO)[0]), '#med-info-ov', 'globo del panel');
+      /* /!\ EL PUENTE DEL ARNES SE DESARMA PARA ESTAS DOS, como hacen los seis casos que manejan
+         los carteles propios por gesto: avisoProp y preguntaProp estan envueltas y el puente
+         les pasa el texto al nativo, asi que con el puente armado NO montan su capa y no habria
+         nada que medir. Las otras cuatro no estan en el puente. */
+      __t.propPuenteOff();
+      const r3 = await abrir(() => avisoProp('prueba', 'prueba'), '[data-med-aviso]', 'aviso propio');
+      const r4 = await abrir(() => _medCalPedirVel('la primera marca'), '[data-med-calvel]', 'calibrar velocidad');
+      const r5 = await abrir(() => _vPickerLoop(_vistaA, [{ nombre:'a.dcm', cuadros:4 }, { nombre:'b.dcm', cuadros:4 }]),
+        '[data-vpicker]', 'selector de cineloop');
+      const r6 = await abrir(() => preguntaProp('prueba', ['prueba'], 'Si'), '[data-borr-conf]', 'pregunta propia');
+      [r2, r3, r4, r5, r6].forEach(r => {
+        ex.push(['(E) la capa «' + r.nom + '» se monta dentro', r.hay && r.dentro, JSON.stringify(r)]);
+      });
+      const fuera = Array.prototype.filter.call(document.querySelectorAll('[data-cine-capa]'),
+        n => !ov.contains(n)).length;
+      ex.push(['(E0) y NINGUNA capa abierta queda fuera del subarbol', fuera === 0, 'fuera=' + fuera]);
+      /* ── ni un id nuevo en los nodos de estas capas ── */
+      const ids = Array.prototype.reduce.call(document.querySelectorAll('[data-cine-capa]'),
+        (a, n) => a.concat(Array.prototype.map.call(n.querySelectorAll('input[id],select[id],textarea[id]'), x => x.id)), []);
+      ex.push(['(F1) y ningun campo de estas capas lleva id', ids.length === 0, 'ids=' + ids.join(',')]);
+    } catch (e) { ex.push(['sin excepciones', false, String(e && e.message || e)]); }
+    try { if (desc) Object.defineProperty(document, 'fullscreenElement', desc);
+      else delete document.fullscreenElement; } catch (e) {}
+    /* /!\ CADA CAPA SE CIERRA CON SU PROPIO CERRADOR ANTES DE BARRER, y es la leccion que esta
+       casa ya tiene escrita para el panel de Evidencia -- un caso que abre algo lo cierra antes de
+       devolver sus condiciones --. DOS de estas capas, el globo del panel de medicion y el aviso
+       propio, registran su Escape en fase de CAPTURA con stopImmediatePropagation, y ese oyente lo
+       retira SU cerrador y no el nodo: con un remove() pelado quedaban vivos y se comian el PRIMER
+       Escape de todo lo que corriera despues. Medido por biseccion: TC-1092 (F1) pasa 1/1 corrido
+       solo, pasa con TC-1089 y con TC-1090 delante, y sale ROJO con este caso delante. */
+    try { const _ok = document.getElementById('med-info-ok'); if (_ok) _ok.click(); } catch (e) {}
+    try { Array.prototype.forEach.call(document.querySelectorAll('[data-cine-capa]'), n => {
+      const _b = n.querySelector('button'); if (_b) { try { _b.click(); } catch (e) {} } }); } catch (e) {}
+    try { document.querySelectorAll('[data-cine-capa]').forEach(n => n.remove()); } catch (e) {}
+    window.alert = aOrig; window.confirm = cOrig; window.prompt = pOrig;
+    if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
+    else localStorage.setItem('cfg-guardar-imagenes', togPrev);
+    try { cineCerrar(); } catch (e) {}
+    /* /!\ Y UN BARRIDO DE Escape AL FINAL, porque un oyente de captura con
+       stopImmediatePropagation que no se retire se come el PRIMER Escape de todo lo que corra
+       despues, y este caso abre CINCO capas de las que TRES registran uno -- medido con un
+       centinela en scripts/_probe_l15_esc.mjs. Con el visor ya cerrado un Escape no hace nada,
+       asi que cinco son gratis y dejan la pizarra limpia. Medido: TC-1092 (F1) pasa 1/1 corrido
+       solo y salia rojo con este caso delante. */
+    for (let _i = 0; _i < 5; _i++) {
+      try { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); } catch (e) {}
+      await esp(40);
+    }
+    return { extra: ex };
+  })();
+`);
+caso('TC-1092', 'Lote 15 (TAREA 4): el cuadradito de orientacion no existe sin hallazgos y no mueve nada al aparecer, su cajon lista las causas a considerar con su ⓘ por fila, no escribe un solo campo y no publica conducta ni nombres de guia', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; window.alert = () => {};
+    try {
+      if (typeof oriFilas !== 'function' || typeof oriAbrir !== 'function') {
+        return { extra: [['DENOMINADOR: este arbol trae la orientacion por hallazgos', false,
+          'sin oriFilas o sin oriAbrir']] };
+      }
+      const set = (id, v) => { const e = document.getElementById(id); if (!e) return;
+        e.value = v; e.dispatchEvent(new Event('input', { bubbles: true }));
+        e.dispatchEvent(new Event('change', { bubbles: true })); };
+      const sel = (id, v) => { const e = document.getElementById(id); if (!e) return;
+        e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); };
+      const rc = id => { const n = document.getElementById(id); if (!n) return null;
+        const r = n.getBoundingClientRect();
+        return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; };
+      const censo = () => Array.prototype.map.call(
+        document.querySelectorAll('input[id],select[id],textarea[id]'), n => n.id).join('|');
+      try { showTab('informe'); } catch (e) {}
+      await esp(200);
+      /* /!\ SE SIEMBRA UN RESULTADO DE LA DIASTOLICA ANTES DE LIMPIAR, Y ES EL DENOMINADOR DE
+         (A1): ese global SOBREVIVE a los barridos de limpiarCampos -no es un input, ni un select,
+         ni un .calc-row span[id], ni termina en -aviso- y esa funcion no pasa por el embudo de
+         RECALC_MODULOS, asi que sin sembrarlo la escena arranca en null y (A1) pasa por suerte.
+         Lo destapo la mutacion 42, que quita la linea que lo pone en null y SOBREVIVIA. */
+      try { window._diastResult = { clave: 'g2', algoritmo: 'ase2025', ritmo: 'sinusal',
+                                    texto: 'siembra', textoSuma: null, badge: '' }; } catch (e) {}
+      const sembrado = !!(window._diastResult && window._diastResult.clave === 'g2');
+      try { limpiarCampos(true); } catch (e) {}
+      await esp(260);
+      const b = document.getElementById('ori-btn');
+      ex.push(['(A0) el boton existe en el marcado', !!b, 'sin ori-btn']);
+      ex.push(['(DENOM A) la escena sembro un resultado de la diastolica que activa fila',
+        sembrado === true, 'sembrado=' + sembrado]);
+      if (!b) { window.alert = aOrig; return { extra: ex }; }
+
+      /* ── 4.1 · sin nada que orientar NO existe ── */
+      ex.push(['(A1) con el formulario vacio no hay una sola fila', oriFilas().length === 0,
+        'filas=' + oriFilas().length]);
+      ex.push(['(A2) y el boton no se muestra', b.hidden === true, 'hidden=' + b.hidden]);
+      const vecinosAntes = ['frases-btn', 'indic-btn', 'cuad-btn', 'informe_texto'].map(rc);
+      const censoAntes = censo();
+
+      /* ── una fila ── */
+      sel('im_grado', '2');
+      oriSync(); await esp(240);
+      ex.push(['(B1) con una insuficiencia mitral moderada aparece UNA fila',
+        oriFilas().length === 1 && oriFilas()[0].e.clave === 'im',
+        'filas=' + JSON.stringify(oriFilas().map(f => f.e.clave))]);
+      ex.push(['(B2) y el boton se muestra', b.hidden === false, 'hidden=' + b.hidden]);
+      const vecinosDesp = ['frases-btn', 'indic-btn', 'cuad-btn', 'informe_texto'].map(rc);
+      ex.push(['(B3) sin mover un solo elemento de la pantalla',
+        JSON.stringify(vecinosAntes) === JSON.stringify(vecinosDesp),
+        'antes=' + JSON.stringify(vecinosAntes) + ' despues=' + JSON.stringify(vecinosDesp)]);
+      const rb = rc('ori-btn'), ri = rc('indic-btn');
+      ex.push(['(B4) centrado justo debajo del boton Evidencia',
+        Math.abs((rb[0] + rb[2] / 2) - (ri[0] + ri[2] / 2)) <= 1 && Math.abs(rb[1] - (ri[1] + ri[3])) <= 2,
+        'boton=' + JSON.stringify(rb) + ' evidencia=' + JSON.stringify(ri)]);
+      ex.push(['(B5) se ve de 12 px, sin texto ni numero',
+        rb[2] === 12 && rb[3] === 12 && String(b.textContent).trim() === '',
+        'caja=' + rb[2] + 'x' + rb[3] + ' texto=' + JSON.stringify(b.textContent)]);
+      const ta = getComputedStyle(b, '::after');
+      ex.push(['(B6) con area tactil de 26 px, declarada por no solaparse con Evidencia',
+        parseFloat(ta.width) >= 26 && parseFloat(ta.height) >= 26,
+        'area=' + ta.width + 'x' + ta.height]);
+      ex.push(['(B7) y dice cuantas filas tiene en su title y su aria-label',
+        String(b.title).indexOf('1 hallazgo') > 0 && String(b.getAttribute('aria-label')).indexOf('1 hallazgo') > 0,
+        'title=' + b.title]);
+
+      /* ── 4.3 · la IP LEVE no activa nada ── */
+      sel('ip_grado', 'Leve');
+      oriSync(); await esp(180);
+      ex.push(['(C1) la insuficiencia pulmonar LEVE no agrega ninguna fila',
+        oriFilas().length === 1, 'filas=' + JSON.stringify(oriFilas().map(f => f.e.clave))]);
+      /* ── la diastolica incompleta tampoco, y el grado si ── */
+      window._diastResult = { clave: 'incompleto' };
+      oriSync(); await esp(140);
+      const hayD = () => oriFilas().filter(f => f.e.clave === 'diast').length;
+      ex.push(['(C2) la diastolica «incompleto» no activa su fila', hayD() === 0, 'filas diast=' + hayD()]);
+      window._diastResult = { clave: 'normal' };
+      oriSync(); await esp(120);
+      ex.push(['(C3) ni «normal»', hayD() === 0, 'filas diast=' + hayD()]);
+      window._diastResult = { clave: 'g2' };
+      oriSync(); await esp(140);
+      ex.push(['(C4) y el grado II SI la activa', hayD() === 1, 'filas diast=' + hayD()]);
+      /* ── el strain, con su control negativo ── */
+      set('sgl_gls', '-22');
+      oriSync(); await esp(180);
+      const hayS = () => oriFilas().filter(f => f.e.clave === 'sgl').length;
+      ex.push(['(C5) un strain normal no activa su fila', hayS() === 0, 'filas sgl=' + hayS()]);
+      set('sgl_gls', '-12');
+      oriSync(); await esp(180);
+      ex.push(['(C6) y uno anormal si', hayS() === 1, 'filas sgl=' + hayS()]);
+
+      /* ── mas hallazgos y el cajon ── */
+      set('sexo', 'M'); set('peso', '80'); set('talla', '175');
+      set('fevi', '35'); set('ddfvi', '68'); set('siv', '14'); set('ppvi', '14');
+      sel('ia_grado', '4'); sel('it_grado', '2'); set('tapse', '12');
+      try { calcVI(); } catch (e) {}
+      oriSync(); await esp(300);
+      const nF = oriFilas().length;
+      ex.push(['(D0) DENOMINADOR: con varios hallazgos hay mas de una fila', nF >= 6, 'filas=' + nF]);
+      b.click();
+      await esp(320);
+      const cj = document.querySelector('[data-ori-cajon]');
+      ex.push(['(D1) el cajon abre', !!cj, 'sin cajon']);
+      if (cj) {
+        ex.push(['(D2) es un dialogo y NO es modal, para poder seguir escribiendo el informe',
+          cj.getAttribute('role') === 'dialog' && !cj.getAttribute('aria-modal'),
+          'role=' + cj.getAttribute('role') + ' aria-modal=' + cj.getAttribute('aria-modal')]);
+        ex.push(['(D3) con CUATRO columnas y una fila por hallazgo',
+          cj.querySelectorAll('thead tr')[0].children.length === 4 &&
+          cj.querySelectorAll('tbody tr').length === nF,
+          'columnas=' + cj.querySelectorAll('thead tr')[0].children.length +
+          ' filas=' + cj.querySelectorAll('tbody tr').length]);
+        const enc = Array.prototype.map.call(cj.querySelectorAll('thead tr')[0].children, t => t.textContent);
+        ex.push(['(D4) y los cuatro encabezados son los acordados',
+          enc.join('|') === 'Hallazgo|Causas a considerar|Qué preguntar o buscar|Qué aporta el eco',
+          'encabezados=' + enc.join('|')]);
+        ex.push(['(D5) los dos grupos estan',
+          Array.prototype.map.call(cj.querySelectorAll('.ori-grupo'), n => n.textContent).join('|')
+            === 'Cavidades y función|Válvulas — causas de la lesión',
+          'grupos=' + Array.prototype.map.call(cj.querySelectorAll('.ori-grupo'), n => n.textContent).join('|')]);
+        ex.push(['(D6) cada fila lleva su pastilla con el dato del paciente',
+          cj.querySelectorAll('.ori-dato').length === nF,
+          'pastillas=' + cj.querySelectorAll('.ori-dato').length]);
+        const gs = Array.prototype.map.call(cj.querySelectorAll('[data-vinfo]'), n => n.getAttribute('data-vinfo'));
+        ex.push(['(D7) y su ⓘ, registrado en VINFO', gs.length === nF &&
+          gs.every(k => !!(typeof VINFO !== 'undefined' && VINFO[k])),
+          'globos=' + gs.length + ' [' + gs.join(',') + ']']);
+        ex.push(['(D8) con el pie fijo',
+          String((cj.querySelector('.ori-pie') || {}).textContent) ===
+          'No constituye recomendación terapéutica. No forma parte del informe ni del PDF.',
+          'pie=' + String((cj.querySelector('.ori-pie') || {}).textContent).slice(0, 80)]);
+        /* 4.4 · ni conducta ni nombres de guia en pantalla */
+        const txt = String(cj.textContent || '').toLowerCase();
+        const PROH = ['indicad', 'se recomienda', 'tratamiento', 'clase i', 'clase ii',
+                      'nivel de evidencia', 'anticoagul', 'debe iniciar', 'conducta'];
+        const malas = PROH.filter(p => txt.indexOf(p) >= 0);
+        ex.push(['(D9) ninguna palabra de conducta ni de tratamiento', malas.length === 0,
+          'encontradas=' + malas.join(', ')]);
+        const txtC = String(cj.textContent || '');
+        const GU = ['ESC', 'AHA', 'ACC', 'ASE', 'EACVI', 'folio', 'J Am Coll', 'Eur Heart'];
+        const guias = GU.filter(g => txtC.indexOf(g) >= 0);
+        ex.push(['(D10) y ningun nombre de guia ni folio fuera del globo', guias.length === 0,
+          'encontrados=' + guias.join(', ')]);
+        ex.push(['(D11) el cajon no agrega un solo control con id',
+          cj.querySelectorAll('input[id],select[id],textarea[id]').length === 0,
+          'controles=' + cj.querySelectorAll('input[id],select[id],textarea[id]').length]);
+      }
+      /* 4.5 · no escribe nada */
+      ex.push(['(E1) abrirlo no agrega ni quita un solo campo del formulario',
+        censo() === censoAntes, 'el censo cambio']);
+      /* 4.2 · se sigue escribiendo en el informe */
+      const inf = document.getElementById('informe_texto');
+      if (inf) { inf.focus(); inf.value = 'prueba'; inf.dispatchEvent(new Event('input', { bubbles: true })); }
+      ex.push(['(E2) con el cajon abierto el informe sigue recibiendo lo tipeado',
+        !!(inf && document.activeElement === inf && inf.value === 'prueba') &&
+        !!document.querySelector('[data-ori-cajon]'),
+        'enfocado=' + (inf ? (document.activeElement === inf) : 'sin textarea') +
+        ' cajon=' + !!document.querySelector('[data-ori-cajon]')]);
+      /* el globo de una fila abre y cita su fuente */
+      const g1 = document.querySelector('[data-ori-cajon] [data-vinfo]');
+      if (g1) { g1.click(); await esp(260);
+        const card = document.getElementById('vinfo-card');
+        const t = card ? String(card.textContent || '') : '';
+        ex.push(['(E3) el ⓘ de una fila abre y cita autor, revista y año',
+          t.indexOf('No se pudo construir') < 0 && t.indexOf('20') > 0 && t.length > 80,
+          'tarjeta=' + t.slice(0, 110)]);
+        ex.push(['(E4) y dice que no es recomendacion terapeutica',
+          t.indexOf('No constituye recomendaci') >= 0, 'sin el descargo']);
+        try { vInfoCerrar(); } catch (e) {} await esp(140); }
+      /* las tres formas de cierre */
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await esp(240);
+      ex.push(['(F1) Escape cierra el cajon', !document.querySelector('[data-ori-cajon]'), 'sigue abierto']);
+      b.click(); await esp(240);
+      const x = document.querySelector('[data-ori-cajon] .ori-cab button');
+      if (x) x.click();
+      await esp(220);
+      ex.push(['(F2) la X tambien', !document.querySelector('[data-ori-cajon]'), 'sigue abierto']);
+      b.click(); await esp(240);
+      document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      await esp(240);
+      ex.push(['(F3) y tocar afuera tambien', !document.querySelector('[data-ori-cajon]'), 'sigue abierto']);
+      /* 4.5 · «Nuevo estudio» lo deja sin existir */
+      try { limpiarCampos(true); } catch (e) {}
+      window._diastResult = null;
+      oriSync(); await esp(280);
+      ex.push(['(G1) tras «Nuevo estudio» no queda ninguna fila y el boton no se muestra',
+        oriFilas().length === 0 && b.hidden === true,
+        'filas=' + oriFilas().length + ' hidden=' + b.hidden]);
+      ex.push(['(G2) y su pintor esta en el registro de espejos vivos',
+        ESPEJOS_VIVOS().indexOf('oriSync') >= 0, 'no esta en ESPEJOS_VIVOS']);
+      ex.push(['(G3) y la masa del VI tiene un dueño unico que calcVI consume',
+        typeof _viMasaDevereux === 'function' &&
+        Math.abs(_viMasaDevereux(68, 14, 14) - 475.092928) < 0.001,
+        'masa=' + (typeof _viMasaDevereux === 'function' ? _viMasaDevereux(68, 14, 14) : 'sin dueño')]);
+    } catch (e) { ex.push(['sin excepciones', false, String(e && e.message || e)]); }
+    window.alert = aOrig;
+    try { if (typeof oriCerrar === 'function') oriCerrar(); } catch (e) {}
+    try { window._diastResult = null; limpiarCampos(true); } catch (e) {}
+    return { extra: ex };
   })();
 `);
 
