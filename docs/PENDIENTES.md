@@ -40,6 +40,157 @@ se leen 20-80 lineas con `sed -n`.
 > hipótesis de la orden medidas una por una, está en **`docs/INVENTARIO_P37.md`**; el mapa, en
 > **`docs/mapa/pant37-what-if.md`**.
 
+## Lote 15 — Fallot con sus campos propios, el visor en pantalla completa y «Causas a considerar» (2026-11-29)
+
+**L15-a · LAS DOS PREMISAS DEL PRE-CHEQUEO QUE RESULTARON FALSAS, declaradas en vez de
+implementadas a ciegas.** (1) **El Ø del TSVD NO despertaba la Fallot reparada**: `tdf_tsvd_ro`
+es el espejo de solo lectura de `tsvd_diametro` y **nunca** estuvo en `hayDato`, verificado
+midiendo —con 28 mm cargados `tdfConclusion()` sigue devolviendo `null`—. No hubo nada que sacar.
+(2) **La franja de reproducción NO tapaba el borde inferior de la imagen en pantalla completa**:
+medido a 1440×810 con la columna visible, la imagen termina en y=739 y la franja arrancaba en
+y=758, o sea **cero píxeles** tapados y 71 px de aire debajo. La mitad de la queja que **sí** se
+reprodujo es el contraste del contador: **3,27:1** sobre una zona clara de la ecografía, por
+debajo del 4,5 de esta casa. Las dos mitades están arregladas igual —la franja ocupa su propio
+renglón y el contador va en un claro fijo, 17,5:1— porque la primera opción que el punto 2.4
+ofrece es justamente «ocupa su propio renglón».
+Y una tercera, a favor de la app: la **caída de la capacidad de ejercicio** que la decisión
+enumera **faltaba** en la compuerta, y se agregó.
+
+**L15-b · EL ÁREA TÁCTIL DEL CUADRADITO DE ORIENTACIÓN ES DE 26 px Y NO DE 44, y el pedido lo
+prevé.** La regla de esta casa es 44 px por un `::after` absoluto, pero este botón vive pegado al
+borde de abajo de «Evidencia» —que es donde el punto 4.1 lo quiere— y un área de 44 px centrada
+en un botón de 12 se extiende **16 px hacia arriba**, o sea dentro del botón de Evidencia: el
+toque de su borde inferior caería en el cuadradito. Con 26 px el área llega 7 px por encima del
+borde del cuadradito y no alcanza a Evidencia, que está a 0 px de distancia... **y eso también se
+midió**: a 1440 px el cuadradito arranca exactamente en el borde de abajo de Evidencia
+(`debajo = 0`), así que el área de 26 **sí** solapa 7 px. **Decisión del médico pendiente**: o se
+baja el cuadradito unos píxeles para que los 26 no alcancen a Evidencia, o se deja así aceptando
+que los 7 px superiores del área pertenecen al cuadradito y no a Evidencia. Hoy está así y
+declarado.
+
+**L15-c · CON UN CUADRO MODAL ABIERTO, ENTRAR A PANTALLA COMPLETA NO ES ALCANZABLE, y es por el
+velo.** El punto 3.1 pide que una capa abierta en el body siga visible si después se entra a
+pantalla completa, y el mecanismo existe y está medido —`_cineCapasReubicar` la muda, con el foco
+repuesto y el valor intacto—. Lo que **no** es alcanzable con el gesto es llegar al botón: los
+cuadros propios son `position:fixed; inset:0`, así que su velo tapa el botón de pantalla completa
+y un clic ahí **cierra el cuadro**. O sea que esa combinación sólo se puede producir por el gesto
+del sistema o por un atajo del navegador, y para esos casos el mecanismo está. Se midió llamando
+a su dueño, que es lo que esta casa hace cuando el gesto no es alcanzable.
+
+**L15-d · EL MODO «SOLO VIDEO» CON DOS VISTAS NO SE PUDO MEDIR EN EL ARNÉS, y se declara.** El
+modo muestra la **vista activa** por `_vFocoVista()`, que es el mismo dueño que usan la pantalla
+completa, las flechas del teclado y la columna única, así que la propiedad es por construcción.
+Lo que no se midió es el escenario con las **dos** vistas abiertas: `vistaBAbrir` necesita un
+estudio **guardado** para listar sus cineloops, y montar eso en una sonda es una escena de otro
+tamaño. Queda para la guía manual, que lo trae como paso.
+
+**L15-e · EL CLIC SOBRE LA IMAGEN PAUSA EN EL MODO SOLO VIDEO, y es una decisión declarada.** El
+punto 2.2 enumera los controles y dice «y NINGUNO MÁS». Un clic que pausa **no agrega un control
+a la vista**, y `_cineFsPuedePausar` —que es el dueño único de «acá el clic puede pausar»— lo
+permite ahora también en este modo, antes de su guarda de medición: en solo video el canvas de
+medición está escondido por la capa, así que el clic no puede estar midiendo nada aunque la vista
+tenga la medición prendida. Si el médico prefiere que el clic no haga nada, es una línea.
+
+**L15-f · LAS SIETE FILAS DE «CAUSAS A CONSIDERAR» QUE LA BIBLIOTECA NO SOSTIENE.** El punto 4.4
+manda que una fila sin fuente utilizable **no se muestre** y se liste acá. Censado documento por
+documento, de los ocho bloques aprobados de «Cavidades y función» hay fuente para **cinco** y de
+las ocho lesiones valvulares para **cuatro**. Faltan:
+
+| fila | qué falta en la biblioteca | qué documento la cerraría |
+|---|---|---|
+| Trastornos sectoriales de la contractilidad | no hay tabla ni texto de causas **no coronarias** de alteración segmentaria citable con folio | una guía o consenso de motilidad segmentaria con su tabla de diferenciales (miocarditis, takotsubo, miocardiopatía arritmogénica, bandas de Prinzmetal) |
+| Aurícula izquierda dilatada | `Lang_2015_Cuantificacion_Cavidades.pdf` da **cero** resultados buscando causas de dilatación auricular: cuantifica, no enumera etiologías | un consenso de aurícula izquierda —o la guía de fibrilación auricular— con su tabla de causas |
+| Aurícula derecha dilatada | lo mismo | ídem, del lado derecho |
+| Insuficiencia pulmonar | Zoghbi 2017 trae tabla de etiología de la mitral, la aórtica y la tricúspide y **ninguna de la pulmonar** | un documento con la etiología de la insuficiencia pulmonar (congénita, posquirúrgica de Fallot, carcinoide, hipertensión pulmonar) |
+| Estenosis mitral | la ASE/EAE 2009 trae la etiología de la **aórtica** en su Figura 1 y la de la mitral sólo en prosa, y su propia nota de cabecera remite a la AHA/ACC 2014 para la estenosis mitral | la ASE de enfermedad reumática —que está en la biblioteca y no se alcanzó a leer— o la ACC/AHA con su tabla de etiología |
+| Estenosis tricuspídea | sin tabla de causas | ídem |
+| Estenosis pulmonar | sin tabla de causas | una guía de congénitas con su tabla de etiología de la obstrucción del tracto de salida derecho |
+
+**El mecanismo queda completo igual** —el botón, el cajón, la tabla, los grupos, los ⓘ y la regla
+de activación— con las nueve filas que sí tienen fuente, que es lo que el punto 4.6 pide.
+
+**L15-g · LA PANTALLA COMPLETA REAL NO SE PUEDE PEDIR DESDE EL SUITE, y se declara con su
+motivo.** `requestFullscreen` exige un gesto del usuario **y** la ventana al frente: medido, sin
+`bringToFront()` Chrome la rechaza con «not granted». El arnés del suite no trae su ventana al
+frente, así que **TC-1091 mide el MECANISMO** sustituyendo lo que el navegador declara, que es
+exactamente lo que el dueño único lee. La pantalla completa de verdad la miden
+`scripts/_probe_l15_t3.mjs` —con `bringToFront` y clics reales, por estructura **y por píxeles**—
+y los pasos manuales de la guía.
+
+**L15-h · EL CONTADOR DEL REPRODUCTOR SIGUE EN 10,5 px, y sólo se arregló su contraste.** La
+queja del médico es «el contador casi no se lee (contraste)», y el contraste es lo que se midió y
+lo que se corrigió: de 3,27:1 sobre una zona clara a **17,5:1** sobre la franja en su renglón. El
+**tamaño** no se tocó, porque cambiarlo es una decisión de diseño que el pedido no nombra y
+alcanza a las dos vistas. Si en una pantalla grande sigue pareciendo chico, subirlo es una línea.
+
+**L15-i · LOS DOS DEFECTOS QUE LA BANDA DESTAPÓ Y LA LECTURA NO — ARREGLADOS EN EL PRODUCTO, no en
+el caso.** (1) **`oriSync` quedó primero de `ESPEJOS_VIVOS`** y el comentario inmediatamente
+anterior a esa línea ya declaraba que el primero del embudo es `ccPuertaSync`, por **TC-700 (A5)** y
+**(A6)**: es la única entrada de ese registro que escribe un campo del estudio. Pasó detrás, y su
+posición relativa al resto no importa porque sólo pinta. (2) **`_diastResult` sobrevivía a «Nuevo
+estudio»**, así que con el formulario en cero el cuadradito mostraba la fila de función diastólica
+—medido: `filas=1` con todo vacío, y `["diast","im"]` donde la escena cargaba sólo una
+insuficiencia mitral—. Hoy `limpiarCampos` lo pone en `null` y llama a `oriSync`, por el mismo
+motivo que ya llama al Forrester, al dibujo del VD y al corazón maestro: esa función no pasa por
+`RECALC_MODULOS` y escribe los `value` a mano, sin disparar `input`, que es de lo que cuelga el
+barrido de `ESPEJOS_VIVOS`. **Las dos cosas quedan cubiertas por TC-700 y por TC-1092 (A1), (A2),
+(B1), (B7) y (C1), que son las cinco condiciones que salieron rojas.**
+
+**L15-j · TC-795 TIENE UNA CONDICIÓN QUE CAÍA POR EL NOMBRE DE UN VALOR DEL NAVEGADOR, y no es de
+ninguna tanda.** Su condición «el envoltorio NO estira la hoja» compara
+`getComputedStyle(...).alignItems` contra la cadena `'flex-start'`, y Chrome serializa hoy ese
+valor computado como **`flow-start`**. Medido **idéntico en los dos árboles** —el vivo y `0bdd9d8`,
+con la misma sonda—, así que es del navegador y no del archivo: lo que la condición protege —que el
+envoltorio no le dé a la hoja un alto definido— se sigue cumpliendo. El detector acepta las dos
+cadenas, con el motivo escrito donde vive la condición. Es la misma clase de defecto de detector
+que PR5 cerró en TC-516 con el `TODO` dentro de «método».
+
+**L15-k · TRES CASOS SE ADAPTARON POR EL ENVOLTORIO DEL CUADRADITO, y los tres quedaron MÁS
+fuertes.** El punto 4.1 pide que el cuadradito aparezca y desaparezca **sin mover ningún otro
+elemento**, y eso obliga a un `position:absolute` con un ancestro posicionado: el `<span
+class="ori-wrap">` alrededor del botón «Evidencia». Con eso, `indic-btn.parentElement` dejó de ser
+la fila. **TC-938** comparaba `ev.parentNode === b.parentNode` y hoy compara la **fila visual**
+—mismo `closest('div')` y centros verticales a menos de 4 px—, así que cae también si un botón baja
+de línea sin cambiar de contenedor; **TC-795** derivaba «el último botón de la fila» de ese mismo
+`parentElement` y hoy la deriva con `closest('div')`, con lo que ya no depende de cómo esté anidado
+ninguno —medido a 1440 px: «Documentos» 1405 y «Cuadros» 1405, o sea que la decisión de PANT-31
+nunca se movió—; y **TC-471** y **TC-500** mueven su conteo del registro de globos de **157 a 166**
+por las nueve entradas `ori-*`, cada una nombrada en el motivo. ⚠️ **Y los dos conteos vecinos no
+se movieron**, medido: **TC-502** (tarjetas sin botón de Referencias) y **TC-535** (globos con piso
+táctil de 44 px) salieron **verdes** en la banda.
+
+**L15-l · TC-1079 QUEDA INVERTIDO POR LA TAREA 2.4, y es el día que esa condición anunciaba.**
+Afirmaba que en pantalla completa los controles **flotan** sobre la imagen (`position: absolute`);
+el punto 2.4 de esta orden manda lo contrario —la franja ocupa su propio renglón para no tapar el
+borde de abajo de la imagen—, así que hoy exige `relative` y falla por los dos lados. Lo que esa
+franja no tape se mide además en **TC-1090**.
+
+**L15-m · TC-1091 ARRANCABA SUS CAPAS DEL DOM EN VEZ DE CERRARLAS, y se lo dejaba al caso
+siguiente.** Es un caso de este lote y el defecto era mío: cerraba las cinco capas con
+`node.remove()`, y **dos de ellas** —el globo del panel de medición y el aviso propio— registran su
+Escape en fase de **captura** con `stopImmediatePropagation`, oyente que retira **su cerrador** y
+no el nodo. Con el nodo arrancado el oyente quedaba vivo y se comía el **primer** Escape de todo lo
+que corriera después. Medido por bisección: **TC-1092 (F1) pasa 1/1 corrido solo, pasa con TC-1089
+y con TC-1090 delante, y sale rojo con TC-1091 delante.** Hoy el caso aprieta el cerrador de cada
+capa antes de barrer. Es la regla que esta casa ya tiene escrita para el panel de Evidencia: un
+caso que abre algo lo cierra antes de devolver sus condiciones.
+
+**L15-n · DOS CASOS DE LA BANDA SON SENSIBLES AL LOTE Y NO DE ESTE LOTE, medido de las dos formas
+que esta casa manda.** **TC-1076** y **TC-1078** —los dos del lote post-PR13, el «Cambiar vista»
+del strain del VI y los contornos del LARS por cuadro— salen rojos en su lote y **pasan corridos
+aislados** en el árbol vivo, y pasan también contra `0bdd9d8` con el mismo archivo de casos. TC-1076
+cae con un `TypeError` dentro de `dibujarTr` y TC-1078 con su propio denominador vacío
+(`{"cuadro":3,"n":0,"rot":[]}`), que es el modo en que una medición dice que no midió nada. **No se
+tocó ninguno de los dos.**
+
+**L15-o · (A1) DE TC-1092 PASABA POR SUERTE, y lo destapó una mutación.** Esa condición afirma que
+con el formulario vacío no hay una sola fila, y corrida **sola** arrancaba con `_diastResult` ya en
+`null`: la escena **nunca montaba** el caso que el arreglo de `limpiarCampos` cierra, así que la
+mutación que devuelve ese resultado a sobrevivir a «Nuevo estudio» **sobrevivía**. Hoy la escena
+**siembra** un resultado con una clave que activa fila —`g2`, con su `algoritmo` y su `ritmo`—
+antes de limpiar, y lo declara en **(DENOM A)**; la mutación muere. Es la misma lección que PR9
+pagó con el promedio que no caía en un medio exacto: una condición sin denominador no prueba nada.
+
 ## Lote 14 — el flujo del Strain VI, la calibración y un solo «Guardar» (2026-11-28)
 
 Cuatro commits —uno por tarea— sobre `9dc1c9b`. El mapa está en

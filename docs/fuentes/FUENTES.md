@@ -1,5 +1,55 @@
 <!-- registro armado sobre 5137c30, 2026-10-01; los números de línea no se guardan a propósito -->
 
+## El lote 15 (2026-11-29) — las nueve fuentes de «Causas a considerar», leídas con su folio
+
+Las nueve filas del cajón de orientación por hallazgos salen **sólo** de la biblioteca de
+fuentes, y cada una con su fuente verificada. **Los folios viven acá y NO en la pantalla**: el
+ⓘ de cada fila cita autor, revista y año, por la regla de textos de esta casa (la única
+excepción en pantalla es la línea de fuente de Referencias).
+
+### Las siete reglas de folio, comprobadas en el pie o el encabezado IMPRESO
+
+| fuente | archivo | hojas | regla | comprobada en |
+|---|---|---|---|---|
+| Japp 2016 (miocardiopatía dilatada) | `11_Miocardiopatias/DCM-Diagnosis-and-Evaluation-JACC-2016.pdf` | 15 | folio = hoja + 2995 | hojas 2 → 2997, 3 → 2998, 4 → 2999 y 15 → 3010 |
+| ESC 2023 miocardiopatías (inglés) | `11_Miocardiopatias/ehad194.pdf` | 152 | folio = hoja + 3502 | hojas 4 → 3506, 5 → 3507, 47 → 3549, 49 → 3551 y 51 → 3553 |
+| HFA-PEFF 2019 (Pieske) | `02_Diastolica/HFA PEFF Pieske ESC 2019.pdf` | 21 | folio = hoja + 3296 | hojas 3 → 3299, 10 → 3306, 11 → 3307 y 12 → 3308 |
+| Strain 2025 (Thomas) | `17- Doppler tisular y strain/Strain-2025-Guideline-2.pdf` | 36 | folio = hoja + 984 | hojas 11 → 995 y 13 → 997 (y coincide con la regla que `CLAUDE.md` ya declara) |
+| ASE 2025 corazón derecho (Mukherjee) | `03_VD_y_corazon_derecho/ASE-Right-Heart-Guidelines-May-2025.pdf` | 46 | folio = hoja + 140 | hojas 1 → 141, 9 → 149, 27 → 167, 29 → 169, 39 → 179, 43 → 183 y 45 → 185 |
+| Zoghbi 2017 (regurgitación valvular) | `04_Valvulopatias/Zoghbi_2017_Regurgitacion_Valvular.pdf` | 69 | folio = hoja + 302 | hojas 17 → 319, 33 → 335 y 44 → 346 |
+| ASE/EAE 2009 (Baumgartner, estenosis) | `04_Valvulopatias/2009_Echo-Assessment-of-Valve-Stenosis_note_added.pdf` | 23 | folio = hoja | hojas 3 → 3, 9 → 9, 11 → 11 y el «2» del pie de la hoja 2 |
+
+### Las nueve filas, con su tabla o figura y su folio
+
+| fila del cajón | fuente | tabla o figura | hoja | folio |
+|---|---|---|---|---|
+| VI dilatado con FEVI reducida | Japp 2016 | **Tabla 1** «Causes of DCM» (Cause / Examples / Routine Work-Up) | 3 | **2998** |
+| — sus preguntas | ESC 2023 | **Tabla 6** «Examples of signs and symptoms that should raise the suspicion of specific aetiologies, grouped according to cardiomyopathy phenotype» | 20 | **3522** |
+| Hipertrofia o remodelado del VI | ESC 2023 | **Tabla 18** «Echocardiographic features that suggest specific aetiologies in hypertrophic cardiomyopathy» (Finding / Specific diseases to be considered) | 49 | **3551** |
+| Función diastólica alterada | HFA-PEFF 2019 | **Tabla 2** «Potential specific aetiologies underlying heart failure with preserved ejection fraction-like syndromes in Step 4 (F2)» | 6 | **3302** |
+| Strain longitudinal global anormal | Strain 2025 | **Figura 6** «Use of LV strain patterns to determine etiology of LV hypertrophy and HF» y las declaraciones de consenso de esa hoja | 12 | **996** |
+| Disfunción sistólica del VD | ASE 2025 | el texto del índice de excentricidad: sobrecarga de volumen (insuficiencia pulmonar o tricuspídea significativa, comunicación interauricular, drenaje venoso pulmonar anómalo) contra sobrecarga de presión | 6 | **146** |
+| Insuficiencia mitral | Zoghbi 2017 | **Tabla 5** «Etiology of primary and secondary MR» | 17 | **319** |
+| Insuficiencia aórtica | Zoghbi 2017 | **Tabla 9** «Etiology and mechanisms of AR» | 33 | **335** |
+| Insuficiencia tricuspídea | Zoghbi 2017 | **Tabla 12** «Etiology of TR» | 44 | **346** |
+| Estenosis aórtica | ASE/EAE 2009 | **Figura 1** «Aortic stenosis aetiology: morphology of calcific AS, bicuspid valve, and rheumatic AS» | 2 | **2** |
+
+⚠️ **LA DE LA HIPERTROFIA SE CITA DE LA EDICIÓN INGLESA Y NO DE LA TRADUCCIÓN.** La española
+(`Arbelo_2023_Miocardiopatias.pdf`) numera esa misma tabla como **Tabla 18** en su hoja 53, y en
+la inglesa la **Recommendation Table 18** es otra cosa —recomendaciones de tratamiento de la
+obstrucción— mientras la tabla de hallazgos es la **Table 18** de la hoja 49. Se citó la inglesa,
+que es la regla de esta casa desde que la traducción de la SEC se comió una palabra en la ESC 2025.
+
+⚠️ **LO QUE NO TIENE FUENTE EN LA BIBLIOTECA, Y POR ESO NO SE MUESTRA.** Censado documento por
+documento: **trastornos sectoriales de la contractilidad**, **aurícula izquierda**, **aurícula
+derecha**, **insuficiencia pulmonar**, **estenosis mitral**, **estenosis tricuspídea** y
+**estenosis pulmonar** no tienen en la biblioteca una tabla, una figura ni un texto de CAUSAS que
+se pueda citar con su folio. `Lang_2015_Cuantificacion_Cavidades.pdf` da **cero** resultados
+buscando causas de dilatación auricular, y Zoghbi 2017 trae tabla de etiología de la mitral, la
+aórtica y la tricúspide y **ninguna de la pulmonar**. Las siete filas quedan declaradas en
+`docs/PENDIENTES.md` → **L15-f**, con el documento que haría falta para cada una.
+
+
 ## La tanda PANT-36 (2026-11-11) — las dos guías de congénitas del adulto, leídas en imagen
 
 Los quince resúmenes de congénitas de Referencias salen **sólo** de estas dos, que es lo que B2

@@ -1,3 +1,41 @@
+## Lote 15 — Fallot con sus campos propios, el visor en pantalla completa y «Causas a considerar» (2026-11-29)
+
+**Sello** `v20261129-0017` · **md5** `3eb7d8e6` · **198.727** líneas · línea base `0bdd9d8`
+(sello `v20261128-1550`, md5 `c4b55dec`).
+**Siete commits —uno por tarea, uno de cierre de la TAREA 3, el que cierra lo que la banda
+destapó y el de documentación. Sin push: lo corre Maicol.**
+
+Cuatro cosas que salieron de probar el sitio y de una demo de diseño aprobada.
+
+| lo reportado | qué se midió | qué se hizo |
+|---|---|---|
+| la Fallot reparada se despierta con datos que no son suyos | **confirmado, y por DOS puertas**: con sólo `vp_vmax = 1 m/s`, `calcVP()` escribe `vp_gmax = 4` y la sección devuelve objeto con las dos secciones de Evidencia; y el mismo campo se escribe a mano | la compuerta pasa de `gradT` a `gradProp` en su dueño único, y entra `tdf_ejercicio`, que faltaba |
+| el Ø del TSVD también la despierta | **FALSO**: `tdf_tsvd_ro` es un espejo de solo lectura y nunca estuvo en `hayDato` —con 28 mm cargados la sección sigue en `null`— | nada que sacar; declarado en `L15-a` |
+| el rótulo «Conclusión» se pisa con el texto | confirmado a 1440 px, con la columna en 320 px | el molde **medido** que el FOP ya tiene: rótulo arriba, valor a la izquierda, en una clase propia |
+| el cuadradito de pantalla completa es casi imperceptible | **confirmado, y la causa era una línea**: `cineFsSync` hacía `b.innerHTML = glifo` y le borraba el `<span>` donde vive su círculo, su borde y su color — medido, `rgb(0,0,0)` sin halo | el icono se **dibuja** dentro del span, con color propio azul y contraste 6,84:1. Y el glifo de salir era una **tijera** (U+2702) |
+| falta un modo «solo video» | — | nace, mudando el envoltorio de la imagen a una capa negra: cuatro controles, ocultado a los 3 s, Esc, espacio y flechas, y al salir no se pierde nada |
+| la barra de reproducir tapa el borde inferior de la imagen | **FALSO**: tapaba **cero** píxeles y quedaba en los 71 px de aire de abajo. Lo que sí: franja de ancho completo y contador en **3,27:1** sobre zona clara | la franja ocupa su propio renglón y el contador va en un claro fijo: **17,5:1** |
+| en pantalla completa el cuadro «Escala de la imagen» se abre invisible | **confirmado de dos formas**: `fullscreenElement.contains(cuadro)` en falso y el píxel central de la pantalla **seguía siendo el verde del fixture** con el cuadro abierto | un punto de montaje único, `_cineCapaMontar`, para las **diez** capas del visor, con reubicación en los dos sentidos |
+| falta un botón de orientación por hallazgos | — | el cuadradito debajo de Evidencia y su cajón, con **nueve** filas verificadas en la biblioteca y siete declaradas sin fuente |
+
+**Y un efecto de la propia TAREA 3, encontrado y cerrado en la misma tanda**: `_cineCapaEncima`
+recorría sólo los hijos del body, así que con una capa montada dentro del elemento en pantalla
+completa devolvía **falso** y el oyente de Escape del visor se comía el Escape del cuadro.
+
+**Lo verificado.** TC-1089 a TC-1092, uno por tarea, los cuatro cayendo **0/4** contra el sello
+anterior —TC-1089 por condiciones reales, los otros tres por su denominador declarado—.
+**39 de 40 mutaciones dirigidas mueren contra su caso y la restante contra la sonda**, en un worktree y nunca sobre el vivo, con el md5 del vivo idéntico antes y después. Los seis cruces de los tres anchos por los dos temas reales: **cero** textos recortados,
+**cero** errores de consola y de página, y el cuadradito **sin mover un solo elemento**.
+
+**Lo declarado**, en `docs/PENDIENTES.md` → **L15-a** a **L15-h**: las dos premisas falsas, el área
+táctil de 26 px, la combinación de pantalla completa que el velo hace inalcanzable, el modo con
+dos vistas que el arnés no puede montar, el clic que pausa, **las siete filas sin fuente**, la
+pantalla completa que el suite no puede pedir y el tamaño del contador.
+
+El mapa, en `docs/mapa/l15-fallot-visor-orientacion.md`; las fichas, en
+`docs/mapa/tests-fichas-1089.md`; las fuentes con sus siete reglas de folio, en
+`docs/fuentes/FUENTES.md`; los pasos manuales, en `docs/GUIA_PRUEBA_LOTE_POST_PR13.md`.
+
 ## Lote 14 — el flujo del Strain VI, la calibración, un solo «Guardar» y menos texto (2026-11-28)
 
 **Sello** `v20261128-1550` · **md5** `c4b55dec` · **197.653** líneas · línea base `9dc1c9b`.

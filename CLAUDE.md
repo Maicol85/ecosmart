@@ -307,7 +307,31 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,23 MB / 197.653 líneas**, medido con `wc -c` y `wc -l` el 2026-11-28 al cierre del **lote 14** (el flujo del Strain VI, la calibración, un solo «Guardar en biblioteca» y menos texto en la columna), sobre el árbol ya sellado: sello **`v20261128-1550`**, md5 **`c4b55dec`**.
+  sin frameworks. Hoy **14,30 MB / 198.727 líneas**, medido con `wc -c` y `wc -l` el 2026-11-29 al cierre del **lote 15** (la Fallot reparada con sus campos propios, el visor en pantalla completa, las capas que se veían y «Causas a considerar»), sobre el árbol ya sellado: sello **`v20261129-0017`**, md5 **`3eb7d8e6`**.
+  El diff del lote 15 son **1099 líneas agregadas y 25 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `0bdd9d8` **sobre el árbol ya sellado**, de las que **724 son código
+  de verdad**, 326 comentario y 49 en blanco — las 1099 cierran exacto, y el filtro lleva el
+  estado del comentario de bloque.
+  Con **CERO** `eval(` y `new Function` nuevos, **CERO** claves y contraseñas, y **UN** solo
+  `innerHTML` nuevo: `bi.innerHTML = '&#9432;'`, la **entidad literal** del glifo ⓘ y ni un dato de
+  nadie — las otras cinco apariciones del diff son los **comentarios** que declaran que el
+  `innerHTML` del botón de pantalla completa ERA el defecto y que los iconos se dibujan con
+  `createElementNS`. **Semgrep queda en su línea base exacta de 126.**
+  **CERO** `<input>`, `<select>` y `<textarea>` nuevos: **cero campos guardados nuevos** y las
+  **457** columnas quietas **por construcción**, y lo mide TC-1092 (E1) censando los **1138**
+  controles con id del documento antes y después de abrir el cajón.
+  **UN solo id nuevo en el marcado** —`ori-btn`, el cuadradito de orientación—; los otros dos que
+  el diff muestra, `eco-build-sello` y `tdf-concl`, ya existían. **No cae en ninguno de los
+  treinta y seis barridos destructivos por sufijo o prefijo de id del archivo** (27 `id$=` y 9
+  `id^=`), verificado uno por uno.
+  **Y CERO cortes clínicos, cero umbrales y cero fórmulas**: lo que cambia es **qué despierta** una
+  sección, **dónde se monta** una capa, cómo se ve un botón y un panel de lectura nuevo que no
+  define un solo corte —cada fila pregunta por la categoría que la app ya calcula—.
+  ⚠️ **POR SEPTUAGÉSIMA PRIMERA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó
+  de las dos formas que esta casa manda: `git show 0bdd9d8:index.html` da **197.653** líneas,
+  **14.232.419** bytes y el md5 **`c4b55dec`**, los tres idénticos a lo que el renglón decía, y el
+  sello del pie coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: 14,23 MB / 197.653 al cierre del **lote 14** (el flujo del Strain VI, la calibración, un solo «Guardar en biblioteca» y menos texto en la columna), sobre el árbol ya sellado: sello **`v20261128-1550`**, md5 **`c4b55dec`**.
   El diff del lote 14 son **617 líneas agregadas y 146 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `9dc1c9b` **sobre el árbol ya sellado**, de las que **305 son código
   de verdad**, 290 comentario y 22 en blanco — las 617 cierran exacto, y el filtro lleva el estado
@@ -1902,6 +1926,36 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 15: `0bdd9d8`**, el cierre del **lote 14**
+—sello `v20261128-1550`, md5 `c4b55dec`, 197.653 líneas—. **Es lo último que hay en `main`**, y
+los commits del lote 15 quedan en `main` local **sin pushear**.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, que sólo se mueve al hacer `fetch` o `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit 0bdd9d8..main && git commit -m "Revertir el lote 15: volver al arbol de 0bdd9d8" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout 0bdd9d8 -- index.html version.json && git commit -m "Volver index.html y version.json a 0bdd9d8" && git push origin main
+```
+
+⚠️ **PERO OJO: ESTE REVERT DEVUELVE LOS CUATRO DEFECTOS QUE EL MÉDICO REPORTÓ.** Volver a
+`0bdd9d8` deja otra vez la Fallot reparada despertándose con la velocidad pulmonar del Doppler, el
+rótulo «Conclusión» pisado por su texto, el cuadradito de pantalla completa sin su círculo ni su
+color, y —el más grave— el cuadro «Escala de la imagen» abriéndose **invisible** en pantalla
+completa, o sea sin forma de terminar de calibrar. **Las cuatro tareas son independientes**: si
+hay que revertir una sola, es un `git revert` de su commit.
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan
+al día. No es un defecto de la app: es el caso haciendo lo suyo.
+
+**El punto de retorno que el lote 14 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 14: `9dc1c9b`**, el cierre del **lote BIB-1**
 —sello `v20261128-1227`, md5 `72f3013e`, 197.182 líneas—. **Es lo último que hay en `main`, y a la
 vez `origin/main`**: verificado, `git rev-parse origin/main` da **`9dc1c9b`** y
@@ -2182,6 +2236,264 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md`, textuales y en su orden. Se buscan con
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
+
+**El lote 15 (2026-11-29) — la Fallot reparada con sus campos propios, el visor en pantalla
+completa, las capas que no se veían y «Causas a considerar».** CUATRO tareas y SEIS commits —uno
+por tarea, el de cierre de la TAREA 3, el que cierra lo que la banda destapó y el de
+documentación—. Sello **`v20261129-0017`**, md5 **`3eb7d8e6`**, **198.727** líneas. Línea base **`0bdd9d8`**, el cierre del lote 14 y a la vez
+`origin/main`. **Sin push: lo corre Maicol.**
+
+**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas. **CERO**
+`<input>`, `<select>` y `<textarea>` nuevos —así que **cero campos guardados nuevos** y las **457**
+columnas quietas **por construcción**— y **UN** solo id nuevo en el marcado, `ori-btn`, que no cae
+en ninguno de los treinta y seis barridos destructivos por sufijo o prefijo del archivo.
+
+**TRES PREMISAS DEL PRE-CHEQUEO RESULTARON FALSAS, Y DOS CAMBIARON QUÉ HABÍA QUE HACER.**
+(1) **El Ø del TSVD NO despertaba la Fallot reparada**: `tdf_tsvd_ro` es el espejo de solo lectura
+de `tsvd_diametro` y **nunca** estuvo en `hayDato` —medido, con 28 mm cargados la sección sigue
+devolviendo `null`—. No hubo nada que sacar. (2) **La franja de reproducción NO tapaba el borde
+inferior de la imagen**: medido en pantalla completa real a 1440×810 con la columna visible, la
+imagen termina en y=739 y la franja arrancaba en y=758, o sea **cero** píxeles tapados y 71 px de
+aire debajo; el flotado no le estaba dando alto a la imagen, porque la reserva de `--cine-imgh` ya
+incluye el reproductor. (3) Y a favor de la app, **la caída de la capacidad de ejercicio faltaba**
+en la compuerta: la decisión del médico la enumera y, medido, con sólo ese campo cargado la
+sección **no** se despertaba.
+
+**TAREA 1 · LA FALLOT SE DESPIERTA SOLO CON SUS CAMPOS PROPIOS, Y ERAN DOS PUERTAS.** La compuerta
+pasa de `gradT` a **`gradProp`** en su dueño único: `gradT` cae al gradiente **calculado** de la
+válvula pulmonar, así que con sólo la velocidad pulmonar del Doppler cargada la sección devolvía un
+objeto cuya primera frase es «Tetralogía de Fallot reparada» —medido: `vp_vmax = 1 m/s` →
+`calcVP()` escribe `vp_gmax = 4` → las **dos** secciones de Evidencia y la tarjeta de C. Congénitas
+en pantalla—. Y el mismo campo se escribe **a mano**, así que el gradiente pulmonar tipeado en
+Válvulas la despertaba igual. Es la misma regla que esta función ya aplica a `ip_grado` y a `tv`.
+**1.2 intacto**: una vez despierta, el calculado sigue completando el texto —36 mmHg con su
+aposición— y el propio lo pisa con su aviso de discrepancia.
+**1.3** · el rótulo «Conclusión» pasa **arriba** del texto con el molde **medido** que el FOP ya
+tiene escrito para el mismo defecto, en una **clase propia** y no en `.calc-row`, que la comparten
+cientos de filas de la app. Medido a 1440 px con la columna en 320: rótulo en y=815 con 15 px de
+alto y valor en y=833 con ocho renglones, **sin cruce**. Ni una palabra del contenido cambia.
+
+**TAREA 2 · EL BOTÓN «CASI IMPERCEPTIBLE» ERA UNA LÍNEA.** `cineFsSync` hacía
+`b.innerHTML = glifo` y con eso **borraba el `<span>`** que `ibtn` emite, o sea el círculo negro,
+el borde blanco y el color de `.cine-imgb > span`: medido en la línea base, `innerHTML` igual a
+«⛶» pelado y color computado **`rgb(0,0,0)`**, un glifo negro sin halo sobre una ecografía. Su
+hermano `cineMaxSync` lo hacía bien, escribiendo **dentro** del span por su id. ⚠️ **Y el glifo de
+SALIR era `&#9986;`, que es U+2702 BLACK SCISSORS: una tijera.** Hoy los dos iconos se **dibujan**
+con `createElementNS` y el botón lleva color propio —azul **fijo**, no `var(--accent)`, porque se
+pinta encima de la ecografía, que no cambia con el tema—, con el glifo blanco a **6,84:1**.
+**El modo «solo video»** nace con su botón justo debajo. ⚠️ **MUDA EL ENVOLTORIO `cine-recorte` Y
+NO DIBUJA UN SEGUNDO CANVAS**: con un canvas propio habría dos dibujantes del mismo cuadro —el
+doble de JPEG decodificados por cuadro mientras se reproduce— y, peor, **dos verdades** sobre cuál
+cuadro se está viendo. Y **el encaje no se reescribe**: `_cineRecorteAplicar` ya pone en el
+envoltorio `width:100%`, `aspect-ratio` y `max-width: calc(var(--cine-imgh) * ratio)` con `var()`,
+así que alcanza con que la capa redefina la variable a `calc(100vh - 64px)`. Medido a 1200×766 con
+un fixture de 1016×708: video en **1007×702 sin deformar** (1,4350 contra 1,4345), franjas negras a
+los costados, **CUATRO** botones visibles y **UN** deslizador y **ninguno más**, contador de 13 px
+a **17,4:1**, canvas de medición escondido, cero racimos, cero columna y cero capturar, y **CERO
+ids propios**. A los 3 s los controles quedan en opacidad 0 y sin eventos mientras **el de salir se
+queda visible en 0,42**, y al mover el mouse vuelven. Esc sale, el espacio reproduce y pausa, las
+flechas pasan de cuadro.
+**2.3 · SALIR VUELVE AL ESTADO, Y ES POR CONSTRUCCIÓN**: la capa no lee ni escribe `_medLineas`,
+`_medAreas`, `_medCalib`, el cuadro ni la clase de la columna. Medido con denominador real: antes,
+dentro sin tocar nada y después, lo medido es el mismo —una línea de 42,5 mm, un área de 3,21 cm²,
+calibración 0,1234, cuadro 5, herramienta y columna— y la caja del canvas vuelve **exacta**.
+Cambiando de cuadro **dentro** del modo, lo medido del cuadro 5 se guarda y **reaparece idéntico**
+al volver a él: es la función de P11, no una pérdida.
+**2.4** · la franja de reproducción **ocupa su propio renglón**, que es la primera de las dos
+opciones que el punto 2.4 ofrece, así que no está encima de la imagen **por construcción**; y el
+contador pasa de **3,27:1 sobre una zona clara** a **17,5:1**. ⚠️ **El color salió del estilo EN
+LÍNEA y pasó a una regla**, porque un `color` en línea le ganaba al selector y la regla estaba
+escrita y **no aplicaba** —medido—; el tamaño Normal queda idéntico, `rgb(154,163,188)`.
+**2.5** · sin la API el botón **no finge**: cae al tamaño grande, `cineFsActiva()` sigue en falso y
+el título no cambia.
+
+**TAREA 3 · EL CUADRO QUE SE ABRÍA INVISIBLE, Y UN DUEÑO ÚNICO PARA DIEZ CAPAS.** El navegador
+pinta el elemento en pantalla completa y sus descendientes, y nada más; las diez funciones que
+abren una capa del visor montaban con `document.body.appendChild`, o sea **fuera** de ese subárbol.
+Medido de las dos formas que esta casa manda: con el cuadro abierto en pantalla completa **real**,
+`document.fullscreenElement.contains(cuadro)` daba **falso** y el píxel central de la pantalla
+**seguía siendo el verde puro del fixture** (`0,255,1`), o sea que no se pintaba ni su velo al 55 %.
+Hoy todas pasan por **`_cineCapaMontar`**, cuyo destino lo decide **`_cineCapaDestino`**
+preguntando por el `fullscreenElement` que declara el **navegador** y no por `#cine-ov`: la regla
+no es «si el visor está en pantalla completa», es «si hay algo en pantalla completa, la capa va
+adentro». Y se reubica **en los dos sentidos** por `_cineCapasReubicar`, colgada de `cineFsSync`,
+con el **foco repuesto** porque mover un nodo es quitarlo y reinsertarlo. **Ni un id nuevo**: la
+marca es el atributo `data-cine-capa`.
+Medido con clics reales: con el cuadro abierto el píxel central pasa a **`24,28,39`** —el fondo de
+su caja— y queda montado en `cine-ov`; **la caja mide igual en los dos lados** (360×186, mismo
+fondo, misma letra de 13 px, mismo radio); al salir vuelve al body con el valor «12.5» intacto y el
+campo enfocado; al volver a entrar, una capa movida con el foco repuesto. Los otros **cinco**
+caminos —el globo ⓘ por su botón real, el cartel de la escala, el selector de cineloop, la
+calibración de velocidad, un aviso propio y una pregunta propia— montan dentro: **capas fuera del
+subárbol, CERO**.
+⚠️ **Y UN EFECTO DE LA PROPIA TAREA 3, ENCONTRADO Y CERRADO EN LA MISMA TANDA**: `_cineCapaEncima`
+recorría `document.body.children` y nada más, porque hasta esta tanda las capas eran hijas del
+body. Desde que se montan dentro del elemento en pantalla completa dejaron de serlo, así que la
+función devolvía **falso** con una capa abierta encima y el oyente de Escape del visor **se comía
+el Escape que le toca al cuadro**, cerrando la pantalla completa en vez de cerrar el cuadro. Hoy
+mira las dos listas con la **misma** prueba. Medido: con el cuadro abierto `_cineCapaEncima()` da
+true y Escape cierra **el cuadro**, dejando el visor en pantalla completa.
+
+**TAREA 4 · «CAUSAS A CONSIDERAR», Y NO ES LA EVIDENCIA DE CONDUCTA.** El panel de Evidencia dice
+QUÉ HACER con su clase y su nivel; esto dice QUÉ PENSAR ante un hallazgo alterado. Medido sobre el
+texto del cajón: **CERO** apariciones de «indicad», «se recomienda», «tratamiento», «Clase I»,
+«Clase II», «nivel de evidencia», «anticoagul», «debe iniciar» y «conducta», y **CERO** nombres de
+guía o folios fuera del globo.
+El cuadradito es `position:absolute` sobre un envoltorio nuevo del propio botón «Evidencia», y de
+eso depende el punto 4.1: medido en los seis cruces, con filas y sin filas las cajas de «Frases»,
+«Evidencia», el de Cuadros y el textarea del informe son **idénticas**, el cuadradito queda
+centrado a **0 px** del centro de Evidencia y pegado a su borde de abajo, se ve de **12×12** sin
+texto ni número y dice cuántas filas tiene en su `title` y su `aria-label`.
+⚠️ **EL ÁREA TÁCTIL ES DE 26 px Y NO DE 44, y el pedido lo prevé**: un área de 44 centrada en un
+botón de 12 pegado al borde de Evidencia se extiende **16 px hacia arriba**, dentro de Evidencia.
+Declarado en **L15-b**, con la decisión que queda para el médico.
+El cajón es **flotante y sin velo** —`role=dialog` y **sin** `aria-modal`—, y el «tocar afuera» lo
+detecta un oyente del documento: un velo que reciba el toque se come el teclado del textarea del
+informe, que es lo que el punto 4.2 manda conservar. Medido: con el cajón abierto el textarea queda
+**enfocado** y recibe lo tipeado, y el cajón sigue abierto. Cierra con la X, con Escape y tocando
+afuera, las tres medidas. Se crea al abrir y se destruye al cerrar: **cero ids** y **cero controles
+con id** adentro.
+**NINGÚN CORTE NUEVO Y LA ACTIVACIÓN EN UN SOLO DUEÑO**: la función `hay()` de cada entrada de
+`ORI_CAT`, recorrida por `oriFilas()`, que es la que consumen el botón, el cajón y el repintado.
+Cada fila pregunta por la categoría que la app **ya** calcula. Medido fila por fila con sus
+controles negativos: **la IP leve no activa nada**, la diastólica «normal» e «incompleto» tampoco
+—y esa lista está **censada** en los cuatro algoritmos: activan `g1`, `g2`, `g3` y `elevada`— y un
+SGL de −22 % tampoco.
+**NUEVE FILAS, TODAS CON FUENTE LEÍDA EN LA BIBLIOTECA**, con su regla de folio comprobada en el
+pie o el encabezado **impreso** de varias hojas: Japp 2016 Tabla 1 (hoja 3, folio 2998), ESC 2023
+Tabla 18 (hoja 49, folio 3551) y su Tabla 6 (hoja 20, folio 3522), HFA-PEFF 2019 Tabla 2 (hoja 6,
+folio 3302), Thomas 2025 Figura 6 (hoja 12, folio 996), Mukherjee 2025 (hoja 6, folio 146), Zoghbi
+2017 Tablas 5, 9 y 12 (hojas 17, 33 y 44, folios 319, 335 y 346) y Baumgartner 2009 Figura 1 (hoja
+2, folio 2). **Los folios van a `FUENTES.md` y NO a la pantalla**: el ⓘ cita autor, revista y año.
+⚠️ **SIETE FILAS NO SE MUESTRAN PORQUE LA BIBLIOTECA NO LAS SOSTIENE**, y están declaradas con el
+documento que haría falta para cada una: trastornos sectoriales, aurícula izquierda, aurícula
+derecha, insuficiencia pulmonar, estenosis mitral, tricuspídea y pulmonar. `Lang 2015` da **cero**
+resultados buscando causas de dilatación auricular y Zoghbi 2017 no trae tabla de la pulmonar. El
+mecanismo queda completo igual, que es lo que el punto 4.6 pide. → **L15-f**
+**ES UN PANEL DE LECTURA**: el censo de los **1138** controles con id del documento es **idéntico**
+antes y después de abrirlo, y `oriSync` —que sólo pinta— entra en `ESPEJOS_VIVOS`. «Nuevo estudio»
+lo deja en cero filas con el botón sin existir.
+Y la masa del VI sale a su dueño único **`_viMasaDevereux`**, que `calcVI` **consume**: leerla
+desde acá habría sido una **segunda derivación** del mismo número. El valor no cambia.
+
+**COBERTURA: CUATRO casos nuevos, TC-1089 a TC-1092**, uno por tarea, y los cuatro caen **0/4
+contra `0bdd9d8`** con el mismo archivo de casos y sólo el `index.html` distinto: **TC-1089 por
+condiciones reales** —`concl=OBJETO` con sólo la Vmax pulmonar, `secs=2`, el gradiente a mano
+también— y los otros tres por su **denominador declarado**. **Ningún caso existente hubo que
+adaptar.**
+
+**41/42 MUTACIONES DIRIGIDAS MUERTAS CONTRA SU CASO Y LA RESTANTE CONTRA LA SONDA**, en un worktree y
+**nunca** sobre el vivo, con el md5 del vivo **idéntico** antes y después y las **40 anclas
+verificadas ANTES** de correr. Al menos **seis por tarea**, y **cinco no revierten nada: la aplican
+DE MÁS**, porque las condiciones que las matan son **controles negativos**.
+⚠️ **EL PRIMER BARRIDO DEJÓ SIETE SOBREVIVIENTES Y DIJERON TRES COSAS DISTINTAS.** **Dos huecos
+reales de cobertura**, cerrados con condiciones nuevas y sin aflojar una mutación: el fondo del
+botón de pantalla completa se medía contra un color **escrito en el caso** y contra «no
+transparente», así que devolverlo al negro de sus hermanos pasaba en verde —hoy se mide contra el
+fondo **computado real** y se exige que sea **distinto** del de sus hermanos—; y la reubicación de
+las capas se probaba llamando a `_cineCapasReubicar` **directo**, así que sacársela a `cineFsSync`
+—que es por donde el evento del navegador entra— pasaba igual: hoy el caso llama al **dueño**.
+**Cuatro mal escritas o mal dirigidas**: una declaraba una constante y no la usaba; una devolvía el
+envoltorio al **final** de su padre, que es **equivalente** porque `cine-recorte` es hijo único de
+`cine-lienzo`; una apuntaba a `_medCalCartel` creyendo que era el globo ⓘ; y una agregaba la IP leve
+a una fila que **la IM ya activaba**. **Y una que muere contra la sonda y no contra el caso**: en el
+arnés del suite el `activeElement` **sobrevive** a la mudanza del nodo, así que la reposición del
+foco no se observa desde ahí —medido: en Playwright mover el contenedor de un campo enfocado deja
+`activeElement` en `BODY`, y con la mutación aplicada `_probe_l15_t3.mjs` publica
+`focoRepuesto: false` contra el `true` del árbol sano—. Declarada.
+⚠️ **Y AL REHACER EL BARRIDO SOBRE EL ÁRBOL FINAL APARECIÓ UN HUECO REAL MÁS, cerrado con un
+denominador y sin aflojar la mutación.** Las **dos** mutaciones nuevas atacan los dos arreglos que
+la banda destapó, y la que vuelve a dejar el resultado de la diastólica sobreviviendo a «Nuevo
+estudio» **sobrevivía**: corrido **solo**, TC-1092 arranca con `_diastResult` ya en `null`, así que
+la escena **nunca montaba** el caso que el arreglo cierra y **(A1) pasaba por suerte**. Hoy la
+escena **siembra** un resultado que activa fila antes de limpiar, con su propio denominador
+—**(DENOM A)**—, y la mutación muere. Es la misma lección que PR9 pagó con el promedio que no caía
+en un medio exacto.
+
+⚠️ **Y LA BANDA DESTAPÓ DOS DEFECTOS MÍOS QUE LA LECTURA NO, LOS DOS ARREGLADOS EN EL
+PRODUCTO.** (1) **`oriSync` quedó PRIMERO de `ESPEJOS_VIVOS`, y el comentario que está justo arriba
+de esa línea ya avisaba**: **TC-700 (A5)** y **(A6)** fijan que el primero del embudo es
+`ccPuertaSync` —«un dato, una sola puerta», y es la **única** entrada de ese registro que escribe un
+campo del estudio—. `oriSync` pasó detrás; su posición relativa al resto no importa, porque sólo
+pinta. (2) **El resultado de la diastólica sobrevivía a «Nuevo estudio»**, así que la fila de
+función diastólica aparecía con el formulario **en cero**: `_diastResult` es un global que ningún
+barrido de `limpiarCampos` toca —no es un `input`, ni un `select`, ni un `.calc-row span[id]`, ni
+termina en `-aviso`— y esa función **no pasa** por el embudo de `RECALC_MODULOS`. Hoy se pone en
+`null` al final de `limpiarCampos` —un estudio nuevo no tiene resultado, y `diastValsalvaSync` ya
+trata el `null` como «no fresco» mientras el informe llama a `calcDiastol` antes de leerlo— y
+**`oriSync` se llama ahí**, por el mismo motivo que el Forrester, el dibujo del VD y el corazón
+maestro: su único enganche es el barrido de `ESPEJOS_VIVOS`, que cuelga de un **evento de campo**,
+y `limpiarCampos` escribe los `value` a mano sin disparar `input`, así que el cuadradito se quedaba
+con las filas del paciente anterior hasta el gesto siguiente.
+
+**VERIFICACIÓN. LA SUITE COMPLETA NO SE CORRIÓ, POR ORDEN EXPRESA.** Se corrió la **banda
+relacionada**: los **635** casos cuyo cuerpo toca la Fallot reparada, el visor y su pantalla
+completa, la medición y sus capas, la Evidencia o el informe, **más la banda del pendrive entera**,
+seleccionados por el **patrón de su propio cuerpo** y no a ojo (`scripts/_lotes_l15.sh`). Los demás
+**no se ejecutaron**, y se declara. **626/635 en QUINCE lotes**, con los **635 ejecutados**, **ningún lote cortado por tiempo** y el
+md5 de `index.html` **idéntico** al abrir y al cerrar (`3eb7d8e6`). **Los cuatro casos nuevos en
+verde**, y los seis que la tanda tocó —TC-471, TC-500, TC-700, TC-795, TC-938 y TC-1079— también.
+Los **NUEVE** rojos quedan caracterizados y **ninguno es de este lote**, medido de las dos formas
+que esta casa manda:
+· **TC-376**, **TC-406** y **TC-900** fallan **también aislados** y fallan **IDÉNTICO contra
+  `0bdd9d8`** con el mismo archivo de casos y sólo el `index.html` distinto: **preexistentes**.
+· **TC-182**, **TC-551**, **TC-899** y **TC-1000** pasan **1/1 corridos aislados**: sensibilidad de
+  lote, los cuatro ya declarados.
+· **TC-1076** y **TC-1078** pasan **aislados** en el árbol vivo **y** contra `0bdd9d8`: sensibilidad
+  de lote del lote post-PR13, declarada ahora en **L15-n**.
+⚠️ **ES LA SEGUNDA PASADA, Y LA PRIMERA NO SE INFORMA PORQUE EL ÁRBOL CAMBIÓ DESPUÉS.** Aquella dio
+**619/635** con **DIECISÉIS** rojos, y **SIETE eran míos**: los dos defectos de producto de arriba
+—TC-700 y las cinco condiciones de TC-1092— más **TC-471**, **TC-500**, **TC-938** y **TC-795**, que
+son consecuencia autorizada del envoltorio y del registro de globos, y **TC-1079**, cuya condición
+la TAREA 2.4 invierte. Esta casa no informa un número de una pasada hecha sobre otro árbol.
+⚠️ **Y EL LOTE 15 SE REHIZO ENTERO con el archivo de casos final: 5/5**, con el md5 del árbol
+idéntico al abrir y al cerrar. No se rehizo la pasada completa y se declara con su motivo:
+**`index.html` no cambió** y lo único que se movió fue el barrido de Escape del final de TC-1091
+—**L15-m**—, que sólo alcanza a su propio lote. Es el mismo criterio con que la 3A, el prompt 4,
+P9, P10, PR6, PR7 y PR12 no rehicieron la suya.
+**Semgrep 126 WARNING / 0 ERROR**, la línea base exacta, sin un aviso nuevo. **Sin huérfanos
+nuevos.** **17 de 17** bloques de JS inline parsean. **CELULAR: 38 ALTA**, la línea base exacta —y
+ninguno es de este lote: son los `input.ind-chk` de los acordeones de Evidencia, que es el **M5-n**
+que decide el médico—.
+**LOS SEIS CRUCES** de los tres anchos (1440×900, 900×800 y 390×844) por los **dos temas reales**:
+el cuadradito oculto sin filas y visible con nueve, centrado a 0 px, **sin mover un solo elemento**,
+el cajón dentro de la pantalla con sus nueve filas y botones de 44 px, **cero** textos recortados y
+**CERO** errores de consola y de página. A 390 px la tabla desplaza **388 px dentro de su
+envoltorio** y el documento **cero**; el desplazamiento de 30 px a 900 px es **preexistente**, el
+que el lote 14 ya declara.
+
+⚠️ **LA PANTALLA COMPLETA REAL SÍ SE PUDO PROBAR, Y COSTÓ MEDIA HORA ENCONTRAR POR QUÉ NO:**
+`requestFullscreen` exige un gesto del usuario **y la ventana al frente**. Sin `bringToFront()`
+Chrome la rechaza con **«not granted»**, y el síntoma es idéntico a «la API no existe» —el botón
+cae al tamaño grande por su propio respaldo—. Con la ventana al frente, `fullscreenElement` queda
+en `cine-ov` y todo lo de la TAREA 3 se mide con clics de verdad. **El arnés del suite no la trae
+al frente**, así que TC-1091 mide el **mecanismo** sustituyendo lo que el navegador declara, que es
+exactamente lo que el dueño único lee. Declarado en **L15-g**.
+
+⚠️ **Y DOS TRAMPAS DE ESTA CASA, PAGADAS OTRA VEZ.** (1) **El puente de diálogos del arnés envuelve
+`avisoProp`, `pedirProp` y `preguntaProp`** y les pasa el texto al nativo que el caso tenga
+sustituido: TC-1091 disparaba `preguntaProp` sin sustituir `confirm`, y el **confirm nativo bloqueó
+la página para siempre** —una corrida colgada, exactamente lo que este archivo documenta—. Y con el
+puente **armado** esas dos capas no montan nada, así que para medirlas hay que desarmarlo con
+`__t.propPuenteOff()`. (2) **La barra invertida no sobrevive al template literal** del cuerpo de un
+caso: escribí `/[\d.]+/g` para partir un `rgba()` y el patrón llegó con la letra en vez de la
+clase, así que `_medLumDe` recibió basura y el caso cayó con «reading 'L'». Se cerró **no usando
+ninguna expresión regular**. ⚠️ **Y el acento grave dentro de mis propios comentarios**, por
+cuadragésima primera tanda seguida: el guardián de `scripts/_casos_l15.py` los cuenta y **aborta
+antes de escribir**, y abortó.
+
+⚠️ **LA MUDANZA DE «ESTADO VIGENTE» A `docs/archivo/` TAMPOCO SE HIZO**, por trigésima primera
+tanda seguida, y se declara en vez de dejarlo pasar: la orden acotaba a cuatro tareas y no la
+pedía. Lo que hay que mudar hoy es todo lo anterior al **lote 14**.
+
+Lo declarado, en **L15-a** a **L15-h**; el mapa, en
+`docs/mapa/l15-fallot-visor-orientacion.md`; las fichas, en `docs/mapa/tests-fichas-1089.md`; las
+nueve fuentes con sus siete reglas de folio, en `docs/fuentes/FUENTES.md` → «El lote 15»; los pasos
+manuales, en `docs/GUIA_PRUEBA_LOTE_POST_PR13.md` (cuatro pasos, uno por tarea); las sondas, en
+`scripts/_probe_l15_t0a.mjs`, `_t0b.mjs`, `_t1.mjs`, `_t2.mjs`, `_t3.mjs`, `_t4.mjs` y
+`_probe_l15_anchos.mjs`, cada una con su cuerpo aparte; el barrido, en `scripts/_mut_l15.py`; el
+corredor de lotes, en `scripts/_lotes_l15.sh`; el insertador de casos con su guardián, en
+`scripts/_casos_l15.py`.
 
 **El lote 14 (2026-11-28) — el flujo del Strain VI, la calibración, un solo «Guardar en biblioteca»
 y menos texto en la columna.** CUATRO tareas y SEIS commits —uno por tarea, el de cierre y el que

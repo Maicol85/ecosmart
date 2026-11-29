@@ -311,3 +311,129 @@ después de los de arriba y cada uno es de una tarea.
     imagen».
 
 **Si falta alguno de esos tres, pará y avisá**: son los que evitan un error, no notas de método.
+
+---
+
+# Lote 15 (2026-11-29) — cuatro pasos manuales
+
+⚠️ **TRES DE ESTOS PASOS NO SE PUEDEN AUTOMATIZAR DEL TODO Y HAY QUE HACERLOS A MANO.** La
+pantalla completa real exige un gesto del usuario con la ventana al frente, y el arnés del suite
+no la trae al frente (ver `L15-g`); el modo «solo video» con **dos vistas** necesita un estudio
+guardado con dos cineloops (ver `L15-d`).
+
+## L15-1 · La Fallot reparada ya no se despierta con datos ajenos
+
+1. **Nuevo estudio.**
+2. En **Doppler**, cargá sólo la **Vmax pulmonar** en `1` m/s. El gradiente pulmonar se calcula
+   solo y dice `4`.
+3. Abrí **Evidencia** (el botón del Informe) y andá a **C. Congénitas**.
+
+**Qué tiene que pasar:**
+
+- En Evidencia **no aparece ninguna sección de Fallot** —ni la de insuficiencia pulmonar ni la
+  del ventrículo derecho—.
+- En C. Congénitas, la tarjeta de la Fallot reparada **no dice nada**: su conclusión sigue en «—».
+- Lo mismo si en vez de la velocidad escribís el **gradiente pulmonar a mano**, y lo mismo con la
+  **IP moderada** de Válvulas o con el **Ø del TSVD** de VD/AD.
+
+4. Ahora, en la sección de la Fallot reparada, poné **CIV residual: Sí**.
+
+**Qué tiene que pasar:** la sección se despierta como siempre, **las dos** secciones de Evidencia
+aparecen, y si la Vmax pulmonar sigue cargada el texto usa ese gradiente diciendo de dónde sale.
+
+5. Con la conclusión escrita, mirá la tarjeta de C. Congénitas a **1440 px**: el rótulo
+   **«Conclusión» tiene que quedar ARRIBA** del texto, no a la altura del medio.
+
+## L15-2 · El botón de pantalla completa y el modo «solo video»
+
+1. Importá un cineloop y abrilo en el visor.
+2. Mirá el racimo de botoncitos de **arriba a la derecha de la imagen**.
+
+**Qué tiene que pasar:** son **cuatro**: el de tamaño, el de la columna, el de **pantalla
+completa** —un cuadradito **azul** con las cuatro esquinas, que se ve de verdad sobre la
+ecografía— y **debajo de él uno nuevo**, el del modo solo video, con un rectángulo y el triángulo
+de reproducir adentro. Pasá el mouse por los dos: dicen qué hacen.
+
+3. Tocá el de **pantalla completa**. El navegador esconde sus barras; el visor conserva su
+   columna y se puede seguir midiendo. Tocá de nuevo y vuelve.
+4. Tocá el del **modo solo video**.
+
+**Qué tiene que pasar:**
+
+- Toda la pantalla en **negro**, el video **lo más grande posible y sin deformarse**, con las
+  franjas negras a los costados o arriba y abajo.
+- **Nada más que cuatro controles**: cuadro anterior, reproducir/pausar, cuadro siguiente y la
+  barra de cuadros con su contador, que **se lee**. Y el **✕ de salir** arriba a la derecha.
+- **Ni columna, ni herramientas de medir, ni Capturar.**
+- **No toques nada tres segundos**: los controles se van. El **✕ se queda**, apagado. Mové el
+  mouse: vuelven.
+- La **barra espaciadora** pausa y reanuda, las **flechas** pasan de cuadro, **Esc** sale.
+
+5. Salí del modo y volvé a mirar lo que tenías: **las mediciones, la escala calibrada, el cuadro
+   en el que estabas y la columna** tienen que estar exactamente como antes.
+
+⚠️ **CON DOS VISTAS ABIERTAS**: el modo muestra **la vista activa**, o sea la última que tocaste.
+Si muestra la otra, **avisá**: eso es lo que `L15-d` dejó sin medir.
+
+6. Volvé a **pantalla completa** con la columna visible y mirá el **borde de abajo de la imagen**:
+   la franja de reproducir **no tiene que taparlo**, y el contador se tiene que leer.
+
+## L15-3 · Calibrar en pantalla completa
+
+**Éste es el defecto que el lote vino a cerrar.** Antes, el cuadro se abría invisible.
+
+1. Abrí un cineloop **sin escala** (una imagen donde la app pida calibrar) y entrá a **pantalla
+   completa**, con la columna visible.
+2. Elegí **Distancia** y marcá **dos puntos** sobre la imagen.
+
+**Qué tiene que pasar:** se abre el cuadro **«Escala de la imagen»**, **se ve**, y pide los
+milímetros. Escribí un número y aceptá: la escala queda fijada y se puede medir en milímetros.
+
+3. Repetí con **Calibrar vel.**, con un **ⓘ** del panel de medición y con el **selector de
+   cineloop** («Elegir otro cineloop» o «➕ Vista»). Los tres se tienen que ver.
+4. Con el cuadro de los milímetros **abierto**, apretá **Esc**: tiene que cerrarse **el cuadro**
+   y el visor tiene que **seguir en pantalla completa**.
+5. Volvé a abrirlo, escribí un número y **salí de pantalla completa** con la tecla del sistema o
+   con el gesto del navegador: el cuadro **tiene que seguir ahí**, con tu número intacto.
+
+## L15-4 · «Causas a considerar»
+
+1. **Nuevo estudio.** Mirá debajo del botón **«📋 Evidencia»** del Informe: **no hay nada**.
+2. Cargá una **insuficiencia mitral moderada**.
+
+**Qué tiene que pasar:** aparece un **cuadradito muy chico**, con borde celeste y un puntito,
+**centrado justo debajo** de Evidencia. Y **nada más de la pantalla se mueve** al aparecer.
+Pasá el mouse: dice «Orientación según hallazgos» y **cuántos hallazgos** tiene.
+
+3. Cargá además una **FEVI de 35 %** con el **VI dilatado**, **espesores de 14 mm**, un **SGL de
+   −12 %**, una **IA severa**, una **IT moderada**, un **TAPSE de 12 mm** y una **estenosis
+   aórtica**.
+4. Tocá el cuadradito.
+
+**Qué tiene que pasar:**
+
+- Se abre un **cajón flotante** con una tabla de **cuatro columnas**: Hallazgo (con el dato del
+  paciente en una **pastilla celeste**), Causas a considerar, Qué preguntar o buscar y Qué aporta
+  el eco.
+- Las filas van agrupadas en **«Cavidades y función»** y **«Válvulas — causas de la lesión»**.
+- Cada fila tiene su **ⓘ**: abrilo y tiene que citar **autor, revista y año**, y decir que no es
+  recomendación terapéutica.
+- Abajo, el pie fijo: **«No constituye recomendación terapéutica. No forma parte del informe ni
+  del PDF.»**
+- **Con el cajón abierto, escribí en el informe**: tiene que dejarte, y el cajón quedarse abierto.
+- Cierra con la **✕**, con **Esc** y **tocando afuera**.
+
+5. **Volvé a «Nuevo estudio».**
+
+**Qué tiene que pasar:** el cuadradito **desaparece en el acto**, sin tener que tocar ningún campo.
+⚠️ **Esto es lo que la banda destapó**: el resultado de la función diastólica sobrevivía a «Nuevo
+estudio», así que la fila de función diastólica seguía apareciendo con el formulario **en cero**.
+Si volvés a ver el cuadradito con todo vacío, es esa fuga.
+
+5. Cargá una **insuficiencia pulmonar LEVE**: **no tiene que agregar ninguna fila**.
+6. **Nuevo estudio**: el cuadradito desaparece y nada se mueve.
+
+⚠️ **LO QUE TODAVÍA NO TIENE FILA, Y ESTÁ DECLARADO**: trastornos sectoriales, aurícula izquierda,
+aurícula derecha, insuficiencia pulmonar, estenosis mitral, tricuspídea y pulmonar. Son las siete
+que la biblioteca de fuentes no sostiene — ver `L15-f`, con el documento que haría falta para cada
+una. Si alguna te hace falta, decime cuál y qué documento usamos.
