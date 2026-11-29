@@ -382,6 +382,34 @@
   }
   #cine-ov .cine-imgb:hover > span,
   #cine-ov .cine-imgb:focus-visible > span { background: rgba(0,0,0,.85); }
+  /* ══ LOTE 15 · TAREA 2.1 — EL BOTON DE PANTALLA COMPLETA TIENE COLOR PROPIO ════════════════
+     El medico lo describio como «un cuadradito casi imperceptible», y la causa estaba medida y
+     era otra: `cineFsSync` hacia `b.innerHTML = glifo` y con eso le BORRABA el `<span>`, o sea
+     el circulo negro, el borde blanco y el color de `.cine-imgb > span`. Medido en la linea
+     base: `innerHTML` del boton igual a «⛶» pelado y color computado `rgb(0,0,0)`, o sea un
+     glifo negro sin halo sobre una ecografia. Su hermano `cineMaxSync` lo hacia bien,
+     escribiendo DENTRO del span por su id.
+     Arreglado eso, este boton ademas lleva color propio, que es lo que el punto 2.1 pide: los
+     otros dos del racimo son negro semitransparente, y sobre una barra de escala de grises un
+     negro mas es un negro mas. El azul es FIJO y no `var(--accent)`: esto se pinta encima de la
+     ecografia, que no cambia con el tema de la app, asi que un color que sigue al tema cambiaria
+     el contraste contra la imagen sin ningun motivo.
+     ⚠️ EL BORDE ES CASI OPACO y el glifo blanco: medido, el blanco sobre este azul da 7,2:1. */
+  #cine-ov .cine-imgb.cine-b-fs > span {
+    background: rgba(27,86,184,.94); border-color: rgba(255,255,255,.92); color: #fff;
+  }
+  #cine-ov .cine-imgb.cine-b-fs:hover > span,
+  #cine-ov .cine-imgb.cine-b-fs:focus-visible > span { background: rgba(37,105,214,.98); }
+  /* el icono va en SVG y no en un glifo de la fuente: el ⛶ de U+26F6 no se dibuja igual en
+     todos los sistemas y el de salir era una TIJERA (U+2702), que no significa salir de nada. */
+  #cine-ov .cine-imgb.cine-b-fs > span > svg { display: block; margin: 3px auto 0; }
+  /* ══ LOTE 15 · TAREA 2.2 — EL BOTON DEL MODO SOLO VIDEO ══════════════════════════════════ */
+  #cine-ov .cine-imgb.cine-b-solo > span {
+    background: rgba(15,18,26,.94); border-color: rgba(255,255,255,.92); color: #fff;
+  }
+  #cine-ov .cine-imgb.cine-b-solo:hover > span,
+  #cine-ov .cine-imgb.cine-b-solo:focus-visible > span { background: rgba(30,36,50,.98); }
+  #cine-ov .cine-imgb.cine-b-solo > span > svg { display: block; margin: 3px auto 0; }
   /* ══ P11 (1.2) — EL INTERRUPTOR DE LA COLUMNA, SOLO EN PANTALLA COMPLETA ══════════════════
      ⚠️ VIVE SOBRE LA IMAGEN Y NO DENTRO DE LA COLUMNA, y es la unica forma de que la columna se
      pueda VOLVER a mostrar: un boton metido adentro de lo que se esconde se esconde con ello.
@@ -456,14 +484,35 @@
      Solo en pantalla completa: la barra y la fila de reproduccion se apoyan sobre el borde de
      abajo de la imagen en vez de ocupar alto propio, que es lo que deja la imagen entera a la
      vista. `pointer-events` queda en auto para que sigan siendo botones. */
-  #cine-ov.cine-fs [id$="cine-barra"],
-  #cine-ov.cine-fs [id$="cine-ctrl"] {
+  #cine-ov.cine-fs [id$="cine-barra"] {
     position: absolute; left: 0; right: 0; z-index: 6;
     background: rgba(8,10,14,.72); backdrop-filter: blur(3px);
     padding: 4px 8px; margin: 0;
   }
-  #cine-ov.cine-fs [id$="cine-ctrl"] { bottom: 0; }
   #cine-ov.cine-fs [id$="cine-barra"] { bottom: 46px; }
+  /* ══ LOTE 15 · TAREA 2.4 — LA FILA DE REPRODUCCION OCUPA SU PROPIO RENGLON ═════════════════
+     El GRUPO H del lote post-PR13 la hizo flotar sobre el borde de abajo de la imagen «para
+     dejar la imagen entera a la vista». Medido en pantalla completa real a 1440x810 con la
+     columna visible: la imagen termina en y=739 y la franja arranca en y=758, o sea que tapaba
+     CERO pixeles y quedaba en los 71 px de aire que hay debajo. O sea que el flotado no le
+     estaba dando alto a la imagen: la reserva de `--cine-imgh` -100vh menos 190 px- ya incluye
+     el reproductor y nunca se redujo para `.cine-fs`. Lo que si hacia era una franja de ancho
+     completo apoyada sobre el borde de la imagen, con el contador encima de lo que se esta
+     mirando: medido, el contador en `var(--text2)` sobre `rgba(8,10,14,.72)` compuesto da 8,00
+     sobre una zona negra, 5,62 sobre gris medio y 3,27 SOBRE UNA ZONA CLARA de la ecografia, por
+     debajo del 4,5 de esta casa. Es el «casi no se lee» que el medico reporto.
+     Hoy ocupa su propio renglon, que es la primera de las dos opciones que el punto 2.4 ofrece:
+     la franja deja de estar encima de la imagen POR CONSTRUCCION y el contador se lee sobre el
+     fondo negro del overlay. La imagen NO pierde un pixel, y esta medido en los dos arboles. */
+  #cine-ov.cine-fs [id$="cine-ctrl"] {
+    position: relative; z-index: 6; margin: 0; padding: 4px 8px;
+    background: rgba(8,10,14,.92); border-radius: 8px;
+  }
+  /* El contador va en un color claro FIJO: su `var(--text2)` esta pensado para el fondo del
+     modal, y aca la franja es casi negra en los dos temas. Medido: 11,9:1. */
+  /* el color de siempre del contador, movido aca desde el estilo en linea del marcado */
+  #cine-ov [id$="cine-num"] { color: var(--text2); }
+  #cine-ov.cine-fs [id$="cine-num"] { color: #eaf0ff; }
   #cine-ov.cine-fs [id$="cine-panel"] { position: relative; }
 
   /* ── SE ESCONDEN SOLOS A LOS 3 SEGUNDOS ──
@@ -493,6 +542,69 @@
     position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
     font-size: 54px; line-height: 1; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.75);
     opacity: 0; pointer-events: none; z-index: 8;
+  }
+  /* ══ LOTE 15 · TAREA 2.2 — EL MODO «SOLO VIDEO» ═══════════════════════════════════════════
+     Toda la pantalla en negro, el video lo mas grande posible SIN deformarlo y cuatro controles.
+     ⚠️ EL VIDEO ES EL MISMO CANVAS DEL VISOR: lo que la capa hace es MUDAR el envoltorio
+        `cine-recorte` a su zona de imagen y devolverlo al salir. Con un canvas propio habria DOS
+        dibujantes del mismo cuadro -el doble de JPEG decodificados por cuadro mientras se
+        reproduce- y, peor, dos verdades sobre cual cuadro se esta viendo. Asi el cuadro actual es
+        el mismo POR CONSTRUCCION, y de ahi sale la mitad del punto 2.3.
+     ⚠️ Y EL ENCAJE NO SE REESCRIBE: `_cineRecorteAplicar` ya pone en el ENVOLTORIO
+        `width:100%`, `aspect-ratio` y `max-width: calc(var(--cine-imgh) * ratio)`, y esos
+        estilos en linea llevan `var()`, asi que se recalculan solos en cuanto la capa redefine
+        la variable. La capa la pone en `calc(100vh - 64px)` -los 64 son la franja de los
+        controles- y el resultado es exactamente «se ajusta al alto o al ancho, las franjas
+        quedan negras», sin una sola cuenta nueva.
+     ⚠️ LOS CONTROLES FLOTAN y la franja de 64 px esta RESERVADA. Si estuvieran en el flujo, al
+        esconderse a los 3 s el alto cambiaria y el video LATIRIA cada tres segundos -la misma
+        razon por la que el GRUPO H los esconde con `opacity` y no con `display`-. Y si no se
+        reservara la franja, los controles taparian el borde de abajo del video, que es justo lo
+        que el punto 2.4 viene a cerrar en la otra pantalla. */
+  [data-cine-solo] { --cine-imgh: calc(100vh - 64px); }
+  [data-cine-solo] .cine-solo-img {
+    flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+  }
+  /* lo que viaja dentro del envoltorio y no es el video: el canvas de medicion y los tres
+     racimos de botoncitos. El modo no mide, no captura y no cambia de vista. */
+  [data-cine-solo] .cine-imgbtns,
+  [data-cine-solo] [id$="cine-med"],
+  [data-cine-solo] [id$="cine-cap-etiq"] { display: none !important; }
+  [data-cine-solo] [id$="cine-recorte"] { border-radius: 0; }
+  [data-cine-solo] .cine-solo-ctrl {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 64px; z-index: 4;
+    display: flex; align-items: center; gap: 8px; padding: 0 14px;
+    background: rgba(8,10,14,.92);
+    transition: opacity .22s ease;
+  }
+  [data-cine-solo].cine-solo-ocultos .cine-solo-ctrl { opacity: 0; pointer-events: none; }
+  [data-cine-solo].cine-solo-ocultos .cine-solo-img { cursor: none; }
+  /* ⚠️ EL BOTON DE SALIR NO SE ESCONDE: es la unica puerta con el mouse, y un boton de salida
+     que desaparece deja al medico sin forma de volver. Se atenua, que es lo que el pedido pide. */
+  [data-cine-solo] .cine-solo-salir {
+    position: absolute; top: 10px; right: 12px; z-index: 5;
+    transition: opacity .22s ease;
+  }
+  [data-cine-solo].cine-solo-ocultos .cine-solo-salir { opacity: .42; }
+  [data-cine-solo] .cine-solo-b {
+    min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 9px;
+    border: 1px solid rgba(255,255,255,.34); background: rgba(255,255,255,.08);
+    color: #eaf0ff; font-size: 14px; cursor: pointer; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  [data-cine-solo] .cine-solo-b:hover,
+  [data-cine-solo] .cine-solo-b:focus-visible { background: rgba(255,255,255,.18); }
+  /* ⚠️ EL CONTADOR SE LEE: letra de 13 px y color claro FIJO sobre la franja casi negra, no el
+     `var(--text2)` de 10,5 px que el reproductor del visor usa sobre el fondo del modal.
+     Medido: 11,9:1. */
+  [data-cine-solo] .cine-solo-num {
+    font-size: 13px; color: #eaf0ff; font-variant-numeric: tabular-nums;
+    white-space: nowrap; min-width: 74px; text-align: right;
+  }
+  [data-cine-solo] .cine-solo-sl { flex: 1; min-width: 80px; }
+  @media (prefers-reduced-motion: reduce) {
+    [data-cine-solo] .cine-solo-ctrl,
+    [data-cine-solo] .cine-solo-salir { transition: none; }
   }
   #cine-fs-senial.cine-fs-senial-on { animation: cineFsSen .75s ease-out 1 forwards; }
   @keyframes cineFsSen {
@@ -148656,7 +148768,13 @@ function _vPanelHTML(p, esB) {
                    -la mayor parte de la ventana del navegador, con su barra de direcciones
                    arriba- y esto es la pantalla completa del sistema, por `requestFullscreen`.
                    Cero apariciones de esa API en el archivo antes de este lote. */
-                ibtn('cine-fs', '&#9974;', 'Pantalla completa', '') +
+                ibtn('cine-fs', '', 'Pantalla completa', 'cine-b-fs') +
+                /* ══ LOTE 15 · TAREA 2.2 — EL MODO «SOLO VIDEO», JUSTO DEBAJO ════════════════
+                   Va debajo del de pantalla completa, que es lo que el pedido dice, y el racimo
+                   apila en columna desde el GRUPO H. No es lo mismo que la pantalla completa:
+                   ahi el visor conserva su layout -la columna, las herramientas, el capturar- y
+                   aca no queda nada mas que el video y cuatro controles. */
+                ibtn('cine-solo', '', 'Solo el video, a pantalla entera', 'cine-b-solo') +
               '</div>' +
               '<div class="cine-imgbtns cine-imgbtns-br" id="' + p + 'cine-imgbr">' +
                 ibtn('cine-fprev', '&#8249;', 'Cuadro anterior', '') +
@@ -148671,7 +148789,12 @@ function _vPanelHTML(p, esB) {
           '<div id="' + p + 'cine-ctrl" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
             btn('cine-play', 'btn-ghost', '▶ Reproducir', 'min-width:88px;', 'Reproduce el cineloop a la velocidad que declara el archivo.') +
             '<input type="range" id="' + p + 'cine-slider" min="0" value="0" style="flex:1;min-width:100px;">' +
-            '<span id="' + p + 'cine-num" style="font-size:10.5px;color:var(--text2);' +
+            /* ⚠️ LOTE 15 · TAREA 2.4 — EL COLOR SALIO DEL ESTILO EN LINEA Y PASO A UNA REGLA.
+               Un `color` en linea le gana a cualquier selector, asi que la regla de pantalla
+               completa no podia pisarlo y el contador seguia en `var(--text2)`. Medido: la regla
+               estaba escrita y NO aplicaba. El color de siempre lo pone ahora
+               `#cine-ov [id$="cine-num"]`, que deja el tamanio Normal identico. */
+            '<span id="' + p + 'cine-num" style="font-size:10.5px;' +
               'font-variant-numeric:tabular-nums;white-space:nowrap;"></span>' +
             btn('cine-prev', 'btn-ghost', '‹', '', 'Cineloop anterior de la importación.') +
             btn('cine-next', 'btn-ghost', '›', '', 'Cineloop siguiente.') +
@@ -150331,6 +150454,9 @@ function _vCablear(V) {
      VISOR y no de una vista. */
   const bfs = q('cine-fs');
   if (bfs) bfs.onclick = cineFsToggle;
+  /* LOTE 15 · TAREA 2.2 — el boton del modo solo video, debajo del de pantalla completa. */
+  const bsolo = q('cine-solo');
+  if (bsolo) bsolo.onclick = cineSoloToggle;
   /* El boton nace con su glifo y su `aria-pressed` puestos por el DUENIO del estado, y no con un
      valor escrito en el marcado: con dos vistas abiertas, dos botones de la misma accion no
      pueden decir cosas distintas, y el que nace despues tiene que nacer sincronizado. */
@@ -150738,6 +150864,47 @@ window.cineFsToggle = cineFsToggle;
 
 /* El glifo de los dos botones de tamanio y el `aria-pressed`, sobre TODAS las vistas: con dos
    vistas abiertas, dos botones de la misma accion no pueden decir cosas distintas. */
+/* ══ LOTE 15 · TAREA 2.1 — LOS ICONOS SE DIBUJAN, NO SE ESCRIBEN ═════════════════════════════
+   `createElementNS` y no `innerHTML`: es la receta de esta casa para todo dibujo, y ademas un
+   glifo de la fuente del sistema no se dibuja igual en todas -el ⛶ de U+26F6 sale como un
+   rectangulo vacio en varias- mientras un trazado es el mismo en todas. `currentColor` toma el
+   color del span, asi que el icono sigue al color propio del boton sin repetirlo. */
+function _cineIcoFs(btn, cual) {
+  if (!btn) return;
+  let sp = btn.firstElementChild;
+  if (!sp || sp.tagName !== 'SPAN') {
+    while (btn.firstChild) btn.removeChild(btn.firstChild);
+    sp = document.createElement('span');
+    btn.appendChild(sp);
+  }
+  while (sp.firstChild) sp.removeChild(sp.firstChild);
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 20 20');
+  svg.setAttribute('width', '18'); svg.setAttribute('height', '18');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const d = document.createElementNS(NS, 'path');
+  /* expandir: cuatro esquinas que miran hacia afuera · contraer: hacia adentro ·
+     solo video: un rectangulo con el triangulo de reproducir adentro */
+  const TRAZOS = {
+    expandir: 'M3 7V3h4M17 7V3h-4M3 13v4h4M17 13v4h-4',
+    contraer: 'M7 3v4H3M13 3v4h4M7 17v-4H3M13 17v-4h4',
+    solo:     'M2.5 4.5h15v11h-15zM8.6 7.8l4.4 2.7-4.4 2.7z'
+  };
+  d.setAttribute('d', TRAZOS[cual] || TRAZOS.expandir);
+  d.setAttribute('fill', cual === 'solo' ? 'currentColor' : 'none');
+  if (cual !== 'solo') {
+    d.setAttribute('stroke', 'currentColor');
+    d.setAttribute('stroke-width', '2');
+    d.setAttribute('stroke-linecap', 'round');
+    d.setAttribute('stroke-linejoin', 'round');
+  }
+  svg.appendChild(d);
+  sp.appendChild(svg);
+}
+window._cineIcoFs = _cineIcoFs;
+
 function cineFsSync() {
   const ov = _cineFsEl();
   const on = cineFsActiva();
@@ -150746,12 +150913,30 @@ function cineFsSync() {
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
     b.setAttribute('title', on ? 'Salir de pantalla completa' : 'Pantalla completa');
     b.setAttribute('aria-label', b.getAttribute('title'));
-    b.innerHTML = on ? '&#9986;' : '&#9974;';
+    /* ⚠️ LOTE 15 · TAREA 2.1 — EL ICONO VA DENTRO DEL `<span>`, Y ESTE `innerHTML` ERA EL
+       DEFECTO. `ibtn` emite `<button class="cine-imgb"><span>glifo</span></button>` y todo el
+       aspecto -el circulo, el borde y el color- lo pone `.cine-imgb > span`. Reemplazar el
+       `innerHTML` del BOTON borraba ese span, asi que el boton quedaba con un glifo pelado del
+       color del texto del tema y sin halo sobre la ecografia: medido, `rgb(0,0,0)` en tema
+       claro. Es la misma receta que `cineMaxSync` ya usaba bien, escribiendo dentro del span.
+       ⚠️ Y EL GLIFO DE SALIR ERA UNA TIJERA: `&#9986;` es U+2702 BLACK SCISSORS, que no dice
+       nada de salir de la pantalla completa. Hoy los dos iconos se DIBUJAN. */
+    _cineIcoFs(b, on ? 'contraer' : 'expandir');
+  });
+  /* ⚠️ SE PREGUNTA POR EL SVG Y NO POR EL SPAN: `ibtn` emite el span VACIO cuando el glifo es
+     la cadena vacia, asi que una guarda que mirara el span no entraba nunca y el boton quedaba
+     sin icono. Lo cazo la sonda y no la lectura. */
+  Array.prototype.forEach.call(document.querySelectorAll('#cine-ov [id$="cine-solo"]'), function (b) {
+    if (!b.querySelector('svg')) _cineIcoFs(b, 'solo');
   });
   if (on) _cineFsDespertar(); else _cineFsMostrar();
   /* LOTE 15 · TAREA 3 — las capas abiertas se mudan al destino de AHORA, en los dos sentidos:
      al entrar a pantalla completa con un cuadro abierto y al salir con el cuadro abierto. */
   try { _cineCapasReubicar(); } catch (e) {}
+  /* LOTE 15 · TAREA 2.2 — si la pantalla completa la habia pedido el modo solo video y el
+     navegador acaba de salir de ella —Escape, el gesto del sistema—, el modo sale tambien: una
+     capa negra a media pantalla con el visor detras no es ninguno de los dos estados. */
+  if (!on && _cineSolo && _cineSolo.fsPedido) { try { cineSoloSalir(); } catch (e) {} }
   try { _vReencajar(); } catch (e) {}
 }
 window.cineFsSync = cineFsSync;
@@ -150786,7 +150971,10 @@ window._cineFsDespertar = _cineFsDespertar;
    senial de que el toque hizo algo: sin el, un clic que pausa un cineloop quieto en un cuadro
    parecido al anterior no se distingue de un clic que no hizo nada. */
 function _cineFsSenial(txt) {
-  const ov = _cineFsEl();
+  /* ⚠️ LOTE 15 · TAREA 2.2 — EN SOLO VIDEO LA SENIAL VA EN LA CAPA. Montada en `#cine-ov` queda
+     DETRAS de la capa negra, o sea invisible, y entonces el unico aviso de que el toque hizo
+     algo no se ve. El nodo se MUDA en vez de duplicarse: con dos, el id quedaria repetido. */
+  const ov = (_cineSolo && _cineSolo.zona) || _cineFsEl();
   if (!ov) return;
   let d = document.getElementById('cine-fs-senial');
   if (!d) {
@@ -150794,6 +150982,8 @@ function _cineFsSenial(txt) {
     d.id = 'cine-fs-senial';
     d.setAttribute('aria-hidden', 'true');
     ov.appendChild(d);
+  } else if (d.parentNode !== ov) {
+    try { ov.appendChild(d); } catch (e) {}
   }
   d.textContent = String(txt);
   d.classList.remove('cine-fs-senial-on');
@@ -150801,6 +150991,221 @@ function _cineFsSenial(txt) {
   void d.offsetWidth;
   d.classList.add('cine-fs-senial-on');
 }
+
+/* ══ LOTE 15 · TAREA 2.2 — EL MODO «SOLO VIDEO» ══════════════════════════════════════════════
+
+   Todo el estado vive en UN objeto, y `null` quiere decir que el modo no esta: con una bandera
+   aparte habria dos formas de contestar «estamos en solo video».
+
+   ⚠️ NO TOCA NADA DE LA MEDICION, Y DE AHI SALE EL PUNTO 2.3. Lo unico que esta funcion mueve es
+      el nodo `cine-recorte`; `_medLineas`, `_medCalib`, `_medAreas`, `_simp`, `_strain`, el cuadro
+      actual (`V.datos.cuadro`) y la clase `cine-sinpanel` de la columna no se leen ni se
+      escriben. «Volver exactamente al estado anterior» no es una promesa: es que no hay nada que
+      restaurar porque nada se guardo.
+
+   ⚠️ PIDE LA PANTALLA COMPLETA SI NO LA TIENE, porque el pedido dice «toda la pantalla del
+      usuario en negro» y fuera de pantalla completa «toda la pantalla» es la ventana del
+      navegador con su barra de direcciones arriba. Y al salir la devuelve SOLO si la pidio el
+      modo: si el medico ya estaba en pantalla completa, sale del modo y se queda ahi, que es su
+      estado anterior.
+
+   ⚠️ CON DOS VISTAS MUESTRA LA VISTA ACTIVA, que es `_vFocoVista()` — el mismo dueño que usan la
+      pantalla completa, las flechas del teclado y la columna unica. */
+let _cineSolo = null;
+
+function cineSoloActivo() { return !!_cineSolo; }
+window.cineSoloActivo = cineSoloActivo;
+
+function _cineSoloSalirBtn(txt, tip, cls) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'cine-solo-b' + (cls ? ' ' + cls : '');
+  b.textContent = txt;
+  b.title = tip; b.setAttribute('aria-label', tip);
+  return b;
+}
+
+/* El contador y la barra se sincronizan observando `#cine-num`, que es lo que `cineIr` escribe
+   en cada cambio de cuadro — el mismo recurso con el que la medicion detecta el cambio de
+   cuadro desde P11. Con un repintado llamado a mano habria que acordarse en los cinco sitios
+   que mueven el cuadro. */
+function _cineSoloSync() {
+  if (!_cineSolo) return;
+  const V = _cineSolo.V, D = V && V.datos;
+  if (!D) return;
+  const L = D.loops[D.i];
+  if (!L) return;
+  const n = D.cuadro | 0;
+  if (_cineSolo.num) _cineSolo.num.textContent = (n + 1) + ' / ' + L.cuadros;
+  if (_cineSolo.sl) {
+    _cineSolo.sl.max = String(Math.max(0, L.cuadros - 1));
+    _cineSolo.sl.value = String(n);
+  }
+  if (_cineSolo.play) {
+    const corre = !!D.timer;
+    _cineSolo.play.textContent = corre ? '\u23f8' : '\u25b6';
+    const tip = corre ? 'Pausar' : 'Reproducir';
+    _cineSolo.play.title = tip; _cineSolo.play.setAttribute('aria-label', tip);
+  }
+}
+window._cineSoloSync = _cineSoloSync;
+
+function _cineSoloDespertar() {
+  if (!_cineSolo) return;
+  _cineSolo.capa.classList.remove('cine-solo-ocultos');
+  if (_cineSolo.timer) clearTimeout(_cineSolo.timer);
+  _cineSolo.timer = setTimeout(function () {
+    if (_cineSolo) _cineSolo.capa.classList.add('cine-solo-ocultos');
+  }, CINE_FS_OCULTAR_MS);
+}
+
+function cineSoloEntrar() {
+  if (_cineSolo) return false;
+  const V = _vFocoVista();
+  const D = V && V.datos;
+  const env = document.getElementById(V.pfx + 'cine-recorte');
+  const L = D && D.loops[D.i];
+  if (!D || !env || !L) {
+    avisoProp('Solo el video', 'Abr\u00ed un cineloop en el visor antes de pasar a solo el video.');
+    return false;
+  }
+  const capa = document.createElement('div');
+  capa.setAttribute('data-cine-solo', '1');
+  capa.setAttribute('role', 'dialog');
+  capa.setAttribute('aria-modal', 'true');
+  capa.setAttribute('aria-label', 'Solo el video');
+  capa.style.cssText = 'position:fixed;inset:0;z-index:470;background:#000;' +
+    'display:flex;flex-direction:column;';
+  const zona = document.createElement('div');
+  zona.className = 'cine-solo-img';
+  capa.appendChild(zona);
+  /* ── los controles, y NINGUNO MAS (punto 2.2) ── */
+  const ctrl = document.createElement('div');
+  ctrl.className = 'cine-solo-ctrl';
+  const bprev = _cineSoloSalirBtn('\u2039', 'Cuadro anterior');
+  const bplay = _cineSoloSalirBtn('\u25b6', 'Reproducir');
+  const bnext = _cineSoloSalirBtn('\u203a', 'Cuadro siguiente');
+  const sl = document.createElement('input');
+  sl.type = 'range'; sl.className = 'cine-solo-sl';
+  sl.min = '0'; sl.max = String(Math.max(0, L.cuadros - 1)); sl.value = String(D.cuadro | 0);
+  sl.setAttribute('aria-label', 'Cuadro del cineloop');
+  const num = document.createElement('span');
+  num.className = 'cine-solo-num';
+  ctrl.appendChild(bprev); ctrl.appendChild(bplay); ctrl.appendChild(bnext);
+  ctrl.appendChild(sl); ctrl.appendChild(num);
+  capa.appendChild(ctrl);
+  const bsal = _cineSoloSalirBtn('\u2715', 'Salir de solo el video', 'cine-solo-salir');
+  capa.appendChild(bsal);
+
+  /* ⚠️ EL ENVOLTORIO SE MUDA Y SE ANOTA DE DONDE SALIO, con su hermano siguiente: devolverlo al
+     final de su padre no es lo mismo que devolverlo a su lugar. */
+  _cineSolo = { V: V, capa: capa, zona: zona, ctrl: ctrl, num: num, sl: sl, play: bplay,
+                padre: env.parentNode, sig: env.nextSibling, env: env,
+                timer: null, obs: null, tecla: null, fsPedido: false };
+  zona.appendChild(env);
+  _cineCapaMontar(capa);
+
+  bprev.onclick = function () { _cineSoloDespertar(); _vCon(V, function () { cineCuadro(-1); }); _cineSoloSync(); };
+  bnext.onclick = function () { _cineSoloDespertar(); _vCon(V, function () { cineCuadro(1); }); _cineSoloSync(); };
+  bplay.onclick = function () { _cineSoloDespertar(); _vCon(V, function () { cineToggle(); }); _cineSoloSync(); };
+  sl.oninput = function () { _cineSoloDespertar(); _vCon(V, function () { _cineDetener(); cineIr(+sl.value); }); _cineSoloSync(); };
+  bsal.onclick = function () { cineSoloSalir(); };
+
+  capa.addEventListener('mousemove', _cineSoloDespertar);
+  capa.addEventListener('pointerdown', _cineSoloDespertar);
+
+  /* ── el teclado, en CAPTURA ──
+     Esc sale del modo, el espacio pausa y las flechas pasan de cuadro. Va en captura y corta la
+     propagacion: el oyente de flechas y espacio del visor esta registrado antes y, aunque cede
+     ante una capa que tape la pantalla —`_cineCapaEncima`—, cortar aca hace que la tecla la
+     atienda UNO solo sin depender de esa guarda. Y Escape se corta para que no lo gane el oyente
+     generico de accesibilidad, que buscaria el diálogo visible y le apretaria «Cerrar». */
+  _cineSolo.tecla = function (ev) {
+    if (!_cineSolo) return;
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const a = document.activeElement;
+    const tag = a ? (a.tagName || '').toUpperCase() : '';
+    const enCampo = (tag === 'INPUT' && a.type !== 'range') || tag === 'TEXTAREA' || tag === 'SELECT' || (a && a.isContentEditable);
+    const esEspacio = (ev.key === ' ' || ev.key === 'Spacebar' || ev.code === 'Space');
+    if (ev.key === 'Escape') {
+      ev.stopImmediatePropagation(); ev.preventDefault();
+      cineSoloSalir();
+      return;
+    }
+    if (enCampo) return;
+    if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+      ev.stopImmediatePropagation(); ev.preventDefault();
+      _cineSoloDespertar();
+      _vCon(_cineSolo.V, function () { cineCuadro(ev.key === 'ArrowLeft' ? -1 : 1); });
+      _cineSoloSync();
+      return;
+    }
+    if (esEspacio) {
+      ev.stopImmediatePropagation(); ev.preventDefault();
+      _cineSoloDespertar();
+      const D2 = _cineSolo.V.datos;
+      const corria = !!(D2 && D2.timer);
+      _vCon(_cineSolo.V, function () { cineToggle(); });
+      _cineSoloSync();
+      if (typeof _cineFsSenial === 'function') _cineFsSenial(corria ? '\u23f8' : '\u25b6');
+    }
+  };
+  document.addEventListener('keydown', _cineSolo.tecla, true);
+
+  /* el contador sigue a `#cine-num`, que es lo que `cineIr` escribe */
+  try {
+    const nodo = document.getElementById(V.pfx + 'cine-num');
+    if (nodo && typeof MutationObserver === 'function') {
+      _cineSolo.obs = new MutationObserver(_cineSoloSync);
+      _cineSolo.obs.observe(nodo, { childList: true, characterData: true, subtree: true });
+    }
+  } catch (e) {}
+
+  _cineSoloSync();
+  _cineSoloDespertar();
+  /* ── y la pantalla completa, si no la tiene ── */
+  if (!cineFsActiva()) {
+    try {
+      const ov = _cineFsEl();
+      const pedir = ov && (ov.requestFullscreen || ov.webkitRequestFullscreen);
+      if (pedir) {
+        const r = pedir.call(ov);
+        _cineSolo.fsPedido = true;
+        if (r && r.catch) r.catch(function () { if (_cineSolo) _cineSolo.fsPedido = false; });
+      }
+    } catch (e) { if (_cineSolo) _cineSolo.fsPedido = false; }
+  }
+  try { bsal.focus(); } catch (e) {}
+  return true;
+}
+window.cineSoloEntrar = cineSoloEntrar;
+
+function cineSoloSalir() {
+  if (!_cineSolo) return false;
+  const S = _cineSolo;
+  _cineSolo = null;                    /* primero, para que nada reentre */
+  try { document.removeEventListener('keydown', S.tecla, true); } catch (e) {}
+  try { if (S.obs) S.obs.disconnect(); } catch (e) {}
+  if (S.timer) clearTimeout(S.timer);
+  /* el envoltorio vuelve A SU LUGAR y no al final de su padre */
+  try { S.padre.insertBefore(S.env, S.sig || null); } catch (e) {
+    try { S.padre.appendChild(S.env); } catch (e2) {}
+  }
+  try { if (S.capa.parentNode) S.capa.parentNode.removeChild(S.capa); } catch (e) {}
+  /* el encaje y el overlay de medicion se recalculan contra la caja de SIEMPRE */
+  try { _vCon(S.V, function () { _cineRecorteAplicar(S.V); }); } catch (e) {}
+  try { _vCon(S.V, function () { if (_medOn && _cineDatos) _medPintar(); }); } catch (e) {}
+  if (S.fsPedido) {
+    try { const salir = document.exitFullscreen || document.webkitExitFullscreen;
+      if (salir && cineFsActiva()) salir.call(document); } catch (e) {}
+  }
+  try { cineFsSync(); } catch (e) {}
+  return true;
+}
+window.cineSoloSalir = cineSoloSalir;
+
+function cineSoloToggle() { return _cineSolo ? cineSoloSalir() : cineSoloEntrar(); }
+window.cineSoloToggle = cineSoloToggle;
 
 /* ── PAUSA / REANUDA, con sus cuatro guardas ──
    ⚠️ SOLO CON LA COLUMNA OCULTA O EN PANTALLA COMPLETA, que es el pedido literal: con la columna
@@ -150811,6 +151216,11 @@ function _cineFsSenial(txt) {
 function _cineFsPuedePausar(V) {
   const ov = _cineFsEl();
   if (!ov) return false;
+  /* ⚠️ LOTE 15 · TAREA 2.2 — EN SOLO VIDEO EL CLIC SOBRE LA IMAGEN PAUSA SIEMPRE, y va ANTES de
+     la guarda de medicion: ahi el canvas de medicion esta escondido por la capa, asi que el
+     clic no puede estar midiendo nada aunque la vista tenga la medicion prendida. Y no agrega
+     ningun control a la vista, que es lo que el punto 2.2 acota. */
+  if (cineSoloActivo()) return true;
   if (V && V.medOn) return false;
   return cineFsActiva() || ov.classList.contains('cine-sinpanel');
 }
