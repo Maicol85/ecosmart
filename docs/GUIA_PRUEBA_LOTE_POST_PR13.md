@@ -574,3 +574,91 @@ filas. Ahora tiene dieciséis.
    «hipocinesia, acinesia o discinesia»; el aneurisma es la forma más severa del mismo hallazgo y
    lo dejé activando, para que el peor caso no quedara sin orientación. Si preferís que no, se
    saca.
+
+---
+
+# LOTE 17 (2026-11-29) — las ventanas del Simpson, su panel, y el volumen de la AI
+
+Sello **`v20261129-1058`**, md5 **`16c34916`**. Hacen falta **dos cineloops** del mismo paciente:
+uno con la apical de cuatro cámaras y otro con la de dos.
+
+## L17-1 · Cada ventana es independiente y cada trazado se ve sólo en SU imagen
+
+1. Abrí el primer cineloop, tocá **«Medir»** y elegí **«Simpson»**.
+   → En la columna de la derecha, arriba de los dos pasos, están los botones **A4C | A2C**, con el
+   **A4C encendido**.
+2. Pausá en la telediástole, trazá el borde del VI de un lado del anillo mitral al otro y tocá
+   **«Listo»**. Pausá en la telesístole, trazá y **«Listo»**.
+   → La tabla de la derecha publica la fila del **A4C** con su FEVI.
+3. Pasá al **segundo cineloop** con las flechas de archivo.
+   → ⚠️ **ESTO ES LO QUE SE ARREGLÓ:** el contorno del A4C **ya no aparece dibujado** sobre la
+   imagen del A2C. Antes se veía ahí, con la misma cantidad de tinta.
+   → La leyenda verde dice que lo confirmado **sigue contando** y que cada trazado se dibuja
+   **sólo sobre su imagen y su cuadro**.
+4. Tocá **«A2C»**, trazá sus dos fases y **«Listo»** cada vez.
+   → La tabla publica **A4C, A2C y Biplano**. Los números del A4C **no se movieron**.
+5. Volvé al primer cineloop.
+   → El contorno del A2C tampoco se dibuja ahí. El arreglo es **simétrico**.
+
+## L17-2 · Volver a mirar una ventana ya hecha no arruina la otra
+
+6. Con el A2C completo y el A4C a medio hacer —sólo su diástole—, tocá **«A2C»** para mirarlo.
+   → ⚠️ **ESTE ERA EL DEFECTO:** antes, el paso que quedaba marcado era la **sístole** —heredada
+   del A4C en curso—, así que el contorno siguiente aterrizaba en el casillero del A2C y **pisaba
+   su sístole ya medida**, dejando el A4C parcial para siempre. Hoy el paso que se marca es el que
+   **esa** ventana necesita.
+7. Trazá cualquier cosa y tocá **«Listo»**.
+   → Sale un cartel: **«Esa fase ya está medida»**, y explica que para cambiarla hay que tocar su
+   paso. **El A2C queda intacto** y el A4C sigue con su diástole.
+8. Tocá el paso **«✓ Sístole»** del A2C y volvé a trazarla.
+   → Ahí **sí** se reemplaza, y sólo esa fase: la diástole queda como estaba.
+
+## L17-3 · El Simpson vive en el panel de la derecha
+
+9. Mirá la columna de la derecha mientras medís.
+   → **Ventana → Diástole → Sístole → Listo → la tabla → «Empezar de nuevo», «Guardar en
+   biblioteca», «Limpiar», «Incluir en PDF» y el ⓘ.** Debajo de las vistas **ya no queda nada** del
+   Simpson, y los botones de ventana **no están abajo**.
+10. Con sólo la diástole hecha, la fila sale **en cursiva** y con la palabra **«parcial»**, y el pie
+    explica que falta la sístole.
+11. Tocá **«Nuevo estudio»**.
+    → El panel queda **vacío**. Antes seguía mostrando la tabla del paciente anterior.
+
+## L17-4 · Volumen de la aurícula izquierda
+
+12. En la barra de herramientas 2D hay un botón nuevo, **«Volumen AI»**, **entre «Área» y
+    «Simpson»**. Tocalo.
+13. Pausá en el cuadro de **mayor tamaño auricular** —el final de la sístole del ventrículo— y
+    trazá el borde de la aurícula de un lado del anillo mitral al otro. **«Listo»**.
+    → La tabla de la derecha publica **«Vol AI mL»** y, si el estudio tiene peso y talla, también
+    **mL/m²**. Con una sola ventana la fila va **en cursiva y «parcial»**: falta la otra apical.
+    → **No hay círculo** en esa fila.
+14. Pasá al otro cineloop, tocá la otra ventana, trazá y **«Listo»**.
+    → Aparece la fila **«Biplano»**, con su clasificación, y **un solo círculo**, en esa fila.
+15. Tocá el círculo.
+    → Carga el volumen biplanar en el campo **«Volumen AI (ml)»** del formulario y queda **verde**.
+    Tocalo otra vez y **lo borra del informe**, dejando el número en la tabla.
+16. Abrí el **ⓘ** de la tabla.
+    → Dice que las confluencias de las **venas pulmonares** y la **orejuela** quedan **afuera** del
+    contorno, que la interfase es el **plano del anillo mitral** y que se mide al **final de la
+    sístole**. La guía se cita por **autor y año**, sin folio.
+17. Dale **play** al cineloop.
+    → El contorno **se esconde**. Pausá en otro cuadro: sigue escondido. Volvé **al cuadro donde lo
+    trazaste**: **reaparece**.
+18. Tocá **«Rehacer»**.
+    → Se borra el contorno de **esa** ventana y la otra queda intacta.
+
+## L17-5 · Las dos cosas que tenés que decidir
+
+19. ⚠️ **LAS FILAS DEL SIMPSON NO LLEVARON CÍRCULO, y es una parada mía.** Pediste que el VFD, el
+    VFS, el volumen de eyección y la FEVI del A4C se pudieran cargar al informe con el círculo,
+    **con la salvaguarda de no escribir un monoplanar en un campo que no sea específico del A4C**.
+    Censé el formulario entero: **`VDFVI (ml)`**, **`VSFVI (ml)`**, **`Vol latido (ml)`** y
+    **`FEVI (Simpson, %)`** son los cuatro **genéricos**, el selector de método ofrece sólo
+    «Simpson biplano», «Teicholz» y «Visual», y **no hay un solo campo en la app que nombre una
+    ventana apical**. Un monoplanar escrito ahí sale en el informe firmado como si fuera el
+    biplano, lo indexa y lo clasifica contra cortes obtenidos con el método biplano.
+    **Lo que haría falta no es un círculo: es un campo que diga el método.** Decidís vos.
+20. ⚠️ **EL VOLUMEN MONOPLANAR DE LA AI TAMPOCO SE CARGA**, por lo mismo: `ai_vol` es un campo
+    genérico y el método recomendado para él es el biplano. El biplano **sí** se carga. Si querés
+    que un monoplanar auricular también se pueda, hay que decidir con qué marca sale en el papel.

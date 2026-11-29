@@ -117,6 +117,7 @@ grep -nE '^#{1,4} ' docs/historial/CLAUDE_historial_2026-10-01.md > /tmp/idx.txt
 | **Tocar una COLUMNA del EXCEL del Laboratorio**: `LAB_XLS_MAP`, las 440 claves, los tipos, los alias de cabecera del importador o las dos columnas del G2 | `docs/mapa/excel-laboratorio.md` |
 | **Tocar la IMPORTACIÓN del Excel**: el guardián de columnas, las listas de valores, los rangos, el mensaje de las columnas calculadas o la exportación JSON | `docs/mapa/importacion-excel.md` |
 | **Tocar un CORTE del SGL, el SIGNO del strain en el papel, el RÓTULO de pantalla, los TERRITORIOS coronarios con su aviso, los PATRONES del ojo de buey o el 2,9 del score de amiloidosis** | `docs/mapa/aj9-sgl-patrones.md` |
+| **Tocar una VENTANA del Simpson** —que cada par se guarde aparte, que cada trazado se dibuje sólo en su imagen, el dueño único de «ir a la ranura i», la guarda de no pisar una fase hecha—, **el Simpson en el PANEL DE LA DERECHA** con su selector arriba, **por qué las filas del A4C NO llevan círculo**, o **el VOLUMEN DE LA AI**: su almacén por ventana, el biplano, su único círculo y su globo | `docs/mapa/l17-simpson-ventanas-volumen-ai.md` |
 | **Tocar «MEDIR» EN UNA FILA de un cajón del visor** —qué vista contesta si falta calibrar y en cuál se arma la herramienta—, **las MARCAS de medición al REPRODUCIR**, **el ÁREA del VD por cuadro**, o **una de las SIETE filas nuevas de «Causas a considerar»** (las tres estenosis, la insuficiencia pulmonar, los trastornos sectoriales y las dos aurículas) | `docs/mapa/l16-vista-cajon-marcas-orientacion.md` |
 | **Tocar el FLUJO del Strain VI del visor** —el cineloop abierto que se da por elegido, los botones de ventana, la lista filtrada, el contorno por cuadro, «Rehacer»/«Quitar»/«Empezar de nuevo», «Elegir otro cineloop»—, **la CALIBRACIÓN** —el aviso al lado de «Etiqueta:», la puerta al tocar la imagen, la vuelta a la herramienta—, **el «Guardar en biblioteca» y el «Limpiar» ÚNICOS de los dos cajones**, o **el reparto de texto entre la columna y el globo ⓘ de los tres paneles de deformación** | `docs/mapa/lote14-strain-calibracion-guardar.md` |
 | **Tocar el MAPA DE STRAIN POR TERRITORIOS del VISOR** —sus SEIS sectores, su leyenda de nueve rótulos entre cuadritos, el color del texto sobre cada tramo, el radio derivado del alto de la leyenda o la fórmula por pared— | `docs/mapa/pr13-mapa-sgl-visor.md` |
@@ -308,7 +309,32 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,33 MB / 199.078 líneas**, medido con `wc -c` y `wc -l` el 2026-11-29 al cierre del **lote 16** (la vista del cajón, las marcas por cuadro y las siete filas de orientación), sobre el árbol ya sellado: sello **`v20261129-0237`**, md5 **`89069c17`**.
+  sin frameworks. Hoy **14,38 MB / 199.794 líneas**, medido con `wc -c` y `wc -l` el 2026-11-29 al cierre del **lote 17** (las ventanas del Simpson, su panel, y el volumen de la aurícula izquierda), sobre el árbol ya sellado: sello **`v20261129-1058`**, md5 **`16c34916`**.
+  El diff del lote 17 son **739 líneas agregadas y 23 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `c7a87a2` **sobre el árbol ya sellado**, de las que **404 son código
+  de verdad**, 304 comentario y 31 en blanco — las 739 cierran exacto, y el filtro lleva el estado
+  del comentario de bloque.
+  Con **CERO** `eval(`, `new Function`, `fetch(`, `iframe`, `localStorage`, claves y contraseñas
+  nuevos, **CERO** `<input>`, `<select>` y `<textarea>` nuevos —así que **cero campos guardados
+  nuevos** y las **457** columnas quietas **por construcción**— y **DOS** `innerHTML`, los dos del
+  pintor de la tabla nueva: `c.innerHTML = ''` —la cadena vacía— y `c.innerHTML = html`, cuyo
+  marcado sale de constantes del archivo y de números, con los rótulos saliendo de `_SIMP_VISTAS` y
+  lo que viene del círculo ya escapado. **Semgrep queda en su línea base exacta de 126.**
+  **TRES ids nuevos y ninguno es un control**: `cine-aiv-uni` —un `div` sin un solo campo adentro—
+  y `cine-med-aiv` / `b-cine-med-aiv`, que el registro `_MED_HERRS` emite y cablea con el prefijo
+  de su vista. **Los tres verificados contra los 26 barridos por sufijo y los 9 por prefijo del
+  archivo, uno por uno: ninguno cae en uno.** Censo medido en el navegador en los **dos** árboles:
+  **1138** controles con id con el visor cerrado y **1140** con el visor abierto —el +2 es
+  `cine-cap-etiq` y `cine-slider`, que el visor crea, y es **preexistente**—, con **381** claves de
+  `LAB_XLS_MAP`.
+  **Y CERO cortes clínicos, cero umbrales y cero fórmulas de severidad**: lo que entra reusa
+  `_medAreaValidar`, `_simpEje`, `_simpDiametros`, `_simpVolumenML`, `getBSA()` y
+  `aiVolClasificar`, que son los dueños que la app ya tiene.
+  ⚠️ **POR SEPTUAGÉSIMA TERCERA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó
+  de las dos formas que esta casa manda: `git show c7a87a2:index.html` da **199.078** líneas,
+  **14.333.680** bytes y el md5 **`89069c17`**, los tres idénticos a lo que el renglón decía, y el
+  sello del pie coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: 14,33 MB / 199.078 líneas al cierre del **lote 16**, sello `v20261129-0237`, md5 `89069c17`.)
   El diff del lote 16 son **381 líneas agregadas y 30 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `259dac1` **sobre el árbol ya sellado**, de las que **221 son código
   de verdad**, 146 comentario y 14 en blanco — las 381 cierran exacto, y el filtro lleva el estado
@@ -1951,6 +1977,37 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 17: `c7a87a2`**, el cierre del **lote 16**
+—sello `v20261129-0237`, md5 `89069c17`, 199.078 líneas—. **Es lo último que hay en `main`, y a la
+vez `origin/main`**: verificado, `git rev-parse origin/main` da **`c7a87a2`** y
+`git rev-list --count origin/main..main` da **SEIS**, que son exactamente los seis commits de este
+lote, todos **sin pushear**.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, que sólo se mueve al hacer `fetch` o `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit c7a87a2..main && git commit -m "Revertir el lote 17: volver al arbol de c7a87a2" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout c7a87a2 -- index.html version.json && git commit -m "Volver index.html y version.json a c7a87a2" && git push origin main
+```
+
+⚠️ **PERO OJO: ESTE REVERT DEVUELVE LOS DOS DEFECTOS DEL SIMPSON.** Volver a `c7a87a2` deja otra
+vez el contorno de una ventana dibujándose sobre la imagen de la otra, y el gesto de volver a
+mirar una ventana ya hecha pisando su sístole ya medida —FEVI 51,3 → 55,6— con la otra ventana
+parcial para siempre. **Las cuatro tareas son independientes**: si hay que revertir una sola, es
+un `git revert` de su commit.
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan
+al día. No es un defecto de la app: es el caso haciendo lo suyo.
+
+**El punto de retorno que el lote 16 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 16: `259dac1`**, el cierre del **lote 15**
 —sello `v20261129-0017`, md5 `3eb7d8e6`, 198.727 líneas—. **Es lo último que hay en `main`, y a la
 vez `origin/main`**: verificado al abrir, `git rev-parse origin/main` da **`259dac1`** y
@@ -2295,6 +2352,181 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md`, textuales y en su orden. Se buscan con
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
+
+**El lote 17 (2026-11-29) — las ventanas del Simpson, su panel, y el volumen de la aurícula
+izquierda.** CUATRO tareas —con la **3 PARADA por su propia salvaguarda**— y SIETE commits: uno por
+tarea, uno de cobertura, el del sello y la documentación, y el que escribe el resultado de la
+verificación. Sello **`v20261129-1058`**, md5 **`16c34916`**, **199.794** líneas. Línea base
+**`c7a87a2`**, el cierre del lote 16 y a la vez `origin/main`. **Sin push: lo corre Maicol.**
+
+**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad.
+**CERO** `eval(`, `new Function`, `fetch(`, `iframe`, `localStorage`, claves y contraseñas nuevos;
+**CERO** `<input>`, `<select>` y `<textarea>` nuevos, así que **cero campos guardados nuevos** y
+las **457** columnas quietas **por construcción**. **Censo: 1138** controles con id con el visor
+cerrado y **1140** con el visor abierto, **idéntico en los dos árboles** —el +2 es `cine-cap-etiq`
+y `cine-slider`, que el visor crea, y es **preexistente**—, con **381** claves de `LAB_XLS_MAP`.
+
+**LOS DOS DEFECTOS DEL SIMPSON SE REPRODUJERON ANTES DE TOCAR UNA LÍNEA, Y LOS DOS SON ANTERIORES
+AL LOTE 16**, verificado con `git merge-base`.
+
+**S1(a) · EL CONTORNO DE UNA VENTANA SE DIBUJABA SOBRE LA IMAGEN DE LA OTRA, Y TENÍA DOS CAUSAS.**
+Medido: con el par del A4C hecho y el cineloop cambiado al del A2C, la tinta del canvas de medición
+daba los **MISMOS 5134 píxeles** y el pintor estaba dibujando `imagen: A4C-fix` sobre la imagen del
+A2C. (1) `medCambioDeImagen` pone **`_simp.ocultar` en falso a propósito** —viene de `25ca50d`, «la
+sesión sobrevive al cambio de imagen», sin lo cual el biplano entre dos cineloops era
+inalcanzable—. (2) **El trazado del Simpson NO guardaba `loop` ni `cuadro`**: medido, los cuatro
+decían «SIN CUADRO», así que **no había nada por lo que filtrar el dibujo**. El dibujo de lo
+confirmado nació en **`26b52c8`** (P13 TAREA 1).
+Hoy el trazado guarda su cineloop y su cuadro —el mismo par que `_contornoLargo` guarda para el
+LARS y los dos strain— y el pintor filtra con **`_medTrazoAqui`**, el dueño único del lote 16.
+**Medido: 5134 → 0** al cambiar de imagen y **0** al volver, con el denominador puesto —5134 y 4970
+en su propia imagen— y los resultados **idénticos**: 64,0 / 51,3 / 58,1.
+⚠️ **SE FILTRA `tr` Y NO SÓLO `_trConf`**, para que haya UNA pregunta: `pendiente` es por
+construcción del cuadro en curso —`medReset` lo descarta— así que para él el filtro no cambia nada,
+y preguntar dos veces es como divergen.
+⚠️ **Y `ocultar` SE CONSERVA**: es la bandera que dice «el cambio de cuadro escondió lo confirmado»
+y **tres condiciones del suite la miden**. Lo que el filtro agrega es el caso que esa bandera NO
+cubre: el cambio de **imagen**.
+
+**S1(b) · EL ESTADO COMPARTIDO QUE SE PISA ES `fase`**, que es de la sesión y no de la ranura.
+`medSimpsonElegirVista` **sí** recalculaba la fase al mover el puntero; **`medSimpsonUniVentana`
+—el botón que el médico de verdad usa— y `_simpEnDestino` no.** Reproducido en limpio: con el A2C
+completo (VFD 211,6 · VFS 103,1 · **FEVI 51,3**) y el A4C a medio hacer, volver a mirar el A2C
+dejaba `vista = 0` y **`fase` en `'s'`**, así que la sístole del A4C aterrizaba en `pares[0].s` y
+**pisaba la del A2C** —diámetro 6,141 reemplazado por 5,886—: el A2C pasaba a **FEVI 55,6** sobre
+una medición que nadie quiso tocar, y el A4C quedaba **PARCIAL para siempre**. Nació en `b773def`.
+Hoy **`_simpIrARanura`** es el dueño único de «ir a la ranura i con la fase que esa ranura
+necesita» y lo consumen los dos selectores, `_simpEnDestino` y `medSimpsonSegundaVista`.
+⚠️ **NO TOCA `pendiente`, y es por un llamador**: `_simpEnDestino` la usa para que «Listo» confirme
+en la ranura correcta, y ahí el pendiente es justamente lo que hay que confirmar.
+
+⚠️ **Y EL ARREGLO DESTAPÓ LA OTRA MITAD, QUE LA LECTURA NO VEÍA.** Con la fase ya bien calculada,
+trazar sobre una ventana **COMPLETA** pisaba su diástole en silencio y publicaba **FEVI −9,9 %**
+—una fracción de eyección negativa, sin una palabra, porque la sístole vieja quedaba al lado de una
+diástole nueva más chica—. `medSimpsonConfirmar` frena esa escritura y explica que hay que tocar el
+paso para rehacerla, que es lo que el propio panel **ya prometía**. Y es **sincrónico**, con
+`avisoProp`: esa función devuelve void y hay llamadores que leen el estado en la línea siguiente.
+**Medido: el par queda idéntico.**
+
+**DOS PREMISAS DE LA ORDEN SE CAYERON.** Los botones A4C/A2C **no están «bajo la imagen»**: viven
+en `cine-simp-uni`, hijo de `cine-modal`, o sea en el **mismo bloque** que «la tabla larga debajo de
+las vistas». Y **el A4C ya estaba prendido por omisión**: `_simpIniciar` declara la ranura 0 con
+`_simpVentanaLibre()`, que con una sola vista devuelve siempre la A4C —medido, `nombres: ['a4c',
+null]`—, así que no hubo nada que agregar.
+
+**TAREA 2 · EL SIMPSON PASA AL PANEL DE LA DERECHA.** `cine-simp-uni` y `cine-biplano` se mudan a
+`cine-der-slot` por el **mismo** mecanismo, el mismo dueño y la misma pegajosidad que los dos
+cajones: son nodos únicos y se **MUEVEN**, no se reemiten —reemitirlos duplicaría sus ids con las
+dos vistas abiertas—. La tabla sigue siendo **UNA** para las dos, porque su contenido sale de
+`_simpFilasVivas`, que recorre las dos: **el resultado es del ESTUDIO y no de la vista.**
+El selector de ventana sale del panel de abajo y pasa **ARRIBA** de los dos pasos, en el panel de
+cada vista, así que la columna queda leyéndose **Ventana → Diástole → Sístole → Listo → tabla →
+botones**. Su marcado sigue saliendo de `_simpUniSelector`, su dueño único; sus botones **no llevan
+`id`** —son `data-simpuni-vista`— así que emitirlos por vista no duplica ninguno, y su oyente pasa a
+ser **DELEGADO**: `_medEstado` repinta ese panel entero en cada gesto, y un `onclick` por nodo se
+iría con el nodo viejo.
+**DOS cosas que la verificación destapó y la lectura no:** (1) el ancla de `cine-calc` al nivel del
+modal **ERA `cine-simp-uni`**, que desde esta tanda se muda — con el ancla adentro del panel
+`insertBefore` **lanza**, el `try` se lo come y el bloque de calculados se queda en la columna, o
+sea el «hay que bajar para leerlo» que MEDIR-6 vino a sacar, **sin un síntoma**; pasa a `cine-pie`,
+que es hijo directo del modal y no se muda nunca —medido en cuatro anchos—. (2) Después de «Nuevo
+estudio» el panel seguía **PINTADO** con la tabla del paciente anterior —VFD 260,7 / FEVI 64,0—
+aunque el dato ya estuviera borrado: es la misma lección que **`oriSync`** dejó escrita en el lote
+15, y los tres pintores se llaman al final de `limpiarCampos`.
+
+**TAREA 3 · PARADA: LAS FILAS DEL A4C NO LLEVAN CÍRCULO, Y LA SALVAGUARDA DE LA ORDEN SE DISPARÓ.**
+Censo sobre **todos** los controles con id: **`vdfvi`** («VDFVI (ml)»), **`vsfvi`** («VSFVI (ml)»),
+**`vol_lat`** («Vol latido (ml)», y **sin banda**) y **`fevi`** («FEVI (Simpson, %)», con
+`fevi_met` ofreciendo sólo *Simpson biplano*, Teicholz y Visual) — los cuatro **GENÉRICOS** —, y
+**NINGÚN** id del formulario nombra una ventana apical: el único hit del barrido es
+`mch_aneurisma_apical`, de la miocardiopatía hipertrófica. O sea que la app **no tiene dónde anotar
+que un volumen es monoplanar**: un VFD del A4C escrito en `vdfvi` sale en el informe firmado como
+«el» volumen del VI, lo indexa `vdfviInterp` y lo clasifica contra cortes que —lo dice el propio
+módulo— se obtuvieron «using the biplane method of disks»; y una FEVI monoplanar en `fevi` sale
+rotulada **«Simpson biplano»**. Es el error clínico silencioso que la salvaguarda nombra.
+**Quedan cero círculos nuevos para el VI, cero entradas en el mapa del círculo, y el aviso «Es
+monoplanar. No se integra al informe ni va al PDF» SE CONSERVA** —sigue siendo verdadero, que es lo
+que la orden pedía preservar—. ⚠️ **LO QUE HARÍA FALTA EL DÍA QUE SE HAGA NO ES UN CÍRCULO MÁS: ES
+UN CAMPO QUE DIGA EL MÉTODO.** La declaración vive en los **dos** puntos donde un pase futuro lo
+«arreglaría». **Lo decide Maicol** → **L17-e**.
+
+**TAREA 4 · EL VOLUMEN DE LA AURÍCULA IZQUIERDA.** Herramienta 2D nueva, **entre «Área» y
+«Simpson»** —medido: el orden es Distancia · Área · Volumen AI · Simpson—, con **UN** contorno por
+ventana apical en el cuadro de mayor tamaño auricular, sin par diástole/sístole.
+⚠️ **EL ALMACÉN SE INDEXA POR VENTANA Y NO POR RANURA, y es la decisión de fondo.** El Simpson
+guarda `pares[0..1]` con un puntero `vista` y una `fase` que las dos ranuras **comparten** —
+exactamente el defecto S1(b) que la TAREA 1 tuvo que cerrar. Acá `trazos.a4c` y `trazos.a2c` son
+dos casilleros **con nombre** y la ventana en curso es un **nombre**, no un índice: **esa clase de
+defecto no es posible por construcción.**
+**CERO fórmulas nuevas y CERO umbrales nuevos**: la compuerta 2D es `_medAreaValidar`, la guarda de
+píxeles cuadrados la de `_simpAceptar`, el eje largo `_simpEje`, los discos `_simpDiametros`, el
+volumen `_simpVolumenML` —y el biplano toma el eje **MÁS LARGO** de las dos ventanas, la misma
+regla que `_simpCalcular`—, la superficie `getBSA()` y la clasificación **`aiVolClasificar`**, el
+dueño que la app ya tiene, sobre el volumen **INDEXADO** que es la unidad de sus bandas. Las dos
+ventanas salen de `_SIMP_VISTAS`, su dueño único.
+**Medido de punta a punta con el gesto real:** una ventana da **213,666 mL** en cursiva y con la
+palabra «parcial» y **CERO** círculos; con las dos, A4C **213,666** · A2C **150,725** · Biplano
+**179,453**, la clasificación «Dilat. severa (>48)» sobre **98,7 mL/m²**, y **UN** círculo —el del
+biplano— que escribe **179,5** en `ai_vol`, queda en verde y al tocarlo otra vez lo **borra**. El
+monoplanar y el indexado **no llevan círculo**: la app no tiene campo propio para ellos.
+⚠️ **EL CÍRCULO VIVE EN SU PROPIO MAPA Y NO EN `_D2_BANDA_DE`, que fue el primer intento**: esa
+tabla la **RECORRE** `_medCebarDesdeApp` llamando a `_d2Poner` por cada clave, así que una entrada
+ahí intentaría cebar una fila que el cajón 2D no tiene. El dueño único de «con qué campo se empareja
+una fila» sigue siendo `_medAppCampo`; lo que se agrega es una **fuente**. Y el par se sostiene por
+la misma regla que las dos tablas de bandas: `ai_vol` se llama «Volumen AI (ml)», está en mL como la
+fila y trae su banda **[5, 400]**.
+⚠️ **Y EL ALMACÉN NO LLEVA `ocultar`, QUE LO DESTAPÓ LA VERIFICACIÓN.** El Simpson la tiene porque
+**nació sin filtro por cuadro**; con las dos cosas a la vez la bandera **gana y hace daño**: medido,
+tras reproducir y pausar el contorno **no volvía ni sobre su propio cuadro**, que es justo lo
+contrario de la decisión del lote 16. Hoy el dueño es uno: **6470** píxeles de tinta quieto, **0**
+corriendo, **0** en otro cuadro y **6470** al volver al suyo, con el trazo guardado. `avisoCuadro`
+sí se conserva: informa y no decide nada del dibujo. Declarado en **L17-d**.
+El globo ⓘ lleva **siete** notas con la guía **DENTRO** del globo y citada por **autor y año**: las
+confluencias de las venas pulmonares y la orejuela **afuera** del contorno, el plano del anillo
+mitral, y el final de la sístole del VI. Leídas en el PDF de la biblioteca, **hoja 25 / folio 25**
+—regla `folio = hoja`, comprobada en el pie impreso de las hojas 1, 11, 21 y 31—. **El folio va a
+`docs/fuentes/FUENTES.md` y no a la app**, y TC-1101 (F4) se pone rojo si aparece.
+
+**COBERTURA: CINCO casos nuevos, TC-1097 a TC-1101**, uno por tarea, y **CUATRO caen 0/4 contra
+`c7a87a2`** con el mismo archivo de casos y sólo el `index.html` distinto, **ninguno por
+excepción**. **TC-1100 pasa en los dos a propósito y se declara**: es el caso de una **PARADA**, o
+sea una guarda de regresión, y lo que lo pone en rojo son sus mutaciones. **Ningún caso existente
+hubo que adaptar.**
+
+**32 MUTACIONES DIRIGIDAS**, en un worktree y **nunca** sobre el vivo, con el md5 del vivo
+**idéntico** antes y después y las **32 anclas verificadas ANTES** de correr. Al menos **dos por
+grupo**, y **nueve no revierten nada: la aplican DE MÁS**, porque las condiciones que las matan son
+**controles negativos** —que la FEVI monoplanar no se empareje con el campo del informe, que la
+tabla del Simpson no dibuje círculo, que el globo no publique folio—.
+
+**VERIFICACIÓN. LA SUITE COMPLETA NO SE CORRIÓ, POR ORDEN EXPRESA.** **Semgrep 126 WARNING / 0
+ERROR**, la línea base exacta. **Sin huérfanos nuevos.** **17 de 17** bloques de JS inline parsean.
+**CELULAR: 38 ALTA**, la línea base exacta —y ninguno es de esta tanda: son los `input.ind-chk` de
+los acordeones de Evidencia, que es el **M5-n** que decide el médico—.
+
+⚠️ **DOS LECCIONES DE MÉTODO QUE ESTA TANDA PAGÓ.** (1) **TC-1098 se contaminaba a sí mismo**: un
+bloque llamaba a `_simpIrARanura(1)` **antes** de trazar, así que el A2C quedaba declarado en la
+ranura 1 y las condiciones medían la 0, vacía. Hoy se mide **POR VENTANA** y no por índice de
+ranura —que es lo que de verdad importa— y la prueba directa del dueño único va **al final**, donde
+no puede mover la escena de nadie. (2) **El «cuelgue» de TC-1099 y TC-1101 eran CHROME HUÉRFANOS,
+no un defecto**: corridos de a uno en un bucle, cada corrida deja su árbol de Chrome con el
+servidor escuchando y la siguiente tarda minutos — y **un `node` que no imprime nada es
+indistinguible de uno lento**. Bisectado hasta el final —cada bloque, y después `cineCerrar` y
+`limpiarCampos` por separado, con una carrera contra reloj que probó que la página **no** estaba
+bloqueada—: con los huérfanos muertos, **TC-1099 pasa BYTE POR BYTE IDÉNTICO al original**. Es la
+misma trampa que el barrido de PR9 ya documenta, por otra puerta.
+
+⚠️ **LA MUDANZA DE «ESTADO VIGENTE» A `docs/archivo/` TAMPOCO SE HIZO**, por trigésima tercera
+tanda seguida, y se declara en vez de dejarlo pasar: la orden acotaba a cuatro tareas y no la
+pedía. Lo que hay que mudar hoy es todo lo anterior al **lote 16**.
+
+Lo declarado, en **L17-a** a **L17-i**; el mapa, en
+`docs/mapa/l17-simpson-ventanas-volumen-ai.md`; las fichas, en `docs/mapa/tests-fichas-1097.md`;
+la fuente con su regla de folio y sus frases literales, en `docs/fuentes/FUENTES.md` → «El lote
+17»; los pasos manuales, en `docs/GUIA_PRUEBA_LOTE_POST_PR13.md` (**veinte** pasos, **L17-1** a
+**L17-5**); las sondas, en `scripts/_probe_l17_t0.mjs`, `_probe_l17_t0b.mjs`, `_probe_l17_t0c.mjs`,
+`_probe_l17_t2.mjs` y `_probe_l17_t4.mjs`, cada una con su cuerpo aparte; el barrido, en
+`scripts/_mut_l17.py`; el insertador de casos con su guardián, en `scripts/_casos_l17.py`.
 
 **El lote 16 (2026-11-29) — la vista del cajón, las marcas por cuadro y las siete filas de
 orientación.** TRES tareas y SEIS commits —uno por tarea, uno de cobertura, el que cierra el

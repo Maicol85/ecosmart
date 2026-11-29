@@ -1,3 +1,118 @@
+## Lote 17 — las ventanas del Simpson, su panel, y el volumen de la AI (2026-11-29)
+
+**Sello** `v20261129-1058` · **md5** `16c34916` · **199.794** líneas · línea base `c7a87a2`
+(sello `v20261129-0237`, md5 `89069c17`), que es a la vez `origin/main`.
+**Siete commits —uno por tarea, uno de cobertura, el del sello y la documentación, y el que
+escribe el resultado de la verificación. Sin push: lo corre Maicol.**
+
+Cuatro tareas, con la **3 PARADA por su propia salvaguarda**.
+
+**El diff** son **739 líneas agregadas y 23 quitadas**, medido con `git diff --numstat` contra
+`c7a87a2` **sobre el árbol ya sellado**, de las que **404 son código de verdad**, 304 comentario y
+31 en blanco — las 739 cierran exacto, con el filtro llevando el estado del comentario de bloque.
+**CERO** `eval(`, `new Function`, `fetch(`, `iframe`, `localStorage`, claves y contraseñas nuevos;
+**CERO** `<input>`, `<select>` y `<textarea>` nuevos, así que **cero campos guardados nuevos** y
+las **457** columnas quietas **por construcción**; y **DOS** `innerHTML`, los dos del pintor de la
+tabla nueva: `c.innerHTML = ''` —la cadena vacía— y `c.innerHTML = html`, cuyo marcado sale de
+constantes del archivo y de números, con los rótulos de `_SIMP_VISTAS` y lo que viene del círculo
+ya escapado. **Semgrep queda en su línea base exacta de 126.**
+
+**TRES ids nuevos y ninguno es un control:** `cine-aiv-uni` —el contenedor de la tabla, un `div`
+sin un solo campo adentro— y `cine-med-aiv` / `b-cine-med-aiv`, el botón de la herramienta, que
+emite y cablea `_MED_HERRS` con el prefijo de su vista. **Los tres verificados contra los 26
+barridos por sufijo y los 9 por prefijo del archivo: ninguno cae en uno.**
+
+**Y CERO cortes clínicos, cero umbrales y cero fórmulas de severidad:** lo que entra reusa
+`_medAreaValidar`, `_simpEje`, `_simpDiametros`, `_simpVolumenML`, `getBSA()` y `aiVolClasificar`,
+que son los dueños que la app ya tiene.
+
+### Los dos defectos del Simpson, reproducidos antes de tocar una línea
+
+**S1(a)** — el contorno de una ventana se dibujaba sobre la imagen de la otra. Medido: con el par
+del A4C hecho y el cineloop cambiado, la tinta daba los **mismos 5134 píxeles** dibujando
+`imagen: A4C-fix`. **Dos causas**: `medCambioDeImagen` pone `_simp.ocultar` en falso a propósito
+—sin eso el biplano entre dos cineloops era inalcanzable— y el trazado **no guardaba `loop` ni
+`cuadro`**, así que no había nada por lo que filtrar. Nació en **`26b52c8`** (P13 TAREA 1) sobre
+**`25ca50d`**. Hoy: **5134 → 0**, con el denominador puesto y los resultados **idénticos**
+(64,0 / 51,3 / 58,1).
+
+**S1(b)** — el estado compartido que se pisa es **`fase`**, que es de la sesión y no de la ranura.
+`medSimpsonUniVentana` —el botón que el médico de verdad usa— movía el puntero **sin recalcular la
+fase**. Medido: la sístole del A4C aterrizaba en `pares[0].s` y pisaba la del A2C, que pasaba de
+**FEVI 51,3 a 55,6**, dejando el A4C **parcial para siempre**. Nació en **`b773def`**. Hoy
+**`_simpIrARanura`** es el dueño único y lo consumen los dos selectores, `_simpEnDestino` y
+`medSimpsonSegundaVista`. **Los dos commits son anteriores al lote 16**, verificado con
+`git merge-base`.
+
+⚠️ **Y EL ARREGLO DESTAPÓ LA OTRA MITAD:** con la fase ya bien calculada, trazar sobre una ventana
+**completa** pisaba su diástole en silencio y publicaba **FEVI −9,9 %**. `medSimpsonConfirmar`
+frena esa escritura y explica que hay que tocar el paso, que es lo que el panel ya prometía.
+
+### El Simpson al panel de la derecha
+
+`cine-simp-uni` y `cine-biplano` se mudan a `cine-der-slot` por el **mismo** mecanismo, el mismo
+dueño y la misma pegajosidad que los dos cajones; el selector de ventana sale del panel de abajo y
+pasa **arriba** de los dos pasos, con su oyente **delegado**. La columna queda leyéndose
+**Ventana → Diástole → Sístole → Listo → tabla → botones**.
+
+**Dos cosas que la verificación destapó:** el ancla de `cine-calc` al nivel del modal **era**
+`cine-simp-uni`, que ahora se muda —con el ancla adentro del panel `insertBefore` lanza, el `try`
+se lo come y el bloque de calculados se queda en la columna **sin un síntoma**—; pasa a
+`cine-pie`. Y después de **«Nuevo estudio»** el panel seguía **pintado** con la tabla del paciente
+anterior: es la lección que `oriSync` dejó escrita en el lote 15, y los tres pintores se llaman al
+final de `limpiarCampos`.
+
+### La TAREA 3 quedó PARADA por su propia salvaguarda
+
+Censo del formulario: **`vdfvi`**, **`vsfvi`**, **`vol_lat`** y **`fevi`** son los cuatro
+**genéricos** —el último rotulado «FEVI (Simpson, %)» y con `fevi_met` ofreciendo sólo «Simpson
+biplano», «Teicholz» y «Visual»— y **ningún** id del formulario nombra una ventana apical. Un
+monoplanar escrito ahí sale en el informe firmado como si fuera el biplano. **Cero círculos
+nuevos** para el VI y el aviso «No se integra al informe» **se conserva**, porque sigue siendo
+verdadero. Declarado en **L17-e**.
+
+### El volumen de la aurícula izquierda
+
+Herramienta 2D nueva, **entre «Área» y «Simpson»**, con **un** contorno por ventana apical en el
+cuadro de mayor tamaño auricular. **El almacén se indexa por VENTANA y no por ranura**: no hay
+puntero ni fase que puedan apuntar mal, así que la clase de defecto de S1(b) **no es posible por
+construcción**. Medido: A4C **213,666** · A2C **150,725** · Biplano **179,453**, con la
+clasificación «Dilat. severa (>48)» sobre **98,7 mL/m²** y **un** círculo —el del biplano— que
+escribe 179,5 en `ai_vol` y al tocarlo otra vez lo borra.
+
+⚠️ **El almacén NO lleva `ocultar`**, y lo destapó la verificación: con el filtro por cuadro, la
+bandera gana y hace daño —tras reproducir y pausar el contorno **no volvía ni sobre su propio
+cuadro**—. Hoy: **6470 → 0 corriendo → 0 en otro cuadro → 6470 al volver al suyo**.
+
+El globo ⓘ lleva siete notas leídas en la **hoja 25 / folio 25** de Lang 2015 —regla `folio = hoja`
+comprobada en el pie impreso de las hojas 1, 11, 21 y 31—, citadas por **autor y año**, con el
+folio en `docs/fuentes/FUENTES.md`.
+
+### Cobertura y verificación
+
+**Cinco casos nuevos, TC-1097 a TC-1101**, y **cuatro caen 0/4 contra `c7a87a2`** con el mismo
+archivo de casos y sólo el `index.html` distinto, **ninguno por excepción**; **TC-1100 pasa en los
+dos a propósito** —es el caso de una PARADA, o sea una guarda de regresión— y queda declarado en
+**L17-g**. **Ningún caso existente hubo que adaptar.**
+
+**32 mutaciones dirigidas**, las 32 con su ancla verificada con `--anclas` **antes** de correr, al
+menos dos por grupo y **nueve que no revierten nada: la aplican DE MÁS**, porque las condiciones
+que las matan son **controles negativos**.
+
+**Semgrep 126 WARNING / 0 ERROR**, la línea base exacta. **Sin huérfanos nuevos.** **17 de 17**
+bloques de JS inline parsean. **CELULAR: 38 ALTA**, la línea base exacta. **Censo de controles con
+id: 1138** con el visor cerrado y **1140** con el visor abierto, **idéntico en los dos árboles**
+—el +2 es `cine-cap-etiq` y `cine-slider`, que el visor crea, y es **preexistente**—.
+
+⚠️ **DOS LECCIONES DE MÉTODO.** **TC-1098 se contaminaba a sí mismo** —un bloque movía el puntero
+antes de trazar, así que las condiciones medían una ranura vacía—: hoy se mide **por ventana**.
+Y **el «cuelgue» de TC-1099 y TC-1101 eran CHROME HUÉRFANOS, no un defecto**: corridos de a uno en
+un bucle, cada corrida deja su árbol de Chrome escuchando y la siguiente tarda minutos — y un
+`node` que no imprime nada es indistinguible de uno lento. Bisectado hasta el final: con los
+huérfanos muertos, **TC-1099 pasa byte por byte idéntico al original**.
+
+---
+
 ## Lote 16 — la vista del cajón, las marcas por cuadro y las siete filas de orientación (2026-11-29)
 
 **Sello** `v20261129-0237` · **md5** `89069c17` · **199.078** líneas · línea base `259dac1`

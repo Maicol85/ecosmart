@@ -123,6 +123,71 @@ que es la intermitencia que `COR-f` describe.
 > hipótesis de la orden medidas una por una, está en **`docs/INVENTARIO_P37.md`**; el mapa, en
 > **`docs/mapa/pant37-what-if.md`**.
 
+## Lote 17 — las ventanas del Simpson, su panel, y el volumen de la AI (2026-11-29)
+
+> Sello **`v20261129-1058`**, md5 **`16c34916`**, **199.794** líneas. Línea base **`c7a87a2`**
+> (cierre del lote 16). El mapa, en **`docs/mapa/l17-simpson-ventanas-volumen-ai.md`**; las
+> fichas, en **`docs/mapa/tests-fichas-1097.md`**.
+
+**L17-a · LA PREMISA DE S1(b) ERA CIERTA Y EL DEFECTO ES PEOR DE LO REPORTADO.** La orden decía
+que «la tabla deja el A2C como parcial y se le pierde la sístole ya medida». Reproducido en
+limpio, además **corrompe la ventana a la que el puntero apunta**, que es una medición terminada:
+la sístole del A4C aterriza en `pares[0].s` y pisa la del A2C, que pasa de **FEVI 51,3 a 55,6**.
+El estado compartido es **`fase`**, que es de la sesión y no de la ranura.
+
+**L17-b · DOS PREMISAS DE LA ORDEN QUE SE CAYERON.** (1) Los botones A4C/A2C **no están «bajo la
+imagen»**: viven en `cine-simp-uni`, hijo de `cine-modal`, o sea en el mismo bloque que «la tabla
+larga debajo de las vistas». (2) **El A4C ya estaba prendido por omisión**: `_simpIniciar` declara
+la ranura 0 con `_simpVentanaLibre()`, que con una sola vista devuelve siempre la A4C —medido,
+`nombres: ['a4c', null]`—, así que no hubo nada que agregar.
+
+**L17-c · EL ARREGLO DE LA FASE DESTAPÓ UNA SEGUNDA MITAD, Y SE CERRÓ EN EL PRODUCTO.** Con la
+fase ya bien calculada, volver a una ventana **completa** la deja en `'d'` y el trazado siguiente
+pisaba su diástole **en silencio**: medido, **FEVI −9,9 %**. Hoy `medSimpsonConfirmar` frena esa
+escritura y explica que hay que tocar el paso para rehacerla, que es lo que el propio panel ya
+prometía.
+
+**L17-d · `ocultar` SE CONSERVA EN EL SIMPSON Y NO EN EL VOLUMEN DE LA AI, y la asimetría es
+deliberada.** En el Simpson la miden **tres condiciones del suite** y es la bandera que dice «el
+cambio de cuadro escondió lo confirmado»; retirarla sería sacarle a la batería un estado con el
+que distingue ocultar de borrar. En el módulo nuevo **no existe**, porque con el filtro por cuadro
+la bandera gana y hace daño: medido, tras reproducir y pausar el contorno no volvía ni sobre su
+propio cuadro. **Queda como deuda declarada**: el día que esas tres condiciones se reescriban, el
+Simpson puede perder `ocultar` y ganar la misma conducta —el contorno vuelve al volver a su
+cuadro— que hoy sólo tiene el volumen de la AI.
+
+**L17-e · DECISIÓN DEL MÉDICO — LAS FILAS DEL A4C SIN CÍRCULO (TAREA 3, PARADA).** La salvaguarda
+de la orden se disparó. Censo del formulario: **`vdfvi`** («VDFVI (ml)»), **`vsfvi`** («VSFVI
+(ml)»), **`vol_lat`** («Vol latido (ml)», y sin banda) y **`fevi`** («FEVI (Simpson, %)», con
+`fevi_met` = *Simpson biplano* | Teicholz | Visual) — los cuatro **genéricos** —, y **ningún** id
+del formulario nombra una ventana apical. Un monoplanar escrito ahí sale en el informe firmado
+como si fuera el biplano. **Lo que haría falta no es un círculo más: es un campo que diga el
+método.** Decide Maicol: (1) dejarlo así; (2) agregar un campo de método a los volúmenes; (3)
+permitir el monoplanar con una marca visible en el papel. Hasta entonces, el único camino al
+informe es el botón de integrar, que exige biplano.
+
+**L17-f · DECISIÓN DEL MÉDICO — LA FILA PARCIAL DEL VOLUMEN DE LA AI.** Con una sola ventana
+trazada, la fila sale **en cursiva y con la palabra «parcial»**, por analogía con el Simpson: el
+volumen monoplanar **está medido** —no lleva guion— pero el método recomendado es el biplano, así
+que hasta que estén las dos no hay resultado que cargar al informe. Si el médico prefiere que un
+monoplanar auricular se pueda cargar, hace falta decidir **con qué marca** sale en el papel, y eso
+es contenido clínico.
+
+**L17-g · TC-1100 PASA EN LOS DOS ÁRBOLES, Y SE DECLARA.** Es el caso de una **PARADA**: sus
+condiciones afirman que el círculo **no** está y que el aviso del monoplanar **sigue**, y las dos
+cosas son ciertas también en la base. Es una **guarda de regresión**, no lo que discrimina; lo que
+lo pone en rojo son las mutaciones **18, 19 y 20**, que son controles negativos aplicados de más.
+
+**L17-h · LA MUDANZA DE «Estado vigente» A `docs/archivo/` TAMPOCO SE HIZO**, por trigésima
+tercera tanda seguida, y se declara en vez de dejarlo pasar: la orden acotaba a cuatro tareas y no
+la pedía. Lo que hay que mudar hoy es todo lo anterior al **lote 16**.
+
+**L17-i · `tests-punteros-tandas.md` NO SE TOCÓ, y es la regla del techo.** Está en **36,4 KB**,
+o sea **por encima** del techo de ~35 KB, y `tests-fichas.md` en 34,6: agregarle un puntero a un
+archivo que ya cruzó el techo es justo lo que esa regla viene a evitar. Las fichas de los cinco
+casos salieron a archivo propio. **Hace nueve tandas que dice que la próxima que lo toque tiene
+que partirlo.**
+
 ## Lote 15 — Fallot con sus campos propios, el visor en pantalla completa y «Causas a considerar» (2026-11-29)
 
 **L15-a · LAS DOS PREMISAS DEL PRE-CHEQUEO QUE RESULTARON FALSAS, declaradas en vez de

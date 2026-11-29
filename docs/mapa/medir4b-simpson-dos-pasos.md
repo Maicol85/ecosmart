@@ -201,6 +201,24 @@ operativa y va al lado de su botón, y la palabra «monoplanar» del rótulo.
 
 ---
 
+## 4-bis · Lo que el LOTE 17 cambió de todo esto
+
+⚠️ **TRES COSAS DE ESTE MAPA DEJARON DE SER CIERTAS, y están en
+`docs/mapa/l17-simpson-ventanas-volumen-ai.md`:**
+
+- **El punto 3 decía que los trazados conviven.** Siguen conviviendo, pero desde el lote 17
+  **cada uno se dibuja sólo sobre su imagen y su cuadro**: hasta entonces el del A4C se pintaba
+  sobre la imagen del A2C, con los **mismos 5134 píxeles** de tinta, porque el trazado no guardaba
+  `loop` ni `cuadro`.
+- **El punto 1 decía que la ventana queda resuelta al abrir la herramienta.** Cierto, pero
+  `medSimpsonUniVentana` movía el puntero **sin recalcular la fase**, así que volver a mirar una
+  ventana hecha dejaba el trazado siguiente aterrizando en el casillero equivocado. El dueño único
+  es **`_simpIrARanura`**.
+- **El panel de abajo ya no está abajo:** `cine-simp-uni` y `cine-biplano` viven en la columna de
+  la derecha, y el selector de ventana pasó **arriba** de los dos pasos.
+
+---
+
 ## 5 · Qué NO se tocó
 
 El cálculo del Simpson —discos, fórmulas, indexados—, `_simpEscribirFEVI`, «Guardar en

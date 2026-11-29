@@ -1,5 +1,44 @@
 <!-- registro armado sobre 5137c30, 2026-10-01; los números de línea no se guardan a propósito -->
 
+## El lote 17 (2026-11-29) — el volumen de la aurícula izquierda por discos
+
+**Documento.** Lang RM y cols., *Recommendations for Cardiac Chamber Quantification by
+Echocardiography in Adults: An Update from the American Society of Echocardiography and the
+European Association of Cardiovascular Imaging*. **J Am Soc Echocardiogr 2015;28:1-39.**
+Archivo de la biblioteca:
+`01_VI_y_camaras/Chamber-quantification.-Guidelines-and-standards.-ASE-2015.pdf` (53 hojas).
+
+**Regla de folio: `folio = hoja`.** Comprobada en el **pie impreso** de las hojas impares, una
+por una y no deducida de dos: hoja 1 → «1», hoja 11 → «Lang et al | 11», hoja 21 → «21»,
+hoja 31 → «31». Es la misma regla que el lote 16 ya estableció para este documento.
+
+**Hoja 25 · folio 25 · sección 9.1 (tamaño y volúmenes de la AI).** Las frases, textuales:
+
+> «LA size should be measured at the end of LV systole, when the LA chamber is at its greatest
+> dimension.»
+
+> «When using the biplane disk summation method to calculate LA volumes, the lengths of the long
+> axes measured in the two- and four-chamber views should be similar.»
+
+> «When tracing the borders of the left atrium, the confluences of the pulmonary veins and the LA
+> appendage should be excluded. The atrioventricular interface should be represented by the mitral
+> annulus plane, not by the tip of the mitral leaflets.»
+
+> «Because the longitudinal axes of the left ventricle and left atrium frequently lie in different
+> planes, dedicated acquisitions of the left atrium from the apical approach should be obtained for
+> optimal LA volume measurements.»
+
+**De las cuatro salen las siete notas de `_AIV_NOTAS`**, el globo ⓘ de la tabla del volumen de la
+AI. ⚠️ **EL FOLIO VIVE ACÁ Y NO EN LA APP**: el globo cita **autor y año** —«Lang y cols., J Am Soc
+Echocardiogr 2015»— y nada más, que es la regla fija de esta casa; y **TC-1101 (F4)** se pone rojo
+si alguna vez aparece el folio o las páginas en el texto que el médico lee.
+
+**Lo que esta tanda NO tomó de este documento, y se declara:** ningún corte y ningún valor normal.
+La clasificación del volumen auricular indexado sigue saliendo de **`AI_VOL_BANDAS`**, que la app
+ya tenía (34 / 41 / 48 mL/m²), por su dueño **`aiVolClasificar`**. **Cero umbrales nuevos.**
+
+---
+
 ## El lote 16 (2026-11-29) — las siete fuentes de las filas nuevas de «Causas a considerar»
 
 Las siete filas que esta tanda agrega al cajón de orientación salen **sólo** de la biblioteca,
