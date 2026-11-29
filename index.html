@@ -52649,6 +52649,25 @@ const VINFO = Object.freeze({
                        dyn: function () { return _oriGloboInfo('zoghbi'); } },
   'ori-ea':          { tit: 'De d\u00f3nde sale esta orientaci\u00f3n', ancho: 380,
                        dyn: function () { return _oriGloboInfo('stenos'); } },
+  /* ══ LOTE 16 · TAREA 3 — LAS SIETE FILAS QUE FALTABAN ══════════════════════════════════════
+     Mismo molde, mismo `dyn` y el MISMO dueño de la cita que las nueve de arriba: `ORI_FUENTES`.
+     Ninguna lleva folio, clase, nivel ni conducta. Las tres estenosis y las dos auriculas estrenan
+     `camaras`; la pulmonar y la auricula derecha reusan `vd`, que es la misma guia de la fila del
+     ventriculo derecho. */
+  'ori-sect':        { tit: 'De d\u00f3nde sale esta orientaci\u00f3n', ancho: 380,
+                       dyn: function () { return _oriGloboInfo('camaras'); } },
+  'ori-ai-dil':      { tit: 'De d\u00f3nde sale esta orientaci\u00f3n', ancho: 380,
+                       dyn: function () { return _oriGloboInfo('camaras'); } },
+  'ori-ad-dil':      { tit: 'De d\u00f3nde sale esta orientaci\u00f3n', ancho: 380,
+                       dyn: function () { return _oriGloboInfo('vd'); } },
+  'ori-em':          { tit: 'De d\u00f3nde sale esta orientaci\u00f3n', ancho: 380,
+                       dyn: function () { return _oriGloboInfo('stenos'); } },
+  'ori-et':          { tit: 'De d\u00f3nde sale esta orientaci\u00f3n', ancho: 380,
+                       dyn: function () { return _oriGloboInfo('stenos'); } },
+  'ori-ep':          { tit: 'De d\u00f3nde sale esta orientaci\u00f3n', ancho: 380,
+                       dyn: function () { return _oriGloboInfo('stenos'); } },
+  'ori-ip':          { tit: 'De d\u00f3nde sale esta orientaci\u00f3n', ancho: 380,
+                       dyn: function () { return _oriGloboInfo('vd'); } },
   /* El globo del «What if» de la estenosis aortica (PANT-37, A4). Su cuerpo lo arma
      `_wiGloboInfo` de `WI_GLOBO`, que es el dueno unico del texto. */
   'wi-aplica': { tit: 'Cu\u00e1ndo aplica el What if', ancho: 340,
@@ -82313,6 +82332,7 @@ const ORI_FUENTES = Object.freeze({
   hfapeff:'Pieske B y cols. «How to diagnose heart failure with preserved ejection fraction: the HFA–PEFF diagnostic algorithm». Eur Heart J, 2019. Tabla de etiologías específicas que subyacen a un síndrome tipo insuficiencia cardíaca con fracción de eyección preservada.',
   strain: 'Thomas JD y cols. «Clinical Applications of Strain Echocardiography: A Clinical Consensus Statement». J Am Soc Echocardiogr, 2025. Figura de patrones de strain del ventrículo izquierdo y declaraciones de consenso.',
   vd:     'Mukherjee M y cols. «Guidelines for the Echocardiographic Assessment of the Right Heart in Adults». J Am Soc Echocardiogr, 2025.',
+  camaras:'Lang RM y cols. «Recommendations for Cardiac Chamber Quantification by Echocardiography in Adults». J Am Soc Echocardiogr, 2015.',
   zoghbi: 'Zoghbi WA y cols. «Recommendations for Noninvasive Evaluation of Native Valvular Regurgitation». J Am Soc Echocardiogr, 2017. Tablas de etiología de la insuficiencia mitral, aórtica y tricuspídea.',
   stenos: 'Baumgartner H y cols. «Echocardiographic Assessment of Valve Stenosis: EAE/ASE Recommendations for Clinical Practice». J Am Soc Echocardiogr, 2009. Figura de morfología y etiología de la estenosis aórtica.'
 });
@@ -82340,6 +82360,19 @@ function _oriGeom() {
     const g = calcGeometriaVI(mass / bsa, (2 * pp / dd).toFixed(2), sv('sexo'));
     return (g && g !== '—') ? g : null;
   } catch (e) { return null; }
+}
+
+/* ══ LOTE 16 · TAREA 3 — EL GRADO DE UNA ESTENOSIS, CON EL CENTINELA DE CADA SELECTOR ════════
+   Las tres estenosis que esta tanda agrega activan con CUALQUIER grado consignado, y el valor
+   vacio de cada selector es DISTINTO: `em_grado` y `ep_grado` usan `sin`, `et_grado` usa `sin` y
+   la app tambien descarta «Sin estenosis», y `ip_grado` usa «Sin insuficiencia». Se leen con los
+   MISMOS centinelas con los que `_cuadValvLineas` ya los descarta, que es su dueño: con una lista
+   propia, el dia que un selector gane una opcion la fila diria que hay estenosis sobre un campo
+   vacio. No se agrega ningun corte: solo se pregunta si el medico consigno un grado. */
+const ORI_ESTEN_VACIO = Object.freeze(['', 'sin', 'Sin estenosis', 'Sin insuficiencia']);
+function _oriEstenGrado(id) {
+  const g = String((typeof sv === 'function') ? sv(id) : '').trim();
+  return (ORI_ESTEN_VACIO.indexOf(g) >= 0) ? null : g;
 }
 
 /* el grado de una insuficiencia, con el MISMO mapa que la app usa para nombrarlo */
@@ -82439,6 +82472,88 @@ const ORI_CAT = Object.freeze([
     f: 'vd'
   }),
   Object.freeze({
+    grupo: 'Cavidades y función', clave: 'sect',
+    hall: 'Trastornos sectoriales de la motilidad',
+    /* ⚠️ EL PEOR SEGMENTO SALE DE `_ccContr`, QUE ES EL DUEÑO QUE EL LABORATORIO Y EL INFORME YA
+       USAN, y no de un recorrido propio de `contrEstado`: con dos lecturas, la orientacion y el
+       informe firmado describirian motilidades distintas del mismo estudio.
+       ⚠️ ACTIVA CON `peor >= 1`, o sea con hipoquinesia, aquinesia, discinesia O ANEURISMA. El
+       pedido nombra las tres primeras; el aneurisma es el codigo 4 y es la forma mas severa del
+       mismo hallazgo sectorial, asi que dejarlo afuera habria dejado el peor caso sin orientacion.
+       Queda declarado. Los codigos son 0 normal · 1 hipoquinesia · 2 aquinesia · 3 discinesia ·
+       4 aneurisma, y el nombre de la pastilla sale de `CONTR_MOTILIDAD`, su dueño. */
+    hay: function () {
+      try {
+        if (typeof _ccContr !== 'function') return null;
+        const c = _ccContr();
+        const peor = c ? (Number(c.peor) || 0) : 0;
+        if (peor < 1) return null;
+        const nom = (typeof CONTR_MOTILIDAD !== 'undefined' && CONTR_MOTILIDAD[peor])
+          ? String(CONTR_MOTILIDAD[peor].nombre).toLowerCase() : null;
+        return nom ? ('motilidad sectorial alterada · ' + nom) : 'motilidad sectorial alterada';
+      } catch (e) { return null; }
+    },
+    causas: 'Enfermedad coronaria: los segmentos se atribuyen habitualmente a las tres arterias principales, así que el segmento alterado orienta el territorio —con la salvedad de que existe variabilidad en la irrigación de cada segmento—. Una escara también produce disfunción sectorial de severidad variable, y la ecocardiografía puede sobrestimar o subestimar la extensión del miocardio isquémico o infartado según la función de las regiones vecinas, las condiciones de carga regionales y el aturdimiento. Sin enfermedad coronaria: miocarditis, sarcoidosis y miocardiopatía por estrés (takotsubo). Movimiento anormal del septum interventricular: posoperatorio, bloqueo de rama izquierda, marcapaseo epicárdico del ventrículo derecho y disfunción del ventrículo derecho por sobrecarga de presión o de volumen. Y algunos retardos de la conducción producen alteraciones sectoriales sin disfunción miocárdica primaria, por la secuencia anormal de activación.',
+    preg: 'Dolor torácico y su carácter · factores de riesgo cardiovascular y antecedente de infarto · ECG en reposo buscando escara y bloqueo de rama izquierda · marcapasos o desfibrilador y dónde está el electrodo · cirugía cardíaca previa y su fecha · cuadro viral reciente, troponina y velocidad de sedimentación · situación de estrés agudo.',
+    eco: 'El segmento alterado y su grado, el territorio coronario que le corresponde, el movimiento del septum y su secuencia, el strain longitudinal por segmento y su mapa por territorios, el espesor parietal del segmento y la función global.',
+    f: 'camaras'
+  }),
+  Object.freeze({
+    grupo: 'Cavidades y función', clave: 'ai-dil',
+    hall: 'Aurícula izquierda dilatada',
+    /* ⚠️ SE LE PREGUNTA A LOS DUEÑOS QUE LA APP YA TIENE, EN EL ORDEN EN QUE ELLA MISMA LOS
+       PRIORIZA, y no se define ningun corte: el VOLUMEN INDEXADO primero —`calcAI` declara que
+       «el volumen indexado gradua» y lo DICE en la capsula del area cuando los dos estan—, el
+       AREA despues y el DIAMETRO al final, que es binario y la app lo rotula «sin grado».
+       Publica el que contesto, con el rotulo del mismo dueño. */
+    hay: function () {
+      try {
+        const vol = v('ai_vol'), bsa = (typeof getBSA === 'function') ? getBSA() : null;
+        if (vol && bsa) {
+          const idx = vol / bsa;
+          const b = (typeof aiVolClasificar === 'function') ? aiVolClasificar(idx.toFixed(1)) : null;
+          if (b && b.clave !== 'normal')
+            return 'volumen indexado ' + idx.toFixed(1) + ' ml/m² · ' + String(b.clave);
+          if (b) return null;
+        }
+        const ar = (typeof vPlaus === 'function') ? vPlaus('ai_area') : null;
+        if (ar && !ar.fuera && ar.val != null && typeof aiAreaClasificar === 'function') {
+          const ba = aiAreaClasificar(ar.val);
+          if (ba && ba.clave !== 'normal') return 'área ' + ar.val + ' cm² · ' + String(ba.clave);
+          if (ba) return null;
+        }
+        const dp = (typeof vPlaus === 'function') ? vPlaus('ai_diam') : null;
+        if (dp && !dp.fuera && dp.val != null && typeof aiDiamDilatado === 'function'
+            && aiDiamDilatado(dp.val)) return 'diámetro anteroposterior ' + dp.val + ' mm · dilatada';
+        return null;
+      } catch (e) { return null; }
+    },
+    causas: 'En ausencia de enfermedad valvular mitral, el aumento de tamaño refleja sobre todo el aumento de la tensión de pared por aumento de la presión auricular, y también la alteración de la función auricular por una miopatía auricular. La dilatación es un marcador de la gravedad y de la cronicidad de la disfunción diastólica y de la magnitud de la elevación de la presión auricular. Y se asocia —no es su causa— con la incidencia de fibrilación auricular y de accidente cerebrovascular, con la mortalidad después de un infarto, con muerte y hospitalización en la miocardiopatía dilatada y con eventos cardíacos en la diabetes.',
+    preg: 'Hipertensión arterial y su control · episodios de palpitaciones y antecedente de fibrilación auricular, con su antigüedad · disnea de esfuerzo · péptidos natriuréticos · antecedente de infarto o de miocardiopatía conocida · diabetes.',
+    eco: 'Volumen indexado de la aurícula izquierda, su área y su diámetro anteroposterior, el strain de reservorio, la válvula mitral y su gradiente, la relación E/e′ y la velocidad de regurgitación tricuspídea.',
+    f: 'camaras'
+  }),
+  Object.freeze({
+    grupo: 'Cavidades y función', clave: 'ad-dil',
+    hall: 'Aurícula derecha dilatada',
+    /* El dueño es `adAreaCat`, el MISMO al que le pregunta la capsula de AD/VCI, con el rotulo que
+       esa tabla publica. Dilatada es «el grado no es normal», sin un corte propio. */
+    hay: function () {
+      try {
+        if (typeof adAreaCat !== 'function') return null;
+        const n = v('ad_area');
+        if (n == null) return null;
+        const g = adAreaCat(n);
+        if (!g || g === 'normal') return null;
+        return 'área ' + n + ' cm² · dilatación ' + String(g);
+      } catch (e) { return null; }
+    },
+    causas: 'Puede estar aumentada en sujetos normales —deportistas y varones—, incluso después de indexarla a la superficie corporal, así que se considera anormal cuando el contexto clínico sugiere una enfermedad de fondo, o cuando se acompaña de función auricular alterada, insuficiencia tricuspídea significativa o signos de presión auricular derecha elevada. En la fibrilación auricular de larga data la dilatación progresiva aplana el anillo y lo vuelve circular, reduce la superficie de coaptación de los velos y produce una insuficiencia tricuspídea auricular, más frecuente en personas mayores y en mujeres. Y en la hipertensión pulmonar, con presión sistólica del ventrículo derecho por encima de 70 mmHg, el empeoramiento de la insuficiencia tricuspídea funcional se asocia con la dilatación de la aurícula derecha, con un diámetro anormal del anillo y con mayor área de tracción de los velos.',
+    preg: 'Ritmo y antigüedad de la fibrilación auricular · práctica deportiva de resistencia · disnea de esfuerzo y signos de insuficiencia cardíaca derecha · enfermedad pulmonar crónica y apneas del sueño · antecedente de tromboembolia pulmonar · cortocircuito conocido.',
+    eco: 'Área y volumen de la aurícula derecha por el método de discos en una vista centrada en ella, su función, el grado de insuficiencia tricuspídea y el diámetro del anillo, la vena cava inferior y su colapso, y la presión pulmonar estimada.',
+    f: 'vd'
+  }),
+  Object.freeze({
     grupo: 'Válvulas — causas de la lesión', clave: 'im',
     hall: 'Insuficiencia mitral',
     hay: function () { const g = _oriInsufModSev('im_grado'); return g ? ('insuficiencia mitral ' + g) : null; },
@@ -82480,6 +82595,64 @@ const ORI_CAT = Object.freeze([
     preg: 'Edad y factores de riesgo cardiovascular · antecedente de fiebre reumática · compromiso de otras válvulas, en particular la mitral · antecedentes familiares y de aorta dilatada.',
     eco: 'Morfología y número de valvas, apertura y calcificación, velocidad pico, gradiente medio, área por continuidad y su indexación, índice adimensional, y los segmentos de la aorta.',
     f: 'stenos'
+  }),
+  Object.freeze({
+    grupo: 'Válvulas — causas de la lesión', clave: 'em',
+    hall: 'Estenosis mitral',
+    /* El rotulo lo pone `emGradoVis`, que es el dueño de como se NOMBRA ese grado en esta app
+       —«Significativa» / «No significativa»— y no una traduccion propia. */
+    hay: function () {
+      const g = _oriEstenGrado('em_grado');
+      if (!g) return null;
+      const r = (typeof emGradoVis === 'function') ? emGradoVis(g) : g;
+      return 'estenosis mitral ' + String(r).toLowerCase();
+    },
+    causas: 'Reumática: es la complicación valvular más frecuente de la fiebre reumática y, aun en países industrializados, la mayoría de los casos sigue siendo de origen reumático. Su mecanismo principal es la fusión comisural; se agregan acortamiento y fusión de cuerdas y engrosamiento de los velos, y más tarde en la evolución una calcificación sobreimpuesta que contribuye a restringir el movimiento, con predominio en las puntas de los velos. Degenerativa, por calcificación del anillo: se observa con frecuencia en adultos mayores y se asocia a hipertensión arterial, enfermedad aterosclerótica y a veces a estenosis aórtica; aislada tiene pocas o ninguna consecuencia hemodinámica y causa más insuficiencia que estenosis, y obstruye sólo cuando se suman engrosamiento o calcificación de los velos, que ahí predominan en su base. Congénita: sobre todo por alteraciones del aparato subvalvular. Poco frecuentes: enfermedades inflamatorias como el lupus, enfermedades infiltrativas, enfermedad carcinoide y valvulopatía inducida por fármacos; en éstas el engrosamiento y la restricción de los velos son habituales y las comisuras rara vez se fusionan.',
+    preg: 'Antecedente de fiebre reumática o de faringitis a repetición en la infancia · origen y lugar de residencia · edad y factores de riesgo de aterosclerosis · enfermedad del tejido conectivo o lupus conocido · fármacos anorexígenos o derivados del ergot · rubor y diarrea ante sospecha de carcinoide · compromiso de otras válvulas.',
+    eco: 'Anatomía valvular y del aparato subvalvular, fusión comisural, engrosamiento y calcificación y dónde predominan, el área valvular por sus distintos métodos, el gradiente medio, la presión pulmonar estimada y el tamaño de la aurícula izquierda.',
+    f: 'stenos'
+  }),
+  Object.freeze({
+    grupo: 'Válvulas — causas de la lesión', clave: 'et',
+    hall: 'Estenosis tricuspídea',
+    hay: function () {
+      const g = _oriEstenGrado('et_grado');
+      return g ? ('estenosis tricuspídea ' + String(g).toLowerCase()) : null;
+    },
+    causas: 'Reumática: hoy es la menos frecuente de las estenosis valvulares, por la baja incidencia de enfermedad reumática, y donde ésta todavía es prevalente rara vez aparece aislada —lo más común es que acompañe a una estenosis mitral. Otras causas: síndrome carcinoide, siempre combinado con insuficiencia, que suele predominar; malformaciones congénitas raras; endocarditis valvular o de cable de marcapasos y adherencias inducidas por el marcapasos; valvulitis lúpica; y obstrucción mecánica por tumores benignos o malignos. Lo más habitual es que la estenosis se acompañe de insuficiencia, y el mayor flujo a través de la válvula aumenta el gradiente transvalvular y eleva más la presión de la aurícula derecha.',
+    preg: 'Antecedente de fiebre reumática · cables de marcapasos o desfibrilador y su antigüedad · fiebre y hemocultivos ante sospecha de endocarditis · rubor, diarrea y sospecha de carcinoide · lupus conocido · compromiso de la válvula mitral.',
+    eco: 'Engrosamiento y calcificación de los velos, movilidad restringida con domo diastólico y separación reducida en la apertura máxima, el gradiente medio, el tamaño de la aurícula derecha, la insuficiencia acompañante y la obstrucción por tumores, lesiones metastásicas o vegetaciones grandes.',
+    f: 'stenos'
+  }),
+  Object.freeze({
+    grupo: 'Válvulas — causas de la lesión', clave: 'ep',
+    hall: 'Estenosis pulmonar',
+    hay: function () {
+      const g = _oriEstenGrado('ep_grado');
+      return g ? ('estenosis pulmonar ' + String(g).toLowerCase()) : null;
+    },
+    causas: 'Casi siempre congénita: la válvula estenótica puede ser trivalva, bicúspide, unicúspide o displásica. La estenosis adquirida es muy poco común: la enfermedad carcinoide es la causa más frecuente de enfermedad pulmonar valvular adquirida —combina estenosis e insuficiencia, con predominio habitual de la insuficiencia— y la reumática es rara aun cuando el proceso compromete la válvula. Diversos tumores pueden comprimir el tracto de salida del ventrículo derecho y producir una estenosis funcional, sea desde dentro del corazón o desde fuera. También aparece como parte de cardiopatías congénitas más complejas: tetralogía de Fallot, canal auriculoventricular completo, doble salida del ventrículo derecho y corazón univentricular. La estenosis de ramas pulmonares puede coexistir con la valvular, como en el síndrome de Noonan y en el de Williams. Por debajo de la válvula: comunicación interventricular con obstrucción del tracto de salida por bandas musculares infundibulares o de la cavidad media —el ventrículo derecho de doble cámara—, hipertrofia ventricular derecha severa de cualquier causa, causas yatrogénicas por cirugía o intervención previa en la zona, y procesos hipertróficos o infiltrativos.',
+    preg: 'Antecedente de cardiopatía congénita y de cirugía o intervención previa en el tracto de salida derecho · rasgos de síndrome de Noonan o de Williams · rubor, diarrea y sospecha de carcinoide · soplo conocido desde la infancia · estudios de imagen previos del tórax.',
+    eco: 'Morfología y número de valvas, movilidad y domo sistólico, la velocidad pico y el gradiente, en qué nivel está la obstrucción —subvalvular, valvular o supravalvular y de ramas—, el tracto de salida del ventrículo derecho, el espesor de su pared y su función.',
+    f: 'stenos'
+  }),
+  Object.freeze({
+    grupo: 'Válvulas — causas de la lesión', clave: 'ip',
+    hall: 'Insuficiencia pulmonar',
+    /* ⚠️ MODERADA O SEVERA, LA MISMA REGLA QUE LAS OTRAS TRES REGURGITACIONES, PERO NO SE PUEDE
+       USAR `_oriInsufModSev`: ese lector espera los codigos '2', '3' y '4' de `im_grado`,
+       `ia_grado` e `it_grado`, y `ip_grado` guarda el TEXTO del grado («Leve», «Moderada»,
+       «Severa», con «Sin insuficiencia» como vacio). Es la misma regla leida sobre otro
+       vocabulario, no una regla distinta. */
+    hay: function () {
+      const g = _oriEstenGrado('ip_grado');
+      if (g !== 'Moderada' && g !== 'Severa') return null;
+      return 'insuficiencia pulmonar ' + g.toLowerCase();
+    },
+    causas: 'Primaria, por alteración de los velos, que es poco frecuente: anomalías congénitas, velos abombados y con movilidad restringida en la enfermedad reumática, degeneración mixomatosa o enfermedad carcinoide. Más a menudo es yatrogénica, como complicación de una valvulotomía por estenosis pulmonar o de una tetralogía de Fallot reparada. Secundaria o funcional, con válvula morfológicamente normal: con el remodelado adverso del corazón derecho, y en particular en la hipertensión arterial pulmonar, el tracto de salida y el anillo pulmonar se dilatan de forma desproporcionada. Se tolera bien hasta etapas avanzadas, cuando aparecen los signos y síntomas de insuficiencia cardíaca derecha; la crónica produce sobrecarga de volumen del ventrículo derecho con dilatación de las cavidades derechas y deterioro de su función, y su severidad está estrechamente ligada a la poscarga del ventrículo derecho.',
+    preg: 'Antecedente de valvulotomía pulmonar o de tetralogía de Fallot reparada, y su fecha · antecedente de cardiopatía congénita · antecedente de fiebre reumática · rubor, diarrea y sospecha de carcinoide · disnea de esfuerzo y signos de insuficiencia cardíaca derecha · hipertensión pulmonar conocida.',
+    eco: 'Morfología de los velos y su movilidad, el diámetro del anillo y del tracto de salida del ventrículo derecho, las dimensiones y la función del ventrículo derecho, la velocidad de regurgitación tricuspídea y la presión pulmonar estimada.',
+    f: 'vd'
   })
 ]);
 
