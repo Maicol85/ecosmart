@@ -10,6 +10,12 @@ cambió, y ningún campo del informe se escribe solo.
 Pestaña Imágenes → abrí un cineloop de la **apical 4 cámaras** → «📏 Medir» → «Simpson».
 A la derecha de la imagen tienen que aparecer **dos pasos**: `1 Diástole → 2 Sístole`, y debajo
 el renglón **«Ventana de este par: A4C — se cambia abajo, antes de trazar»**.
+  ⚠️ **ESE RÓTULO CAMBIÓ EN EL LOTE 17 y esta línea queda como el registro de lo que MEDIR-4b
+  midió, no como la instrucción vigente.** La TAREA 2 de ese lote mudó el selector de ventana al
+  panel de cada vista, **arriba** de los dos pasos, así que hoy dice «se cambia **arriba**» y los
+  dos pasos ya no están «a la derecha de la imagen» sino en la columna de medidas. La guía
+  vigente es `docs/GUIA_PRUEBA_LOTE_POST_PR13.md` → **L17-1** a **L17-5**; declarado en
+  `docs/PENDIENTES.md` → **L17-k**.
 
 **2 · Trazá la diástole y tocá «Listo».**
 Mantené apretado desde un lado del anillo mitral hasta el otro. El botón **«Listo»** se prende.

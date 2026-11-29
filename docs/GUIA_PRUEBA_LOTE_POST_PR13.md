@@ -579,7 +579,7 @@ filas. Ahora tiene dieciséis.
 
 # LOTE 17 (2026-11-29) — las ventanas del Simpson, su panel, y el volumen de la AI
 
-Sello **`v20261129-1058`**, md5 **`16c34916`**. Hacen falta **dos cineloops** del mismo paciente:
+Sello **`v20261129-1248`**, md5 **`2224da23`**. Hacen falta **dos cineloops** del mismo paciente:
 uno con la apical de cuatro cámaras y otro con la de dos.
 
 ## L17-1 · Cada ventana es independiente y cada trazado se ve sólo en SU imagen

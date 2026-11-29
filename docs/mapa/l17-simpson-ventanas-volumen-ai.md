@@ -1,7 +1,7 @@
 # Mapa — LOTE 17: las ventanas del Simpson, su panel, y el volumen de la aurícula izquierda
 
 Lote **17** (2026-11-29). Línea base **`c7a87a2`** (cierre del lote 16). Sello
-**`v20261129-1058`**, md5 **`16c34916`**, **199.794** líneas.
+**`v20261129-1248`**, md5 **`2224da23`**, **199.814** líneas.
 
 Armado por **nombre de función y de constante**, no por número de línea: la línea cambia en cada
 edición, el nombre no.
@@ -134,6 +134,27 @@ panel, `ancla.nextSibling` no es hijo del modal y `insertBefore` **lanza** (`Not
 leerlo» que MEDIR-6 vino a sacar— **sin un síntoma**. Pasa a **`cine-pie`**, que es hijo directo del
 modal, es el último y no se muda nunca. Medido en cuatro anchos: `cine-calc-slot` a 1500 y
 `cine-modal` a 1000, 900 y 390.
+
+**(c) EL AVISO DE «TRAZADO SIN CONFIRMAR» SE FUE DE AL LADO DE SUS BOTONES, y lo cazó TC-245 en la
+banda, no la lectura.** Vivía **dentro de `_simpUniSelector`**, así que se mudó con el selector al
+panel de cada vista: la advertencia sobre cuál vista actúan «Empezar de nuevo», «Guardar en
+biblioteca» y «Incluir en PDF» quedó **arriba, a un panel de distancia de los botones de los que
+habla**, o sea que el médico podía apretarlos sin verla. Hoy lo emite **`_simpUniBotones`**, junto
+a ellos, con el texto **idéntico palabra por palabra**: lo que cambia es **dónde se dibuja**. Y
+reusa **`VP`**, que es la MISMA pregunta dos líneas arriba, para que el botón de rescate y el aviso
+no puedan discrepar sobre el mismo estado.
+
+**(d) DOS TEXTOS QUE ESTA TAREA VOLVIÓ FALSOS, reescritos para que sigan siendo CIERTOS.**
+
+| dónde | decía | dice |
+|---|---|---|
+| `_simpPanel`, rótulo de la ventana | «se cambia **abajo**, antes de trazar» | «se cambia **arriba**, antes de trazar» |
+| `_simpPanel`, línea del par completo | «El resultado está **debajo de las dos vistas**» | «El resultado está **junto a la tabla, en el panel de medidas**» |
+
+La frase nueva es cierta en los **dos** repartos —dentro de la columna en escritorio y al nivel del
+modal en una ventana angosta— porque los dos bloques los muda `_vSlotSync` con el **mismo dueño** y
+quedan siempre pegados. **Ninguna prueba los vigilaba**: salieron de un censo de las frases de
+ubicación del módulo, hecho sobre las cadenas literales y no sobre los comentarios.
 
 **(b) Después de «Nuevo estudio» el panel seguía PINTADO** con la tabla del paciente anterior —VFD
 260,7 / FEVI 64,0— aunque el dato ya estuviera borrado (`simpson_manual` vacío y
@@ -287,10 +308,39 @@ Los tres verificados contra los **26** barridos por sufijo y los **9** por prefi
 | **TC-1100** | TAREA 3: la PARADA, con el inventario que la dispara |
 | **TC-1101** | TAREA 4: el volumen de la AI de punta a punta |
 
+**Y TRES casos adaptados, con sus condiciones INVERTIDAS y ninguno aflojado** —los tres los destapó
+la **banda** y no el censo—:
+
+| Caso | Qué afirmaba | Qué afirma |
+|---|---|---|
+| **TC-894** | los dos paneles de resultado **fuera** de la columna, centrados y con el mismo ancho máximo | **en** la columna, en la **misma** ranura, sin el tope de 780 px y con la **clase** que lo declara |
+| **TC-897 (C2)** | el resultado «abajo, fuera de la columna y centrado» | en la columna, **pegado a la tabla** del Simpson |
+| **TC-906** | el bloque de calculados «pegado a `cine-simp-uni`, su vecino de siempre» | anclado en **`cine-pie`**, que es hijo directo del modal y no se muda nunca |
+
+⚠️ **TC-894 PASA A MEDIR LA RANURA Y LA CLASE, Y NO EL MARGEN EN LÍNEA**: el marcado sigue trayendo
+`margin:8px auto 0` y lo que de verdad manda es la hoja con `!important`, así que leer el estilo en
+línea daría «centrado» sobre un bloque que ocupa la columna entera.
+⚠️ **Y TC-906 MIDE EL HERMANO SIGUIENTE Y NO EL ANTERIOR**: el bloque se inserta **antes** del
+ancla, así que el anterior es `cine-paneles`, que es otra cosa. Mi primera versión de esa condición
+medía el anterior y salió roja contra un arreglo que funcionaba.
+
 Las sondas: `scripts/_probe_l17_t0.mjs`, `_probe_l17_t0b.mjs`, `_probe_l17_t0c.mjs`,
 `_probe_l17_t2.mjs` y `_probe_l17_t4.mjs`, cada una con su cuerpo aparte. El barrido es
 `scripts/_mut_l17.py` (**32** anclas, las 32 verificadas con `--anclas` antes de correr) y el
 insertador con su guardián es `scripts/_casos_l17.py`.
+
+**32/32 mutaciones muertas**, en un worktree y **nunca** sobre el vivo, con el md5 del **vivo**
+idéntico antes y después (`2224da23`) y sin snapshot suelto en él.
+
+⚠️ **LA 21 SOBREVIVIÓ AL PRIMER BARRIDO Y ERA UN HUECO DE ESCENA, NO DE CÓDIGO.** Esa mutación le
+hace tomar al biplano de la AI el eje largo de la **primera** ventana en vez del **más largo**, y
+TC-1101 pasaba en verde porque sus dos triángulos tenían el **mismo alto**: `Math.max(L, L) === L`,
+o sea una mutación **equivalente**, que no prueba nada. Se cerró **sin aflojarla**, dando a cada
+ventana un eje distinto —**A4C 130** y **A2C 160** de alto, con el A4C **más corto a propósito**
+porque `_aivVolBi` lo toma como su primera ventana— y agregando **(C5a)**, el denominador que exige
+que los dos ejes difieran, y **(C5b)**, que el biplano **no** sea el número del eje de la primera.
+Las dos mutaciones del grupo se volvieron a correr sobre el **mismo** `index.html`, así que las
+treinta de la primera pasada siguen valiendo.
 
 ⚠️ **DOS LECCIONES DE MÉTODO QUE ESTA TANDA PAGÓ.**
 

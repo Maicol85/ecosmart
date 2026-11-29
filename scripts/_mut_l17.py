@@ -28,6 +28,28 @@ import hashlib, os, re, shutil, subprocess, sys
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IDX = os.path.join(RAIZ, 'index.html')
 
+# == LA GUARDA QUE IMPIDE CORRERLO SOBRE EL ARBOL VIVO ========================================
+# El encabezado DECIA «se corre en un worktree, nunca sobre el arbol vivo» y nada lo IMPEDIA:
+# muta el arbol desde el que se lo invoca, porque RAIZ sale de la ruta del propio script. Esta
+# tanda lo pago -- se corrio desde el vivo, se lo interrumpio a mitad y el vivo quedo con una
+# mutacion aplicada; lo delato un `git status` que mostraba index.html modificado y un
+# `.mut_l17_orig.html` suelto, no la lectura. Un comentario no es una guarda.
+# La distincion es exacta y no necesita git: en el arbol PRINCIPAL `.git` es un DIRECTORIO y en
+# un worktree es un ARCHIVO con una linea `gitdir:`. Falla CERRADO: ante cualquier duda, aborta.
+def _es_worktree(raiz):
+    g = os.path.join(raiz, '.git')
+    return os.path.isfile(g)
+
+if not _es_worktree(RAIZ) and '--anclas' not in sys.argv:
+    sys.stderr.write(
+        '\n  ABORTA: esto muta index.html y RAIZ es el ARBOL PRINCIPAL, no un worktree.\n'
+        '  ' + RAIZ + '\n\n'
+        '  Correlo asi:\n'
+        '    git worktree add --detach /ruta/al/worktree <commit>\n'
+        '    cd /ruta/al/worktree && python3 scripts/_mut_l17.py\n\n'
+        '  (`--anclas` si esta permitido aca: solo LEE, no escribe nada.)\n')
+    sys.exit(2)
+
 def md5(p):
     with open(p, 'rb') as f:
         return hashlib.md5(f.read()).hexdigest()

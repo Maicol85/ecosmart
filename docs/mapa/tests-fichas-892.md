@@ -89,6 +89,18 @@ cambian por nada y la condición pasaría sobre nada.
 
 **Cae contra la base por 9 condiciones.**
 
+⚠️ **ADAPTADO EN EL LOTE 17 (TAREA 2), con tres condiciones INVERTIDAS y ninguna aflojada.** Por
+decisión expresa del médico, los dos paneles de resultado volvieron a la **columna de la derecha**,
+en la **misma ranura** que la tabla del Simpson. Hoy el caso exige que **sí** vivan en
+`.cine-col-der`, que estén en la **misma** ranura, que pierdan el tope de 780 px y que lleven la
+**clase** `cine-simp-enpanel` que lo declara. Lo que protege no cambia —que los dos vivan **juntos**
+y con el **mismo** reparto, que es lo que impide que un resultado del estudio quede colgado dentro
+de una vista—, medido al revés; y falla por los dos lados.
+⚠️ **Y PASA A MEDIR LA RANURA Y LA CLASE, NO EL MARGEN EN LÍNEA**: el marcado sigue trayendo un
+margen automático y lo que de verdad manda es la hoja con `!important`, así que leer el estilo en
+línea daría «centrado» sobre un bloque que ocupa la columna entera. **Lo destapó la banda del lote
+17 y no un censo.**
+
 ---
 
 ## TC-895 — «+ Vista» con imágenes fijas y el Simpson bloqueado

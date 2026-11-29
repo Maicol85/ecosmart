@@ -259,3 +259,11 @@ problema no existe.
 
 El barrido es `scripts/_mut_medir4b.py` (**25** anclas, las 25 verificadas con `--anclas` antes de
 correr). La **04** es la que **M4a-f** dejó pendiente: «Listo» confirma pero no pasa a la sístole.
+
+⚠️ **EL LOTE 17 (TAREA 2) INVIRTIÓ PARTE DE ESTO, por decisión expresa del médico.** La tabla del
+Simpson y su resultado volvieron a la **columna de la derecha** —de donde MEDIR-3 los había sacado
+y MEDIR-4b los había dejado abajo y centrados—, junto con la tabla nueva del volumen de la AI, y
+el ancla del bloque de calculados al nivel del modal pasó de `cine-simp-uni` a **`cine-pie`**.
+**TC-894**, **TC-897 (C2)** y **TC-906** quedaron adaptados con sus condiciones **INVERTIDAS** y el
+motivo escrito donde vive cada una. El mapa de esa tanda es
+`docs/mapa/l17-simpson-ventanas-volumen-ai.md`.

@@ -155,7 +155,7 @@ grep -nE '^#{1,4} ' docs/historial/CLAUDE_historial_2026-10-01.md > /tmp/idx.txt
 | **Tocar algo de ECO ESTRÉS, o entender por qué su código sigue en el archivo sin interfaz**: las cinco piezas (A), las compartidas (B), las que tocan algo guardado (C), las TRES compuertas, las CUATRO familias «ee» —tres vivas— o la calculadora de probabilidad pre-test de la ESC 2019 que vive adentro | `docs/mapa/eco-estres-inventario.md` |
 | **Montar un A/B o un barrido de MUTACIÓN, o leer una trampa de instrumentación** | `docs/mapa/arneses-ab-mutacion.md` |
 | **Tocar el BUCLE DEL VIDEO de los dos PPT, los BOTONES de respuesta del panel de Evidencia, la cláusula de la IT sistémica de la TGA o la línea de la MIOCARDIOPATÍA HIPERTRÓFICA del PPT de congénitas**: el árbol de tiempo y su falla cerrada, el dueño único que prepara un mp4, la media query del piso táctil, o `mchConclusion().papel` | `docs/mapa/aj3-bucle-botones.md` |
-| **Agregar o correr un caso de prueba** | `docs/mapa/tests.md` · los casos tanda por tanda en `docs/mapa/tests-punteros-tandas.md` · fichas en `docs/mapa/tests-fichas-1051.md` (TC-1051 a TC-1057), `docs/mapa/tests-fichas-1042.md` (TC-1042 a TC-1050), `docs/mapa/tests-fichas-1035.md` (TC-1035 a TC-1041), `docs/mapa/tests-fichas-971.md` (TC-971 a TC-977), `docs/mapa/tests-fichas-872.md` (TC-872 a TC-881), `docs/mapa/tests-fichas-825.md` (TC-825 a TC-831), `docs/mapa/tests-fichas-821.md` (TC-821 a TC-824), `docs/mapa/tests-fichas-813.md` (TC-813 a TC-820), `docs/mapa/tests-fichas-807.md` (TC-807 a TC-812), `docs/mapa/tests-fichas-801.md` (TC-801 a TC-806), `docs/mapa/tests-fichas-795.md` (TC-795 a TC-800), `docs/mapa/tests-fichas-787.md` (TC-787 a TC-794), `docs/mapa/tests-fichas-769.md` (TC-769 a TC-777), `docs/mapa/tests-fichas-577.md` (TC-577 a TC-581), `docs/mapa/tests-fichas-572.md` (TC-572 a TC-576), `docs/mapa/tests-fichas-550.md` (TC-550), `docs/mapa/tests-fichas-538.md` (TC-538), `docs/mapa/tests-fichas-537.md` (TC-537), `docs/mapa/tests-fichas-536.md` (TC-536), `docs/mapa/tests-fichas-535.md` (TC-535), `docs/mapa/tests-fichas-532.md` (TC-532), `docs/mapa/tests-fichas.md` (TC-499 en adelante), `docs/mapa/tests-fichas-496-498.md`, `docs/mapa/tests-fichas-491-495.md` y `docs/mapa/tests-fichas-481-490.md` |
+| **Agregar o correr un caso de prueba** | `docs/mapa/tests.md` · los casos tanda por tanda en `docs/mapa/tests-punteros-tandas.md` · fichas en `docs/mapa/tests-fichas-1097.md` (TC-1097 a TC-1101), `docs/mapa/tests-fichas-1093.md` (TC-1093 a TC-1096), `docs/mapa/tests-fichas-1089.md` (TC-1089 a TC-1092), `docs/mapa/tests-fichas-1085.md` (TC-1085 a TC-1088), `docs/mapa/tests-fichas-1080.md` (TC-1080 a TC-1084), `docs/mapa/tests-fichas-1051.md` (TC-1051 a TC-1057), `docs/mapa/tests-fichas-1042.md` (TC-1042 a TC-1050), `docs/mapa/tests-fichas-1035.md` (TC-1035 a TC-1041), `docs/mapa/tests-fichas-971.md` (TC-971 a TC-977), `docs/mapa/tests-fichas-872.md` (TC-872 a TC-881), `docs/mapa/tests-fichas-825.md` (TC-825 a TC-831), `docs/mapa/tests-fichas-821.md` (TC-821 a TC-824), `docs/mapa/tests-fichas-813.md` (TC-813 a TC-820), `docs/mapa/tests-fichas-807.md` (TC-807 a TC-812), `docs/mapa/tests-fichas-801.md` (TC-801 a TC-806), `docs/mapa/tests-fichas-795.md` (TC-795 a TC-800), `docs/mapa/tests-fichas-787.md` (TC-787 a TC-794), `docs/mapa/tests-fichas-769.md` (TC-769 a TC-777), `docs/mapa/tests-fichas-577.md` (TC-577 a TC-581), `docs/mapa/tests-fichas-572.md` (TC-572 a TC-576), `docs/mapa/tests-fichas-550.md` (TC-550), `docs/mapa/tests-fichas-538.md` (TC-538), `docs/mapa/tests-fichas-537.md` (TC-537), `docs/mapa/tests-fichas-536.md` (TC-536), `docs/mapa/tests-fichas-535.md` (TC-535), `docs/mapa/tests-fichas-532.md` (TC-532), `docs/mapa/tests-fichas.md` (TC-499 en adelante), `docs/mapa/tests-fichas-496-498.md`, `docs/mapa/tests-fichas-491-495.md` y `docs/mapa/tests-fichas-481-490.md` |
 | **Tocar el DIBUJO ESTÁTICO de la mitral en ETE**: la tabla única de festones por ángulo, la geometría, la línea del plano, el giro, las tres vistas con sus LETRAS DE FESTÓN, **la ORIENTACIÓN de la TRANSGÁSTRICA** o el PDF | `docs/mapa/mitral-dibujo-estatico.md` |
 | **Tocar los CUATRO DIBUJOS DE MEDIDAS TEER, los CRITERIOS TEER y sus cortes, el ESPEJO de la FEVI y el DSFVI del TEER, o las DOS PROFUNDIDADES DE COAPTACIÓN sincronizadas** | `docs/mapa/mitral-teer-criterios.md` |
 | **Tocar algo que la tanda R2 corrigió** (21/10): las cinco opciones del derrame y la traducción del token viejo, el repintado de la VAB con el gesto de la pastilla, los seis puntos de la probabilidad de HTP, el e′ medial en tres tramos, el espesor relativo y el criterio por eco de la amiloidosis, el SGL y la calculadora de cardio-oncología, el síndrome intersticial difuso por zonas, el índice cardiaco y la RVS, o la orejuela | `docs/mapa/tanda-r2-correcciones.md` |
@@ -309,10 +309,10 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,38 MB / 199.794 líneas**, medido con `wc -c` y `wc -l` el 2026-11-29 al cierre del **lote 17** (las ventanas del Simpson, su panel, y el volumen de la aurícula izquierda), sobre el árbol ya sellado: sello **`v20261129-1058`**, md5 **`16c34916`**.
-  El diff del lote 17 son **739 líneas agregadas y 23 quitadas** en `index.html`, medido con
-  `git diff --numstat` contra `c7a87a2` **sobre el árbol ya sellado**, de las que **404 son código
-  de verdad**, 304 comentario y 31 en blanco — las 739 cierran exacto, y el filtro lleva el estado
+  sin frameworks. Hoy **14,38 MB / 199.814 líneas**, medido con `wc -c` y `wc -l` el 2026-11-29 al cierre del **lote 17** (las ventanas del Simpson, su panel, y el volumen de la aurícula izquierda), sobre el árbol ya sellado: sello **`v20261129-1248`**, md5 **`2224da23`**.
+  El diff del lote 17 son **763 líneas agregadas y 27 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `c7a87a2` **sobre el árbol ya sellado**, de las que **410 son código
+  de verdad**, 334 comentario y 19 en blanco — las 763 cierran exacto, y el filtro lleva el estado
   del comentario de bloque.
   Con **CERO** `eval(`, `new Function`, `fetch(`, `iframe`, `localStorage`, claves y contraseñas
   nuevos, **CERO** `<input>`, `<select>` y `<textarea>` nuevos —así que **cero campos guardados
@@ -2354,9 +2354,11 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
 
 **El lote 17 (2026-11-29) — las ventanas del Simpson, su panel, y el volumen de la aurícula
-izquierda.** CUATRO tareas —con la **3 PARADA por su propia salvaguarda**— y SIETE commits: uno por
-tarea, uno de cobertura, el del sello y la documentación, y el que escribe el resultado de la
-verificación. Sello **`v20261129-1058`**, md5 **`16c34916`**, **199.794** líneas. Línea base
+izquierda.** CUATRO tareas —con la **3 PARADA por su propia salvaguarda**— y DIEZ commits
+—contados con `git rev-list --count c7a87a2..HEAD` AL CERRAR, y el commit que escribe este número
+entra en su propia cuenta—: uno por tarea, uno de cobertura, el del sello, el de la documentación,
+el que cierra el hueco que el barrido destapó, el que arregla lo que la banda destapó y el que
+escribe el resultado de la verificación. Sello **`v20261129-1248`**, md5 **`2224da23`**, **199.814** líneas. Línea base
 **`c7a87a2`**, el cierre del lote 16 y a la vez `origin/main`. **Sin push: lo corre Maicol.**
 
 **NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad.
@@ -2490,19 +2492,92 @@ mitral, y el final de la sístole del VI. Leídas en el PDF de la biblioteca, **
 **COBERTURA: CINCO casos nuevos, TC-1097 a TC-1101**, uno por tarea, y **CUATRO caen 0/4 contra
 `c7a87a2`** con el mismo archivo de casos y sólo el `index.html` distinto, **ninguno por
 excepción**. **TC-1100 pasa en los dos a propósito y se declara**: es el caso de una **PARADA**, o
-sea una guarda de regresión, y lo que lo pone en rojo son sus mutaciones. **Ningún caso existente
-hubo que adaptar.**
+sea una guarda de regresión, y lo que lo pone en rojo son sus mutaciones.
 
-**32 MUTACIONES DIRIGIDAS**, en un worktree y **nunca** sobre el vivo, con el md5 del vivo
-**idéntico** antes y después y las **32 anclas verificadas ANTES** de correr. Al menos **dos por
-grupo**, y **nueve no revierten nada: la aplican DE MÁS**, porque las condiciones que las matan son
-**controles negativos** —que la FEVI monoplanar no se empareje con el campo del informe, que la
-tabla del Simpson no dibuje círculo, que el globo no publique folio—.
+⚠️ **Y LA BANDA DESTAPÓ UN DEFECTO DE PRODUCTO Y TRES ADAPTACIONES QUE MI CENSO NO VIO.** Su
+primera pasada dio **444/453 con NUEVE rojos**, y **cuatro eran míos**: medidos de las dos formas
+que esta casa manda —aislados en el árbol vivo y aislados contra `c7a87a2` con el **mismo** archivo
+de casos—, **TC-245, TC-894, TC-897 y TC-906** fallan en el vivo y **pasan en la base**, mientras
+TC-551 y TC-900 fallan igual en los dos y TC-182, TC-903 y TC-1078 pasan corridos aislados.
+⚠️ **TC-245 ERA UN DEFECTO REAL, Y LO CAZÓ ÉL Y NO LA LECTURA.** El aviso «trazado sin confirmar
+— los botones actúan ahí» vivía **dentro de `_simpUniSelector`**, y la TAREA 2 mudó ese selector
+al panel de **cada** vista: la advertencia sobre cuál vista actúan «Empezar de nuevo», «Guardar en
+biblioteca» y «Incluir en PDF» quedó **arriba, a un panel de distancia de los botones de los que
+habla**, o sea que el médico podía apretarlos sin verla. Hoy lo emite **`_simpUniBotones`**, junto
+a ellos, con el texto **idéntico palabra por palabra** —lo que cambia es dónde se dibuja— y
+reusando **`VP`**, que es la MISMA pregunta dos líneas arriba, para que el botón de rescate y el
+aviso no puedan discrepar sobre el mismo estado.
+⚠️ **Y DOS TEXTOS QUE LA TAREA 2 VOLVIÓ FALSOS, reescritos para que sigan siendo CIERTOS**, que es
+lo que esta casa manda en vez de dejarlos mintiendo: el rótulo de la ventana decía «se cambia
+**abajo**» y el selector hoy va **arriba** de los dos pasos, en el mismo panel; y la línea del par
+completo decía «el resultado está **debajo de las dos vistas**» y hoy dice «**junto a la tabla, en
+el panel de medidas**», que es cierto en los **dos** repartos —dentro de la columna en escritorio y
+al nivel del modal en una ventana angosta— porque los dos bloques los muda `_vSlotSync` con el
+mismo dueño y quedan siempre pegados. **Ninguna prueba vigilaba esos dos textos**: salieron del
+censo de frases de ubicación del módulo.
+**TRES CASOS ADAPTADOS, con sus condiciones INVERTIDAS, el motivo escrito donde vive cada una y
+ninguno aflojado**: **TC-894** —los dos paneles de resultado pasan a vivir **en** la columna, en la
+**misma** ranura, y pierden el tope de 780 px por la clase que lo declara; se mide la **ranura** y
+la **clase** y no el margen en línea, porque el marcado sigue trayendo un margen automático y lo
+que manda es la hoja con `!important`—, **TC-897 (C2)** —el resultado en la columna, pegado a la
+tabla— y **TC-906** —el ancla al nivel del modal era `cine-simp-uni` y hoy es `cine-pie`, y la
+condición mide el hermano **siguiente**, porque el bloque se inserta **antes** del ancla: el
+anterior es `cine-paneles`, que es otra cosa—. **Los tres fallan por los dos lados.**
 
-**VERIFICACIÓN. LA SUITE COMPLETA NO SE CORRIÓ, POR ORDEN EXPRESA.** **Semgrep 126 WARNING / 0
-ERROR**, la línea base exacta. **Sin huérfanos nuevos.** **17 de 17** bloques de JS inline parsean.
-**CELULAR: 38 ALTA**, la línea base exacta —y ninguno es de esta tanda: son los `input.ind-chk` de
-los acordeones de Evidencia, que es el **M5-n** que decide el médico—.
+**32/32 MUTACIONES DIRIGIDAS MUERTAS**, en un worktree y **nunca** sobre el vivo, con el md5 del
+vivo **idéntico** antes y después (`2224da23`) y las **32 anclas verificadas ANTES** de correr. Al
+menos **dos por grupo**, y **nueve no revierten nada: la aplican DE MÁS**, porque las condiciones
+que las matan son **controles negativos** —que la FEVI monoplanar no se empareje con el campo del
+informe, que la tabla del Simpson no dibuje círculo, que el globo no publique folio—.
+⚠️ **EL PRIMER BARRIDO DEJÓ UNA SOBREVIVIENTE Y ERA UN HUECO REAL DE ESCENA.** La **21** hace que el
+biplano de la AI tome el eje largo de la **primera** ventana en vez del **más largo**, y TC-1101
+pasaba en verde: sus dos triángulos tenían el **mismo alto**, así que `Math.max(L, L) === L` y la
+mutación era **equivalente** —una mutación que no cambia la conducta no prueba nada—. Se cerró
+dándoles ejes **distintos** (A4C 130 y A2C 160 de alto, el A4C **más corto** porque `_aivVolBi` lo
+toma como primera ventana) con **dos condiciones nuevas**: **(C5a)**, el **denominador** que exige
+que los dos ejes difieran, y **(C5b)**, que el biplano **no** sea el número que da el eje de la
+primera. Con eso la 21 **muere**, y la 22 —que promedia los dos monoplanares— se volvió a correr
+sobre el **mismo** `index.html` para que las treinta de la primera pasada sigan valiendo.
+
+**VERIFICACIÓN. LA SUITE COMPLETA NO SE CORRIÓ, POR ORDEN EXPRESA.** Se corrió la **banda
+relacionada**: los **453** casos cuyo cuerpo toca el visor, el Simpson, las áreas, el cajón
+Doppler, la orientación, el círculo visor ↔ app, los campos del VI y de la AI o `limpiarCampos`,
+seleccionados por el **patrón de su propio cuerpo** y no a ojo (`scripts/_lotes_l17.sh`). Los
+demás **no se ejecutaron**, y se declara. **447/453 en ONCE lotes**, en UNA sola pasada sobre el
+árbol sellado, con los **453 ejecutados**, el md5 de `index.html` **idéntico** antes y después
+(`2224da23`) y el pendrive `DISK_IMG` montado con sus **343** archivos de `GEMS_IMG`.
+Los **SEIS** rojos están **todos en la línea base declarada**, y cada uno se caracterizó de las dos
+formas que esta casa manda —aislado en el árbol vivo y aislado contra `c7a87a2` con el **mismo**
+archivo de casos—: **TC-182**, **TC-903** y **TC-1078** pasan **corridos aislados** (sensibilidad de
+lote; TC-182 cae por excepción sobre un slot vacío), y **TC-551**, **TC-900** y **TC-1013** fallan
+**igual contra la base** (preexistentes). **Ningún rojo nuevo.**
+**Semgrep 126 WARNING / 0 ERROR**, la línea base exacta. **Sin huérfanos nuevos.** **17 de 17**
+bloques de JS inline parsean. **CELULAR: 38 ALTA**, la línea base exacta, medido con la máquina
+sola —y ninguno es de esta tanda: son los `input.ind-chk` de los acordeones de Evidencia, que es el
+**M5-n** que decide el médico—.
+**CHROME Y WEBKIT COINCIDEN EN LOS DIECISÉIS CRUCES** (dos motores × 1500, 1280, 1000 y 390 px ×
+los dos temas **reales**, puestos con `ett_theme` más `loadTheme()` y **devueltos** por la sonda:
+ocho «noche» y ocho «día»), con **CERO errores de consola y de página en los dos motores** y
+**UNA sola firma estructural**: los tres bloques —la tabla del Simpson, el resultado y la tabla de
+la AI— en **`cine-der-slot`**, el selector con sus **dos** botones **en la barra** y **cero** en el
+panel de abajo, **primero** el selector y después los pasos, los cuatro botones táctiles en **44
+px**, el orden `Área → Volumen AI → Simpson`, **cero** círculos en el Simpson, **UN** solo círculo
+en la AI y es el del **biplano** (`aiv.bi`), **un** globo (`aiv-metodo`) que **no** nombra la guía
+ni publica folio, la fila de una sola ventana **parcial** con **cero** círculos, la tinta en **0**
+tras el cambio de imagen en las **dos** herramientas, **cero** textos recortados, **cero** botones
+fuera de la pantalla, **cero** desplazamiento horizontal del documento, el censo en **1138 / 1140**
+y las **381** claves del Excel del Laboratorio, con los tres paneles **vacíos** tras «Nuevo
+estudio».
+⚠️ **LOS DOS ÚNICOS DESVÍOS ENTRE CRUCES ESTÁN DECLARADOS Y NINGUNO ES UNA DIFERENCIA ENTRE
+MOTORES.** (1) El **padre del bloque de calculados** es `cine-calc-slot` a 1500 y 1280 px y
+`cine-modal` a 1000 y 390: es el **reparto por ancho** que MEDIR-6 diseñó, y es **idéntico en los
+dos motores**. (2) Los **decimales** del volumen difieren por centésimas entre anchos —biplano de
+la AI 181,449 a 1500 y 182,191 a 390— porque la sonda traza con el **ratón** y las coordenadas de
+imagen salen de `getBoundingClientRect()`, que redondea al píxel entero: es lo que MEDIR-4b ya dejó
+escrito. Entre Chrome y WebKit a 390 px la diferencia es de **0,009 mL**.
+⚠️ **Y EL ÚNICO BOTÓN POR DEBAJO DE 44 px ES EL CÍRCULO, por diseño**: se ve de **22** px y se
+toca en **44** por el `::after` de `.med-fbot`, que es la cuenta que MEDIR-3 dejó escrita.
+**WebKit de Playwright no es Safari, y se declara.** Chrome va por el del sistema.
 
 ⚠️ **DOS LECCIONES DE MÉTODO QUE ESTA TANDA PAGÓ.** (1) **TC-1098 se contaminaba a sí mismo**: un
 bloque llamaba a `_simpIrARanura(1)` **antes** de trazar, así que el A2C quedaba declarado en la

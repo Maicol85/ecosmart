@@ -117,7 +117,9 @@ aviso **sigue**. Las mutaciones que lo matan son **controles negativos**, aplica
 | (B4) | **cero** círculos: el monoplanar no tiene campo propio |
 | (C1) (C2) | **DENOMINADOR** y el filtro por imagen |
 | (C3) (C4) | con las dos, tres filas y el biplano, ninguna parcial |
+| (C5a) | **DENOMINADOR**: los ejes largos de las dos ventanas son **DISTINTOS** |
 | (C5) | el biplano usa el **eje más largo** y los dos diámetros |
+| (C5b) | y **no** el de la primera ventana, que acá daría otro número |
 | (C6) | cada contorno guarda su cineloop y su cuadro, y son **distintos** |
 | (D1) (D2) | **un** solo círculo, el del biplano, y su campo es `ai_vol` |
 | (D3) | **DENOMINADOR**: medir no escribió nada en la app |
@@ -130,3 +132,12 @@ aviso **sigue**. Las mutaciones que lo matan son **controles negativos**, aplica
 | (H2) (H3) | el censo no se movió y «Nuevo estudio» la deja vacía |
 
 **Cae contra la base** por su denominador declarado: el módulo no existe allá.
+
+⚠️ **(C5a) Y (C5b) NACIERON DE UNA MUTACIÓN QUE SOBREVIVIÓ, Y LA ESCENA HUBO QUE CAMBIARLA.** La
+primera versión trazaba las dos ventanas con el **mismo alto**, así que la mutación que le hace
+tomar al biplano el eje de la **primera** ventana en vez del **más largo** era **equivalente**
+—`Math.max(L, L) === L`— y pasaba en verde sobre un arreglo que no estaba probado. Hoy el A4C mide
+**130** de alto y el A2C **160**, con el A4C **más corto a propósito** porque `_aivVolBi` lo toma
+como su primera ventana: así el número que da el eje de la primera **difiere** del que da el más
+largo, y (C5b) lo exige. **La lección: un `Math.max` sobre dos valores iguales no prueba que sea un
+`Math.max`.**

@@ -297,3 +297,11 @@ Lo que PR5 movió de esta zona está en **`docs/mapa/pr5-esperado-senos-devereux
 **Ningún corte, operador ni voto de esta zona se movió**: lo fija TC-1030 (D1) para la cápsula del
 seno y TC-1034 (C1) para los números del paréntesis del bajo gradiente. Lo declarado, en
 `docs/PENDIENTES.md` → **PR5-a** a **PR5-h**.
+
+⚠️ **EL LOTE 17 (TAREA 2) INVIRTIÓ PARTE DE ESTO, por decisión expresa del médico.** La tabla del
+Simpson y su resultado volvieron a la **columna de la derecha** —de donde MEDIR-3 los había sacado
+y MEDIR-4b los había dejado abajo y centrados—, junto con la tabla nueva del volumen de la AI, y
+el ancla del bloque de calculados al nivel del modal pasó de `cine-simp-uni` a **`cine-pie`**.
+**TC-894**, **TC-897 (C2)** y **TC-906** quedaron adaptados con sus condiciones **INVERTIDAS** y el
+motivo escrito donde vive cada una. El mapa de esa tanda es
+`docs/mapa/l17-simpson-ventanas-volumen-ai.md`.

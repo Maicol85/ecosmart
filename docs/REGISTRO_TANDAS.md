@@ -1,15 +1,21 @@
 ## Lote 17 — las ventanas del Simpson, su panel, y el volumen de la AI (2026-11-29)
 
-**Sello** `v20261129-1058` · **md5** `16c34916` · **199.794** líneas · línea base `c7a87a2`
+**Sello** `v20261129-1248` · **md5** `2224da23` · **199.814** líneas · línea base `c7a87a2`
 (sello `v20261129-0237`, md5 `89069c17`), que es a la vez `origin/main`.
-**Siete commits —uno por tarea, uno de cobertura, el del sello y la documentación, y el que
-escribe el resultado de la verificación. Sin push: lo corre Maicol.**
+**DIEZ commits** —contados con `git rev-list --count c7a87a2..HEAD` AL CERRAR, y el commit que
+escribe este número entra en su propia cuenta—: uno por tarea, uno de cobertura, el del sello, el
+de la documentación, el que cierra el hueco que el barrido destapó, el que arregla lo que la banda
+destapó y el que escribe el resultado de la verificación. **Sin push: lo corre Maicol.**
+⚠️ **Y ESTE RENGLÓN DECÍA «Siete», QUE ERA FALSO**: lo escribí al cerrar la documentación, cuando
+todavía faltaban el commit que cierra el hueco del barrido y el de la verificación. El número se
+cuenta con `git rev-list --count` AL CERRAR, no de memoria —es el mismo error que PANT-18 y
+ECO-CONECTOR-2 pagaron con su propio conteo—.
 
 Cuatro tareas, con la **3 PARADA por su propia salvaguarda**.
 
-**El diff** son **739 líneas agregadas y 23 quitadas**, medido con `git diff --numstat` contra
-`c7a87a2` **sobre el árbol ya sellado**, de las que **404 son código de verdad**, 304 comentario y
-31 en blanco — las 739 cierran exacto, con el filtro llevando el estado del comentario de bloque.
+**El diff** son **763 líneas agregadas y 27 quitadas**, medido con `git diff --numstat` contra
+`c7a87a2` **sobre el árbol ya sellado**, de las que **410 son código de verdad**, 334 comentario y
+19 en blanco — las 763 cierran exacto, con el filtro llevando el estado del comentario de bloque.
 **CERO** `eval(`, `new Function`, `fetch(`, `iframe`, `localStorage`, claves y contraseñas nuevos;
 **CERO** `<input>`, `<select>` y `<textarea>` nuevos, así que **cero campos guardados nuevos** y
 las **457** columnas quietas **por construcción**; y **DOS** `innerHTML`, los dos del pintor de la
@@ -93,16 +99,87 @@ folio en `docs/fuentes/FUENTES.md`.
 **Cinco casos nuevos, TC-1097 a TC-1101**, y **cuatro caen 0/4 contra `c7a87a2`** con el mismo
 archivo de casos y sólo el `index.html` distinto, **ninguno por excepción**; **TC-1100 pasa en los
 dos a propósito** —es el caso de una PARADA, o sea una guarda de regresión— y queda declarado en
-**L17-g**. **Ningún caso existente hubo que adaptar.**
+**L17-g**.
 
-**32 mutaciones dirigidas**, las 32 con su ancla verificada con `--anclas` **antes** de correr, al
-menos dos por grupo y **nueve que no revierten nada: la aplican DE MÁS**, porque las condiciones
-que las matan son **controles negativos**.
+⚠️ **LA BANDA DESTAPÓ UN DEFECTO DE PRODUCTO Y TRES ADAPTACIONES QUE EL CENSO NO VIO.** Su primera
+pasada dio **444/453 con NUEVE rojos**, y **cuatro eran de la tanda**: medidos aislados en el árbol
+vivo y aislados contra `c7a87a2` con el **mismo** archivo de casos, **TC-245, TC-894, TC-897 y
+TC-906** fallan en el vivo y **pasan en la base**; TC-551 y TC-900 fallan igual en los dos y
+TC-182, TC-903 y TC-1078 pasan corridos aislados.
+
+**TC-245 era un DEFECTO REAL.** El aviso «trazado sin confirmar — los botones actúan ahí» vivía
+dentro de `_simpUniSelector`, y la TAREA 2 mudó ese selector al panel de **cada** vista: la
+advertencia sobre cuál vista actúan «Empezar de nuevo», «Guardar en biblioteca» y «Incluir en
+PDF» quedó **arriba, a un panel de distancia de los botones de los que habla**. Hoy lo emite
+`_simpUniBotones`, junto a ellos, con el texto **idéntico palabra por palabra**, reusando **`VP`**
+—la misma pregunta dos líneas arriba— para que el botón de rescate y el aviso no discrepen.
+
+**Y DOS TEXTOS QUE LA TAREA 2 VOLVIÓ FALSOS, reescritos para que sigan siendo CIERTOS**: el rótulo
+de la ventana decía «se cambia **abajo**» y hoy el selector va **arriba** de los dos pasos; y la
+línea del par completo decía «debajo de las dos vistas» y hoy dice «**junto a la tabla, en el
+panel de medidas**», cierto en los dos repartos. **Ninguna prueba los vigilaba**: salieron del censo
+de frases de ubicación del módulo.
+
+**Tres casos adaptados**, con sus condiciones **INVERTIDAS**, el motivo escrito donde vive cada una
+y ninguno aflojado: **TC-894** (los dos paneles en la columna, en la **misma** ranura, sin el tope
+de 780 px —se mide la ranura y la clase, no el margen en línea—), **TC-897 (C2)** (el resultado en
+la columna, pegado a la tabla) y **TC-906** (el ancla pasa a `cine-pie`, y la condición mide el
+hermano **siguiente**, porque el bloque se inserta **antes** del ancla). **Los tres fallan por los
+dos lados.**
+
+**32/32 mutaciones dirigidas muertas**, en un worktree y **nunca** sobre el vivo, con el md5 del
+vivo idéntico antes y después (`2224da23`), las 32 con su ancla verificada con `--anclas` **antes**
+de correr, al menos dos por grupo y **nueve que no revierten nada: la aplican DE MÁS**, porque las
+condiciones que las matan son **controles negativos**.
+⚠️ **El primer barrido dejó UNA sobreviviente y era un hueco de ESCENA**: la **21** le hace tomar al
+biplano de la AI el eje de la **primera** ventana y no el **más largo**, y los dos triángulos de
+TC-1101 tenían el **mismo alto**, así que `Math.max(L, L) === L` y la mutación era **equivalente**.
+Se cerró con alturas **distintas** (A4C 130, A2C 160 —el A4C más corto porque `_aivVolBi` lo toma
+como primera ventana—) y **dos condiciones nuevas**, **(C5a)** el denominador que exige que los
+ejes difieran y **(C5b)** que el biplano no sea el número del eje de la primera. **Sin aflojar
+ninguna mutación.**
+⚠️ **Y EL BARRIDO SE CORRIÓ UNA VEZ DESDE EL ÁRBOL VIVO POR DESCUIDO, Y QUEDÓ CERRADO CON UNA
+GUARDA.** El encabezado del script **decía** «se corre en un worktree, nunca sobre el árbol vivo» y
+nada lo **impedía**: muta el árbol desde el que se lo invoca, porque su raíz sale de la ruta del
+propio script. Se lo interrumpió a mitad y el vivo quedó con una mutación aplicada; lo delató un
+`git status` con `index.html` modificado y un `.mut_l17_orig.html` suelto, **no la lectura**. Se
+restauró del commit —md5 verificado contra el blob— y `scripts/_mut_l17.py` ganó una guarda que
+**aborta** si su raíz no es un worktree: la distinción es exacta y no necesita git, porque en el
+árbol principal `.git` es un **directorio** y en un worktree es un **archivo**. Falla **cerrado**
+y deja pasar `--anclas`, que sólo lee. **Un comentario no es una guarda.**
 
 **Semgrep 126 WARNING / 0 ERROR**, la línea base exacta. **Sin huérfanos nuevos.** **17 de 17**
-bloques de JS inline parsean. **CELULAR: 38 ALTA**, la línea base exacta. **Censo de controles con
-id: 1138** con el visor cerrado y **1140** con el visor abierto, **idéntico en los dos árboles**
-—el +2 es `cine-cap-etiq` y `cine-slider`, que el visor crea, y es **preexistente**—.
+bloques de JS inline parsean. **CELULAR: 38 ALTA**, la línea base exacta, medido con la máquina
+sola. **Censo de controles con id: 1138** con el visor cerrado y **1140** con el visor abierto,
+**idéntico en los dos árboles** —el +2 es `cine-cap-etiq` y `cine-slider`, que el visor crea, y es
+**preexistente**—.
+
+**La banda relacionada: 447/453 en ONCE lotes**, los **453** casos cuyo cuerpo toca el visor, el
+Simpson, las áreas, el cajón Doppler, la orientación, el círculo visor ↔ app, los campos del VI y
+de la AI o `limpiarCampos`, seleccionados por el **patrón de su propio cuerpo** y no a ojo
+(`scripts/_lotes_l17.sh`). Los demás **no se ejecutaron**. UNA sola pasada sobre el árbol sellado,
+los **453 ejecutados**, md5 **idéntico** antes y después y el pendrive `DISK_IMG` con sus **343**
+archivos. Los **SEIS** rojos están **todos en la línea base**: TC-182, TC-903 y TC-1078 pasan
+**aislados** y TC-551, TC-900 y TC-1013 fallan **igual contra la base**. **Ningún rojo nuevo.**
+
+**Chrome y WebKit coinciden en los DIECISÉIS cruces** (dos motores × 1500, 1280, 1000 y 390 px ×
+los dos temas **reales**, devueltos por la sonda: ocho «noche» y ocho «día»), con **cero errores
+de consola y de página en los dos** y **una sola firma estructural**: los tres bloques en
+`cine-der-slot`, el selector con sus dos botones **en la barra** y cero en el panel de abajo,
+**primero** el selector y después los pasos, los cuatro botones en **44 px**, el orden
+`Área → Volumen AI → Simpson`, **cero** círculos en el Simpson y **UNO** en la AI —el del biplano,
+`aiv.bi`—, un globo `aiv-metodo` que **no** nombra la guía ni publica folio, la fila de una sola
+ventana **parcial**, la tinta en **0** tras el cambio de imagen en las dos herramientas, **cero**
+textos recortados, **cero** botones fuera de la pantalla, **cero** desplazamiento horizontal, el
+censo en 1138/1140, las **381** claves del Excel y los tres paneles **vacíos** tras «Nuevo
+estudio».
+⚠️ Los **dos únicos desvíos** están declarados y **ninguno es entre motores**: el padre del bloque
+de calculados es `cine-calc-slot` a 1500 y 1280 y `cine-modal` a 1000 y 390 —el reparto por ancho
+de MEDIR-6, idéntico en los dos motores—, y los **decimales** del volumen difieren por centésimas
+entre anchos porque la sonda traza con el **ratón** y `getBoundingClientRect()` redondea al píxel
+entero, que es lo que MEDIR-4b ya dejó escrito: entre Chrome y WebKit a 390 px la diferencia es de
+**0,009 mL**. Y el único botón por debajo de 44 px es el **círculo**, que se ve de 22 y se toca en
+44 por el `::after` de `.med-fbot`. **WebKit de Playwright no es Safari, y se declara.**
 
 ⚠️ **DOS LECCIONES DE MÉTODO.** **TC-1098 se contaminaba a sí mismo** —un bloque movía el puntero
 antes de trazar, así que las condiciones medían una ranura vacía—: hoy se mide **por ventana**.

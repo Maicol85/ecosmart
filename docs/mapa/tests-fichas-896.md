@@ -132,3 +132,11 @@ exactamente lo que «el cálculo no se movió» significa.
 
 **Denominadores.** Que el motor de volúmenes esté expuesto; que el par quede trazado; y que el
 campo FEVI arrancara **vacío**.
+
+⚠️ **TC-897 (C2) ADAPTADO EN EL LOTE 17 (TAREA 2).** El resultado dejó de estar «abajo, fuera de la
+columna y centrado» y pasó a la ranura de la **columna de la derecha**, pegado a la tabla del
+Simpson, por decisión expresa del médico. La condición quedó **INVERTIDA** y exige además que los
+dos vivan en la **misma** ranura, que es lo que hoy sostiene lo que ese bloque protege: que el
+resultado del **estudio** no quede colgado dentro de una vista. Falla por los dos lados, y **lo
+destapó la banda del lote 17 y no un censo**. El mapa de esa tanda es
+`docs/mapa/l17-simpson-ventanas-volumen-ai.md`.

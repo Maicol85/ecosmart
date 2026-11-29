@@ -125,7 +125,7 @@ que es la intermitencia que `COR-f` describe.
 
 ## Lote 17 — las ventanas del Simpson, su panel, y el volumen de la AI (2026-11-29)
 
-> Sello **`v20261129-1058`**, md5 **`16c34916`**, **199.794** líneas. Línea base **`c7a87a2`**
+> Sello **`v20261129-1248`**, md5 **`2224da23`**, **199.814** líneas. Línea base **`c7a87a2`**
 > (cierre del lote 16). El mapa, en **`docs/mapa/l17-simpson-ventanas-volumen-ai.md`**; las
 > fichas, en **`docs/mapa/tests-fichas-1097.md`**.
 
@@ -181,6 +181,24 @@ lo pone en rojo son las mutaciones **18, 19 y 20**, que son controles negativos 
 **L17-h · LA MUDANZA DE «Estado vigente» A `docs/archivo/` TAMPOCO SE HIZO**, por trigésima
 tercera tanda seguida, y se declara en vez de dejarlo pasar: la orden acotaba a cuatro tareas y no
 la pedía. Lo que hay que mudar hoy es todo lo anterior al **lote 16**.
+
+**L17-j · `scripts/_mut_l17.py` SE CORRIÓ UNA VEZ DESDE EL ÁRBOL VIVO, Y QUEDÓ CERRADO CON UNA
+GUARDA.** Su encabezado **decía** «se corre en un worktree, nunca sobre el árbol vivo» y nada lo
+**impedía**: muta el árbol desde el que se lo invoca, porque su raíz sale de la ruta del propio
+script. Se lo interrumpió a mitad y el vivo quedó con una mutación aplicada; lo delató un
+`git status` con `index.html` modificado y un `.mut_l17_orig.html` suelto, **no la lectura**. Se
+restauró del commit —md5 verificado contra el blob— y el script ganó una guarda que **aborta** si
+su raíz no es un worktree: en el árbol principal `.git` es un **directorio** y en un worktree es un
+**archivo**, así que la distinción es exacta y no necesita git. Falla **cerrado** y deja pasar
+`--anclas`, que sólo lee. **Un comentario no es una guarda**, y los barridos de las tandas
+anteriores tienen el mismo agujero: el día que se toque uno, conviene copiarle esta guarda.
+
+**L17-k · `docs/GUIA_PRUEBA_MEDIR4B.md` CITA UN TEXTO QUE ESTA TANDA CAMBIÓ, Y SE ANOTÓ EN VEZ DE
+REESCRIBIRSE.** Su paso 1 dice que el renglón reza «Ventana de este par: A4C — **se cambia abajo**,
+antes de trazar», y desde la TAREA 2 dice «se cambia **arriba**». Es el registro de lo que esa
+tanda midió, así que **no se falsea**: se le agregó una nota que apunta acá y a la guía del lote
+17, que es la vigente. Es el mismo criterio con que las secciones de tanda de `CLAUDE.md` no se
+reescriben.
 
 **L17-i · `tests-punteros-tandas.md` NO SE TOCÓ, y es la regla del techo.** Está en **36,4 KB**,
 o sea **por encima** del techo de ~35 KB, y `tests-fichas.md` en 34,6: agregarle un puntero a un
