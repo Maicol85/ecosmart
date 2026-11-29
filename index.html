@@ -150397,10 +150397,30 @@ try {
    persigue—, asi que el par heredado ya trae la unidad verificada. Las filas SIN banda prestada
    se quedan sin circulo a proposito: ahi la unidad no esta verificada y escribir un numero en un
    campo clinico con la unidad equivocada es el peor error posible. Declarado en P13-e. */
+/* == LOTE 17 - TAREA 3 - POR QUE NO HAY UNA ENTRADA PARA LOS VOLUMENES DEL VI ===============
+   /!\ NO SE AGREGO `vi.vfd -> vdfvi` NI `vi.fevi -> fevi`, Y ES UNA DECISION MEDIDA, no un
+   olvido. Las filas del Simpson que un circulo podria cargar son MONOPLANARES por ventana, y los
+   cuatro campos de la app son genericos: `vdfvi`, `vsfvi`, `vol_lat` y `fevi`, este ultimo
+   rotulado «FEVI (Simpson, %)» y con `fevi_met` ofreciendo solo «Simpson biplano», «Teicholz» y
+   «Visual». No hay ningun campo especifico del A4C en todo el formulario, censado. Escribir un
+   monoplanar ahi lo publica en el informe firmado como si fuera el biplano. Ver la nota larga en
+   `_simpUniTexto`. Queda declarado en PENDIENTES para que lo decida el medico.
+   == Y POR QUE `aiv.bi` SI (LOTE 17 - TAREA 4) ==============================================
+   El volumen BIPLANAR de la auricula izquierda es el metodo recomendado para ese campo, no una
+   aproximacion a otro: `ai_vol` se llama «Volumen AI (ml)», esta en mL como la fila, y trae su
+   banda de plausibilidad [5, 400] en `DCM_RANGO`. O sea cumple la regla de las dos tablas de
+   bandas —misma medicion, misma unidad, banda verificada— sin estar en ellas.
+   /!\ Y VIVE EN SU PROPIO MAPA Y NO EN `_D2_BANDA_DE`, que fue el primer intento: esa tabla la
+   RECORRE `_medCebarDesdeApp` llamando a `_d2Poner` por cada clave, asi que una entrada ahi
+   intentaria cebar una fila que el cajon 2D no tiene. El dueño unico de «con que campo de la app
+   se empareja una fila del visor» sigue siendo ESTA funcion; lo que se agrega es una fuente. */
+const _AIV_APP_DE = Object.assign(Object.create(null), { 'aiv.bi': 'ai_vol' });
+
 function _medAppCampo(campo) {
   if (!campo) return null;
   try { if (typeof _D2_BANDA_DE !== 'undefined' && _D2_BANDA_DE[campo]) return _D2_BANDA_DE[campo]; } catch (e) {}
   try { if (typeof _DOP_BANDA_DE !== 'undefined' && _DOP_BANDA_DE[campo]) return _DOP_BANDA_DE[campo]; } catch (e) {}
+  try { if (_AIV_APP_DE[campo]) return _AIV_APP_DE[campo]; } catch (e) {}
   return null;
 }
 window._medAppCampo = _medAppCampo;
@@ -158261,6 +158281,36 @@ function _simpUniTexto() {
      biplano. Queda declarado en PENDIENTES.
      Se queda también el «monoplanar» como PALABRA del rótulo —lo pone `_simpUniCabecera`— y la
      línea de que todavía no está en el informe, que es operativa y va al lado de su botón. */
+  /* == LOTE 17 - TAREA 3 - PARADA: LAS FILAS DEL A4C NO LLEVAN CIRCULO ======================
+     /!\ LA SALVAGUARDA DE LA ORDEN SE DISPARO, Y ESTA MEDIDA. El pedido era ponerle circulo a
+     las cuatro filas del A4C -VFD, VFS, VEyec y FEVI- con la misma logica que las demas filas
+     del visor, Y traia su propia salvaguarda: «si los campos de la app NO son especificos del
+     A4C (o son biplanares/genericos), NO escribas el monoplanar en ellos».
+
+     Censo del formulario en la TAREA 0, sobre TODOS los controles con id del documento:
+       · `vdfvi`    rotulo «VDFVI (ml)»             — generico, sin metodo
+       · `vsfvi`    rotulo «VSFVI (ml)»             — generico, sin metodo
+       · `vol_lat`  rotulo «Vol latido (ml)»        — generico, y sin banda de plausibilidad
+       · `fevi`     rotulo «FEVI (Simpson, %)»      — y su `fevi_met` ofrece SOLO
+                    «Simpson biplano», «Teicholz» y «Visual», con el biplano por omision
+       · ids con una ventana apical en su nombre: NINGUNO -el unico hit del barrido es
+         `mch_aneurisma_apical`, que es del aneurisma apical de la miocardiopatia hipertrofica-
+
+     O sea que la app no tiene DONDE anotar que un volumen es monoplanar. Un VFD del A4C escrito
+     en `vdfvi` sale en el informe firmado como «el» volumen del VI, lo indexa `vdfviInterp` y lo
+     clasifica contra cortes que —lo dice el comentario que encabeza este modulo— se obtuvieron
+     «using the biplane method of disks»; y una FEVI monoplanar escrita en `fevi` sale rotulada
+     «Simpson biplano», que es nombrar mal el metodo en un documento clinico. Es exactamente el
+     «error clinico silencioso» que la salvaguarda nombra.
+
+     Asi que las cuatro filas quedan SIN circulo, no se agrega ninguna entrada al mapa del
+     circulo, y el aviso de abajo se queda como esta: «No se integra al informe» sigue siendo
+     VERDADERO, que es lo que la orden pedia preservar. Lo decide Maicol — declarado en
+     PENDIENTES con los cuatro ids.
+
+     /!\ SI ALGUN DIA SE HACE, LO QUE HACE FALTA ES UN CAMPO QUE DIGA EL METODO, no un circulo
+     mas: el biplano ya tiene su camino al informe —el boton de integrar, que exige biplano
+     justamente por esto— y es el unico que no miente sobre como se midio. */
   if (!bi)
     t += '<b>Es monoplanar.</b> <b>No se integra al informe</b> ni va al PDF. ';
   else if (!_vCon(d ? d.V : _V, () => _simp && _simp.integrada) && !AB)
