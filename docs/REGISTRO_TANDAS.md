@@ -1,3 +1,86 @@
+## Lote 16 — la vista del cajón, las marcas por cuadro y las siete filas de orientación (2026-11-29)
+
+**Sello** `v20261129-0237` · **md5** `89069c17` · **199.078** líneas · línea base `259dac1`
+(sello `v20261129-0017`, md5 `3eb7d8e6`).
+**Seis commits —uno por tarea, uno de cobertura y uno de documentación. Sin push: lo corre
+Maicol.**
+
+Tres defectos que el médico reportó como «no pasaban antes» y siete filas que faltaban.
+
+### Qué se midió antes de tocar nada
+
+**Los tres defectos dan IDÉNTICO contra `0bdd9d8`: ninguno es regresión del lote 15.** Medido con
+la misma sonda en los dos árboles, y el origen de cada uno por `git log -S`:
+
+| defecto | nació en | tanda | «no pasaba antes» |
+|---|---|---|---|
+| D1 · el cartel de calibración sobre una imagen ya calibrada | `f8ece09` | MEDIR-5 (B9) | — |
+| D2 · la marca queda dibujada al reproducir | `26b52c8` | **P13 TAREA 1 (1k)** | **SÍ** — contra `26b52c8^` la tinta en marcha daba **CERO** |
+| D3 · la diástole del VD dibujada en la sístole | `bc6e53f` | MEDIR-5 (A8) | — |
+
+**Cinco premisas de la orden se cayeron**: D1 no se reproduce con una sola vista; su defecto era
+**doble** (el cartel **y** la herramienta armada en la vista equivocada); el nodo que se muda es
+`cine-dop-slot` y no `dop-cajon`; las causas de la estenosis pulmonar están todas en el folio 19;
+y el folio de la aurícula derecha es el **143**, no el 144 —y lo que dice no es lo que la orden
+suponía—.
+
+### Lo que se hizo
+
+**TAREA 1.** `_medVistaDelCajon` es el dueño único de «qué vista se está midiendo» y **lee dónde
+`_vSlotSync` puso el envoltorio** en vez de re-derivar la regla; `_medArmarEnCajon` resuelve la
+pregunta y el armado en el **mismo** `_vCon`, y lo consumen los dos cajones. `_medCalCartel`
+captura la vista y ata «Calibrar ahora» a ella. El aviso de arriba se pone al día en esa misma
+vista aunque el armado se frene.
+
+**TAREA 2.** `_medMarcaVisible` es el dueño único de «¿esta marca se ve en este cuadro y con el
+video quieto?» y consume `_medVideoCorriendo`, que mira el temporizador de **su** vista. El área
+guarda su `loop` y su `cuadro` y el pintor la filtra con el mismo predicado del strain y el LARS.
+La línea del cero salió a un ayudante local con **una** definición y dos llamadores.
+
+**TAREA 3.** `ORI_CAT` 9 → **16**, `ORI_FUENTES` 7 → **8**, globos `ori-*` 9 → **16**. Cada fila
+le pregunta a un dueño que ya existe y **no define ningún corte**. Cada frase se leyó en la
+biblioteca con el folio comprobado en el encabezado impreso de cada hoja.
+
+### Lo medido
+
+- **D1**: con la B calibrada el cartel no sale y el destino se arma (`ao.vmax`, `herrB:'vel'`);
+  sin calibrar **sí** sale con «Calibrar ahora»; sin eje de tiempo sale el del tiempo **sin**
+  botón. Una sola vista, sin cambio.
+- **D2**: tinta **1576 → 0** con el video en marcha y la línea todavía en `_medLineas`; la
+  calibración (`50.0 mm`) se queda y la medición (`37.5 mm`) no; al pausar vuelven las del cuadro.
+  Dos vistas: la que corre esconde, la quieta muestra.
+- **D3**: la diástole no se dibuja en el cuadro 5 y la sístole sí; al volver al 0 se da vuelta,
+  con las **dos** áreas guardadas y el FAC en **40 %**.
+- **TAREA 3**: cada fila aparece con su condición y **no** sin ella; el cajón con 7 filas, 2
+  tablas, 4 columnas, 7 globos, **cero controles y cero ids** adentro y el pie palabra por
+  palabra; «Nuevo estudio» lo deja inexistente.
+- **Las nueve filas viejas: 9 de 9 idénticas** texto por texto, y ninguna fuente vieja cambió.
+- **Censo de ids 1138 idéntico**; 812 `input[id]`, 297 `select[id]`, 29 `textarea[id]` y 381
+  claves de `LAB_XLS_MAP` sin mover: **cero campos guardados nuevos**, **457 columnas quietas**.
+- **Semgrep 126 WARNING / 0 ERROR**, la línea base exacta. **Sin huérfanos nuevos.** **17 de 17**
+  bloques de JS inline parsean.
+
+### Cobertura
+
+**TC-1093** (TAREA 1), **TC-1094** (D2), **TC-1095** (D3) y **TC-1096** (las siete filas), los
+cuatro cayendo **0/4 contra `259dac1`** y **ninguno por excepción**. **TC-471** y **TC-500**
+adaptados por el conteo de globos (166 → 173), los dos cayendo contra la base.
+**30/30 mutaciones dirigidas muertas**, en un worktree y nunca sobre el vivo, con el md5 del
+vivo idéntico antes y después (`89069c17`) y las 30 anclas verificadas ANTES de correr. Siete
+no revierten nada: aplican la regla **de más**. La **13** sobrevivió al primer barrido y era
+un **hueco real**: el caso medía a los 300 ms y a esa escala el pintor de `cineIr` ya tapa las
+marcas igual, así que lo que faltaba era medir que se esconden **en el acto**. Se cerró con la
+condición **(D0)** de TC-1094 —que lee la **tinta** y no los rótulos, porque el lector de
+rótulos repinta y taparía la diferencia— y la mutación **muere**.
+
+Lo declarado, en `docs/PENDIENTES.md` → **L16-a** a **L16-h**; el mapa, en
+`docs/mapa/l16-vista-cajon-marcas-orientacion.md`; las fichas, en
+`docs/mapa/tests-fichas-1093.md`; las fuentes con sus folios literales, en
+`docs/fuentes/FUENTES.md` → «El lote 16»; los pasos manuales, en
+`docs/GUIA_PRUEBA_LOTE_POST_PR13.md` → **L16-1** a **L16-4**.
+
+---
+
 ## Lote 15 — Fallot con sus campos propios, el visor en pantalla completa y «Causas a considerar» (2026-11-29)
 
 **Sello** `v20261129-0017` · **md5** `3eb7d8e6` · **198.727** líneas · línea base `0bdd9d8`

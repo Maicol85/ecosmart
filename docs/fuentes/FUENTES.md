@@ -1,5 +1,174 @@
 <!-- registro armado sobre 5137c30, 2026-10-01; los números de línea no se guardan a propósito -->
 
+## El lote 16 (2026-11-29) — las siete fuentes de las filas nuevas de «Causas a considerar»
+
+Las siete filas que esta tanda agrega al cajón de orientación salen **sólo** de la biblioteca,
+y cada frase se leyó LITERALMENTE antes de escribirla. **Los folios viven acá y NO en la
+pantalla**: el ⓘ de cada fila cita autor, revista y año.
+
+### Las reglas de folio, comprobadas en el encabezado IMPRESO de CADA hoja leída
+
+| fuente | archivo | hojas | regla | comprobada en |
+|---|---|---|---|---|
+| ASE/EAE 2009 (Baumgartner, estenosis) | `04_Valvulopatias/2009_Echo-Assessment-of-Valve-Stenosis_note_added.pdf` | 23 | folio = hoja | **hojas 11 → 11, 12 → 12, 16 → 16, 17 → 17, 18 → 18, 19 → 19 y 20 → 20**, encabezado impreso («Baumgartner et al · 11 · Volume 22 Number 1») |
+| ASE 2025 corazón derecho (Mukherjee) | `03_VD_y_corazon_derecho/ASE-Right-Heart-Guidelines-May-2025.pdf` | 46 | folio = hoja + 140 | **hojas 3 → 143, 4 → 144, 5 → 145, 36 → 176, 37 → 177 y 38 → 178**, encabezado impreso |
+| **ASE/EACVI 2015 (Lang, cuantificación de cámaras)** — regla **NUEVA** | `01_VI_y_camaras/Chamber-quantification.-Guidelines-and-standards.-ASE-2015.pdf` | 53 | **folio = hoja** | **hojas 1 → 1, 11 → 11, 12 → 12, 24 → 24 y 25 → 25**, encabezado impreso («Lang et al · 11 · Volume 28 Number 1») |
+
+**Las tres citas completas, leídas de la carátula:**
+
+- **Baumgartner H, Hung J, Bermejo J, y cols.** «Echocardiographic Assessment of Valve Stenosis:
+  EAE/ASE Recommendations for Clinical Practice». *J Am Soc Echocardiogr* 2009;22(1):1-23.
+- **Mukherjee M, Rudski LG, Addetia K, y cols.** «Guidelines for the Echocardiographic Assessment
+  of the Right Heart in Adults **and Special Considerations in Pulmonary Hypertension**:
+  Recommendations from the American Society of Echocardiography». *J Am Soc Echocardiogr*
+  2025;**38**(3):141-186. El volumen y el número salen del encabezado impreso de la hoja 5
+  («Volume 38 Number 3») y los folios de los encabezados de las hojas 3 y 46.
+  ⚠️ **`ORI_FUENTES.vd` publica el título ABREVIADO y NO se tocó**: cambiarlo cambiaría el ⓘ de la
+  fila del ventrículo derecho, que es una de las nueve que la orden manda no tocar.
+- **Lang RM, Badano LP, Mor-Avi V, y cols.** «Recommendations for Cardiac Chamber Quantification
+  by Echocardiography in Adults: An Update from the American Society of Echocardiography and the
+  European Association of Cardiovascular Imaging». *J Am Soc Echocardiogr* 2015;28:1-39.
+
+### Las siete filas, con su sección y su folio
+
+| fila del cajón | fuente | sección | folio |
+|---|---|---|---|
+| Estenosis mitral | Baumgartner 2009 | §III.A «Causes and Anatomic Presentation» | **11** |
+| Estenosis tricuspídea | Baumgartner 2009 | §IV.A «Causes and Anatomic Presentation» | **16 y 17** |
+| Estenosis pulmonar | Baumgartner 2009 | §V.A «Causes and Anatomic Presentation» | **19** |
+| Insuficiencia pulmonar | Mukherjee 2025 | «Pulmonic Regurgitation and Pulmonary Hypertension» | **178** |
+| Trastornos sectoriales | Lang 2015 | §3.3 y §3.4, más el reparto por arteria de §3.1 | **11** |
+| Aurícula izquierda dilatada | Lang 2015 | §8, el párrafo que precede a «9. LA Measurements» | **24** |
+| Aurícula derecha dilatada | Mukherjee 2025 | «Right Atrium», Tabla 9 y la zona de IT funcional | **143, 176 y 177** |
+
+### Las frases literales, tal como están impresas
+
+**Estenosis mitral — folio 11.** «Mitral stenosis is the most frequent valvular complication of
+rheumatic fever. Even in industrialized countries, most cases remain of rheumatic origin as other
+causes are rare.» · «The main mechanism of rheumatic MS is commissural fusion. Other anatomic
+lesions are chordal shortening and fusion, and leaflet thickening, and later in the disease
+course, superimposed calcification, which may contribute to the restriction of leaflet motion.» ·
+«This differs markedly from degenerative MS, in which the main lesion is annular calcification.
+It is frequently observed in the elderly and associated with hypertension, atherosclerotic
+disease, and sometimes AS. However, calcification of the mitral annulus has few or no
+haemodynamic consequences when isolated and causes more often MR than MS.» · «Valve thickening
+or calcification predominates at the base of the leaflets whereas it affects predominantly the
+tips in rheumatic MS.» · «Congenital MS is mainly the consequence of abnormalities of the
+subvalvular apparatus. Other causes are rarely encountered: inflammatory diseases (e.g. systemic
+lupus), infiltrative diseases, carcinoid heart disease, and drug-induced valve diseases. Leaflet
+thickening and restriction are common here, while commissures are rarely fused.»
+
+**Estenosis tricuspídea — folios 16 y 17.** «Tricuspid stenosis (TS) is currently the least
+common of the valvular stenosis lesions given the low incidence of rheumatic heart disease. In
+regions where rheumatic heart disease is still prevalent, TS is rarely an isolated disorder; more
+often, it is accompanied by MS. Other causes of TS include carcinoid syndrome (always combined
+with TR which is commonly predominant), rare congenital malformations, valvular or pacemaker
+endocarditis and pacemaker-induced adhesions, lupus valvulitis, and mechanical obstruction by
+benign or malignant tumors. Most commonly, TS is accompanied by regurgitation so that the higher
+flows through the valve further increase the transvalvular gradient and contribute to a greater
+elevation of right atrial pressures.»
+
+**Estenosis pulmonar — folio 19.** «Pulmonary stenosis is almost always congenital in origin. The
+normal pulmonary valve is trileaflet. The congenitally stenotic valve may be trileaflet,
+bicuspid, unicuspid, or dysplastic.» · «Acquired stenosis of the pulmonary valve is very
+uncommon. Rheumatic pulmonary stenosis is rare even when the valve is affected by the rheumatic
+process. Carcinoid disease is the commonest cause of acquired pulmonary valve disease (combined
+stenosis and regurgitation with usually predominant regurgitation).» · «Various tumors may
+compress the RV outflow tract leading to functional pulmonary stenosis.» · «Pulmonary valve
+stenosis may also occur as part of more complex congenital lesions such as tetralogy of Fallot,
+complete atrioventricular canal, double outlet RV, and univentricular heart.» · «Peripheral
+pulmonary artery stenosis may co-exist with valvular pulmonary stenosis such as in Noonan's
+syndrome and Williams syndrome.» · «Congenital ventricular septal defect (VSD) may also be
+associated with RV outflow tract obstruction secondary to development of obstructive midcavitary
+or infundibular muscle bundles (double chamber RV).» · «Severe right ventricular hypertrophy of
+any cause … Iatrogenic causes include prior surgery or intervention on this area. Other causes
+include hypertrophic or infiltrative processes.»
+
+⚠️ **TODO lo subvalvular está en el folio 19, no en el 20.** La orden decía «seguí en la 20,
+verificá allí lo subvalvular»; medido, el folio 20 **no contiene** «Causes and Anatomic
+Presentation», ni «trileaflet», ni «Noonan», ni «double chamber».
+
+**Insuficiencia pulmonar — folio 178.** «Although rare, primary PR may result from pathologic
+leaflet abnormalities, such as congenital abnormalities, leaflet bowing and restricted mobility
+in rheumatic diseases, myxomatous degeneration, or carcinoid disease. More commonly, PR occurs as
+an iatrogenic complication following valvotomy for PS and repaired tetralogy of Fallot in patients
+with ACHD.» · «Secondary or functional PR occurs in patients with morphologically normal PVs. With
+adverse right heart remodeling, particularly in PAH, there can be disproportionate dilation of the
+RVOT and PV annulus, resulting in functional PR. PR is generally well tolerated until late in the
+disease course, when maladaptive chamber remodeling develops, associated clinically with signs and
+symptoms of right heart failure. Chronic PR typically causes RV volume overload and dilatation of
+the right heart chambers and impaired cardiac function. … the severity of PR is closely linked to
+elevated RV afterload.»
+
+**Trastornos sectoriales — folio 11.** «Although certain variability exists in the coronary artery
+blood supply to myocardial segments, segments are usually attributed to the three major coronary
+arteries (Figure 5).» · §3.3: «Myocardial scar may also result in regional dysfunction of variable
+severity. Echocardiography can over- or underestimate the amount of ischemic or infarcted
+myocardium, depending on the function of adjacent regions, regional loading conditions, and
+stunning.» · §3.4: «Regional wall motion abnormalities may also occur in the absence of coronary
+artery disease, in a variety of conditions, such as myocarditis, sarcoidosis, and stress-induced
+(takotsubo) cardiomyopathy. Abnormal motion patterns of the interventricular septum may be found
+postoperatively or in the presence of a left bundle branch block or RV epicardial pacing, as well
+as RV dysfunction caused by RV pressure or volume overload. Furthermore, some conduction delays
+can cause regional wall motion abnormalities in the absence of primary myocardial dysfunction.
+This regional dysfunction is due to the abnormal sequence of myocardial activation.»
+
+**Aurícula izquierda dilatada — folio 24.** «An enlarged left atrium is associated with adverse
+cardiovascular outcomes.» · «In the absence of mitral valve disease, an increase in LA size most
+commonly reflects increased wall tension as a result of increased LA pressure, as well as
+impairment in LA function secondary to an atrial myopathy.» · «A clear relationship exists between
+an enlarged left atrium and the incidence of atrial fibrillation and stroke, risk for overall
+mortality after myocardial infarction, risk for death and hospitalization in patients with dilated
+cardiomyopathy, and major cardiac events or death in patients with diabetes mellitus.» · «LA
+enlargement is a marker of both the severity and chronicity of diastolic dysfunction and magnitude
+of LA pressure elevation.»
+
+⚠️ **«Valvulopatía mitral» entra como la SALVEDAD que la fuente escribe y no como una causa que
+afirme**: el texto de la app arranca con «En ausencia de enfermedad valvular mitral…», que es la
+cláusula literal. Y «se asocia» se escribe **como asociación y no como causa**, porque lo que la
+fuente afirma es «a clear relationship exists … and the incidence».
+
+**Aurícula derecha dilatada — folios 143, 176 y 177.**
+
+⚠️ **LA PREMISA DE LA ORDEN ES FALSA EN SUS DOS MITADES, Y ESTÁ MEDIDO.** La orden dice que «la
+pág. impresa 144» afirma que la dilatación «refleja elevación crónica de las presiones de llenado
+y disfunción diastólica del VD». El **folio 144 es el VENTRÍCULO derecho** —su párrafo arranca
+«Right Ventricle. In normal subjects, the RV assumes a flattened, pear-shaped appearance…»— y la
+aurícula está en el **143**, donde lo que la fuente afirma es otra cosa.
+
+Lo que **sí** dice, y es lo único que la fila lleva:
+
+- Folio **143**: «RAV measurements using the MOD approach are more accurate compared to linear
+  measurements, although they may be enlarged in normal subjects, such as athletes and men, even
+  after indexing to body surface area (BSA). RA enlargement should be considered abnormal when
+  contextual factors such as patient demographics and clinical history suggest underlying
+  pathology or when associated findings, such as impaired RA function, significant tricuspid
+  regurgitation (TR), or signs of elevated RA pressure (RAP), are present.»
+- Folio **177**, Tabla 9: «AFTR typically results from RA enlargement without leaflet tethering.
+  Progressive RA dilatation causes the annulus to become more planar and circular… TVA dilatation
+  reduces leaflet coaptation and increases malcoaptation.» · «AFTR is commonly associated with
+  long-standing AF, RA > LA enlargement, and moderate or greater TR.»
+- Folio **176**: «AFTR typically occurs in patients with long-standing AF, who are more often
+  older and female.» · «In patients with RVSP >70 mm Hg, worsening FTR is associated with RA
+  enlargement, abnormal TVA diameter, and increased valve tethering area.»
+
+**Las causas que NO entraron**, por no estar literalmente en la fuente: ninguna etiología de la
+dilatación auricular derecha más allá de la fibrilación auricular de larga data y la hipertensión
+pulmonar. **Y el texto de la app no dice que la fuente no las enumere**, porque la regla fija del
+2026-11-04 prohíbe escribir en la app lo que una guía *no* dice; queda declarado en
+`docs/PENDIENTES.md` → **L16-c**.
+
+### Cambios de evidencia
+
+| qué | antes | después |
+|---|---|---|
+| las siete filas nuevas del cajón de orientación | no existían | **cada una con su fuente leída y su folio comprobado** |
+| `ORI_FUENTES.camaras` | no existía | **Lang 2015, cita completa** |
+| `ORI_FUENTES.vd` y las otras seis | — | **sin cambio**, byte por byte |
+| algún corte, umbral o fórmula | — | **ninguno**: cada fila le pregunta a un dueño que ya existe |
+
+---
+
 ## El lote 15 (2026-11-29) — las nueve fuentes de «Causas a considerar», leídas con su folio
 
 Las nueve filas del cajón de orientación por hallazgos salen **sólo** de la biblioteca de

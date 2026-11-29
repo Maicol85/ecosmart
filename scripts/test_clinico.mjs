@@ -169986,7 +169986,19 @@ caso('TC-1094', 'Lote 16 (TAREA 2 / D2): al darle PLAY se esconden las marcas de
       _vCon(VB, () => { if (!_medOn) medToggle(); medHerramienta('dist');
                         _medLineas.push(_medSello({ ax: 140, ay: 320, bx: 440, by: 320, mm: 55.5 })); });
       await esp(220);
+      /* DENOMINADOR DE (D0): la marca de la vista A tiene que estar DIBUJADA antes del PLAY */
+      const tAntes = _vCon(_vistaA, () => { _medPintar(); return tinta(); });
+      ex.push(['(DENOM D0) la marca de la vista A esta dibujada antes del PLAY', tAntes > 0,
+        'tinta=' + tAntes]);
       _vCon(_vistaA, () => { cineToggle(); });
+      /* (D0) SIN ESPERAR UN SOLO CUADRO. El pintor ya corre en cada cineIr, asi que a los 300 ms
+         las marcas estarian escondidas igual: lo que esta condicion mide es que se esconden EN EL
+         ACTO, que es la linea que cineToggle agrega al final. Se lee la tinta y NO los rotulos,
+         porque el lector de rotulos repinta y taparia la diferencia. Lo destapo la mutacion 13,
+         que sobrevivia midiendo a los 300 ms. */
+      const tInm = _vCon(_vistaA, tinta);
+      ex.push(['(D0) al dar PLAY las marcas se esconden EN EL ACTO, sin esperar el primer cuadro',
+        tInm === 0, 'tinta=' + tInm + ' (antes ' + tAntes + ')']);
       await esp(300);
       const cA2 = _medVideoCorriendo(_vistaA), cB2 = _medVideoCorriendo(_vistaB);
       const rA = _vCon(_vistaA, rotulos), rB = _vCon(_vistaB, rotulos);

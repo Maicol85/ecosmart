@@ -33,6 +33,80 @@ se leen 20-80 lineas con `sed -n`.
 
 <!-- /L1:INDICE -->
 
+# LOTE 16 (2026-11-29) — lo declarado
+
+> Sello **`v20261129-0237`**, md5 **`89069c17`**, línea base `259dac1`. Tres tareas: la vista del
+> cajón, las marcas por cuadro y las siete filas de orientación. El mapa, en
+> `docs/mapa/l16-vista-cajon-marcas-orientacion.md`.
+
+### L16-a · La línea de calibración se queda visible al reproducir — SUPUESTO, decide Maicol
+La decisión 2D2 dice «al darle PLAY se esconden las marcas de medición». Esta tanda **dejó
+visibles** la regla de calibración (la «50.0 mm») y la línea del cero de la velocidad, porque las
+dos son **de la IMAGEN y no del cuadro**: esconderlas mientras el video corre le saca al médico la
+única forma de ver con qué escala se está midiendo, y es la misma razón por la que `medReset` las
+conserva y por la que no entran al almacén por cuadro.
+**Si Maicol prefiere que también se escondan**, es sacar de `_medPintar` la llamada a `_lineaCero`
+y la que recorre las de calibración en la rama del video en marcha, y dar vuelta la condición
+**(B3)** de TC-1094.
+
+### L16-b · Los trastornos sectoriales activan también con ANEURISMA
+El pedido nombra «hipocinesia, acinesia o discinesia», que son los códigos 1, 2 y 3. La fila
+activa con `peor >= 1`, así que el **aneurisma** (código 4) también la despierta: es la forma más
+severa del mismo hallazgo sectorial, y dejarlo afuera habría dejado el peor caso sin orientación.
+**Si Maicol quiere que el aneurisma NO active**, es cambiar `peor < 1` por
+`peor < 1 || peor === 4` y agregarle su control negativo a TC-1096.
+
+### L16-c · La fila de la aurícula derecha NO lleva etiologías, y la premisa de la orden era falsa
+La orden decía que el folio 144 de Mukherjee 2025 afirma que la dilatación «refleja elevación
+crónica de las presiones de llenado y disfunción diastólica del VD». Medido: **el folio 144 es el
+VENTRÍCULO derecho** —su párrafo arranca «Right Ventricle. In normal subjects…»— y la aurícula
+está en el **143**, donde la fuente dice otra cosa: que puede estar aumentada en **normales**
+(deportistas y varones) incluso indexada a la superficie corporal, y que se considera anormal **en
+contexto** o con hallazgos acompañantes (función auricular alterada, insuficiencia tricuspídea
+significativa o signos de presión auricular derecha elevada).
+La fila lleva **sólo** eso más lo verificado en los folios 176 y 177: la fibrilación auricular de
+larga data —con la dilatación progresiva que aplana el anillo y produce insuficiencia tricuspídea
+auricular— y la hipertensión pulmonar con presión sistólica del VD por encima de 70 mmHg.
+**No se inventó ninguna etiología** y **el texto de la app NO dice que la fuente no las enumere**,
+porque la regla fija del 2026-11-04 prohíbe escribir en la app lo que una guía *no* dice.
+**DECISIÓN DEL MÉDICO**: si quiere que la fila liste causas que esa guía no publica, eso es
+contenido clínico nuevo y hay que decidir de qué fuente sale.
+Las frases literales y los tres folios están en `docs/fuentes/FUENTES.md` → «El lote 16».
+
+### L16-d · `ORI_FUENTES.vd` publica el título ABREVIADO y no se tocó
+El título completo impreso es «Guidelines for the Echocardiographic Assessment of the Right Heart
+in Adults **and Special Considerations in Pulmonary Hypertension**: Recommendations from the
+American Society of Echocardiography», y la cita es *J Am Soc Echocardiogr* 2025;**38**(3):141-186
+—verificado en la carátula y en el encabezado impreso de la hoja 5—. La constante publica la forma
+corta desde el lote 15 y **no se cambió**, porque la lee el ⓘ de la fila del ventrículo derecho,
+que es una de las nueve que la orden manda no tocar. El título completo vive en `FUENTES.md`.
+**Si Maicol quiere el título completo en el ⓘ**, es una línea, al precio de cambiar el texto de
+tres globos: el del VD, el de la insuficiencia pulmonar y el de la aurícula derecha.
+
+### L16-e · Las tres estenosis activan con CUALQUIER grado, incluido «no significativa»
+`em_grado` y `et_grado` son binarios en esta app —«Significativa» / «No significativa»— y la orden
+pide «cualquier grado». Así que una estenosis mitral **no significativa** también despierta la
+fila. Es lo que el pedido dice; queda escrito porque es la lectura que se tomó y se puede dar
+vuelta con una condición.
+
+### L16-f · El área de la AI y la AD también quedaron atadas a su cuadro
+El filtro de `_medPintar` es el **mismo predicado para las cuatro** estructuras del área y no una
+regla por estructura. Para la AI y la AD no cambia nada observable —`medReset` las borra al
+cambiar de cuadro y el almacén por cuadro las repone, así que su cuadro guardado **siempre**
+coincide con el que se ve—, pero el campo queda escrito: el día que se decida que también
+sobrevivan, el dibujo ya está resuelto.
+
+### L16-g · No se midió el visor abierto Y el cajón de orientación abierto a la vez
+Las tres tareas tocan zonas que no se tocan entre sí: el cajón vive en la pestaña Informe y los
+dos arreglos del visor dentro de `#cine-ov`. **No se midió esa escena cruzada**, y se declara en
+vez de darla por probada. El bloque de `ORI_CAT` no tiene una sola referencia a `_med*`, a
+`_cine*` ni a `_V` —censado—, así que el cruce no tiene por dónde ocurrir.
+
+### L16-h · La suite completa NO se corrió, por orden expresa
+Se corrió la **banda relacionada** —visor, medición, cajón Doppler y orientación— más los casos
+nuevos y los adaptados. Lo que queda sin ejecutar es lo que no toca ninguna de esas zonas.
+
+---
 # TANDA PANT-37 (2026-11-11) — el «What if» de la estenosis aórtica
 
 > Sello **`v20261111-1450`**, md5 **`3f5893e7`** —el SEGUNDO: el árbol se reselló al cerrar

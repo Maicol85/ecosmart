@@ -437,3 +437,140 @@ Si volvés a ver el cuadradito con todo vacío, es esa fuga.
 aurícula derecha, insuficiencia pulmonar, estenosis mitral, tricuspídea y pulmonar. Son las siete
 que la biblioteca de fuentes no sostiene — ver `L15-f`, con el documento que haría falta para cada
 una. Si alguna te hace falta, decime cuál y qué documento usamos.
+
+---
+
+# LOTE 16 (2026-11-29) — cuatro pasos
+
+Tres son los defectos que reportaste y el cuarto son las filas nuevas. **Ninguno de los tres
+defectos era del lote 15**: los tres se reprodujeron igual en el árbol anterior, y el único que de
+verdad «no pasaba antes» es el de las marcas al reproducir, que entró con la tanda P13 del 22/11.
+
+---
+
+## L16-1 · «Medir» en una fila del cajón Doppler, con DOS imágenes abiertas
+
+**Esto es lo que te pasaba**: calibrabas la velocidad, medías a mano y funcionaba; tocabas
+«Medir» en la fila y salía «Esta imagen no trae la escala de velocidad».
+
+1. Abrí un cineloop **2D** en el visor y prendé **Medir**. Elegí **Distancia**.
+2. Tocá **«➕ Vista»** y abrí en la segunda vista un **Doppler espectral** cuya escala el
+   ecógrafo no declare.
+3. En la vista del Doppler elegí **Velocidad** y **calibrá la escala a mano** (dos puntos del eje
+   con su valor).
+4. Abrí el cajón **Doppler**, elegí la válvula y tocá **«Medir»** en una fila —Vmax VAo, VTI
+   TSVI, VTI VAo—.
+
+**Lo que tiene que pasar:** *no* sale ningún cartel, y la herramienta queda armada **en la imagen
+del Doppler** —la que estabas midiendo—, no en el 2D de al lado.
+
+**Y lo que NO tiene que haber cambiado**, que es la otra mitad:
+
+5. En la misma vista del Doppler, **descartá la calibración** (o abrí un Doppler sin escala y sin
+   calibrar) y volvé a tocar «Medir» en una fila.
+   → Ahí el cartel **sí** tiene que salir, con su botón **«Calibrar ahora»**, y **sin** armar nada.
+6. Con la velocidad calibrada pero sobre una imagen **sin eje de tiempo**, tocá «Medir» en una
+   fila de **VTI**.
+   → Sale un cartel que habla del **eje del tiempo** y **sin** botón «Calibrar ahora»: ese eje lo
+   tiene que traer el archivo y a mano no se puede fijar.
+7. Mirá el renglón de aviso de arriba, al lado de **«Etiqueta:»**: tiene que estar en la vista
+   del Doppler y **no** en la del 2D.
+
+---
+
+## L16-2 · Darle PLAY con algo medido
+
+**Esto es lo que te pasaba**: el contorno del Simpson —y cualquier marca— quedaba fijo sobre el
+video, dibujado en el cuadro 42 cuando lo habías medido en otro.
+
+1. Abrí un cineloop y prendé **Medir**.
+2. **Calibrá la escala a mano** (si la imagen no la trae) y después medí una **distancia**.
+   Ahora tenés dos trazos en pantalla: la **regla de calibración** y la **medición**.
+3. Tocá **▶ Reproducir**.
+
+**Lo que tiene que pasar:** las **marcas de medición desaparecen** en el acto y la **regla de
+calibración se queda visible**.
+
+⚠️ **La regla que se queda es una decisión mía que tenés que confirmar.** La dejé visible porque
+es de la **imagen** y no del cuadro: si se escondiera, mientras el video corre no tendrías forma
+de ver con qué escala se está midiendo. Si la querés escondida también, decímelo — es sacar una
+línea.
+
+4. Tocá **⏸ Pausa** en un cuadro cualquiera.
+   → Vuelven **las marcas de ESE cuadro**. Si en ese cuadro no medíste nada, no vuelve ninguna, y
+   eso es correcto.
+5. Volvé con las flechas al cuadro donde habías medido.
+   → Reaparece la medición, con su número.
+6. Mirá el **cuadro de resultados de abajo**: los números **no** se perdieron en ningún momento.
+7. Con **dos vistas** abiertas, dale PLAY a **una sola**.
+   → La que corre esconde sus marcas y la **quieta sigue mostrando las suyas**.
+
+---
+
+## L16-3 · El área del VD, diástole y sístole
+
+**Esto es lo que te pasaba**: marcabas el área en diástole, pasabas a la sístole y el contorno de
+la diástole seguía dibujado encima.
+
+1. Abrí un cineloop del ventrículo derecho y prendé **Medir**. Elegí **Área**.
+2. Elegí **«VD diást.»** y trazá el área en el cuadro de la **telediástole**.
+3. Pasá al cuadro de la **telesístole** con las flechas.
+
+**Lo que tiene que pasar:** el contorno de la **diástole ya no se ve**.
+
+4. Elegí **«VD sist.»** y trazá el área ahí.
+   → En ese cuadro se ve **sólo** la sistólica.
+5. Volvé al cuadro de la diástole.
+   → Se da vuelta: se ve **sólo** la diastólica.
+6. Mirá la tabla de medidas: **las dos áreas siguen ahí** y el **FAC** sigue calculado. El dato no
+   se perdió — lo único que cambió es **cuál se dibuja**.
+
+---
+
+## L16-4 · Las siete filas nuevas de «Causas a considerar»
+
+El cuadradito de orientación —el de abajo del botón **Evidencia**, en el Informe— tenía nueve
+filas. Ahora tiene dieciséis.
+
+1. Cargá **una** de estas cosas, de a una, y mirá que el cuadradito aparezca y que el cajón
+   muestre **esa sola fila**:
+
+   | qué cargar | fila que tiene que aparecer |
+   |---|---|
+   | un grado de **estenosis mitral** | Estenosis mitral |
+   | un grado de **estenosis tricuspídea** | Estenosis tricuspídea |
+   | un grado de **estenosis pulmonar** | Estenosis pulmonar |
+   | **insuficiencia pulmonar moderada o severa** | Insuficiencia pulmonar |
+   | un segmento con **hipocinesia, acinesia o discinesia** | Trastornos sectoriales |
+   | **aurícula izquierda** que la app clasifique dilatada | Aurícula izquierda dilatada |
+   | **aurícula derecha** que la app clasifique dilatada | Aurícula derecha dilatada |
+
+2. **Y los controles**, que son la otra mitad: con **insuficiencia pulmonar LEVE**, con todos los
+   segmentos **normales**, con la aurícula izquierda **normal** y con la derecha **normal**, el
+   cuadradito **no tiene que aparecer**.
+
+3. Abrí el cajón con las siete a la vez. Mirá:
+   - las cuatro columnas —**Hallazgo**, **Causas a considerar**, **Qué preguntar o buscar**, **Qué
+     aporta el eco**— y ninguna celda vacía;
+   - la **pastilla celeste** de cada fila con el dato de **tu** paciente;
+   - el **ⓘ** de cada fila: tiene que decir de dónde sale, con autor, revista y año, **sin
+     folios** y **sin clase ni nivel**;
+   - el pie: «No constituye recomendación terapéutica. No forma parte del informe ni del PDF.»
+
+4. **Mirá que ningún texto nombre una guía ni diga qué hacer.** Si ves una sigla de sociedad, un
+   folio, una clase, un nivel o un «está indicada», decímelo: es un defecto.
+
+5. Tocá **«Nuevo estudio»**.
+   → El cuadradito **desaparece** y el cajón no queda abierto.
+
+6. ⚠️ **UNA COSA QUE TENÉS QUE DECIDIR VOS: la fila de la AURÍCULA DERECHA.** La guía del corazón
+   derecho **no enumera etiologías** de la dilatación auricular derecha: lo que dice es cómo
+   leerla —puede estar aumentada en deportistas y en varones, y se considera anormal en contexto o
+   con hallazgos acompañantes— más la fibrilación auricular de larga data y la hipertensión
+   pulmonar. **Esa fila lleva sólo eso.** Si querés que liste causas que esa guía no publica, hay
+   que decidir de qué fuente salen: es contenido clínico nuevo.
+
+7. ⚠️ **Y OTRA: los trastornos sectoriales también aparecen con un ANEURISMA.** Pediste
+   «hipocinesia, acinesia o discinesia»; el aneurisma es la forma más severa del mismo hallazgo y
+   lo dejé activando, para que el peor caso no quedara sin orientación. Si preferís que no, se
+   saca.

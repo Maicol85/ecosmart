@@ -117,6 +117,7 @@ grep -nE '^#{1,4} ' docs/historial/CLAUDE_historial_2026-10-01.md > /tmp/idx.txt
 | **Tocar una COLUMNA del EXCEL del Laboratorio**: `LAB_XLS_MAP`, las 440 claves, los tipos, los alias de cabecera del importador o las dos columnas del G2 | `docs/mapa/excel-laboratorio.md` |
 | **Tocar la IMPORTACIÓN del Excel**: el guardián de columnas, las listas de valores, los rangos, el mensaje de las columnas calculadas o la exportación JSON | `docs/mapa/importacion-excel.md` |
 | **Tocar un CORTE del SGL, el SIGNO del strain en el papel, el RÓTULO de pantalla, los TERRITORIOS coronarios con su aviso, los PATRONES del ojo de buey o el 2,9 del score de amiloidosis** | `docs/mapa/aj9-sgl-patrones.md` |
+| **Tocar «MEDIR» EN UNA FILA de un cajón del visor** —qué vista contesta si falta calibrar y en cuál se arma la herramienta—, **las MARCAS de medición al REPRODUCIR**, **el ÁREA del VD por cuadro**, o **una de las SIETE filas nuevas de «Causas a considerar»** (las tres estenosis, la insuficiencia pulmonar, los trastornos sectoriales y las dos aurículas) | `docs/mapa/l16-vista-cajon-marcas-orientacion.md` |
 | **Tocar el FLUJO del Strain VI del visor** —el cineloop abierto que se da por elegido, los botones de ventana, la lista filtrada, el contorno por cuadro, «Rehacer»/«Quitar»/«Empezar de nuevo», «Elegir otro cineloop»—, **la CALIBRACIÓN** —el aviso al lado de «Etiqueta:», la puerta al tocar la imagen, la vuelta a la herramienta—, **el «Guardar en biblioteca» y el «Limpiar» ÚNICOS de los dos cajones**, o **el reparto de texto entre la columna y el globo ⓘ de los tres paneles de deformación** | `docs/mapa/lote14-strain-calibracion-guardar.md` |
 | **Tocar el MAPA DE STRAIN POR TERRITORIOS del VISOR** —sus SEIS sectores, su leyenda de nueve rótulos entre cuadritos, el color del texto sobre cada tramo, el radio derivado del alto de la leyenda o la fórmula por pared— | `docs/mapa/pr13-mapa-sgl-visor.md` |
 | **Tocar el TAMAÑO DE LETRA de los textos que la app copia con formato, el corte de ESPESOR PARIETAL RELATIVO, el rango de NT-proBNP de la casilla del HFA-ICOS, o la PALETA del mapa de SGL del VISOR** —sus ocho tramos, su gris, su leyenda o por qué TC-201 cambió de lado— | `docs/mapa/pr12-copiado-rwt-paleta.md` |
@@ -307,7 +308,31 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,30 MB / 198.727 líneas**, medido con `wc -c` y `wc -l` el 2026-11-29 al cierre del **lote 15** (la Fallot reparada con sus campos propios, el visor en pantalla completa, las capas que se veían y «Causas a considerar»), sobre el árbol ya sellado: sello **`v20261129-0017`**, md5 **`3eb7d8e6`**.
+  sin frameworks. Hoy **14,33 MB / 199.078 líneas**, medido con `wc -c` y `wc -l` el 2026-11-29 al cierre del **lote 16** (la vista del cajón, las marcas por cuadro y las siete filas de orientación), sobre el árbol ya sellado: sello **`v20261129-0237`**, md5 **`89069c17`**.
+  El diff del lote 16 son **381 líneas agregadas y 30 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `259dac1` **sobre el árbol ya sellado**, de las que **221 son código
+  de verdad**, 146 comentario y 14 en blanco — las 381 cierran exacto, y el filtro lleva el estado
+  del comentario de bloque.
+  Con **CERO** `innerHTML`, `eval(`, `new Function`, claves, contraseñas, `fetch`, `iframe` y
+  `localStorage` nuevos, **CERO** `<input>`, `<select>` y `<textarea>` nuevos y **CERO ids nuevos
+  en el marcado** —el único `id="` que el diff muestra es `eco-build-sello`, que ya existía y
+  reaparece porque el sello cambió—, así que **cero campos guardados nuevos** y las **457**
+  columnas quietas **por construcción**. Medido en el navegador en los **dos** árboles: **1138**
+  controles con id, **812** `input[id]`, **297** `select[id]`, **29** `textarea[id]` y **381**
+  claves de `LAB_XLS_MAP`, los cinco **idénticos**.
+  **Y CERO cortes clínicos, cero umbrales y cero fórmulas**: las siete filas nuevas le preguntan a
+  un dueño que la app YA tiene —`_oriEstenGrado`, `_ccContr`, `aiVolClasificar`,
+  `aiAreaClasificar`, `aiDiamDilatado` y `adAreaCat`— y no definen un solo umbral; los dos
+  arreglos del visor mueven **qué vista contesta** y **qué marca se dibuja**, no un número.
+  ⚠️ **EL REPARTO DEL DIFF SE CONTÓ Y NO SE AFIRMÓ**: de los **19** hunks, **5** caen en el
+  catálogo y el registro de globos de la orientación, **3** en el dueño de la vista del cajón,
+  **3** en el pintor, **6** en `dopArmar` / `d2Armar` / `_medAreaUp` / `cineToggle` y los **2**
+  restantes son el sello. **CERO hunks en cualquier otra parte del archivo.**
+  ⚠️ **POR SEPTUAGÉSIMA SEGUNDA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó
+  de las dos formas que esta casa manda: `git show 259dac1:index.html` da **198.727** líneas,
+  **14.302.837** bytes y el md5 **`3eb7d8e6`**, los tres idénticos a lo que el renglón decía, y el
+  sello del pie coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: 14,30 MB / 198.727 líneas, medido el 2026-11-29 al cierre del **lote 15** (la Fallot reparada con sus campos propios, el visor en pantalla completa, las capas que se veían y «Causas a considerar»), sobre el árbol ya sellado: sello **`v20261129-0017`**, md5 **`3eb7d8e6`**.)
   El diff del lote 15 son **1099 líneas agregadas y 25 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `0bdd9d8` **sobre el árbol ya sellado**, de las que **724 son código
   de verdad**, 326 comentario y 49 en blanco — las 1099 cierran exacto, y el filtro lleva el
@@ -1926,6 +1951,40 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 16: `259dac1`**, el cierre del **lote 15**
+—sello `v20261129-0017`, md5 `3eb7d8e6`, 198.727 líneas—. **Es lo último que hay en `main`, y a la
+vez `origin/main`**: verificado al abrir, `git rev-parse origin/main` da **`259dac1`** y
+`git rev-list --count origin/main..main` daba **CERO**, o sea que el lote 15 **ya está
+publicado** y el párrafo de más abajo, que declara `0bdd9d8` y los commits del lote 15 sin
+pushear, es el registro de lo que ese lote midió en su momento y ya no es el estado de hoy.
+Los commits del lote 16 quedan en `main` local **sin pushear**.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, que sólo se mueve al hacer `fetch` o `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit 259dac1..main && git commit -m "Revertir el lote 16: volver al arbol de 259dac1" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout 259dac1 -- index.html version.json && git commit -m "Volver index.html y version.json a 259dac1" && git push origin main
+```
+
+⚠️ **PERO OJO: ESTE REVERT DEVUELVE LOS TRES DEFECTOS QUE EL MÉDICO REPORTÓ.** Volver a `259dac1`
+deja otra vez el cartel «Esta imagen no trae la escala de velocidad» saliendo sobre un Doppler ya
+calibrado —con la herramienta armándose en la otra imagen—, las marcas de medición dibujadas sobre
+el cuadro equivocado mientras el video corre, y el contorno de la diástole del VD encima de la
+sístole. **Las tres tareas son independientes**: si hay que revertir una sola, es un `git revert`
+de su commit.
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan
+al día. No es un defecto de la app: es el caso haciendo lo suyo.
+
+**El punto de retorno que el lote 15 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 15: `0bdd9d8`**, el cierre del **lote 14**
 —sello `v20261128-1550`, md5 `c4b55dec`, 197.653 líneas—. **Es lo último que hay en `main`**, y
 los commits del lote 15 quedan en `main` local **sin pushear**.
@@ -2236,6 +2295,187 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md`, textuales y en su orden. Se buscan con
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
+
+**El lote 16 (2026-11-29) — la vista del cajón, las marcas por cuadro y las siete filas de
+orientación.** TRES tareas y SEIS commits —uno por tarea, uno de cobertura, el que cierra el
+hueco que el barrido destapó y el de documentación—. Sello **`v20261129-0237`**, md5
+**`89069c17`**, **199.078** líneas. Línea base **`259dac1`**, el cierre del lote 15 y a la vez
+`origin/main`. **Sin push: lo corre Maicol.**
+
+**LOS TRES DEFECTOS QUE EL MÉDICO REPORTÓ COMO «NO PASABAN ANTES» DAN IDÉNTICO CONTRA `0bdd9d8`:
+NINGUNO ES REGRESIÓN DEL LOTE 15.** Medido con la misma sonda en los dos árboles
+(`scripts/_probe_l16_t0.mjs`), y el origen de cada uno por `git log -S`: **D1** nació en
+`f8ece09` (MEDIR-5, B9), **D2** en `26b52c8` (**P13 TAREA 1, el punto 1k**) y **D3** en `bc6e53f`
+(MEDIR-5, A8).
+⚠️ **D2 ES EL ÚNICO QUE DE VERDAD «NO PASABA ANTES», Y ESTÁ MEDIDO CONTRA `26b52c8^`**: ahí la
+tinta del canvas de medición con el cineloop en marcha daba **CERO**, porque `_medCuadroCambio`
+corría en cada cuadro. P13 (1k) la salteó —con razón: la hacía 25 veces por segundo y por vista y
+eso trababa el desplazamiento— y el **pintor** no se enteró de que ahora puede estar dibujando
+sobre un cuadro que no es el de la marca.
+
+**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas. **CERO**
+`innerHTML`, `eval(`, `new Function`, `fetch`, `iframe` y `localStorage` nuevos; **CERO**
+`<input>`, `<select>` y `<textarea>` nuevos y **CERO ids nuevos en el marcado** —el único `id="`
+del diff es `eco-build-sello`—, así que **cero campos guardados nuevos** y las **457** columnas
+quietas **por construcción**. Medido en los **dos** árboles: **1138** controles con id, 812/297/29
+y **381** claves de `LAB_XLS_MAP`, los cinco idénticos.
+
+⚠️ **CINCO PREMISAS DE LA ORDEN SE CAYERON, Y TRES CAMBIARON QUÉ HABÍA QUE HACER.**
+(1) **D1 NO SE REPRODUCE CON UNA SOLA VISTA**: medido, calibrada a mano `_medCalFalta('vel')`
+devuelve `null` y «Medir» arma el destino sin cartel. Hace falta la **segunda vista**.
+(2) **EL DEFECTO DE D1 ERA DOBLE y la orden nombraba una mitad**: además del cartel, la
+**herramienta se armaba en la vista equivocada** —medido: `herrA:'vel'`, `herrB:'dist'`—, así que
+el médico terminaba midiendo sobre la otra imagen.
+(3) **EL NODO QUE `_vSlotSync` MUDA ES `cine-dop-slot` Y NO `dop-cajon`**: el cajón nace y muere
+dentro del envoltorio y lo que viaja de una columna a la otra es el envoltorio. Preguntando por el
+cajón se lee siempre el mismo padre, el arreglo **no arreglaba nada** y la primera medición decía
+que sí.
+(4) **LAS CAUSAS DE LA ESTENOSIS PULMONAR ESTÁN TODAS EN EL FOLIO 19**, no «seguí en la 20»:
+medido, el folio 20 no contiene «Causes and Anatomic Presentation», ni «trileaflet», ni «Noonan»,
+ni «double chamber».
+(5) **EL FOLIO DE LA AURÍCULA DERECHA ES EL 143 Y NO EL 144** —el 144 es el **ventrículo**
+derecho— **y lo que la fuente dice no es lo que la orden supone**: ver abajo.
+
+**TAREA 1 · UN SOLO DUEÑO DE «QUÉ VISTA SE ESTÁ MIDIENDO», Y NO RE-DERIVA LA REGLA.**
+`_medVistaDelCajon(id)` **LEE dónde `_vSlotSync` puso el envoltorio** en vez de volver a calcular
+el dueño: esa función ya decide a qué columna va cada cajón —con su pegajosidad y su desempate por
+visibilidad— y corre dentro de `_dopRender` / `_d2Render`, o sea justo antes de pintar la fila que
+el médico toca. **Lo que se lee es la SALIDA del otro dueño, no una segunda cuenta.**
+⚠️ **EL PREFIJO SE ELIGE POR EL MÁS LARGO QUE EMPAREJA, y no es un detalle**: la vista A lleva
+prefijo **vacío**, así que `'b-cine-der-slot'.slice(0,0) === ''` también da verdadero y una
+comparación ingenua devolvería la A para la ranura de la B; y después de `vistaCerrarUna` la única
+vista que queda puede ser la del prefijo `b-`, así que tampoco alcanza con preguntar por
+`_vistaB`. **Falla abierto**: ante cualquier duda devuelve `_V`, la conducta de antes del lote.
+`_medArmarEnCajon(id, h)` resuelve **la pregunta y el armado en el MISMO `_vCon`** —con dos
+contextos la vista podría cambiar entre uno y otro— y lo consumen los **dos** cajones, cada uno
+con el nodo que **su** mudanza mueve: `cine-dop-slot` el Doppler y `d2-cajon` el 2D.
+⚠️ **`_medCalCartel` CAPTURA `const _Vc = _V` Y ATA «Calibrar ahora» A ESA VISTA**: ese botón corre
+cuando el médico lo aprieta, o sea **fuera de todo contexto de vista**, así que sin esto el cartel
+salía por la B y la calibración arrancaba en la A — el cruce silencioso que el MAPA de `_vNueva`
+documenta para toda función que espera algo.
+**El aviso de arriba no cambió de dueño** —`_medCalAvisoSync`, que ya es por vista— y lo único
+nuevo es que se lo llama **también cuando el armado se frena**: con el cartel en pantalla
+`_medEstado` no corre y el renglón quedaba viejo. ⚠️ **El aviso y el cartel pueden nombrar ejes
+distintos sin contradecirse**: el aviso describe la herramienta **activa** y el cartel la que se
+está **armando**.
+**Medido**: con la B calibrada el cartel **no sale** y el destino se arma (`ao.vmax`,
+`herrB:'vel'`); con la B **sin** calibrar **sí** sale, con «Calibrar ahora» y sin armar nada, y el
+aviso aparece en `b-cine-cal-nota` y **no** en `cine-cal-nota`; sin eje de tiempo sale el cartel
+**del tiempo** y **sin** botón; **con una sola vista, sin cambio**.
+
+**TAREA 2 · LAS MARCAS PERTENECEN A SU CUADRO, CON UN SOLO DUEÑO.** `_medMarcaVisible(M)` contesta
+«¿esta marca se ve en este cuadro y con el video quieto?» y consume `_medVideoCorriendo(V)`, que
+mira el temporizador de **su** vista.
+⚠️ **CON `M` EN `null` CONTESTA SÓLO LA MITAD DEL VIDEO**, que es como el pintor pregunta «hay algo
+que mostrar»: `_medTrazoAqui(null)` devuelve `true`, así que lo único que decide es el
+temporizador — **así no hay un segundo lugar que vuelva a preguntar por el video**.
+⚠️ **CADA VISTA DECIDE POR SU PROPIO TEMPORIZADOR**, que es el patrón que P13 (1k) ya fijó para
+este mismo observador. Medido: con la A corriendo y la B quieta, la A no dibuja **nada** y la B
+sigue mostrando su `55.5 mm`.
+`_medPintar` vuelve **antes de tocar una sola colección de medidas**: este camino no borra, no
+guarda y no mueve nada, así que al pausar vuelve todo.
+⚠️ **LA LÍNEA DE CALIBRACIÓN SE QUEDA VISIBLE AL REPRODUCIR, Y ES UN SUPUESTO DECLARADO** (L16-a):
+la regla y la línea del cero son de la **imagen** y no del cuadro, así que esconderlas mientras el
+video corre le sacaría al médico la única forma de ver con qué escala se está midiendo. Es la
+misma razón por la que `medReset` las conserva y por la que no entran al almacén por cuadro.
+`_lineaCero` es un ayudante local con **UNA** definición y **DOS** llamadores: con el cuerpo
+copiado, el día que el rótulo o el color cambien la línea se vería distinta según si el video está
+quieto o en marcha.
+**El área guarda su `loop` y su `cuadro`** —el mismo par que `_contornoLargo` ya guarda para el
+strain y el LARS, con el mismo dueño leyéndolo— y el pintor filtra con `_medMarcaVisible`.
+⚠️ **NO LLEVA LA EXCEPCIÓN DE «LAS DOS JUNTAS»** que el strain del VI y el del VD sí tienen: ahí
+mirar las dos superpuestas es el punto del método y acá el pedido es lo contrario. **Falla hacia
+DIBUJAR**: una marca sin cuadro —de antes del lote o restaurada— se sigue mostrando, y **TC-1095
+(B1)** lo mide como control.
+**Medido**: la tinta pasa de **1576 a 0** con el video en marcha y la línea **todavía en
+`_medLineas`**; quieto se dibujan `50.0 mm` y `37.5 mm` y en marcha **sólo** `50.0 mm`; al pausar
+vuelven las del cuadro; la diástole del VD **no** se dibuja en el cuadro 5 y la sístole sí, y al
+volver al 0 se da vuelta, con las **dos** áreas guardadas y el FAC en **40 %**.
+
+**TAREA 3 · LAS SIETE FILAS QUE FALTABAN.** `ORI_CAT` pasa de **9 a 16**, `ORI_FUENTES` de **7 a
+8** (sólo `camaras`, Lang 2015) y los globos `ori-*` de **9 a 16**; `VINFO` de **166 a 173**.
+**NINGÚN CORTE NUEVO**: cada fila le pregunta a un dueño que ya existe —`_oriEstenGrado` con los
+centinelas de cada selector, `_ccContr` para el peor segmento, `aiVolClasificar` /
+`aiAreaClasificar` / `aiDiamDilatado` en el orden en que la app los prioriza, y `adAreaCat`—.
+⚠️ **LOS CENTINELAS SON TRES DISTINTOS**: `em_grado` y `ep_grado` usan `sin`, `et_grado` usa `sin`
+y además la app descarta `Sin estenosis`, e `ip_grado` usa `Sin insuficiencia`. Se leen con los
+MISMOS con los que `_cuadValvLineas` ya los descarta: con una lista propia, el día que un selector
+gane una opción la fila diría que hay estenosis sobre un campo vacío.
+⚠️ **`ip_grado` NO PUEDE USAR `_oriInsufModSev`**: ese lector espera los códigos `'2'`, `'3'` y
+`'4'` de las otras tres regurgitaciones y `ip_grado` guarda el **texto** del grado. Es la misma
+regla sobre otro vocabulario, no una regla distinta.
+**Cada frase se leyó en la biblioteca y se verificó literalmente, con el folio comprobado en el
+encabezado impreso de CADA hoja**: Baumgartner 2009 folios **11-12, 16-17 y 19** (folio = hoja),
+Mukherjee 2025 folios **143, 176, 177 y 178** (folio = hoja + 140) y Lang 2015 folios **11 y 24**
+—**regla NUEVA, folio = hoja**, comprobada en las hojas 1, 11, 12, 24 y 25—.
+⚠️ **LA FILA DE LA AURÍCULA DERECHA NO LLEVA ETIOLOGÍAS, Y LA PREMISA DE LA ORDEN ERA FALSA EN SUS
+DOS MITADES.** El folio 144 es el **ventrículo** derecho y la aurícula está en el **143**, donde la
+fuente dice otra cosa: que puede estar aumentada en **normales** —deportistas y varones— incluso
+indexada, y que se considera anormal **en contexto** o con hallazgos acompañantes. La fila lleva
+sólo eso más lo verificado en los folios 176 y 177 —la fibrilación auricular de larga data y la
+hipertensión pulmonar con presión sistólica por encima de 70 mmHg—. **No se inventó ninguna
+etiología** y **el texto de la app NO dice que la fuente no las enumere**, porque la regla fija del
+2026-11-04 lo prohíbe. Declarado en **L16-c**, con la decisión que queda para el médico.
+⚠️ **LOS TRASTORNOS SECTORIALES ACTIVAN CON `peor >= 1`, o sea TAMBIÉN CON ANEURISMA.** El pedido
+nombra tres códigos; el aneurisma es el cuarto y es la forma más severa del mismo hallazgo, así
+que dejarlo afuera habría dejado el peor caso sin orientación. Declarado en **L16-b**.
+⚠️ **`ORI_FUENTES.vd` PUBLICA EL TÍTULO ABREVIADO Y NO SE TOCÓ**: el completo está en
+`FUENTES.md`, y cambiarlo cambiaría el ⓘ de la fila del ventrículo derecho, que es una de las
+nueve que la orden manda no tocar. **L16-d**.
+**Medido**: cada fila aparece con su condición y **NO** sin ella —IP leve, motilidad normal, AI con
+volumen indexado normal y AD con área normal dan **cero** filas—; el cajón dibuja **7** filas en
+**2** grupos con sus **4** columnas, **7** globos todos registrados, **CERO controles y CERO ids**
+adentro, el pie palabra por palabra y **cero** celdas vacías; «Nuevo estudio» lo deja en cero
+filas con el botón oculto. **Las NUEVE filas viejas quedan IDÉNTICAS texto por texto** —9 de 9,
+comparando los seis campos de cada una— y **ninguna fuente vieja cambió**.
+
+**COBERTURA: CUATRO casos nuevos, TC-1093 a TC-1096**, y los cuatro caen **0/4 contra `259dac1`**
+con el mismo archivo de casos y sólo el `index.html` distinto: **tres por su denominador
+declarado** —las funciones dueñas no existen en ese árbol— y **TC-1096 por sus condiciones**.
+**NINGUNO por excepción**, leído motivo por motivo. **DOS casos adaptados**, **TC-471** y
+**TC-500**, por el conteo de globos (**166 → 173**), los dos cayendo contra la base y exigiendo
+**tres claves por nombre** —una vieja y dos nuevas— para que el conteo no pase sólo por el número.
+**Ninguna condición se aflojó.**
+
+**30/30 MUTACIONES DIRIGIDAS MUERTAS**, en un worktree y **nunca** sobre el vivo, con el md5 del
+vivo **idéntico** antes y después y las **30 anclas verificadas ANTES** de correr. Al menos **dos
+por grupo de cambio**, y **siete no revierten nada: la aplican DE MÁS**, porque las condiciones
+que las matan son **controles negativos**.
+⚠️ **EL PRIMER BARRIDO DEJÓ UNA SOBREVIVIENTE Y ERA UN HUECO REAL.** La **13** retira el repintado
+inmediato de `cineToggle`, y el caso medía a los **300 ms**: a esa escala el pintor de `cineIr` ya
+tapa las marcas igual, así que la mutación pasaba en verde. Lo que faltaba es medir que se
+esconden **en el acto**. Se cerró con la condición **(D0)** de TC-1094, que lee la **tinta** y no
+los rótulos —**el lector de rótulos REPINTA y taparía la diferencia**— con su propio denominador,
+y la mutación **muere**.
+
+**VERIFICACIÓN. LA SUITE COMPLETA NO SE CORRIÓ, POR ORDEN EXPRESA.** Se corrió la **banda
+relacionada** —el visor, la medición, el cajón Doppler y la orientación— más los casos nuevos y
+los adaptados. **Semgrep 126 WARNING / 0 ERROR**, la línea base exacta, sin un aviso nuevo.
+**Sin huérfanos nuevos.** **17 de 17** bloques de JS inline parsean. **CELULAR: 38 ALTA**, la
+línea base exacta.
+
+⚠️ **CUATRO TRAMPAS DE ESTA CASA, PAGADAS OTRA VEZ.** (1) **El fixture del Doppler era un MODO M**:
+con `uy` en CM y `ux` no en CM, `_medVelBloqueadaM` bloquea la herramienta Velocidad **a
+propósito** —ahí el eje vertical es distancia— y la escena no reproducía el caso del médico; el
+fixture lleva `uy: 0`. (2) **La escena se arrastraba de la anterior**: las dos vistas viven en la
+MISMA página, así que la A se quedaba con la herramienta de la escena de arriba y entonces las
+**dos** eran dueñas posibles del cajón —el desempate caía en la activa y la medición decía que el
+arreglo no andaba sobre una escena que no era la del médico—; la escena se **declara**. (3) **El
+área se empujaba a mano en la sonda**: `_medAreas.push` saltea justo la línea que guarda el cuadro,
+así que D3 seguía «sin arreglar»; se traza por su camino real, `_medTrazo` + `_medAreaUp`. (4) **El
+nodo que se muda no es el cajón**, arriba.
+
+⚠️ **LA MUDANZA DE «ESTADO VIGENTE» A `docs/archivo/` TAMPOCO SE HIZO**, por trigésima segunda
+tanda seguida, y se declara en vez de dejarlo pasar: la orden acotaba a tres tareas y no la pedía.
+Lo que hay que mudar hoy es todo lo anterior al **lote 15**.
+
+Lo declarado, en **L16-a** a **L16-h**; el mapa, en
+`docs/mapa/l16-vista-cajon-marcas-orientacion.md`; las fichas, en
+`docs/mapa/tests-fichas-1093.md`; las tres fuentes con sus reglas de folio y sus frases literales,
+en `docs/fuentes/FUENTES.md` → «El lote 16»; los pasos manuales, en
+`docs/GUIA_PRUEBA_LOTE_POST_PR13.md` (cuatro pasos, **L16-1** a **L16-4**); las sondas, en
+`scripts/_probe_l16_t0.mjs` y `scripts/_probe_l16_t3.mjs`, cada una con su cuerpo aparte; el
+barrido, en `scripts/_mut_l16.py`.
 
 **El lote 15 (2026-11-29) — la Fallot reparada con sus campos propios, el visor en pantalla
 completa, las capas que no se veían y «Causas a considerar».** CUATRO tareas y SEIS commits —uno
