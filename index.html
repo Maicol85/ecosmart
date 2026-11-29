@@ -150489,10 +150489,21 @@ window._vToggleSync = _vToggleSync;
    Escape: ahi vale la conducta de siempre y no se pierde ninguna salida. */
 function _cineCapaEncima() {
   try {
-    const hijos = document.body.children;
+    /* ⚠️ LOTE 15 · TAREA 3 — SE MIRAN LOS HIJOS DEL BODY **Y** LAS CAPAS DEL VISOR, y esto cierra
+       un efecto que la TAREA 3 introdujo. Esta función recorría `document.body.children` y nada
+       más, porque hasta esta tanda los cinco cuadros propios del visor eran hijos del body. Desde
+       que `_cineCapaMontar` los monta DENTRO del elemento en pantalla completa dejaron de serlo,
+       así que la función devolvía FALSO con un cuadro abierto encima: el oyente de Escape del
+       visor no le cedía el paso y se comía el Escape que le toca al cuadro. Las capas se buscan
+       por su atributo —que es la marca que la TAREA 3 les puso— y se miden con la MISMA prueba,
+       porque la pregunta no cambia: si algo fijo y visible por encima de 400 cubre la pantalla,
+       manda. */
+    const hijos = Array.prototype.slice.call(document.body.children)
+      .concat(Array.prototype.slice.call(document.querySelectorAll('[data-cine-capa]')));
     for (let i = 0; i < hijos.length; i++) {
       const n = hijos[i];
       if (!n || n.id === 'cine-ov' || n.nodeType !== 1) continue;
+      if (n.contains && n.contains(document.getElementById('cine-ov'))) continue;
       const cs = getComputedStyle(n);
       if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') continue;
       const z = parseInt(cs.zIndex, 10);

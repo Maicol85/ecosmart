@@ -65,6 +65,16 @@ try {
   OUT.censoDentro = await pg.evaluate('__L15.censoMontaje()');
   OUT.pixConCuadro = await pix();
   OUT.escribio = await pg.evaluate('__L15.escribirMm("12.5")');
+  OUT.capaEncima = await pg.evaluate('__L15.capaEncima()');
+  /* Escape con el cuadro abierto en pantalla completa: tiene que cerrar EL CUADRO y dejar el
+     visor en pantalla completa */
+  await pg.keyboard.press('Escape');
+  await pg.waitForTimeout(500);
+  OUT.trasEsc = await pg.evaluate(`(() => ({
+    cuadro: !!document.querySelector('[data-med-calmm]'),
+    fsSigue: (typeof cineFsActiva === 'function') ? cineFsActiva() : null,
+    visorAbierto: (document.getElementById('cine-ov') || {}).style ? document.getElementById('cine-ov').style.display !== 'none' : null
+  }))()`);
   OUT.otros = await pg.evaluate('__L15.abrirOtros()');
   /* ── 3.2 · el navegador SALE de pantalla completa con el cuadro abierto ── */
   await pg.evaluate('document.exitFullscreen && document.exitFullscreen()');

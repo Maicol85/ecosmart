@@ -190,6 +190,14 @@
         n => !(document.fullscreenElement && document.fullscreenElement.contains(n))).length;
       return R;
     },
+    /* la guarda de Escape: con el cuadro abierto, `_cineCapaEncima` tiene que decir SI */
+    capaEncima: () => {
+      const r = { capaEncima: (typeof _cineCapaEncima === 'function') ? _cineCapaEncima() : null };
+      const cap = document.querySelector('[data-med-calmm]');
+      r.capaExiste = !!cap;
+      r.capaPadre = cap ? (cap.parentNode === document.body ? 'body' : cap.parentNode.id) : null;
+      return r;
+    },
     escribirMm: (txt) => {
       const inp = document.querySelector('[data-med-calmm="inp"]');
       if (!inp) return { err: 'sin campo' };
