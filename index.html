@@ -2312,6 +2312,20 @@
         lo sostenga. */
   #tdf-cols { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; align-items:start; }
   #tdf-cols .tdf-col { min-width:0; }
+  /* ══ LA CAJA DE CONCLUSION DE FALLOT, APILADA (lote 15, TAREA 1.3) ════════════════════════
+     Mismo defecto y mismo arreglo que el FOP ya tiene escrito arriba, con su medicion:
+     `.calc-row` es `display:flex; justify-content:space-between; align-items:center`, que sirve
+     para una fila de UN valor corto. La conclusion de la Fallot reparada es un esquema de
+     varios renglones -un titulo y hasta tres renglones con guion-, asi que el valor envuelve y
+     el rotulo, que es de una linea y esta centrado verticalmente, cae A LA ALTURA DEL MEDIO del
+     texto y se lee como encimado. El medico lo reporto a 1440, donde la columna mide 320 px.
+     ⚠️ LA REGLA VA EN UNA CLASE PROPIA Y NO EN `.calc-row`: esa clase la comparten cientos de
+        filas de toda la app, y apilarlas todas cambiaria cada cuadro de referencias.
+     ⚠️ Y NO CAMBIA UNA PALABRA DEL CONTENIDO: lo unico que se mueve es donde se dibuja el
+        rotulo. `align-items:stretch` para que el valor tome el ancho entero y `text-align:left`
+        porque un parrafo alineado a la derecha se lee peor. */
+  #sacc-cc-tdf .tdf-concl-row { flex-direction:column; align-items:stretch; gap:3px; }
+  #sacc-cc-tdf .tdf-concl-row > .calc-val { text-align:left; line-height:1.45; }
   @media (min-width: 700px) {
     #tdf-cols { grid-template-columns:repeat(3, minmax(0,1fr)); }
   }
@@ -21876,7 +21890,7 @@ z
       </div><!-- /#tdf-campos -->
       <div id="tdf-concl-col">
       <div class="calc-box" style="margin-top:0;">
-        <div class="calc-row"><span class="calc-lbl">Conclusión</span><span id="tdf-concl" class="calc-val">—</span></div>
+        <div class="calc-row tdf-concl-row"><span class="calc-lbl">Conclusión</span><span id="tdf-concl" class="calc-val">—</span></div>
       </div>
       <div style="text-align:center;margin-top:10px;">
         <input type="checkbox" id="tdf_incluir_chk" style="display:none;" tabindex="-1" aria-hidden="true">
@@ -113251,8 +113265,30 @@ function tdfConclusion(src){
      `tga_*` con `dil`, `mcaConclusion` con `vi.hay` y esta misma función con `ip_grado`, cuatro
      líneas más arriba: la sección se despierta con sus campos PROPIOS. La TV sigue sumando al
      párrafo y a los criterios de reintervención una vez que la sección está despierta. */
-  const hayDato = !!(civ === 'si' || civG != null || func || gradT != null ||
+  /* ⚠️ `gradProp` Y NO `gradT`, Y ESTO ES EL LOTE 15 (TAREA 1) ══════════════════════════════
+     DECISIÓN DE MAICOL: la sección se despierta SÓLO con campos PROPIOS de Fallot. `gradT` cae
+     al gradiente CALCULADO de la válvula pulmonar (`vp_gmax`) cuando el propio está vacío, así
+     que hasta hoy un estudio con **sólo la velocidad pulmonar del Doppler cargada** la
+     despertaba: medido en el navegador, con `vp_vmax = 1 m/s` `calcVP()` escribe `vp_gmax = 4`
+     y esta función devolvía un objeto cuya primera frase es «Tetralogía de Fallot reparada»,
+     con las DOS secciones de Evidencia y la tarjeta de conclusión en pantalla. Y eran DOS
+     puertas y no una: el mismo campo se puede escribir A MANO, así que el gradiente pulmonar
+     tipeado en Válvulas la despertaba igual. Es la misma regla que esta función ya aplica a
+     `ip_grado` y a `tv`, y que `mcaConclusion` aplica a `vi.hay`: un campo compartido no
+     despierta una sección.
+     ⚠️ LO QUE NO CAMBIA (punto 1.2): una vez despierta, `gradT` sigue siendo el que completa el
+        texto —si el propio está vacío se usa el calculado— y el aviso de discrepancia sigue
+        igual. Lo único que cambia es QUÉ la despierta.
+     ⚠️ Y `ejerc` ENTRA, que es lo que la decisión enumera y hasta hoy faltaba: medido, con sólo
+        la caída de la capacidad de ejercicio cargada la sección NO se despertaba, y es un campo
+        propio de la sección. Se pide una respuesta explícita —«sí» o «no»—, igual que `sint`:
+        «no consta» no es un dato cargado.
+     ⚠️ EL Ø DEL TSVD NO HACÍA FALTA SACARLO: `tdf_tsvd_ro` es el espejo de solo lectura de
+        `tsvd_diametro` y NUNCA estuvo en esta lista, verificado midiendo —con 28 mm cargados la
+        sección sigue devolviendo `null`—. Lo mismo `tdf_ip_ro` y `tdf_psvd_ro`. */
+  const hayDato = !!(civ === 'si' || civG != null || func || gradProp != null ||
                      ep === 'si' || sint === 'si' || sint === 'no' ||
+                     ejerc === 'si' || ejerc === 'no' ||
                      vtdvdi != null || vtsvdi != null);
   if (!hayDato) return null;
   const fuera = [];
