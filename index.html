@@ -1002,6 +1002,7 @@
      /!\ CLASE PROPIA Y NO `cine-calc-enpanel`: esa la miden los casos de MEDIR-6 sobre el bloque
      de calculados, y compartirla haria que un cambio de uno moviera al otro. */
   #cine-ov #cine-simp-uni.cine-simp-enpanel,
+  #cine-ov #cine-aiv-uni.cine-simp-enpanel,
   #cine-ov #cine-biplano.cine-simp-enpanel {
     margin: 8px 0 0 !important;
     max-width: none !important;
@@ -75643,6 +75644,7 @@ function limpiarCampos(silencioso) {
      se dibuja aparte. */
   if (typeof _simpUniPintar === 'function') { try { _simpUniPintar(); } catch (e) {} }
   if (typeof _vBiplanoPintar === 'function') { try { _vBiplanoPintar(); } catch (e) {} }
+  if (typeof _aivUniPintar === 'function') { try { _aivUniPintar(); } catch (e) {} }
   if (!silencioso) toast('🗑 Formulario limpiado');
 }
 
@@ -149134,7 +149136,7 @@ function _vNueva(pfx, rot) {
     medPorCuadro: null, medCuadroClave: null,
     medEtiqueta: '', medEtiqAuto: '', medGrupo: '2d',
     lars: null, vd: null,
-    medUltimoCuadro: '', simp: null, strain: null, obsPuesto: false,
+    medUltimoCuadro: '', simp: null, aiv: null, strain: null, obsPuesto: false,
     /* ⚠️ MEDIR-4a (bloque C) — ¿ESTA VISTA SE ABRIO DE UNA IMAGEN FIJA? Lo escribe
        `_vElegirLoop` al elegir, y lo lee la cuarta capa de `medHerramienta` para que el Simpson
        no se pueda elegir ahi: sus cuatro trazados son de diastole Y sistole, y una fija no tiene
@@ -149216,7 +149218,7 @@ window._medSello = _medSello;
 /* Los nombres viejos, resolviendo contra la vista activa. */
 (function () {
   const MAPA = {
-    _cineDatos:'datos', _cineGen:'gen', _simp:'simp', _medObsPuesto:'obsPuesto',
+    _cineDatos:'datos', _cineGen:'gen', _simp:'simp', _aiv:'aiv', _medObsPuesto:'obsPuesto',
     _medOn:'medOn', _medPuntos:'medPuntos', _medLineas:'medLineas', _medHerr:'medHerr',
     _medAreas:'medAreas', _medTrazo:'medTrazo', _medVels:'medVels', _medTiempos:'medTiempos',
     _medVtis:'medVtis',
@@ -150487,6 +150489,7 @@ window._medCircEstado = _medCircEstado;
 /* El rotulo con el que se le habla al medico de esta fila. Sale de los dueños que ya rotulan la
    tabla, para que la pregunta nombre la fila con las mismas palabras que la pantalla. */
 function _medCircRot(campo) {
+  if (campo === 'aiv.bi') return 'Volumen AI (biplano)';   // LOTE 17 (T4)
   try { if (typeof _D2_ROT !== 'undefined' && _D2_ROT[campo]) return _D2_ROT[campo]; } catch (e) {}
   try { if (typeof _DOP_ROT !== 'undefined' && _DOP_ROT[campo]) return _DOP_ROT[campo]; } catch (e) {}
   return campo;
@@ -150572,6 +150575,13 @@ window.medCircTocar = medCircTocar;
 /* El valor que la fila del visor tiene AHORA, preguntandole al cajon que la publica. Se resuelve
    al tocar y no se lee del atributo: entre el repintado y el clic el medico puede haber medido. */
 function _medCircValDe(campo) {
+  /* LOTE 17 - TAREA 4: el volumen BIPLANAR de la AI es la tercera fuente. Va PRIMERO porque su
+     clave no existe en los otros dos y preguntar alla devolveria null igual, pero asi la
+     intencion queda dicha donde se lee. */
+  if (campo === 'aiv.bi') {
+    try { const B = (typeof _aivVolBi === 'function') ? _aivVolBi() : null;
+          return B ? B.ml : null; } catch (e) { return null; }
+  }
   try { if (typeof _d2Valor === 'function' && _medAppCampo(campo)) {
     const v = _d2Valor(campo); if (v != null) return v; } } catch (e) {}
   try {
@@ -151150,6 +151160,9 @@ function _vSlotSync() {
      conservan su franja centrada de 780 px. */
   mudar('cine-simp-uni', dueno(_esSimp), null, _esSimp);
   mudar('cine-biplano',  dueno(_esSimp), null, _esSimp);
+  /* LOTE 17 - TAREA 4: la tabla del volumen de la AI, mismo mecanismo y mismo dueño. */
+  const _esAiv = V => !!(V && V.medHerr === 'aivol');
+  mudar('cine-aiv-uni', dueno(_esAiv), null, _esAiv);
   try {
     const _enp = id => {
       const n = document.getElementById(id);
@@ -151158,7 +151171,7 @@ function _vSlotSync() {
         n.parentElement.id.slice(-('cine-der-slot'.length)) === 'cine-der-slot');
       n.classList[dentro ? 'add' : 'remove']('cine-simp-enpanel');
     };
-    _enp('cine-simp-uni'); _enp('cine-biplano');
+    _enp('cine-simp-uni'); _enp('cine-biplano'); _enp('cine-aiv-uni');
   } catch (e) {}
   /* ══ A1 (MEDIR-6) — LOS CALCULADOS VIAJAN A LA COLUMNA DE SU IMAGEN ═══════════════════════
      Mismo mecanismo y mismo dueño que el cajón Doppler, porque los números de ese bloque salen
@@ -152397,6 +152410,19 @@ function _cineAbrir(loops, puerta) {
         '<div id="cine-simp-uni" style="display:none;margin:8px auto 0;max-width:780px;width:100%;' +
           'padding:9px 11px;border-radius:9px;' +
           'border:1px solid var(--border);background:var(--bg2);font-size:11px;line-height:1.55;"></div>' +
+        /* == LOTE 17 - TAREA 4 - LA TABLA DEL VOLUMEN DE LA AI ==============================
+           Nace aca, hermana de la del Simpson, y `_vSlotSync` la muda a la columna de la vista
+           que esta midiendo — mismo mecanismo que los dos cajones y que el panel del Simpson.
+           /!\ ES UN `div` Y NO LLEVA NINGUN CONTROL CON `id` ADENTRO: `guardarInforme` barre
+           `input[id]` de TODO el documento, asi que un campo con id se guardaria en `campos` de
+           cada estudio — esta tabla NO es dato del informe, es un anotador, y el unico camino al
+           informe es el circulo de la fila del biplano, con su pregunta.
+           /!\ Y SU ID NO CAE EN NINGUNO DE LOS BARRIDOS DESTRUCTIVOS DE `limpiarCampos`: no
+           termina en `-aviso`, `-badge`, `-arrow` ni `-ref-fuente`, y no arranca con ninguno de
+           los prefijos que esa funcion barre. Verificado uno por uno. */
+        '<div id="cine-aiv-uni" style="display:none;margin:8px auto 0;max-width:780px;width:100%;' +
+          'padding:9px 11px;border-radius:9px;' +
+          'border:1px solid var(--border);background:var(--bg2);font-size:11px;line-height:1.55;"></div>' +
         /* ⚠️ EL CAJÓN DOPPLER NACE ACÁ Y NO EXISTE EN NINGÚN OTRO LADO (2026-09-24). Antes se
            MUDABA entre esta ranura y un ancla de la pestaña Imágenes; hoy el marcado está acá
            adentro, o sea dentro de `#cine-ov`, que es `position:fixed;inset:0` y se esconde
@@ -153535,7 +153561,7 @@ function _vMontarUp() {
    enciende sola cuando el archivo no trae ninguna región 2D medible —o sea en TODO Doppler
    espectral puro, que es exactamente donde se mide un VTI—. Así que aun con `'vti'` en la lista,
    el arrastre seguía saliendo por la guarda y la envolvente seguía sin poder trazarse. */
-const _MED_HERR_ARRASTRE = { area:'dist', simpson:'dist', strain:'dist', lars:'dist',
+const _MED_HERR_ARRASTRE = { area:'dist', aivol:'dist', simpson:'dist', strain:'dist', lars:'dist',
                              vd:'dist', vti:'dop' };
 
 function _medAreaDown(ev) {
@@ -153673,6 +153699,15 @@ function _medAreaUp() {
   if (_medHerr === 'vd') {
     const motivo = _vdAceptar(pts);
     if (motivo) { avisoProp('No se pudo tomar el contorno', motivo); _vd.pendiente = null; }
+    _medPintar(); _medEstado();
+    return;
+  }
+  /* LOTE 17 - TAREA 4: el volumen de la AI, igual que Simpson — el trazado queda PENDIENTE de
+     confirmacion y no se guarda como area. El cierre por la recta del anillo mitral se dibuja
+     pero no se mide: define el eje largo. */
+  if (_medHerr === 'aivol') {
+    const motivo = _aivAceptar(pts);
+    if (motivo) { avisoProp('No se pudo tomar el contorno', motivo); if (_aiv) _aiv.pendiente = null; }
     _medPintar(); _medEstado();
     return;
   }
@@ -154291,6 +154326,373 @@ function medSimpsonIntegrar() {
   g.then(si => { if (si) seguir(); });
 }
 window.medSimpsonIntegrar = medSimpsonIntegrar;
+
+/* ══════════════════════════════════════════════════════════════════════════════════════
+   VOLUMEN DE LA AURICULA IZQUIERDA — DISCOS, UN CONTORNO POR VENTANA (LOTE 17, TAREA 4)
+   ══════════════════════════════════════════════════════════════════════════════════════
+
+   Mismo METODO que el Simpson -suma de discos- y flujo PROPIO: la auricula se mide UNA vez por
+   ventana apical, en el cuadro de mayor tamaño auricular, sin par diastole/sistole.
+
+   /!\ EL ALMACEN SE INDEXA POR VENTANA Y NO POR RANURA, Y ES LA DECISION DE FONDO. El Simpson
+   guarda `pares[0..1]` con un puntero `vista` y una `fase` que las dos ranuras COMPARTEN, y eso
+   es exactamente el defecto S1(b) que la TAREA 1 de este lote tuvo que cerrar: mover el puntero
+   sin recalcular la fase hacia que un contorno aterrizara en el casillero de la otra ventana y
+   pisara una medicion terminada. Aca no hay puntero que pueda apuntar mal: `trazos.a4c` y
+   `trazos.a2c` son dos casilleros con nombre, y la ventana en curso es un NOMBRE, no un indice.
+   Esa clase de defecto no es posible por construccion.
+
+   /!\ NO SE REIMPLEMENTA NINGUNA FORMULA NI NINGUNA COMPUERTA, por el mismo motivo por el que el
+   strain no las reimplemento: una segunda copia divergiria sin que nada lo delate y las dos
+   describen a la misma auricula en el mismo informe.
+     · la compuerta «2D con escala en cm, una sola zona» es `_medAreaValidar`, la del area
+     · la guarda de pixeles cuadrados es la misma de `_simpAceptar` -los diametros se miden en
+       direcciones cualesquiera y un solo factor no alcanza si dx != dy-
+     · el eje largo es `_simpEje` y los discos `_simpDiametros`
+     · el volumen es `_simpVolumenML`, y el biplano toma el eje MAS LARGO de las dos ventanas,
+       que es la misma regla que `_simpCalcular` aplica y que la guia imprime
+     · la superficie corporal es `getBSA()`, el dueño unico
+     · la clasificacion es `aiVolClasificar`, el dueño que la app YA tiene, sobre el volumen
+       INDEXADO -que es la unidad de `AI_VOL_BANDAS`-. No se introduce ningun umbral nuevo.
+
+   /!\ LAS DOS VENTANAS SON LAS MISMAS QUE LAS DEL SIMPSON y salen de `_SIMP_VISTAS`, que es su
+   dueño unico: con una lista propia, el dia que una cambie de rotulo el visor nombraria la misma
+   ventana de dos formas en dos paneles que se leen juntos.                                     */
+
+/* /!\ ESTE ALMACEN NO TIENE `ocultar`, Y ES UNA DECISION MEDIDA. El Simpson la tiene porque
+   NACIO SIN FILTRO POR CUADRO: era la unica forma de que un contorno dejara de dibujarse al
+   cambiar de cuadro, y por eso se prende en `medReset` y no se vuelve a apagar hasta confirmar
+   o cambiar de imagen. Desde la TAREA 1 de este lote el filtro existe y es `_medTrazoAqui`, que
+   contesta exactamente la pregunta correcta -«¿este contorno es de este cineloop y de este
+   cuadro?»- y la contesta en los DOS sentidos.
+   Con las dos cosas a la vez, la bandera GANA y hace daño: medido, tras reproducir y pausar, el
+   contorno NO volvia ni sobre su propio cuadro -tinta 0 con `cuadroFinal: 0` y el trazo todavia
+   guardado-, que es justo lo contrario de lo que la decision del Lote 16 fija: «al darle PLAY se
+   esconden las marcas; al PAUSAR vuelven las del cuadro en el que se esta».
+   Asi que el dueño es uno: el filtro. `avisoCuadro` SI se conserva -es el texto que le dice al
+   medico que cambio de cuadro- porque informa y no decide nada del dibujo. */
+function _aivIniciar() {
+  _aiv = { vent: _SIMP_VISTAS[0].k, trazos: Object.create(null),
+           pendiente: null, avisoCuadro: false, avisoImagen: false };
+  _vSellarEpoca();
+}
+const _aivHay = () => { try { return _vTodas().some(V => V && V.aiv &&
+  _SIMP_VISTAS.some(x => V.aiv.trazos[x.k])); } catch (e) { return false; } };
+
+/* Elegir la ventana en curso. No hay nada que recalcular -un casillero con nombre no tiene
+   fase- y no se renombra nada: el contorno de una ventana vive en SU clave. */
+function medAivVentana(k) {
+  if (!_aiv || !_SIMP_VISTAS.some(x => x.k === k)) return;
+  _aiv.vent = k;
+  _aiv.pendiente = null;
+  _medPintar(); _medEstado();
+  _aivRepintarOtraVista();
+}
+window.medAivVentana = medAivVentana;
+
+/* La tabla cruza las dos vistas, asi que trazar en una deja la otra vieja. Mismo recurso y mismo
+   motivo que `_simpRepintarOtraVista`. */
+function _aivRepintarOtraVista() {
+  try {
+    const actual = _V;
+    _vTodas().forEach(V2 => { if (V2 === actual) return;
+      _vCon(V2, () => { try { _medEstado(); } catch (e) {} }); });
+  } catch (e) {}
+}
+
+/* Cierra el trazado en curso. Devuelve el motivo del rechazo, o null. */
+function _aivAceptar(pts) {
+  const v = _medAreaValidar(pts);
+  if (!v.ok) return v.motivo;
+  if (Math.abs(v.esc.mmPorPx - v.esc.mmPorPxY) > 1e-12)
+    return 'Esta imagen tiene píxeles no cuadrados y el método de discos necesita una sola escala. No se puede calcular el volumen acá.';
+  const eje = _simpEje(pts);
+  if (!eje) return 'No se pudo determinar el eje largo de la aurícula con ese trazado.';
+  if (eje.L < 15) return 'El trazado es demasiado chico para medir una aurícula.';
+  const cmPorPx = v.esc.mmPorPx / 10;
+  const diam = _simpDiametros(pts, eje, SIMP_N);
+  /* Igual que en Simpson: los diametros y el eje se guardan YA EN CENTIMETROS, cada trazado con
+     la escala de SU imagen -la 4C y la 2C son adquisiciones distintas-. `diam` en pixeles queda
+     solo para dibujar. Y `loop` + `cuadro` son lo que hace que se dibuje solo en su imagen
+     (TAREA 1), leidos por el mismo `_medTrazoAqui`. */
+  _aiv.pendiente = { pts, eje, diam, cmPorPx,
+                     diamCm: diam.map(d => d * cmPorPx), Lcm: eje.L * cmPorPx,
+                     imagen: (_cineDatos && _cineDatos.loops[_cineDatos.i].nombre) || '',
+                     loop: _cineDatos ? (_cineDatos.i | 0) : null,
+                     cuadro: _cineDatos ? (_cineDatos.cuadro | 0) : null };
+  return null;
+}
+
+function medAivConfirmar() {
+  if (!_aiv || !_aiv.pendiente) {
+    avisoProp('Falta el contorno', 'Trazá primero el borde de la aurícula izquierda: mantené apretado y recorrelo de un lado del anillo mitral al otro.');
+    return;
+  }
+  /* Mismo criterio que `medSimpsonConfirmar` desde la TAREA 1: una ventana ya medida no se pisa
+     en silencio. Aca el gesto para reemplazarla es «Rehacer», que la borra primero. */
+  if (_aiv.trazos[_aiv.vent]) {
+    const V0 = _SIMP_VISTAS.filter(x => x.k === _aiv.vent)[0];
+    avisoProp('Esa ventana ya está medida',
+      'La ' + ((V0 && V0.rot) || 'ventana') + ' ya tiene su contorno. Para cambiarlo, tocá ' +
+      '«Rehacer» y volvé a trazarlo: así se reemplaza sólo esa ventana y la otra queda como está.');
+    return;
+  }
+  _aiv.trazos[_aiv.vent] = _aiv.pendiente;
+  _aiv.pendiente = null;
+  _aiv.avisoCuadro = false;
+  _medPintar(); _medEstado();
+  _aivRepintarOtraVista();
+}
+window.medAivConfirmar = medAivConfirmar;
+
+/* Borra el contorno de UNA ventana. La otra no se toca, que es todo el punto. */
+function medAivRehacer(k) {
+  if (!_aiv) return;
+  const q = k || _aiv.vent;
+  if (!_SIMP_VISTAS.some(x => x.k === q)) return;
+  _aiv.trazos[q] = null;
+  _aiv.pendiente = null;
+  _aiv.vent = q;
+  _medPintar(); _medEstado();
+  _aivRepintarOtraVista();
+}
+window.medAivRehacer = medAivRehacer;
+
+/* Donde esta medida una ventana: {V, t} o null. Recorre las dos vistas porque el biplano puede
+   estar cruzado -la 4C en una y la 2C en la otra- o dentro de una sola. Y respeta la EPOCA, el
+   mismo borde con el que `_simpFilasVivas` evita mostrar una sesion de otro estudio. */
+function _aivUbicar(k) {
+  try {
+    const vs = _vTodas();
+    for (let i = 0; i < vs.length; i++) {
+      const V = vs[i], S = V && V.aiv;
+      if (!S || !_vEpocaVigente(V)) continue;
+      if (S.trazos[k]) return { V: V, t: S.trazos[k] };
+    }
+  } catch (e) {}
+  return null;
+}
+window._aivUbicar = _aivUbicar;
+
+/* El MONOPLANAR de una ventana: el disco se asume CIRCULAR -b_i = a_i-, que es exactamente lo
+   que `_simpMonoDeS` hace para una sola vista. Se reusa `_simpVolumenML`. */
+function _aivVolMono(t) {
+  if (!t) return null;
+  const ml = _simpVolumenML(t.diamCm, t.diamCm, t.Lcm);
+  return (isFinite(ml) && ml > 0) ? ml : null;
+}
+/* El BIPLANO: b_i sale de la otra ventana y L es el MAS LARGO de los dos, textual de la guia y
+   la misma regla que `_simpCalcular` aplica. */
+function _aivVolBi() {
+  const a = _aivUbicar('a4c'), b = _aivUbicar('a2c');
+  if (!a || !b) return null;
+  const ml = _simpVolumenML(a.t.diamCm, b.t.diamCm, Math.max(a.t.Lcm, b.t.Lcm));
+  if (!(isFinite(ml) && ml > 0)) return null;
+  return { ml: ml, imgs: [...new Set([a.t.imagen, b.t.imagen].filter(Boolean))] };
+}
+window._aivVolMono = _aivVolMono; window._aivVolBi = _aivVolBi;
+
+/* Las filas de la tabla: una por ventana medida y el cierre con el biplano.
+   /!\ MIENTRAS FALTE UNA VENTANA, LA FILA DE LA OTRA ES PARCIAL, y es la misma marca con la que
+   el Simpson distingue un valor que todavia no es el resultado del metodo: cursiva y la palabra
+   «parcial». El volumen monoplanar ESTA medido -no se le pone un guion- pero el metodo
+   recomendado es el biplano, asi que hasta que esten las dos no hay resultado que integrar. */
+function _aivFilas() {
+  const out = [];
+  _SIMP_VISTAS.forEach(W => {
+    const u = _aivUbicar(W.k);
+    if (!u) return;
+    const ml = _aivVolMono(u.t);
+    if (ml == null) return;
+    out.push({ rot: W.rot, ml: ml, mono: true });
+  });
+  if (!out.length) return out;
+  const B = _aivVolBi();
+  if (B) out.push({ rot: 'Biplano', ml: B.ml, mono: false });
+  else out.forEach(f => { f.parcial = true; });
+  return out;
+}
+window._aivFilas = _aivFilas;
+
+/* == EL PANEL GUIA DE CADA VISTA: la ventana y la instruccion ============================== */
+function _aivPanel() {
+  if (!_aiv) return '';
+  const vent = _aiv.vent;
+  const hecha = !!_aiv.trazos[vent];
+  const W = _SIMP_VISTAS.filter(x => x.k === vent)[0] || { rot: '' };
+  /* El selector: mismo molde y mismo piso tactil que el del Simpson, y su oyente es DELEGADO
+     por `data-aiv-vent`, por lo mismo que aquel —este panel se repinta entero en cada gesto—. */
+  const sel = '<div style="margin-bottom:6px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;' +
+    'justify-content:center;width:fit-content;max-width:100%;margin-inline:auto;">' +
+    '<span style="font-size:10.5px;color:var(--text2);">Ventana:</span>' +
+    _SIMP_VISTAS.map(V => {
+      const u = _aivUbicar(V.k);
+      const act = (vent === V.k);
+      return '<button type="button" class="btn btn-ghost" data-aiv-vent="' + V.k + '" ' +
+        'aria-pressed="' + (act ? 'true' : 'false') + '" ' +
+        'title="' + escHtml('Medir el volumen de la AI en la ' + V.rot + (u ? ' (ya medida)' : '')) + '" ' +
+        'style="min-height:44px;padding:3px 9px;font-size:11px;' +
+        (act ? 'background:var(--accent);color:' + _medTextoSobre('--accent') + ';font-weight:700;' : '') + '">' +
+        (u ? '✅ ' : '') + V.rot + '</button>';
+    }).join('') + '</div>';
+  const linea = hecha
+    ? 'La ' + W.rot + ' ya está medida. El resultado está en la columna; para cambiarla, tocá «Rehacer».'
+    : (_aiv.pendiente
+        ? 'Trazado listo — tocá «Listo» para confirmar la ' + W.rot + '.'
+        : 'Pausá en el cuadro de mayor tamaño auricular y trazá el borde de la aurícula: ' +
+          'mantené apretado de un lado del anillo mitral al otro.');
+  const hayPend = !!_aiv.pendiente;
+  const listo = '<button type="button" class="btn ' + (hayPend ? 'btn-primary' : 'btn-ghost') + '"' +
+    ' data-aiv-listo="1"' + (hayPend ? '' : ' aria-disabled="true"') +
+    ' title="' + escHtml(hayPend ? 'Confirma el contorno de esta ventana'
+      : 'Primero trazá el borde de la aurícula: mantené apretado y recorrelo.') + '"' +
+    ' style="min-height:44px;padding:4px 14px;font-size:11.5px;font-weight:700;' +
+    (hayPend ? '' : 'opacity:.55;') + '">Listo</button>';
+  const rehacer = hecha
+    ? '<button type="button" class="btn btn-ghost" data-aiv-rehacer="' + escHtml(vent) + '"' +
+      ' title="' + escHtml('Borra el contorno de la ' + W.rot + '. La otra ventana no se toca.') + '"' +
+      ' style="min-height:44px;padding:4px 12px;font-size:11.5px;">Rehacer</button>'
+    : '';
+  const avisos =
+    (_aiv.avisoCuadro
+      ? '<div style="font-size:10px;color:#fbbf24;margin-top:4px;line-height:1.45;">' +
+        'Cambiaste de cuadro. Lo confirmado sigue contando; el trazado sin confirmar se descartó.</div>'
+      : '') +
+    (_aiv.avisoImagen
+      ? '<div style="font-size:10px;color:#22d36a;margin-top:4px;line-height:1.45;">' +
+        'Cambiaste de imagen. Lo confirmado sigue contando; cada contorno se dibuja sólo sobre ' +
+        'la imagen y el cuadro donde se hizo.</div>'
+      : '');
+  return '<div style="font-size:12px;line-height:1.5;">' + sel +
+    '<div style="font-size:11px;color:var(--text2);margin-bottom:6px;line-height:1.45;">' + linea + '</div>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' + listo + rehacer + '</div>' +
+    avisos + '</div>';
+}
+
+/* Un solo oyente delegado para los tres controles del panel de la AI, por lo mismo que el de la
+   barra de dos pasos del Simpson: el panel se repinta ENTERO en cada gesto y un manejador por
+   boton se iria con el nodo viejo. La vista sale del boton, nunca de `_V`. */
+try {
+  document.addEventListener('click', function (ev) {
+    const t = ev.target && ev.target.closest
+      ? ev.target.closest('[data-aiv-vent],[data-aiv-listo],[data-aiv-rehacer]') : null;
+    if (!t) return;
+    ev.preventDefault(); ev.stopPropagation();
+    /* La vista es la que tiene ESTE nodo en su panel. `_medEl` no sirve aca -estos controles no
+       llevan id- asi que se resuelve por el ancestro `cine-med-barra` y su prefijo, que es el
+       mismo criterio que `_medVistaDelCajon` usa para los cajones. */
+    let V = _V;
+    try {
+      const cont = t.closest('[id$="cine-med-barra"]');
+      const pid = cont ? (cont.id || '') : '';
+      const pf = pid.slice(0, pid.length - 'cine-med-barra'.length);
+      const c = _vTodas().filter(x => x && x.pfx === pf)[0];
+      if (c) V = c;
+    } catch (e) {}
+    _vCon(V, () => {
+      if (!_aiv) return;
+      if (t.hasAttribute('data-aiv-listo')) { medAivConfirmar(); return; }
+      if (t.hasAttribute('data-aiv-rehacer')) { medAivRehacer(t.getAttribute('data-aiv-rehacer')); return; }
+      medAivVentana(t.getAttribute('data-aiv-vent'));
+    });
+  }, true);
+} catch (e) {}
+
+/* == LAS NOTAS DE METODO, EN EL GLOBO ⓘ ====================================================
+   /!\ LA GUIA, SU TABLA Y SU FOLIO VAN EN EL GLOBO Y NUNCA EN LA PANTALLA, que es la regla fija
+   de esta casa; y aca el globo cita AUTOR Y AÑO, con el folio en `docs/fuentes/FUENTES.md`.
+   Las tres frases salieron de la hoja 25 -folio 25, regla `folio = hoja` comprobada en el pie
+   impreso de las hojas 1, 11, 21 y 31- y se leyeron en el PDF de la biblioteca. */
+const _AIV_NOTAS = [
+  'El volumen se mide en el cuadro de mayor tamaño auricular, que es el final de la sístole ' +
+  'del ventrículo izquierdo.',
+  'Al trazar el borde, las confluencias de las venas pulmonares y la orejuela izquierda ' +
+  'quedan AFUERA del contorno.',
+  'La interfase auriculoventricular es el plano del anillo mitral, no la punta de los velos.',
+  'El método recomendado es el biplano: se traza una vez la apical de cuatro cámaras y una vez ' +
+  'la de dos cámaras, y los ejes largos de las dos deberían ser parecidos. Con una sola ' +
+  'ventana el valor es monoplanar.',
+  'Conviene una adquisición dedicada de la aurícula: los ejes largos del ventrículo y de la ' +
+  'aurícula caen con frecuencia en planos distintos, y el acortamiento de la aurícula ' +
+  'subestima su volumen.',
+  'Los discos se asumen circulares cuando hay una sola ventana. Con las dos, cada disco toma ' +
+  'un diámetro de cada una y el eje largo es el más largo de los dos.',
+  'Fuente: Lang y cols., J Am Soc Echocardiogr 2015.'
+];
+
+/* == LA TABLA, EN LA COLUMNA DE LA DERECHA (mismo lugar que el Simpson, TAREA 2) =========== */
+function _aivTablaHTML() {
+  const filas = _aivFilas();
+  if (!filas.length) return '';
+  let bsa = null;
+  try { bsa = (typeof getBSA === 'function') ? getBSA() : null; } catch (e) { bsa = null; }
+  const hayBsa = (bsa != null && isFinite(bsa) && bsa > 0);
+  const num = x => x.toFixed(1);
+  const cel = (t, b2, it) => '<td style="padding:2px 6px;text-align:right;font-variant-numeric:tabular-nums;' +
+    (b2 ? 'font-weight:700;' : '') + (it ? 'font-style:italic;' : '') + '">' + t + '</td>';
+  /* El circulo va SOLO en la fila del biplano, y la clasificacion sale de `aiVolClasificar`
+     sobre el volumen INDEXADO, que es la unidad de sus bandas. */
+  const cuerpo = filas.map(f => {
+    const it = !!f.parcial;
+    const idx = hayBsa ? (f.ml / bsa) : null;
+    const circ = (!f.mono && typeof _medCircHTML === 'function')
+      ? _medCircHTML('aiv.bi', f.ml) : '';
+    const nota = (!f.mono && typeof _medCircNota === 'function')
+      ? _medCircNota('aiv.bi', f.ml) : '';
+    return '<tr' + (f.mono ? '' : ' style="border-top:1px solid var(--border);"') +
+      (it ? ' style="font-style:italic;color:var(--text2);"' : '') + '>' +
+      '<td style="padding:2px 6px;' + (f.mono ? '' : 'font-weight:700;') + '">' +
+        f.rot + (it ? ' · parcial' : '') + '</td>' +
+      cel(num(f.ml), !f.mono, it) +
+      (hayBsa ? cel(num(idx), !f.mono, it) : '') +
+      '<td style="padding:2px 6px;white-space:nowrap;">' + circ + nota + '</td>' +
+    '</tr>';
+  }).join('');
+  const B = _aivVolBi();
+  const clas = (B && hayBsa && typeof aiVolClasificar === 'function')
+    ? aiVolClasificar((B.ml / bsa).toFixed(1)) : null;
+  const rotClas = (clas && typeof aiVolRotulo === 'function') ? aiVolRotulo(clas) : '';
+  const info = (typeof _medInfoBoton === 'function')
+    ? _medInfoBoton('aiv-metodo', 'Volumen de la AI — notas de método', _AIV_NOTAS) : '';
+  return '<div style="margin-top:8px;">' +
+    '<table style="width:100%;border-collapse:collapse;font-size:10.5px;line-height:1.5;">' +
+      '<thead><tr style="color:var(--text2);">' +
+        '<th style="text-align:left;padding:2px 6px;font-weight:600;">Ventana</th>' +
+        '<th style="text-align:right;padding:2px 6px;font-weight:600;">Vol AI mL</th>' +
+        (hayBsa ? '<th style="text-align:right;padding:2px 6px;font-weight:600;">Vol AI mL/m²</th>' : '') +
+        '<th style="padding:2px 6px;"></th>' +
+      '</tr></thead><tbody>' + cuerpo + '</tbody></table>' +
+    '<div style="font-size:9.5px;color:var(--text2);margin-top:4px;line-height:1.45;">' +
+      (clas ? '<b style="color:' + (clas.col || 'var(--text)') + ';">' + escHtml(rotClas) + '</b> ' : '') +
+      (filas.some(f => f.parcial)
+        ? '<b>' + (filas.length > 1 ? 'Las filas' : 'La fila') + ' en cursiva ' +
+          (filas.length > 1 ? 'son parciales' : 'es parcial') + ':</b> falta la otra ventana ' +
+          'apical, así que todavía no hay volumen biplanar. '
+        : '') +
+      (hayBsa
+        ? 'Indexado por la superficie corporal del estudio: <b>' + bsa.toFixed(2) + ' m²</b>.'
+        : '<b>Sólo en mL:</b> falta el peso o la talla, así que no se puede indexar por ' +
+          'superficie corporal.') +
+      ' ' + info +
+    '</div></div>';
+}
+
+function _aivUniPintar() {
+  const c = document.getElementById('cine-aiv-uni');
+  if (!c) return;
+  const herrOK = (function () {
+    try {
+      if (typeof _vTodas === 'function') return _vTodas().some(V => V && V.medHerr === 'aivol');
+      return (typeof _medHerr !== 'undefined') && _medHerr === 'aivol';
+    } catch (e) { return false; }
+  })();
+  if (!herrOK || !_aivHay()) { c.style.display = 'none'; c.innerHTML = ''; return; }
+  c.style.display = '';
+  const html = '<div style="font-weight:700;font-size:11.5px;margin-bottom:2px;">' +
+    'Volumen de la aurícula izquierda · ' + SIMP_N + ' discos</div>' + _aivTablaHTML();
+  c.innerHTML = html;
+}
+window._aivUniPintar = _aivUniPintar;
 
 /* ══════════════════════════════════════════════════════════════════════════════════════
    STRAIN LONGITUDINAL — TRAZADO MANUAL
@@ -157126,12 +157528,16 @@ function medHerramienta(h) {
      `_medCalPuerta` la vuelve a anotar DESPUES de llamar acá, que es lo que la deja en pie
      cuando el salto es de la puerta y no del medico. */
   _medHerrVolver = null;
-  _medHerr = (h === 'area' || h === 'simpson' || h === 'strain' || h === 'lars' ||
+  _medHerr = (h === 'area' || h === 'aivol' || h === 'simpson' || h === 'strain' || h === 'lars' ||
               h === 'vd' || h === 'vel' || h === 'tiempo' || h === 'fc' || h === 'vti') ? h : 'dist';
   _medTrazo = null; _medPuntos = [];
   /* Simpson arranca de cero cada vez que se entra: los cuatro trazados son de UNA medición,
      y mezclar dos series daría una FEVI hecha con diástole de un lado y sístole del otro. */
   if (_medHerr === 'simpson' && !_simp) _simpIniciar();
+  /* LOTE 17 - TAREA 4: igual que Simpson, el volumen de la AI arranca de cero la primera vez que
+     se entra. NO se reinicia al volver -la guarda es `&& !_aiv`-: la 4C y la 2C son dos imagenes
+     distintas y el medico tiene que poder salir a Distancia y volver sin perder lo medido. */
+  if (_medHerr === 'aivol' && !_aiv) _aivIniciar();
   /* La herramienta elegida abre SU grupo: así queda visible la que se está usando. */
   if (_MED_GRUPO_DE[_medHerr]) _medGrupo = _MED_GRUPO_DE[_medHerr];
   /* Y ENCIENDE la medición si estaba apagada. Con la barra lateral siempre visible, un botón
@@ -157379,6 +157785,56 @@ function _medPintar() {
       cx.globalAlpha = 1; cx.lineWidth = 2 * esc;
       [[u.x,u.y],[w.x,w.y],[tr.eje.apex.x,tr.eje.apex.y]].forEach(([x,y]) => {
         cx.beginPath(); cx.arc(x, y, 4*esc, 0, 6.2832); cx.fill(); });
+    }
+  }
+
+  /* ── Volumen de la AI: el contorno, la recta del anillo, el eje y los discos (LOTE 17 T4) ──
+     Mismo dibujo que Simpson y por el mismo motivo: los discos son lo que hay que mirar para
+     saber si el trazado sirve. El COLOR los distingue -violeta la auricula, verde el ventriculo-
+     para que en la misma sesion no se confundan, y el pendiente va en el ambar de siempre.
+     /!\ FILTRADO POR `_medTrazoAqui`, el dueño unico: un contorno de la 4C no se dibuja sobre la
+     imagen de la 2C. Y con el video en marcha no se llega hasta aca -el pintor ya volvio arriba,
+     en `_medMarcaVisible(null)`-, asi que play/pausa sale gratis. */
+  if (_medHerr === 'aivol' && _aiv) {
+    const _aP = _aiv.pendiente;
+    const _aC = _aP ? null : _aiv.trazos[_aiv.vent];
+    const ta = _aP || _aC;
+    if (ta && _medTrazoAqui(ta)) {
+      const colA = _aP ? '#fbbf24' : '#c084fc';
+      cx.strokeStyle = colA; cx.fillStyle = colA; cx.lineWidth = 2 * esc;
+      cx.beginPath(); cx.moveTo(ta.pts[0].x, ta.pts[0].y);
+      for (let i = 1; i < ta.pts.length; i++) cx.lineTo(ta.pts[i].x, ta.pts[i].y);
+      cx.stroke();
+      const ua = ta.pts[0], wa = ta.pts[ta.pts.length - 1];
+      cx.setLineDash([6*esc, 4*esc]);
+      cx.beginPath(); cx.moveTo(ua.x, ua.y); cx.lineTo(wa.x, wa.y); cx.stroke();      // anillo mitral
+      cx.beginPath(); cx.moveTo(ta.eje.M.x, ta.eje.M.y); cx.lineTo(ta.eje.apex.x, ta.eje.apex.y); cx.stroke();
+      cx.setLineDash([]);
+      cx.globalAlpha = 0.5; cx.lineWidth = 1 * esc;
+      for (let i = 0; i < SIMP_N; i++) {
+        const d = ta.diam[i]; if (!d) continue;
+        const uu = ta.eje.L * (i + 0.5) / SIMP_N;
+        const cxp = ta.eje.M.x + ta.eje.ux * uu, cyp = ta.eje.M.y + ta.eje.uy * uu;
+        const px = -ta.eje.uy, py = ta.eje.ux;
+        cx.beginPath();
+        cx.moveTo(cxp - px * d / 2, cyp - py * d / 2);
+        cx.lineTo(cxp + px * d / 2, cyp + py * d / 2);
+        cx.stroke();
+      }
+      cx.globalAlpha = 1; cx.lineWidth = 2 * esc;
+      [[ua.x,ua.y],[wa.x,wa.y],[ta.eje.apex.x,ta.eje.apex.y]].forEach(([x,y]) => {
+        cx.beginPath(); cx.arc(x, y, 4*esc, 0, 6.2832); cx.fill(); });
+      /* El rotulo dice QUE ventana es: con las dos medidas en la misma sesion, un contorno sin
+         nombre no se puede atribuir. */
+      const Wv = _SIMP_VISTAS.filter(x => x.k === _aiv.vent)[0];
+      if (Wv) {
+        const t3 = 'AI ' + Wv.rot;
+        const w3 = cx.measureText(t3).width;
+        cx.fillStyle = 'rgba(0,0,0,.65)';
+        cx.fillRect(ta.eje.apex.x + 6*esc, ta.eje.apex.y - 21*esc, w3 + 8*esc, 18*esc);
+        cx.fillStyle = colA;
+        cx.fillText(t3, ta.eje.apex.x + 10*esc, ta.eje.apex.y - 6*esc);
+      }
     }
   }
 
@@ -158537,6 +158993,11 @@ const _MED_HERRS = [
     tip:'Dos clics sobre la imagen 2D y sale la distancia en mm, con la escala del archivo.' },
   { h:'area',    g:'2d',  id:'cine-med-area', rot:'Área',
     tip:'Mantené apretado y recorré el borde: al soltar se cierra solo y sale el área en cm².' },
+  /* LOTE 17 - TAREA 4: entre «Area» y «Simpson», que es donde la orden la pide. El id lo emite
+     `_medSideBtn` con el prefijo de su vista -`_V.pfx + t.id`- y lo cablea `_MED_HERRS.forEach`,
+     asi que no hay marcado ni oyente que escribir. */
+  { h:'aivol',   g:'2d',  id:'cine-med-aiv',  rot:'Volumen AI',
+    tip:'Volumen de la aurícula izquierda por método de discos. UN contorno por ventana apical, en el cuadro de mayor tamaño auricular.' },
   { h:'simpson', g:'2d',  id:'cine-med-simp', rot:'Simpson',
     tip:'FEVI por método de discos. Se traza del anillo mitral al otro lado, pasando por el ápex.' },
   { h:'vel',     g:'dop', id:'cine-med-vel',  rot:'Velocidad',
@@ -159144,9 +159605,12 @@ function _medEstado() {
      sesión de una vista y tienen que verse abajo en el acto. Va en un try porque un panel que
      no se pudo dibujar no puede llevarse puesta la barra de medición. */
   try { if (typeof _simpUniPintar === 'function') _simpUniPintar(); } catch (e) {}
+  /* LOTE 17 - TAREA 4: la tabla de la AI, por el mismo camino y por el mismo motivo. */
+  try { if (typeof _aivUniPintar === 'function') _aivUniPintar(); } catch (e) {}
   _medSideRender();                      // ZONA 2 — barra lateral
   _medFijosSync();                       // rótulos de los botones fijos
   _medBarra((_medHerr === 'simpson' ? _simpPanel()
+             : _medHerr === 'aivol' ? _aivPanel()
              : _medHerr === 'strain' ? _strainPanel()
              : _medHerr === 'lars' ? _larsPanel()
              : _medHerr === 'vti' ? _vtiPanel()
@@ -160443,6 +160907,15 @@ function medReset() {
     if (_lars.trazos.min || _lars.trazos.max || _lars.trazos.preA) _lars.avisoCuadro = true;
     _lars.ocultar = true;
   }
+  /* LOTE 17 - TAREA 4: el volumen de la AI se mide en UN cuadro por ventana, pero las DOS
+     ventanas estan en cuadros distintos de dos cineloops distintos, asi que cambiar de cuadro es
+     parte del metodo igual que en Simpson: lo confirmado se OCULTA y sigue contando, y el
+     trazado sin confirmar -que si era del cuadro que se deja- se descarta avisando. */
+  if (_aiv) {
+    if (_aiv.pendiente) { _aiv.pendiente = null; _aiv.avisoCuadro = true; }
+    /* Y NADA MAS: lo confirmado no se esconde con una bandera — lo filtra `_medTrazoAqui` por su
+       cuadro, asi que al volver al cuadro donde se trazo reaparece. Ver `_aivIniciar`. */
+  }
   /* El strain del VD también exige dos cuadros: se oculta, no se borra. */
   if (_vd) {
     if (_vd.pendiente) _vd.pendiente = null;
@@ -160528,6 +161001,12 @@ function medCambioDeImagen() {
   }
   if (_lars) { _lars.pendiente = null; _lars.ocultar = false; _lars.avisoImagen = true; }
   if (_vd) { _vd.pendiente = null; _vd.ocultar = false; _vd.avisoImagen = true; }
+  /* LOTE 17 - TAREA 4: la sesion del volumen de la AI SOBREVIVE al cambio de imagen, por lo
+     mismo que la de Simpson: la 4C y la 2C son adquisiciones distintas, o sea dos cineloops, asi
+     que sin esto el biplano auricular seria inalcanzable. Lo que no sobrevive es el trazado sin
+     confirmar, que era de la imagen que se deja. Y `ocultar` vuelve a falso porque lo que decide
+     si un contorno se dibuja es su `loop`/`cuadro` (TAREA 1), no esta bandera. */
+  if (_aiv) { _aiv.pendiente = null; _aiv.avisoImagen = true; }
   /* La etiqueta AUTOMATICA se borra: describe la imagen que se deja, igual que la calibracion.
      Lo que el medico escribio NO se toca -borrarlo seria destruir texto suyo sin pedirlo-, y
      por eso la condicion es la igualdad con lo puesto y no «hay algo». */
@@ -160581,6 +161060,7 @@ function medApagar() {
      que el contorno siguiente de OTRA imagen se rotulara con la auricula de la anterior. */
   _medAreaEst = null;
   _simp = null;                      // otra imagen: los cuatro trazados no aplican
+  _aiv = null;                       // LOTE 17 (T4): idem los contornos de la auricula
   _strain = null; _lars = null; _vd = null;
   _strainRecs = null; _strainRevocarThumbs();
   const cv = _medEl('cine-med');
