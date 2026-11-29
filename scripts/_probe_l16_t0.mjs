@@ -41,6 +41,8 @@ try {
   OUT.D1_ctrlCalibrada   = await pg.evaluate("__L16T0.d1Control(true,true,'ao.vmax')");
   OUT.D1_ctrlSinTiempo   = await pg.evaluate("__L16T0.d1Control(false,true,'ao.vtiAo')");
   OUT.D2_reproducir   = await pg.evaluate('__L16T0.d2()');
+  OUT.D2b_calibracion = await pg.evaluate('__L16T0.d2Calib()');
+  OUT.D2c_dosVistas   = await pg.evaluate('__L16T0.d2DosVistas()');
   OUT.D3_areaVD       = await pg.evaluate('__L16T0.d3()');
   OUT.errsPagina = errs;
 } catch (e) { OUT.fatal = String(e && e.message || e); OUT.errsPagina = errs; }

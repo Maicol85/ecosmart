@@ -251,6 +251,76 @@
       } catch (e) { R.err.push('d2: ' + String(e && e.message || e)); }
       return R;
     },
+    /* ── D2b · la LINEA DE CALIBRACION se queda visible al reproducir (supuesto declarado) ── */
+    d2Calib: async () => {
+      const R = { err: [] };
+      try {
+        limpio();
+        if (_vistaB) { try { vistaBCerrar(); } catch (e) {} }
+        /* sin regiones: ahi la escala la pone el medico a mano y queda una linea de calibracion */
+        _cineAbrir([mkLoop('cal.dcm', [], 12)]);
+        await esperar(340);
+        if (!_medOn) medToggle();
+        await esperar(160);
+        medHerramienta('dist');
+        await esperar(120);
+        /* la regla de calibracion y una distancia medida, las dos en el cuadro 0 */
+        _medLineas.push(_medSello({ ax: 60, ay: 60, bx: 60, by: 460, mm: 50.0, calibracion: true }));
+        _medCalib = { mmPorPx: 50 / 400 };
+        _medLineas.push(_medSello({ ax: 120, ay: 300, bx: 420, by: 300, mm: 37.5 }));
+        _medPintar();
+        R.quieto = __L16T0.rotulos();
+        cineToggle();
+        await esperar(300);
+        R.corriendo = !!(_V.datos && _V.datos.timer);
+        R.cuadroEnMarcha = _cineDatos.cuadro;
+        R.enMarcha = __L16T0.rotulos();
+        R.tintaEnMarcha = __L16T0.tinta();
+        cineToggle();
+        await esperar(260);
+        await cineIr(0);
+        await esperar(220);
+        R.trasPausaEnSuCuadro = __L16T0.rotulos();
+      } catch (e) { R.err.push('d2Calib: ' + String(e && e.message || e)); }
+      return R;
+    },
+    /* ── D2c · dos vistas: la que corre esconde, la quieta muestra ── */
+    d2DosVistas: async () => {
+      const R = { err: [] };
+      try {
+        limpio();
+        if (_vistaB) { try { vistaBCerrar(); } catch (e) {} }
+        _cineAbrir([mkLoop('corre.dcm', [reg2D], 12)]);
+        await esperar(340);
+        if (!_medOn) medToggle();
+        await esperar(140);
+        medHerramienta('dist');
+        await esperar(120);
+        _medLineas.push(_medSello({ ax: 100, ay: 100, bx: 300, by: 100, mm: 100.0 }));
+        const cont = document.getElementById('cine-paneles');
+        const VB = _vNueva('b-', 'B');
+        _vMontarPanel(cont, 'b-');
+        _vistaB = VB; _vCablear(VB);
+        _vCon(VB, () => { VB.datos = { loops: [ mkLoop('quieta.dcm', [reg2D], 12) ], i: 0, cuadro: 0, timer: null }; });
+        _vActivarMedicion(VB);
+        await esperar(300);
+        _vCon(VB, () => { if (!_medOn) medToggle(); medHerramienta('dist');
+                          _medLineas.push(_medSello({ ax: 140, ay: 320, bx: 440, by: 320, mm: 55.5 })); });
+        await esperar(200);
+        /* arranca SOLO la A */
+        _vCon(_vistaA, () => { cineToggle(); });
+        await esperar(300);
+        R.corriendoA = _medVideoCorriendo(_vistaA);
+        R.corriendoB = _medVideoCorriendo(_vistaB);
+        R.rotulosA = _vCon(_vistaA, () => __L16T0.rotulos());
+        R.rotulosB = _vCon(_vistaB, () => __L16T0.rotulos());
+        _vCon(_vistaA, () => { cineToggle(); });
+        await esperar(260);
+        R.corriendoATrasPausa = _medVideoCorriendo(_vistaA);
+      } catch (e) { R.err.push('d2DosVistas: ' + String(e && e.message || e)); }
+      if (_vistaB) _V = _vistaA;
+      return R;
+    },
     /* ── D3 · el area del VD: la diastole sigue dibujada en la sistole ── */
     d3: async () => {
       const R = { err: [] };
@@ -263,10 +333,19 @@
         medHerramienta('area');
         await esperar(120);
         R.estructuras = _MED_EST_AREA.map(x => x.m + '=' + x.rot);
+        /* ⚠️ EL AREA SE TRAZA POR SU CAMINO REAL -`_medTrazo` + `_medAreaUp`-, que es el mismo que
+           usa la suite: empujarla a mano con `_medAreas.push` saltea justo la linea que guarda el
+           cuadro, asi que la medicion diria que el arreglo no anda. */
+        const trazarArea = (est, x0, y0a, lado) => {
+          _medAreaEst = est;
+          const pts = [];
+          for (let i = 0; i <= 12; i++) pts.push({ x: x0 + lado * Math.cos(i / 12 * 6.2832),
+                                                   y: y0a + lado * Math.sin(i / 12 * 6.2832) });
+          _medTrazo = pts;
+          _medAreaUp();
+        };
         /* la diastole en el cuadro 0 */
-        _medAreaEst = _MED_EST_VD_D;
-        _medAreas.push(_medSello({ pts: [{x:100,y:100},{x:200,y:100},{x:200,y:200},{x:100,y:200}],
-                                   cm2: 20.0, est: _MED_EST_VD_D }));
+        trazarArea(_MED_EST_VD_D, 300, 250, 90);
         R.areaTieneCuadro = Object.keys(_medAreas[0]).indexOf('cuadro') >= 0;
         R.clavesDelArea = Object.keys(_medAreas[0]).join(',');
         R.rotuloDibujadoCuadro0 = __L16T0.rotulos();
@@ -276,11 +355,16 @@
         R.cuadroAhora = _cineDatos.cuadro;
         R.nAreasEnSistole = _medAreas.length;
         R.rotuloDibujadoEnSistole = __L16T0.rotulos();
-        /* y se traza la sistole */
-        _medAreaEst = _MED_EST_VD_S;
-        _medAreas.push(_medSello({ pts: [{x:120,y:120},{x:190,y:120},{x:190,y:190},{x:120,y:190}],
-                                   cm2: 12.0, est: _MED_EST_VD_S }));
+        /* y se traza la sistole, en el cuadro 5 */
+        trazarArea(_MED_EST_VD_S, 300, 250, 70);
+        R.nAreasConLasDos = _medAreas.length;
+        R.cm2 = _medAreas.map(a => (a.cm2 || 0).toFixed(2) + '/' + a.est + '@' + a.cuadro).join(' ');
         R.rotulosConLasDos = __L16T0.rotulos();
+        /* de vuelta al cuadro de la diastole: tiene que reaparecer ELLA y no la sistole */
+        await cineIr(0);
+        await esperar(260);
+        R.rotulosDeVueltaEnDiastole = __L16T0.rotulos();
+        R.nAreasDeVuelta = _medAreas.length;
         R.fac = (() => { try { return _medFacVD(20, 12); } catch (e) { return null; } })();
       } catch (e) { R.err.push('d3: ' + String(e && e.message || e)); }
       return R;

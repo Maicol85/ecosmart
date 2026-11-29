@@ -152979,6 +152979,11 @@ function cineToggle() {
   }, Math.max(20, Math.round(v.ms)));
   const b = document.getElementById(V.pfx + 'cine-play');
   if (b) b.textContent = '⏸ Pausa';
+  /* ⚠️ LOTE 16 - TAREA 2: SE REPINTA EN EL ACTO Y NO SE ESPERA EL PRIMER CUADRO. El pintor ya
+     corre en cada `cineIr`, asi que las marcas se esconderian solas un cuadro despues; llamarlo
+     aca lo hace inmediato -y medible sin esperar un temporizador-. Va con guarda y al final: a
+     esta funcion la llaman el boton, la barra espaciadora y los casos. */
+  try { if (_medOn && _cineDatos) _medPintar(); } catch (e) {}
 }
 
 /* Captura el cuadro que se está viendo, a RESOLUCIÓN PLENA y desde el JPEG original — no
@@ -153467,7 +153472,13 @@ function _medAreaUp() {
   if (px2 < 9) { _medPintar(); return; }       // un clic suelto o un temblor: no es un contorno
   /* MEDIR-2: el contorno se queda con la estructura que estaba elegida. Sin estructura se
      guarda igual —el gesto de area suelto sigue existiendo— y se dibuja sin rotulo. */
-  _medAreas.push(_medSello({ pts, cm2: _medAreaCm2(pts, v.esc), est: _medAreaEst || null }));
+  /* ⚠️ LOTE 16 - TAREA 2 (D3): EL AREA GUARDA SU LOOP Y SU CUADRO. Sin esto el pintor no tiene
+     por que filtrar y la diastole del VD sigue dibujada sobre la sistole -medido en la TAREA 0:
+     las claves eran `pts,cm2,est,n` y nada mas-. Es el mismo par que `_contornoLargo` ya guarda
+     para el strain y el LARS, con el mismo dueño leyendolo: `_medTrazoAqui`. */
+  _medAreas.push(_medSello({ pts, cm2: _medAreaCm2(pts, v.esc), est: _medAreaEst || null,
+                             loop: (_cineDatos ? (_cineDatos.i | 0) : null),
+                             cuadro: (_cineDatos ? (_cineDatos.cuadro | 0) : null) }));
   _medPintar(); _medEstado();
 }
 
@@ -155889,6 +155900,55 @@ function _medTrazoAqui(T) {
 }
 window._medTrazoAqui = _medTrazoAqui;
 
+/* == LOTE 16 - TAREA 2: LAS MARCAS PERTENECEN AL CUADRO DONDE SE DIBUJARON ==================
+   DOS defectos que el medico reporto, los dos reproducidos y medidos en la TAREA 0, y NINGUNO
+   es del lote 15 -los dos dan identico contra `0bdd9d8`-:
+
+   · D2 - al REPRODUCIR, la marca del cuadro 0 se queda dibujada sobre el cuadro 7. Medido:
+     tinta 1576 en el cuadro 0 y los MISMOS 1576 con el cineloop corriendo y el contador en 7.
+     Es una regresion de `26b52c8` -P13 TAREA 1, el punto 1k-: ese cambio hizo que el observador
+     de `#cine-num` se saltee la cuenta por cuadro mientras el video corre -y con razon: la hacia
+     25 veces por segundo y por vista, y eso trababa el desplazamiento-, pero el PINTOR no se
+     entero de que ahora puede estar dibujando sobre un cuadro que no es el de la marca.
+     Medido contra `26b52c8^`: ahi la tinta en marcha daba CERO.
+
+   · D3 - el contorno del area del VD en DIASTOLE sigue dibujado en la SISTOLE. Medido: en el
+     cuadro 5 el pintor seguia escribiendo «Area VD telediastolica: 20.00 cm2». Viene de
+     `bc6e53f` -MEDIR-5, el punto A8-: esa tanda hizo que las dos areas del VD SOBREVIVAN al
+     cambio de cuadro -el FAC se mide en dos cuadros, asi que borrarlas lo hacia imposible- pero
+     las areas no guardan en QUE cuadro se trazaron (`clavesDelArea: pts,cm2,est,n`), asi que no
+     habia nada por lo que filtrar el dibujo.
+
+   DECISION DE MAICOL (2D2): al darle PLAY se esconden las marcas de medicion; al PAUSAR vuelven
+   las del cuadro en el que se esta. El resultado numerico NO se pierde: sigue en el cuadro de
+   resultados de abajo. No se toca un solo dato medido, solo su DIBUJO.
+
+   ⚠️ LA LINEA DE CALIBRACION SE QUEDA VISIBLE AL REPRODUCIR, y es un SUPUESTO declarado: la
+   regla -y la linea del cero de la velocidad- son de la IMAGEN y no del cuadro, asi que
+   esconderlas mientras el video corre le sacaria al medico la unica forma de ver con que escala
+   se esta midiendo. Es la misma razon por la que `medReset` las conserva y por la que no entran
+   al almacen por cuadro. Queda para que Maicol lo confirme.
+
+   ⚠️ CADA VISTA DECIDE POR SU PROPIO TEMPORIZADOR, que es el patron que P13 (1k) ya fijo para
+   este mismo observador: con dos vistas, una puede estar corriendo y la otra quieta, y la quieta
+   tiene que seguir mostrando sus marcas. */
+function _medVideoCorriendo(V) {
+  try { const W = V || _V; return !!(W && W.datos && W.datos.timer); } catch (e) { return false; }
+}
+window._medVideoCorriendo = _medVideoCorriendo;
+
+/* UN SOLO DUEÑO de «esta marca se ve en este cuadro y con el video quieto».
+   Con `M` en null contesta solo la mitad del video, que es como el pintor pregunta «hay algo
+   que mostrar»: `_medTrazoAqui(null)` devuelve true, asi que lo unico que decide es el
+   temporizador. Asi no hay un segundo lugar que vuelva a preguntar por el video.
+   FALLA HACIA DIBUJAR en la mitad del cuadro -una marca sin cuadro, de antes de este lote o
+   restaurada, se sigue mostrando-, que es la regla que `_medTrazoAqui` ya traia escrita. */
+function _medMarcaVisible(M) {
+  if (_medVideoCorriendo()) return false;
+  return _medTrazoAqui(M);
+}
+window._medMarcaVisible = _medMarcaVisible;
+
 function _larsAceptar(pts) {
   const r = _contornoLargo(pts, 'la aurícula');
   if (!r.ok) return r.motivo;
@@ -156857,7 +156917,46 @@ function _medPintar() {
     cx.fillStyle = color;
     cx.fillText(txt, ax + 10*esc, ay - 5*esc);
   };
-  _medAreas.forEach(a => contorno(a, true, '#22d36a'));
+  /* ⚠️ LOTE 16 - LA LINEA DEL CERO DE LA VELOCIDAD SALIO A UN AYUDANTE LOCAL, con UNA sola
+     definicion y dos llamadores: la rama del video corriendo y el lugar donde ya se dibujaba.
+     Con el cuerpo copiado, el dia que el rotulo o el color cambien, la linea se veria distinta
+     segun si el video esta quieto o en marcha. */
+  const _lineaCero = () => {
+    if (!(_medCalibVel && isFinite(_medCalibVel.y0))) return;
+    const y0 = _medCalibVel.y0;
+    if (!(y0 > -2 && y0 < cv.height + 2)) return;
+    cx.save();
+    cx.strokeStyle = '#60a5fa'; cx.fillStyle = '#60a5fa';
+    cx.setLineDash([7 * esc, 5 * esc]); cx.globalAlpha = .85;
+    cx.beginPath(); cx.moveTo(0, y0); cx.lineTo(cv.width, y0); cx.stroke();
+    cx.setLineDash([]); cx.globalAlpha = 1;
+    const rot = '0';
+    const w0 = cx.measureText(rot).width;
+    cx.fillStyle = 'rgba(0,0,0,.7)';
+    cx.fillRect(2 * esc, y0 - 16 * esc, w0 + 8 * esc, 18 * esc);
+    cx.fillStyle = '#60a5fa';
+    cx.fillText(rot, 6 * esc, y0 - 2 * esc);
+    cx.restore();
+  };
+  /* ⚠️ LOTE 16 - TAREA 2: CON EL VIDEO EN MARCHA SE DIBUJA SOLO LO QUE ES DE LA IMAGEN.
+     La pregunta la contesta `_medMarcaVisible`, el dueño unico, con `null`: ahi lo unico que
+     decide es el temporizador de ESTA vista. Lo que queda es la calibracion -la regla y la linea
+     del cero-, que no es del cuadro. Y se vuelve ANTES de tocar una sola coleccion de medidas:
+     este camino no borra, no guarda y no mueve nada, asi que al pausar vuelve todo. */
+  if (!_medMarcaVisible(null)) {
+    _lineaCero();
+    _medLineas.forEach(l => { if (l && l.calibracion) dibujar(l, '#fbbf24'); });
+    return;
+  }
+  /* ⚠️ LOTE 16 - TAREA 2 (D3): UN AREA SE DIBUJA SOLO EN SU CUADRO. Las dos del VD sobreviven al
+     cambio de cuadro por MEDIR-5 (A8) -el FAC se mide en dos cuadros- y por eso hacia falta que
+     el DIBUJO supiera de cual es cada una. Las de la AI y la AD se borran al cambiar de cuadro y
+     se reponen por el almacen, asi que para ellas el filtro siempre da verdadero: el mismo
+     predicado vale para las cuatro y no hay una regla por estructura.
+     ⚠️ NO LLEVA LA EXCEPCION DE «LAS DOS JUNTAS» que el strain del VI y el del VD si tienen: ahi
+     mirar las dos superpuestas es el punto del metodo -cuanto se movio el borde-, y aca el pedido
+     es justamente lo contrario, que la diastole no se vea en la sistole. */
+  _medAreas.filter(_medMarcaVisible).forEach(a => contorno(a, true, '#22d36a'));
   /* Las envolventes medidas. Curva ABIERTA —una envolvente no se cierra: el tramo por la línea
      de base ya está contado dentro de la integral— y el rótulo en el punto más alto del trazo,
      que es donde el médico está mirando. */
@@ -157112,23 +157211,7 @@ function _medPintar() {
      dibuja a todo el ancho del canvas, en el mismo celeste de las velocidades, con el rotulo
      «0» pegado al borde izquierdo.
      Va ANTES del bucle de velocidades para que las cruces y sus etiquetas queden ENCIMA. */
-  if (_medCalibVel && isFinite(_medCalibVel.y0)) {
-    const y0 = _medCalibVel.y0;
-    if (y0 > -2 && y0 < cv.height + 2) {
-      cx.save();
-      cx.strokeStyle = '#60a5fa'; cx.fillStyle = '#60a5fa';
-      cx.setLineDash([7 * esc, 5 * esc]); cx.globalAlpha = .85;
-      cx.beginPath(); cx.moveTo(0, y0); cx.lineTo(cv.width, y0); cx.stroke();
-      cx.setLineDash([]); cx.globalAlpha = 1;
-      const rot = '0';
-      const w0 = cx.measureText(rot).width;
-      cx.fillStyle = 'rgba(0,0,0,.7)';
-      cx.fillRect(2 * esc, y0 - 16 * esc, w0 + 8 * esc, 18 * esc);
-      cx.fillStyle = '#60a5fa';
-      cx.fillText(rot, 6 * esc, y0 - 2 * esc);
-      cx.restore();
-    }
-  }
+  _lineaCero();
 
   /* Velocidades: cruz en el punto, línea punteada hasta la base y la etiqueta. La línea
      hasta el cero es lo que deja VER de dónde sale el número: en la mitad de las regiones
