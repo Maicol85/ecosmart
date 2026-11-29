@@ -170729,11 +170729,19 @@ caso('TC-1101', 'Lote 17 (TAREA 4): el boton «Volumen AI» entre «Area» y «S
         document.dispatchEvent(new MouseEvent('mouseup', {bubbles:true}));
         await esp(150); return true;
       };
-      const tri = (W) => { const p=[],cx=300,yb=235,H=150,x0=cx-W/2,x1=cx+W/2,ya=yb-H;
+      /* /!\ LAS DOS VENTANAS LLEVAN ALTURAS DISTINTAS, Y NO ES UN DETALLE DE LA ESCENA: el
+         biplano usa el eje MAS LARGO de las dos, y con los dos triangulos de la misma altura
+         Math.max(L, L) === L — asi que la mutacion que lo cambia por «el eje de la PRIMERA
+         ventana» es EQUIVALENTE y sobrevive sobre un codigo correcto. Lo destapo el barrido.
+         Y el A4C va MAS CORTO que el A2C a proposito, porque _aivVolBi toma el A4C como su
+         primera ventana: con el A4C mas largo, «el mas largo» y «el primero» volverian a
+         coincidir. */
+      const tri = (W, H) => { const p=[],cx=300,yb=235,x0=cx-W/2,x1=cx+W/2,ya=yb-H;
         const n1=Math.ceil(Math.hypot(W/2,H)/12);
         for (let i=0;i<=n1;i++) p.push({x:Math.round(x0+(cx-x0)*i/n1),y:Math.round(yb+(ya-yb)*i/n1)});
         for (let i=1;i<=n1;i++) p.push({x:Math.round(cx+(x1-cx)*i/n1),y:Math.round(ya+(yb-ya)*i/n1)});
         return p; };
+      const H4 = 130, H2 = 160;
       const listoA = () => document.querySelector('[data-aiv-listo]');
       const ventA = k => document.querySelector('[data-aiv-vent="' + k + '"]');
       const uni = () => g('cine-aiv-uni');
@@ -170742,7 +170750,7 @@ caso('TC-1101', 'Lote 17 (TAREA 4): el boton «Volumen AI» entre «Area» y «S
         for (let i=3;i<d.length;i+=4) if (d[i]>8) n++; return n; };
 
       /* ── (B) UNA ventana: monoplanar, parcial, sin circulo ── */
-      await trazar(tri(210));
+      await trazar(tri(210, H4));
       if (listoA()) listoA().click();
       await esp(260);
       const f1 = _aivFilas();
@@ -170764,7 +170772,7 @@ caso('TC-1101', 'Lote 17 (TAREA 4): el boton «Volumen AI» entre «Area» y «S
       ex.push(['(C2) y al cambiar de imagen deja de dibujarse', tinta() === 0, 'tinta=' + tinta()]);
       if (ventA('a2c')) ventA('a2c').click();
       await esp(250);
-      await trazar(tri(176));
+      await trazar(tri(176, H2));
       if (listoA()) listoA().click();
       await esp(300);
       const f2 = _aivFilas();
@@ -170775,10 +170783,20 @@ caso('TC-1101', 'Lote 17 (TAREA 4): el boton «Volumen AI» entre «Area» y «S
         JSON.stringify(f2.map(f => f.rot + (f.parcial ? '/parcial' : '')))]);
       const B = _aivVolBi();
       const a4 = _aivUbicar('a4c'), a2 = _aivUbicar('a2c');
+      /* DENOMINADOR de (C5): sin ejes distintos, «el mas largo» y «el de la primera ventana»
+         dan el MISMO numero y la condicion no puede fallar. */
+      ex.push(['(C5a) DENOMINADOR: los ejes largos de las dos ventanas son DISTINTOS',
+        !!(a4 && a2) && Math.abs(a4.t.Lcm - a2.t.Lcm) > 0.2 && a2.t.Lcm > a4.t.Lcm,
+        'L4=' + (a4 ? a4.t.Lcm.toFixed(3) : '?') + ' L2=' + (a2 ? a2.t.Lcm.toFixed(3) : '?')]);
       ex.push(['(C5) el biplano usa el eje MAS LARGO de las dos ventanas y los dos diametros',
         !!(B && a4 && a2) && Math.abs(B.ml -
           _simpVolumenML(a4.t.diamCm, a2.t.diamCm, Math.max(a4.t.Lcm, a2.t.Lcm))) < 1e-9,
         'bi=' + (B ? B.ml.toFixed(4) : '?')]);
+      ex.push(['(C5b) y NO el de la primera ventana, que aca daria otro numero',
+        !!(B && a4 && a2) && Math.abs(B.ml -
+          _simpVolumenML(a4.t.diamCm, a2.t.diamCm, a4.t.Lcm)) > 1,
+        'conElPrimero=' + ((B && a4 && a2)
+          ? _simpVolumenML(a4.t.diamCm, a2.t.diamCm, a4.t.Lcm).toFixed(3) : '?')]);
       ex.push(['(C6) cada contorno guarda su cineloop y su cuadro',
         !!(a4 && a2) && a4.t.cuadro != null && a2.t.cuadro != null && a4.t.loop !== a2.t.loop,
         JSON.stringify([a4 ? [a4.t.loop, a4.t.cuadro] : null, a2 ? [a2.t.loop, a2.t.cuadro] : null])]);
