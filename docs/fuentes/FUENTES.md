@@ -13192,3 +13192,76 @@ es ese método.
 | el corte de RWT del HFA-PEFF | «> 0,42», atribuido a Pieske 2019, Figura 3, folio 3305 | **sin cambio** |
 | el rango de NT-proBNP de la casilla del HFA-ICOS | no existía | **375–600 pg/mL, criterio de la aplicación, sin fuente** |
 | la paleta del mapa de SGL del visor | rampa de intensidad propia, sin fuente | **los ocho tramos de `STRAIN_PAL`, sin fuente** |
+
+---
+
+## El lote 19 (2026-11-30) — el eje largo del biplano, para el VI y para la AI
+
+**Documento.** Lang RM y cols. *Recommendations for Cardiac Chamber Quantification by
+Echocardiography in Adults: An Update from the American Society of Echocardiography and the European
+Association of Cardiovascular Imaging.* **J Am Soc Echocardiogr 2015;28:1-39.**
+Archivo: `~/Desktop/EcoSmart_Biblioteca_Fuentes/01_VI_y_camaras/Chamber-quantification.-Guidelines-and-standards.-ASE-2015.pdf`
+(53 hojas).
+
+**Regla de folio: `folio = hoja`.** Comprobada en el pie o la cabecera **impresos** de las hojas
+**1, 2, 10, 11, 20, 21, 30, 31 y 53** —nueve hojas, no deducida de dos—: la 2 imprime
+«2 Lang et al», la 11 «Lang et al 11», la 21 «Lang et al 21», la 31 «Lang et al 31» y la 53
+«Lang et al 39.e14» (que es el suplemento, fuera del cuerpo numerado).
+
+### Lo leído, textual
+
+**Hoja 5 / folio 5** — Tabla 1 (continuación), el VENTRÍCULO izquierdo:
+
+> «LV length is defined as the distance between the bisector of this line and the apical point of
+> the LV contour, which is most distant to it. **The use of the longer LV length between the apical
+> two- and four-chamber views is recommended.**»
+
+**Hoja 27 / folio 27** — Tabla 11 (continuación), la AURÍCULA izquierda:
+
+> «**LA length L is defined as the shortest of the two long axes measured in the apical two- and
+> four-chamber views** (to provide reliable calculations the two lengths should not differ more than
+> 5 mm). Volumes can be computed by using the area-length approximation: … Alternatively LA volume
+> can be calculated using the **disk summation technique** by adding the volume of a stack of
+> cylinders of height h and area calculated by orthogonal minor and major transverse axes (D1 and
+> D2) assuming an oval shape: **π/4 (h) Σ (D1)(D2)**»
+
+**Hoja 6 / folio 6** y **hoja 7 / folio 7** — el método recomendado y la FEVI:
+
+> «The most commonly used method for 2D echocardiographic volume calculations is the **biplane
+> method of disks summation (modified Simpson's rule)**, which is the recommended 2D
+> echocardiographic method by consensus of this committee (Table 1).»
+
+> «The biplane method of disks (modified Simpson's rule) is the currently recommended 2D method to
+> assess LV EF by consensus of this committee.»
+
+### Lo que la aplicación hace, y qué coincide
+
+| cámara | la guía | el código | ¿coincide? |
+|---|---|---|---|
+| **ventrículo izquierdo** | el eje **MÁS LARGO** (hoja 5 / folio 5) | `Math.max(c1.Lcm, c2.Lcm)` en `_simpCalcular` | **SÍ** |
+| **aurícula izquierda** | el eje **MÁS CORTO** (hoja 27 / folio 27) | `Math.max(a.t.Lcm, b.t.Lcm)` en `_aivVolBi` | **NO** |
+| la fórmula del sumatorio | `π/4 (h) Σ (D1)(D2)`, con `h` el alto del cilindro | `Math.PI/4 * Σ(a_i·b_i) * (Lcm/20)` | **SÍ** |
+
+**El cálculo de la aurícula NO se cambió** —mueve un volumen que el informe firmado publica, y eso lo
+decide el médico; queda en `docs/PENDIENTES.md` → **L19-d** con su impacto medido—. Lo que cambió es
+el **texto**: la frase del globo ⓘ que publicaba esa regla vivía dentro de un bloque que cierra con
+«Fuente: Lang y cols., J Am Soc Echocardiogr 2015», o sea le atribuía a la guía una regla que la guía
+no escribe. Hoy la frase es **«Criterio de la aplicación: con las dos ventanas, el eje largo que se
+usa es el más largo de los dos.»** y no nombra guía ni autor.
+
+⚠️ **NINGÚN TEXTO DE LA APLICACIÓN DICE QUE LAS DOS COSAS NO COINCIDAN**, por la regla fija del
+2026-11-04: se declara el criterio propio y nada más. Y el folio vive acá, no en la aplicación.
+
+### El dato que la guía da y la aplicación ya publicaba
+
+La salvedad de que **los dos ejes largos deberían ser parecidos** —«the two lengths should not differ
+more than 5 mm»— ya estaba en `_AIV_NOTAS` como «los ejes largos de las dos deberían ser parecidos»,
+así que esa frase **sí** está respaldada por la hoja 27 / folio 27 y se conserva.
+
+### Cambios de evidencia
+
+| qué | antes | ahora | hoja / folio |
+|---|---|---|---|
+| la regla del eje de la AI, en el globo ⓘ | dentro del bloque atribuido a Lang 2015 | «Criterio de la aplicación: …» | sin fuente, declarado |
+| el comentario de `_aivVolBi` | «textual de la guia» | corregido, con el folio de lo que la guía sí dice | 27 / 27 |
+| el comentario de `_simpCalcular` | «textual de la guía» | igual, con su folio | 5 / 5 |

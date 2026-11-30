@@ -117,6 +117,7 @@ grep -nE '^#{1,4} ' docs/historial/CLAUDE_historial_2026-10-01.md > /tmp/idx.txt
 | **Tocar una COLUMNA del EXCEL del Laboratorio**: `LAB_XLS_MAP`, las 440 claves, los tipos, los alias de cabecera del importador o las dos columnas del G2 | `docs/mapa/excel-laboratorio.md` |
 | **Tocar la IMPORTACIÓN del Excel**: el guardián de columnas, las listas de valores, los rangos, el mensaje de las columnas calculadas o la exportación JSON | `docs/mapa/importacion-excel.md` |
 | **Tocar un CORTE del SGL, el SIGNO del strain en el papel, el RÓTULO de pantalla, los TERRITORIOS coronarios con su aviso, los PATRONES del ojo de buey o el 2,9 del score de amiloidosis** | `docs/mapa/aj9-sgl-patrones.md` |
+| **Tocar el RESULTADO COMPARTIDO del Simpson o del volumen de la AI** —su espejo por vista, el respaldo al nivel del modal, los nueve botones delegados—, **las RAYAS de los discos**, **el COLOR o el TOQUE de un círculo del visor**, o **el valor de TEXTO de una fila de la tabla de medidas** | `docs/mapa/l19-espejos-rayas-circulo.md` |
 | **Tocar una VENTANA del Simpson** —que cada par se guarde aparte, que cada trazado se dibuje sólo en su imagen, el dueño único de «ir a la ranura i», la guarda de no pisar una fase hecha—, **el Simpson en el PANEL DE LA DERECHA** con su selector arriba, **por qué las filas del A4C NO llevan círculo**, o **el VOLUMEN DE LA AI**: su almacén por ventana, el biplano, su único círculo y su globo | `docs/mapa/l17-simpson-ventanas-volumen-ai.md` |
 | **Tocar «MEDIR» EN UNA FILA de un cajón del visor** —qué vista contesta si falta calibrar y en cuál se arma la herramienta—, **las MARCAS de medición al REPRODUCIR**, **el ÁREA del VD por cuadro**, o **una de las SIETE filas nuevas de «Causas a considerar»** (las tres estenosis, la insuficiencia pulmonar, los trastornos sectoriales y las dos aurículas) | `docs/mapa/l16-vista-cajon-marcas-orientacion.md` |
 | **Tocar el FLUJO del Strain VI del visor** —el cineloop abierto que se da por elegido, los botones de ventana, la lista filtrada, el contorno por cuadro, «Rehacer»/«Quitar»/«Empezar de nuevo», «Elegir otro cineloop»—, **la CALIBRACIÓN** —el aviso al lado de «Etiqueta:», la puerta al tocar la imagen, la vuelta a la herramienta—, **el «Guardar en biblioteca» y el «Limpiar» ÚNICOS de los dos cajones**, o **el reparto de texto entre la columna y el globo ⓘ de los tres paneles de deformación** | `docs/mapa/lote14-strain-calibracion-guardar.md` |
@@ -155,7 +156,7 @@ grep -nE '^#{1,4} ' docs/historial/CLAUDE_historial_2026-10-01.md > /tmp/idx.txt
 | **Tocar algo de ECO ESTRÉS, o entender por qué su código sigue en el archivo sin interfaz**: las cinco piezas (A), las compartidas (B), las que tocan algo guardado (C), las TRES compuertas, las CUATRO familias «ee» —tres vivas— o la calculadora de probabilidad pre-test de la ESC 2019 que vive adentro | `docs/mapa/eco-estres-inventario.md` |
 | **Montar un A/B o un barrido de MUTACIÓN, o leer una trampa de instrumentación** | `docs/mapa/arneses-ab-mutacion.md` |
 | **Tocar el BUCLE DEL VIDEO de los dos PPT, los BOTONES de respuesta del panel de Evidencia, la cláusula de la IT sistémica de la TGA o la línea de la MIOCARDIOPATÍA HIPERTRÓFICA del PPT de congénitas**: el árbol de tiempo y su falla cerrada, el dueño único que prepara un mp4, la media query del piso táctil, o `mchConclusion().papel` | `docs/mapa/aj3-bucle-botones.md` |
-| **Agregar o correr un caso de prueba** | `docs/mapa/tests.md` · los casos tanda por tanda en `docs/mapa/tests-punteros-tandas.md` · fichas en `docs/mapa/tests-fichas-1097.md` (TC-1097 a TC-1101), `docs/mapa/tests-fichas-1093.md` (TC-1093 a TC-1096), `docs/mapa/tests-fichas-1089.md` (TC-1089 a TC-1092), `docs/mapa/tests-fichas-1085.md` (TC-1085 a TC-1088), `docs/mapa/tests-fichas-1080.md` (TC-1080 a TC-1084), `docs/mapa/tests-fichas-1051.md` (TC-1051 a TC-1057), `docs/mapa/tests-fichas-1042.md` (TC-1042 a TC-1050), `docs/mapa/tests-fichas-1035.md` (TC-1035 a TC-1041), `docs/mapa/tests-fichas-971.md` (TC-971 a TC-977), `docs/mapa/tests-fichas-872.md` (TC-872 a TC-881), `docs/mapa/tests-fichas-825.md` (TC-825 a TC-831), `docs/mapa/tests-fichas-821.md` (TC-821 a TC-824), `docs/mapa/tests-fichas-813.md` (TC-813 a TC-820), `docs/mapa/tests-fichas-807.md` (TC-807 a TC-812), `docs/mapa/tests-fichas-801.md` (TC-801 a TC-806), `docs/mapa/tests-fichas-795.md` (TC-795 a TC-800), `docs/mapa/tests-fichas-787.md` (TC-787 a TC-794), `docs/mapa/tests-fichas-769.md` (TC-769 a TC-777), `docs/mapa/tests-fichas-577.md` (TC-577 a TC-581), `docs/mapa/tests-fichas-572.md` (TC-572 a TC-576), `docs/mapa/tests-fichas-550.md` (TC-550), `docs/mapa/tests-fichas-538.md` (TC-538), `docs/mapa/tests-fichas-537.md` (TC-537), `docs/mapa/tests-fichas-536.md` (TC-536), `docs/mapa/tests-fichas-535.md` (TC-535), `docs/mapa/tests-fichas-532.md` (TC-532), `docs/mapa/tests-fichas.md` (TC-499 en adelante), `docs/mapa/tests-fichas-496-498.md`, `docs/mapa/tests-fichas-491-495.md` y `docs/mapa/tests-fichas-481-490.md` |
+| **Agregar o correr un caso de prueba** | `docs/mapa/tests.md` · los casos tanda por tanda en `docs/mapa/tests-punteros-tandas.md` · fichas en `docs/mapa/tests-fichas-1102.md` (TC-1102 a TC-1106), `docs/mapa/tests-fichas-1097.md` (TC-1097 a TC-1101), `docs/mapa/tests-fichas-1093.md` (TC-1093 a TC-1096), `docs/mapa/tests-fichas-1089.md` (TC-1089 a TC-1092), `docs/mapa/tests-fichas-1085.md` (TC-1085 a TC-1088), `docs/mapa/tests-fichas-1080.md` (TC-1080 a TC-1084), `docs/mapa/tests-fichas-1051.md` (TC-1051 a TC-1057), `docs/mapa/tests-fichas-1042.md` (TC-1042 a TC-1050), `docs/mapa/tests-fichas-1035.md` (TC-1035 a TC-1041), `docs/mapa/tests-fichas-971.md` (TC-971 a TC-977), `docs/mapa/tests-fichas-872.md` (TC-872 a TC-881), `docs/mapa/tests-fichas-825.md` (TC-825 a TC-831), `docs/mapa/tests-fichas-821.md` (TC-821 a TC-824), `docs/mapa/tests-fichas-813.md` (TC-813 a TC-820), `docs/mapa/tests-fichas-807.md` (TC-807 a TC-812), `docs/mapa/tests-fichas-801.md` (TC-801 a TC-806), `docs/mapa/tests-fichas-795.md` (TC-795 a TC-800), `docs/mapa/tests-fichas-787.md` (TC-787 a TC-794), `docs/mapa/tests-fichas-769.md` (TC-769 a TC-777), `docs/mapa/tests-fichas-577.md` (TC-577 a TC-581), `docs/mapa/tests-fichas-572.md` (TC-572 a TC-576), `docs/mapa/tests-fichas-550.md` (TC-550), `docs/mapa/tests-fichas-538.md` (TC-538), `docs/mapa/tests-fichas-537.md` (TC-537), `docs/mapa/tests-fichas-536.md` (TC-536), `docs/mapa/tests-fichas-535.md` (TC-535), `docs/mapa/tests-fichas-532.md` (TC-532), `docs/mapa/tests-fichas.md` (TC-499 en adelante), `docs/mapa/tests-fichas-496-498.md`, `docs/mapa/tests-fichas-491-495.md` y `docs/mapa/tests-fichas-481-490.md` |
 | **Tocar el DIBUJO ESTÁTICO de la mitral en ETE**: la tabla única de festones por ángulo, la geometría, la línea del plano, el giro, las tres vistas con sus LETRAS DE FESTÓN, **la ORIENTACIÓN de la TRANSGÁSTRICA** o el PDF | `docs/mapa/mitral-dibujo-estatico.md` |
 | **Tocar los CUATRO DIBUJOS DE MEDIDAS TEER, los CRITERIOS TEER y sus cortes, el ESPEJO de la FEVI y el DSFVI del TEER, o las DOS PROFUNDIDADES DE COAPTACIÓN sincronizadas** | `docs/mapa/mitral-teer-criterios.md` |
 | **Tocar algo que la tanda R2 corrigió** (21/10): las cinco opciones del derrame y la traducción del token viejo, el repintado de la VAB con el gesto de la pastilla, los seis puntos de la probabilidad de HTP, el e′ medial en tres tramos, el espesor relativo y el criterio por eco de la amiloidosis, el SGL y la calculadora de cardio-oncología, el síndrome intersticial difuso por zonas, el índice cardiaco y la RVS, o la orejuela | `docs/mapa/tanda-r2-correcciones.md` |
@@ -309,7 +310,34 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,38 MB / 199.814 líneas**, medido con `wc -c` y `wc -l` el 2026-11-29 al cierre del **lote 17** (las ventanas del Simpson, su panel, y el volumen de la aurícula izquierda), sobre el árbol ya sellado: sello **`v20261129-1248`**, md5 **`2224da23`**.
+  sin frameworks. Hoy **14,40 MB / 200.180 líneas**, medido con `wc -c` y `wc -l` el 2026-11-30 al cierre del **lote 19** (el resultado en cada vista, las rayas dentro del contorno, el color del círculo y el texto cortado), sobre el árbol ya sellado: sello **`v20261130-0128`**, md5 **`0f7d4222`**.
+  El diff del lote 19 son **431 líneas agregadas y 65 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `f25d816` **sobre el árbol ya sellado**, de las que **219 son código
+  de verdad**, 195 comentario y 17 en blanco — las 431 cierran exacto, y el filtro lleva el estado
+  del comentario de bloque.
+  Con **CERO** `eval(`, `new Function`, `fetch(`, `iframe`, `localStorage`, claves y contraseñas
+  nuevos, **CERO** `<input>`, `<select>` y `<textarea>` nuevos —así que **cero campos guardados
+  nuevos** y las **457** columnas quietas **por construcción**— y **DOS** `innerHTML`, que son
+  `e.innerHTML = ''` —la cadena vacía, con la que un espejo se limpia antes de recibir su clon— y
+  una **lectura** (`String(n.innerHTML || '')`, con la que se decide si el canónico tiene algo que
+  espejar). Ninguno de los dos recibe una concatenación, así que **Semgrep queda en su línea base
+  exacta de 126**.
+  **CERO ids nuevos en el marcado**: el único `id="` que el diff muestra es `cine-biplano-integ`,
+  que **ya existía** y reaparece porque se le agregó su marca `data-bipinteg`. Los **nueve** que el
+  espejo crea —`<pfx>cine-simp-uni-esp`, `<pfx>cine-biplano-esp`, `<pfx>cine-aiv-uni-esp` y sus
+  tres hermanos `-espm` del nivel del modal— los crea el JS, y **ninguno cae en ninguno de los 35
+  barridos destructivos por sufijo o prefijo de id del archivo** (26 `id$=` y 9 `id^=`), verificado
+  uno por uno.
+  **Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y CERO cálculos de volumen**:
+  lo que esta tanda mueve es **dónde se dibuja** un panel, **de dónde a dónde** va una raya, **cuándo**
+  se repinta un círculo y **cuántas celdas** toma un valor de texto. La mayor diferencia entre el
+  diámetro que el volumen usa y el largo de la raya que se dibuja es **CERO**, medido en tres
+  contornos.
+  ⚠️ **POR SEPTUAGÉSIMA CUARTA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó
+  de las dos formas que esta casa manda: `git show f25d816:index.html` da **199.814** líneas,
+  **14.381.188** bytes y el md5 **`2224da23`**, los tres idénticos a lo que el renglón decía, y el
+  sello del pie coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: 14,38 MB / 199.814 líneas al cierre del **lote 17** (las ventanas del Simpson, su panel, y el volumen de la aurícula izquierda), sello `v20261129-1248`, md5 `2224da23`.)
   El diff del lote 17 son **763 líneas agregadas y 27 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `c7a87a2` **sobre el árbol ya sellado**, de las que **410 son código
   de verdad**, 334 comentario y 19 en blanco — las 763 cierran exacto, y el filtro lleva el estado
@@ -1977,6 +2005,40 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 19: `b8a8e06`**, el cierre del **lote 17**
+—sello `v20261129-1248`, md5 `2224da23`, **199.814** líneas—. **Es lo último que hay
+en `main` publicado, y a la vez `origin/main`**: verificado, `git rev-parse origin/main` da
+**`b8a8e06`** y `git rev-list --count origin/main..main` da **CINCO**, que son el commit del lote 18
+—`f25d816`, sólo documentos— más los cuatro de este lote, todos **sin pushear**.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, que sólo se mueve al hacer `fetch` o `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit b8a8e06..main && git commit -m "Revertir el lote 19: volver al arbol de b8a8e06" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout b8a8e06 -- index.html version.json && git commit -m "Volver index.html y version.json a b8a8e06" && git push origin main
+```
+
+⚠️ **PERO OJO: ESTE REVERT DEVUELVE LOS CUATRO DEFECTOS QUE EL MÉDICO REPORTÓ.** Volver a `b8a8e06`
+deja otra vez el resultado del Simpson y del volumen de la AI visible en **una sola** de las dos
+columnas —y en ninguna con la columna escondida—, las rayas de los discos **sobresaliendo** del
+contorno trazado, el círculo del biplano **quedándose rojo** con el valor ya cargado (y su segundo
+toque borrándolo del informe), y el texto de «Severidad IAo (orientativo)» **cortado al 35 %**.
+**Las cuatro tareas son independientes**: si hay que revertir una sola, es un `git revert` de su
+commit —el código de las cuatro está en `b4f5ffb`, así que una reversión parcial es un `git checkout`
+de la pieza, no de la tanda.
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan
+al día. No es un defecto de la app: es el caso haciendo lo suyo.
+
+**El punto de retorno que el lote 17 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 17: `c7a87a2`**, el cierre del **lote 16**
 —sello `v20261129-0237`, md5 `89069c17`, 199.078 líneas—. **Es lo último que hay en `main`, y a la
 vez `origin/main`**: verificado, `git rev-parse origin/main` da **`c7a87a2`** y
@@ -2352,6 +2414,215 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md`, textuales y en su orden. Se buscan con
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
+
+**El lote 19 (2026-11-30) — el resultado en cada vista, las rayas dentro del contorno, el color
+del círculo y el texto cortado.** CINCO tareas —la **4** es sólo lectura y su único cambio es un
+texto— y CUATRO commits: uno por el código de las cuatro tareas con código, uno de cobertura, el del
+sello y el de la documentación. Sello **`v20261130-0128`**, md5 **`0f7d4222`**, **200.180** líneas.
+Línea base **`f25d816`**, el cierre del lote 18 (sólo documentos). **Sin push: lo corre Maicol.**
+
+**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad y
+**cero cálculos de volumen** —ni el del Simpson ni el de la aurícula—. **CERO** `<input>`, `<select>`
+y `<textarea>` nuevos, así que **cero campos guardados nuevos** y las **457** columnas quietas **por
+construcción**; **cero ids nuevos en el marcado**, y los nueve que el espejo crea no caen en ninguno
+de los **35** barridos destructivos por sufijo o prefijo, verificado uno por uno.
+
+**TAREA 1 · EL RESULTADO COMPARTIDO SE VE EN EL PANEL DE CADA VISTA, Y LA CAUSA ERA ESTRUCTURAL.**
+`cine-simp-uni`, `cine-biplano` y `cine-aiv-uni` son **nodos únicos con id fijo** y `_vSlotSync` los
+**MUEVE** a la ranura de una vista: con dos vistas el resultado existe en **una** columna y en la
+otra **no**. Medido antes de tocar nada, con la A4C en una vista y la A2C en la otra: **3 paneles en
+la columna de la A y 0 en la de la B**, con el panel de la B diciendo «El resultado está junto a la
+tabla, en el panel de medidas»; y con la columna escondida los tres quedaban con contenido puesto y
+**`visible:false`**, o sea el «no se ve en ningún lado» textual.
+⚠️ **Y NO SE PUEDEN REEMITIR POR VISTA, que fue el primer intento**: eso duplica sus ids, y de los
+nueve botones de esos dos paneles **siete los miden los casos** — `getElementById` devolvería el
+primero con el segundo dibujándose sin responder a un clic, que es el defecto que la barra de la
+vista B ya pagó.
+La salida es un **espejo** por vista: el canónico se queda donde está —con sus ids, su contenido y su
+mudanza— y cada **otra** columna que renderiza recibe un **clon del DOM ya pintado** con los ids
+**sacados**. El contenido **no puede divergir porque no se arma dos veces**.
+⚠️ **LO QUE DECIDE ES SI LA COLUMNA RENDERIZA Y NO EL PANEL DE LA VISTA**: la ranura vive **dentro**
+de la columna y la clase `cine-sinpanel` esconde **las columnas** dejando los paneles a la vista, así
+que preguntar por el panel —como hace `_vVisible`— diría que sí sobre una columna escondida.
+⚠️ **SIN NINGUNA COLUMNA A LA VISTA EL ESPEJO CAE AL NIVEL DEL MODAL**, que es donde esos tres nodos
+nacieron y donde `cine-calc` también cae en ventanas angostas: son **números medidos** y esconderlos
+sería perderlos, que es el argumento que **P11 (1.2)** ya dejó escrito. Medido: con `cinePanelToggle`
+los dos espejos quedan en `cine-modal` y **visibles**.
+**Los nueve botones pasan a `data-*` delegado** —`data-simpu`, cuya clave **es el id del botón** para
+no inventar un segundo juego de nombres, y `data-bipinteg`, con su manejador en `_vBiplanoIntegrar`—,
+que es lo que los hace funcionar desde un espejo sin ids. **Los tres pintores van envueltos** y
+sincronizan su espejo en un `finally`: entre los tres hay cinco salidas y las que **esconden** el
+panel son justo las que tienen que **borrar** el espejo. `_vSlotSync` llama a `_medResSync()` al
+final, lo que alcanza a sus **siete** llamadores sin acordarse en cada uno —y **no hay círculo**:
+`_medResSync` sólo clona nodos ya pintados—.
+**Y los dos textos que decían dónde está el resultado pasan a «en este mismo panel»**, que es cierto
+en las dos columnas. Lo que se conserva, medido: la fila parcial en cursiva, el aviso de «la MISMA
+imagen», el indexado por superficie corporal y los nueve botones.
+
+**TAREA 2 · LAS RAYAS DE LOS DISCOS, RECORTADAS AL CONTORNO, EN LOS DOS PINTORES.** El pintor
+dibujaba la cuerda de cada disco **centrada en el eje**, de `-d/2` a `+d/2`, y eso vale **sólo si el
+contorno es simétrico**: el centro real de la cuerda está en `(lo + hi) / 2` y no en cero, así que con
+un contorno asimétrico la raya queda corrida esa cantidad y sobresale por un lado.
+**Medido con tres contornos y la misma función**: **19 de 40** extremos fuera del polígono hasta
+**49 px** en un contorno asimétrico, **24 de 40** hasta **52,9 px** en uno cóncavo, y **0 de 40** en
+un triángulo simétrico — ⚠️ **que es exactamente por qué los fixtures simétricos de esta batería
+nunca lo delataron**. Después del arreglo: **0 de 40 en los tres**.
+`_simpDiamTramos` publica los **dos cruces** de cada disco y `_simpDiametros` **delega** en él, así
+que la medida y el dibujo salen de la **misma** cuenta de cruces; `_simpRayas` es el **dueño único
+del dibujo**, compartido por los dos pintores — hasta hoy el bucle estaba **copiado**, que es
+exactamente lo que el médico sospechó: «en Simpson pasaba lo mismo y no sé si se corrigió». **Era
+cierto.**
+⚠️ **CERO CÁLCULOS MOVIDOS**: la mayor diferencia entre el diámetro que el volumen usa y `hi − lo` es
+**CERO** en los tres contornos. **Y no hay migración**: los tramos **no se guardan**, se recalculan de
+`tr.pts` y `tr.eje`, así que un estudio guardado antes de este lote se dibuja bien sin tocar el disco.
+
+**TAREA 3 · EL COLOR DEL CÍRCULO SE REFRESCA, Y TOCAR UN ROJO NUNCA BORRA.** `medCircTocar` repintaba
+el cajón Doppler y el 2D —`_dopRender` y `_d2Render`— y **no** la tabla del volumen de la AI, que es
+la **tercera** superficie que dibuja un círculo desde el lote 17. Medido: `ai_vol` pasa de vacío a
+**188.5**, el aviso verde sale, el estado recalculado dice `ok:true` y el relleno **sigue en
+`rgb(240,84,84)`** con su `aria-pressed` en `false`.
+⚠️ **Y DE AHÍ SALE EL SEGUNDO SÍNTOMA, QUE ES EL PEOR: viendo rojo, el médico vuelve a tocar.** El
+segundo toque recalcula, encuentra el valor ya cargado, toma la rama de **verde** —«se borró del
+informe»— y deja el campo **vacío**. Medido: es exactamente lo que pasó.
+Se cierra en **dos capas**: **`_medCircRefrescar`** es el dueño único de las tres superficies —lo
+llaman el toque, el oyente de edición del campo en la app y `_cineAbrir`— y **`medCircTocar(campo,
+pintado)`** recibe el estado con el que el botón **se dibujó**: ante un desacuerdo con el recalculado
+**no borra nada**, repinta y lo dice. **Falla hacia no borrar.**
+Los ids que el oyente de edición vigila **se derivan de los tres mapas** que `_medAppCampo` consulta
+y no de una cuarta lista, se arman una sola vez —ese oyente corre en cada tecla de la aplicación
+entera— y se rebotan 200 ms.
+⚠️ **LO QUE TOCAR UN CÍRCULO VERDE HACE HOY NO SE TOCÓ, y queda documentado**: lo **saca** del
+informe, vacía el campo y lo dice, sin preguntar, y se deshace tocando otra vez. Lo fijan TC-1104
+(E1) y (E2) como control.
+
+**TAREA 4 · LA FÓRMULA DEL BIPLANO CONTRA LA GUÍA — LEÍDA, NO CAMBIADA.** Lang y cols., *J Am Soc
+Echocardiogr* 2015;28:1-39, **regla de folio `folio = hoja`** comprobada en el pie o la cabecera
+impresos de **nueve** hojas.
+· **Ventrículo izquierdo** — hoja 5 / folio 5: «The use of the **longer** LV length between the
+  apical two- and four-chamber views is recommended». El código usa `Math.max`. **COINCIDE.**
+· **Aurícula izquierda** — hoja 27 / folio 27, Tabla 11: «LA length L is defined as the **shortest**
+  of the two long axes measured in the apical two- and four-chamber views». El código usa
+  `Math.max`. **NO COINCIDE.**
+· **La fórmula** sí coincide en las dos: la guía escribe `π/4 (h) Σ (D1)(D2)` y el código hace
+  `Math.PI/4 * Σ(a_i·b_i) * (Lcm/20)`.
+**EL CÁLCULO NO SE TOCÓ**: mueve un volumen que el informe firmado publica y que `aiVolClasificar`
+**gradúa** sobre el indexado, así que un valor cerca de un borde de banda puede cambiar de categoría.
+Lo decide el médico → **L19-d**, con su impacto medido (**30,3 contra 28,6 mL** en el caso sembrado,
+del orden del 5 a 6 %, en el sentido de sobreestimar).
+Lo que **sí** cambió es un **texto**: esa frase vivía dentro de un bloque del globo ⓘ que cierra con
+«Fuente: Lang y cols. 2015», o sea le atribuía a la guía una regla que la guía no escribe. Hoy dice
+**«Criterio de la aplicación: con las dos ventanas, el eje largo que se usa es el más largo de los
+dos.»** ⚠️ **Y no dice que las dos cosas no coincidan**: eso lo prohíbe la regla fija del 2026-11-04.
+**Los dos números que llamaron la atención son posibles**, y está medido: el biplano de la AI sale
+**mayor que los dos monoplanares** cuando una ventana tiene los **diámetros mayores** y el **eje más
+corto** —su monoplanar sale chico por el eje y el término cruzado grande por los diámetros—: A4C
+**29,7**, A2C **29,1**, biplano **30,3**. Y el biplano del Simpson igual al monoplanar del A2C es una
+coincidencia de redondeo a un decimal.
+
+**TAREA 5 · EL TEXTO COMPLETO DE LA FILA «Severidad IAo (orientativo)».** La columna del valor es el
+**20 %** de una tabla de 340 px —68 px— con `white-space:nowrap` para que un número no se parta, y ese
+texto mide **188 px** a 17: medido, celda de **63 px** con un contenido de **193**, o sea el **65 %
+cortado** y sin una sola señal de que faltaba.
+⚠️ **Y A 17 px NINGUNA DE SUS DOS PALABRAS ENTRA SOLA EN 68 px**, así que dejarlo envolver ahí
+partiría «(orientativo)» por la mitad: eso no es «bajar de línea», es perder el texto de otra forma.
+Un valor que **no es un número** toma las **dos celdas de la derecha** —el 54 %, 183 px— en letra de
+12 px, con la etiqueta de acciones a su derecha en la misma celda; el número y su unidad **no cambian
+en una sola propiedad**. Medido después: celda de **170 px**, `scrollWidth` 170, **cero recorte**, y
+con la columna angosta a 240 px el texto sigue entero.
+⚠️ **LA FILA EQUIVALENTE DE LA INSUFICIENCIA MITRAL NO EXISTE, y es una medición**: censadas las filas
+de los **dos** cajones, la **única** con un valor de texto en toda la aplicación es «Severidad IAo».
+La mitral publica mediciones y **ninguna severidad**. Y el arreglo es **por tipo de valor** y no por
+una lista de filas, así que alcanza a la próxima que se agregue.
+
+**COBERTURA: CINCO casos nuevos, TC-1102 a TC-1106**, uno por tarea, y los cinco **caen 0/5 contra
+`f25d816`** con el mismo archivo de casos y sólo el `index.html` distinto: **tres por su denominador
+declarado** —las funciones no existen en ese árbol— y **TC-1105 y TC-1106 por condiciones reales**
+(la regla sin declarar; celda de 134 px con un contenido de 193, tres celdas con `nowrap` y la
+etiqueta). **NINGUNO por excepción**, leído motivo por motivo. **Ningún caso existente hubo que
+adaptar.**
+⚠️ **DOS COSAS QUE LA MEDICIÓN CORRIGIÓ Y LA LECTURA NO.** TC-1102 necesita `__t.anchoDesktop()`: la
+ventana del arnés mide **756 px** y por debajo de 1024 la app muestra **una vista por vez**, así que
+la columna de la B **no renderiza** y el espejo no corresponde —ahí el nodo viaja con la vista que se
+ve, que es la conducta correcta—. Y su condición (A5) contaba los pares de la vista **A** cuando
+«Empezar de nuevo» actúa sobre el **destino**, que puede ser la otra: daba **rojo sobre un espejo que
+sí había actuado**.
+
+**22/22 MUTACIONES DIRIGIDAS MUERTAS**, en un worktree y **nunca** sobre el vivo, con el md5 del vivo
+**idéntico** antes y después y las **22 anclas verificadas ANTES** de correr, emparejando exactamente
+una vez. Al menos **dos por grupo**, y **cuatro no revierten nada: la aplican DE MÁS**, porque las
+condiciones que las matan son **controles negativos** —que el visor repinte los círculos al abrir,
+que el globo no nombre la otra regla y que el ventrículo siga con el eje más largo—.
+⚠️ **EL PRIMER BARRIDO DEJÓ TRES SOBREVIVIENTES Y LAS TRES ERAN HUECOS REALES DE COBERTURA**,
+cerrados con condiciones nuevas y **sin aflojar una sola mutación**: (1) la condición que mide el
+texto del panel del Simpson corría **después** de que (A5) descartara un par, así que la rama de ese
+texto **no se dibujaba** y la condición pasaba **sobre nada** —hoy el texto se captura arriba, con el
+par todavía completo, y con su denominador—; (2) **nada medía lo que `_simpRayas` DIBUJA** —todo salía
+de `_simpDiamTramos` y de una reimplementación de la geometría—, así que una mutación **dentro** del
+dibujante pasaba en verde: hoy se interceptan sus llamadas al canvas y se miden las coordenadas que
+pide, con su denominador y el largo de cada raya; (3) la condición del toque sobre un rojo pintado
+llamaba a `medCircTocar` **a mano**, así que la mutación que le saca al **oyente** el estado pintado
+pasaba en verde — hoy se **toca el botón**, que es el camino del médico.
+
+⚠️ **DOS TRAMPAS DE ESTA CASA, PAGADAS OTRA VEZ.** (1) Un **`nohup` lanzado dentro de una llamada que
+termina muere con ella** y su log queda en cero bytes — es la trampa que PR9 ya documenta. (2) Y el
+relanzamiento dejó **DOS barridos a la vez sobre el mismo archivo**, que es lo que PR8 documenta: lo
+delató un `pgrep` que dijo VIVO y un md5 del worktree que **no** era el del árbol sellado. Se mataron
+los dos, se restauró el worktree **verificando su md5** y se corrió **uno**. Y el guardián del
+insertador de casos **abortó de verdad**: 24 acentos graves para 5 casos, por usarlos en mis propios
+comentarios.
+
+**VERIFICACIÓN. Semgrep 126 WARNING / 0 ERROR**, la línea base exacta, sin un aviso nuevo. **Sin
+huérfanos nuevos.** **17 de 17** bloques de JS inline parsean. **CELULAR: 38 ALTA**, la línea base
+exacta.
+**EL CENSO, MEDIDO EN EL NAVEGADOR EN LOS DOS ÁRBOLES, con su detector de que son dos**: **1138**
+controles con id —**812** `input[id]`, **297** `select[id]`, **29** `textarea[id]`—, **381** claves de
+`LAB_XLS_MAP`, **173** globos y **1140** controles con el visor abierto: los cinco **idénticos a los
+dos lados**, con la sonda diciendo que las dos funciones nuevas existen en uno y no en el otro, y
+**cero errores de consola y de página** en los dos.
+**22/22 MUTACIONES DIRIGIDAS MUERTAS con el archivo de casos FINAL**, en el worktree y nunca sobre el
+vivo, con el md5 del vivo **idéntico** antes y después (`0f7d4222`), **cero sobrevivientes y cero que
+no corrieran**.
+⚠️ **LA SUITE COMPLETA NO SE CORRIÓ, POR ORDEN EXPRESA** —«Sólo los tests de lo tocado; no la suite
+completa»—. Lo corrido es la **banda relacionada**, y se declara más abajo con sus rojos.
+⚠️ **Y LA SONDA DE DOS MOTORES NO SE CORRIÓ, Y SE DECLARA (L19-g)**: lo verificado en Chrome es el
+Chrome del sistema, en 1500 × 940 px (la sonda de la TAREA 0) y en la ventana del arnés de 756 × 469
+(los cinco casos). **WebKit no se midió**, y el médico usa Safari. Las cinco correcciones son de
+reparto de nodos, de geometría de canvas, de repintado y de una celda de tabla —nada que dependa de
+una API propia de un motor— pero la medición no está hecha y no se afirma.
+
+**LA VERIFICACIÓN DE LA BANDA.** **175/180 en CUATRO lotes**, en una sola pasada sobre el árbol
+sellado, con el md5 de `index.html` **idéntico** antes y después (`0f7d4222`) y el pendrive
+`DISK_IMG` **montado**, así que los doce casos que dependen de él **sí** verifican con archivos del
+ecógrafo. La banda son los **180** casos cuyo cuerpo toca el visor, la medición, el círculo, la tabla
+de medidas o el Simpson y el volumen de la AI, seleccionados por el **patrón de su propio cuerpo** y
+no a ojo. **Los demás no se ejecutaron, y se declara**: la orden dice «sólo los tests de lo tocado;
+no la suite completa».
+Los **CUATRO** rojos —**TC-557, TC-899, TC-900 y TC-1078**— están **todos en la lista de rojos
+conocidos que la orden declara**. **Ningún rojo nuevo**, y los cinco casos nuevos en verde.
+⚠️ **Y LA PRIMERA PASADA DIO 170/180 CON NUEVE ROJOS, Y CINCO DE LOS CINCO EXTRA TENÍAN UNA SOLA
+CAUSA QUE ERA PREEXISTENTE.** **TC-1023 destruía los tres paneles de resultado**: cierra la vista de
+la izquierda, rearma la A con el prefijo vacío y antes del `removeChild` rescata al nivel del modal
+**tres** nodos de la columna —`d2-cajon`, `cine-dop-slot` y `cine-calc`— y **no** los tres de
+resultado, que viven ahí **desde el lote 17 (TAREA 2)**. El overlay se construye una sola vez, así
+que no vuelven: a partir de ahí `getElementById('cine-simp-uni')` devuelve `null` y sus pintores
+salen en silencio por su propia guarda. **Medido contra `f25d816` con el mismo archivo de casos:
+TC-1099, TC-1100 y TC-1101 fallan IGUAL en ese mismo lote**, o sea que el hueco es **preexistente** y
+lo que este lote hizo fue destaparlo. Arreglado **en el caso** —la lista pasa de tres a seis ids— y
+con eso los cinco pasan **9/9** junto a TC-1023. Declarado en **L19-j**.
+⚠️ **Y DOS FUGAS DE MIS PROPIAS ESCENAS, LAS DOS DE MEDICIÓN Y NO DE LA APP**: `__t.anchoDesktop()`
+pone `flex-direction:row` y `display:flex` con **`!important`** sobre `#cine-paneles` y **sobrevive al
+caso**, así que los siguientes reciben los dos paneles a media pantalla —un canvas más angosto y
+otras coordenadas de lo trazado: TC-1104 daba **191,3** donde aislado da **188,5**—; se deshace en el
+`finally`. Y el **prefijo de la vista A se LEE y no se supone**, porque un caso que corre después de
+uno que cerró la vista de la izquierda tiene la sobreviviente con prefijo `b-`.
+
+Lo declarado, en **L19-a** a **L19-j** —con la idea futura de la **curva del strain auricular con los
+cuadros trazados** anotada en **L19-h**, sin hacer—; el mapa, en
+`docs/mapa/l19-espejos-rayas-circulo.md`; las fichas, en `docs/mapa/tests-fichas-1102.md`; la fuente
+con su regla de folio y sus frases literales, en `docs/fuentes/FUENTES.md` → «El lote 19»; los pasos
+de prueba en el sitio, en `docs/GUIA_PRUEBA_LOTE_POST_PR13.md` (**L19-1** a **L19-5**); la sonda del
+pre-chequeo, en `scripts/_probe_l19_t0.mjs` con su cuerpo aparte; el barrido, en
+`scripts/_mut_l19.py`; el insertador de casos con su guardián, en `scripts/_casos_l19.py`.
 
 **El lote 17 (2026-11-29) — las ventanas del Simpson, su panel, y el volumen de la aurícula
 izquierda.** CUATRO tareas —con la **3 PARADA por su propia salvaguarda**— y DIEZ commits

@@ -21310,3 +21310,123 @@ rastrear: **`docs/PAUSA_MEDIR-2.md`**, cuyo propio encabezado dice «PAUSA CERRA
 `git diff --cached` **vacíos**, `index.html` sin modificar, y **ningún** proceso de arnés
 (`test_clinico`, `_probe_`, `cdp.mjs`) corriendo. Sin trabajo a medio hacer y sin otra sesión sobre
 `index.html`, la tanda siguió y el archivo **no se tocó ni se agregó a ningún commit**.
+
+---
+
+## Lote 19 (2026-11-30) — lo declarado
+
+### L19-a · El respaldo del resultado al nivel del modal, en pantalla completa
+Sin **ninguna** columna a la vista —pantalla completa con la columna escondida por
+`cinePanelToggle`— el espejo del resultado cae al nivel del modal, antes de `cine-pie`, que es donde
+esos tres nodos nacieron y donde `cine-calc` también cae en ventanas angostas. Es la decisión que
+cumple «nunca puede quedar invisible», y sigue el argumento de **P11 (1.2)**: son números medidos y
+esconderlos sería perderlos.
+**Lo que cuesta:** en pantalla completa el resultado queda **debajo de la imagen**, así que hay que
+bajar para leerlo — que es justo lo que MEDIR-6 (A1) sacó para el bloque de calculados. La
+alternativa es no mostrarlo, y la orden lo prohíbe.
+**Decisión del médico:** si prefiere que con la columna escondida el resultado **no** aparezca, es
+una línea (`_medResEspejos`, el bloque del respaldo).
+
+### L19-b · El espejo es un CLON, así que lo que vive en el DOM y no en el marcado no viaja
+`_medResEspejoPoner` clona el nodo canónico ya pintado y le saca los ids. Eso copia el marcado, los
+atributos y el texto — **no** copia estado que viva en una propiedad de JavaScript de un nodo ni un
+`addEventListener` por nodo. Hoy no hay ninguno en esos tres paneles: todo cuelga de `data-*`
+delegado. **Queda declarado porque es la condición de la que depende el mecanismo**: el día que
+alguien le cuelgue un `onclick` o una propiedad a un botón de esos paneles, el espejo queda mudo.
+Lo fija **TC-1102 (A4)**, que exige que **ninguno** de los botones del espejo tenga id y que todos
+lleven su marca.
+
+### L19-c · Los espejos no se persisten ni van a ningún artefacto
+El espejo es de pantalla: no entra al informe, al EN SUMA, al PDF, al PPT ni al Excel, y no se
+guarda con el estudio. Lo que viaja a la biblioteca y al papel sale de `_simpTablaCanvas` y de
+`_simpFilasVivas`, que leen el **estado** y no el DOM. Verificado: cero `<input>`, `<select>` y
+`<textarea>` nuevos, así que el censo del estudio y las 457 columnas no se mueven **por
+construcción**.
+
+### L19-d · DECISIÓN DEL MÉDICO — el eje largo del biplano de la AURÍCULA
+**El cálculo NO se tocó.** Medido contra Lang 2015 (ver `docs/fuentes/FUENTES.md` → «El lote 19»):
+
+- **Ventrículo izquierdo** — hoja 5 / folio 5: «The use of the **longer** LV length between the
+  apical two- and four-chamber views is recommended». El código usa `Math.max`. **Coincide.**
+- **Aurícula izquierda** — hoja 27 / folio 27, Tabla 11: «LA length L is defined as the **shortest**
+  of the two long axes measured in the apical two- and four-chamber views». El código usa
+  `Math.max`. **No coincide.**
+
+**La propuesta**, si el médico la quiere: cambiar `Math.max(a.t.Lcm, b.t.Lcm)` por `Math.min(...)`
+en `_aivVolBi`. Es **una línea**.
+
+**El impacto, medido** sobre insumos sembrados (A4C con diámetros mayores y eje más corto, que es el
+caso que lo hace visible):
+
+| | eje más largo (hoy) | eje más corto (la guía) |
+|---|---|---|
+| volumen biplano de la AI | **30,3 mL** | **28,6 mL** |
+| contra los monoplanares (29,7 y 29,1) | **mayor que los dos** | menor que los dos |
+
+O sea una diferencia del orden del **5 a 6 %** del volumen, en el sentido de **sobreestimar**. Y ese
+volumen **se indexa y se gradúa**: `aiVolClasificar` corre sobre el indexado, así que un valor cerca
+de un borde de banda puede cambiar de categoría en el informe firmado. **Por eso no se tocó.**
+
+**Lo que sí se hizo**: la frase del globo ⓘ que publicaba esa regla pasó a declararse como
+**criterio de la aplicación**, porque vivía dentro de un bloque atribuido a la guía. Ningún texto
+dice que las dos cosas no coincidan.
+
+**Y si el médico cambia el cálculo, hay que mover también**: la frase del globo (volvería a estar
+respaldada, con su folio en FUENTES.md), el comentario de `_aivVolBi`, y **TC-1105 (C1) y (C2)**, que
+hoy fijan el criterio propio.
+
+### L19-e · La fila equivalente de la insuficiencia MITRAL no existe
+La orden pedía revisar «la fila equivalente de la insuficiencia mitral y todas las filas con
+(orientativo)». Censadas las filas de los **dos** cajones, la **única** con un valor de **texto** en
+toda la aplicación es **«Severidad IAo»**. La mitral publica mediciones —Vmax IM, Grad Máx IM, VTI
+IM, Vmax aliasing, Radio PISA y Vena contracta— y **ninguna severidad**: no hay nada que arreglar
+ahí. El arreglo es por **tipo de valor** y no por una lista de filas, así que alcanza a la próxima
+fila de texto que se agregue, venga de donde venga.
+
+### L19-f · El área táctil de los botones del espejo
+Los botones del espejo heredan la clase `btn` y su piso táctil global de 44 px, igual que los del
+canónico. **No se midió** cruce por cruce en los dos motores: esta tanda no corrió la sonda de dos
+motores, y se declara. Lo que sí está medido es que existen, que llevan su marca y que **actúan**
+(TC-1102, A4 y A5).
+
+### L19-g · Lo que la sonda de dos motores NO midió en esta tanda
+No se corrió `_probe_*_dos.mjs`: lo verificado en Chrome es el Chrome del sistema, en una ventana de
+1500 × 940 px (la sonda de la TAREA 0) y en la ventana del arnés de 756 × 469 px (los cinco casos).
+**WebKit no se midió**, y el médico usa Safari. Las cinco correcciones son de **reparto de nodos**,
+de **geometría de canvas**, de **repintado** y de **una celda de tabla** —nada que dependa de una
+API propia de un motor— pero la medición no está hecha y no se afirma.
+
+### L19-h · IDEA FUTURA, SIN HACER — la curva del strain auricular con los cuadros trazados
+Dibujar la **curva del strain auricular** a partir de los cuadros que el médico trazó, rotulada
+explícitamente como **curva de los cuadros trazados** y **no** como *speckle tracking*. No se hizo
+nada: queda anotada como idea. Lo que ya existe es el trazado manual por cuadro del LARS y sus dos
+longitudes (`bordeCm` y `cuerdaCm`), que serían los insumos.
+
+### L19-j · La limpieza de TC-1023 rescataba TRES nodos de la columna y son SEIS
+**Lo destapó la banda de este lote y es PREEXISTENTE.** TC-1023 cierra la vista de la izquierda y
+después **destruye los paneles** para rearmar la vista A con el prefijo vacío —si no, los casos que
+siguen buscan `cine-med` pelado y revientan—. Antes de ese `removeChild` rescata al nivel del modal
+`d2-cajon`, `cine-dop-slot` y `cine-calc`… y **no** los tres paneles de resultado, que viven en la
+columna de una vista **desde el lote 17 (TAREA 2)**. El overlay se construye **una sola vez**, así
+que esos tres nodos **no vuelven nunca**: a partir de ahí `getElementById('cine-simp-uni')` devuelve
+`null` y sus pintores salen en silencio por su propia guarda.
+**Medido, y es lo que lo vuelve preexistente**: con el **mismo** archivo de casos y sólo el
+`index.html` distinto, **TC-1099, TC-1100 y TC-1101 fallan IGUAL en ese mismo lote contra
+`f25d816`**. El hueco no lo abrió este lote; lo que este lote hizo fue destaparlo, porque sus dos
+casos nuevos miden justamente esos nodos.
+**Arreglado en el caso y no en la app**: la lista de rescate pasa de tres a **seis** ids. Con eso
+TC-1099, TC-1100, TC-1101, TC-1102 y TC-1104 pasan **9/9** corridos junto a TC-1023.
+⚠️ **Y LA LECCIÓN QUEDA ESCRITA PARA LA PRÓXIMA**: todo nodo único que se mude a la columna de una
+vista tiene que entrar en esa lista. Hoy son seis; el día que se agregue un séptimo panel a la
+columna, este caso vuelve a destruirlo en silencio.
+
+### L19-i · CERRADO por esta tanda
+- **El resultado del Simpson y del volumen de la AI invisible en una de las dos vistas.** Cerrado
+  con el espejo por vista (TAREA 1).
+- **Las rayas de los discos sobresaliendo del contorno**, en el Simpson **y** en el volumen de la AI.
+  Cerrado con `_simpDiamTramos` y `_simpRayas` (TAREA 2). La duda del médico —«en Simpson pasaba lo
+  mismo y no sé si se corrigió»— era **cierta**: el bucle estaba copiado en los dos pintores y el
+  defecto era idéntico.
+- **El círculo del biplano de la AI que se quedaba rojo con el valor ya cargado, y el segundo toque
+  que lo borraba.** Cerrado en dos capas (TAREA 3).
+- **El texto de «Severidad IAo (orientativo)» cortado.** Cerrado (TAREA 5).

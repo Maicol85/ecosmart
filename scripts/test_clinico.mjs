@@ -161373,7 +161373,14 @@ caso('TC-1023', 'P13 (1a a 1i): el visor arranca con «+ Vista» y «Cerrar» ar
          el overlay se construye UNA sola vez, o sea que no vuelven nunca. Medido: el cajon 2D
          desaparecia del documento y TC-1027 media sobre una tabla que no existia. */
       const _modalRes = document.getElementById('cine-modal');
-      if (_modalRes) ['d2-cajon', 'cine-dop-slot', 'cine-calc'].forEach(id => {
+      /* LOTE 19: LA LISTA ESTABA INCOMPLETA, y lo destapo la banda de este lote. Los TRES
+         paneles de resultado -- la tabla del Simpson, el cruce A x B y la tabla del volumen de la
+         AI -- viven en la columna de una vista desde el lote 17 (TAREA 2) y NO estaban en este
+         rescate: el removeChild de abajo se los llevaba puestos y el overlay no los vuelve a
+         crear. Medido contra el arbol anterior: TC-1099, TC-1100 y TC-1101 fallan IGUAL en este
+         mismo lote, asi que el hueco es PREEXISTENTE y no de este lote. */
+      if (_modalRes) ['d2-cajon', 'cine-dop-slot', 'cine-calc',
+                      'cine-simp-uni', 'cine-biplano', 'cine-aiv-uni'].forEach(id => {
         const n = document.getElementById(id); if (n) _modalRes.appendChild(n); });
       const cc = document.getElementById('cine-paneles');
       if (cc && !document.getElementById('cine-panel')) {
@@ -170932,6 +170939,21 @@ caso('TC-1102', 'Lote 19 (TAREA 1): el resultado compartido del Simpson y del vo
       const vis = n => { if (!n) return false; if (n.offsetParent === null) return false;
         const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
       __t.limpiar(); imgVaciar();
+      /* LA ESCENA SE DECLARA Y NO SE HEREDA: los casos corren en UNA pagina, asi que el overlay
+         puede llegar maximizado, con la columna escondida o con dos vistas de un caso anterior --
+         y eso cambia el TAMAÑO del canvas, o sea las coordenadas de lo trazado, y puede dejar un
+         panel sin renderizar. Lo destapo la banda: aislado pasaba y en su lote no. Se cierra el
+         visor y se le sacan las dos clases antes de abrir. */
+      try { cineCerrar(); } catch (e) {}
+      await esp(300);
+      try { const ov0 = g('cine-ov');
+        if (ov0) { ov0.classList.remove('cine-max'); ov0.classList.remove('cine-sinpanel'); } } catch (e) {}
+      /* Y el ancho de escritorio que otro caso pudo dejar puesto con !important: cambia el ancho
+         del canvas, o sea las coordenadas de lo trazado. */
+      try { const cp0 = g('cine-paneles');
+        if (cp0) { cp0.style.removeProperty('flex-direction');
+          Array.prototype.forEach.call(cp0.children, x => x.style.removeProperty('display')); } } catch (e) {}
+      await esp(140);
       const sv = (id, v) => { const e = g(id); if (e) { e.value = v;
         e.dispatchEvent(new Event('input', { bubbles:true })); } };
       sv('peso','70'); sv('talla','170');
@@ -170952,7 +170974,14 @@ caso('TC-1102', 'Lote 19 (TAREA 1): el resultado compartido del Simpson y del vo
       await esp(240);
       _cineAbrir([mk('A4C-fix'), mk('A2C-fix')]);
       await esp(460);
-      if (!_medOn) g('cine-medir').click();
+      /* /!/ EL PREFIJO DE LA VISTA A SE LEE, NO SE SUPONE, y esto lo destapo la banda: TC-1023
+         CIERRA la vista de la izquierda y no limpia, asi que la que queda es _vistaA con prefijo
+         b-. Un g(pA + 'cine-medir') pelado apunta entonces a un panel que no existe, la herramienta
+         nunca se elige y el caso mide sobre un panel sin renderizar. Es la misma leccion que
+         vistaBAbrir dejo escrita: hay dos lugares, el vacio y el b-, y el que queda puede ser
+         cualquiera. */
+      const pA = (_vistaA && _vistaA.pfx) ? _vistaA.pfx : '';
+      if (!_medOn) g(pA + 'cine-medir').click();
       await esp(300);
       const pr = vistaBAbrir();
       await esp(700);
@@ -170965,12 +170994,21 @@ caso('TC-1102', 'Lote 19 (TAREA 1): el resultado compartido del Simpson y del vo
          columna de la B no renderiza y el espejo NO corresponde -el nodo viaja con la vista que
          se ve, que es la conducta correcta-. Lo que esta tanda arregla es el reparto con las DOS
          columnas a la vista, asi que la escena las fuerza con el ayudante del arnes. */
+      /* ANCHO DE ESCRITORIO: se DESHACE. __t.anchoDesktop pone flex-direction:row y display:flex
+         con !important sobre #cine-paneles y sus hijos, y eso SOBREVIVE al caso: los que siguen
+         reciben los dos paneles a media pantalla, o sea un canvas mas angosto -- lo que cambia las
+         coordenadas de lo trazado y el numero medido. Lo destapo la banda: TC-1104 daba 191,3
+         donde aislado da 188,5. Es una fuga de ESTE caso y se limpia aca. */
+      const _desDesktop = () => { try { const c = g('cine-paneles'); if (!c) return;
+        c.style.removeProperty('flex-direction');
+        Array.prototype.forEach.call(c.children, x => x.style.removeProperty('display'));
+      } catch (e) {} };
       __t.anchoDesktop();
       try { _vSlotSync(); } catch (e) {}
       await esp(360);
       ex.push(['(DENOM A) las dos vistas estan abiertas y las dos columnas renderizan',
-        !!_vistaB && vis(g('cine-col')) && vis(g('b-cine-col')),
-        'B=' + String(!!_vistaB) + ' colA=' + String(vis(g('cine-col'))) + ' colB=' + String(vis(g('b-cine-col')))]);
+        !!_vistaB && vis(g(pA + 'cine-col')) && vis(g('b-cine-col')),
+        'B=' + String(!!_vistaB) + ' colA=' + String(vis(g(pA + 'cine-col'))) + ' colB=' + String(vis(g('b-cine-col')))]);
       if (!_vistaB) return { extra: ex };
       const pB = _vistaB.pfx;
       const trazarEn = async (pfx, pts) => {
@@ -170991,12 +171029,18 @@ caso('TC-1102', 'Lote 19 (TAREA 1): el resultado compartido del Simpson y del vo
       const enB = () => Array.prototype.slice.call(document.querySelectorAll('#' + pB + 'cine-panel [data-med-res-esp]'));
 
       /* == (A) SIMPSON: el par en la vista A y la OTRA ventana en la B ======================= */
-      g('cine-med-simp').click(); await esp(300);
+      /* Y la HERRAMIENTA se asegura en vez de confiar en un clic: con la de otro caso puesta, el
+         panel de resultado no se dibuja -su compuerta pregunta por medHerr- y el caso mide sobre
+         nada. */
+      const aseg = (pfx, h) => { try { _vCon(_vTodas().filter(V => V.pfx === pfx)[0] || _V,
+        () => { if (_medHerr !== h) medHerramienta(h); }); } catch (e) {} };
+      g(pA + 'cine-med-simp').click(); await esp(300);
       const bs = g(pB + 'cine-med-simp'); if (bs) bs.click();
       await esp(300);
+      aseg(pA, 'simpson'); aseg(pB, 'simpson'); await esp(260);
       for (const W of [210, 170]) {
-        await trazarEn('', tri(W, 150));
-        const L = document.querySelector('#cine-panel [data-simp-listo]')
+        await trazarEn(pA, tri(W, 150));
+        const L = document.querySelector('#' + pA + 'cine-panel [data-simp-listo]')
           || document.querySelector('[data-simp-listo]');
         if (L) L.click();
         await esp(260);
@@ -171015,7 +171059,10 @@ caso('TC-1102', 'Lote 19 (TAREA 1): el resultado compartido del Simpson y del vo
       const uni = g('cine-simp-uni'), bip = g('cine-biplano');
       ex.push(['(DENOM B) hay resultado que mostrar: el canonico esta visible y en una columna',
         !!uni && vis(uni) && !!uni.closest('.cine-col-der'),
-        'visible=' + String(!!uni && vis(uni)) + ' col=' + (uni && uni.closest('.cine-col-der') ? uni.closest('.cine-col-der').id : 'NO')]);
+        'existe=' + String(!!uni) + ' padre=' + (uni && uni.parentElement ? uni.parentElement.id : '-') +
+        ' visible=' + String(!!uni && vis(uni)) +
+        ' | pA=[' + pA + '] pB=[' + pB + '] vistas=' + _vTodas().map(V => '[' + V.pfx + ']' +
+          V.medHerr + ':' + (V.simp ? V.simp.pares.map(x => x ? Object.keys(x).filter(k => x[k]).length : 0).join('+') : '-')).join(' ')]);
       const espB = enB();
       ex.push(['(A1) la vista que NO tiene el nodo canonico recibe su espejo, y se VE',
         espB.length >= 2 && espB.every(e => vis(e)),
@@ -171047,6 +171094,9 @@ caso('TC-1102', 'Lote 19 (TAREA 1): el resultado compartido del Simpson y del vo
          en cuya columna esta el boton que se toco. Contando solo la A, el caso daba rojo sobre un
          espejo que SI habia actuado, en la B. Lo que esta condicion prueba es que un boton sin id
          llega al mismo dueño que el canonico. */
+      /* El texto del panel del Simpson, con el par TODAVIA completo: mas abajo (A5) descarta
+         un par y esa frase deja de dibujarse. Se afirma en (D2). */
+      const txtSimpB = (g(pB + 'cine-med-barra') || {}).textContent || '';
       const parTot = () => _vTodas().map(V => V.simp
         ? V.simp.pares.map(p => p ? Object.keys(p).filter(k => p[k]).length : 0).join('+') : '-').join('|');
       const antesPares = parTot();
@@ -171058,13 +171108,14 @@ caso('TC-1102', 'Lote 19 (TAREA 1): el resultado compartido del Simpson y del vo
         'habia=' + String(!!reset) + ' antes=' + antesPares + ' despues=' + despuesPares]);
 
       /* == (B) VOLUMEN DE LA AI: la misma propiedad ========================================= */
-      g('cine-med-aiv').click(); await esp(300);
+      g(pA + 'cine-med-aiv').click(); await esp(300);
       const ba = g(pB + 'cine-med-aiv'); if (ba) ba.click();
       await esp(300);
+      aseg(pA, 'aivol'); aseg(pB, 'aivol'); await esp(260);
       const listoEn = pfx => document.querySelector('#' + pfx + 'cine-panel [data-aiv-listo]')
         || document.querySelector('[data-aiv-listo]');
-      await trazarEn('', tri(205, 150));
-      const l1 = listoEn(''); if (l1) l1.click();
+      await trazarEn(pA, tri(205, 150));
+      const l1 = listoEn(pA); if (l1) l1.click();
       await esp(300);
       const v2 = document.querySelector('#' + pB + 'cine-panel [data-aiv-vent="a2c"]')
         || document.querySelector('[data-aiv-vent="a2c"]');
@@ -171090,10 +171141,10 @@ caso('TC-1102', 'Lote 19 (TAREA 1): el resultado compartido del Simpson y del vo
 
       /* == (C) SIN NINGUNA COLUMNA A LA VISTA: el respaldo al nivel del modal =============== */
       cinePanelToggle(); await esp(360);
-      const sinCol = !vis(g('cine-col')) && !vis(g(pB + 'cine-col'));
+      const sinCol = !vis(g(pA + 'cine-col')) && !vis(g(pB + 'cine-col'));
       const visibles = esps().filter(e => vis(e));
       ex.push(['(C1 DENOM) con la columna escondida ninguna de las dos renderiza',
-        sinCol, 'colA=' + String(vis(g('cine-col'))) + ' colB=' + String(vis(g(pB + 'cine-col')))]);
+        sinCol, 'colA=' + String(vis(g(pA + 'cine-col'))) + ' colB=' + String(vis(g(pB + 'cine-col')))]);
       ex.push(['(C2) y el resultado NO queda invisible: cae al nivel del modal y se ve',
         visibles.length >= 1 && visibles.every(e => e.parentElement && e.parentElement.id === 'cine-modal'),
         'n=' + visibles.length + ' ' + visibles.map(e => e.id + '@' + (e.parentElement ? e.parentElement.id : '?')).join(' ')]);
@@ -171108,12 +171159,15 @@ caso('TC-1102', 'Lote 19 (TAREA 1): el resultado compartido del Simpson y del vo
         txtB.indexOf('en este mismo panel') > -1 && txtB.indexOf('resultado esta en la columna') < 0 &&
         txtB.indexOf('resultado está en la columna') < 0,
         txtB.slice(0, 180)]);
-      g('cine-med-simp').click(); await esp(320);
-      const bs2 = g(pB + 'cine-med-simp'); if (bs2) bs2.click();
-      await esp(380);
-      const txtB2 = (g(pB + 'cine-med-barra') || {}).textContent || '';
+      /* HUECO QUE EL BARRIDO DESTAPO: el texto del Simpson se captura ARRIBA, con el par
+         todavia completo. Aca abajo (A5) ya apreto Empezar de nuevo y descarto un par, asi que
+         la rama que nombra el resultado NO se dibuja y la condicion pasaba SOBRE NADA -- una
+         mutacion que devolvia la frase vieja sobrevivia sobre un texto que no estaba. */
+      ex.push(['(D2 DENOM) el panel del Simpson dijo algo del par completo: hay texto que medir',
+        txtSimpB.indexOf('Par completo') > -1, txtSimpB.slice(0, 180)]);
       ex.push(['(D2) y el del Simpson tampoco manda a «el panel de medidas» de la otra columna',
-        txtB2.indexOf('en el panel de medidas') < 0, txtB2.slice(0, 180)]);
+        txtSimpB.indexOf('en el panel de medidas') < 0 &&
+        txtSimpB.indexOf('en este mismo panel') > -1, txtSimpB.slice(0, 180)]);
 
       /* == (E) UNA SOLA VISTA: nada se espeja, que es el control negativo =================== */
       vistaCerrarUna(_vistaB); await esp(460);
@@ -171122,6 +171176,7 @@ caso('TC-1102', 'Lote 19 (TAREA 1): el resultado compartido del Simpson y del vo
       return { extra: ex };
     } finally {
       window.alert = aOrig;
+      try { _desDesktop(); } catch (e) {}
       try { cineCerrar(); } catch (e) {}
       try { limpiarCampos(true); } catch (e) {}
     }
@@ -171212,6 +171267,38 @@ caso('TC-1103', 'Lote 19 (TAREA 2): las rayas de los discos se recortan al inter
       ex.push(['(C2) y ese dueño dibuja de un cruce al otro, no centrado en el eje',
         sr.indexOf('t.lo') > -1 && sr.indexOf('t.hi') > -1 && sr.indexOf('/ 2') < 0,
         sr.replace(/\\s+/g, ' ').slice(0, 200)]);
+      /* == (D) LO QUE EL DIBUJANTE DIBUJA DE VERDAD, interceptando sus llamadas al canvas =====
+         HUECO QUE EL BARRIDO DESTAPO: todo lo de arriba mide _simpDiamTramos y una
+         reimplementacion de la geometria, asi que una mutacion DENTRO de _simpRayas -que dibuja
+         de -|hi| a +|hi|, simetrica y con el largo mal- pasaba en verde. Lo unico que lo caza es
+         mirar las coordenadas que el dibujante le pide al canvas. */
+      const trazos = pts => {
+        const eje = _simpEje(pts);
+        const T = _simpDiamTramos(pts, eje, N);
+        const seg = []; let cur = null;
+        const fake = { beginPath() { cur = {}; },
+          moveTo(x, y) { if (cur) cur.a = { x:x, y:y }; },
+          lineTo(x, y) { if (cur) cur.b = { x:x, y:y }; },
+          stroke() { if (cur && cur.a && cur.b) seg.push(cur); cur = null; } };
+        _simpRayas(fake, { pts: pts, eje: eje, diam: T.map(t => t.d) }, 1);
+        return { seg: seg, T: T };
+      };
+      const RR = trazos(P.asi);
+      const conD = RR.T.filter(t => t.d > 0);
+      const cerrAsi = P.asi.concat([P.asi[0]]);
+      let fueraDib = 0, largoMal = 0;
+      RR.seg.forEach((sg, i2) => {
+        [sg.a, sg.b].forEach(q => { if (!(dentro(cerrAsi, q) || borde(cerrAsi, q, 1.2))) fueraDib++; });
+        const L = Math.hypot(sg.b.x - sg.a.x, sg.b.y - sg.a.y);
+        if (conD[i2] && Math.abs(L - conD[i2].d) > 0.01) largoMal++;
+      });
+      ex.push(['(D1 DENOM) el dibujante pidio al canvas una raya por disco con diametro',
+        RR.seg.length === conD.length && RR.seg.length > 5,
+        'rayas=' + RR.seg.length + ' discos con diametro=' + conD.length]);
+      ex.push(['(D2) las rayas que DIBUJA caen dentro del contorno, las dos puntas de cada una',
+        fueraDib === 0, 'extremos fuera=' + fueraDib]);
+      ex.push(['(D3) y cada raya dibujada mide exactamente el diametro de su disco',
+        largoMal === 0, 'rayas con el largo mal=' + largoMal]);
       return { extra: ex };
     } finally { }
   })();
@@ -171239,16 +171326,46 @@ caso('TC-1104', 'Lote 19 (TAREA 3): el color del circulo se refresca al tocar, a
       const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
       const mk = n => ({ nombre:n, cuadros:8, d:{ frags:[jpg], cols:600, filas:500, msCuadro:40, regiones:REG } });
       __t.limpiar(); imgVaciar();
+      /* LA ESCENA SE DECLARA Y NO SE HEREDA: los casos corren en UNA pagina, asi que el overlay
+         puede llegar maximizado, con la columna escondida o con dos vistas de un caso anterior --
+         y eso cambia el TAMAÑO del canvas, o sea las coordenadas de lo trazado, y puede dejar un
+         panel sin renderizar. Lo destapo la banda: aislado pasaba y en su lote no. Se cierra el
+         visor y se le sacan las dos clases antes de abrir. */
+      try { cineCerrar(); } catch (e) {}
+      await esp(300);
+      try { const ov0 = g('cine-ov');
+        if (ov0) { ov0.classList.remove('cine-max'); ov0.classList.remove('cine-sinpanel'); } } catch (e) {}
+      /* Y el ancho de escritorio que otro caso pudo dejar puesto con !important: cambia el ancho
+         del canvas, o sea las coordenadas de lo trazado. */
+      try { const cp0 = g('cine-paneles');
+        if (cp0) { cp0.style.removeProperty('flex-direction');
+          Array.prototype.forEach.call(cp0.children, x => x.style.removeProperty('display')); } } catch (e) {}
+      await esp(140);
       const sv = (id, v) => { const e = g(id); if (e) { e.value = v;
         e.dispatchEvent(new Event('input', { bubbles:true })); } };
       sv('peso','70'); sv('talla','170');
+      /* Los trazados de la AI de un caso anterior se descartan ANTES de abrir: _aivVolBi los lee
+         y daria un biplano que esta escena no midio -- la banda lo mostro con un 191,3 donde
+         aislado da 188,5. */
+      try { _vTodas().forEach(V => { if (V && V.aiv) V.aiv = null; }); } catch (e) {}
       _cineAbrir([mk('A4C-fix')]);
       await esp(440);
-      if (!_medOn) g('cine-medir').click();
+      /* /!/ EL PREFIJO DE LA VISTA A SE LEE, NO SE SUPONE, y esto lo destapo la banda: TC-1023
+         CIERRA la vista de la izquierda y no limpia, asi que la que queda es _vistaA con prefijo
+         b-. Un g(pA + 'cine-medir') pelado apunta entonces a un panel que no existe, la herramienta
+         nunca se elige y el caso mide sobre un panel sin renderizar. Es la misma leccion que
+         vistaBAbrir dejo escrita: hay dos lugares, el vacio y el b-, y el que queda puede ser
+         cualquiera. */
+      const pA = (_vistaA && _vistaA.pfx) ? _vistaA.pfx : '';
+      if (!_medOn) g(pA + 'cine-medir').click();
       await esp(320);
-      g('cine-med-aiv').click(); await esp(320);
+      g(pA + 'cine-med-aiv').click(); await esp(320);
+      /* La herramienta se ASEGURA: con otra puesta, _aivUniPintar esconde la tabla -su compuerta
+         pregunta por medHerr- y el circulo no existe en el documento. */
+      try { if (_medHerr !== 'aivol') medHerramienta('aivol'); } catch (e) {}
+      await esp(280);
       const trazar = async pts => {
-        const cv = g('cine-med'); if (!cv) return false;
+        const cv = g(pA + 'cine-med'); if (!cv) return false;
         const ac = (x,y) => { const r = cv.getBoundingClientRect();
           return { clientX: r.left + x*(r.width/cv.width), clientY: r.top + y*(r.height/cv.height) }; };
         cv.dispatchEvent(new MouseEvent('mousedown', Object.assign({bubbles:true}, ac(pts[0].x,pts[0].y))));
@@ -171309,9 +171426,12 @@ caso('TC-1104', 'Lote 19 (TAREA 3): el color del circulo se refresca al tocar, a
          el que el segundo toque borraba. */
       circ().click(); await esp(460);
       const cargado = (g('ai_vol') || {}).value;
+      /* HUECO QUE EL BARRIDO DESTAPO: se TOCA el boton y no se llama a la funcion. Llamando a
+         medCircTocar a mano, la mutacion que le saca al OYENTE el estado pintado pasaba en
+         verde -- el oyente es justo la pieza que lee el aria-pressed y lo pasa. */
       const b0 = circ(); if (b0) b0.setAttribute('aria-pressed', 'false');
-      await medCircTocar('aiv.bi', false);
-      await esp(420);
+      if (b0) b0.click();
+      await esp(460);
       ex.push(['(D1) un circulo que se VE rojo sobre un valor ya cargado NO borra nada del informe',
         cargado !== '' && (g('ai_vol') || {}).value === cargado,
         'antes=' + cargado + ' despues=' + String((g('ai_vol') || {}).value)]);
@@ -171417,13 +171537,42 @@ caso('TC-1106', 'Lote 19 (TAREA 5): la fila «Severidad IAo (orientativo)» del 
                    { ux:4, uy:7, dx:0.004, dy:-0.5, ry0:420, rvy:0, x0:0, y0:250, x1:600, y1:500, tipo:2 }];
       const mk = n => ({ nombre:n, cuadros:8, d:{ frags:[jpg], cols:600, filas:500, msCuadro:40, regiones:REG } });
       __t.limpiar(); imgVaciar();
+      /* LA ESCENA SE DECLARA Y NO SE HEREDA: los casos corren en UNA pagina, asi que el overlay
+         puede llegar maximizado, con la columna escondida o con dos vistas de un caso anterior --
+         y eso cambia el TAMAÑO del canvas, o sea las coordenadas de lo trazado, y puede dejar un
+         panel sin renderizar. Lo destapo la banda: aislado pasaba y en su lote no. Se cierra el
+         visor y se le sacan las dos clases antes de abrir. */
+      try { cineCerrar(); } catch (e) {}
+      await esp(300);
+      try { const ov0 = g('cine-ov');
+        if (ov0) { ov0.classList.remove('cine-max'); ov0.classList.remove('cine-sinpanel'); } } catch (e) {}
+      /* Y el ancho de escritorio que otro caso pudo dejar puesto con !important: cambia el ancho
+         del canvas, o sea las coordenadas de lo trazado. */
+      try { const cp0 = g('cine-paneles');
+        if (cp0) { cp0.style.removeProperty('flex-direction');
+          Array.prototype.forEach.call(cp0.children, x => x.style.removeProperty('display')); } } catch (e) {}
+      await esp(140);
       _cineAbrir([mk('dop-fix')]);
       await esp(440);
-      if (!_medOn) g('cine-medir').click();
+      /* /!/ EL PREFIJO DE LA VISTA A SE LEE, NO SE SUPONE, y esto lo destapo la banda: TC-1023
+         CIERRA la vista de la izquierda y no limpia, asi que la que queda es _vistaA con prefijo
+         b-. Un g(pA + 'cine-medir') pelado apunta entonces a un panel que no existe, la herramienta
+         nunca se elige y el caso mide sobre un panel sin renderizar. Es la misma leccion que
+         vistaBAbrir dejo escrita: hay dos lugares, el vacio y el b-, y el que queda puede ser
+         cualquiera. */
+      const pA = (_vistaA && _vistaA.pfx) ? _vistaA.pfx : '';
+      if (!_medOn) g(pA + 'cine-medir').click();
       await esp(320);
       medHerramienta('vel'); await esp(280);
-      const ba = g('cine-est-ao'); if (ba) ba.click();
+      /* dopModo ALTERNA -- E.modo pasa a null si ya era esa estructura-- asi que un clic a secas
+         sobre la que otro caso dejo abierta la CIERRA, y la tabla sale con cero filas. Es la
+         trampa que esta casa documenta para d2Modo y dopModo, y la banda la volvio a cobrar. Se
+         ASEGURA el modo en vez de alternarlo. */
+      try { if (_dopEstado().modo !== 'ao') { const ba = g(pA + 'cine-est-ao');
+        if (ba) ba.click(); else dopModo('ao'); } } catch (e) {}
       await esp(320);
+      try { if (_dopEstado().modo !== 'ao') { dopModo('ao'); _dopRender(); } } catch (e) {}
+      await esp(260);
       const E = _dopEstado(); E.ao.pht = 320; E.ao.vmax = 4.1;
       _dopRender(); await esp(300);
       const caj = g('cine-dop-slot');
@@ -171469,7 +171618,7 @@ caso('TC-1106', 'Lote 19 (TAREA 5): la fila «Severidad IAo (orientativo)» del 
       /* EN CELULAR: la columna es mas angosta y el texto tampoco se puede perder. */
       const ovv = g('cine-ov');
       const anchoAntes = ovv ? ovv.style.width : '';
-      const col = g('cine-col');
+      const col = g(pA + 'cine-col');
       if (col) col.style.width = '240px';
       _dopRender(); await esp(300);
       const sev2 = Array.prototype.slice.call(g('cine-dop-slot').querySelectorAll('tbody tr'))

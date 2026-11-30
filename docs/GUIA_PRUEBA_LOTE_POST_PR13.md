@@ -662,3 +662,98 @@ uno con la apical de cuatro cámaras y otro con la de dos.
 20. ⚠️ **EL VOLUMEN MONOPLANAR DE LA AI TAMPOCO SE CARGA**, por lo mismo: `ai_vol` es un campo
     genérico y el método recomendado para él es el biplano. El biplano **sí** se carga. Si querés
     que un monoplanar auricular también se pueda, hay que decidir con qué marca sale en el papel.
+
+---
+
+## Lote 19 (2026-11-30) — cinco pasos, uno por tarea
+
+Cada paso se hace **de a uno** y se marca. Todo en `ecosmart.ceibomed.com` con el sello
+**`v20261130-0128`** en el pie.
+
+### L19-1 · El resultado se ve en las dos vistas (TAREA 1)
+
+1. Abrí un cineloop apical, tocá **«Medir»** y elegí **«Simpson»**.
+2. Tocá **«➕ Vista»** y abrí un segundo cineloop apical. Tocá **«Medir»** también en esa vista.
+3. En la vista de la izquierda trazá la **diástole** y la **sístole** de la **A4C** (tocá «Listo»
+   después de cada una).
+4. En la vista de la derecha elegí la ventana **A2C** en el selector de arriba y trazá su par.
+5. **Mirá las dos columnas de medidas, la de la izquierda y la de la derecha.**
+   ✅ La tabla de resultados y el recuadro del **Simpson biplano** tienen que estar en **las dos**,
+   con **los mismos números**.
+   ❌ Antes estaban sólo en la columna de la izquierda, y el panel de la derecha decía «el resultado
+   está junto a la tabla, en el panel de medidas» sin que hubiera ninguna.
+6. Leé el renglón del panel de la vista de la **derecha**: tiene que decir **«en este mismo panel»**
+   y no «en la columna».
+7. Tocá **«Empezar de nuevo»** en la tabla de la columna de la **derecha**.
+   ✅ Tiene que funcionar igual que el de la izquierda.
+8. Repetí todo con **«Volumen AI»** en vez de Simpson: una ventana en cada vista.
+   ✅ La tabla del volumen de la AI, con su fila **Biplano** y su columna **mL/m²**, en las dos
+   columnas.
+9. Poné el visor en **pantalla completa** y tocá el botón que **esconde la columna** de medidas.
+   ✅ El resultado tiene que seguir viéndose, **debajo de la imagen**. (Antes desaparecía del todo.)
+10. Volvé a mostrar la columna.
+    ✅ El resultado vuelve a las columnas y **no queda una copia debajo de la imagen**.
+11. Cerrá una de las dos vistas.
+    ✅ El resultado se sigue viendo en la que queda, **sin duplicarse**.
+
+### L19-2 · Las rayas de los discos, dentro del contorno (TAREA 2)
+
+1. Con **«Volumen AI»** activo, trazá el borde de una aurícula **asimétrica** —un lado más recto y
+   el otro más panzón—, que es donde se veía.
+2. **Mirá las rayas de los discos.**
+   ✅ Ninguna raya puede asomar **por fuera** del contorno que trazaste. Cada una va de un borde al
+   otro.
+   ❌ Antes se iban del contorno por el lado panzón, hasta medio centímetro de pantalla.
+3. Mirá el **número** del volumen antes y después de este lote sobre el mismo trazado.
+   ✅ Tiene que ser **el mismo**: esto cambia el dibujo y no la medición.
+4. Repetí con **«Simpson»**, trazando un ventrículo asimétrico.
+   ✅ Lo mismo: las rayas dentro del contorno.
+
+### L19-3 · El círculo: el color y el toque (TAREA 3)
+
+1. Con las **dos** ventanas del **volumen de la AI** medidas, mirá el círculo de la fila
+   **Biplano**.
+   ✅ Con el campo **«Volumen AI (ml)»** de la app vacío, el círculo está **rojo**.
+2. Tocá el círculo **una** vez.
+   ✅ Sale el aviso verde, el valor entra en el campo de la app **y el círculo pasa a VERDE en el
+   acto**.
+   ❌ Antes el valor entraba y el círculo **se quedaba rojo**, así que uno volvía a tocarlo — y ese
+   segundo toque lo **borraba** diciendo «se borró del informe».
+3. Andá a la pestaña **AI/VI**, cambiá el valor de «Volumen AI (ml)» a mano y volvé al visor.
+   ✅ El círculo está **rojo** otra vez, con el renglón chico **«en la app: X»** debajo.
+4. Borrá ese campo en la app y volvé.
+   ✅ Rojo.
+5. Tocá el círculo.
+   ✅ Carga el valor y queda verde.
+6. Tocá el círculo **verde**.
+   ✅ Esto **sí** lo saca del informe, y lo dice: es la conducta de siempre y **no se cambió**. El
+   número sigue en la tabla del visor.
+7. Cerrá el visor y volvé a abrirlo.
+   ✅ El color del círculo tiene que coincidir con lo que el campo de la app tiene **ahora**.
+8. Hacé lo mismo con **cualquier círculo del cajón 2D y del cajón Doppler** —por ejemplo el del
+   TAPSE o el del Diam TSVI—: la regla es la misma para los veintiséis.
+
+### L19-4 · El eje del biplano (TAREA 4 — sólo para leer)
+
+1. En la tabla del **volumen de la AI**, tocá el **ⓘ** de notas de método.
+2. Leé la frase del eje largo.
+   ✅ Tiene que empezar con **«Criterio de la aplicación:»**.
+   ✅ Y **no** puede nombrar ninguna guía ni ningún autor en esa frase.
+3. Al final del globo sigue la línea **«Fuente: Lang y cols., J Am Soc Echocardiogr 2015.»**, que
+   respalda las **otras** notas.
+4. **Decisión tuya, pendiente:** la guía define la longitud de la aurícula como la **más corta** de
+   los dos ejes y esta aplicación usa la **más larga**. El cálculo **no se cambió**. El impacto
+   medido y la propuesta están en `docs/PENDIENTES.md` → **L19-d**.
+
+### L19-5 · El texto de «Severidad IAo (orientativo)» (TAREA 5)
+
+1. Abrí el cajón **Doppler**, elegí la válvula **aórtica** y cargá el **THP IAo** (por ejemplo 320).
+2. Mirá la fila **«Severidad IAo»**.
+   ✅ El valor se lee **completo**: «Moderada (orientativo)», sin cortarse y sin partir ninguna
+   palabra por la mitad.
+   ❌ Antes salía «moderada (orientativo…» y parecía que había más texto escondido.
+3. Mirá las filas de **número** de la misma tabla —Vmax VAo, Grad Máx, THP IAo—.
+   ✅ Tienen que verse **exactamente igual que antes**: el número grande, su unidad chica al lado y
+   los botones a la derecha.
+4. Repetí en el **celular**, o angostando la ventana.
+   ✅ El texto sigue entero.

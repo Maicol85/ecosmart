@@ -5498,3 +5498,90 @@ ALTA**, las cuatro la línea base exacta.
 `docs/mapa/tests-fichas-1029.md` · **guía manual:** `docs/GUIA_PRUEBA_PR5.md` (17 pasos) ·
 **sondas:** `scripts/_probe_pr5.mjs` y `scripts/_probe_pr5b.mjs` (cada una con su cuerpo aparte) ·
 **barrido:** `scripts/_mut_pr5.py`.
+
+---
+
+## Lote 19 (2026-11-30) — el resultado en cada vista, las rayas dentro del contorno, el color del círculo y el texto cortado
+
+**Sello** `v20261130-0128` · **md5** `0f7d4222` · **200.180** líneas · **14,40 MB**
+**Línea base** `f25d816` (cierre del lote 18, md5 `2224da23`, 199.814 líneas).
+**Commits**: `b4f5ffb` (el código de las tareas 1, 2, 3 y 5) · `3e24b3a` (los cinco casos y el
+barrido) · `7117f55` (el sello) · el de la documentación. **Sin push: lo corre Maicol.**
+
+**Cinco tareas; la 4 es sólo lectura y su único cambio es un texto.** Ningún corte clínico, ningún
+umbral, ninguna fórmula de severidad y **ningún cálculo de volumen** se movió.
+
+1. **El resultado compartido se ve en el panel de CADA vista visible.** Los tres paneles de
+   resultado son nodos únicos que `_vSlotSync` **mueve** a una columna, así que con dos vistas
+   existían en una y no en la otra —medido: 3 contra 0—. Se agrega un **espejo** por vista: un clon
+   del nodo ya pintado, **sin ids**, en cada otra columna que renderiza, y al nivel del modal cuando
+   ninguna renderiza. Los nueve botones pasan a `data-*` delegado, que es lo que los hace funcionar
+   desde un espejo. Los dos textos que decían dónde está el resultado pasan a «en este mismo panel».
+2. **Las rayas de los discos se recortan al contorno**, en el Simpson y en el volumen de la AI. El
+   pintor dibujaba la cuerda **centrada en el eje** y el centro real está en `(lo+hi)/2`: 19 de 40
+   extremos fuera del polígono en un contorno asimétrico y 24 de 40 en uno cóncavo, contra 0 de 40
+   en un triángulo simétrico — por eso los fixtures simétricos de la batería no lo veían.
+   `_simpDiamTramos` publica los dos cruces, `_simpDiametros` delega y `_simpRayas` es el dueño único
+   del dibujo. **Cero cálculos movidos**: la mayor diferencia de largo es cero.
+3. **El color del círculo se refresca y tocar un rojo nunca borra.** `medCircTocar` no repintaba la
+   tabla del volumen de la AI, así que el valor entraba y el círculo se quedaba rojo; viendo rojo el
+   médico volvía a tocar y el segundo toque lo **borraba**. Dos capas: `_medCircRefrescar` como dueño
+   único de las tres superficies —al tocar, al editar el campo en la app y al abrir el visor— y
+   `medCircTocar(campo, pintado)`, que ante un desacuerdo entre lo pintado y lo recalculado **no
+   borra nada**.
+4. **La fórmula del biplano, leída contra Lang 2015** (`folio = hoja`, comprobado en nueve hojas):
+   el **ventrículo** usa el eje más largo y eso es **textual** de su hoja 5 / folio 5; la
+   **aurícula** usa el más largo y su hoja 27 / folio 27 dice **«the shortest of the two long
+   axes»**. **El cálculo NO se tocó**; la frase del globo que lo publicaba pasó a declararse como
+   **criterio de la aplicación**. El impacto medido y la propuesta, en **L19-d**.
+5. **El texto completo de la fila «Severidad IAo (orientativo)».** La columna del valor es el 20 % de
+   340 px con `nowrap` y ese texto mide 188 px a 17: el **65 %** cortado. Un valor que no es un
+   número toma las **dos** celdas de la derecha en letra de 12 px; el número no cambia una propiedad.
+
+**Cobertura.** **TC-1102 a TC-1106**, uno por tarea, los cinco cayendo **0/5** contra `f25d816` con
+el mismo archivo de casos: tres por su **denominador declarado** y dos por **condiciones reales**,
+**ninguno por excepción**. **Ningún caso existente hubo que ADAPTAR**: el único que se tocó es
+**TC-1023**, y no por una condición sino por su **limpieza** —la lista de nodos que rescata antes de
+destruir los paneles estaba incompleta desde el lote 17, y es preexistente: **L19-j**—.
+
+**Barrido.** 22 mutaciones dirigidas, al menos dos por grupo, con las 22 anclas verificadas **antes**
+de correr y emparejando exactamente una vez; cuatro no revierten nada: la aplican **de más**, porque
+las condiciones que las matan son **controles negativos**.
+
+**Verificación.** Semgrep **126 WARNING / 0 ERROR** y celular **38 ALTA**, las dos la línea base
+exacta; sin huérfanos nuevos; **17 de 17** bloques de JS inline parsean. **CERO** `<input>`,
+`<select>` y `<textarea>` nuevos, así que **cero campos guardados nuevos** y las **457** columnas
+quietas por construcción; **cero ids nuevos en el marcado**, y los nueve que el espejo crea no caen
+en ninguno de los **35** barridos destructivos por sufijo o prefijo, verificado uno por uno.
+
+**LA VERIFICACIÓN DE LA BANDA.** **175/180 en CUATRO lotes**, en una sola pasada sobre el árbol
+sellado, con el md5 de `index.html` **idéntico** antes y después (`0f7d4222`) y el pendrive
+`DISK_IMG` **montado**, así que los doce casos que dependen de él **sí** verifican con archivos del
+ecógrafo. La banda son los **180** casos cuyo cuerpo toca el visor, la medición, el círculo, la tabla
+de medidas o el Simpson y el volumen de la AI, seleccionados por el **patrón de su propio cuerpo** y
+no a ojo. **Los demás no se ejecutaron, y se declara**: la orden dice «sólo los tests de lo tocado;
+no la suite completa».
+Los **CUATRO** rojos —**TC-557, TC-899, TC-900 y TC-1078**— están **todos en la lista de rojos
+conocidos que la orden declara**. **Ningún rojo nuevo**, y los cinco casos nuevos en verde.
+⚠️ **Y LA PRIMERA PASADA DIO 170/180 CON NUEVE ROJOS, Y CINCO DE LOS CINCO EXTRA TENÍAN UNA SOLA
+CAUSA QUE ERA PREEXISTENTE.** **TC-1023 destruía los tres paneles de resultado**: cierra la vista de
+la izquierda, rearma la A con el prefijo vacío y antes del `removeChild` rescata al nivel del modal
+**tres** nodos de la columna —`d2-cajon`, `cine-dop-slot` y `cine-calc`— y **no** los tres de
+resultado, que viven ahí **desde el lote 17 (TAREA 2)**. El overlay se construye una sola vez, así
+que no vuelven: a partir de ahí `getElementById('cine-simp-uni')` devuelve `null` y sus pintores
+salen en silencio por su propia guarda. **Medido contra `f25d816` con el mismo archivo de casos:
+TC-1099, TC-1100 y TC-1101 fallan IGUAL en ese mismo lote**, o sea que el hueco es **preexistente** y
+lo que este lote hizo fue destaparlo. Arreglado **en el caso** —la lista pasa de tres a seis ids— y
+con eso los cinco pasan **9/9** junto a TC-1023. Declarado en **L19-j**.
+⚠️ **Y DOS FUGAS DE MIS PROPIAS ESCENAS, LAS DOS DE MEDICIÓN Y NO DE LA APP**: `__t.anchoDesktop()`
+pone `flex-direction:row` y `display:flex` con **`!important`** sobre `#cine-paneles` y **sobrevive al
+caso**, así que los siguientes reciben los dos paneles a media pantalla —un canvas más angosto y
+otras coordenadas de lo trazado: TC-1104 daba **191,3** donde aislado da **188,5**—; se deshace en el
+`finally`. Y el **prefijo de la vista A se LEE y no se supone**, porque un caso que corre después de
+uno que cerró la vista de la izquierda tiene la sobreviviente con prefijo `b-`.
+
+**Dos trampas de esta casa, pagadas otra vez.** Un `nohup` lanzado dentro de una llamada que termina
+**muere con ella** y su log queda en cero bytes; y el relanzamiento dejó **dos barridos a la vez
+sobre el mismo archivo**, que es lo que PR8 ya documenta. Se mataron los dos, se restauró el
+worktree verificando su md5 y se corrió **uno**. Y el guardián del insertador de casos **abortó de
+verdad**: 24 acentos graves para 5 casos.
