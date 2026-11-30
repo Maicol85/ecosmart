@@ -12,6 +12,7 @@ orden original. Nada se resumio, se reescribio ni se borro.
 | `docs/archivo/PENDIENTES_CERRADOS.md` | los **93 bloques cerrados**, cada uno con la fecha y la tanda que lo cerro en su encabezado |
 | `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` | el historial de tandas cerradas que estaba en `CLAUDE.md` |
 | `docs/INVENTARIO_LIMPIEZA_L1.md` | el mapa del reparto y el **manifiesto** con las lineas originales de cada bloque |
+| `docs/RELEVAMIENTO_VISOR_APP.md` | el relevamiento de **solo lectura** del lote 18: fila por fila del visor, su campo de la app, su clase y su duda. Los ids **`L18-1` a `L18-53`** —las 53 filas de clase B, C o D— se referencian desde ahi y desde `docs/relevamiento_visor_app.csv` |
 
 ### Buscar un id
 
