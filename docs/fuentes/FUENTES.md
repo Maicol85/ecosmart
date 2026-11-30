@@ -13265,3 +13265,85 @@ así que esa frase **sí** está respaldada por la hoja 27 / folio 27 y se conse
 | la regla del eje de la AI, en el globo ⓘ | dentro del bloque atribuido a Lang 2015 | «Criterio de la aplicación: …» | sin fuente, declarado |
 | el comentario de `_aivVolBi` | «textual de la guia» | corregido, con el folio de lo que la guía sí dice | 27 / 27 |
 | el comentario de `_simpCalcular` | «textual de la guía» | igual, con su folio | 5 / 5 |
+
+## El lote 20 (2026-11-30) — el momento del ciclo de cada trazado del strain auricular
+
+**Badano LP, Kolias TJ, Muraru D y cols.** *Standardization of left atrial, right ventricular, and
+right atrial deformation imaging using two-dimensional speckle tracking echocardiography: a
+consensus document of the EACVI/ASE/Industry Task Force to standardize deformation imaging.*
+**Eur Heart J Cardiovasc Imaging 2018;19(6):591-600.**
+
+Archivo: `~/Desktop/EcoSmart_Biblioteca_Fuentes/17- Doppler tisular y strain/ehjcimaging_19_6_591.pdf`
+(10 hojas).
+
+**REGLA DE FOLIO: `folio = hoja + 590`**, comprobada en el borde impreso de **las diez hojas** —591,
+592, 593, 594, 595, 596, 597, 598, 599 y 600—, no deducida de dos. Las hojas que esta tanda usa son
+la **3 (folio 593)** y la **4 (folio 594)**.
+
+### Lo leído, literal
+
+**Hoja 3 / folio 593**, sección «Definition of end-diastole and onset of atrial contraction», en sus
+recomendaciones del grupo de trabajo:
+
+> «End-diastole and onset of atrial contraction should be defined according to the mitral valve
+> inflow profile. The R- and P-waves in the ECG can only be used as rough estimates.»
+
+Y en el cuerpo de esa misma hoja:
+
+- «Commonly, the nadir of the LA strain curve will coincide with mitral valve closure.»
+- «Current strain software packages usually provide an ECG trigger as time reference, which is
+  frequently situated at the upslope of the R-wave. This time reference is only a surrogate for
+  end-diastole and may be misleading in certain pathologies, such as bundle branch block.»
+- «The onset of atrial contraction can be visualized as onset of the A-wave in the mitral inflow
+  profile (Figure 1). Also, here the ECG can only provide limited guidance as this occurs after the
+  beginning of the P-wave.»
+- «In any case of uncertainty, the mitral inflow profile should be consulted for comparison.»
+- Definición de las fases: «**Reservoir phase: Starts at the end of ventricular diastole (mitral
+  valve closure) and continues until mitral valve opening.** It encompasses the time of left
+  ventricular isovolumic contraction, ejection, and isovolumic relaxation.» · «**Conduit phase:**
+  Occurs from the time of mitral valve opening through diastasis until the onset of LA contraction
+  in patients in sinus rhythm.»
+
+**Hoja 4 / folio 594**, pie de la Figura 1: «MVO, mitral valve opening; MVC, mitral valve closure;
+E, A, E- and A-wave of the mitral inflow.»
+
+### Qué se escribió en la aplicación, y qué NO
+
+Los tres momentos del ciclo que cada paso del panel publica salen de esas frases:
+
+- **AI mínima** — «el final de la diástole ventricular, con la válvula mitral recién cerrada. En el
+  electrocardiograma cae hacia el inicio del QRS, que sólo orienta: el criterio es la válvula.»
+  Respaldado por el nadir que coincide con el cierre mitral y por el disparador del ECG en la
+  pendiente de la onda R, que la fuente llama *surrogate*.
+- **AI máxima** — «el final de la sístole ventricular, justo cuando la válvula mitral se abre.»
+  Respaldado por la definición de la fase de reservorio, que termina en la apertura mitral.
+  ⚠️ **Y ESTO CORRIGE EL RÓTULO DEL PASO 3**: «apertura mitral» nombraba el momento del tamaño
+  **MÁXIMO**, no el de la pre-contracción. Hoy el paso 3 se llama «AI justo antes de contraerse».
+- **Pre-contracción** — «el comienzo de la onda A del flujo mitral, al final de la diástasis. En el
+  electrocardiograma cae después del comienzo de la onda P, que sólo orienta: el criterio es el
+  flujo de la válvula.» Respaldado palabra por palabra.
+
+⚠️ **UNA COSA NO ESTÁ RESPALDADA Y VA DECLARADA «CRITERIO DE LA APLICACIÓN»**: la orientación de la
+AI máxima por el **final de la onda T**. La fuente nombra la onda **R** (fin de diástole) y la onda
+**P** (contracción auricular), y para la apertura mitral **no nombra ninguna onda** — nombra la
+válvula y el final de la sístole ventricular. Así que el texto del paso lo rotula como criterio de
+esta aplicación, que es lo que esta casa manda con lo que una fuente no escribe.
+
+⚠️ **LA CITA VA AL GLOBO ⓘ, NO AL PANEL.** La frase del globo es: «El fin de la diástole y el
+comienzo de la contracción auricular se definen por el perfil del flujo de la válvula mitral; las
+ondas R y P del electrocardiograma sólo sirven como estimación aproximada (Badano 2018).» El panel
+**describe** y no nombra ninguna guía: medido, cero apariciones de «Badano», «folio», «Eur Heart» y
+«hoja N» en los tres pasos. **El folio vive acá y en ningún otro lado.**
+
+### Cambios de evidencia — lote 20
+
+| qué | antes | ahora | fuente |
+|---|---|---|---|
+| rótulo del paso 3 del LARS | «Trazado 3 — apertura mitral» | «Trazado 3 — AI justo antes de contraerse» | Badano 2018, hoja 3 / folio 593 (la apertura mitral cierra el reservorio, o sea la AI máxima) |
+| momento del ciclo de cada paso | sólo en el globo, en tres frases propias | en el panel, con un dueño único que el globo lee | la misma |
+| criterio del fin de diástole y de la contracción auricular | no se decía | el flujo de la válvula mitral; el ECG sólo orienta | la misma, literal |
+| orientación de la AI máxima por el ECG | no se decía | «criterio de la aplicación: hacia el final de la onda T» | **ninguna**: la fuente no la escribe, y por eso se declara |
+
+**Cero cortes, cero fórmulas y cero umbrales se movieron en esta tanda.** El corte del reservorio
+(18 %) y el valor normal (39 %) siguen siendo los del lote post-PR13, con su propia fuente y su
+propio folio ya registrados más arriba.

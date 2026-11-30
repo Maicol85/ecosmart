@@ -5585,3 +5585,37 @@ uno que cerró la vista de la izquierda tiene la sobreviviente con prefijo `b-`.
 sobre el mismo archivo**, que es lo que PR8 ya documenta. Se mataron los dos, se restauró el
 worktree verificando su md5 y se corrió **uno**. Y el guardián del insertador de casos **abortó de
 verdad**: 24 acentos graves para 5 casos.
+
+## Lote 20 (2026-11-30) — el visor se oculta sin perder nada, los dos accesos de vuelta, maximizar desde la barra y los textos del strain auricular
+
+**Cuatro tareas, todas hechas.** Línea base `2e19391` (cierre del lote 19, sello `v20261130-0128`,
+md5 `0f7d4222`, 200.180 líneas), que era a la vez `origin/main`.
+
+**TAREA 1 — «Cerrar», la ✕ y tocar afuera OCULTAN.** `cineOcultar` esconde el overlay sin soltar
+nada; `cineVolver` lo devuelve donde estaba; `cineDescartar` es el único camino que libera, y lo
+llaman `limpiarCampos` —el embudo de las cuatro puertas del cambio de estudio— y `cerrarSesionReal`
+por su cuenta. Lo que el médico perdía era **una línea**: el observador del `display` de `#cine-ov`
+llamaba a `medCerrarVisor`, que suelta las dos calibraciones, las cinco colecciones de medidas, el
+almacén por cuadro, la herramienta, el grupo y `medOn`. Y la tanda **cierra una fuga que ya estaba
+abierta**: «Nuevo estudio» con el visor abierto dejaba los fragmentos del paciente anterior vivos.
+
+**TAREA 2 — los dos accesos.** `cineVolverSync` es el dueño único: el botón fijo abajo a la derecha
+(capa 390, apilado sobre la burbuja de CeiboLink midiendo su caja) y el de la tarjeta «Archivos del
+estudio», en un slot que el pintor de la tira emite vacío — y que la tira emite **también sin
+archivos** cuando hay sesión oculta.
+
+**TAREA 3 — maximizar desde la barra.** El botón vive dentro de `cine-grp-vista`, junto a «➕ Vista»
+y «Cerrar», y llama a `cineFsToggle`, el **mismo** mecanismo que el botón de la imagen. Cierra un
+defecto que la medición encontró: Escape salía de la pantalla completa **y además** ocultaba el
+visor.
+
+**TAREA 4 — los textos del strain auricular.** Sólo textos. El rótulo «apertura mitral» del paso 3
+nombraba el momento del paso 2 y se corrige; cada paso dice qué cuadro buscar y cómo, con un dueño
+único que el globo lee. Respaldo: Badano 2018, hojas 3 y 4 / folios 593 y 594.
+
+**Cobertura:** TC-1107 a TC-1111, los cinco cayendo 0/5 contra `2e19391`.
+
+**Lo declarado:** `docs/PENDIENTES.md` → **L20-a** a **L20-h**. El mapa, en
+`docs/mapa/l20-visor-oculto.md`; las fichas, en `docs/mapa/tests-fichas-1107.md`; la fuente, en
+`docs/fuentes/FUENTES.md` → «El lote 20»; los pasos de prueba, en
+`docs/GUIA_PRUEBA_LOTE_POST_PR13.md` → **L20-1** a **L20-5**.

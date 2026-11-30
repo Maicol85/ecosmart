@@ -757,3 +757,85 @@ Cada paso se hace **de a uno** y se marca. Todo en `ecosmart.ceibomed.com` con e
    los botones a la derecha.
 4. Repetí en el **celular**, o angostando la ventana.
    ✅ El texto sigue entero.
+
+---
+
+## Lote 20 (2026-11-30) — cinco pasos, de a uno
+
+Son para correr **en el sitio publicado**, con un estudio de prueba y un cineloop del pendrive o de
+la biblioteca del estudio. Cada paso dice qué hacer y qué tiene que pasar.
+
+### L20-1 · Ocultar el visor y volver sin perder nada (TAREA 1)
+
+1. Abrí un cineloop en el visor y tocá **📏 Medir**.
+2. Calibrá la escala a mano si la imagen no la trae, y trazá **una regla**: anotá el número que da.
+3. Movete a un cuadro que no sea el primero —la barra o las flechas ← →— y anotá el número del
+   contador.
+4. Tocá **«Cerrar»**.
+   - El visor **desaparece** y aparece un botón **«Visor abierto · 1 vista»** abajo a la derecha.
+   - Pasá el mouse por encima de «Cerrar» **antes** de apretarlo: su globito dice que **oculta** y
+     que las medidas siguen vivas.
+5. Andá a cualquier pestaña de la app, mirá un campo, volvé.
+6. Tocá el botón **«Visor abierto»**.
+   - El visor vuelve **en el mismo cuadro**, con **la misma regla** y **la misma calibración**: el
+     número del paso 2 y el del paso 3 tienen que ser los mismos. Nada pide calibrar de nuevo.
+7. Repetilo con la **✕** de arriba a la derecha y con un **toque en la zona oscura** de alrededor
+   del visor: los tres hacen lo mismo.
+8. Y comprobá que **no** oculta: arrastrá un trazado que termine **fuera** de la imagen, y soltá; y
+   tocá la zona oscura **arrastrando**. El visor se queda.
+
+### L20-2 · Las dos puertas de vuelta (TAREA 2)
+
+1. Con el visor oculto, andá a la pestaña **Imágenes**.
+2. En la tarjeta **«Archivos del estudio»**, arriba a la **derecha**, está el botón
+   **«🎞️ Visor abierto · N vistas»**. Tocalo: el visor vuelve donde estaba.
+3. Oculta otra vez y abrí **dos vistas** (➕ Vista). Los dos botones tienen que decir **«2 vistas»**.
+4. Recorré **todas** las pestañas: el botón chico de abajo a la derecha está en todas.
+5. Con el visor **abierto**, los dos botones **no** están.
+6. Apretá **«Nuevo estudio»**: los dos botones desaparecen.
+7. En celular: el botón chico queda como un **icono** sin el texto largo, y se toca cómodo.
+
+### L20-3 · La sesión se descarta al cambiar de estudio (TAREA 1, privacidad)
+
+1. Abrí un cineloop, medí algo y **ocultá** el visor.
+2. Apretá **«Nuevo estudio»**.
+3. Comprobá que **el botón «Visor abierto» ya no está**.
+4. Abrí el visor de nuevo con otra imagen: **no** tiene la regla ni la calibración del paciente
+   anterior, y la imagen de antes **no** aparece en ninguna de las dos columnas.
+5. Repetilo con **cerrar el estudio**, con el **candado «Cerrar»** de arriba y **cargando otro
+   estudio desde Guardados**: las cuatro puertas hacen lo mismo.
+
+### L20-4 · Maximizar el visor (TAREA 3)
+
+1. Abrí el visor. En la barra de arriba, junto a **«➕ Vista»** y **«Cerrar»**, está
+   **«Pantalla completa»**.
+2. Tocalo: el visor ocupa **toda la pantalla** y el botón pasa a decir **«Salir de pantalla
+   completa»**.
+3. **Medí** y **calibrá** ahí: el cuadro que pide los milímetros tiene que **verse** y poder
+   escribirse. (Es lo que el lote 15 arregló; acá se comprueba que sigue valiendo maximizado.)
+4. Probalo con **dos vistas** abiertas.
+5. Salí con **Esc**: vuelve al tamaño normal y **el visor sigue abierto** —no se oculta—.
+6. Entrá otra vez y tocá **«Cerrar»**: sale de la pantalla completa **y** oculta. Al volver con
+   «Visor abierto», abre en **tamaño normal**.
+7. ⚠️ **En Safari**: si por lo que sea la pantalla completa del sistema no se concede, el visor pasa
+   a ocupar **toda la ventana del navegador**. No tiene que quedar un botón que no haga nada.
+
+### L20-5 · Los textos del strain de la aurícula (TAREA 4)
+
+1. Abrí un cineloop apical, tocá **📏 Medir** y elegí la herramienta del **strain de la aurícula
+   (LARS)**.
+2. Leé el paso 1: dice **«Trazado 1 — AI en su tamaño MÍNIMO»** y debajo, en palabras simples, **qué
+   cuadro buscar** —la aurícula más chica, el final de la diástole ventricular, la mitral recién
+   cerrada— y **cómo hacerlo**: buscar el cuadro con la barra o las flechas, trazar la AI de nuevo y
+   apretar «Confirmar AI mínima».
+3. Confirmá y leé el paso 2: la AI **más grande**, justo cuando la mitral **se abre**.
+4. Confirmá y leé el paso 3: se llama **«Trazado 3 — AI justo antes de contraerse»** —ya **no**
+   «apertura mitral»— y dice que es el comienzo de la onda A del flujo mitral, al final de la
+   diástasis.
+5. Tocá el **ⓘ** del panel: ahí están las notas de método, la cita **«Badano 2018»** y la frase de
+   que el criterio es el **flujo de la válvula mitral** y que las ondas R y P del ECG sólo sirven
+   como estimación aproximada.
+6. Trazá los tres **en el orden equivocado** —la pre-contracción más chica que la mínima— y
+   comprobá que sigue saliendo el aviso **«Los tres perímetros no están en el orden esperado
+   (mínima < pre-contracción < máxima)»**.
+7. Y con el orden bien, ese aviso **no** sale.

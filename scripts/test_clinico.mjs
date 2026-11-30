@@ -265,7 +265,20 @@ const PRELUDIO = `
                 document.getElementById('tab-config') &&
                 document.getElementById('tab-config').classList.contains('active')) showTab('informe'); } catch (e) {}
       try { if (typeof vistaBCerrar === 'function' && _vistaB) vistaBCerrar(); } catch (e) {}
-      try { if (typeof cineCerrar === 'function') cineCerrar(); } catch (e) {}
+      /* == LOTE 20: EL RESET DESCARTA, NO OCULTA ==========================================
+         /!\ Y ESTE COMENTARIO NO LLEVA UN SOLO ACENTO GRAVE, a proposito: el cuerpo de cada caso
+         de este archivo es un template literal, asi que un acento grave aca lo cierra antes de
+         tiempo. Es la trampa que esta casa paga tanda tras tanda, y esta linea la acaba de pagar.
+         Desde este lote cineCerrar OCULTA el visor y conserva todo -los fragmentos del archivo,
+         las dos calibraciones, los trazados, la herramienta y las cuatro sesiones-, que es el
+         pedido. En el producto eso es lo correcto; en la bateria, que corre los casos en UNA sola
+         pagina, dejaria al caso siguiente con el visor del anterior vivo en segundo plano, sus
+         medidas en el cajon y el boton «Visor abierto» en pantalla. cineDescartar es el camino
+         que libera y el que las cuatro puertas del cambio de estudio usan.
+         /!\ GUARDA Y RESPALDO: contra un arbol anterior cineDescartar no existe, asi que se cae
+         a cineCerrar, que alla hacia exactamente esto. */
+      try { if (typeof cineDescartar === 'function') cineDescartar();
+             else if (typeof cineCerrar === 'function') cineCerrar(); } catch (e) {}
       /* Los dos overlays position:fixed que NO son del visor y que igual tapan el documento
          entero para el caso siguiente: el modal de vista previa del import de Excel y el aviso
          medico-legal. Van aca por el mismo argumento que todo lo demas —con una linea por caso,
@@ -171639,6 +171652,751 @@ caso('TC-1106', 'Lote 19 (TAREA 5): la fila «Severidad IAo (orientativo)» del 
     }
   })();
 `);
+
+caso('TC-1107', 'Lote 20 (TAREA 1): «Cerrar», la X y tocar afuera OCULTAN el visor -la sesion sigue viva con las dos vistas, sus cuadros, sus dos calibraciones, sus trazados, la herramienta y las sesiones- y volver lo deja exactamente donde estaba; arrastrar un trazado que termina afuera, un gesto que empieza en el canvas y un toque sobre el modal NO ocultan', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; window.alert = () => {};
+    const g = id => document.getElementById(id);
+    const vis = n => { try { if (!n) return false; const cs = getComputedStyle(n);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+      const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0; } catch (e) { return false; } };
+    try {
+      if (typeof cineOcultar !== 'function' || typeof cineVolver !== 'function' ||
+          typeof cineDescartar !== 'function' || typeof _cineOculto === 'undefined')
+        return { extra: [['DENOMINADOR: este arbol trae el visor que se oculta', false, 'faltan cineOcultar/cineVolver/cineDescartar']] };
+      const jpg = new Uint8Array([255,216,255,217]);
+      const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
+      const mk = (n,c) => ({ nombre:n, cuadros:(c||1),
+        d:{ frags: Array.from({length:(c||1)}, () => jpg), cols:600, filas:500, msCuadro:40, regiones:REG } });
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      _cineAbrir([mk('L1.dcm', 8)], 'bib');
+      await esp(320);
+      g('cine-medir').click();
+      await esp(200);
+      cineIr(3);
+      await esp(140);
+      medHerramienta('dist');
+      /* La regla, por el camino real: dos clics sobre el canvas de medicion. */
+      const cl = async (x,y) => { const cv = g('cine-med'); const r = cv.getBoundingClientRect();
+        cv.dispatchEvent(new MouseEvent('click', { bubbles:true,
+          clientX: r.left + x*(r.width/cv.width), clientY: r.top + y*(r.height/cv.height) }));
+        await esp(90); };
+      await cl(60,60); await cl(160,60);
+      _medCalib = { mmPorPx: 0.1234, origen:'mano' };
+      _medCalibVel = { cmsPorPx: 0.5, y0: 420, origen:'mano' };
+      /* La segunda vista. NO por el boton «+ Vista»: ese abre el selector de cineloop, una capa
+         con inset:0 y capa por encima de 400 que sin un estudio guardado se queda abierta -- y
+         entonces la guarda del toque afuera cede el paso y el bloque de abajo medira «no oculta»
+         sobre un mecanismo sano. Se monta por el camino que los casos de esta bateria ya usan. */
+      const cont = g('cine-paneles');
+      const VB = _vNueva('b-','B'); _vMontarPanel(cont,'b-'); _vistaB = VB; _vCablear(VB);
+      VB.datos = { loops: [mk('L2.dcm', 6)], i:0, cuadro:2, timer:null };
+      _vActivarMedicion(VB);
+      await esp(240);
+      _vCon(_vistaB, function () { _medCalib = { mmPorPx: 0.5678, origen:'mano' };
+        _medLineas.push({ a:{x:10,y:10}, b:{x:40,y:10}, mm:30, n:1 }); });
+      if (typeof _simpIniciar === 'function') _simpIniciar();
+      await esp(140);
+      const foto = () => ({ ovVis: vis(g('cine-ov')), herr:_medHerr, grupo:_medGrupo, medOn:_medOn,
+        lineas:(_medLineas||[]).length, calib:(_medCalib?_medCalib.mmPorPx:null),
+        calibVel:(_medCalibVel?_medCalibVel.cmsPorPx:null),
+        cuadroA:(_vistaA.datos?_vistaA.datos.cuadro:null),
+        cuadroB:(_vistaB&&_vistaB.datos?_vistaB.datos.cuadro:null),
+        datosA:!!_vistaA.datos, datosB:!!(_vistaB&&_vistaB.datos),
+        calibB:(_vistaB&&_vistaB.medCalib?_vistaB.medCalib.mmPorPx:null),
+        lineasB:(_vistaB&&_vistaB.medLineas?_vistaB.medLineas.length:null),
+        simp:!!_vistaA.simp, vistas:_vTodas().length, oculto:_cineOculto });
+      const A = foto();
+      ex.push(['(A0 DENOM) la escena arranca con DOS vistas, las dos midiendo, con sus dos calibraciones y sus dos cuadros',
+        A.vistas === 2 && A.datosA && A.datosB && A.calib === 0.1234 && A.calibB === 0.5678 &&
+        A.cuadroA === 3 && A.cuadroB === 2 && A.lineas === 1 && A.lineasB === 1 && A.simp === true,
+        JSON.stringify(A)]);
+
+      /* ══ (A) «Cerrar» OCULTA Y NO PIERDE NADA ═════════════════════════════════════════════ */
+      g('cine-cerrar').click();
+      await esp(340);
+      const B = foto();
+      ex.push(['(A1) el visor deja de verse y queda marcado como oculto',
+        B.ovVis === false && B.oculto === true, 'ovVis=' + B.ovVis + ' oculto=' + B.oculto]);
+      ex.push(['(A2) y NO se perdio nada: las dos calibraciones, los dos cuadros, las dos reglas, la herramienta, el grupo, la medicion encendida y la sesion de Simpson',
+        B.calib === A.calib && B.calibVel === A.calibVel && B.calibB === A.calibB &&
+        B.cuadroA === A.cuadroA && B.cuadroB === A.cuadroB && B.lineas === A.lineas &&
+        B.lineasB === A.lineasB && B.herr === A.herr && B.grupo === A.grupo &&
+        B.medOn === A.medOn && B.simp === A.simp && B.datosA && B.datosB && B.vistas === 2,
+        JSON.stringify(B)]);
+      ex.push(['(A3) y la reproduccion quedo pausada en las dos vistas',
+        _vTodas().every(V => !(V.datos && V.datos.timer)),
+        'timers=' + _vTodas().map(V => !!(V.datos && V.datos.timer)).join(',')]);
+      /* /!\ (A3) SOLA NO PROBABA NADA, y lo destapo el barrido: en esta escena nunca se habia
+         reproducido nada, asi que no habia timer que parar y la condicion pasaba con la pausa
+         quitada de cineOcultar. Aca se REPRODUCE de verdad, con su denominador. */
+      cineVolver(); await esp(300);
+      _vCon(_vistaA, function () { cineToggle(); });
+      await esp(260);
+      const corria = !!(_vistaA.datos && _vistaA.datos.timer);
+      ex.push(['(A4 DENOM) la vista A esta reproduciendo de verdad antes de ocultar',
+        corria === true, 'timer=' + corria]);
+      g('cine-cerrar').click();
+      await esp(340);
+      ex.push(['(A5) ocultar PAUSA la reproduccion que estaba en marcha',
+        !(_vistaA.datos && _vistaA.datos.timer),
+        'timer=' + !!(_vistaA.datos && _vistaA.datos.timer)]);
+      cineVolver(); await esp(300);
+
+      /* ══ (B) VOLVER LO DEJA DONDE ESTABA ══════════════════════════════════════════════════ */
+      cineVolver();
+      await esp(340);
+      const C = foto();
+      ex.push(['(B1) el visor vuelve a verse, sin marca de oculto',
+        C.ovVis === true && C.oculto === false, 'ovVis=' + C.ovVis + ' oculto=' + C.oculto]);
+      ex.push(['(B2) y todo sigue igual que antes de ocultarlo, campo por campo',
+        JSON.stringify(Object.assign({}, C, { ovVis:true, oculto:false })) ===
+        JSON.stringify(Object.assign({}, A, { ovVis:true, oculto:false })),
+        'antes=' + JSON.stringify(A) + ' | vuelto=' + JSON.stringify(C)]);
+
+      /* ══ (C) TOCAR AFUERA: el toque limpio oculta ═════════════════════════════════════════ */
+      /* DENOMINADOR: sin capas abiertas encima. La guarda cede a cualquier capa que cubra la
+         pantalla, asi que una olvidada haria medir «no oculta» sobre un mecanismo sano. */
+      document.querySelectorAll('[data-cine-capa]').forEach(n => { if (n.parentNode) n.parentNode.removeChild(n); });
+      /* El overlay de login es position:fixed con inset:0 y una capa enorme, asi que cuenta como
+         «capa encima» y la guarda del toque afuera cede: sin esconderlo, esto mediria «no oculta»
+         sobre un mecanismo sano. Es la misma linea que las sondas de esta casa ponen al arrancar. */
+      try { const lo = document.getElementById('login-overlay'); if (lo) lo.style.display = 'none'; } catch (e) {}
+      const culpable = (function () {
+        const hs = Array.prototype.slice.call(document.body.children)
+          .concat(Array.prototype.slice.call(document.querySelectorAll('[data-cine-capa]')));
+        for (const n of hs) {
+          if (!n || n.id === 'cine-ov' || n.nodeType !== 1) continue;
+          if (n.contains && n.contains(document.getElementById('cine-ov'))) continue;
+          const cs = getComputedStyle(n);
+          if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') continue;
+          const z = parseInt(cs.zIndex, 10);
+          if (!isFinite(z) || z <= 400 || cs.pointerEvents === 'none') continue;
+          const r = n.getBoundingClientRect();
+          if (r.width >= innerWidth * 0.9 && r.height >= innerHeight * 0.9)
+            return (n.id || n.className || n.tagName) + ' z=' + z;
+        }
+        return 'ninguna';
+      })();
+      ex.push(['(C0 DENOM) no hay ninguna capa del visor abierta encima',
+        (typeof _cineCapaEncima !== 'function') || _cineCapaEncima() === false,
+        'capaEncima=' + ((typeof _cineCapaEncima === 'function') ? _cineCapaEncima() : 'sinFn') +
+        ' culpable=' + culpable]);
+      const ov = g('cine-ov');
+      const toque = (x0,y0,x1,y1,desde) => {
+        (desde || ov).dispatchEvent(new PointerEvent('pointerdown', { bubbles:true, clientX:x0, clientY:y0 }));
+        ov.dispatchEvent(new PointerEvent('pointerup', { bubbles:true, clientX:x1, clientY:y1 }));
+      };
+      toque(6,6,6,6);
+      await esp(300);
+      ex.push(['(C1) un toque limpio sobre el fondo oculta el visor',
+        _cineOculto === true && vis(g('cine-ov')) === false,
+        'oculto=' + _cineOculto + ' ovVis=' + vis(g('cine-ov'))]);
+      cineVolver(); await esp(300);
+      /* (C2) un arrastre que empieza y termina sobre el fondo NO oculta */
+      toque(6,6,420,520);
+      await esp(300);
+      ex.push(['(C2) un arrastre que empieza en el fondo y termina lejos NO oculta',
+        _cineOculto === false && vis(g('cine-ov')) === true,
+        'oculto=' + _cineOculto + ' ovVis=' + vis(g('cine-ov'))]);
+      /* (C3) el gesto empieza sobre el canvas de medicion -un trazado- y termina afuera */
+      const cv = g('cine-med');
+      ex.push(['(C3 DENOM) el canvas de medicion esta en el documento para poder empezar el gesto ahi',
+        !!cv, 'canvas=' + !!cv]);
+      if (cv) { toque(0,0,6,6, cv); await esp(300); }
+      ex.push(['(C4) un gesto que EMPIEZA sobre el canvas y suelta afuera NO oculta',
+        _cineOculto === false && vis(g('cine-ov')) === true,
+        'oculto=' + _cineOculto + ' ovVis=' + vis(g('cine-ov'))]);
+      /* (C5) un toque limpio sobre el MODAL no oculta */
+      const md = g('cine-modal');
+      md.dispatchEvent(new PointerEvent('pointerdown', { bubbles:true, clientX:400, clientY:300 }));
+      md.dispatchEvent(new PointerEvent('pointerup', { bubbles:true, clientX:400, clientY:300 }));
+      await esp(260);
+      ex.push(['(C5) un toque sobre el modal NO oculta',
+        _cineOculto === false && vis(g('cine-ov')) === true,
+        'oculto=' + _cineOculto + ' ovVis=' + vis(g('cine-ov'))]);
+      /* (C6) UN GESTO CANCELADO SUELTA LA MARCA: sin esto, el pointerup de un gesto POSTERIOR
+         encontraria la marca puesta por el gesto viejo y ocultaria el visor sin que nadie lo haya
+         pedido. Ninguna condicion lo ejercitaba: lo destapo el barrido. */
+      ov.dispatchEvent(new PointerEvent('pointerdown', { bubbles:true, clientX:6, clientY:6 }));
+      ov.dispatchEvent(new PointerEvent('pointercancel', { bubbles:true, clientX:6, clientY:6 }));
+      await esp(140);
+      const md2 = g('cine-modal');
+      md2.dispatchEvent(new PointerEvent('pointerdown', { bubbles:true, clientX:400, clientY:300 }));
+      ov.dispatchEvent(new PointerEvent('pointerup', { bubbles:true, clientX:6, clientY:6 }));
+      await esp(280);
+      ex.push(['(C6) un gesto CANCELADO suelta la marca: el gesto siguiente, que empieza en el modal, no oculta',
+        _cineOculto === false && vis(g('cine-ov')) === true,
+        'oculto=' + _cineOculto + ' ovVis=' + vis(g('cine-ov'))]);
+
+      /* ══ (D) LA X DEL ENCABEZADO HACE LO MISMO Y SUS ROTULOS NO CAMBIARON ════════════════ */
+      g('cine-cerrar-todo').click();
+      await esp(320);
+      ex.push(['(D1) la X tambien oculta y conserva lo medido',
+        _cineOculto === true && (_medCalib ? _medCalib.mmPorPx : null) === 0.1234 && !!_vistaA.datos,
+        'oculto=' + _cineOculto + ' calib=' + (_medCalib?_medCalib.mmPorPx:null)]);
+      ex.push(['(D2) las etiquetas «Cerrar» y «X» no cambiaron: solo el titulo emergente dice que se oculta',
+        (g('cine-cerrar').textContent || '').trim() === 'Cerrar' &&
+        (g('cine-cerrar-todo').textContent || '').trim() === '\u2715' &&
+        /[Oo]culta el visor/.test(g('cine-cerrar').getAttribute('title') || '') &&
+        /Visor abierto/.test(g('cine-cerrar').getAttribute('title') || '') &&
+        /[Oo]culta el visor/.test(g('cine-cerrar-todo').getAttribute('title') || ''),
+        'cerrar=' + (g('cine-cerrar').textContent||'').trim() + ' / ' + (g('cine-cerrar').getAttribute('title')||'').slice(0,80)]);
+      return { extra: ex };
+    } finally {
+      window.alert = aOrig;
+      try { cineDescartar(); } catch (e) {}
+      try { limpiarCampos(true); } catch (e) {}
+    }
+  })();
+`);
+
+caso('TC-1108', 'Lote 20 (TAREA 1, privacidad): «Nuevo estudio», cerrar sesion y cargar otro estudio guardado DESCARTAN la sesion oculta y no dejan nada -ni los fragmentos del archivo, ni las sesiones, ni tinta en los canvas, ni la clave del ultimo video, ni los dos botones-', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; window.alert = () => {};
+    const g = id => document.getElementById(id);
+    const vis = n => { try { if (!n) return false; const cs = getComputedStyle(n);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+      const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0; } catch (e) { return false; } };
+    try {
+      if (typeof cineDescartar !== 'function' || typeof cineVistasOcultas !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae el descarte de la sesion', false, 'falta cineDescartar']] };
+      const jpg = new Uint8Array([255,216,255,217]);
+      const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
+      const mk = (n,c) => ({ nombre:n, cuadros:(c||1),
+        d:{ frags: Array.from({length:(c||1)}, () => jpg), cols:600, filas:500, msCuadro:40, regiones:REG } });
+      const tinta = () => { let t = 0;
+        _vTodas().forEach(V => ['cine-cv','cine-med'].forEach(sfx => {
+          const c = g(V.pfx + sfx);
+          if (c && c.width) { const d = c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+            for (let i = 3; i < d.length; i += 4) if (d[i] > 8) t++; } }));
+        return t; };
+      const montar = async () => {
+        _cineAbrir([mk('P1.dcm', 8)], 'bib');
+        await esp(300);
+        g('cine-medir').click(); await esp(180);
+        medHerramienta('dist');
+        const cv = g('cine-med'); const r = cv.getBoundingClientRect();
+        const cl = (x,y) => cv.dispatchEvent(new MouseEvent('click', { bubbles:true,
+          clientX: r.left + x*(r.width/cv.width), clientY: r.top + y*(r.height/cv.height) }));
+        cl(60,60); await esp(90); cl(160,60); await esp(120);
+        _medCalib = { mmPorPx: 0.1234, origen:'mano' };
+        const cont = g('cine-paneles');
+        const VB = _vNueva('b-','B'); _vMontarPanel(cont,'b-'); _vistaB = VB; _vCablear(VB);
+        VB.datos = { loops: [mk('P2.dcm', 6)], i:0, cuadro:1, timer:null };
+        _vActivarMedicion(VB);
+        await esp(200);
+        if (typeof _simpIniciar === 'function') _simpIniciar();
+        cineOcultar(); await esp(300);
+      };
+      const nada = () => ({ datosA:!!_vistaA.datos, datosB:!!(_vistaB&&_vistaB.datos),
+        vistas:_vTodas().length, oculto:_cineOculto, ocultas:cineVistasOcultas(),
+        calib:(_medCalib?_medCalib.mmPorPx:null), lineas:(_medLineas||[]).length,
+        simp:!!_vistaA.simp, strain:!!_vistaA.strain, lars:!!_vistaA.lars, vd:!!_vistaA.vd,
+        aiv:!!_vistaA.aiv, epocaVista:_vistaA.epoca,
+        clave:(typeof _cineClaveAbierta !== 'undefined' ? _cineClaveAbierta : 'sinVar'),
+        botFijo: vis(g('cine-volver-fijo')), tinta: tinta(), ovVis: vis(g('cine-ov')) });
+
+      /* ══ (A) «Nuevo estudio» ══════════════════════════════════════════════════════════════ */
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await montar();
+      const A0 = nada();
+      ex.push(['(A0 DENOM) la sesion oculta arranca con DOS vistas vivas, una calibracion, una regla y una sesion de Simpson',
+        A0.oculto === true && A0.ocultas === 2 && A0.datosA && A0.datosB &&
+        A0.calib === 0.1234 && A0.lineas === 1 && A0.simp === true && A0.botFijo === true,
+        JSON.stringify(A0)]);
+      limpiarCampos(true);
+      await esp(420);
+      const A1 = nada();
+      ex.push(['(A1) «Nuevo estudio» descarta TODO: cero fragmentos, cero sesiones, cero medidas, cero tinta y cero clave',
+        A1.datosA === false && A1.datosB === false && A1.oculto === false && A1.ocultas === 0 &&
+        A1.calib === null && A1.lineas === 0 && A1.simp === false && A1.strain === false &&
+        A1.lars === false && A1.vd === false && A1.aiv === false && A1.epocaVista === null &&
+        A1.clave === '' && A1.tinta === 0 && A1.botFijo === false && A1.vistas === 1,
+        JSON.stringify(A1)]);
+
+      /* ══ (B) CARGAR OTRO ESTUDIO GUARDADO ════════════════════════════════════════════════
+         /!\ VA ANTES DE «cerrar sesion»: aquella cierra la sesion de verdad, el overlay de login
+         vuelve y guardarInforme no puede escribir -medido: la primera version guardaba despues y
+         la llamada al ayudante devolvia un objeto vacio por no esperar su promesa, asi que (C2)
+         media sobre un estudio que no existia-. Y se ESPERA la promesa, que es lo que devuelve.
+         /!\ SIN UN SOLO ACENTO GRAVE: el cuerpo de un caso es un template literal. */
+      __t.limpiar(); imgVaciar();
+      /* /!\ LOS IDS SON nombre Y ci, NO los que uno imagina: guardarInforme los lee por esos dos
+         y sin ellos devuelve false SIN llamar a su callback -medido, la primera version sembraba
+         pac_nombre/pac_documento y la espera vencia-. Un grep por el id que uno supone no es un
+         censo: hay que buscar por el id que la funcion lee.
+         /!\ Y ESTE COMENTARIO NO LLEVA UN SOLO ACENTO GRAVE: el cuerpo de un caso es un template
+         literal, y esta tanda ya lo pago tres veces. */
+      __t.set('nombre','Prueba Lote Veinte'); __t.set('ci','9000001');
+      /* /!\ LA ESPERA VA ACOTADA, y es la receta que esta casa ya tiene escrita: la promesa de
+         este ayudante la resuelve el callback de guardarInforme, y si esa funcion frena el
+         guardado por un camino que no llama al callback -la regla de paciente abre un cartel
+         propio- el await NO VENCE NUNCA y la bateria se CUELGA en vez de dar un rojo. Lo pago la
+         primera corrida de este caso: 300 segundos sin imprimir una linea. Al vencer, el
+         denominador de abajo lo dice. */
+      const gg = await Promise.race([ __t.guardar(),
+        new Promise(r => setTimeout(() => r({ ok:false, vencio:true }), 9000)) ]);
+      ex.push(['(B0 DENOM) hay un estudio guardado al que volver',
+        !!(gg && gg.ok && gg.estudioId), JSON.stringify(gg).slice(0,110) +
+        (gg && gg.vencio ? ' (LA ESPERA VENCIO: guardarInforme no llamo a su callback)' : '')]);
+      await montar();
+      const B0 = nada();
+      ex.push(['(B1 DENOM) y la sesion oculta esta montada sobre el',
+        B0.oculto === true && B0.datosA === true, JSON.stringify(B0)]);
+      if (gg && gg.estudioId) { cargarEstudioPorId(gg.estudioId); await esp(700); }
+      const B1 = nada();
+      ex.push(['(B2) cargar otro estudio desde Guardados descarta la sesion oculta',
+        B1.datosA === false && B1.datosB === false && B1.oculto === false &&
+        B1.ocultas === 0 && B1.tinta === 0 && B1.botFijo === false, JSON.stringify(B1)]);
+      ex.push(['(B3) y el embudo de las cuatro puertas es limpiarCampos, que lo nombra una sola vez',
+        String(limpiarCampos).indexOf('cineDescartar') > -1,
+        'lo nombra=' + String(String(limpiarCampos).indexOf('cineDescartar') > -1)]);
+      if (gg && gg.estudioId) { try { await Promise.race([ __t.borrar(gg.estudioId),
+        new Promise(r => setTimeout(r, 6000)) ]); } catch (e) {} }
+
+      /* ══ (C) CONTROL NEGATIVO: ocultar NO descarta ══════════════════════════════════════ */
+      __t.limpiar(); imgVaciar();
+      await montar();
+      const C = nada();
+      ex.push(['(C1 CONTROL) ocultar, que es el otro camino, NO descarta nada',
+        C.datosA === true && C.calib === 0.1234 && C.lineas === 1 && C.simp === true,
+        JSON.stringify(C)]);
+
+      /* ══ (D) CERRAR SESION libera por su cuenta, Y VA AL FINAL ═════════════════════════ */
+      await montar();
+      const D0 = nada();
+      ex.push(['(D0 DENOM) la sesion oculta esta montada otra vez',
+        D0.oculto === true && D0.datosA === true && D0.ocultas >= 1, JSON.stringify(D0)]);
+      cerrarSesionReal();
+      await esp(480);
+      const D1 = nada();
+      ex.push(['(D1) cerrar sesion descarta la sesion del visor, sin depender de limpiarCampos',
+        D1.datosA === false && D1.datosB === false && D1.oculto === false &&
+        D1.ocultas === 0 && D1.tinta === 0 && D1.botFijo === false,
+        JSON.stringify(D1)]);
+      ex.push(['(D2) y cerrarSesionReal lo llama por su cuenta, no por una linea enterrada en otra funcion',
+        String(cerrarSesionReal).indexOf('cineDescartar') > -1,
+        'lo nombra=' + String(String(cerrarSesionReal).indexOf('cineDescartar') > -1)]);
+      /* (E1) Y EL DESCARTE APAGA LA MEDICION POR SU CUENTA, SIN ESPERAR AL OBSERVADOR.
+         /!\ ESTA ES UNA CONDICION ESTRUCTURAL Y SE DECLARA POR QUE. El barrido mostro que quitar
+         esa llamada NO pone en rojo a este caso: el MutationObserver del style de cine-ov la hace
+         igual cuando el display se reescribe, asi que las dos cosas son redundantes en el camino
+         que este caso recorre. La llamada explicita existe para los caminos en que el observador
+         NO puede ayudar -el display ya vale none y reescribirlo puede no mutar el atributo, y un
+         invariante de privacidad no puede depender de un observador asincrono que una excepcion
+         anterior pudo dejar sin registrar-. Lo que se puede medir de eso es que la llamada este,
+         y es lo que esta condicion fija. */
+      /* /!\ SE MIDE LA CONDUCTA Y NO EL TEXTO FUENTE, y la primera version era TAUTOLOGICA: leia
+         String(cineDescartar) buscando el nombre de la funcion, y el COMENTARIO de cineDescartar
+         la menciona, asi que pasaba con la llamada borrada. Es la leccion que este archivo ya tiene
+         escrita para MEDIR-5. Aca se intercepta la funcion -es una declaracion de nivel superior,
+         o sea una propiedad del objeto global, asi que una llamada por nombre pelado la resuelve
+         por ahi- y se cuentan las llamadas que el descarte le hace: UNA POR VISTA. */
+      await montar();
+      const vistasAntes = _vTodas().length;
+      const mcvOrig = window.medCerrarVisor;
+      let nMcv = 0, nSol = 0;
+      const solOrig = window._medSoltarSesiones;
+      window.medCerrarVisor = function () { nMcv++; return mcvOrig.apply(this, arguments); };
+      window._medSoltarSesiones = function () { nSol++; return solOrig.apply(this, arguments); };
+      try { cineDescartar(); await esp(360); }
+      finally { window.medCerrarVisor = mcvOrig; window._medSoltarSesiones = solOrig; }
+      ex.push(['(E0 DENOM) la sesion tenia DOS vistas, asi que se esperan dos llamadas de cada una',
+        vistasAntes === 2, 'vistas=' + vistasAntes]);
+      ex.push(['(E1) cineDescartar apaga la medicion y suelta las sesiones POR SU CUENTA, una vez por vista, sin depender del observador del overlay',
+        nMcv === vistasAntes && nSol === vistasAntes,
+        'medCerrarVisor=' + nMcv + ' soltarSesiones=' + nSol + ' vistas=' + vistasAntes]);
+      return { extra: ex };
+    } finally {
+      window.alert = aOrig;
+      try { cineDescartar(); } catch (e) {}
+      /* El bloque (D) cierra la sesion de verdad, asi que el overlay de login queda tapando el
+         documento entero para los casos que siguen en el lote: se esconde. Es lo mismo que el
+         reset del runner hace con los otros overlays que ningun caso tiene por que cerrar. */
+      try { const lo = document.getElementById('login-overlay'); if (lo) lo.style.display = 'none'; } catch (e) {}
+      try { limpiarCampos(true); } catch (e) {}
+    }
+  })();
+`);
+
+caso('TC-1109', 'Lote 20 (TAREA 2): los dos accesos a la sesion oculta -el de la tarjeta «Archivos del estudio» y el fijo del borde- existen solo con el visor oculto, dicen cuantas vistas hay, vuelven a la sesion de un toque, el fijo esta en TODAS las pestañas sin tapar un control y ninguno sale al imprimir', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; window.alert = () => {};
+    const g = id => document.getElementById(id);
+    const vis = n => { try { if (!n) return false; const cs = getComputedStyle(n);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+      const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0; } catch (e) { return false; } };
+    try {
+      if (typeof cineVolverSync !== 'function' || typeof cineVistasOcultas !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae los dos accesos', false, 'falta cineVolverSync']] };
+      const jpg = new Uint8Array([255,216,255,217]);
+      const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
+      const mk = (n,c) => ({ nombre:n, cuadros:(c||1),
+        d:{ frags: Array.from({length:(c||1)}, () => jpg), cols:600, filas:500, msCuadro:40, regiones:REG } });
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      ex.push(['(A1) sin sesion oculta no existe ninguno de los dos',
+        !vis(g('cine-volver-fijo')) && !(g('img-visor-slot') && g('img-visor-slot').querySelector('button')),
+        'fijo=' + vis(g('cine-volver-fijo')) + ' tira=' + !!(g('img-visor-slot') && g('img-visor-slot').querySelector('button'))]);
+      _cineAbrir([mk('L1.dcm', 8)], 'bib');
+      await esp(320);
+      ex.push(['(A2) con el visor ABIERTO tampoco: no hay sesion oculta a la que volver',
+        !vis(g('cine-volver-fijo')) && cineVistasOcultas() === 0,
+        'fijo=' + vis(g('cine-volver-fijo')) + ' ocultas=' + cineVistasOcultas()]);
+      /* La segunda vista, por el camino de los casos: «+ Vista» abre el selector. */
+      const cont = g('cine-paneles');
+      const VB = _vNueva('b-','B'); _vMontarPanel(cont,'b-'); _vistaB = VB; _vCablear(VB);
+      VB.datos = { loops: [mk('L2.dcm', 6)], i:0, cuadro:0, timer:null };
+      _vActivarMedicion(VB);
+      await esp(240);
+      cineOcultar();
+      await esp(340);
+      ex.push(['(B1) ocultando el visor aparece el boton fijo, y dice cuantas vistas hay',
+        vis(g('cine-volver-fijo')) && /2 vistas/.test(g('cine-volver-fijo').textContent || ''),
+        'fijo=' + vis(g('cine-volver-fijo')) + ' txt=' + ((g('cine-volver-fijo')||{}).textContent||'').trim()]);
+      const f = g('cine-volver-fijo');
+      const rb = f.getBoundingClientRect();
+      ex.push(['(B2) se toca comodo -44 px o mas de alto- y tiene nombre y rol accesibles',
+        Math.round(rb.height) >= 44 && f.tagName === 'BUTTON' &&
+        /Volver al visor/.test(f.getAttribute('aria-label') || ''),
+        'alto=' + Math.round(rb.height) + ' tag=' + f.tagName + ' aria=' + (f.getAttribute('aria-label')||'')]);
+      /* Y no tapa un control de la app: se mide que hay DEBAJO. */
+      const prev = f.style.display; f.style.display = 'none';
+      const deb = document.elementFromPoint(Math.round(rb.left + rb.width/2), Math.round(rb.top + rb.height/2));
+      f.style.display = prev;
+      const ctrl = deb && deb.closest ? deb.closest('button, a, input, select, textarea, [onclick], [role=button]') : null;
+      ex.push(['(B3) y no tapa ningun control de la app',
+        !ctrl, 'debajo=' + (deb ? (deb.id || deb.className || deb.tagName) : 'nada') +
+        ' control=' + (ctrl ? (ctrl.id || ctrl.tagName) : 'ninguno')]);
+      /* En TODAS las pestañas. */
+      let faltan = [];
+      for (const t of ['informe','imagenes','guardados','config','refs']) {
+        try { showTab(t); } catch (e) {}
+        await esp(150);
+        if (!vis(g('cine-volver-fijo'))) faltan.push(t);
+      }
+      ex.push(['(B4) el boton fijo se ve en las cinco pestañas que se probaron',
+        faltan.length === 0, 'faltan en=' + (faltan.join(',') || 'ninguna')]);
+      /* Y al imprimir no sale: lo esconde una regla de @media print. */
+      const impr = (function () {
+        for (const ss of Array.prototype.slice.call(document.styleSheets)) {
+          let rs = null; try { rs = ss.cssRules; } catch (e) { continue; }
+          for (const r of Array.prototype.slice.call(rs || [])) {
+            if (r.type === 4 && /print/.test(r.conditionText || '')) {
+              for (const r2 of Array.prototype.slice.call(r.cssRules || [])) {
+                if (/cine-volver-fijo/.test(r2.selectorText || '') &&
+                    (r2.style.display || '') === 'none') return true;
+              }
+            }
+          }
+        }
+        return false;
+      })();
+      ex.push(['(B5) y una regla de @media print lo esconde al imprimir',
+        impr === true, 'reglaDePrint=' + impr]);
+      /* (B6) SE APILA SOBRE LA BURBUJA DE CeiboLink Y NO SE SOLAPA CON ELLA. Las dos viven abajo a
+         la derecha y la burbuja esta en una capa mas alta, asi que sin esto ella taparia a este
+         boton justo cuando el medico quiere volver a medir. Ninguna condicion lo ejercitaba:
+         lo destapo el barrido, y la burbuja se crea aca para poder medirlo. */
+      const bb = document.createElement('button');
+      bb.id = 'clnk-burbuja'; bb.textContent = 'Llegaron 3 archivos';
+      document.body.appendChild(bb);
+      cineVolverSync();
+      await esp(120);
+      const rf2 = g('cine-volver-fijo').getBoundingClientRect();
+      const rbb = bb.getBoundingClientRect();
+      const solapan = !(rf2.bottom <= rbb.top || rf2.top >= rbb.bottom ||
+                        rf2.right <= rbb.left || rf2.left >= rbb.right);
+      ex.push(['(B6 DENOM) la burbuja de CeiboLink esta a la vista y en el mismo rincon',
+        rbb.width > 0 && rbb.height > 0 && rbb.bottom > innerHeight - 90,
+        'burbuja=' + Math.round(rbb.left) + ',' + Math.round(rbb.top) + ' ' +
+        Math.round(rbb.width) + 'x' + Math.round(rbb.height)]);
+      ex.push(['(B7) y el boton fijo se apila ENCIMA de ella, sin solaparse',
+        !solapan && Math.round(rf2.bottom) < Math.round(rbb.top) + 2,
+        'solapan=' + solapan + ' fijoBottom=' + Math.round(rf2.bottom) +
+        ' burbujaTop=' + Math.round(rbb.top)]);
+      if (bb.parentNode) bb.parentNode.removeChild(bb);
+      cineVolverSync();
+      await esp(120);
+
+      /* ══ (C) EL BOTON DE LA TARJETA «Archivos del estudio» ══════════════════════════════ */
+      showTab('imagenes'); await esp(220);
+      await cineStripRender(); await esp(300);
+      const sl = g('img-visor-slot');
+      const bt = sl && sl.querySelector('button');
+      ex.push(['(C1) la tarjeta «Archivos del estudio» trae su boton, aunque el estudio no tenga archivos que listar',
+        !!sl && !!bt && vis(bt) && /2 vistas/.test(bt.textContent || ''),
+        'slot=' + !!sl + ' bot=' + !!bt + ' txt=' + (bt ? (bt.textContent||'').trim() : '')]);
+      if (bt) {
+        const rt = bt.getBoundingClientRect();
+        const tit = sl.parentNode ? sl.parentNode.firstElementChild : null;
+        ex.push(['(C2) y esta en la esquina superior DERECHA, a la derecha del titulo y dentro de la tarjeta',
+          !!tit && Math.round(rt.left) > Math.round(tit.getBoundingClientRect().left) &&
+          Math.round(rt.height) >= 44,
+          'botX=' + Math.round(rt.left) + ' titX=' + (tit?Math.round(tit.getBoundingClientRect().left):'?') +
+          ' alto=' + Math.round(rt.height)]);
+        /* Y al tocarlo vuelve la sesion ENTERA. */
+        bt.click();
+        await esp(360);
+        ex.push(['(C3) al tocarlo vuelve el visor con las dos vistas y sin marca de oculto',
+          vis(g('cine-ov')) && _cineOculto === false && !!_vistaA.datos &&
+          !!(_vistaB && _vistaB.datos),
+          'ovVis=' + vis(g('cine-ov')) + ' oculto=' + _cineOculto +
+          ' datos=' + !!_vistaA.datos + '/' + !!(_vistaB && _vistaB.datos)]);
+        ex.push(['(C4) y los dos accesos desaparecen',
+          !vis(g('cine-volver-fijo')) && !(g('img-visor-slot') && g('img-visor-slot').querySelector('button')),
+          'fijo=' + vis(g('cine-volver-fijo'))]);
+      }
+      /* ══ (D) AL DESCARTAR DESAPARECEN ═══════════════════════════════════════════════════ */
+      cineOcultar(); await esp(260);
+      const antesD = vis(g('cine-volver-fijo'));
+      cineDescartar(); await esp(320);
+      ex.push(['(D1) al descartar la sesion los dos accesos desaparecen',
+        antesD === true && !vis(g('cine-volver-fijo')) && cineVistasOcultas() === 0,
+        'antes=' + antesD + ' desp=' + vis(g('cine-volver-fijo')) + ' ocultas=' + cineVistasOcultas()]);
+      ex.push(['(D2) y el dueño de los dos es uno solo: la tira lo llama en vez de emitir el boton',
+        String(cineStripRender).indexOf('cineVolverSync') > -1 &&
+        String(cineOcultar).indexOf('cineVolverSync') > -1 &&
+        String(cineDescartar).indexOf('cineVolverSync') > -1,
+        'tira/ocultar/descartar lo llaman']);
+      return { extra: ex };
+    } finally {
+      window.alert = aOrig;
+      try { cineDescartar(); } catch (e) {}
+      try { showTab('informe'); } catch (e) {}
+      try { limpiarCampos(true); } catch (e) {}
+    }
+  })();
+`);
+
+caso('TC-1110', 'Lote 20 (TAREA 3): el boton de pantalla completa vive en la barra de arriba junto a «+ Vista» y «Cerrar», alterna leyendo el estado del navegador, usa el MISMO mecanismo que el de la imagen, cae a toda la ventana cuando la API no esta, y ocultar el visor sale de la pantalla completa', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; window.alert = () => {};
+    const g = id => document.getElementById(id);
+    const vis = n => { try { if (!n) return false; const cs = getComputedStyle(n);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+      const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0; } catch (e) { return false; } };
+    try {
+      if (typeof cineFsToggle !== 'function' || typeof cineFsActiva !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae la pantalla completa del visor', false, 'falta cineFsToggle']] };
+      const jpg = new Uint8Array([255,216,255,217]);
+      const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
+      const mk = (n,c) => ({ nombre:n, cuadros:(c||1),
+        d:{ frags: Array.from({length:(c||1)}, () => jpg), cols:600, filas:500, msCuadro:40, regiones:REG } });
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      _cineAbrir([mk('L1.dcm', 8)], 'bib');
+      await esp(340);
+      const hf = g('cine-hdr-cine-fs');
+      ex.push(['(A1) el boton existe en la barra de arriba y se ve con el visor recien abierto, o sea en modo minimo',
+        !!hf && vis(hf), 'existe=' + !!hf + ' vis=' + vis(hf)]);
+      if (!hf) return { extra: ex };
+      ex.push(['(A2) y esta DENTRO del grupo de «+ Vista» y «Cerrar»',
+        !!hf.closest('.cine-grp-vista') &&
+        !!g('cine-add-b') && !!g('cine-cerrar') &&
+        hf.parentNode === g('cine-add-b').parentNode,
+        'grupo=' + !!hf.closest('.cine-grp-vista') + ' mismoPadre=' + (hf.parentNode === g('cine-add-b').parentNode)]);
+      const enc = document.querySelector('#cine-modal > div:first-child');
+      const lineas = (function () { const ys = new Set();
+        enc.querySelectorAll('button').forEach(b => { if (vis(b)) ys.add(Math.round(b.getBoundingClientRect().top)); });
+        return ys.size; })();
+      ex.push(['(A3) y la barra de arriba sigue en UNA sola linea, o sea que el boton nuevo no la hizo envolver',
+        lineas === 1, 'lineas=' + lineas]);
+      ex.push(['(A4) se toca comodo y arranca diciendo «Pantalla completa», con aria-pressed en falso',
+        Math.round(hf.getBoundingClientRect().height) >= 44 &&
+        (hf.textContent || '').trim() === 'Pantalla completa' &&
+        hf.getAttribute('aria-pressed') === 'false',
+        'alto=' + Math.round(hf.getBoundingClientRect().height) + ' txt=' + (hf.textContent||'').trim() +
+        ' aria=' + hf.getAttribute('aria-pressed')]);
+      /* ══ (B) EL MISMO MECANISMO QUE EL BOTON DE LA IMAGEN ═══════════════════════════════ */
+      ex.push(['(B1) llama a cineFsToggle, la MISMA funcion que el boton de la imagen -no una segunda copia-',
+        hf.onclick === cineFsToggle, 'onclick=cineFsToggle ' + String(hf.onclick === cineFsToggle)]);
+      ex.push(['(B2) y su id entra en el barrido de cineFsSync, que es el dueño del estado de los dos',
+        Array.prototype.some.call(document.querySelectorAll('#cine-ov [id$="cine-fs"]'), b => b === hf),
+        'en el barrido=' + Array.prototype.some.call(document.querySelectorAll('#cine-ov [id$="cine-fs"]'), b => b === hf)]);
+      ex.push(['(B3) el mecanismo es requestFullscreen, con su nombre webkit para Safari, y cae a toda la ventana',
+        /requestFullscreen/.test(String(cineFsToggle)) &&
+        /webkitRequestFullscreen/.test(String(cineFsToggle)) &&
+        /cineMaxToggle/.test(String(cineFsToggle)),
+        String(cineFsToggle).replace(/\\s+/g,' ').slice(0,180)]);
+      ex.push(['(B4) y el rotulo lo escribe cineFsSync leyendo el estado del NAVEGADOR, no una bandera propia',
+        /cine-hdr-cine-fs/.test(String(cineFsSync)) && /cineFsActiva/.test(String(cineFsSync)),
+        'lo escribe=' + /cine-hdr-cine-fs/.test(String(cineFsSync))]);
+      /* ══ (C) LA CAIDA A TODA LA VENTANA, SIN LA API ════════════════════════════════════ */
+      const ov = g('cine-ov');
+      const rq = ov.requestFullscreen, wk = ov.webkitRequestFullscreen;
+      let caida = null;
+      try {
+        ov.requestFullscreen = null; ov.webkitRequestFullscreen = null;
+        const maxAntes = ov.classList.contains('cine-max');
+        hf.click(); await esp(320);
+        caida = { maxAntes: maxAntes, maxDesp: ov.classList.contains('cine-max'),
+                  fs: cineFsActiva() };
+        if (caida.maxDesp !== maxAntes) { cineMaxToggle(); await esp(240); }
+      } finally { ov.requestFullscreen = rq; ov.webkitRequestFullscreen = wk; }
+      ex.push(['(C1) sin la API de pantalla completa el boton cae a TODA LA VENTANA, en vez de no hacer nada',
+        caida && caida.maxAntes === false && caida.maxDesp === true && caida.fs === false,
+        JSON.stringify(caida)]);
+      /* ══ (D) OCULTAR SALE DE LA PANTALLA COMPLETA Y VOLVER ABRE EN TAMAÑO NORMAL ════════ */
+      /* La pantalla completa REAL necesita un gesto de usuario y la ventana al frente -el arnes no
+         la trae-, asi que aca se mide el MECANISMO: que ocultar pide salir y deja el visor sin la
+         marca. La pantalla completa real esta medida con clics de Playwright en
+         scripts/_probe_l20_fs.mjs, y se declara. */
+      ex.push(['(D0 DENOM) el arnes no puede conceder la pantalla completa real, asi que esto mide el mecanismo',
+        cineFsActiva() === false, 'fsActiva=' + cineFsActiva()]);
+      ex.push(['(D1) cineOcultar pide salir de la pantalla completa y saca su marca',
+        /exitFullscreen/.test(String(cineOcultar)) &&
+        /cine-fs/.test(String(cineOcultar)),
+        String(cineOcultar).replace(/\\s+/g,' ').indexOf('exitFullscreen') > -1 ? 'si' : 'no']);
+      ov.classList.add('cine-fs');
+      cineOcultar(); await esp(320);
+      ex.push(['(D2) y el visor oculto no queda marcado como a pantalla completa',
+        ov.classList.contains('cine-fs') === false && _cineOculto === true,
+        'clase=' + ov.classList.contains('cine-fs') + ' oculto=' + _cineOculto]);
+      ov.classList.add('cine-fs');
+      cineVolver(); await esp(320);
+      ex.push(['(D3) y al volver abre en tamaño normal',
+        ov.classList.contains('cine-fs') === false && vis(ov) === true,
+        'clase=' + ov.classList.contains('cine-fs') + ' ovVis=' + vis(ov)]);
+      /* ══ (E) ESCAPE EN PANTALLA COMPLETA NO SE LLEVA EL VISOR ═══════════════════════════ */
+      ex.push(['(E1) el oyente de Escape del visor cubre la pantalla completa y su ventana de gracia, no solo el tamaño grande',
+        typeof cineFsRecienSalio === 'function' &&
+        /cineFsRecienSalio/.test(String(cineFsSync)) === false,
+        'hayVentana=' + (typeof cineFsRecienSalio === 'function')]);
+      return { extra: ex };
+    } finally {
+      window.alert = aOrig;
+      try { const o = document.getElementById('cine-ov');
+        if (o) { o.classList.remove('cine-fs'); if (o.classList.contains('cine-max')) cineMaxToggle(); } } catch (e) {}
+      try { cineDescartar(); } catch (e) {}
+      try { limpiarCampos(true); } catch (e) {}
+    }
+  })();
+`);
+
+caso('TC-1111', 'Lote 20 (TAREA 4): cada paso del strain de la auricula dice que cuadro buscar -el momento del ciclo en palabras simples- y como hacerlo; el rotulo «apertura mitral» ya no esta en el paso 3; el momento tiene un dueño unico que el globo lee; y el aviso de orden esperado sigue en pie', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; window.alert = () => {};
+    const g = id => document.getElementById(id);
+    const sin = t => String(t||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+    try {
+      if (typeof _LARS_PASOS === 'undefined' || !_LARS_PASOS[0].cuando)
+        return { extra: [['DENOMINADOR: este arbol trae el momento del ciclo en cada paso', false, 'falta el campo cuando']] };
+      /* ══ (A) EL ROTULO QUE CONFUNDIA ══════════════════════════════════════════════════════ */
+      ex.push(['(A1) «apertura mitral» ya no esta en el titulo del paso 3 ni en ningun otro',
+        !_LARS_PASOS.some(P => sin(P.tit).indexOf('apertura mitral') > -1),
+        _LARS_PASOS.map(P => P.tit).join(' | ')]);
+      ex.push(['(A2) y el paso de la AI MAXIMA si nombra la apertura de la mitral, que es donde corresponde',
+        sin(_LARS_PASOS[1].cuando).indexOf('mitral se abre') > -1,
+        _LARS_PASOS[1].cuando.slice(0, 120)]);
+      /* ══ (B) LOS TRES MOMENTOS, EN PALABRAS SIMPLES ══════════════════════════════════════ */
+      const m0 = sin(_LARS_PASOS[0].cuando), m1 = sin(_LARS_PASOS[1].cuando), m2 = sin(_LARS_PASOS[2].cuando);
+      ex.push(['(B1) la MINIMA dice la auricula mas chica, el final de la diastole ventricular y la mitral recien cerrada',
+        m0.indexOf('mas chica') > -1 && m0.indexOf('final de la diastole') > -1 &&
+        m0.indexOf('recien cerrada') > -1 && m0.indexOf('qrs') > -1,
+        _LARS_PASOS[0].cuando]);
+      ex.push(['(B2) la MAXIMA dice la auricula mas grande y la apertura de la mitral, con el ECG declarado como criterio de la aplicacion',
+        m1.indexOf('mas grande') > -1 && m1.indexOf('mitral se abre') > -1 &&
+        m1.indexOf('onda t') > -1 && m1.indexOf('criterio de la aplicacion') > -1,
+        _LARS_PASOS[1].cuando]);
+      ex.push(['(B3) la PRE-CONTRACCION dice el cuadro antes de que la auricula se contraiga, por la onda A del flujo mitral, con la onda P solo orientando',
+        m2.indexOf('antes de que la auricula se contraiga') > -1 &&
+        m2.indexOf('onda a del flujo mitral') > -1 && m2.indexOf('onda p') > -1 &&
+        m2.indexOf('solo orienta') > -1,
+        _LARS_PASOS[2].cuando]);
+      ex.push(['(B4) y ninguno de los tres nombra una guia ni un folio: eso vive en el globo y en FUENTES.md',
+        !_LARS_PASOS.some(P => /badano|folio|eur heart|hoja \\d|19:591/i.test(String(P.cuando) + ' ' + String(P.tit))),
+        _LARS_PASOS.map(P => P.k).join(',')]);
+      /* ══ (C) UN DUEÑO UNICO: el globo LEE el momento de cada paso ════════════════════════ */
+      const derivadas = _LARS_PASOS.filter(P => P.cuando &&
+        _LARS_NOTAS.indexOf(P.rot + ': ' + P.cuando) > -1).length;
+      ex.push(['(C1) las tres frases del momento estan en el globo DERIVADAS del campo del paso, no escritas otra vez',
+        derivadas === 3, 'derivadas=' + derivadas + ' de ' + _LARS_PASOS.length]);
+      ex.push(['(C2) y las tres redacciones viejas ya no estan: no quedaron dos dueños del mismo texto',
+        _LARS_NOTAS.filter(t => /^Momento de la AI/.test(t)).length === 0 &&
+        _LARS_NOTAS.filter(t => /^La pre-contracci[\\u00f3o]n es el punto/.test(t)).length === 0,
+        'viejas=' + _LARS_NOTAS.filter(t => /^Momento de la AI/.test(t)).length]);
+      ex.push(['(C3) y el globo cita la fuente por autor y anio, con el criterio del flujo mitral y el ECG como estimacion aproximada',
+        _LARS_NOTAS.filter(t => /Badano 2018/.test(t)).length >= 1 &&
+        _LARS_NOTAS.filter(t => /flujo de la v[\\u00e1a]lvula mitral/i.test(t)).length >= 1 &&
+        _LARS_NOTAS.filter(t => /estimaci[\\u00f3o]n aproximada/i.test(t)).length >= 1,
+        'badano=' + _LARS_NOTAS.filter(t => /Badano 2018/.test(t)).length]);
+      /* ══ (D) EN PANTALLA: la orden del paso ════════════════════════════════════════════ */
+      const jpg = new Uint8Array([255,216,255,217]);
+      const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
+      const mk = n => ({ nombre:n, cuadros:10,
+        d:{ frags: Array.from({length:10}, () => jpg), cols:600, filas:500, msCuadro:40, regiones:REG } });
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      try { localStorage.setItem('ett_deformacion','1'); } catch (e) {}
+      _cineAbrir([mk('L1.dcm')], 'bib');
+      await esp(320);
+      g('cine-medir').click(); await esp(200);
+      medHerramienta('lars'); await esp(300);
+      ex.push(['(D0 DENOM) la sesion del LARS esta abierta y su panel dibujado',
+        _medHerr === 'lars' && !!_lars &&
+        !!document.querySelector('[id$="cine-med-barra"]'),
+        'herr=' + _medHerr + ' sesion=' + !!_lars]);
+      let faltan = [];
+      for (let i = 0; i < 3; i++) {
+        _lars.paso = i; medHerramienta('lars'); await esp(200);
+        const pg = document.querySelector('[id$="cine-med-barra"]');
+        const t = pg ? (pg.textContent || '') : '';
+        if (t.indexOf(_LARS_PASOS[i].tit) < 0) faltan.push('tit' + i);
+        if (t.indexOf(_LARS_PASOS[i].cuando) < 0) faltan.push('cuando' + i);
+        if (t.indexOf('Confirmar ' + _LARS_PASOS[i].rot) < 0) faltan.push('conf' + i);
+      }
+      ex.push(['(D1) los tres pasos imprimen su titulo, su momento del ciclo y el nombre del boton que hay que apretar',
+        faltan.length === 0, 'faltan=' + (faltan.join(',') || 'nada')]);
+      _lars.paso = 0; medHerramienta('lars'); await esp(200);
+      const t0 = (document.querySelector('[id$="cine-med-barra"]') || {}).textContent || '';
+      ex.push(['(D2) y la orden dice COMO hacerlo: buscar el cuadro con la barra o las flechas y trazar la AI de nuevo',
+        sin(t0).indexOf('busca ese cuadro') > -1 &&
+        sin(t0).indexOf('traza el contorno de la ai de nuevo') > -1 &&
+        t0.indexOf('\\u2190 \\u2192') > -1,
+        t0.replace(/\\s+/g,' ').slice(0, 220)]);
+      ex.push(['(D3) el panel no nombra ninguna guia ni folio, y el globo con las notas sigue ahi',
+        !/badano|folio|eur heart|hoja \\d/i.test(t0) &&
+        !!document.querySelector('[data-med-info="lars-metodo"]'),
+        'guia=' + /badano|folio/i.test(t0) + ' globo=' + !!document.querySelector('[data-med-info="lars-metodo"]')]);
+      /* ══ (E) EL AVISO DE ORDEN ESPERADO SIGUE EN PIE, Y EL CALCULO NO SE MOVIO ══════════ */
+      const PT = [{x:10,y:10},{x:60,y:10},{x:60,y:60},{x:10,y:60}];
+      const sembrar = (mn, mx, pa) => { _lars = { paso:3, pendiente:null, ocultar:false,
+        avisoCuadro:false, avisoImagen:false,
+        trazos: { min:{ bordeCm:mn, imagen:'L1.dcm', loop:0, cuadro:0, pts:PT },
+                  max:{ bordeCm:mx, imagen:'L1.dcm', loop:0, cuadro:1, pts:PT },
+                  preA:{ bordeCm:pa, imagen:'L1.dcm', loop:0, cuadro:2, pts:PT } } };
+        const R = _larsCalcular(); medHerramienta('lars');
+        const pg = document.querySelector('[id$="cine-med-barra"]');
+        return { R: R, t: pg ? (pg.textContent || '') : '' }; };
+      const mal = sembrar(10, 14, 9);
+      ex.push(['(E1) con la pre-contraccion por debajo de la minima el aviso de orden sale, y nombra la regla',
+        mal.R && mal.R.ordenOk === false &&
+        sin(mal.t).indexOf('no estan en el orden esperado') > -1 &&
+        mal.t.indexOf('m\\u00ednima < pre-contracci\\u00f3n < m\\u00e1xima') > -1,
+        'ordenOk=' + (mal.R ? mal.R.ordenOk : 'sinR')]);
+      const bien = sembrar(10, 14, 12);
+      ex.push(['(E2 CONTROL) y con el orden correcto el aviso NO sale',
+        bien.R && bien.R.ordenOk === true &&
+        sin(bien.t).indexOf('no estan en el orden esperado') < 0,
+        'ordenOk=' + (bien.R ? bien.R.ordenOk : 'sinR')]);
+      ex.push(['(E3) y el calculo no se movio: los tres valores salen de los mismos perimetros',
+        bien.R && Math.round(bien.R.res*10)/10 === 40 &&
+        Math.round(bien.R.cond*10)/10 === 20 && Math.round(bien.R.ctr*10)/10 === 20,
+        'res=' + (bien.R?Math.round(bien.R.res*10)/10:'?') + ' cond=' + (bien.R?Math.round(bien.R.cond*10)/10:'?') +
+        ' ctr=' + (bien.R?Math.round(bien.R.ctr*10)/10:'?')]);
+      return { extra: ex };
+    } finally {
+      window.alert = aOrig;
+      try { cineDescartar(); } catch (e) {}
+      try { limpiarCampos(true); } catch (e) {}
+    }
+  })();
+`);
+
 
 
 

@@ -21430,3 +21430,228 @@ columna, este caso vuelve a destruirlo en silencio.
 - **El círculo del biplano de la AI que se quedaba rojo con el valor ya cargado, y el segundo toque
   que lo borraba.** Cerrado en dos capas (TAREA 3).
 - **El texto de «Severidad IAo (orientativo)» cortado.** Cerrado (TAREA 5).
+
+### L20-a · Lo que se conserva al ocultar y lo que se libera al descartar — el inventario medido
+
+**Se conserva al ocultar** (medido con dos vistas, campo por campo, antes y después):
+
+- las **dos vistas** y sus imágenes o videos (`V.datos`, o sea los fragmentos del archivo);
+- el **cuadro** en que estaba cada una (`datos.cuadro`: A en el 3, B en el 2);
+- los **trazados y marcas por cuadro** (`medLineas`, `medAreas`, `medPorCuadro`);
+- las **dos calibraciones de cada vista** (`medCalib` A 0,1234 · B 0,5678; `medCalibVel` 0,5);
+- los **avances** de Simpson, volumen de la AI, strain, LARS y strain del VD (`simp`, `aiv`,
+  `strain`, `lars`, `vd`);
+- la **herramienta y el grupo** elegidos (`medHerr`, `medGrupo`) y `medOn`;
+- los **resultados del panel** y los **dos cajones** (`_dop`, `_d2`), y el estado de los círculos.
+
+**Lo único que cambia** es que el overlay deja de verse, que la bandera `_cineOculto` se levanta y
+que la **reproducción se pausa** en las dos vistas.
+
+**Se libera al descartar**, en este orden: el modo solo video y la pantalla completa; las dos vistas
+se detienen y se corta el decodificado en vuelo; `medCerrarVisor` y `_medSoltarSesiones` en las dos,
+más `aiv`; `V.datos`, `esFija`, el almacén por cuadro, los dos canvas (tinta **0**), el rótulo del
+cineloop y la etiqueta de captura; el recorte se desarma; **después** se cierra la vista B;
+`_cineClaveAbierta` queda vacía; los dos cajones; el desplazamiento de la página; y los dos botones
+desaparecen. **La época de la vista vuelve a `null`.**
+
+### L20-b · La memoria, medida — y por qué NO se sueltan las imágenes decodificadas
+
+Con **dos cineloops de 15,9 MB cada uno** (62 cuadros JPEG **distintos** de 640×480 con ruido píxel
+a píxel, que es como pesa un cineloop del ecógrafo):
+
+| | heap |
+|---|---|
+| con los dos cineloops en mano, antes de abrir | 67,7 MB |
+| visor abierto con las dos vistas | 60,7 MB |
+| **las dos vistas ocultas** | **60,7 MB** |
+| tras `cineDescartar()` | **28,8 MB** |
+| **lo que cuesta conservar** | **31,9 MB** |
+
+O sea **el peso exacto de los dos archivos**, sin un byte de overhead, y el descarte los libera
+completos.
+
+**DECISIÓN: se conserva todo, también en celular, y no se sueltan las imágenes decodificadas.** Tres
+razones medidas:
+
+1. el costo es el de los archivos que **ya estaban** en memoria mientras el visor estaba abierto: el
+   médico que oculta el visor **no agrega nada**;
+2. por la puerta del **pendrive** y de la **importación** no hay de dónde releerlos — `V.datos.loops`
+   son vistas sobre el `ArrayBuffer` del archivo, que fuera del visor no se guarda en ninguna parte;
+3. perder la imagen al volver sería además **perder la calibración**, porque la escala de un DICOM
+   sale de sus regiones, que viven en `d`.
+
+**Lo que el médico tiene si en su teléfono pesa** son los dos caminos de descarte que ya existen: la
+✕ de la vista y cambiar de estudio. Si alguna vez hiciera falta soltar y recargar, la pieza que
+faltaría es un camino de relectura por archivo, que hoy sólo existe para un cineloop **guardado**
+(`cineAbrirGuardado`). **Decisión del médico.**
+
+### L20-c · La pantalla completa real no se puede medir en el arnés del suite, y queda declarado
+
+`requestFullscreen` exige un **gesto de usuario** y la **ventana al frente**: el arnés del suite no
+la trae y un `.click()` del DOM no es un gesto. Por eso **TC-1110 mide el mecanismo** —que el botón
+existe en la barra, que llama a `cineFsToggle`, que entra en el barrido de `cineFsSync`, que cae a
+toda la ventana sin la API, y que ocultar saca la marca— y declara ese límite en su propio
+denominador **(D0)**.
+
+**La pantalla completa real SÍ está medida**, con clics de Playwright y `bringToFront()`, en
+`scripts/_probe_l20_fs.mjs`: entra (`fullscreenElement` puesto, `cineFsActiva` en verdadero), el
+rótulo alterna, `aria-pressed` correcto, **no queda zona de afuera** (`elementFromPoint(3,3)`
+devuelve `cine-modal`), **medir da 127,3 mm**, el **cuadro de calibración se monta DENTRO** del
+elemento en pantalla completa con su campo visible, **Escape sale de la pantalla completa sin
+ocultar el visor**, **ocultar sale de ella** y **volver abre en tamaño normal**.
+
+### L20-d · DOS notas del globo del LARS traen folio, y son PREEXISTENTES
+
+El globo ⓘ del panel del strain auricular trae, desde el **lote post-PR13 (grupo F3)**, dos frases
+con su folio adentro:
+
+- «El valor normal del reservorio es 39 %, con un intervalo de confianza del 95 % de 38 a 41 %, de un
+  metaanálisis de 2.542 personas sanas en 40 estudios (**Thomas 2025, hoja 11, folio 995**).»
+- «Un reservorio por debajo de 18 % se asocia a presiones de llenado del ventrículo izquierdo
+  elevadas, y es el corte que el comité de esa fuente respalda (**Thomas 2025, hoja 23, folio
+  1007**).»
+
+Eso choca con la regla fija de esta casa —«los folios van a `FUENTES.md`»— y **no se tocaron**: son
+textos clínicos fuera del alcance de esta orden, y las dos cifras que publican son contenido
+verificado. **Lo que esta tanda escribió no trae folio**, medido: las tres frases derivadas del
+momento del ciclo y la cita de Badano 2018 llevan autor y año y nada más.
+
+**Decisión del médico**: si los dos folios salen del globo, el contenido se conserva y el folio
+queda sólo en `FUENTES.md`, que es donde ya está.
+
+### L20-e · El área táctil del botón fijo apilado sobre la burbuja de CeiboLink
+
+`cineVolverSync` mide la caja de `#clnk-burbuja` y pone el botón fijo **encima** cuando existe:
+medido, el borde inferior pasa de 924 a 870 px y **no se solapan**. Lo que **no** se midió es el
+caso en que la burbuja crezca a dos líneas en un teléfono muy angosto: ahí el apilado sigue
+funcionando porque se deriva del **alto medido**, pero el botón podría quedar alto en la pantalla.
+**No se tocó.**
+
+### L20-f · El botón fijo no reserva alto en el cuerpo, al contrario que la burbuja de CeiboLink
+
+La burbuja de CeiboLink reserva su alto en el cuerpo para no tapar el último renglón de la página.
+El botón del visor **no**, y es una decisión: son 44×44 en un rincón que la medición mostró vacío
+—`app-shell`, sin un control debajo, en las cinco pestañas— y reservar alto movería la página cada
+vez que el médico oculta el visor, que es justo el gesto que esta tanda hace cómodo. Lo que puede
+tapar es el último renglón de contenido de esa esquina. **Declarado, no corregido.**
+
+### L20-g · Lo que NO se hizo en esta tanda
+
+- **La persistencia de la sesión oculta al recargar la página**: el pedido lo excluye con todas las
+  letras («Recargar la página lo pierde, como hoy; no persistas nada en el almacenamiento del
+  navegador»). No se escribió una sola clave.
+- **El tamaño grande (`cine-max`) no se toca al ocultar**: sobrevive al cierre desde MEDIR-1 y
+  «tamaño normal» en el pedido nombra la pantalla completa. Si el médico quiere que volver también
+  salga del tamaño grande, es una línea.
+- **El selector de cineloop de «+ Vista» sigue pidiendo un estudio guardado** (es `P11-f`, abierto
+  desde entonces). Esta tanda no lo tocó, y por eso las sondas y los casos montan la segunda vista
+  por el camino interno.
+
+### L20-h · Dos trampas que esta tanda pagó, para la próxima
+
+1. **Los Chrome huérfanos no sólo frenan el barrido: lo hacen MENTIR.** Con la máquina cargada, las
+   mutaciones 01 y 02 salieron «SOBREVIVIO» en 120 y 125 s; corridas a mano con la máquina sola, las
+   dos **MUEREN** —la 02 con tres condiciones en rojo—. Un caso que pasa cuando debería fallar no se
+   puede distinguir de una cobertura que falta. `scripts/_mut_l20.py` mata los huérfanos **después de
+   cada mutación**, no sólo al final.
+2. **El acento grave dentro de MI PROPIO comentario, TRES veces en esta tanda**, las tres en
+   `test_clinico.mjs`: el cuerpo de un caso es un template literal y un acento grave lo cierra antes
+   de tiempo. El guardián que cuenta los acentos graves del archivo de casos **antes** de insertar
+   abortó una vez e hizo su trabajo; lo que no cubre es una edición posterior. La regla que queda:
+   **ningún comentario que se inserte en `test_clinico.mjs` lleva un acento grave**, y después de
+   cada edición de ese archivo se corre `node --check`.
+
+### Lote 20 en pausa (2026-11-30) — qué quedó hecho y qué falta
+
+Maicol tuvo que salir y la tanda se detuvo en orden. **El código de las cuatro tareas está
+commiteado** en `2834645` (tareas 1, 2 y 3) y `143b13d` (tarea 4), los dos **sin pushear**.
+
+#### HECHO
+
+- **TAREA 1 — el visor se oculta sin perder nada.** `cineOcultar` / `cineVolver` /
+  `cineDescartar`, la bandera `_cineOculto` que el observador del `display` lee, y el oyente de
+  tocar afuera con sus cuatro guardas. Medido: ocultar y volver conservan las dos vistas, sus dos
+  cuadros, sus dos calibraciones, sus dos reglas, la herramienta, el grupo, `medOn` y la sesión de
+  Simpson, **campo por campo**; el arrastre, el gesto que empieza en el canvas y el toque sobre el
+  modal **no** ocultan. Y el descarte en las cuatro puertas libera todo, con **tinta 0** en los
+  canvas — lo que además cierra una fuga que ya estaba abierta (ver **L20-a**).
+- **La memoria, medida**: conservar cuesta **31,9 MB** con dos cineloops de 15,9 MB, o sea el peso
+  exacto de los archivos, y el descarte los libera completos (ver **L20-b**).
+- **TAREA 2 — los dos accesos.** `cineVolverSync` como dueño único, el botón fijo abajo a la
+  derecha apilado sobre la burbuja de CeiboLink, y el de la tarjeta «Archivos del estudio» en su
+  slot — que la tira emite **también sin archivos** cuando hay sesión oculta.
+- **TAREA 3 — maximizar desde la barra**, con el mismo mecanismo que el botón de la imagen. Medido
+  con **clics reales de Playwright y la ventana al frente**: entra, el rótulo alterna, no queda zona
+  de afuera, medir da 127,3 mm y el cuadro de calibración se monta dentro. Y cierra un defecto que
+  la medición encontró: **Escape salía de la pantalla completa y además ocultaba el visor**.
+- **TAREA 4 — los textos del strain auricular**, con el rótulo del paso 3 corregido, el momento del
+  ciclo de cada paso con un dueño único que el globo lee, y el respaldo de Badano 2018 leído en el
+  PDF (hojas 3 y 4 / folios 593 y 594, regla comprobada en las diez hojas).
+- **Cobertura: TC-1107 a TC-1111**, los cinco en verde en el árbol vivo y los cinco cayendo **0/5**
+  contra `2e19391` —cuatro por su denominador declarado y TC-1110 por condición, **ninguno por
+  excepción**—.
+- **Barrido de mutaciones: 32/32 MUERTAS**, cero sobrevivientes, cero que no corrieran, en un
+  worktree y **nunca** sobre el vivo, con el md5 del vivo **idéntico** antes y después
+  (`11157bc5`). Las anclas se verificaron antes: 32 de 32 emparejando exactamente una vez.
+- **Semgrep: 126 WARNING / 0 ERROR**, la línea base exacta, medido tras las tareas 1, 2 y 3.
+- **17 de 17 bloques de JS inline parsean.**
+- **Documentación al día**: `docs/mapa/l20-visor-oculto.md`, `docs/mapa/tests-fichas-1107.md`,
+  `docs/fuentes/FUENTES.md` → «El lote 20», `docs/REGISTRO_TANDAS.md`,
+  `docs/GUIA_PRUEBA_LOTE_POST_PR13.md` → **L20-1** a **L20-5**, y **L20-a** a **L20-i** acá.
+
+#### FALTA
+
+1. **La banda relacionada de la suite.** Se seleccionaron **472 casos de 1.119** por el patrón de
+   su propio cuerpo (`scripts/_lotes_l20.sh`, once lotes de 45). Arrancó y **se frenó en el primer
+   lote** por la pausa: **no hay ni un lote completo, así que no hay ninguna cifra que informar**.
+   Se relanza con:
+
+       LOG=/tmp/l20_lotes.log bash scripts/_lotes_l20.sh
+
+2. **El sello y el md5 finales.** ⚠️ **EL SELLO SE REVIRTIÓ A PROPÓSITO**: se había puesto
+   (`v20261130-1204`) y se deshizo, porque el sello va **al cerrar** y con `CLAUDE.md` publicando
+   el viejo **TC-753 sale rojo con razón**. El árbol quedó en el sello del lote 19
+   (`v20261130-0128`) con md5 **`11157bc5`** y **200.721** líneas. Al retomar: sellar, medir md5 y
+   líneas, y escribir el renglón de tamaño y la sección de «Estado vigente» de `CLAUDE.md`.
+3. **Semgrep otra vez al cierre**, sobre el árbol sellado (el de la tarea 4 no se volvió a correr).
+4. **El celular**: `node scripts/check_mobile.js` — se espera la línea base de **38 ALTA**. **No se
+   corrió.**
+5. **El barrido de mutaciones sobre el árbol SELLADO.** El que dio 32/32 corrió sobre el árbol
+   inmediatamente anterior al sello; su diff son las **tres** líneas del sello y ninguna es un
+   ancla, pero esta casa lo corre sobre el árbol sellado.
+6. **La medición con WebKit.** Está instalado (`webkit-2370` en la caché de Playwright) y
+   `scripts/_probe_l20_fs.mjs` ya acepta `webkit` como segundo argumento, pero **no se corrió**:
+   falta medir con él la pantalla completa, el toque afuera y el botón fijo.
+7. **El censo de controles con id**, antes y después, para declarar que el botón nuevo no lo mueve.
+   Los dos botones de la TAREA 2 y el de la TAREA 3 **son `<button>` sin campo**, así que se espera
+   que no cambie, pero **no se midió**.
+8. **El reporte final** por tarea, y el `git push` —que lo corre Maicol— con el comando guardado.
+
+#### Lo que NO hay que rehacer al retomar
+
+El código, los cinco casos, el barrido y la documentación están commiteados o en el árbol. Lo que
+falta es **medición**, no trabajo.
+
+### L20-i · La segunda llamada de `cineStripRender` a `cineVolverSync` no tiene cobertura propia
+
+`cineStripRender` llama a `cineVolverSync` en **dos** lugares: al final de la rama con archivos y
+dentro de la rama de «sin archivos, pero hay sesión oculta». **TC-1109 corre sobre un estudio sin
+archivos**, así que la mutación que quita sólo la del final es **equivalente en su escena**: el slot
+se rellena por la otra puerta y el caso pasa. Medido: sobrevivió en 5 s, y por eso esa mutación se
+**retiró declarada** (su lápida está en `scripts/_mut_l20.py`).
+
+Cubrirla pediría montar una ficha en la tira, que exige un registro en disco o la cola de cineloops
+pendientes —un `let` de nivel de script que no se puede escribir desde el cuerpo de un caso—. Es la
+**misma línea conceptual** que la mutación 18 sí mata.
+
+### L20-j · Tres worktrees de tandas viejas que quedaban sueltos, eliminados en la pausa
+
+`/private/tmp/_l15_base`, `/private/tmp/_l15_mut` y `/private/tmp/wt-l13` seguían registrados desde
+los lotes 13 y 15 —el segundo con un `index.html` **mutado** todavía puesto—. Se quitaron con
+`git worktree remove --force` después de verificar, **archivo por archivo**, que todo lo que tenían
+sin rastrear (`_mut_l15.py`, `_mut_lote13.py`, `_probe_lote13.mjs`, `_probe_lote13_censo.js`) ya
+está en `main`. **No se perdió nada.** Hoy `git worktree list` muestra sólo el principal.
+
+Lo que **sí** queda en `/private/tmp` son logs y scripts sueltos de esas tandas (`_l15_*.log`,
+`_l15_diag.mjs` y hermanos). No son del repositorio y el sistema los limpia al reiniciar: **no se
+tocaron.**
