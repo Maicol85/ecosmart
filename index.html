@@ -543,6 +543,52 @@
     font-size: 54px; line-height: 1; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.75);
     opacity: 0; pointer-events: none; z-index: 8;
   }
+  /* == LOTE 20 - TAREA 2: EL BOTON FIJO QUE VUELVE A LA SESION OCULTA =========================
+     /!\ EL RINCON SALE DE UNA MEDICION, no de un gusto. Censado en la TAREA 0 sobre el documento
+     entero: los UNICOS elementos fijos o pegajosos visibles son la barra de arriba (capa 100,
+     0,0,1500x53), el rail de pestañas de la izquierda (capa 60, 0,53,176x887) y el toast (capa
+     999, abajo AL CENTRO). Preguntando por `elementFromPoint` a 26 px de cada borde: arriba a la
+     derecha devuelve un boton de la barra, arriba a la izquierda el icono del encabezado, abajo a
+     la izquierda el RAIL y los dos medios devuelven contenido de la pagina. El unico rincon libre
+     es ABAJO A LA DERECHA, que devuelve el fondo (`app-shell`).
+     /!\ Y AHI VIVE LA BURBUJA DE CeiboLink (`#clnk-burbuja`, right:16 bottom:16, capa 690), que no
+     estaba a la vista en esa medicion. Por eso `cineVolverSync` MIDE su caja y apila este boton
+     encima cuando existe, en vez de suponer que el rincon esta libre: con los dos en 16 px uno
+     taparia al otro, y el que gana es el de la capa mas alta.
+     /!\ LA CAPA ES 390 Y NO SE LE MUEVE LA CAPA A NADIE. Queda por debajo del visor (400) -asi que
+     con el visor abierto no puede verse, aunque igual se esconde por estado-, por debajo de los
+     modales de la app (700) y de la hoja de un documento, y por debajo del toast (999). Eso es lo
+     que cumple «no aparece en la vista previa del informe»: esa hoja es un overlay `inset:0` que lo
+     cubre. Medido con `elementFromPoint`.
+     /!\ NO RESERVA ALTO EN EL CUERPO, al contrario que la burbuja de CeiboLink: son 44x44 en un
+     rincon que la medicion mostro vacio, y reservar alto moveria la pagina cada vez que el medico
+     oculta el visor -que es justo el gesto que esta tanda hace comodo-. Lo que puede tapar es el
+     ultimo renglon de contenido de esa esquina, y se mide en los cinco anchos.
+     /!\ Y NO SALE AL IMPRIMIR: `@media print` lo esconde, igual que la clase `no-print` del rail.
+     El PDF no lo puede traer por construccion -se dibuja con jsPDF, no con `window.print()`- y eso
+     se mide igual contando las operaciones de dibujo del papel. */
+  #cine-volver-fijo {
+    position: fixed; right: 16px; bottom: 16px; z-index: 390;
+    display: none; align-items: center; justify-content: center; gap: 7px;
+    min-width: 44px; min-height: 44px; padding: 8px 13px;
+    border: 1px solid var(--border); border-radius: 24px;
+    background: var(--accent, #2f6fe0); color: #fff;
+    font-size: 12.5px; font-weight: 700; line-height: 1.1;
+    box-shadow: 0 8px 22px rgba(0,0,0,.42); cursor: pointer;
+    max-width: calc(100vw - 32px);
+  }
+  #cine-volver-fijo.cine-volver-on { display: inline-flex; }
+  #cine-volver-fijo:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  #cine-volver-fijo .cvf-ico { font-size: 15px; line-height: 1; }
+  /* El numero de vistas en pantallas angostas se queda; lo que se va es el rotulo largo, que a
+     390 px empujaria el boton a dos lineas. */
+  @media (max-width: 520px) {
+    #cine-volver-fijo .cvf-txt { display: none; }
+    #cine-volver-fijo { padding: 8px; }
+  }
+  @media print {
+    #cine-volver-fijo, #img-visor-slot { display: none !important; }
+  }
   /* ══ LOTE 15 · TAREA 4 — EL BOTON DE ORIENTACION Y SU CAJON ════════════════════════════════
      ⚠️ EL BOTON ES `position:absolute` Y NO OCUPA FLUJO, y de eso depende el punto 4.1: al
         aparecer o desaparecer no mueve ningun otro elemento de la pantalla. Con el boton en el
@@ -6668,6 +6714,14 @@ function cerrarSesionReal() {
   /* Y el cajón 2D, por el MISMO motivo y en la misma puerta: DDVI, espesores y diámetros de
      aorta son mediciones del paciente y viven en estado de módulo. */
   if (typeof _d2Limpiar === 'function') { try { _d2Limpiar(); } catch (e) {} }
+  /* == LOTE 20 - TAREA 1: Y LA SESION DEL VISOR, por el MISMO motivo y en la misma puerta =====
+     `limpiarCampos` ya la descarta y llega hasta aca por dos de los tres caminos de esta funcion
+     -- pero el invariante del cierre de sesion no puede depender EN SILENCIO de una linea
+     enterrada veinte mil lineas mas abajo, que es la leccion que los dos renglones de arriba ya
+     dejaron escrita. Y aca lo que se libera son los pixeles de un paciente en una maquina
+     compartida: el medico siguiente no puede encontrar un boton «Visor abierto» que le muestre la
+     ecografia del paciente del anterior. */
+  if (typeof cineDescartar === 'function') { try { cineDescartar(); } catch (e) {} }
   /* Y la sesión de asociaciones libres, por el MISMO motivo y en la misma función: `_libreSesion`
      es estado de módulo y `cerrarSesion` no recarga. El médico siguiente veía una tabla titulada
      «Pares probados en esta sesión (7)» con pares que nunca corrió, y —peor— su primer
@@ -75250,6 +75304,24 @@ function limpiarCampos(silencioso) {
   { const _vnv = document.getElementById('vci_no_vis'); if (_vnv) _vnv.value = '';
     if (typeof vciNoVisSync === 'function') { try { vciNoVisSync(); } catch (e) {} } }
   _estudioEpoca++;
+  /* == LOTE 20 - TAREA 1: Y LA SESION DEL VISOR SE DESCARTA ENTERA ============================
+     /!\ ESTO CIERRA UNA FUGA QUE YA ESTABA ABIERTA, y se midio antes de tocar una linea: hasta
+     este lote, apretar «Nuevo estudio» con el visor ABIERTO dejaba `_vistaA.datos` vivo con los
+     fragmentos del paciente anterior -medido, un loop entero- y el overlay en pantalla. El
+     `_estudioEpoca++` de la linea de arriba protege las MEDICIONES, por `_vEpocaVigente`, pero no
+     los PIXELES: este archivo ya tiene medido que los cuadros del Sonoscape traen nombre, cedula,
+     fecha de nacimiento, edad, sexo e institucion QUEMADOS en la imagen, y que ese equipo no
+     recibe recorte. Desde que ocultar el visor CONSERVA la sesion -que es el pedido- esa fuga
+     dejaria de ser un borde y pasaria a ser el camino normal: el medico oculta el visor, abre otro
+     estudio y el boton «Visor abierto» le ofrece volver a las imagenes del paciente anterior.
+     /!\ VA JUNTO A LA EPOCA porque es el MISMO hecho: esta funcion es el embudo de las cuatro
+     puertas que el pedido nombra -«Nuevo estudio» por `nuevoEstudio`, cerrar el estudio por el
+     modal, y cargar otro desde Guardados por `editarInforme` y por `cargarEstudioPorId`-.
+     `cerrarSesionReal` lo llama ADEMAS por su cuenta, por el mismo motivo por el que llama a
+     `_dopLimpiar`: un invariante de privacidad no puede depender en silencio de una linea
+     enterrada a veinte mil lineas de distancia.
+     /!\ CON `typeof`: esta funcion vive en un bloque `<script>` anterior al del visor. */
+  if (typeof cineDescartar === 'function') { try { cineDescartar(); } catch (e) {} }
   /* ⚠️ Y LA COLA DE CINELOOPS PENDIENTES, por el MISMO motivo que la época: es memoria de
      sesión que sobrevive al cambio de estudio. Sin esta línea, un cineloop que el médico pidió
      guardar sobre el paciente A y que nunca llegó a escribirse —porque no guardó ese estudio—
@@ -152010,9 +152082,33 @@ function _cineIcoFs(btn, cual) {
 }
 window._cineIcoFs = _cineIcoFs;
 
+/* == LOTE 20 - TAREA 3: CUANDO SE APAGO LA PANTALLA COMPLETA ==================================
+   /!\ ESTO CIERRA UN DEFECTO QUE LA MEDICION ENCONTRO Y LA LECTURA NO: con la pantalla completa
+   REAL puesta -`requestFullscreen` concedido, verificado con clics de Playwright y la ventana al
+   frente- apretar Escape salia de ella Y ADEMAS OCULTABA EL VISOR. El pedido dice «salir con Esc y
+   con el boton», o sea salir de la pantalla completa; perder tambien la pantalla es otra cosa.
+   La causa son dos oyentes que no se conocen: el navegador consume Escape para salir de la
+   pantalla completa, pero el evento llega igual al oyente generico de accesibilidad -que busca el
+   dialogo modal visible y le aprieta el boton cuyo texto empareje /cerrar|✕/, o sea la ✕ del
+   visor- y cuando llega la pantalla completa YA se apago, asi que el oyente de P11 -que pregunta
+   por `cine-max`- no lo corta y `cineFsActiva()` ya devuelve falso.
+   /!\ ES UNA VENTANA DE GRACIA Y NO UNA BANDERA, porque lo que hay que saber es «esta tecla es la
+   que acabo de usar para salir», y eso es una pregunta sobre el tiempo. 500 ms es el orden del
+   viaje del evento, no de una decision del medico: dos Escape a 500 ms de distancia son dos
+   gestos, y el segundo cierra el visor como siempre.
+   /!\ Y EN UN NAVEGADOR REAL ESTO CASI NO ACTUA: Chrome y Safari consumen la tecla y no la
+   entregan a la pagina. Queda porque el pedido nombra Escape, porque no se puede saber desde aca
+   que hace cada navegador, y porque falla hacia NO perder la pantalla. */
+let _cineFsSalioEn = 0;
+function cineFsRecienSalio() { return (Date.now() - _cineFsSalioEn) < 500; }
+window.cineFsRecienSalio = cineFsRecienSalio;
+
 function cineFsSync() {
   const ov = _cineFsEl();
   const on = cineFsActiva();
+  /* Se anota cuando PASA de encendida a apagada, mirando la clase que esta funcion es la unica en
+     escribir: asi la marca no se pone en cada repintado con la pantalla completa ya apagada. */
+  try { if (!on && ov && ov.classList.contains('cine-fs')) _cineFsSalioEn = Date.now(); } catch (e) {}
   if (ov) ov.classList.toggle('cine-fs', on);
   Array.prototype.forEach.call(document.querySelectorAll('#cine-ov [id$="cine-fs"]'), function (b) {
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -152028,6 +152124,21 @@ function cineFsSync() {
        nada de salir de la pantalla completa. Hoy los dos iconos se DIBUJAN. */
     _cineIcoFs(b, on ? 'contraer' : 'expandir');
   });
+  /* == LOTE 20 - TAREA 3: EL BOTON DE LA BARRA DE ARRIBA ESCRIBE SU ROTULO ===================
+     El barrido de arriba ya le puso el `aria-pressed`, el `title` y el `aria-label` -su id termina
+     en `cine-fs`, asi que cae ahi- pero ademas le dibujo el icono DENTRO de un span, que es lo que
+     corresponde a los botones de la imagen (`ibtn` emite `<button><span>glifo</span></button>` y
+     todo el aspecto lo pone `.cine-imgb > span`). Este es un `.btn` con TEXTO, asi que su
+     contenido se escribe aca y se reemplaza entero: el barrido de arriba le habria dejado un svg
+     pelado donde va el rotulo.
+     /!\ VA DESPUES DEL BARRIDO, no antes: aquel llama a `_cineIcoFs`, que vacia el boton. */
+  { const hf = document.getElementById('cine-hdr-cine-fs');
+    /* /!\ SIN GLIFO, Y ES UNA DECISION MEDIDA DE ESTA CASA: el comentario de `_cineIcoFs` ya
+       declara que «el U+26F6 sale como un rectangulo vacio en varias» fuentes del sistema, y es
+       por eso que los botones de la imagen DIBUJAN su icono en SVG. Aca el rotulo es texto y dice
+       lo que hace, asi que un glifo decorativo solo agrega la posibilidad de un cuadrado vacio
+       adelante. */
+    if (hf) hf.textContent = on ? 'Salir de pantalla completa' : 'Pantalla completa'; }
   /* ⚠️ SE PREGUNTA POR EL SVG Y NO POR EL SPAN: `ibtn` emite el span VACIO cuando el glifo es
      la cadena vacia, asi que una guarda que mirara el span no entraba nunca y el boton quedaba
      sin icono. Lo cazo la sonda y no la lectura. */
@@ -152427,6 +152538,31 @@ window.cineMaxActivo = cineMaxActivo;
 /* La clave de lo ULTIMO que se abrio en el visor, para saber si lo que llega es otro video.
    Vive fuera de la vista a proposito: tiene que sobrevivir a `cineCerrar`, que suelta `datos`. */
 let _cineClaveAbierta = '';
+
+/* == LOTE 20 - TAREA 1: EL VISOR SE OCULTA, NO SE DESTRUYE =====================================
+   Orden del medico: tocar afuera, la X y «Cerrar» pasan a OCULTAR el visor. La sesion sigue viva
+   en segundo plano con TODO su estado -las dos vistas y sus imagenes, el cuadro de cada una, los
+   trazados por cuadro, las dos calibraciones de cada vista, los avances de Simpson, volumen de la
+   AI, strain y areas, la herramienta y el grupo elegidos, los resultados y el estado de los
+   circulos- y se vuelve a ella con los dos botones de la TAREA 2. Se descarta SOLO al cambiar de
+   estudio: «Nuevo estudio», cerrar el estudio, cerrar sesion y cargar otro estudio desde
+   Guardados, que son las cuatro puertas que pasan por `limpiarCampos` mas `cerrarSesionReal`.
+
+   /!\ ESTA BANDERA VIVE FUERA DE LA VISTA, por el mismo motivo que `_cineClaveAbierta` de arriba:
+   tiene que sobrevivir a esconder el overlay, y hay DOS vistas con una sola sesion.
+
+   /!\ Y ES LO QUE EL OBSERVADOR DEL `display` LEE. Hasta este lote, esconder `#cine-ov` disparaba
+   `medCerrarVisor` -un MutationObserver sobre su `style`- y esa funcion suelta `medCalib`,
+   `medCalibVel`, `medLineas`, `medAreas`, `medVels`, `medTiempos`, `medVtis`, `medHerr`,
+   `medGrupo` y `medOn`. ESO era lo que el medico perdia: medido en la TAREA 0, cerrar y reabrir
+   dejaba la calibracion manual en `null` -de 0,1234 a nada-, la regla en cero y el cuadro de
+   vuelta en el 0. Las SESIONES ya sobrevivian desde el 2026-09-26; lo que no sobrevivia es lo que
+   cuelga de la imagen.
+   /!\ FALLA HACIA LIBERAR: con la bandera en falso -el valor de fabrica, y el que `cineDescartar`
+   repone- el observador se comporta como siempre y el visor se destruye. Un camino nuevo que
+   esconda el overlay sin pasar por `cineOcultar` libera, que es el lado seguro para los pixeles de
+   un paciente. */
+let _cineOculto = false;
 function _cineSoltarAlAbrir(loops, puerta) {
   /* ⚠️ SOLO SI EL VIDEO ES OTRO, Y ESTO CORRIGE UN PRIMER INTENTO QUE ROMPIA UNA PROMESA DE LA
      APP. La orden dice «al abrir un video NUEVO», y vaciar en cada `_cineAbrir` se llevaba
@@ -152565,7 +152701,33 @@ function _cineAbrir(loops, puerta) {
               'title="Abre una segunda vista al lado de ésta, sin cerrar la actual.">➕ Vista</button>' +
             '<button type="button" class="btn btn-ghost" id="cine-cerrar" ' +
               'style="padding:5px 12px;font-size:12px;" ' +
-              'title="Cierra el visor.">Cerrar</button>' +
+              'title="Oculta el visor. Las dos vistas, lo medido y la calibracion siguen vivos: '
+              + 'volves con el boton «Visor abierto».">Cerrar</button>' +
+            /* == LOTE 20 - TAREA 3: MAXIMIZAR DESDE LA BARRA DE ARRIBA ==========================
+               Pedido del medico: un boton en la barra de arriba, junto a «+ Vista» y «Cerrar», que
+               ponga el visor a TODA la pantalla, y otro -o el mismo, alternando- para volver.
+               /!\ ALTERNA, Y NO SON DOS BOTONES. El estado lo dice el navegador y lo publica
+               `cineFsActiva`, asi que dos botones separados -uno de entrar y otro de salir- serian
+               dos superficies que pueden quedar en desacuerdo con un estado del que ninguna de las
+               dos es dueña. El rotulo y el `title` los escribe `cineFsSync`, que es el unico que
+               los toca.
+               /!\ LLAMA A `cineFsToggle`, EL MISMO MECANISMO QUE EL BOTON DE LA IMAGEN. Eso es
+               «mismo espiritu y mismo mecanismo» leido literal: una sola funcion pide
+               `requestFullscreen` sobre `#cine-ov` -con su nombre `webkit`, que es el que Safari
+               atiende- y cae a `cineMaxToggle`, o sea a toda la VENTANA, cuando la API no esta o
+               la promesa se rechaza. No se escribio una segunda copia de nada: medido en la
+               TAREA 0, ese boton existia y vivia SOLO dentro de la imagen -cero en el encabezado-,
+               que es la premisa que esta tarea confirma.
+               /!\ VA DENTRO DE `cine-grp-vista`, que es donde viven «+ Vista» y «Cerrar», y eso se
+               pudo porque P13 (1a) saco ese grupo de la lista del modo minimo: medido, los dos se
+               ven con el visor recien abierto. Con el grupo todavia en esa lista, el boton nuevo
+               habria nacido invisible justo en el estado en que el visor SIEMPRE abre.
+               /!\ Y SU ID TERMINA EN `cine-fs` A PROPOSITO: `cineFsSync` recorre
+               `#cine-ov [id$="cine-fs"]` para poner el `aria-pressed` y el `title` de todos los
+               botones de pantalla completa, asi que este entra en ese barrido sin una segunda
+               lista. Lo unico propio es el ROTULO de texto, que los de la imagen no tienen. */
+            '<button type="button" class="btn btn-ghost" id="cine-hdr-cine-fs" ' +
+              'style="padding:5px 12px;font-size:12px;">Pantalla completa</button>' +
           '</span>' +
           /* Alternador de vista para pantallas angostas. Nace sin `display` en línea: quién lo
              muestra es la media query, porque depende del ANCHO y no del estado. */
@@ -152603,7 +152765,9 @@ function _cineAbrir(loops, puerta) {
              aca y `_vMaxSync` lo MUDABA al racimo de la imagen de la vista con foco, asi que
              habia uno solo para las dos vistas. Hoy lo emite `_vPanelHTML`, uno por vista y
              prefijado, y ya no se muda: ver la nota de `cine-imgtr`. */
-          '<button type="button" id="cine-cerrar-todo" title="Cerrar el visor — lo medido se conserva" ' +
+          '<button type="button" id="cine-cerrar-todo" '
+            + 'title="Oculta el visor. Las dos vistas, lo medido y la calibracion siguen vivos: '
+            + 'volves con el boton «Visor abierto»." ' +
             'style="margin-left:auto;width:44px;height:44px;padding:0;background:none;border:none;' +
             'cursor:pointer;display:flex;align-items:center;justify-content:center;">' +
             '<span style="width:26px;height:26px;border-radius:50%;background:var(--bg3);' +
@@ -152715,6 +152879,48 @@ function _cineAbrir(loops, puerta) {
     ov.querySelector('#cine-add-b').onclick  = vistaBAbrir;
     ov.querySelector('#cine-sync').onclick   = vistaSyncToggle;
     ov.querySelector('#cine-vtoggle').onclick = vistaAlternarMobil;
+    /* LOTE 20 - TAREA 3: el mismo dueño que el boton de la imagen. */
+    { const hf = ov.querySelector('#cine-hdr-cine-fs'); if (hf) hf.onclick = cineFsToggle; }
+    /* == LOTE 20 - TAREA 1: TOCAR AFUERA OCULTA, Y SOLO SI EMPIEZA *Y* TERMINA EN EL FONDO ====
+       El overlay es `display:flex` con el modal centrado dentro de su relleno de 14 px, asi que
+       «el fondo» es exactamente el area donde el `target` del evento es el overlay mismo. Con esa
+       sola condicion en el `pointerup` alcanzaria para el toque limpio, pero no para los tres
+       gestos que el pedido prohibe, y los tres empiezan ADENTRO o se mueven:
+         · arrastrar un trazado que termina afuera -el dedo sale de la imagen y suelta sobre el
+           fondo-: ahi el `pointerdown` cayo sobre el canvas, asi que la marca no se pone;
+         · seleccionar texto de una tabla y soltar fuera: lo mismo;
+         · un arrastre que empieza y termina sobre el fondo: la marca se pone, y lo que lo frena es
+           el umbral de movimiento.
+       /!\ EL UMBRAL SON 10 px Y NO CERO: un toque con el dedo se mueve dos o tres pixeles entre el
+       `pointerdown` y el `pointerup` sin que nadie lo llame arrastre, asi que exigir cero dejaria
+       la funcion sin disparar justo en el dispositivo donde el pedido la quiere.
+       /!\ EN PANTALLA COMPLETA NO HAY ZONA DE AFUERA, y es el pedido: ahi el modal ocupa el
+       overlay entero -`padding:0` y el modal a `100vw`/`100vh`, ver la hoja de `#cine-ov.cine-fs`-
+       asi que el `target` no puede ser el overlay. La guarda esta igual porque un `padding` futuro
+       de un pixel en esa clase volveria a abrir el borde, y ahi tocar al lado de la ecografia
+       escondería el visor.
+       /!\ Y SE CEDE A LO QUE ESTE ENCIMA: los cuadros propios del visor -las dos calibraciones, el
+       aviso y el globo- viven en la capa 460 y son `inset:0`, asi que un toque destinado a ellos
+       no puede esconder el visor que tienen detras. Es la misma guarda que el Escape de P11. */
+    (function () {
+      let desdeElFondo = false, x0 = 0, y0 = 0;
+      ov.addEventListener('pointerdown', function (ev) {
+        desdeElFondo = (ev.target === ov);
+        x0 = ev.clientX; y0 = ev.clientY;
+      });
+      ov.addEventListener('pointerup', function (ev) {
+        const vino = desdeElFondo; desdeElFondo = false;
+        if (!vino) return;
+        if (ev.target !== ov) return;
+        if (Math.abs(ev.clientX - x0) > 10 || Math.abs(ev.clientY - y0) > 10) return;
+        try { if (typeof cineFsActiva === 'function' && cineFsActiva()) return; } catch (e) {}
+        try { if (_cineCapaEncima()) return; } catch (e) {}
+        cineOcultar();
+      });
+      /* Un `pointercancel` -el navegador se queda el gesto, un scroll del sistema- suelta la
+         marca: sin esto, el `pointerup` siguiente podria encontrarla puesta de un gesto viejo. */
+      ov.addEventListener('pointercancel', function () { desdeElFondo = false; });
+    })();
     /* ══ P11 (1.6) — ESC SALE DE PANTALLA COMPLETA, Y NO CIERRA EL VISOR ═══════════════════
        Medido en la linea base: con el visor maximizado, Escape lo CERRABA —el oyente generico
        del bloque de accesibilidad busca el dialogo modal visible y le aprieta el boton cuyo
@@ -152736,9 +152942,22 @@ function _cineAbrir(loops, puerta) {
       if (ev.key !== 'Escape') return;
       const o = document.getElementById('cine-ov');
       if (!o || o.style.display === 'none') return;
-      if (!o.classList.contains('cine-max')) return;
+      /* == LOTE 20 - TAREA 3: Y TAMBIEN EN PANTALLA COMPLETA, O RECIEN SALIDO DE ELLA ==========
+         Hasta este lote esta guarda preguntaba SOLO por `cine-max`, el tamanio grande. Con la
+         pantalla completa del sistema -que es lo que la TAREA 3 pone en la barra de arriba- el
+         Escape que el medico usa para salir de ella llegaba al oyente generico y le ocultaba el
+         visor: medido con clics reales y la ventana al frente. Ver `cineFsRecienSalio`.
+         /!\ TRES ESTADOS Y UN SOLO `return`: en pantalla completa se pide salir; recien salido no
+         se hace NADA -el navegador ya salio, y lo unico que hay que evitar es que la tecla siga su
+         camino-; y en tamanio grande se restaura, que es lo de siempre. */
+      const enFs = (typeof cineFsActiva === 'function') && cineFsActiva();
+      const recien = (typeof cineFsRecienSalio === 'function') && cineFsRecienSalio();
+      if (!o.classList.contains('cine-max') && !enFs && !recien) return;
       if (_cineCapaEncima()) return;
       ev.stopImmediatePropagation(); ev.preventDefault();
+      if (enFs) { try { const salir = document.exitFullscreen || document.webkitExitFullscreen;
+        if (salir) salir.call(document); } catch (e) {} return; }
+      if (recien) return;
       cineMaxToggle();
     }, true);
     /* ══ P11 (2.1) — LAS FLECHAS PASAN DE CUADRO SIEMPRE ══════════════════════════════════
@@ -153544,56 +153763,245 @@ function cineCapturar() {
     'Cuadro ' + (n + 1) + ' de ' + L.cuadros, posterURL);
 }
 
-function cineCerrar() {
-  /* ⚠️ LOTE 15 · TAREA 2.2 — PRIMERO SE SALE DEL MODO «SOLO VIDEO», y es un borde que encontró la
-     revisión del propio diff. La capa del modo es `position:fixed` y, cuando la pantalla completa
-     no está disponible —un iPad, o un navegador que la rechaza—, se monta en el BODY: cerrar el
-     visor con el modo activo dejaba una capa NEGRA tapando la aplicación entera, con el
-     envoltorio de la imagen adentro y el visor ya escondido detrás. Va primero porque
-     `cineSoloSalir` devuelve ese envoltorio a su lugar y repone el encaje, y las dos cosas tienen
-     que pasar ANTES de que esta función suelte los datos de la vista. */
-  try { if (typeof cineSoloActivo === 'function' && cineSoloActivo()) cineSoloSalir(); } catch (e) {}
-  /* Las DOS vistas se detienen, cada una en su contexto. */
-  _vTodas().forEach(V => _vCon(V, _cineDetener));
-  /* Y se corta cualquier medición de recorte en vuelo: retiene el `L` del loop —o sea los 17 MB
-     del archivo que esta función se ocupa de soltar cuatro líneas más abajo— y sigue
-     decodificando cuadros de un visor que ya no está a la vista. */
-  _cineRecGen++;
-  /* ⚠️ LA VISTA B YA NO SE DESTRUYE AL CERRAR EL VISOR, y era la otra mitad de «lo medido se
-     conserva»: `vistaBCerrar` llama a `medApagar`, así que cerrar todo se llevaba puesta la
-     segunda apical —justo la que hace falta para que el bull's eye tenga las dos ventanas—.
-     Se sigue destruyendo desde su propio «✕ Cerrar vista», que es cuando el médico dice que
-     no la quiere más; cerrar el visor no es eso.
-     Lo que SÍ se suelta en las dos son los fragmentos: son vistas sobre el ArrayBuffer del
-     archivo entero, así que mientras `datos` viva, los 17 MB del cineloop viven con él. */
+/* == LOTE 20 - TAREA 1: «Cerrar» OCULTA ========================================================
+   /!\ EL NOMBRE SE CONSERVA Y ES DELIBERADO: a `cineCerrar` la llaman los dos botones del
+   encabezado, `vistaCerrarUna` cuando queda una sola vista, el reset del arnes y una treintena de
+   casos del suite que la usan para armar y desarmar su escena. Renombrarla seria cirugia sobre
+   todos ellos para cero ganancia; lo que cambio es lo que HACE, y eso esta declarado en su titulo
+   y en el `title` de los dos botones. `cineOcultar` es el nombre nuevo -el que dice lo que pasa- y
+   esta funcion delega en el. */
+function cineCerrar() { cineOcultar(); }
+
+/* Esconde el visor conservando TODO. Lo que se pausa es la reproduccion -que es lo que el pedido
+   manda- y lo que se corta es el decodificado en vuelo; nada se suelta. */
+function cineOcultar() {
   const ov = document.getElementById('cine-ov');
-  if (ov) ov.style.display = 'none';
-  /* 13-B (3a) — y el desplazamiento de la pagina vuelve: el visor se puede cerrar estando
+  if (!ov) return;
+  /* /!\ SIN NADA QUE CONSERVAR SE DESCARTA, y no es una optimizacion: sin `datos` en ninguna de
+     las dos vistas no hay sesion a la que volver, asi que dejar la bandera en alto emitiria los
+     dos botones de «Visor abierto» apuntando a un visor vacio. */
+  if (!_vistaA.datos && !(_vistaB && _vistaB.datos)) { cineDescartar(); return; }
+  /* == LOTE 15 - TAREA 2.2 - PRIMERO SE SALE DEL MODO «SOLO VIDEO», y es un borde que encontro la
+     revision del propio diff. La capa del modo es `position:fixed` y, cuando la pantalla completa
+     no esta disponible -un iPad, o un navegador que la rechaza-, se monta en el BODY: cerrar el
+     visor con el modo activo dejaba una capa NEGRA tapando la aplicacion entera, con el
+     envoltorio de la imagen adentro y el visor ya escondido detras. Va primero porque
+     `cineSoloSalir` devuelve ese envoltorio a su lugar y repone el encaje. */
+  try { if (typeof cineSoloActivo === 'function' && cineSoloActivo()) cineSoloSalir(); } catch (e) {}
+  /* == LOTE 20 - TAREA 3: Y SE SALE DE LA PANTALLA COMPLETA ===================================
+     Lo pide la TAREA 3 con todas las letras: «al ocultar el visor se sale de la pantalla completa
+     y al volver abre en tamanio normal». Y hace falta aunque no lo pidiera: la pantalla completa
+     del sistema la tiene `#cine-ov`, asi que esconderlo con `display:none` dejaria al navegador
+     mostrando un elemento invisible a pantalla completa, o sea la pagina tapada por un rectangulo
+     negro sin una sola forma de salir con el mouse.
+     /!\ EL ESTADO LO DICE EL NAVEGADOR: se pide salir y el oyente de `fullscreenchange` -que es
+     el dueno de la clase `cine-fs`- se encarga del resto. El tamanio GRANDE (`cine-max`) NO se
+     toca: es un estado que el medico eligio y que sobrevive al cierre desde MEDIR-1, y «tamanio
+     normal» en el pedido nombra la pantalla completa, que es el tema de esa tarea. */
+  try { if (typeof cineFsActiva === 'function' && cineFsActiva()) {
+    const salir = document.exitFullscreen || document.webkitExitFullscreen;
+    if (salir) salir.call(document);
+  } } catch (e) {}
+  /* Y la clase se saca igual, aunque `cineFsActiva` haya dicho que no: es defensivo y es el
+     invariante del pedido -«al volver abre en tamanio normal»-. El dueño de la clase es el oyente
+     de `fullscreenchange`; esto cubre el caso en que el navegador ya salio de la pantalla completa
+     por su cuenta y el oyente no alcanzo a correr, que dejaria un visor OCULTO marcado como si
+     estuviera a pantalla completa y volveria asi. */
+  ov.classList.remove('cine-fs');
+  ov.classList.remove('cine-fs-ocultos');
+  /* Las DOS vistas se detienen, cada una en su contexto. Es la pausa que el pedido pide. */
+  _vTodas().forEach(V => _vCon(V, _cineDetener));
+  /* Y se corta cualquier medicion de recorte en vuelo: sigue decodificando cuadros de un visor
+     que ya no esta a la vista. Lo que NO se hace -y hasta este lote si- es soltar el `L` del loop:
+     esos 17 MB son la imagen a la que el medico va a volver. `_vReencajar` en `cineVolver` repone
+     el recorte. */
+  _cineRecGen++;
+  /* /!\ LA BANDERA VA ANTES DE ESCONDER, y de eso depende todo: el observador del `style` de
+     `#cine-ov` corre DESPUES -es un MutationObserver, o sea un microturno- y pregunta por ella
+     para decidir si llama a `medCerrarVisor`. Puesta despues, la medicion ya estaria apagada. */
+  _cineOculto = true;
+  ov.style.display = 'none';
+  /* 13-B (3a) - y el desplazamiento de la pagina vuelve: el visor se puede cerrar estando
      maximizado, y ahi `cineMaxToggle` no corre. Sin esto la pestaña quedaria sin desplazarse. */
   try { if (_cineBodyOv != null) { document.body.style.overflow = _cineBodyOv.b;
     document.documentElement.style.overflow = _cineBodyOv.h; _cineBodyOv = null; } } catch (e) {}
-  /* PUNTO 2 — si este visor se abrio desde la vista previa de CeiboLink, el cartel estaba
+  /* PUNTO 2 - si este visor se abrio desde la vista previa de CeiboLink, el cartel estaba
      escondido debajo: vuelve ahora, con sus cinco botones intactos. No hace nada si no fue el
      caso, y nada si el aviso se cerro de verdad mientras tanto. */
   if (typeof clnkPrevDestapar === 'function') { try { clnkPrevDestapar(); } catch (e) {} }
-  /* ⚠️ Y LOS PÍXELES SE BORRAN, que hasta el 2026-09-26 no pasaba. Soltar `datos` libera los
-     17 MB y NO toca el bitmap ya dibujado: el canvas de cada vista se quedaba con su último
-     cuadro. Para la vista A daba igual —`_cineAbrir` llama a `_cineCargarLoop`, que la repinta—
-     pero **la B no se recarga por ningún camino**: `_cineAbrir` corre con `_V = _vistaA` y el
-     comentario de arriba declara que la B ya no se destruye. Resultado, con el visor reabierto
-     sobre el pendrive del paciente SIGUIENTE: la columna derecha muestra el último cuadro del
-     anterior, con su rótulo, y —peor— recortada y ampliada por el envoltorio de `cine-recorte`,
-     o sea con el aspecto de una imagen viva y no de un residuo.
-     Pesa porque este archivo ya midió que **los cuadros del Sonoscape traen nombre, cédula,
-     fecha de nacimiento, edad, sexo e institución QUEMADOS en los píxeles**, y que ese equipo no
-     recibe recorte: la franja superior sobrevive entera. Es la fuga entre pacientes que
-     `_vEpocaVigente` persigue, entrando por la puerta que esa guarda no puede cubrir — lo que
-     queda no es una sesión de medición, es un bitmap.
-     NO contradice «lo medido se conserva»: las mediciones viven en `V.simp`/`V.strain`/`medLineas`
-     y no en los píxeles. Lo que se borra es la imagen, que al reabrir se repinta o se vuelve a
-     elegir. Lo encontró la auditoría de cierre de la ronda. */
+  /* El cajon Doppler DESAPARECE CON EL OVERLAY, porque vive adentro. Esconder no es limpiar:
+     `_dop` queda intacto, asi que volver al visor trae la tabla entera. */
+  try { if (typeof _dopRender === 'function') _dopRender(); } catch (e) {}
+  try { if (typeof _d2Render === 'function') _d2Render(); } catch (e) {}
+  /* LOTE 20 - TAREA 2: los dos accesos a la sesion oculta aparecen ahora. */
+  try { cineVolverSync(); } catch (e) {}
+}
+window.cineOcultar = cineOcultar;
+
+/* Vuelve a la sesion oculta, exactamente donde estaba.
+   /!\ NO PASA POR `_cineAbrir`, y es la decision de fondo: esa funcion es la puerta de un video
+   NUEVO -recarga el loop, apaga la medicion para abrir en modo minimo, suelta `esFija` y vacia los
+   dos cajones por tres de sus cuatro puertas-. Volver a una sesion oculta es lo contrario: no
+   cambia una sola cosa del estado, solo lo vuelve a mostrar. */
+function cineVolver() {
+  const ov = document.getElementById('cine-ov');
+  if (!ov || !_cineOculto) return;
+  _cineOculto = false;
+  ov.style.display = 'flex';
+  /* El visor vuelve en tamanio normal: la clase de la pantalla completa se saca por si el
+     navegador salio de ella mientras el visor estaba escondido y el oyente no alcanzo a correr.
+     `cine-max` NO se toca, por el motivo que declara `cineOcultar`. */
+  ov.classList.remove('cine-fs');
+  ov.classList.remove('cine-fs-ocultos');
+  /* Las cuatro sincronizaciones del marco, en el mismo orden que `_cineAbrir`: el icono del boton
+     de ventana, la mudanza de la barra y de la columna, el alternador de vista angosta y el modo.
+     Van ANTES de reencajar, porque el alto disponible de la imagen depende del cromo que quede. */
+  try { if (typeof cineMaxSync === 'function') cineMaxSync(); } catch (e) {}
+  try { if (typeof _vMaxSync === 'function') _vMaxSync(); } catch (e) {}
+  try { if (typeof _vToggleSync === 'function') _vToggleSync(); } catch (e) {}
+  try { if (typeof _vModoSync === 'function') _vModoSync(); } catch (e) {}
+  try { if (typeof _vReencajar === 'function') _vReencajar(); } catch (e) {}
+  /* Y se repinta lo que se dibuja sobre la imagen: el canvas conserva su bitmap pero la caja pudo
+     cambiar de tamanio mientras el visor estaba escondido -el medico pudo girar el telefono-, y
+     las reglas se posicionan contra el canvas. */
+  _vTodas().forEach(V => _vCon(V, () => { try { if (_medOn) { _medPintar(); _medEstado(); } } catch (e) {} }));
+  try { if (typeof _dopRender === 'function') _dopRender(); } catch (e) {}
+  try { if (typeof _d2Render === 'function') _d2Render(); } catch (e) {}
+  /* LOTE 19 - TAREA 3: los tres circulos se repintan contra el campo de la app de AHORA. El
+     medico pudo escribir en el formulario justo mientras el visor estaba escondido, que es
+     literalmente para lo que la TAREA 1 existe. */
+  try { if (typeof _medCircRefrescar === 'function') _medCircRefrescar(); } catch (e) {}
+  try { cineVolverSync(); } catch (e) {}
+}
+window.cineVolver = cineVolver;
+
+/* == LOTE 20 - TAREA 2: LOS DOS ACCESOS A LA SESION OCULTA ====================================
+   UNO solo decide si los dos botones existen y que dicen, y es esta funcion. Con un dueño por
+   boton, el dia que la condicion cambie uno de los dos se queda diciendo que hay un visor abierto
+   sobre una sesion ya descartada -que es exactamente la clase de defecto que este archivo paga
+   cada vez que el mismo estado se escribe en dos lados-.
+   La llaman `cineOcultar`, `cineVolver`, `cineDescartar` y el pintor de la tira.
+   /!\ ES IDEMPOTENTE: se la puede llamar cuantas veces se quiera. */
+function cineVistasOcultas() {
+  if (!_cineOculto) return 0;
+  try { return _vTodas().filter(V => !!V.datos).length; } catch (e) { return 0; }
+}
+window.cineVistasOcultas = cineVistasOcultas;
+
+function cineVolverSync() {
+  const n = cineVistasOcultas();
+  const rot = n ? ('Visor abierto · ' + n + (n === 1 ? ' vista' : ' vistas')) : '';
+  /* ── (2) EL BOTON FIJO, en TODAS las pestañas mientras haya sesion oculta ── */
+  let f = document.getElementById('cine-volver-fijo');
+  if (n && !f) {
+    f = document.createElement('button');
+    f.type = 'button';
+    f.id = 'cine-volver-fijo';
+    /* Nombre y rol accesibles: es un boton de verdad -asi que el rol ya lo trae- y su nombre lo
+       pone `aria-label`, porque en pantallas angostas el rotulo de texto se esconde. */
+    const ic = document.createElement('span'); ic.className = 'cvf-ico'; ic.textContent = '🎞️';
+    ic.setAttribute('aria-hidden', 'true');
+    const tx = document.createElement('span'); tx.className = 'cvf-txt';
+    f.appendChild(ic); f.appendChild(tx);
+    f.onclick = cineVolver;
+    document.body.appendChild(f);
+  }
+  if (f) {
+    f.classList.toggle('cine-volver-on', !!n);
+    if (n) {
+      const tx = f.querySelector('.cvf-txt'); if (tx) tx.textContent = rot;
+      f.setAttribute('title', 'Volver al visor, donde lo dejaste. ' + rot);
+      f.setAttribute('aria-label', 'Volver al visor. ' + rot);
+      /* /!\ SE APILA SOBRE LA BURBUJA DE CeiboLink SI ESTA A LA VISTA, y se MIDE su caja en vez de
+         suponer el rincon libre: las dos viven abajo a la derecha y la burbuja esta en la capa 690,
+         asi que sin esto ella taparia a este boton justo cuando el medico quiere volver a medir.
+         Sin burbuja vuelve a sus 16 px. */
+      let abajo = 16;
+      try { const b = document.getElementById('clnk-burbuja');
+        if (b) { const r = b.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) abajo = Math.round(r.height) + 26; } } catch (e) {}
+      f.style.bottom = abajo + 'px';
+    }
+  }
+  /* ── (1) EL BOTON DE LA TARJETA «Archivos del estudio» ──
+     Vive en un SLOT que el pintor de la tira emite vacio, y el contenido lo escribe esta funcion:
+     el estado del visor cambia sin que la tira se repinte -ocultar el visor no toca los archivos
+     del estudio- asi que el boton no puede salir del marcado de la tira. Y al reves: la tira se
+     repinta por once caminos, asi que el pintor la llama al final para rellenar el slot. */
+  const sl = document.getElementById('img-visor-slot');
+  if (sl) {
+    if (!n) { while (sl.firstChild) sl.removeChild(sl.firstChild); }
+    else {
+      let b = sl.querySelector('button');
+      if (!b) {
+        b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn btn-primary';
+        b.style.cssText = 'padding:5px 11px;font-size:11px;min-height:44px;';
+        b.onclick = cineVolver;
+        sl.appendChild(b);
+      }
+      b.textContent = '🎞️ ' + rot;
+      b.setAttribute('title', 'Volver al visor, donde lo dejaste: lo medido y la calibracion siguen ahi.');
+      b.setAttribute('aria-label', 'Volver al visor. ' + rot);
+    }
+  }
+}
+window.cineVolverSync = cineVolverSync;
+
+/* /!\ EL DESCARTE DE VERDAD, Y ES EL UNICO CAMINO QUE LIBERA LOS PIXELES DE UN PACIENTE =========
+   Lo llaman las CUATRO puertas que el pedido nombra, todas a traves de `limpiarCampos`
+   -«Nuevo estudio», cerrar el estudio, cargar otro desde Guardados- mas `cerrarSesionReal`, que
+   lo llama tambien por su cuenta.
+
+   /!\ Y ARREGLA UNA FUGA QUE YA EXISTIA, medida en la TAREA 0 y que el pedido no nombraba: HOY,
+   apretar «Nuevo estudio» con el visor ABIERTO deja `_vistaA.datos` vivo con los fragmentos del
+   paciente anterior y el overlay en pantalla. La epoca sube -lo que protege las MEDICIONES, por
+   `_vEpocaVigente`- pero los PIXELES sobreviven, y este archivo ya tiene medido que los cuadros
+   del Sonoscape traen nombre, cedula, fecha de nacimiento, edad, sexo e institucion QUEMADOS en
+   la imagen. Asi que esta funcion no es sólo la contrapartida de `cineOcultar`: cierra un agujero
+   de privacidad que estaba abierto por la puerta de no cerrar el visor al cambiar de estudio.
+
+   /!\ LLAMA A `medCerrarVisor` EXPLICITAMENTE Y NO ESPERA AL OBSERVADOR. Dos motivos medidos: con
+   el visor ya oculto el `display` ya vale 'none', asi que escribirlo otra vez NO muta el atributo
+   y el observador no dispara; y un invariante de privacidad no puede depender de un
+   MutationObserver, que es asincrono y que una excepcion anterior puede dejar sin registrar. Es la
+   misma leccion que `cerrarSesionReal` dejo escrita al llamar a `_dopLimpiar` por su cuenta. */
+function cineDescartar() {
+  const ov = document.getElementById('cine-ov');
+  /* Primero se sale del modo solo video y de la pantalla completa, con el mismo orden y los
+     mismos motivos que `cineOcultar`. Se llama a mano y no a `cineOcultar`: aquella funcion
+     delega en esta cuando no hay datos, y llamarla desde aca cerraria el circulo. */
+  try { if (typeof cineSoloActivo === 'function' && cineSoloActivo()) cineSoloSalir(); } catch (e) {}
+  try { if (typeof cineFsActiva === 'function' && cineFsActiva()) {
+    const salir = document.exitFullscreen || document.webkitExitFullscreen;
+    if (salir) salir.call(document);
+  } } catch (e) {}
+  _vTodas().forEach(V => _vCon(V, _cineDetener));
+  _cineRecGen++;
+  /* La bandera baja ANTES de esconder: asi, si el overlay estaba visible, el observador del
+     `display` encuentra la bandera en falso y apaga la medicion como siempre. Lo de abajo lo hace
+     igual a mano, para no depender de el. */
+  _cineOculto = false;
+  if (ov) ov.style.display = 'none';
+  /* Las mediciones y las sesiones de las dos vistas. `medCerrarVisor` suelta lo que cuelga de la
+     imagen -reglas, areas, velocidades, tiempos, VTI, las dos calibraciones, el almacen por
+     cuadro- y revoca las miniaturas del strain, que son blob URLs; `_medSoltarSesiones` suelta las
+     cuatro sesiones y pone la epoca en null. Las dos existian: no se reimplementa ninguna. */
+  _vTodas().forEach(V => _vCon(V, () => {
+    try { medCerrarVisor(); } catch (e) { console.error('descartar/medCerrarVisor ' + V.pfx, e); }
+    try { _medSoltarSesiones(); } catch (e) { console.error('descartar/sesiones ' + V.pfx, e); }
+    try { _V.aiv = null; } catch (e) {}
+  }));
+  /* /!\ Y LOS PIXELES SE BORRAN, que hasta el 2026-09-26 no pasaba. Soltar `datos` libera los
+     17 MB y NO toca el bitmap ya dibujado: el canvas de cada vista se quedaba con su ultimo
+     cuadro, y sobre el pendrive del paciente SIGUIENTE la columna mostraba el ultimo cuadro del
+     anterior -con su rotulo, recortado y ampliado, o sea con el aspecto de una imagen viva-.
+     Pesa porque este archivo ya midio que los cuadros del Sonoscape traen nombre, cedula, fecha
+     de nacimiento, edad, sexo e institucion QUEMADOS en los pixeles. */
   _vTodas().forEach(V => {
     V.datos = null;
+    V.esFija = false;
+    V.medPorCuadro = null; V.medCuadroClave = null;
     try {
       ['cine-cv', 'cine-med'].forEach(sfx => {
         const c = document.getElementById(V.pfx + sfx);
@@ -153601,22 +154009,45 @@ function cineCerrar() {
       });
       const cual = document.getElementById(V.pfx + 'cine-cual');
       if (cual) cual.textContent = '';
-      /* Con `datos` ya en null esto DESARMA el envoltorio del recorte: sin él, el canvas vacío
+      const etq = document.getElementById(V.pfx + 'cine-cap-etiq');
+      if (etq) etq.value = '';
+      /* Con `datos` ya en null esto DESARMA el envoltorio del recorte: sin el, el canvas vacio
          queda con el `aspectRatio` y los porcentajes del loop viejo. */
       if (typeof _cineRecorteAplicar === 'function') _cineRecorteAplicar(V);
-    } catch (e) { console.error('cineCerrar/limpiar ' + V.pfx, e); }
+    } catch (e) { console.error('cineDescartar/limpiar ' + V.pfx, e); }
   });
+  /* == LA VISTA B SE CIERRA DESPUES DE LIBERAR, Y EL ORDEN LO DECIDIO UNA MEDICION ===========
+     `vistaCerrarUna` hace lo correcto -muda los cajones y el boton de tamanio antes de destruir el
+     panel- pero NO suelta el `datos` de la vista que cierra: lo que cuenta con que esa vista se
+     recolecte sola, porque despues de la llamada nadie la apunta. Medido con dos cineloops de
+     15,9 MB cada uno: cerrandola PRIMERO, el descarte liberaba 15,9 MB de los 31,8 y la otra mitad
+     se quedaba en el heap despues de forzar el recolector dos veces. Soltando los dos `datos`
+     ANTES, los 31,8 se van completos y el cierre de la B no depende de que el recolector alcance
+     un objeto que algun oyente todavia pueda estar capturando.
+     Y con `datos` ya en null la llamada sigue siendo correcta: `_cineDetener` pregunta por
+     `V.datos && V.datos.timer` y `medApagar` no lo mira. Se la llama SOLO si existe, porque con
+     una sola vista abierta delega en `cineCerrar`. */
+  try { if (_vistaB) vistaCerrarUna(_vistaB); } catch (e) { console.error('descartar/vistaB', e); }
   _V = _vistaA;
-  /* El cajón Doppler DESAPARECE CON EL OVERLAY, porque vive adentro: la línea de abajo lo pone
-     además en `display:none`, que es redundante hoy —el overlay ya está oculto— y se deja porque
-     fija el contrato y es lo que mantiene el estado del panel coherente con el del visor.
-     ⚠️ LO QUE NO PASA ES QUE SE BORRE NADA. Esconder no es limpiar: `_dop` queda intacto, así
-     que reabrir el visor y volver al grupo Doppler trae la tabla entera. Lo que SÍ sobrevive al
-     cierre sin depender de nada de esto es la imagen que se haya mandado a la biblioteca con
-     «Guardar» — que es el acceso a lo medido que reemplazó al panel de la pestaña Imágenes. */
+  /* La clave de lo ultimo que se abrio: con ella puesta, el visor del paciente siguiente podria
+     reconocer «el mismo archivo» y conservar los dos cajones de este. */
+  try { _cineClaveAbierta = ''; } catch (e) {}
+  /* Los dos cajones. `limpiarCampos` y `cerrarSesionReal` ya los limpian por su cuenta y esto es
+     la tercera vez; se hace igual para que el invariante «el estudio siguiente no hereda nada»
+     valga mirando SOLO esta funcion, que es la leccion de `cerrarSesionReal`. */
+  try { if (typeof _dopLimpiar === 'function') _dopLimpiar(); } catch (e) {}
+  try { if (typeof _d2Limpiar === 'function') _d2Limpiar(); } catch (e) {}
   try { if (typeof _dopRender === 'function') _dopRender(); } catch (e) {}
   try { if (typeof _d2Render === 'function') _d2Render(); } catch (e) {}
+  /* Y el desplazamiento de la pagina, por lo mismo que en `cineOcultar`. */
+  try { if (_cineBodyOv != null) { document.body.style.overflow = _cineBodyOv.b;
+    document.documentElement.style.overflow = _cineBodyOv.h; _cineBodyOv = null; } } catch (e) {}
+  if (typeof clnkPrevDestapar === 'function') { try { clnkPrevDestapar(); } catch (e) {} }
+  /* Los dos botones de «Visor abierto» desaparecen: ya no hay sesion a la que volver. */
+  try { cineVolverSync(); } catch (e) {}
 }
+window.cineDescartar = cineDescartar;
+
 window.cineToggle = cineToggle; window.cineCapturar = cineCapturar;
 window.cineCerrar = cineCerrar; window.cineIr = cineIr; window.cineLoop = cineLoop;
 
@@ -160905,7 +161336,18 @@ function _medObservar() {
   new MutationObserver(() => _vCon(V, medCambioDeImagen))
     .observe(cual, { childList:true, characterData:true, subtree:true });
   /* El overlay es compartido: al cerrarlo se apagan las dos. */
-  new MutationObserver(() => { if (ov.style.display === 'none') _vCon(V, medCerrarVisor); })
+  /* == LOTE 20 - TAREA 1: OCULTAR NO APAGA LA MEDICION =======================================
+     /!\ ESTA LINEA ERA LO QUE EL MEDICO PERDIA AL CERRAR EL VISOR. `medCerrarVisor` suelta las
+     dos calibraciones, las cinco colecciones de medidas, el almacen por cuadro, la herramienta, el
+     grupo y `medOn`; medido en la TAREA 0, cerrar y reabrir dejaba la calibracion manual en `null`
+     -de 0,1234 a nada-, la regla en cero y el cuadro de vuelta en el 0. Las SESIONES ya
+     sobrevivian; lo que cuelga de la imagen, no.
+     Desde este lote el overlay se esconde por DOS caminos y solo uno libera: `cineOcultar` levanta
+     `_cineOculto` ANTES de escribir el `display`, y `cineDescartar` lo baja y ademas llama a esta
+     funcion a mano. Preguntar por la bandera aca es lo que distingue los dos.
+     /!\ FALLA HACIA APAGAR: con la bandera en falso -su valor de fabrica- esto hace lo de
+     siempre, asi que un camino nuevo que esconda el overlay por su cuenta libera. */
+  new MutationObserver(() => { if (ov.style.display === 'none' && !_cineOculto) _vCon(V, medCerrarVisor); })
     .observe(ov, { attributes:true, attributeFilter:['style'] });
   _medObsPuesto = true;
 }
@@ -167276,7 +167718,29 @@ async function cineStripRender() {
     _bibCinesN = fichas.filter(f => f.clase === 'cine' || f.clase === 'cinepend').length;
     if (typeof imgCuentaPintar === 'function') { try { imgCuentaPintar(); } catch (e) {} }
   }
-  if (!fichas.length) { cont.innerHTML = ''; return; }
+  /* == LOTE 20 - TAREA 2: SIN ARCHIVOS, EL RENGLON DEL TITULO SALE IGUAL SI HAY SESION OCULTA ==
+     /!\ ESTO LO DESTAPO LA MEDICION Y NO LA LECTURA. El pedido pone el boton «Visor abierto» «en
+     la esquina superior derecha de la tarjeta Archivos del estudio», y esta linea devuelve con la
+     tarjeta VACIA cuando el estudio no tiene nada que listar: medido, el slot no existia y el
+     boton no aparecia. Y es un escenario real y no un borde -por la regla de P9 (1.6) la tira
+     muestra «lo que NO tiene casilla», asi que un estudio de imagenes importadas del pendrive,
+     que SI la tienen, deja la tira vacia-: el medico importa, mide, oculta el visor, va a la
+     pestaña Imagenes y no encuentra la puerta de vuelta.
+     /!\ SIN SESION OCULTA LA PANTALLA QUEDA EXACTAMENTE COMO HOY -la cadena vacia-, asi que esto
+     no agrega un renglon a ningun estudio que no tenga un visor esperando. Lo que se dibuja es el
+     titulo y su slot, sin grilla y sin la ayuda de los iconos, que describen archivos que no hay.
+     El contenido del slot lo escribe `cineVolverSync`, que es su dueño, al final de esta funcion. */
+  if (!fichas.length) {
+    cont.innerHTML = (typeof cineVistasOcultas === 'function' && cineVistasOcultas())
+      ? ('<div style="display:flex;align-items:flex-start;gap:8px;">' +
+           '<div style="flex:1;min-width:0;font-size:12px;color:var(--text2);font-weight:600;">' +
+             '🎞️ Archivos del estudio</div>' +
+           '<span id="img-visor-slot" style="flex:0 0 auto;"></span>' +
+         '</div>')
+      : '';
+    try { if (typeof cineVolverSync === 'function') cineVolverSync(); } catch (e) {}
+    return;
+  }
   const total = recs.reduce((a, r) => a + (r.bytes || 0), 0);
   /* El id va por `data-cine-id` y NO interpolado adentro de un `onclick`.
      Escapar no alcanza ahí: el parser decodifica la entidad ANTES de compilar el handler, así
@@ -167347,8 +167811,15 @@ async function cineStripRender() {
       '</div>';
   };
   cont.innerHTML =
-    '<div style="font-size:12px;color:var(--text2);font-weight:600;margin-bottom:6px;">' +
-      '🎞️ Archivos del estudio' + (total ? ' · ' + E(_cineMB(total)) + ' en este dispositivo' : '') + '</div>' +
+    /* LOTE 20 - TAREA 2: el renglon del titulo pasa a ser una fila, con el boton «Visor abierto»
+       en la esquina superior DERECHA. El slot nace VACIO y lo llena `cineVolverSync`, que es el
+       dueño del estado: ver su nota. El `min-width:0` del titulo es lo que deja que el nombre se
+       corte en vez de empujar al boton fuera de la tarjeta en pantallas angostas. */
+    '<div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;">' +
+      '<div style="flex:1;min-width:0;font-size:12px;color:var(--text2);font-weight:600;">' +
+        '🎞️ Archivos del estudio' + (total ? ' · ' + E(_cineMB(total)) + ' en este dispositivo' : '') + '</div>' +
+      '<span id="img-visor-slot" style="flex:0 0 auto;"></span>' +
+    '</div>' +
     '<div style="font-size:11px;color:var(--text2);margin-bottom:8px;line-height:1.5;">' +
       '📷 imagen · 🎬 video · 📏 DICOM. Las imágenes —DICOM, JPG, PNG y BMP— se abren en el visor y se ' +
       'pueden medir: el DICOM que declara su escala calibra solo, el resto se calibra a mano contra la ' +
@@ -167469,6 +167940,11 @@ async function cineStripRender() {
       } catch (e) {}
     };
   });
+  /* LOTE 20 - TAREA 2: el slot del titulo nace VACIO en el marcado de arriba, asi que hay que
+     rellenarlo al final de cada repintado. Su dueño es `cineVolverSync` -esta funcion no decide
+     si hay sesion oculta ni que dice el boton- y es idempotente, asi que llamarla desde los once
+     caminos que repintan la tira no cuesta nada. */
+  try { if (typeof cineVolverSync === 'function') cineVolverSync(); } catch (e) {}
 }
 window.cineStripRender = cineStripRender;
 
