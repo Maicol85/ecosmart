@@ -157291,13 +157291,15 @@ const _LARS_NOTAS = [
   /* ⚠️ TAREA 4 (lote 14) — LAS TRES GUIAS DEL MOMENTO DEL CICLO ENTRAN ACA. Vivian en el campo
      `guia` de `_LARS_PASOS` y se imprimian en un recuadro del panel en cada paso; el campo se
      retiro para que no queden dos dueños del mismo texto. No se perdio una palabra. */
-  'Momento de la AI mínima: el inicio del QRS en el electrocardiograma, o cuando la aurícula '
-  + 'izquierda se ve más pequeña.',
-  'Momento de la AI máxima: el final de la sístole, cuando la AI se ve más grande, justo antes '
-  + 'de que la válvula mitral se abra.',
-  'La pre-contracción es el punto donde empieza la onda P del electrocardiograma: el final del '
-  + 'llenado pasivo, justo antes de que la aurícula se contraiga. Avanzá hasta que la válvula '
-  + 'mitral esté abierta, al final de la diástasis.',
+  /* ⚠️ LOTE 20 · TAREA 4 — LAS TRES FRASES DEL MOMENTO DEL CICLO SE LEEN DE `_LARS_PASOS`, que es
+     su dueño unico desde esta tanda. Las tres que vivian escritas aca decian lo mismo con otras
+     palabras -y una de ellas, la de la maxima, decia «justo antes de que la valvula mitral se
+     abra» mientras la fuente dice que la maxima ES la apertura de la mitral-. Se arman mas abajo,
+     despues de `_LARS_PASOS`, porque un `const` no se puede leer antes de su declaracion.
+     Lo que el globo agrega por su cuenta es la FUENTE y la salvedad, que es lo que le toca. */
+  'El fin de la diástole y el comienzo de la contracción auricular se definen por el perfil del '
+  + 'flujo de la válvula mitral; las ondas R y P del electrocardiograma sólo sirven como '
+  + 'estimación aproximada (Badano 2018).',
   'Sin el electrocardiograma a la vista, o en fibrilación auricular —donde no hay onda P ni '
   + 'contracción auricular—, ese punto no se puede identificar: ahí sólo el reservorio es '
   + 'confiable. No se bloquea nada; los otros dos valores se muestran igual.',
@@ -157311,21 +157313,72 @@ const _LARS_NOTAS = [
   + 'folio 1007).',
   'El conducto y la contracción se muestran sin valor de referencia.'
 ];
+/* == LOTE 20 - TAREA 4: CADA PASO DICE QUE CUADRO BUSCAR Y COMO ================================
+   Lo que el medico vio: recorrio el tamanio minimo y el maximo y el panel decia «Confirmar
+   Pre-contraccion» sin que el supiera que hacer, y el rotulo «Trazado 3 - apertura mitral»
+   confunde porque la apertura de la mitral es el momento del tamanio MAXIMO. Al final la
+   pre-contraccion salio mayor que la maxima y el aviso de orden salto, que es correcto.
+
+   /!\ EL ROTULO DEL PASO 3 ESTABA MAL ASIGNADO, Y LA FUENTE LO DICE. Badano 2018 define la fase de
+   reservorio: «Starts at the end of ventricular diastole (mitral valve closure) and continues
+   until mitral valve opening», o sea que la AI MAXIMA coincide con la APERTURA de la mitral y el
+   paso 3 -la pre-contraccion- es el final de la diastasis, antes de que la auricula se contraiga.
+   El rotulo que decia «apertura mitral» en el paso 3 nombraba el momento del paso 2.
+
+   /!\ ESTO SON SOLO TEXTOS: no se toca un corte, una formula ni el orden de los tres pasos, y el
+   aviso de orden esperado -minima < pre-contraccion < maxima- se queda tal cual.
+
+   /!\ EL MOMENTO DEL CICLO TIENE UN SOLO DUEÑO, Y ES ESTE CAMPO. El lote 14 saco el campo `guia`
+   de aca justo para que no hubiera dos redacciones del mismo momento, una en el panel y otra en el
+   globo. Esta tarea necesita el texto EN EL PANEL -es la orden del paso, no una nota de metodo- asi
+   que el momento vuelve a vivir aca y las tres notas del globo lo LEEN de este campo: el texto
+   sigue existiendo una sola vez. Lo que el globo agrega por su cuenta es la fuente y la salvedad.
+
+   /!\ Y LA REFERENCIA DEL ECG SE DECLARA «CRITERIO DE LA APLICACION» DONDE LA FUENTE NO LA ESCRIBE.
+   Badano 2018 nombra la onda R para el fin de la diastole y la onda P para el inicio de la
+   contraccion auricular, y dice que «The R- and P-waves in the ECG can only be used as rough
+   estimates» mientras «End-diastole and onset of atrial contraction should be defined according to
+   the mitral valve inflow profile». Para la AI maxima la fuente NO nombra ninguna onda -nombra la
+   apertura de la mitral y el final de la sistole ventricular-, asi que la orientacion por el final
+   de la onda T va rotulada como criterio de esta aplicacion. La cita, con su autor y su anio, vive
+   en el globo; el folio, en FUENTES.md. */
 const _LARS_PASOS = [
-/* ⚠️ LAPIDA — el campo `guia` (TAREA 4 del lote 14), igual que en `_VD_PASOS`: los tres recuadros
-   del momento del ciclo viven hoy en `_LARS_NOTAS`, o sea en el globo ⓘ de este panel. */
+/* ⚠️ LAPIDA — el campo `guia` (TAREA 4 del lote 14): se retiro para que el momento del ciclo no
+   tuviera dos dueños. Hoy el momento vive en `cuando` y el globo lo lee de aca, asi que sigue
+   habiendo uno solo. Ver la nota de arriba. */
   { k:'min', rot:'AI mínima',
-    tit:'Trazado 1 — AI en su tamaño MÍNIMO' },
+    tit:'Trazado 1 — AI en su tamaño MÍNIMO',
+    cuando:'Es el cuadro en que la aurícula izquierda se ve más chica: el final de la diástole '
+      + 'ventricular, con la válvula mitral recién cerrada. En el electrocardiograma cae hacia el '
+      + 'inicio del QRS, que sólo orienta: el criterio es la válvula.' },
   { k:'max', rot:'AI máxima',
-    tit:'Trazado 2 — AI en su tamaño MÁXIMO' },
+    tit:'Trazado 2 — AI en su tamaño MÁXIMO',
+    cuando:'Es el cuadro en que la aurícula izquierda se ve más grande: el final de la sístole '
+      + 'ventricular, justo cuando la válvula mitral se abre. Criterio de la aplicación: en el '
+      + 'electrocardiograma cae hacia el final de la onda T, que sólo orienta.' },
   { k:'preA', rot:'Pre-contracción',
-    tit:'Trazado 3 — apertura mitral',
+    tit:'Trazado 3 — AI justo antes de contraerse',
+    cuando:'Es el cuadro justo antes de que la aurícula se contraiga: el comienzo de la onda A del '
+      + 'flujo mitral, al final de la diástasis. En el electrocardiograma cae después del comienzo '
+      + 'de la onda P, que sólo orienta: el criterio es el flujo de la válvula.',
     /* ⚠️ LAPIDA DEL CAMPO `guia` — y lo que decia NO se perdio. El GRUPO F6 del lote post-PR13 lo
        habia puesto en el PANEL para que no viviera solo en el globo: que es la pre-contraccion, y
        el aviso de que sin electrocardiograma a la vista o en fibrilacion auricular ese punto no se
        puede identificar. Las dos frases estan en `_LARS_NOTAS`, palabra por palabra, desde antes
        de esta tanda — eran las DOS copias que la TAREA 4 reduce a una. */ }
 ];
+
+/* == LOTE 20 - TAREA 4: EL GLOBO LEE EL MOMENTO DE CADA PASO ===================================
+   Las tres frases entran al globo DERIVADAS del campo `cuando` de cada paso, que es su dueño unico.
+   Se hace aca y no arriba porque `_LARS_PASOS` se declara despues de `_LARS_NOTAS`: un `const` en
+   su zona muerta LANZA, y envuelto en un catch dejaria el globo sin las tres frases en silencio -el
+   fallo abierto que este archivo ya documenta-. El orden del arreglo es el de los pasos.
+   /!\ VAN AL FINAL Y NO INTERCALADAS: la primera nota del globo describe el metodo entero y la
+   ultima, la salvedad del reservorio; el momento de cada paso es el detalle, y asi el globo se lee
+   de lo general a lo particular. */
+_LARS_PASOS.forEach(P => {
+  if (P.cuando) _LARS_NOTAS.push(P.rot + ': ' + P.cuando);
+});
 
 function _larsIniciar() {
   _lars = { paso:0, trazos:{ min:null, max:null, preA:null }, pendiente:null,
@@ -157852,9 +157905,21 @@ function _larsPanel() {
        -«inicio del QRS», «final de la sistole», la pre-contraccion con su aviso de fibrilacion
        auricular- paso a `_LARS_NOTAS`, que es el globo de este panel. Los avisos de ESTADO se
        quedan. */
+    /* == LOTE 20 - TAREA 4: LA ORDEN DEL PASO, EN DOS RENGLONES ==============================
+       El primero dice QUE CUADRO buscar -el momento del ciclo en palabras simples, leido del campo
+       `cuando` de este paso, que es su dueño unico- y el segundo COMO hacerlo: buscar el cuadro,
+       trazar la AI de nuevo y confirmar. Hasta este lote el unico renglon era el del gesto, asi que
+       el panel pedia «Confirmar Pre-contraccion» sin decir en que cuadro.
+       /!\ «TRAZA LA AI DE NUEVO» SE DICE CON TODAS LAS LETRAS: los tres trazados son tres contornos
+       de la MISMA pared en tres cuadros distintos, y el panel no lo decia en ninguna parte. El
+       aviso de que los tres tienen que recorrer la misma extension ya estaba en el globo. */
     paso = '<div style="font-size:12px;line-height:1.6;margin-top:7px;">' +
       '<b>📍 ' + P.tit + '</b>' +
+      (P.cuando ? '<div style="font-size:10.5px;color:var(--text);margin-top:3px;line-height:1.55;">' +
+        E(P.cuando) + '</div>' : '') +
       '<div style="font-size:10px;color:var(--text2);margin-top:3px;">' +
+        'Buscá ese cuadro con la barra o con las flechas ← →, trazá el contorno de la AI de nuevo ' +
+        'y apretá «Confirmar ' + E(P.rot) + '». ' +
         'Mantené apretado y recorré la pared; al soltar se cierra solo. ' +
         (_lars.pendiente ? '<b style="color:#fbbf24;">Trazado listo — apretá «Confirmar».</b>' : '') +
         (_lars.avisoCuadro
