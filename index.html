@@ -154410,7 +154410,10 @@ function _simpCalcular() {
   const bi = _simpParCompleto(1);
   const A = _simp.pares[0], B = _simp.pares[1];
   /* Monoplano: el disco se asume CIRCULAR, o sea b_i = a_i. Biplano: b_i sale de la segunda
-     vista y L es la más larga de las dos, textual de la guía.
+     vista y L es la más larga de las dos, textual de la guía — verificado en imagen en el lote
+     19: Lang 2015, hoja 5 / folio 5, «The use of the longer LV length between the apical two-
+     and four-chamber views is recommended». Es del VENTRICULO: para la AURICULA ese mismo
+     documento dice lo contrario, ver `_aivVolBi`.
      TODO en centímetros y cada trazado con la escala de su propia imagen — ver la nota de
      `_simpAceptar`. */
   const vol = (fase) => {
@@ -154770,8 +154773,15 @@ function _aivVolMono(t) {
   const ml = _simpVolumenML(t.diamCm, t.diamCm, t.Lcm);
   return (isFinite(ml) && ml > 0) ? ml : null;
 }
-/* El BIPLANO: b_i sale de la otra ventana y L es el MAS LARGO de los dos, textual de la guia y
-   la misma regla que `_simpCalcular` aplica. */
+/* El BIPLANO: b_i sale de la otra ventana y L es el MAS LARGO de los dos, la misma regla que
+   `_simpCalcular` aplica.
+   ⚠️ LOTE 19 - TAREA 4 - ESTE COMENTARIO DECIA «textual de la guia» Y PARA LA AURICULA ES FALSO,
+   medido: la hoja 27 de Lang 2015 -folio 27, Tabla 11, leido en imagen- define la longitud de la
+   auricula izquierda como «the shortest of the two long axes measured in the apical two- and
+   four-chamber views». Para el VENTRICULO si es textual, y esta en la hoja 5 del mismo
+   documento. La regla de esta aplicacion para la auricula queda, entonces, como CRITERIO PROPIO
+   —declarado en el globo ⓘ— y el calculo NO se toca: cambiarlo mueve un volumen que el informe
+   firmado publica, y eso lo decide el medico. En PENDIENTES → L19-d, con su impacto medido. */
 function _aivVolBi() {
   const a = _aivUbicar('a4c'), b = _aivUbicar('a2c');
   if (!a || !b) return null;
@@ -154910,7 +154920,22 @@ const _AIV_NOTAS = [
   'aurícula caen con frecuencia en planos distintos, y el acortamiento de la aurícula ' +
   'subestima su volumen.',
   'Los discos se asumen circulares cuando hay una sola ventana. Con las dos, cada disco toma ' +
-  'un diámetro de cada una y el eje largo es el más largo de los dos.',
+  'un diámetro de cada una.',
+  /* ⚠️ LOTE 19 - TAREA 4 - ESTA FRASE SE DECLARA COMO CRITERIO DE LA APLICACION, Y ES UNA
+     MEDICION. El bloque entero cierra con «Fuente: Lang y cols. 2015», y la regla del eje que
+     esta aplicacion usa para la AURICULA —el más largo de los dos— no sale de ahi: la hoja 27 de
+     ese documento define la longitud de la auricula como la MAS CORTA de los dos ejes largos
+     (folio 27, Tabla 11, leido en imagen; el folio esta en `docs/fuentes/FUENTES.md`). El
+     CALCULO no se toca —lo decide el medico, y queda en PENDIENTES → L19-d— pero la frase no
+     puede seguir atribuyendole a la guia una regla que la guia no escribe, que es la regla fija
+     de esta casa para todo criterio sin respaldo.
+     ⚠️ Y NO SE DICE QUE LAS DOS COSAS NO COINCIDEN: eso lo prohibe la regla del 2026-11-04. Se
+     declara el criterio y nada mas.
+     ⚠️ LA DEL VENTRICULO SI ESTA RESPALDADA y no se toca: la hoja 5 de ese mismo documento dice
+     «The use of the longer LV length between the apical two- and four-chamber views is
+     recommended» (folio 5). Son dos camaras y dos reglas distintas. */
+  'Criterio de la aplicación: con las dos ventanas, el eje largo que se usa es el más largo de ' +
+  'los dos.',
   'Fuente: Lang y cols., J Am Soc Echocardiogr 2015.'
 ];
 
@@ -162026,6 +162051,8 @@ const _SIMP_NOTAS_METODO = [
      criterios propios—, y el enunciado de la tanda la fija para los ⓘ. El documento es el mismo
      en los tres casos (Lang RM y cols., recomendaciones de cuantificacion de cavidades); lo que
      cambia es como se lo nombra. */
+  /* LOTE 19 - TAREA 4: verificado en imagen. Es del VENTRICULO y la guia lo dice textual en su
+     hoja 5 (folio 5), asi que la cita se queda. */
   'El eje largo que se usa es el más largo de las dos ventanas (Lang 2015).',
   'Cada trazado usa la escala de SU imagen, no una sola para los cuatro: la A4C y la A2C son adquisiciones distintas y su profundidad también.',
   'La clasificación de la FEVI es la misma que usa el informe.',
@@ -191225,8 +191252,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261129-1248';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1795967299281;                 /* eco-build-ms */
+const ECO_BUILD    = '20261130-0128';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796012912917;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -191312,7 +191339,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261129-1248</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261130-0128</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
