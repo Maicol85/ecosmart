@@ -170916,6 +170916,582 @@ caso('TC-1101', 'Lote 17 (TAREA 4): el boton «Volumen AI» entre «Area» y «S
   })();
 `);
 
+caso('TC-1102', 'Lote 19 (TAREA 1): el resultado compartido del Simpson y del volumen de la AI se dibuja en el panel de CADA vista visible, con el MISMO contenido, el espejo va SIN ids y sus controles funcionan por delegacion, sin ninguna columna a la vista cae al nivel del modal, y los dos textos que dicen donde esta el resultado son ciertos', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; window.alert = () => {};
+    const g = id => document.getElementById(id);
+    try {
+      /* DENOMINADOR: contra un arbol anterior el dueño de los espejos no existe, y un acceso
+         pelado tiraria ReferenceError que se lleva el caso entero -la leccion de TC-827-. */
+      if (typeof _medResEspejos !== 'function' || typeof _aivFilas !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae el dueño de los espejos del resultado', false, 'falta _medResEspejos']] };
+      const jpg = new Uint8Array([255,216,255,217]);
+      const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
+      const mk = n => ({ nombre:n, cuadros:8, d:{ frags:[jpg], cols:600, filas:500, msCuadro:40, regiones:REG } });
+      const vis = n => { if (!n) return false; if (n.offsetParent === null) return false;
+        const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+      __t.limpiar(); imgVaciar();
+      const sv = (id, v) => { const e = g(id); if (e) { e.value = v;
+        e.dispatchEvent(new Event('input', { bubbles:true })); } };
+      sv('peso','70'); sv('talla','170');
+      /* La vista B por la puerta REAL: su selector lista los cineloops del ESTUDIO -de
+         IndexedDB-, asi que hace falta el uuid puesto y la lista sustituida. */
+      const b64 = btoa(String.fromCharCode.apply(null, jpg));
+      const UU = 'estudio-tc1102';
+      const reg = { id:'c-tc1102', uuid:UU, nombre:'A2C-fix', cuadros:8, bytes:9000,
+        tipo:'loop', poster:'data:image/jpeg;base64,' + b64 };
+      const lsOrig = CeiboCine.listar, inOrig = CeiboCine.indice, ldOrig = window._cineLoopDeDisco;
+      const imOrig = CeiboImg.leer;
+      CeiboCine.listar = async () => [reg]; CeiboCine.indice = async () => [reg];
+      window._cineLoopDeDisco = async () => mk('A2C-fix');
+      CeiboImg.leer = async () => [];
+      try { cfgToggleGuardarImagenes(true); } catch (e) {}
+      await esp(160);
+      await imgRestaurar(UU);
+      await esp(240);
+      _cineAbrir([mk('A4C-fix'), mk('A2C-fix')]);
+      await esp(460);
+      if (!_medOn) g('cine-medir').click();
+      await esp(300);
+      const pr = vistaBAbrir();
+      await esp(700);
+      const th = document.querySelector('[data-vpick-i]');
+      if (th) { th.click(); await esp(900); }
+      try { await pr; } catch (e) {}
+      await esp(460);
+      /* /!\ LA VENTANA DEL ARNES MIDE 756 px Y AHI LA APP MUESTRA UNA VISTA POR VEZ: por debajo
+         de 1024 los paneles van a display:none y la clase cine-ver-b alterna cual, asi que la
+         columna de la B no renderiza y el espejo NO corresponde -el nodo viaja con la vista que
+         se ve, que es la conducta correcta-. Lo que esta tanda arregla es el reparto con las DOS
+         columnas a la vista, asi que la escena las fuerza con el ayudante del arnes. */
+      __t.anchoDesktop();
+      try { _vSlotSync(); } catch (e) {}
+      await esp(360);
+      ex.push(['(DENOM A) las dos vistas estan abiertas y las dos columnas renderizan',
+        !!_vistaB && vis(g('cine-col')) && vis(g('b-cine-col')),
+        'B=' + String(!!_vistaB) + ' colA=' + String(vis(g('cine-col'))) + ' colB=' + String(vis(g('b-cine-col')))]);
+      if (!_vistaB) return { extra: ex };
+      const pB = _vistaB.pfx;
+      const trazarEn = async (pfx, pts) => {
+        const cv = g(pfx + 'cine-med'); if (!cv) return false;
+        const ac = (x,y) => { const r = cv.getBoundingClientRect();
+          return { clientX: r.left + x*(r.width/cv.width), clientY: r.top + y*(r.height/cv.height) }; };
+        cv.dispatchEvent(new MouseEvent('mousedown', Object.assign({bubbles:true}, ac(pts[0].x,pts[0].y))));
+        for (let i=1;i<pts.length;i++) cv.dispatchEvent(new MouseEvent('mousemove', Object.assign({bubbles:true}, ac(pts[i].x,pts[i].y))));
+        document.dispatchEvent(new MouseEvent('mouseup', {bubbles:true}));
+        await esp(150); return true;
+      };
+      const tri = (W, H) => { const p=[],cx=300,yb=235,x0=cx-W/2,x1=cx+W/2,ya=yb-H,paso=12;
+        const n1=Math.ceil(Math.hypot(W/2,H)/paso);
+        for (let i=0;i<=n1;i++) p.push({x:Math.round(x0+(cx-x0)*i/n1),y:Math.round(yb+(ya-yb)*i/n1)});
+        for (let i=1;i<=n1;i++) p.push({x:Math.round(cx+(x1-cx)*i/n1),y:Math.round(ya+(yb-ya)*i/n1)});
+        return p; };
+      const esps = () => Array.prototype.slice.call(document.querySelectorAll('[data-med-res-esp]'));
+      const enB = () => Array.prototype.slice.call(document.querySelectorAll('#' + pB + 'cine-panel [data-med-res-esp]'));
+
+      /* == (A) SIMPSON: el par en la vista A y la OTRA ventana en la B ======================= */
+      g('cine-med-simp').click(); await esp(300);
+      const bs = g(pB + 'cine-med-simp'); if (bs) bs.click();
+      await esp(300);
+      for (const W of [210, 170]) {
+        await trazarEn('', tri(W, 150));
+        const L = document.querySelector('#cine-panel [data-simp-listo]')
+          || document.querySelector('[data-simp-listo]');
+        if (L) L.click();
+        await esp(260);
+      }
+      const selB = document.querySelector('#' + pB + 'cine-panel [data-simpuni-vista="a2c"]')
+        || document.querySelector('[data-simpuni-vista="a2c"]');
+      if (selB) selB.click();
+      await esp(300);
+      for (const W of [200, 160]) {
+        await trazarEn(pB, tri(W, 150));
+        const L = document.querySelector('#' + pB + 'cine-panel [data-simp-listo]')
+          || document.querySelector('[data-simp-listo]');
+        if (L) L.click();
+        await esp(260);
+      }
+      const uni = g('cine-simp-uni'), bip = g('cine-biplano');
+      ex.push(['(DENOM B) hay resultado que mostrar: el canonico esta visible y en una columna',
+        !!uni && vis(uni) && !!uni.closest('.cine-col-der'),
+        'visible=' + String(!!uni && vis(uni)) + ' col=' + (uni && uni.closest('.cine-col-der') ? uni.closest('.cine-col-der').id : 'NO')]);
+      const espB = enB();
+      ex.push(['(A1) la vista que NO tiene el nodo canonico recibe su espejo, y se VE',
+        espB.length >= 2 && espB.every(e => vis(e)),
+        'n=' + espB.length + ' ' + espB.map(e => e.id + (vis(e) ? ':VISIBLE' : ':oculto')).join(' ')]);
+      const espUni = g(pB + 'cine-simp-uni-esp'), espBip = g(pB + 'cine-biplano-esp');
+      const norm = t => String(t || '').replace(/\s+/g, ' ').trim();
+      ex.push(['(A2) y el contenido del espejo es el MISMO que el del canonico, los dos paneles',
+        !!espUni && !!espBip && norm(espUni.textContent) === norm(uni.textContent) &&
+        norm(espBip.textContent) === norm(bip.textContent),
+        'uni=' + String(!!espUni && norm(espUni.textContent) === norm(uni.textContent)) +
+        ' bip=' + String(!!espBip && norm(espBip.textContent) === norm(bip.textContent))]);
+      ex.push(['(A3) el espejo va SIN ids: el canonico sigue siendo UNICO en el documento',
+        !!espUni && espUni.querySelectorAll('[id]').length === 0 &&
+        document.querySelectorAll('#cine-ov [id="cine-simp-uni"]').length === 1 &&
+        document.querySelectorAll('#cine-ov [id="cine-biplano"]').length === 1,
+        'idsEnEspejo=' + (espUni ? espUni.querySelectorAll('[id]').length : '?') +
+        ' uni=' + document.querySelectorAll('#cine-ov [id="cine-simp-uni"]').length +
+        ' bip=' + document.querySelectorAll('#cine-ov [id="cine-biplano"]').length]);
+      /* Los botones del espejo no pueden tener id, asi que su conducta cuelga de data-*: se
+         mide que esten y que la marca sea la que el oyente delegado busca. */
+      const botEsp = espUni ? Array.prototype.slice.call(espUni.querySelectorAll('[data-simpu]')) : [];
+      ex.push(['(A4) y sus botones llevan la marca delegada, que es lo que los hace funcionar sin id',
+        botEsp.length >= 1 && botEsp.every(b => !b.id && b.getAttribute('data-simpu')),
+        'n=' + botEsp.length + ' ' + botEsp.map(b => b.getAttribute('data-simpu')).join(',')]);
+      /* Y FUNCIONAN DE VERDAD: se aprieta el «Empezar de nuevo» DEL ESPEJO y la sesion se
+         reinicia. Es el control que distingue un espejo vivo de una foto. */
+      /* /!\ SE CUENTA SOBRE LAS DOS VISTAS Y NO SOBRE LA A: «Empezar de nuevo» actua sobre el
+         DESTINO, que es la vista que tiene el trazado pendiente o la activa — no sobre la vista
+         en cuya columna esta el boton que se toco. Contando solo la A, el caso daba rojo sobre un
+         espejo que SI habia actuado, en la B. Lo que esta condicion prueba es que un boton sin id
+         llega al mismo dueño que el canonico. */
+      const parTot = () => _vTodas().map(V => V.simp
+        ? V.simp.pares.map(p => p ? Object.keys(p).filter(k => p[k]).length : 0).join('+') : '-').join('|');
+      const antesPares = parTot();
+      const reset = espUni ? espUni.querySelector('[data-simpu="cine-simp-reset-u"]') : null;
+      if (reset) { reset.click(); await esp(420); }
+      const despuesPares = parTot();
+      ex.push(['(A5) un boton DEL ESPEJO actua: «Empezar de nuevo» descarta los trazados de una ventana',
+        !!reset && antesPares !== despuesPares,
+        'habia=' + String(!!reset) + ' antes=' + antesPares + ' despues=' + despuesPares]);
+
+      /* == (B) VOLUMEN DE LA AI: la misma propiedad ========================================= */
+      g('cine-med-aiv').click(); await esp(300);
+      const ba = g(pB + 'cine-med-aiv'); if (ba) ba.click();
+      await esp(300);
+      const listoEn = pfx => document.querySelector('#' + pfx + 'cine-panel [data-aiv-listo]')
+        || document.querySelector('[data-aiv-listo]');
+      await trazarEn('', tri(205, 150));
+      const l1 = listoEn(''); if (l1) l1.click();
+      await esp(300);
+      const v2 = document.querySelector('#' + pB + 'cine-panel [data-aiv-vent="a2c"]')
+        || document.querySelector('[data-aiv-vent="a2c"]');
+      if (v2) v2.click();
+      await esp(300);
+      await trazarEn(pB, tri(190, 150));
+      const l2 = listoEn(pB); if (l2) l2.click();
+      await esp(360);
+      const aiv = g('cine-aiv-uni'), espAiv = g(pB + 'cine-aiv-uni-esp');
+      ex.push(['(B1) la tabla del volumen de la AI tambien se espeja, visible y con el mismo texto',
+        !!aiv && vis(aiv) && !!espAiv && vis(espAiv) &&
+        norm(espAiv.textContent) === norm(aiv.textContent),
+        'canon=' + String(!!aiv && vis(aiv)) + ' esp=' + String(!!espAiv && vis(espAiv)) +
+        ' igual=' + String(!!espAiv && !!aiv && norm(espAiv.textContent) === norm(aiv.textContent))]);
+      ex.push(['(B2) y el circulo del biplano viaja con el espejo',
+        !!espAiv && espAiv.querySelectorAll('[data-med-circ="aiv.bi"]').length === 1,
+        'n=' + (espAiv ? espAiv.querySelectorAll('[data-med-circ="aiv.bi"]').length : '?')]);
+      /* Lo que se conserva: la fila parcial en cursiva sigue existiendo cuando falta una ventana,
+         y el indexado por superficie corporal sigue en la tabla. */
+      ex.push(['(B3) se conserva el indexado por superficie corporal en la tabla',
+        !!aiv && (aiv.textContent || '').indexOf('mL/m') > -1,
+        (aiv ? (aiv.textContent || '').slice(0, 90) : '?')]);
+
+      /* == (C) SIN NINGUNA COLUMNA A LA VISTA: el respaldo al nivel del modal =============== */
+      cinePanelToggle(); await esp(360);
+      const sinCol = !vis(g('cine-col')) && !vis(g(pB + 'cine-col'));
+      const visibles = esps().filter(e => vis(e));
+      ex.push(['(C1 DENOM) con la columna escondida ninguna de las dos renderiza',
+        sinCol, 'colA=' + String(vis(g('cine-col'))) + ' colB=' + String(vis(g(pB + 'cine-col')))]);
+      ex.push(['(C2) y el resultado NO queda invisible: cae al nivel del modal y se ve',
+        visibles.length >= 1 && visibles.every(e => e.parentElement && e.parentElement.id === 'cine-modal'),
+        'n=' + visibles.length + ' ' + visibles.map(e => e.id + '@' + (e.parentElement ? e.parentElement.id : '?')).join(' ')]);
+      cinePanelToggle(); await esp(360);
+      ex.push(['(C3) y al mostrar la columna vuelve a los paneles, sin dejar el del modal',
+        enB().length >= 1 && !g('cine-aiv-uni-espm') && !g('cine-simp-uni-espm'),
+        'enB=' + enB().length + ' modal=' + String(!!g('cine-aiv-uni-espm') || !!g('cine-simp-uni-espm'))]);
+
+      /* == (D) LOS TEXTOS QUE DICEN DONDE ESTA EL RESULTADO ================================= */
+      const txtB = (g(pB + 'cine-med-barra') || {}).textContent || '';
+      ex.push(['(D1) el panel de la AI ya no manda a «la columna», que era falso en una de las dos',
+        txtB.indexOf('en este mismo panel') > -1 && txtB.indexOf('resultado esta en la columna') < 0 &&
+        txtB.indexOf('resultado está en la columna') < 0,
+        txtB.slice(0, 180)]);
+      g('cine-med-simp').click(); await esp(320);
+      const bs2 = g(pB + 'cine-med-simp'); if (bs2) bs2.click();
+      await esp(380);
+      const txtB2 = (g(pB + 'cine-med-barra') || {}).textContent || '';
+      ex.push(['(D2) y el del Simpson tampoco manda a «el panel de medidas» de la otra columna',
+        txtB2.indexOf('en el panel de medidas') < 0, txtB2.slice(0, 180)]);
+
+      /* == (E) UNA SOLA VISTA: nada se espeja, que es el control negativo =================== */
+      vistaCerrarUna(_vistaB); await esp(460);
+      ex.push(['(E1) con una sola vista no hay espejo: el canonico alcanza',
+        esps().length === 0, 'n=' + esps().length + ' ' + esps().map(e => e.id).join(' ')]);
+      return { extra: ex };
+    } finally {
+      window.alert = aOrig;
+      try { cineCerrar(); } catch (e) {}
+      try { limpiarCampos(true); } catch (e) {}
+    }
+  })();
+`);
+
+caso('TC-1103', 'Lote 19 (TAREA 2): las rayas de los discos se recortan al interior del contorno trazado -de un cruce al otro y no centradas en el eje- en el Simpson Y en el volumen de la AI, con un dueño unico de dibujo, y el largo de cada raya queda IDENTICO: ningun calculo se movio', `
+  return (async () => {
+    const ex = [];
+    try {
+      if (typeof _simpDiamTramos !== 'function' || typeof _simpRayas !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae el dueño de los tramos y el de las rayas', false, 'faltan']] };
+      const N = SIMP_N;
+      /* Tres contornos: el simetrico es el CONTROL NEGATIVO -ahi la cuerda centrada en el eje
+         coincide con la real y el defecto no se ve, que es por que los fixtures simetricos de
+         esta bateria nunca lo delataron-; el asimetrico y el concavo son los que lo destapan. */
+      const tri = (cx,yb,W,H) => { const p=[],paso=12,x0=cx-W/2,x1=cx+W/2,ya=yb-H;
+        const n1=Math.ceil(Math.hypot(W/2,H)/paso);
+        for (let i=0;i<=n1;i++) p.push({x:Math.round(x0+(cx-x0)*i/n1),y:Math.round(yb+(ya-yb)*i/n1)});
+        for (let i=1;i<=n1;i++) p.push({x:Math.round(cx+(x1-cx)*i/n1),y:Math.round(ya+(yb-ya)*i/n1)});
+        return p; };
+      const asim = (cx,yb,H) => { const p=[],n=22,ya=yb-H;
+        for (let i=0;i<=n;i++) p.push({x:Math.round(cx-20),y:Math.round(yb+(ya-yb)*i/n)});
+        for (let i=1;i<=n;i++) { const t=i/n;
+          p.push({x:Math.round(cx-20+130*Math.sin(Math.PI*(1-t))),y:Math.round(ya+(yb-ya)*t)}); }
+        return p; };
+      const conc = (cx,yb,H) => { const p=[],n=20,ya=yb-H;
+        for (let i=0;i<=n;i++) p.push({x:Math.round(cx-70),y:Math.round(yb+(ya-yb)*i/n)});
+        [[70,0],[70,-0.25],[8,-0.42],[70,-0.58],[70,-0.80],[0,-1]].forEach(d => {
+          p.push({x:Math.round(cx+d[0]),y:Math.round(yb+H*d[1])}); });
+        return p; };
+      const dentro = (pts,q) => { let c=false;
+        for (let i=0,j=pts.length-1;i<pts.length;j=i++) {
+          const xi=pts[i].x,yi=pts[i].y,xj=pts[j].x,yj=pts[j].y;
+          if (((yi>q.y)!==(yj>q.y)) && (q.x < (xj-xi)*(q.y-yi)/(yj-yi)+xi)) c=!c; }
+        return c; };
+      const borde = (pts,q,tol) => { for (let i=0,j=pts.length-1;i<pts.length;j=i++) {
+          const a=pts[j],b=pts[i],dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy;
+          if (!L2) continue;
+          let t=((q.x-a.x)*dx+(q.y-a.y)*dy)/L2; t=Math.max(0,Math.min(1,t));
+          if (Math.hypot(q.x-(a.x+t*dx), q.y-(a.y+t*dy)) <= tol) return true; }
+        return false; };
+      /* modo es 'viejo' -la cuerda CENTRADA en el eje, que es lo que el pintor dibujaba hasta
+         el lote 17- o 'nuevo'. Las dos se miden con la MISMA funcion y el MISMO poligono, asi
+         que la diferencia no puede venir de la sonda. */
+      const fuera = (pts, modo) => {
+        const eje = _simpEje(pts); if (!eje) return -1;
+        const T = _simpDiamTramos(pts, eje, N), cerr = pts.concat([pts[0]]);
+        let n = 0;
+        for (let i=0;i<N;i++) {
+          const t = T[i]; if (!(t.d > 0)) continue;
+          const bx = eje.M.x + eje.ux*t.u, by = eje.M.y + eje.uy*t.u;
+          const px = -eje.uy, py = eje.ux;
+          const vA = (modo === 'nuevo') ? t.lo : -t.d/2, vB = (modo === 'nuevo') ? t.hi : t.d/2;
+          [{x:bx+px*vA,y:by+py*vA},{x:bx+px*vB,y:by+py*vB}].forEach(q => {
+            if (!(dentro(cerr,q) || borde(cerr,q,1.2))) n++; });
+        }
+        return n; };
+      const P = { sim: tri(300,235,210,150), asi: asim(300,235,150), con: conc(300,235,150) };
+      const viejo = { sim: fuera(P.sim,'viejo'), asi: fuera(P.asi,'viejo'), con: fuera(P.con,'viejo') };
+      const nuevo = { sim: fuera(P.sim,'nuevo'), asi: fuera(P.asi,'nuevo'), con: fuera(P.con,'nuevo') };
+      ex.push(['(A1 DENOM) con la geometria VIEJA los extremos SI se iban del contorno: hay defecto que medir',
+        viejo.asi > 0 && viejo.con > 0, 'asimetrico=' + viejo.asi + ' concavo=' + viejo.con]);
+      ex.push(['(A2) y con la nueva CERO extremos quedan fuera del poligono, en los tres contornos',
+        nuevo.sim === 0 && nuevo.asi === 0 && nuevo.con === 0,
+        'sim=' + nuevo.sim + ' asi=' + nuevo.asi + ' con=' + nuevo.con]);
+      ex.push(['(A3 CONTROL) el contorno simetrico no delata nada: ahi las dos geometrias coinciden',
+        viejo.sim === 0, 'viejo simetrico=' + viejo.sim]);
+      /* NINGUN CALCULO SE MOVIO: el largo de cada raya es exactamente el diametro que el volumen
+         usa, y las dos funciones salen de la MISMA cuenta de cruces. */
+      let maxDif = 0;
+      [P.sim, P.asi, P.con].forEach(pts => { const e = _simpEje(pts);
+        const a = _simpDiametros(pts, e, N), b = _simpDiamTramos(pts, e, N);
+        for (let i=0;i<N;i++) maxDif = Math.max(maxDif, Math.abs(a[i] - (b[i].hi - b[i].lo))); });
+      ex.push(['(B1) el largo de cada raya es el diametro que el volumen usa: diferencia CERO',
+        maxDif === 0, 'mayor diferencia=' + maxDif]);
+      ex.push(['(B2) y _simpDiametros DELEGA en el dueño de los tramos: una sola cuenta de cruces',
+        String(_simpDiametros).indexOf('_simpDiamTramos') > -1,
+        String(_simpDiametros).replace(/\\s+/g, ' ').slice(0, 120)]);
+      /* UN SOLO DIBUJANTE para los dos pintores: con el bucle copiado, el arreglo habria que
+         acordarse de hacerlo dos veces -que es lo que el medico sospecho-. */
+      const src = String(_medPintar || '');
+      const rayas = (src.match(/_simpRayas\\(/g) || []).length;
+      ex.push(['(C1) el Simpson y el volumen de la AI dibujan sus rayas con el MISMO dueño',
+        rayas === 2, 'llamadas a _simpRayas en el pintor=' + rayas]);
+      /* Y el dibujante va de lo a hi y no de -d/2 a +d/2: es lo que lo recorta. */
+      const sr = String(_simpRayas);
+      ex.push(['(C2) y ese dueño dibuja de un cruce al otro, no centrado en el eje',
+        sr.indexOf('t.lo') > -1 && sr.indexOf('t.hi') > -1 && sr.indexOf('/ 2') < 0,
+        sr.replace(/\\s+/g, ' ').slice(0, 200)]);
+      return { extra: ex };
+    } finally { }
+  })();
+`);
+
+caso('TC-1104', 'Lote 19 (TAREA 3): el color del circulo se refresca al tocar, al editar el campo en la app y al abrir el visor -las TRES superficies por un dueño unico, la del volumen de la AI incluida- y tocar un circulo que se VE rojo nunca borra nada del informe', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; window.alert = () => {};
+    const g = id => document.getElementById(id);
+    try {
+      if (typeof _medCircRefrescar !== 'function' || typeof _aivVolBi !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae el refrescador del circulo', false, 'falta _medCircRefrescar']] };
+      /* El dueño unico nombra las TRES superficies. La del volumen de la AI es la que faltaba:
+         medCircTocar repintaba las otras dos y por eso el circulito se quedaba rojo. */
+      const src = String(_medCircRefrescar);
+      ex.push(['(A1) el refrescador nombra las tres superficies que dibujan un circulo',
+        src.indexOf('_dopRender') > -1 && src.indexOf('_d2Render') > -1 && src.indexOf('_aivUniPintar') > -1,
+        src.replace(/\\s+/g, ' ').slice(0, 170)]);
+      ex.push(['(A2) y medCircTocar repinta por ese dueño y no por dos llamadas sueltas',
+        String(medCircTocar).indexOf('_medCircRefrescar') > -1,
+        'lo llama=' + String(String(medCircTocar).indexOf('_medCircRefrescar') > -1)]);
+
+      const jpg = new Uint8Array([255,216,255,217]);
+      const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
+      const mk = n => ({ nombre:n, cuadros:8, d:{ frags:[jpg], cols:600, filas:500, msCuadro:40, regiones:REG } });
+      __t.limpiar(); imgVaciar();
+      const sv = (id, v) => { const e = g(id); if (e) { e.value = v;
+        e.dispatchEvent(new Event('input', { bubbles:true })); } };
+      sv('peso','70'); sv('talla','170');
+      _cineAbrir([mk('A4C-fix')]);
+      await esp(440);
+      if (!_medOn) g('cine-medir').click();
+      await esp(320);
+      g('cine-med-aiv').click(); await esp(320);
+      const trazar = async pts => {
+        const cv = g('cine-med'); if (!cv) return false;
+        const ac = (x,y) => { const r = cv.getBoundingClientRect();
+          return { clientX: r.left + x*(r.width/cv.width), clientY: r.top + y*(r.height/cv.height) }; };
+        cv.dispatchEvent(new MouseEvent('mousedown', Object.assign({bubbles:true}, ac(pts[0].x,pts[0].y))));
+        for (let i=1;i<pts.length;i++) cv.dispatchEvent(new MouseEvent('mousemove', Object.assign({bubbles:true}, ac(pts[i].x,pts[i].y))));
+        document.dispatchEvent(new MouseEvent('mouseup', {bubbles:true}));
+        await esp(150); return true;
+      };
+      const tri = (W,H) => { const p=[],cx=300,yb=235,x0=cx-W/2,x1=cx+W/2,ya=yb-H,paso=12;
+        const n1=Math.ceil(Math.hypot(W/2,H)/paso);
+        for (let i=0;i<=n1;i++) p.push({x:Math.round(x0+(cx-x0)*i/n1),y:Math.round(yb+(ya-yb)*i/n1)});
+        for (let i=1;i<=n1;i++) p.push({x:Math.round(cx+(x1-cx)*i/n1),y:Math.round(ya+(yb-ya)*i/n1)});
+        return p; };
+      const listo = () => document.querySelector('[data-aiv-listo]');
+      const vent = k => document.querySelector('[data-aiv-vent="' + k + '"]');
+      await trazar(tri(205, 150));
+      const l1 = listo(); if (l1) l1.click();
+      await esp(300);
+      const v2 = vent('a2c'); if (v2) v2.click();
+      await esp(300);
+      await trazar(tri(190, 140));
+      const l2 = listo(); if (l2) l2.click();
+      await esp(380);
+      const circ = () => document.querySelector('[data-med-circ="aiv.bi"]');
+      const col = () => { const b = circ(); if (!b) return null;
+        const s = b.querySelector('span'); return s ? getComputedStyle(s).backgroundColor : null; };
+      const pres = () => { const b = circ(); return b ? b.getAttribute('aria-pressed') : null; };
+      const B = _aivVolBi();
+      ex.push(['(DENOM) hay biplano y hay circulo: hay algo que medir',
+        !!B && !!circ(), 'bi=' + (B ? B.ml.toFixed(1) : 'null') + ' circulo=' + String(!!circ())]);
+      if (!B || !circ()) return { extra: ex };
+      const rojo = col();
+      ex.push(['(B1) con el campo de la app VACIO el circulo nace rojo',
+        (g('ai_vol') || {}).value === '' && pres() === 'false',
+        'app=' + String((g('ai_vol') || {}).value) + ' pressed=' + pres()]);
+      /* (2) TOCAR -> el valor entra Y el circulo pasa a verde. Aca vivia el defecto: el valor
+         entraba y el circulito se quedaba rojo, porque la tabla de la AI no se repintaba. */
+      circ().click(); await esp(460);
+      const trasUno = (g('ai_vol') || {}).value;
+      ex.push(['(B2) tocarlo carga el valor en el informe Y el circulo pasa a VERDE en el acto',
+        trasUno !== '' && Math.abs(parseFloat(trasUno) - B.ml) < 0.06 &&
+        pres() === 'true' && col() !== rojo,
+        'app=' + trasUno + ' pressed=' + pres() + ' color=' + col() + ' (rojo era ' + rojo + ')']);
+      /* (d) EDITAR EL CAMPO EN LA APP -> vuelve a rojo, con su linea «en la app: X». */
+      sv('ai_vol', String((Math.round(B.ml * 10) / 10) + 7));
+      await esp(520);
+      const nota = (function () { const c = g('cine-aiv-uni');
+        return c ? (c.textContent || '') : ''; })();
+      ex.push(['(C1) editar el campo en la app devuelve el circulo a rojo, sin tocar el visor',
+        pres() === 'false' && nota.indexOf('en la app') > -1,
+        'pressed=' + pres() + ' nota=' + (nota.indexOf('en la app') > -1 ? 'si' : 'no')]);
+      sv('ai_vol', '');
+      await esp(520);
+      ex.push(['(C2) y vaciarlo lo deja rojo tambien',
+        pres() === 'false' && (g('ai_vol') || {}).value === '',
+        'pressed=' + pres() + ' app=' + String((g('ai_vol') || {}).value)]);
+      /* (3) LO QUE EL MEDICO VIO: un circulo PINTADO en rojo nunca puede borrar. Se reproduce el
+         desacuerdo a mano -el campo ya cargado y el boton dibujado como rojo- que es el estado en
+         el que el segundo toque borraba. */
+      circ().click(); await esp(460);
+      const cargado = (g('ai_vol') || {}).value;
+      const b0 = circ(); if (b0) b0.setAttribute('aria-pressed', 'false');
+      await medCircTocar('aiv.bi', false);
+      await esp(420);
+      ex.push(['(D1) un circulo que se VE rojo sobre un valor ya cargado NO borra nada del informe',
+        cargado !== '' && (g('ai_vol') || {}).value === cargado,
+        'antes=' + cargado + ' despues=' + String((g('ai_vol') || {}).value)]);
+      ex.push(['(D2) y queda verde, que es lo que el valor del informe dice',
+        pres() === 'true', 'pressed=' + pres()]);
+      /* (4) CONTROL NEGATIVO: tocar un circulo que SI se ve verde lo saca del informe, que es la
+         conducta de siempre y la que esta tanda tiene orden de no cambiar. */
+      ex.push(['(E1 CONTROL) tocar un circulo VERDE sigue sacando el valor del informe',
+        (function () { return pres() === 'true'; })(), 'pressed antes del toque=' + pres()]);
+      circ().click(); await esp(460);
+      ex.push(['(E2) lo saca y el circulo vuelve a rojo, con el numero todavia en la tabla',
+        (g('ai_vol') || {}).value === '' && pres() === 'false' && !!_aivVolBi(),
+        'app=' + String((g('ai_vol') || {}).value) + ' pressed=' + pres() +
+        ' bi=' + (_aivVolBi() ? _aivVolBi().ml.toFixed(1) : 'null')]);
+      /* (5) AL ABRIR EL VISOR el color nace comparado contra el campo de AHORA. */
+      sv('ai_vol', (Math.round(B.ml * 10) / 10).toFixed(1));
+      cineCerrar(); await esp(360);
+      _cineAbrir([mk('A4C-fix')]);
+      await esp(460);
+      ex.push(['(F1) al reabrir el visor el repintado de los circulos esta colgado del abrir',
+        String(_cineAbrir).indexOf('_medCircRefrescar') > -1,
+        'lo llama=' + String(String(_cineAbrir).indexOf('_medCircRefrescar') > -1)]);
+      return { extra: ex };
+    } finally {
+      window.alert = aOrig;
+      try { cineCerrar(); } catch (e) {}
+      try { limpiarCampos(true); } catch (e) {}
+    }
+  })();
+`);
+
+caso('TC-1105', 'Lote 19 (TAREA 4): el eje del biplano. El VENTRICULO usa el MAS LARGO de los dos y eso es textual de la guia, asi que la cita se queda; la AURICULA usa el mas largo por criterio de ESTA APLICACION y su globo lo declara, sin nombrar ninguna guia para esa regla y sin decir que dos fuentes no coinciden', `
+  return (async () => {
+    const ex = [];
+    try {
+      if (typeof _simpVolumenML !== 'function' || typeof _AIV_NOTAS === 'undefined')
+        return { extra: [['DENOMINADOR: este arbol trae el volumen y las notas de la AI', false, 'faltan']] };
+      const N = SIMP_N;
+      const ramp = (a,b) => { const v=[]; for (let i=0;i<N;i++) v.push(a+(b-a)*i/(N-1)); return v; };
+      /* El contrato de la formula: V = (pi/4) * suma(a_i * b_i) * (L/20), que es la que la guia
+         escribe para el sumatorio de discos. Se verifica sobre un caso que se puede calcular a
+         mano: todos los diametros iguales a 2 y L = 20 dan (pi/4)*20*4*1 = 20*pi. */
+      const dos = ramp(2, 2);
+      const esperado = Math.PI / 4 * (N * 4) * (20 / N);
+      ex.push(['(A1) la formula es (pi/4) por la suma de los productos cruzados por L/20',
+        Math.abs(_simpVolumenML(dos, dos, 20) - esperado) < 1e-9,
+        'dio=' + _simpVolumenML(dos, dos, 20).toFixed(6) + ' esperado=' + esperado.toFixed(6)]);
+      /* Y que el BIPLANO puede dar MAS que los dos monoplanares, que es lo que llamo la atencion:
+         pasa cuando una ventana tiene los diametros mayores y el eje mas corto. No es un defecto
+         del codigo, es la consecuencia de usar el eje mas largo con el producto cruzado. */
+      const a4 = ramp(4.10, 1.05), a2 = ramp(3.95, 1.00), L4 = 5.05, L2 = 5.35;
+      const m4 = _simpVolumenML(a4, a4, L4), m2 = _simpVolumenML(a2, a2, L2);
+      const bi = _simpVolumenML(a4, a2, Math.max(L4, L2));
+      ex.push(['(A2) y el biplano puede salir MAYOR que los dos monoplanares, sin que nada este mal',
+        bi > m4 && bi > m2,
+        'A4C=' + m4.toFixed(1) + ' A2C=' + m2.toFixed(1) + ' biplano=' + bi.toFixed(1)]);
+      /* El VENTRICULO: la guia lo dice textual, asi que su nota la sigue citando. */
+      const notasVI = (typeof _SIMP_NOTAS_METODO !== 'undefined') ? _SIMP_NOTAS_METODO.join(' ') : '';
+      ex.push(['(B1) la nota del ventriculo sigue citando la guia para el eje mas largo',
+        notasVI.indexOf('mas largo') > -1 || notasVI.indexOf('más largo') > -1,
+        notasVI.slice(0, 120)]);
+      ex.push(['(B2) y el calculo del ventriculo toma el eje MAS LARGO de las dos ventanas',
+        String(_simpCalcular).indexOf('Math.max(c1.Lcm, c2.Lcm)') > -1,
+        'usa max=' + String(String(_simpCalcular).indexOf('Math.max(c1.Lcm, c2.Lcm)') > -1)]);
+      /* La AURICULA: el calculo NO se toca -lo decide el medico- pero su regla se declara como
+         criterio de la aplicacion, porque no sale de la guia que ese mismo globo cita. */
+      ex.push(['(C1) el calculo de la auricula sigue tomando el eje mas largo: no se movio nada',
+        String(_aivVolBi).indexOf('Math.max(a.t.Lcm, b.t.Lcm)') > -1,
+        'usa max=' + String(String(_aivVolBi).indexOf('Math.max(a.t.Lcm, b.t.Lcm)') > -1)]);
+      const notas = _AIV_NOTAS.join(' | ');
+      const laDelEje = _AIV_NOTAS.filter(t => String(t).indexOf('más largo') > -1 ||
+        String(t).indexOf('mas largo') > -1);
+      ex.push(['(C2) la regla del eje de la auricula se declara como criterio de la aplicacion',
+        laDelEje.length === 1 && laDelEje[0].indexOf('Criterio de la aplicaci') === 0,
+        'n=' + laDelEje.length + ' ' + (laDelEje[0] || '').slice(0, 110)]);
+      ex.push(['(C3) y esa frase NO nombra ninguna guia ni ningun autor',
+        laDelEje.length === 1 && laDelEje[0].indexOf('Lang') < 0 &&
+        laDelEje[0].indexOf('ASE') < 0 && laDelEje[0].indexOf('2015') < 0,
+        (laDelEje[0] || '').slice(0, 130)]);
+      /* La regla fija de la casa: ningun texto dice que dos fuentes no coinciden ni que algo no
+         se encontro. Se mide sobre el globo entero. */
+      const prohibido = ['no coincide', 'difiere', 'discrepa', 'se contradice', 'no se encontr',
+        'ninguna guia', 'ninguna guía', 'a diferencia de', 'sin resolver', 'mas corta', 'más corta'];
+      const hits = prohibido.filter(f => notas.toLowerCase().indexOf(f.toLowerCase()) > -1);
+      ex.push(['(C4) y el globo no dice que dos fuentes no coinciden ni nombra la otra regla',
+        hits.length === 0, 'hits=' + JSON.stringify(hits)]);
+      ex.push(['(C5) la fuente del globo se sigue citando por autor y año, sin folio',
+        notas.indexOf('Lang') > -1 && notas.indexOf('folio') < 0 && notas.indexOf('28:1-39') < 0,
+        notas.slice(-110)]);
+      return { extra: ex };
+    } finally { }
+  })();
+`);
+
+caso('TC-1106', 'Lote 19 (TAREA 5): la fila «Severidad IAo (orientativo)» del cajon Doppler muestra su texto COMPLETO -toma las dos celdas de la derecha y baja de linea en vez de cortarse-, en escritorio y en celular, mientras las filas de NUMERO no cambian ni una propiedad', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; window.alert = () => {};
+    const g = id => document.getElementById(id);
+    try {
+      const jpg = new Uint8Array([255,216,255,217]);
+      const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:240, tipo:1 },
+                   { ux:4, uy:7, dx:0.004, dy:-0.5, ry0:420, rvy:0, x0:0, y0:250, x1:600, y1:500, tipo:2 }];
+      const mk = n => ({ nombre:n, cuadros:8, d:{ frags:[jpg], cols:600, filas:500, msCuadro:40, regiones:REG } });
+      __t.limpiar(); imgVaciar();
+      _cineAbrir([mk('dop-fix')]);
+      await esp(440);
+      if (!_medOn) g('cine-medir').click();
+      await esp(320);
+      medHerramienta('vel'); await esp(280);
+      const ba = g('cine-est-ao'); if (ba) ba.click();
+      await esp(320);
+      const E = _dopEstado(); E.ao.pht = 320; E.ao.vmax = 4.1;
+      _dopRender(); await esp(300);
+      const caj = g('cine-dop-slot');
+      const filas = caj ? Array.prototype.slice.call(caj.querySelectorAll('tbody tr')) : [];
+      ex.push(['(DENOM) el cajon Doppler dibujo sus filas: hay tabla que medir',
+        filas.length > 3, 'filas=' + filas.length]);
+      if (filas.length < 4) return { extra: ex };
+      const deFila = tr => { const td = tr.querySelectorAll('td');
+        return { n: td.length, nom: (td[0] ? (td[0].textContent || '') : '').trim(),
+                 val: (td[1] ? (td[1].textContent || '') : '').trim(), tds: td }; };
+      const sev = filas.map(deFila).filter(f => f.nom.indexOf('Severidad') > -1)[0];
+      ex.push(['(A1 DENOM) la fila de severidad esta en la tabla, con su valor de texto',
+        !!sev && sev.val.indexOf('orientativo') > -1, sev ? (sev.nom + ' = ' + sev.val) : 'no esta']);
+      if (!sev) return { extra: ex };
+      /* El texto COMPLETO: lo que el medico vio era «moderada (orientativo...» y nada mas. Se
+         mide que el contenido entre en su celda y que la celda no lo desplace. */
+      const celda = sev.tds[1];
+      const sp = celda.querySelector('span');
+      const anchoCelda = Math.round(celda.getBoundingClientRect().width);
+      ex.push(['(A2) el texto entra completo en su celda: no hay desplazamiento ni recorte',
+        celda.scrollWidth <= anchoCelda + 1 &&
+        (!sp || Math.round(sp.getBoundingClientRect().width) <= anchoCelda + 1),
+        'celda=' + anchoCelda + ' scroll=' + celda.scrollWidth +
+        ' span=' + (sp ? Math.round(sp.getBoundingClientRect().width) : '?')]);
+      ex.push(['(A3) y para eso toma las DOS celdas de la derecha, con el texto envolviendo',
+        sev.n === 2 && celda.colSpan === 2 && getComputedStyle(celda).whiteSpace !== 'nowrap',
+        'celdas=' + sev.n + ' colspan=' + celda.colSpan + ' ws=' + getComputedStyle(celda).whiteSpace]);
+      ex.push(['(A4) el valor sigue diciendo lo mismo, palabra por palabra',
+        sev.val.indexOf('(orientativo)') > -1,
+        sev.val.slice(0, 70)]);
+      ex.push(['(A5) y la etiqueta de la celda de acciones no se perdio',
+        sev.val.indexOf('calculada') > -1, sev.val.slice(0, 70)]);
+      /* LAS FILAS DE NUMERO NO SE MUEVEN: tres celdas, nowrap y el valor en 17 px. Es el control
+         que separa «se arreglo el texto» de «se cambio la tabla». */
+      const num = filas.map(deFila).filter(f => f.nom.indexOf('Vmax VAo') > -1)[0];
+      ex.push(['(B1 CONTROL) una fila de NUMERO sigue con sus tres celdas y su nowrap',
+        !!num && num.n === 3 && getComputedStyle(num.tds[1]).whiteSpace === 'nowrap',
+        num ? ('celdas=' + num.n + ' ws=' + getComputedStyle(num.tds[1]).whiteSpace) : 'no esta']);
+      const spn = num ? num.tds[1].querySelector('span') : null;
+      ex.push(['(B2) y su valor sigue en la letra grande de siempre',
+        !!spn && getComputedStyle(spn).fontSize === '17px',
+        spn ? getComputedStyle(spn).fontSize : 'sin span']);
+      /* EN CELULAR: la columna es mas angosta y el texto tampoco se puede perder. */
+      const ovv = g('cine-ov');
+      const anchoAntes = ovv ? ovv.style.width : '';
+      const col = g('cine-col');
+      if (col) col.style.width = '240px';
+      _dopRender(); await esp(300);
+      const sev2 = Array.prototype.slice.call(g('cine-dop-slot').querySelectorAll('tbody tr'))
+        .map(deFila).filter(f => f.nom.indexOf('Severidad') > -1)[0];
+      const c2 = sev2 ? sev2.tds[1] : null;
+      ex.push(['(C1) con la columna angosta el texto sigue entero y sin desplazamiento',
+        !!c2 && c2.scrollWidth <= Math.round(c2.getBoundingClientRect().width) + 1 &&
+        sev2.val.indexOf('(orientativo)') > -1,
+        c2 ? ('celda=' + Math.round(c2.getBoundingClientRect().width) + ' scroll=' + c2.scrollWidth +
+              ' val=' + sev2.val.slice(0, 40)) : 'no esta']);
+      if (col) col.style.width = '';
+      if (ovv) ovv.style.width = anchoAntes;
+      return { extra: ex };
+    } finally {
+      window.alert = aOrig;
+      try { cineCerrar(); } catch (e) {}
+      try { limpiarCampos(true); } catch (e) {}
+    }
+  })();
+`);
+
+
 
 
 
