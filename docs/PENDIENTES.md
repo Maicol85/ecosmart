@@ -21561,6 +21561,88 @@ tapar es el último renglón de contenido de esa esquina. **Declarado, no correg
    **ningún comentario que se inserte en `test_clinico.mjs` lleva un acento grave**, y después de
    cada edición de ese archivo se corre `node --check`.
 
+### Lote 20 CERRADO (2026-12-01) — la pausa se retomó, y la banda destapó once regresiones
+
+⚠️ **LA SECCIÓN DE ABAJO QUEDA COMO REGISTRO DE LO QUE LA PAUSA MIDIÓ, Y DOS DE SUS AFIRMACIONES
+RESULTARON FALSAS.** (1) Decía «lo que falta es **medición**, no trabajo»: la banda relacionada
+destapó **once regresiones de cobertura** que el lote 20 obliga y que nadie había visto, porque esa
+banda **no se había corrido ni un lote**. (2) Decía «Barrido de mutaciones: **32/32** MUERTAS», y
+era falso para las **nueve** declaradas a TC-1107: ese caso estaba **siempre rojo** y un caso que
+falla siempre produce un `✗` que el scorer lee como «muerta» —la trampa del scorer de esta casa, por
+la otra puerta—. El barrido honesto da **29/32**.
+
+**LO QUE EL CIERRE MIDIÓ** (todo en `CLAUDE.md` → «El lote 20», con su detalle):
+sello **`v20261130-2059`**, md5 **`738b28e5`**, **200.721** líneas · **Semgrep 126/0** · **celular
+38 ALTA** · **17 de 17** bloques de JS inline · **sin huérfanos nuevos** · censo con el visor
+cerrado **idéntico** en los dos árboles (1322 / 812 / 297 / 29 / 381 / 173) · **banda 463/472** en
+once lotes, los 472 ejecutados, ningún lote cortado, md5 idéntico antes y después · **Chrome y
+WebKit coinciden** (19 de 20 claves; la única diferencia es el ancho de un botón, 128 contra 131 px,
+métrica de fuente) · **barrido 29/32** sobre el árbol sellado y nunca sobre el vivo.
+**Diez de las once regresiones quedaron cerradas**; lo que sigue abierto son **L20-k**, **L20-l** y
+**L20-m**.
+
+### L20-k · TC-249 queda ROJO, el producto está sano y la causa de su escena no se aisló
+
+**Es el único rojo del lote 20 que no se cerró.** Falla en tres condiciones de su bloque 12ter
+—«DENOMINADOR: la suelta se ve en el panel», «DENOMINADOR: sin válvula quedan las sueltas» y «y
+«Guardar» sigue ofreciéndose»— y **pasa en `2e19391`**, así que es consecuencia del lote 20.
+
+⚠️ **EL PRODUCTO ESTÁ SANO, Y ESTÁ MEDIDO POR DOS CAMINOS** con `scripts/_probe_l20_249.mjs`:
+1. **Por el camino real**: el valor entra (`genVel: 0.6`), el cajón dice «Mediciones sin asignar a
+   un campo · Velocidad 0.60 m/s» y ofrece «💾 Guardar en biblioteca», con **un** solo cajón en el
+   documento y su padre en `cine-dop-slot`.
+2. **Con el ciclo de ocultar y volver**: con el visor **oculto** el cajón **no se repinta** —lo
+   correcto: nadie lo está mirando— y **al volver muestra el valor nuevo** (Vmax 2,40 · Grad Máx
+   23,0) **conservando la medición suelta**. O sea que la TAREA 1 no le pierde nada.
+
+**Dos arreglos de escena se probaron y NINGUNO lo cierra**, los dos quedan escritos en el caso
+porque son correctos de por sí: **re-resolver el nodo del cajón por su id** en vez de usar la
+referencia que el caso captura veinte bloques antes —desde la TAREA 1 un ciclo de ocultar y reabrir
+reconstruye el overlay—, y **traer el visor a la vista** antes de leerlo. La causa está en otra
+parte de su escena y **no se aisló**: lo que falta es seguir el estado del cajón bloque por bloque
+desde el 3 hasta el 12ter.
+**No se aflojó ninguna condición y no se tocó el producto.**
+
+### L20-l · El texto del LARS cambió de lugar por TERCERA vez, y es una decisión del médico
+
+La TAREA 4 del lote 20 **devuelve a la columna** el momento del ciclo de cada paso del strain
+auricular. Ese mismo texto ya se había movido dos veces: el **GRUPO F6 del lote post-PR13** lo puso
+en la columna, y el **lote 14 (TAREA 4)** lo mandó **al globo** *por orden expresa* —**L14-e** lo
+declara así—.
+
+Para cerrar la banda hubo que **invertir las condiciones que el lote 14 escribió justamente para
+que ese texto no volviera a la columna**: **TC-204** (los tres pasos del ciclo), **TC-1077** (la
+pre-contracción) y **TC-1088** (B1 y B2). Están invertidas midiendo **las dos mitades** —el momento
+en la columna **Y** el respaldo en el globo— así que siguen pudiendo fallar por los dos lados.
+
+**Medido: NADA SE PERDIÓ.** Los tres pasos dicen hoy «el inicio del QRS», «el final de la sístole
+ventricular» y «el comienzo de la onda A del flujo mitral», cada uno con «que sólo orienta», y el
+globo conserva el método, el aviso de **fibrilación auricular** y el respaldo de **Badano 2018**.
+
+⚠️ **LO QUE DECIDE EL MÉDICO**: si el detalle tiene que quedar en la columna (como está hoy) o
+volver al globo (como lo dejó el lote 14). Si vuelve al globo, se revierte la TAREA 4 y estas tres
+condiciones se dan vuelta otra vez. Esta casa ya pagó tres idas y vueltas de este mismo texto, así
+que **conviene fijarlo por escrito** en las reglas de `CLAUDE.md` para que la cuarta no pase.
+
+### L20-m · Dos mutaciones del barrido quedan pendientes de reapuntar
+
+El barrido honesto da **29/32**. Las tres que sobreviven son del caso que este cierre reescribió
+(TC-1107), y **sólo la primera está medida**:
+
+- **01** —el orden de `_cineOculto = true` y `ov.style.display = 'none'`— es **EQUIVALENTE, y está
+  medido**: con `scripts/_probe_l20_mutdiag.mjs`, las tres fotos del estado (antes de ocultar,
+  oculto y vuelto) son **idénticas en sus diez campos** entre el árbol sano y el mutado. El
+  `MutationObserver` corre en un **microtask**, así que para cuando se ejecuta la bandera ya está
+  puesta en los dos órdenes. **Una mutación que no cambia la conducta no prueba nada**: hay que
+  reapuntarla a la línea que de verdad decide, o retirarla declarada.
+- **04** —«sin datos no se descarta»— y **08** —«un gesto cancelado deja la marca puesta»— **no se
+  midieron del todo**: la escena de la sonda no llegó a ejercitar la rama que atacan (puse los datos
+  en `null` a mano y llamé a `cineOcultar`, y la rama mutada vive en otra función). **No se declaran
+  equivalentes sin medirlo**, que sería peor.
+
+**Lo que falta**: medir qué cambia cada una, y reapuntarla o retirarla con su lápida — nunca
+aflojar la condición.
+
 ### Lote 20 en pausa (2026-11-30) — qué quedó hecho y qué falta
 
 Maicol tuvo que salir y la tanda se detuvo en orden. **El código de las cuatro tareas está

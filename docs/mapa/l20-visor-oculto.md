@@ -363,3 +363,109 @@ esta batería ya usa: `_vNueva` + `_vMontarPanel` + `_vCablear` + `_vActivarMedi
 
 ⚠️ **EL OVERLAY DE LOGIN CUENTA COMO «CAPA ENCIMA»**: es `position:fixed` con `inset:0` y una capa
 enorme, así que sin esconderlo primero el toque afuera no dispara.
+
+---
+
+## 9 · Lo que el CIERRE del lote 20 encontró (2026-12-01)
+
+La tanda quedó en pausa prometiendo que faltaba «medición, no trabajo». **La banda relacionada
+—que no se había corrido ni un lote— destapó ONCE regresiones de cobertura.** Diez quedaron
+cerradas; la que sigue abierta es **L20-k**.
+
+### 9.1 · Cerrar ya no libera, así que hay DOS tratamientos distintos
+
+Desde la TAREA 1, `cineCerrar` **OCULTA** y la sesión sigue viva; lo que libera es
+`cineDescartar`. Los casos maduros que tocaban ese camino se partieron en dos clases, y la
+diferencia **importa**:
+
+| clase | casos | qué se hizo |
+|---|---|---|
+| usaban cerrar **de escena** | TC-188 · TC-234 · TC-249 | pasan a **descartar**; ninguna afirmación tocada |
+| **afirmaban** lo que cerrar hacía | TC-182 · TC-196 · TC-204 · TC-206 · TC-207 · TC-270 | **invertidas midiendo LAS DOS mitades**: cerrar conserva **Y** descartar libera |
+
+**La regla que queda: un caso que necesita «el visor ya no está» DESCARTA.** Cerrar dejaría el
+visor oculto y vivo para los casos que siguen en su lote, que es lo que esta batería viene
+evitando desde que existen los lotes.
+
+⚠️ **Y EN TC-270 LOS DOS CONTROLES SE MIDEN TRAS CERRAR Y NO TRAS DESCARTAR.** Lo destapó la
+medición: descartar **desmonta** la vista B —su panel sale del documento y sus medidas se
+liberan—, así que medir ahí «la vista sigue montada» y «lo medido se conserva» daría rojo sobre la
+conducta correcta. Esos dos controles afirman lo que **cerrar** hace, que es donde corresponde
+mirarlos.
+
+### 9.2 · Un caso que se contaminaba a sí mismo, y por qué el síntoma parecía un defecto grave
+
+**TC-1107** salía rojo con `lineas 1 → 0` y `cuadroA 3 → 1`, que se lee igual que «ocultar le
+perdió una medición al médico». **No era eso.**
+
+Su bloque **(A4) REPRODUCE de verdad** —lo pidió el barrido de la pausa— y la reproducción
+**avanza el cuadro**. Como lo medido está atado a su cuadro desde el **lote 11 (2.2)** y el **lote
+16 (TAREA 2)**, al quedar en otro cuadro `_medLineas` se vacía y lo del cuadro 3 queda **guardado**
+en el almacén por cuadro. **(B2) comparaba contra la foto del principio**, o sea contra un cuadro
+en el que ya no estábamos.
+
+**Medido con `scripts/_probe_l20_1107.mjs`:**
+
+| medición | resultado |
+|---|---|
+| con la reproducción **quieta**, ocultar y volver | `quietoConserva: **true**` — todo campo por campo |
+| tras reproducir, volver al cuadro 3 | `laLineaVuelve: **true**` — la línea **reaparece** |
+| el almacén por cuadro | su única clave con líneas es `0:3` |
+
+**El arreglo**: (B) hace su **propio ciclo** —pausa, vuelve al cuadro, foto, ocultar, volver,
+foto—, así que mide lo que dice medir sin depender de los bloques de arriba. Y quedó **más
+fuerte**, con dos condiciones nuevas: **(B3)** que lo medido esté atado a su cuadro y que volver a
+él lo reponga, y **(B4)** que lo que un ciclo de ocultar y volver **no puede** mover siga igual que
+al principio.
+
+⚠️ **(B4) ES LA MITAD QUE EL BARRIDO PIDIÓ, y la primera reescritura se la había llevado puesta**:
+al pasar a comparar contra la foto de al lado, el daño de tres mutaciones ya estaba hecho en el
+bloque (A) y quedaba **igual a los dos lados**. Compara contra la foto del principio **sólo** los
+campos que ocultar no puede mover, y deja afuera los dos que la reproducción mueve legítimamente.
+
+### 9.3 · Un caso siempre rojo hace que TODA mutación salga «muerta»
+
+**El 32/32 de la pausa era falso para las nueve mutaciones de TC-1107.** Ese caso estaba **siempre
+rojo** —por la condición contaminada de 9.2—, y **un caso que falla siempre produce un `✗` que el
+scorer lee como «muerta»**. Verificado: con el archivo de casos **original** de `8b0b1d2`, la
+mutación 01 «muere» por **(B2)**, la condición contaminada, y no por lo que esa mutación ataca.
+
+Es la trampa del scorer que `CLAUDE.md` ya documenta —«el scorer contaba "sin ✗" como sobrevivió»—
+**por la otra puerta**: acá el `✗` sobraba en vez de faltar.
+
+**La regla que queda: antes de leer una tanda de mutación, correr la línea base Y confirmar que el
+caso al que están declaradas PASA en el árbol sano.** Con el caso en rojo, el barrido no mide nada.
+
+El barrido honesto da **29/32**; las tres sobrevivientes están en **L20-m**, con la **01** medida
+como **equivalente** (ninguna diferencia observable en diez campos y tres momentos, porque el
+`MutationObserver` corre en microtask y para entonces la bandera ya está puesta en los dos órdenes).
+
+### 9.4 · El id que termina en un sufijo con barrido, y por qué acá está bien
+
+`cine-hdr-cine-fs` **termina en `cine-fs`**, que es uno de los 26 sufijos con barrido del archivo.
+**Es a propósito y está documentado en el código**: `cineFsSync` recorre
+`#cine-ov [id$="cine-fs"]` para poner el `aria-pressed` y el `title` de **todos** los botones de
+pantalla completa, así que éste entra sin una segunda lista. Ese barrido **no es destructivo**
+—escribe atributos y dibuja el icono— y lo único propio del botón es su **rótulo de texto**, que se
+escribe **después** del barrido porque aquél vacía el botón.
+
+Verificado contra los **35** barridos por sufijo o prefijo del archivo, uno por uno. **No es como
+`doc-aviso` de PANT-30**, donde el barrido sí borraba.
+
+### 9.5 · Las sondas de este cierre
+
+| sonda | qué mide |
+|---|---|
+| `scripts/_probe_l20_censo.mjs` | el censo de controles con id, con el visor cerrado, abierto y oculto, **con su detector de que son dos árboles** |
+| `scripts/_probe_l20_1107.mjs` | la causa del rojo de TC-1107: el ciclo quieto, el ciclo tras reproducir y la vuelta al cuadro |
+| `scripts/_probe_l20_t4txt.mjs` | qué dice hoy **cada uno de los tres pasos** del LARS en la columna y qué quedó en el globo |
+| `scripts/_probe_l20_249.mjs` | que el cajón Doppler está sano por el camino real y con el ciclo de ocultar y volver |
+| `scripts/_probe_l20_mutdiag.mjs` | qué cambia cada mutación sobreviviente, campo por campo |
+
+⚠️ **TODAS llevan la clave de «Deformación» en `localStorage`**: sin ella `medHerramienta('strain')`
+cae a `'dist'` y los tres botones de deformación **no existen** — la primera corrida de la sonda de
+textos midió «NO HAY BOTÓN» sobre tres paneles con sus globos presentes.
+
+⚠️ **Y EL GLOBO DEL PANEL NO SE LEE POR `[data-vinfo]`**: se lee por **`_medPanelInfo`**, que es lo
+que usan los casos de esta batería. Medirlo por el atributo da «NO HAY BOTON» con los tres globos
+puestos.

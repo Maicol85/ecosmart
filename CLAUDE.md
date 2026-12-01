@@ -310,7 +310,32 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,40 MB / 200.180 líneas**, medido con `wc -c` y `wc -l` el 2026-11-30 al cierre del **lote 19** (el resultado en cada vista, las rayas dentro del contorno, el color del círculo y el texto cortado), sobre el árbol ya sellado: sello **`v20261130-0128`**, md5 **`0f7d4222`**.
+  sin frameworks. Hoy **14,44 MB / 200.721 líneas**, medido con `wc -c` y `wc -l` el 2026-11-30 al cierre del **lote 20** (el visor que se oculta sin perder nada, los dos accesos de vuelta, maximizar desde la barra y los textos del strain auricular), sobre el árbol ya sellado: sello **`v20261130-2059`**, md5 **`738b28e5`**.
+  El diff del lote 20 son **612 líneas agregadas y 71 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `2e19391` **sobre el árbol ya sellado**, de las que **221 son código
+  de verdad**, 374 comentario y 17 en blanco — las 612 cierran exacto, y el filtro lleva el estado
+  del comentario de bloque.
+  Con **CERO** `eval(`, `new Function`, `fetch(`, `iframe`, `localStorage`, claves y contraseñas
+  nuevos, **CERO** `<input>`, `<select>` y `<textarea>` nuevos —así que **cero campos guardados
+  nuevos** y las **457** columnas quietas **por construcción**— y **UN** solo `innerHTML`, que
+  recibe **la cadena vacía** o un marcado armado **sólo con literales de este archivo**: ni un dato
+  del paciente, así que **Semgrep queda en su línea base exacta de 126**.
+  **DOS ids nuevos en el marcado** —`cine-hdr-cine-fs` e `img-visor-slot`—; el tercero que el diff
+  muestra, `cine-cerrar-todo`, **ya existía**.
+  ⚠️ **Y EL PRIMERO TERMINA EN `cine-fs` A PROPÓSITO**: `cineFsSync` recorre
+  `#cine-ov [id$="cine-fs"]` para poner el `aria-pressed` y el `title` de **todos** los botones de
+  pantalla completa, así que éste entra en ese barrido sin una segunda lista —lo único propio es su
+  rótulo de texto, que los de la imagen no tienen—. Verificado contra los **35** barridos
+  destructivos por sufijo o prefijo de id del archivo (26 `id$=` y 9 `id^=`), uno por uno:
+  **ninguno de los dos cae en uno destructivo**.
+  **Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero cálculos**: lo que
+  este lote mueve es **cuándo se esconde** un visor, **por dónde se vuelve** a él, **de qué tamaño**
+  se ve y **qué dice** un texto de ayuda.
+  ⚠️ **POR SEPTUAGÉSIMA QUINTA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó
+  de las dos formas que esta casa manda: `git show 2e19391:index.html` da **200.180** líneas,
+  **14.404.794** bytes y el md5 **`0f7d4222`**, los tres idénticos a lo que el renglón decía, y el
+  sello del pie coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: 14,40 MB / 200.180 líneas al cierre del **lote 19** (el resultado en cada vista, las rayas dentro del contorno, el color del círculo y el texto cortado), sello **`v20261130-0128`**, md5 **`0f7d4222`**.)
   El diff del lote 19 son **431 líneas agregadas y 65 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `f25d816` **sobre el árbol ya sellado**, de las que **219 son código
   de verdad**, 195 comentario y 17 en blanco — las 431 cierran exacto, y el filtro lleva el estado
@@ -2414,6 +2439,164 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md`, textuales y en su orden. Se buscan con
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
+
+**El lote 20 (2026-11-30, cerrado el 2026-12-01) — el visor que se oculta sin perder nada, los
+dos accesos de vuelta, maximizar desde la barra y los textos del strain auricular.** CUATRO tareas
+y SEIS commits —los tres del código y la cobertura que la pausa dejó (`2834645`, `143b13d`,
+`8b0b1d2`) más los de este cierre—. Sello **`v20261130-2059`**, md5 **`738b28e5`**, **200.721**
+líneas. Línea base **`2e19391`**, el cierre del lote 19 y a la vez `origin/main`.
+**Sin push: lo corre Maicol.**
+
+**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad y
+cero cálculos. **CERO** `eval(`, `new Function`, `fetch(`, `iframe`, `localStorage`, claves y
+contraseñas nuevos; **CERO** `<input>`, `<select>` y `<textarea>` nuevos, así que **cero campos
+guardados nuevos** y las **457** columnas quietas **por construcción**; y **UN** solo `innerHTML`,
+que recibe **la cadena vacía** o un marcado armado **sólo con literales de este archivo**.
+**EL CENSO, MEDIDO EN EL NAVEGADOR EN LOS DOS ÁRBOLES, con su detector de que son dos** —dice NO
+en `2e19391` y SÍ en el vivo—: con el visor **cerrado**, **1322** controles con id, **812**
+`input[id]`, **297** `select[id]`, **29** `textarea[id]`, **381** claves de `LAB_XLS_MAP` y
+**173** globos, los seis **idénticos a los dos lados**. Lo que suma son **dos `<button>` sin
+campo**: con el visor abierto **+1** (`cine-hdr-cine-fs`, la TAREA 3) y con la sesión oculta **+1**
+más (`cine-volver-fijo`, la TAREA 2), o sea 1358 → **1359** y 1359 → **1360**, con los campos en
+**814/297/29 a los dos lados**.
+⚠️ **Y EL PRIMERO TERMINA EN `cine-fs`, QUE ES UN SUFIJO CON BARRIDO, Y ES A PROPÓSITO**:
+`cineFsSync` recorre `#cine-ov [id$="cine-fs"]` para poner el `aria-pressed` y el `title` de
+**todos** los botones de pantalla completa, así que éste entra ahí sin una segunda lista; ese
+barrido **no es destructivo** —escribe atributos y dibuja el icono— y lo único propio del botón es
+su rótulo de texto. Verificado contra los **35** barridos por sufijo o prefijo del archivo (26
+`id$=` y 9 `id^=`), uno por uno.
+
+⚠️ **LA PAUSA DECÍA «LO QUE FALTA ES MEDICIÓN, NO TRABAJO», Y ESO RESULTÓ FALSO: LA BANDA DESTAPÓ
+ONCE REGRESIONES DE COBERTURA QUE NADIE HABÍA VISTO.** La pausa declaró los cinco casos nuevos en
+verde y el barrido en 32/32, pero **la banda no se había corrido ni un lote**, así que ninguna de
+las once adaptaciones que el lote 20 obliga estaba hecha. Las once se midieron **de las dos formas
+que esta casa manda** —aisladas en el árbol vivo y aisladas contra `2e19391` con el **mismo**
+archivo de casos y sólo el `index.html` distinto—: **catorce de los diecinueve rojos fallaban
+también aislados**, y de ésos **once pasaban en la base**, o sea eran del lote.
+**Diez quedaron cerrados y UNO queda abierto y declarado** (TC-249 → **L20-k**).
+
+**LAS ONCE, EN TRES CLASES, Y CADA UNA CON SU MOTIVO ESCRITO DONDE VIVE LA CONDICIÓN.**
+· **TRES usaban cerrar para montar escena** —**TC-188**, **TC-234** y **TC-249**—: su propio
+  comentario decía que cerraban «para que la condición mida lo que dice», y desde la TAREA 1 cerrar
+  **OCULTA**, así que el visor seguía vivo. Hoy **DESCARTAN**. Lo que cambia es cómo se arma la
+  escena, no qué se afirma: **ninguna condición se aflojó**.
+· **SEIS afirmaban lo que cerrar hacía** —**TC-182** (los MB del cineloop), **TC-196** (la medición
+  de la vista A), **TC-204** (el grupo de la barra), **TC-206**, **TC-207** (las miniaturas) y
+  **TC-270** (el bitmap, el rótulo y el envoltorio)—, y quedaron **INVERTIDAS midiendo LAS DOS
+  mitades**: cerrar conserva **Y** descartar libera. Así fallan por los dos lados y **lo que
+  protegían sigue protegido, por la otra puerta**.
+  ⚠️ **TC-206 QUEDÓ MÁS SEGURO Y NO MÁS DÉBIL**: afirmaba que tras «Nuevo estudio» la sesión
+  **sigue viva** en memoria y queda **caduca**, y lo que impedía la fuga al paciente siguiente era
+  esa marca. Desde la TAREA 1 ese gesto **descarta**: lo que no está no se puede filtrar. Su
+  segunda condición se **retiró declarada**, con sus **tres** sucesoras —que la sesión se suelte,
+  que una sesión caduca no escriba el campo (el mecanismo de época sigue ejercido) y que el campo
+  quede vacío—.
+  ⚠️ **Y EN TC-270 LOS DOS CONTROLES SE MIDEN TRAS CERRAR Y NO TRAS DESCARTAR**, que lo destapó la
+  medición: descartar **desmonta** la vista B, así que medirlos después daría rojo sobre la
+  conducta correcta. Lo que esos controles afirman —que la vista sigue montada y que lo medido no
+  se pierde— es exactamente lo que **cerrar** hace.
+· **TRES son un CONFLICTO DE ÓRDENES, no un defecto** —**TC-204** (los tres pasos del ciclo),
+  **TC-1077** y **TC-1088**—, y es la **TERCERA** vez que ese mismo texto del LARS cambia de lugar
+  por decisión del médico: el **GRUPO F6 del lote post-PR13** lo puso **en la columna**, el **lote
+  14 (TAREA 4)** lo mandó **al globo** *por orden expresa* —y **L14-e** lo declara con esas
+  palabras—, y la **TAREA 4 del lote 20** lo **devuelve a la columna**. Las condiciones que hubo que
+  invertir son justamente las que el lote 14 escribió para que no volviera.
+  **Medido con sonda propia: NADA SE PERDIÓ.** Los tres pasos dicen hoy su momento del ciclo en la
+  columna —«el inicio del QRS», «el final de la sístole ventricular», «el comienzo de la onda A del
+  flujo mitral»— y el globo conserva el método, el aviso de **fibrilación auricular** y el respaldo
+  de **Badano 2018** que la TAREA 4 agregó. Las condiciones exigen ahora **las dos mitades** —el
+  momento en la columna **Y** el respaldo en el globo—, así que siguen pudiendo fallar por los dos
+  lados. ⚠️ **Si el médico quiere el texto de vuelta en el globo, se revierte la TAREA 4 y estas
+  tres se dan vuelta otra vez** → **L20-l**.
+
+⚠️ **Y EL DOCEAVO ROJO ERA UN CASO PROPIO DEL LOTE QUE SE CONTAMINABA A SÍ MISMO, NO UN DEFECTO
+DEL PRODUCTO.** **TC-1107** salía rojo en (B2) con `lineas 1 → 0` y `cuadroA 3 → 1`, que se lee
+igual que «ocultar perdió una medición». La causa: su bloque **(A4) REPRODUCE de verdad** —se lo
+pidió el barrido de la pausa— y la reproducción **avanza el cuadro**; como lo medido está atado a
+su cuadro desde el **lote 11 (2.2)** y el **lote 16 (TAREA 2)**, al quedar en otro cuadro
+`_medLineas` se vacía y lo del cuadro 3 queda **guardado** en el almacén por cuadro. (B2) comparaba
+contra la foto del **principio**, o sea contra un cuadro en el que ya no estábamos.
+**Medido con `scripts/_probe_l20_1107.mjs`, y el producto está SANO en los dos caminos**: con la
+reproducción **quieta**, ocultar y volver conservan **todo campo por campo** (`quietoConserva:
+true`, cuadro 3 y su línea antes y después); y tras reproducir, **volver al cuadro 3 REPONE la
+línea** (`laLineaVuelve: true`), con el almacén mostrando su única clave `0:3` con líneas.
+Hoy **(B) hace su propio ciclo** —pausa, vuelve al cuadro, foto, ocultar, volver, foto— y el caso
+quedó **MÁS FUERTE**, con **dos** condiciones nuevas: **(B3)**, que lo medido esté atado a su
+cuadro y que volver a él lo reponga —que es lo que de verdad protege al médico—, y **(B4)**, que
+lo que un ciclo de ocultar y volver **no puede** mover siga igual que al principio.
+
+⚠️ **EL BARRIDO DE LA PAUSA DECÍA 32/32 Y ERA FALSO PARA LAS NUEVE MUTACIONES DE TC-1107, Y ES LA
+TRAMPA DEL SCORER DE ESTA CASA POR LA OTRA PUERTA.** Ese caso estaba **siempre rojo** —por la
+condición contaminada de arriba—, y **un caso que falla siempre produce un `✗`, que el scorer lee
+como «muerta»**: las nueve salían muertas sin probar nada. Verificado: con el archivo de casos
+**original** de `8b0b1d2` la mutación 01 «muere» por **(B2)**, la condición contaminada.
+**El barrido honesto, sobre el árbol SELLADO y con el archivo de casos FINAL, da 29/32 muertas**,
+en un worktree y **nunca** sobre el vivo, con el md5 del vivo **idéntico** antes y después
+(`738b28e5`), **cero que no corrieran**, y las **32 anclas verificadas ANTES** emparejando
+exactamente una vez.
+**Las TRES que sobreviven son del caso arreglado, y la primera está MEDIDA como EQUIVALENTE**: la
+**01** cambia el orden de `_cineOculto = true` y `ov.style.display = 'none'`, y **no produce una
+sola diferencia observable** —medido en diez campos y en tres momentos, las tres fotos son
+idénticas entre el árbol sano y el mutado—, porque el `MutationObserver` corre en un **microtask**
+y para entonces la bandera ya está puesta en los dos órdenes. La **04** y la **08** quedan
+**pendientes de reapuntar**, declaradas sin medir del todo → **L20-m**.
+
+**VERIFICACIÓN. Semgrep 126 WARNING / 0 ERROR**, la línea base exacta, sin un aviso nuevo. **Sin
+huérfanos nuevos.** **17 de 17** bloques de JS inline parsean. **CELULAR: 38 ALTA**, la línea base
+exacta —y ninguno es de este lote: son los `input.ind-chk` de los acordeones de Evidencia, que es
+el **M5-n** que decide el médico—.
+**LA BANDA RELACIONADA: 463/472**, en **once** lotes, en UNA sola pasada sobre el árbol sellado y
+**con el archivo de casos FINAL**, con los **472 ejecutados**, **ningún lote cortado por tiempo**,
+el md5 de `index.html` **idéntico** antes y después (`738b28e5`) y el pendrive `DISK_IMG`
+**montado**, así que los casos que dependen de él **sí** verifican. Los 472 salen del **patrón del
+propio cuerpo de cada caso** y no de una lista a ojo; **los otros 647 no se ejecutaron, y se
+declara**: la orden acota a lo tocado.
+**Los NUEVE rojos quedan caracterizados y OCHO no son de este lote**: **TC-551**, **TC-899**,
+**TC-900** y **TC-1078** son los que la orden declara conocidos —TC-900 y TC-1078 **fallan igual
+contra `2e19391`**—; y **TC-182**, **TC-237**, **TC-244** y **TC-1076** son **sensibilidad de
+lote**, los cuatro verificados pasando **1/1 corridos aislados** sobre el árbol final. **El noveno
+es TC-249**, el único abierto.
+⚠️ **ES LA SEGUNDA PASADA, Y LA PRIMERA NO SE INFORMA PORQUE EL ARCHIVO DE CASOS CAMBIÓ DESPUÉS**:
+aquella dio **453/472** con los diecinueve rojos que destaparon las once regresiones. Esta casa no
+informa un número de una pasada hecha con un archivo de casos anterior.
+**CHROME Y WEBKIT COINCIDEN**, que es lo que la pausa dejó pendiente. La pantalla completa **real**
+con clics de Playwright y la ventana al frente: entra (`fsEl: true`), el rótulo alterna, **no queda
+zona de afuera** —`bajoElBorde` pasa de `cine-ov` a `cine-modal`—, **medir da 127,3 mm en los dos
+motores**, el cuadro de calibración se monta **dentro** del elemento en pantalla completa con su
+campo visible y cierra con Escape **sin salir de ella**, Escape sale de la pantalla completa **sin
+ocultar el visor** —el defecto que la TAREA 3 cerró—, ocultar en pantalla completa sale de ella y
+levanta el botón fijo, volver abre en tamaño normal, y el botón alterna. **Cero errores de consola
+y de página en los dos motores.**
+Y la TAREA 1 en WebKit: **19 de 20 claves idénticas** a Chrome —ocultar y volver conservan los
+quince campos, las tres guardas del toque afuera **no** ocultan, el descarte libera, el botón de la
+barra mide **44 px de alto** y entra en el barrido—. **La única diferencia es el ancho del botón:
+128 px en Chrome y 131 en WebKit**, métrica de fuente, el mismo desvío que PANT-30, PANT-31 y
+PANT-34 ya declaran. ⚠️ **WebKit de Playwright no es Safari, y se declara**; Chrome va por el del
+sistema.
+
+⚠️ **Y AL CORREDOR DE LOTES LE FALTABA EL TOPE POR LOTE QUE LA TANDA EQ DEJÓ ESCRITO**, agregado
+antes de lanzar una pasada de horas: un `await` sobre una promesa que sólo un clic resuelve **no**
+pone el caso en rojo, **cuelga** la pasada —EQ perdió hora y media en el lote 18 por eso— y un
+`node` que no imprime nada es indistinguible de uno lento. Hoy corta a los 900 s, lo dice en el log
+y sigue, con `LOTE_DESDE` y `LOTE_HASTA` para retomar.
+
+⚠️ **TRES TRAMPAS DE ESTA CASA, PAGADAS OTRA VEZ.** (1) El **acento grave dentro de mis propios
+comentarios**, en el cuerpo de un caso: lo cazó `node --check` y el guardián abortó la escritura
+antes de tocar el archivo, así que no hubo que restaurar nada —los reemplazos llevan un `assert`
+que lo prohíbe—. (2) Un **reemplazo de texto que aparecía DOS veces** en el archivo de casos: el
+`assert` lo cazó y abortó **sin escribir nada**, que es para lo que está. (3) `medHerramienta` cae
+a `'dist'` **sin la clave de «Deformación»** en `localStorage`, así que la primera corrida de la
+sonda de textos midió **«NO HAY BOTÓN»** sobre los tres paneles con sus globos presentes.
+⚠️ **Y UNA CUARTA, DE MEDICIÓN**: `timeout` **no existe** en este bash, así que una corrida de
+diagnóstico no imprimió nada y se leyó como un cuelgue del caso sobre un caso que en realidad
+**pasaba**.
+
+Lo declarado, en **L20-a** a **L20-m**; el mapa, en `docs/mapa/l20-visor-oculto.md`; las fichas, en
+`docs/mapa/tests-fichas-1107.md`; la fuente con su regla de folio, en `docs/fuentes/FUENTES.md` →
+«El lote 20»; los pasos de prueba, en `docs/GUIA_PRUEBA_LOTE_POST_PR13.md` (**L20-1** a **L20-5**);
+las sondas, en `scripts/_probe_l20_censo.mjs`, `_probe_l20_1107.mjs`, `_probe_l20_t4txt.mjs`,
+`_probe_l20_249.mjs` y `_probe_l20_mutdiag.mjs`, cada una con su cuerpo aparte; el barrido, en
+`scripts/_mut_l20.py`; el corredor de lotes, en `scripts/_lotes_l20.sh`.
 
 **El lote 19 (2026-11-30) — el resultado en cada vista, las rayas dentro del contorno, el color
 del círculo y el texto cortado.** CINCO tareas —la **4** es sólo lectura y su único cambio es un
