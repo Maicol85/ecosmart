@@ -29,7 +29,13 @@ const { srv, port } = await new Promise(res => {
   s.listen(0,'127.0.0.1',()=>res({srv:s,port:s.address().port}));
 });
 const CUERPO = await readFile(new URL('./_probe_l20_t123_cuerpo.js', import.meta.url), 'utf8');
-const nav = await _pw.chromium.launch({ channel:'chrome' });
+/* /!\ SEGUNDO ARGUMENTO: el motor. Se agrego al RETOMAR la tanda, porque el medico usa Safari y
+   la medicion con WebKit era uno de los puntos que la pausa dejo pendientes. Chrome va por el del
+   sistema; WebKit de Playwright NO es Safari y eso se declara. */
+const MOTOR = process.argv[3] || 'chromium';
+const nav = MOTOR === 'webkit'
+  ? await _pw.webkit.launch()
+  : await _pw.chromium.launch({ channel:'chrome' });
 const ctx = await nav.newContext({ viewport:{ width:1500, height:940 } });
 const pg = await ctx.newPage();
 const errs = [];
@@ -44,5 +50,5 @@ await pg.waitForTimeout(260);
 let r;
 try { r = await pg.evaluate(CUERPO); } catch (e) { r = { err: ['EVALUATE: ' + e.message] }; }
 r.erroresPagina = errs;
-console.log(JSON.stringify(r, null, 1));
+console.log(JSON.stringify({ motor: MOTOR, r }, null, 1));
 await nav.close(); srv.close();

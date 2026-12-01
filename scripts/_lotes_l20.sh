@@ -15,6 +15,14 @@ set -u
 cd "$(dirname "$0")/.."
 TAM=${TAM:-45}
 LOG=${LOG:-/tmp/l20_lotes.log}
+# /!\ TOPE POR LOTE, y es la leccion que la tanda EQ pago con hora y media clavada en el lote 18:
+# un `await` sobre una promesa que solo un clic resuelve NO pone el caso en rojo, CUELGA la pasada,
+# y un `node` que no imprime nada es indistinguible de uno lento. Con tope, el sintoma es un lote
+# cortado que el log nombra, y la pasada sigue.
+TOPE=${TOPE:-900}
+# Para retomar una corrida cortada sin rehacer lo ya medido (lo que PR9 agrego a su corredor).
+LOTE_DESDE=${LOTE_DESDE:-1}
+LOTE_HASTA=${LOTE_HASTA:-999}
 
 IDS=$(python3 - <<'PYEOF'
 import re
@@ -61,17 +69,41 @@ for id in $IDS; do
   BUF="$BUF $id"; i=$((i+1))
   if [ $((i % TAM)) -eq 0 ]; then
     lote=$((lote+1))
-    echo "== LOTE $lote ==" | tee -a "$LOG"
-    node scripts/test_clinico.mjs --solo "$(echo $BUF | tr ' ' ',')" 2>&1 | tee -a "$LOG" | grep -E "RESULTADO" | tail -2
-    pkill -f "chrome.*--remote-debugging-port" 2>/dev/null; sleep 1
+    if [ "$lote" -ge "$LOTE_DESDE" ] && [ "$lote" -le "$LOTE_HASTA" ]; then
+      echo "== LOTE $lote ==" | tee -a "$LOG"
+      ( node scripts/test_clinico.mjs --solo "$(echo $BUF | tr ' ' ',')" 2>&1 & echo $! > /tmp/_l20_pid ) | tee -a "$LOG" | grep -E "RESULTADO" | tail -2 &
+      ESPERA=$!
+      SEG=0
+      while kill -0 "$ESPERA" 2>/dev/null && [ "$SEG" -lt "$TOPE" ]; do sleep 5; SEG=$((SEG+5)); done
+      if kill -0 "$ESPERA" 2>/dev/null; then
+        echo "  !! LOTE $lote CORTADO POR TIEMPO a los $TOPE s — no cuenta" | tee -a "$LOG"
+        kill -9 "$ESPERA" 2>/dev/null
+        [ -f /tmp/_l20_pid ] && kill -9 "$(cat /tmp/_l20_pid)" 2>/dev/null
+      fi
+      pkill -f "chrome.*--remote-debugging-port" 2>/dev/null; sleep 1
+    else
+      echo "== LOTE $lote (salteado) ==" | tee -a "$LOG"
+    fi
     BUF=""
   fi
 done
 if [ -n "$BUF" ]; then
   lote=$((lote+1))
-  echo "== LOTE $lote ==" | tee -a "$LOG"
-  node scripts/test_clinico.mjs --solo "$(echo $BUF | tr ' ' ',')" 2>&1 | tee -a "$LOG" | grep -E "RESULTADO" | tail -2
-  pkill -f "chrome.*--remote-debugging-port" 2>/dev/null
+  if [ "$lote" -ge "$LOTE_DESDE" ] && [ "$lote" -le "$LOTE_HASTA" ]; then
+    echo "== LOTE $lote ==" | tee -a "$LOG"
+    ( node scripts/test_clinico.mjs --solo "$(echo $BUF | tr ' ' ',')" 2>&1 & echo $! > /tmp/_l20_pid ) | tee -a "$LOG" | grep -E "RESULTADO" | tail -2 &
+    ESPERA=$!
+    SEG=0
+    while kill -0 "$ESPERA" 2>/dev/null && [ "$SEG" -lt "$TOPE" ]; do sleep 5; SEG=$((SEG+5)); done
+    if kill -0 "$ESPERA" 2>/dev/null; then
+      echo "  !! LOTE $lote CORTADO POR TIEMPO a los $TOPE s — no cuenta" | tee -a "$LOG"
+      kill -9 "$ESPERA" 2>/dev/null
+      [ -f /tmp/_l20_pid ] && kill -9 "$(cat /tmp/_l20_pid)" 2>/dev/null
+    fi
+    pkill -f "chrome.*--remote-debugging-port" 2>/dev/null
+  else
+    echo "== LOTE $lote (salteado) ==" | tee -a "$LOG"
+  fi
 fi
 echo "== FIN ==" | tee -a "$LOG"
 grep -E "^  RESULTADO" "$LOG"

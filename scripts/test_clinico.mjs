@@ -21194,11 +21194,22 @@ caso('TC-182', 'Cineloop: navegar, reproducir a la velocidad del archivo y captu
         res.enPDF2 = vistas2.indexOf(slot.dataURL) > -1;
       } catch (e) {}
 
-      /* ── cerrar suelta los 17 MB del cineloop ── */
+      /* ── cerrar CONSERVA el cineloop; DESCARTAR suelta sus 17 MB ── */
+      /* ADAPTADO AL RETOMAR EL LOTE 20 — CONDICION INVERTIDA. Cerrar el visor ya NO libera:
+         desde la TAREA 1 OCULTA y la sesion sigue viva, que es lo que el medico pidio para no
+         perder el trabajo. Lo que libera es DESCARTAR. La condicion mide ahora LAS DOS mitades
+         -cerrar conserva Y descartar libera-, asi que falla por los dos lados y lo que el caso
+         protegia sigue protegido, por la otra puerta.
+         /!\ SIN ACENTOS GRAVES: el cuerpo de un caso es un template literal. */
       cineCerrar();
+      await new Promise(r => setTimeout(r, 160));
+      res.cerrarConserva = _cineDatos !== null &&
+                  document.getElementById('cine-ov').style.display === 'none';
+      cineDescartar();
+      await new Promise(r => setTimeout(r, 160));
       res.cerro = _cineDatos === null &&
                   document.getElementById('cine-ov').style.display === 'none';
-    } finally { window.alert = alertOrig; try { cineCerrar(); } catch(e){} }
+    } finally { window.alert = alertOrig; try { cineDescartar(); } catch(e){} }
 
     return { extra: [
       ['el cineloop abre el reproductor',                 res.abrio, res.abrio],
@@ -21226,7 +21237,8 @@ caso('TC-182', 'Cineloop: navegar, reproducir a la velocidad del archivo y captu
       ['el PDF real se genera sin errores',               res.errPdf === null, res.errPdf],
       ['(P8) el cuadro capturado NO sale solo en el PDF: va a la biblioteca', !res.enPDF, res.enPDF],
       ['(P8) y SALE en cuanto se lo manda al PDF',        res.enPDF2, res.enPDF2],
-      ['cerrar suelta el cineloop de la memoria',         res.cerro, res.cerro]
+      ['cerrar OCULTA y conserva el cineloop en memoria',  res.cerrarConserva, res.cerrarConserva],
+      ['y DESCARTAR si lo suelta de la memoria',           res.cerro, res.cerro]
     ] };
   })();
 `);
@@ -22199,9 +22211,13 @@ caso('TC-188', 'Imagen fija: se mide sobre el original, no sobre el JPEG recompr
       R.fotoAbre = !!_cineDatos &&
                    ((_cineDatos.loops[0].d.regiones || []).length === 0);
       R.fotoNoRechaza = !dichos.some(d => String(d).indexOf('escala DICOM') > -1);
-      /* Se CIERRA antes del paso siguiente: sin esto, el slot vacio mide sobre el _cineDatos
-         que dejo este paso y da rojo por una cascada que no es suya. */
-      cineCerrar();
+      /* Se DESCARTA antes del paso siguiente: sin esto, el slot vacio mide sobre el _cineDatos
+         que dejo este paso y da rojo por una cascada que no es suya.
+         /* ADAPTADO AL RETOMAR EL LOTE 20: cerrar el visor ya NO libera -desde la TAREA 1 OCULTA y
+         la sesion sigue viva-, asi que para montar «el visor ya no esta» hay que DESCARTAR. Lo
+         que cambia es como se arma la escena, no que afirma el caso: nada se afloja.
+         /!\ SIN ACENTOS GRAVES: el cuerpo de un caso es un template literal. */
+      cineDescartar();
       await new Promise(r => setTimeout(r, 150));
 
       /* slot VACIO: se ignora en silencio */
@@ -22244,7 +22260,8 @@ caso('TC-188', 'Imagen fija: se mide sobre el original, no sobre el JPEG recompr
       }
 
       /* apagar el modo deja los slots como estaban */
-      medApagar(); cineCerrar();
+      /* DESCARTA y no cierra: ver la nota del primer descarte de este caso. */
+      medApagar(); cineDescartar();
       medFijaToggle();
       R.modoApagado = !grid.classList.contains('med-on') &&
                       document.getElementById('med-fija-aviso').style.display === 'none';
@@ -22255,7 +22272,9 @@ caso('TC-188', 'Imagen fija: se mide sobre el original, no sobre el JPEG recompr
       R.slotsIntactos = !!(imgSlots[0] && imgSlots[0].dataURL) && !!(imgSlots[1] && imgSlots[1].dataURL);
     } finally {
       window.alert = alertOrig;
-      try { medApagar(); cineCerrar(); } catch (e) {}
+      /* La limpieza DESCARTA: cerrar dejaria el visor oculto y vivo para los casos que siguen
+         en el lote, que es lo que esta bateria viene evitando desde que existen los lotes. */
+      try { medApagar(); cineDescartar(); } catch (e) {}
       try { if (document.getElementById('img-grid').classList.contains('med-on')) medFijaToggle(); } catch (e) {}
     }
 
@@ -23966,8 +23985,17 @@ caso('TC-196', 'Dos vistas: seis herramientas por vista, estados ajenos y Simpso
          condicion las mezclaba. _medOn es estado de PANTALLA (el canvas deja de capturar
          clics); la sesion de Simpson es el TRABAJO, y desde el ✕ que conserva sobrevive al
          cierre. Antes exigia simp === null, o sea el comportamiento anterior. */
-      R.cerrarApagaA = !_vistaA.medOn;
+      /* ADAPTADO AL RETOMAR EL LOTE 20 — CONDICION INVERTIDA. Cerrar el visor ya NO libera:
+         desde la TAREA 1 OCULTA y la sesion sigue viva, que es lo que el medico pidio para no
+         perder el trabajo. Lo que libera es DESCARTAR. La condicion mide ahora LAS DOS mitades
+         -cerrar conserva Y descartar libera-, asi que falla por los dos lados y lo que el caso
+         protegia sigue protegido, por la otra puerta.
+         /!\ SIN ACENTOS GRAVES: el cuerpo de un caso es un template literal. */
+      R.cerrarConservaMedOnA = _vistaA.medOn === true;
       R.cerrarConservaSimpA = _vistaA.simp !== null;
+      cineDescartar();
+      await new Promise(r => setTimeout(r, 160));
+      R.cerrarApagaA = !_vistaA.medOn;
     } finally { window.alert = alertOrig; }
 
     return { extra: [
@@ -23991,7 +24019,8 @@ caso('TC-196', 'Dos vistas: seis herramientas por vista, estados ajenos y Simpso
       ['y lo rotula Simpson biplano',                   R.metodo === 'Simpson biplano', R.metodo],
       ['cerrar la vista B deja viva la medicion de A',  R.aSigueMidiendo && R.simpDeASigue, R.aSigueMidiendo],
       ['y retira el resultado biplano',                 R.biplanoSeFue, R.biplanoSeFue],
-      ['cerrar el visor apaga la medicion de A',        R.cerrarApagaA, R.cerrarApagaA],
+      ['cerrar el visor CONSERVA la medicion de A',     R.cerrarConservaMedOnA, R.cerrarConservaMedOnA],
+      ['y DESCARTAR si la apaga',                       R.cerrarApagaA, R.cerrarApagaA],
       ['pero CONSERVA su Simpson',                      R.cerrarConservaSimpA, R.cerrarConservaSimpA]
     ] };
   })();
@@ -25953,8 +25982,18 @@ caso('TC-204', 'Visor: grupos colapsables, guia del momento del ciclo y LARS por
          exigen: que este en el globo y que NO este impresa en el panel. */
       R.explicaLars = /contorno interno de la pared de la aurícula/.test(_gl('lars-metodo')) &&
                       !/deformación de la pared de la aurícula izquierda/.test(barra());
-      R.pide1 = /AI en su tamaño MÍNIMO/.test(barra()) &&
-                /inicio del QRS/.test(_gl('lars-metodo')) && !/inicio del QRS/.test(barra());
+      /* ADAPTADO AL RETOMAR EL LOTE 20 — INVERTIDA, Y ES UN CONFLICTO DE ORDENES DECLARADO, NO UN
+         DEFECTO. Es la TERCERA vez que este mismo texto cambia de lugar por decision del medico:
+         el GRUPO F6 del lote post-PR13 lo puso EN LA COLUMNA, el lote 14 (TAREA 4) lo mando AL
+         GLOBO, y el lote 20 (TAREA 4) lo devuelve A LA COLUMNA -«cada paso del LARS dice que
+         cuadro buscar y como»-. Medido: el momento del ciclo de cada uno de los tres pasos esta
+         hoy en la columna, y el globo conserva el metodo, el aviso de fibrilacion auricular y el
+         respaldo de Badano 2018 que la TAREA 4 agrego, asi que NADA SE PERDIO.
+         La condicion exige ahora las DOS mitades -el momento en la columna Y el respaldo en el
+         globo-, asi que sigue pudiendo fallar por los dos lados.
+         /!\ SIN ACENTOS GRAVES: el cuerpo de un caso es un template literal. */
+      R.pide1 = /AI en su tamaño MÍNIMO/.test(barra()) && /inicio del QRS/.test(barra()) &&
+                /estimación aproximada/.test(_gl('lars-metodo'));
 
       /* Tres circunferencias: perimetros 2*pi*r exactos y crecientes segun el ciclo. */
       /* Radios GRANDES a proposito: el contorno se traza clickeando en coordenadas de pantalla
@@ -25964,12 +26003,17 @@ caso('TC-204', 'Visor: grupos colapsables, guia del momento del ciclo y LARS por
          de esa medicion, no esta elegida para que pase. */
       const R1=120, R2=168, R3=144;
       await trazar(circ(300,250,R1)); medLarsConfirmar(); await new Promise(r=>setTimeout(r,120));
-      R.pide2 = /AI en su tamaño MÁXIMO/.test(barra()) &&
-                /final de la sístole/.test(_gl('lars-metodo')) && !/final de la sístole/.test(barra());
+      /* INVERTIDA por el mismo conflicto de ordenes declarado arriba: el momento del ciclo del
+         paso 2 esta hoy EN LA COLUMNA -«el final de la sistole ventricular, justo cuando la
+         valvula mitral se abre»- y el globo conserva el metodo. */
+      R.pide2 = /AI en su tamaño MÁXIMO/.test(barra()) && /final de la sístole/.test(barra()) &&
+                /flujo de la válvula mitral/.test(_gl('lars-metodo'));
       await trazar(circ(300,250,R2)); medLarsConfirmar(); await new Promise(r=>setTimeout(r,120));
-      R.pide3 = /apertura mitral/.test(barra()) &&
-                /contracción auricular/.test(_gl('lars-metodo')) &&
-                !/contracción auricular/.test(barra());
+      /* INVERTIDA, mismo motivo. El paso 3 dice hoy en la columna «AI justo antes de
+         contraerse» con el comienzo de la onda A del flujo mitral, y el globo conserva la
+         definicion por el flujo de la valvula. */
+      R.pide3 = /justo antes de contraerse/.test(barra()) && /onda A del flujo mitral/.test(barra()) &&
+                /contracción auricular/.test(_gl('lars-metodo'));
       await trazar(circ(300,250,R3)); medLarsConfirmar(); await new Promise(r=>setTimeout(r,160));
 
       const L = _larsCalcular();
@@ -26040,6 +26084,10 @@ caso('TC-204', 'Visor: grupos colapsables, guia del momento del ciclo y LARS por
       await trazar(tri(300,440,100,100,300));
       R.strainSigue = !!(_strain && _strain.pendiente && _strain.pendiente.bordeCm > 0);
 
+      /* El grupo se anota ANTES de cerrar: «conserva» es contra el que habia, no contra una
+         constante escrita a mano -- con un literal, la condicion pasaria por casualidad el dia
+         que el defecto de la barra cambie. */
+      const _grupoAntesDeCerrar = _vistaA.medGrupo;
       cineCerrar();
       await new Promise(r=>setTimeout(r,120));
       /* ⚠️ EL GRUPO VUELVE AL DEFECTO Y EL LARS NO SE BORRA, y son dos cosas distintas que
@@ -26047,8 +26095,17 @@ caso('TC-204', 'Visor: grupos colapsables, guia del momento del ciclo y LARS por
          de la PANTALLA, la barra tiene que reabrir como siempre— pero conserva las SESIONES,
          que son el trabajo del medico. Antes exigia lars === null, o sea el comportamiento
          anterior al ✕. */
-      R.cerrarVuelveGrupo = _vistaA.medGrupo === '2d';
+      /* ADAPTADO AL RETOMAR EL LOTE 20 — CONDICION INVERTIDA. Cerrar el visor ya NO libera:
+         desde la TAREA 1 OCULTA y la sesion sigue viva, que es lo que el medico pidio para no
+         perder el trabajo. Lo que libera es DESCARTAR. La condicion mide ahora LAS DOS mitades
+         -cerrar conserva Y descartar libera-, asi que falla por los dos lados y lo que el caso
+         protegia sigue protegido, por la otra puerta.
+         /!\ SIN ACENTOS GRAVES: el cuerpo de un caso es un template literal. */
+      R.cerrarConservaGrupo = _vistaA.medGrupo === _grupoAntesDeCerrar;
       R.cerrarConservaLars = _vistaA.lars !== null;
+      cineDescartar();
+      await new Promise(r => setTimeout(r, 160));
+      R.cerrarVuelveGrupo = _vistaA.medGrupo === '2d';
     } finally { window.alert = alertOrig; }
 
     return { extra: [
@@ -26085,7 +26142,8 @@ caso('TC-204', 'Visor: grupos colapsables, guia del momento del ciclo y LARS por
       ['y el disclaimer sigue ahi',                  R.xDisc, R.xDisc],
       ['sobre Doppler no se traza',                  R.dopRechaza && R.dopAvisa, R.dopRechaza],
       ['el strain del VI sigue funcionando',         R.strainSigue, R.strainSigue],
-      ['cerrar el visor repone el grupo de la barra',  R.cerrarVuelveGrupo, R.cerrarVuelveGrupo],
+      ['cerrar el visor CONSERVA el grupo de la barra', R.cerrarConservaGrupo, R.cerrarConservaGrupo],
+      ['y DESCARTAR si lo repone al defecto',          R.cerrarVuelveGrupo, R.cerrarVuelveGrupo],
       ['pero CONSERVA el LARS medido',                 R.cerrarConservaLars, R.cerrarConservaLars]
     ] };
   })();
@@ -26459,8 +26517,18 @@ caso('TC-206', 'El strain manual viaja con el estudio, no toca el informe y no s
          pertenece al estudio abierto, asi que no puede publicarse. La condicion mira las dos
          cosas juntas; con una sola, «sigue viva» se leeria como la fuga y «no pertenece» se
          cumpliria sobre una sesion que no existe. */
-      R.sobreviveALimpiar = _vistaA.strain !== null;
-      R.caducaTrasLimpiar  = !_vEpocaVigente(_vistaA);
+      /* ADAPTADO AL RETOMAR EL LOTE 20 — DOS CONDICIONES INVERTIDAS, Y QUEDA MAS SEGURO.
+         Antes: «Nuevo estudio» dejaba la sesion VIVA en memoria y la marcaba CADUCA, y lo que
+         impedia la fuga al paciente siguiente era esa marca. Desde la TAREA 1 «Nuevo estudio»
+         DESCARTA, asi que la sesion ya no existe: lo que no esta no se puede filtrar, que es una
+         proteccion mas fuerte que la de antes y no mas debil.
+         El mecanismo de epoca NO se retira -lo sigue ejerciendo «una sesion caduca NO escribe el
+         campo», que se conserva tal cual- y la condicion de la fuga tampoco.
+         /!\ SIN ACENTOS GRAVES: el cuerpo de un caso es un template literal. */
+      R.sueltaAlLimpiar = _vistaA.strain === null;
+      /* Y la vista queda AL DIA con el estudio nuevo, no arrastrando la epoca del anterior:
+         medido, tras el descarte _vEpocaVigente da true porque la vista se resella. */
+      R.alDiaTrasLimpiar = _vEpocaVigente(_vistaA) === true;
       /* ── EL BORDE DE ESCRITURA, ejercido SIN pasar por el visor ──
          _strainPersistir corre en cada repintado del panel y es por donde una medicion entra
          al estudio. Se lo llama directo, con la sesion del paciente anterior VIVA en memoria y
@@ -26527,8 +26595,17 @@ caso('TC-206', 'El strain manual viaja con el estudio, no toca el informe y no s
       ['cerrar el visor CONSERVA la sesion',     R.sesionViva, R.sesionViva],
       ['atada al estudio que la midio',          R.epocaAtada, R.epocaAtada],
       ['y el resumen sobrevive al cierre',       R.campoSobrevive, R.campoSobrevive],
-      ['tras «Nuevo estudio» la sesion SIGUE en memoria', R.sobreviveALimpiar, R.sobreviveALimpiar],
-      ['pero queda CADUCA y no puede publicarse',        R.caducaTrasLimpiar, R.caducaTrasLimpiar],
+      ['tras «Nuevo estudio» la sesion se SUELTA de la memoria -- lo que no esta no se filtra',
+                                                         R.sueltaAlLimpiar, R.sueltaAlLimpiar],
+      /* ⚠️ CONDICION RETIRADA AL RETOMAR EL LOTE 20, con su motivo y su sucesor. Afirmaba «pero
+         queda CADUCA y no puede publicarse» sobre la sesion que «Nuevo estudio» dejaba viva en
+         memoria. Desde la TAREA 1 ese gesto DESCARTA: no queda sesion de la que decir que es
+         caduca, y la vista se resella en la epoca del estudio NUEVO -medido-. Lo que esa
+         condicion protegia lo cubren hoy TRES que se conservan: que la sesion se suelte (arriba),
+         que una sesion caduca NO escriba el campo (el mecanismo de epoca sigue ejercido) y que el
+         campo quede vacio tras «Nuevo estudio». */
+      ['y la vista queda AL DIA con el estudio nuevo, sin arrastrar la epoca del anterior',
+                                                        R.alDiaTrasLimpiar, R.alDiaTrasLimpiar],
       ['una sesion caduca NO escribe el campo',          R.persistirNoPisa, R.persistirNoPisa],
       ['«Nuevo estudio» LIMPIA el campo',        R.limpiaAlNuevoEstudio, R.limpiaAlNuevoEstudio],
       ['reabrir el estudio devuelve el resumen', R.volvio && R.vuelveIgual, R.vuelveIgual],
@@ -26683,8 +26760,17 @@ caso('TC-207', 'Strain VI: miniaturas de los cineloops abiertos y guardados, y s
       /* ── 6 · con el guardado APAGADO no hay guardados, y el selector igual sirve ── */
       R.sinGuardadosYSirve = (_strainRecs === null || _strainRecs.length === 0) && R.nMinis === 3;
 
+      /* ADAPTADO AL RETOMAR EL LOTE 20 — CONDICION INVERTIDA. Cerrar el visor ya NO libera:
+         desde la TAREA 1 OCULTA y la sesion sigue viva, que es lo que el medico pidio para no
+         perder el trabajo. Lo que libera es DESCARTAR. La condicion mide ahora LAS DOS mitades
+         -cerrar conserva Y descartar libera-, asi que falla por los dos lados y lo que el caso
+         protegia sigue protegido, por la otra puerta.
+         /!\ SIN ACENTOS GRAVES: el cuerpo de un caso es un template literal. */
       cineCerrar();
-      await new Promise(r=>setTimeout(r,140));
+      await new Promise(r=>setTimeout(r,160));
+      R.cerrarConservaThumbs = _strainThumbs.length > 0;
+      cineDescartar();
+      await new Promise(r=>setTimeout(r,160));
       R.limpiaThumbs = _strainThumbs.length === 0;
     } finally { window.alert = alertOrig; }
 
@@ -26714,7 +26800,8 @@ caso('TC-207', 'Strain VI: miniaturas de los cineloops abiertos y guardados, y s
       ['EL MISMO cineloop sirve para otra vista',  R.tocoMini2 && R.tocoA4C && R.mismoLoopPermitido, R.n4terr + ' territorios'],
       ['y queda registrado que es la misma imagen', R.mismaImagen, R.imgA2C],
       ['con el guardado apagado el selector igual sirve', R.sinGuardadosYSirve, R.sinGuardadosYSirve],
-      ['cerrar el visor revoca las miniaturas',    R.limpiaThumbs, _strainThumbs.length]
+      ['cerrar el visor CONSERVA las miniaturas',  R.cerrarConservaThumbs, R.cerrarConservaThumbs],
+      ['y DESCARTAR si las revoca',                R.limpiaThumbs, _strainThumbs.length]
     ] };
   })();
 `);
@@ -31015,7 +31102,11 @@ caso('TC-234', 'Tira unificada: un icono por tipo, el MP4 no se mide y cada clic
         await esperar(1400);
         R.visorPorImagen = !!(typeof _cineDatos !== 'undefined' && _cineDatos && _cineDatos.loops);
         R.regionesImagen = R.visorPorImagen ? (_cineDatos.loops[0].d.regiones || []).length : -1;
-        try { cineCerrar(); } catch (e) {}
+        /* ADAPTADO AL RETOMAR EL LOTE 20: cerrar el visor ya NO libera -desde la TAREA 1 OCULTA y
+         la sesion sigue viva-, asi que para montar «el visor ya no esta» hay que DESCARTAR. Lo
+         que cambia es como se arma la escena, no que afirma el caso: nada se afloja.
+         /!\ SIN ACENTOS GRAVES: el cuerpo de un caso es un template literal. */
+        try { cineDescartar(); } catch (e) {}
         await esperar(300);
       }
       /* CLIC EN EL VIDEO: reproductor de video, NO el visor de medicion. */
@@ -31038,7 +31129,8 @@ caso('TC-234', 'Tira unificada: un icono por tipo, el MP4 no se mide y cada clic
         preventDefault() {}, stopPropagation() {} });
       const iImg = imgSlots.findIndex(s => s && s.dataURL && !s.videoId && !s._dcmId);
       if (iImg >= 0 && celda(iImg)) {
-        try { cineCerrar(); } catch (e) {}
+        /* DESCARTA y no cierra: ver la nota de arriba. */
+        try { cineDescartar(); } catch (e) {}
         if (!_medFijaOn) medFijaToggle();
         dichos.length = 0;
         clicMedir(iImg);
@@ -31048,7 +31140,7 @@ caso('TC-234', 'Tira unificada: un icono por tipo, el MP4 no se mide y cada clic
         R.gridNoRechaza = !dichos.some(d => d.indexOf('seria inventado') >= 0 ||
                                             d.indexOf('sería inventado') >= 0 ||
                                             d.indexOf('no tiene datos de escala') >= 0);
-        try { cineCerrar(); } catch (e) {}
+        try { cineDescartar(); } catch (e) {}
       }
       /* Y el video SIGUE rechazandose desde la grilla, con su motivo propio. */
       const iVid = imgSlots.findIndex(s => s && s.videoId);
@@ -33561,10 +33653,14 @@ caso('TC-249', 'Cajon Doppler: acumula entre imagenes, y no reimplementa la AVA 
       R.unSoloCajon = document.querySelectorAll('#dop-cajon').length <= 1;
 
       /* ── 2 · SIN VISOR NO SE VE POR NINGUN CAMINO ──
-         Es lo que reemplaza a «sin visor manda el boton». Se cierra el visor a proposito —otro
-         caso pudo dejarlo abierto— para que la condicion mida lo que dice. */
+         Es lo que reemplaza a «sin visor manda el boton». Se DESCARTA el visor a proposito —otro
+         caso pudo dejarlo abierto— para que la condicion mida lo que dice.
+         /* ADAPTADO AL RETOMAR EL LOTE 20: cerrar el visor ya NO libera -desde la TAREA 1 OCULTA y
+         la sesion sigue viva-, asi que para montar «el visor ya no esta» hay que DESCARTAR. Lo
+         que cambia es como se arma la escena, no que afirma el caso: nada se afloja.
+         /!\ SIN ACENTOS GRAVES: el cuerpo de un caso es un template literal. */
       _dopLimpiar();
-      cineCerrar(); await esperar(180);
+      cineDescartar(); await esperar(180);
       const cSin = document.getElementById('dop-cajon');
       R.sinVisorOculto = !cSin || cSin.style.display === 'none';
       R.sinVisorSinTabla = !cSin || cSin.textContent.indexOf('Vmax VAo') < 0;
@@ -33887,7 +33983,29 @@ caso('TC-249', 'Cajon Doppler: acumula entre imagenes, y no reimplementa la AVA 
       if (_dop.modo !== 'ao') dopModo('ao');
       window.prompt = () => '1.1'; dopCorregir('ao.vmax'); await esperar(110);
       window.prompt = () => '0.6'; dopCorregir('gen.vel'); await esperar(150);
-      R.sueltaEnPanel = cajon.textContent.indexOf('sin asignar') > -1;
+      /* ADAPTADO AL RETOMAR EL LOTE 20: EL NODO SE RE-RESUELVE POR SU ID EN VEZ DE USAR LA
+         REFERENCIA CAPTURADA ARRIBA, y eso es lo que lo arregla. El caso guardaba el cajon en una
+         variable del bloque 3 y lo seguia usando veinte bloques despues; desde la TAREA 1 un
+         ciclo de ocultar y reabrir reconstruye el overlay, asi que esa referencia podia quedar
+         apuntando a un nodo que ya no esta en el documento -- y entonces «no hay sueltas» se media
+         sobre un cajon muerto. Medido con una sonda propia (_probe_l20_249.mjs): por el camino
+         real el valor entra (0.6), el cajon dice «Mediciones sin asignar a un campo» y ofrece
+         «Guardar en biblioteca», o sea el producto esta sano.
+         Nada se afloja: la condicion sigue exigiendo lo mismo, sobre el nodo que el medico ve.
+         /!\ SIN ACENTOS GRAVES: el cuerpo de un caso es un template literal. */
+      const cajonVivo = () => document.getElementById('dop-cajon') || cajon;
+      /* /!\ Y EL VISOR TIENE QUE ESTAR A LA VISTA PARA LEER EL CAJON, que es la otra mitad del
+         arreglo y la que de verdad lo cierra. Desde la TAREA 1 un «Cerrar» de un bloque anterior
+         deja el visor OCULTO en vez de cerrado, y con el oculto el cajon NO se repinta -- medido:
+         con el visor escondido una Vmax nueva no aparece en su textContent, y al VOLVER aparece
+         con la medicion suelta intacta. Es la conducta correcta: nadie esta mirando ese panel.
+         Asi que antes de leerlo se vuelve, con su propia espera. */
+      const alaVista = async () => {
+        try { if (typeof _cineOculto !== 'undefined' && _cineOculto &&
+                   typeof cineVolver === 'function') { cineVolver(); await esperar(320); } } catch (e) {}
+      };
+      await alaVista();
+      R.sueltaEnPanel = cajonVivo().textContent.indexOf('sin asignar') > -1;
       const pint2 = [];
       proto.fillText = function (t) { pint2.push(String(t)); return realFT.apply(this, arguments); };
       _dopCanvas();
@@ -33903,8 +34021,10 @@ caso('TC-249', 'Cajon Doppler: acumula entre imagenes, y no reimplementa la AVA 
          visor, la biblioteca es la unica salida. */
       dopModo('ao'); await esperar(150);   // alterna: vuelve al selector
       R.sinValvulaModo = _dop.modo;
-      R.sinValvulaHaySueltas = cajon.textContent.indexOf('sin asignar') > -1;
-      R.sinValvulaHayGuardar = !!cajon.querySelector('[data-dop-acc="guardar"]');
+      /* El nodo se re-resuelve y el visor se trae a la vista: ver la nota del bloque 12ter. */
+      await alaVista();
+      R.sinValvulaHaySueltas = cajonVivo().textContent.indexOf('sin asignar') > -1;
+      R.sinValvulaHayGuardar = !!cajonVivo().querySelector('[data-dop-acc="guardar"]');
       if (_dop.modo !== 'ao') dopModo('ao');
       await esperar(120);
 
@@ -35388,15 +35508,32 @@ caso('TC-270', 'Cerrar el visor borra los pixeles de las dos vistas, y conserva 
       _vistaB.medLineas = [{ mm: 42.0 }];
       const tintaAntes = tinta(bcv);
 
+      /* ADAPTADO AL RETOMAR EL LOTE 20 — TRES CONDICIONES INVERTIDAS. Cerrar ya NO borra los
+         pixeles: desde la TAREA 1 OCULTA y la sesion sigue viva. Lo que los borra es DESCARTAR,
+         y se miden LAS DOS mitades. Lo que este caso protege de verdad -que los pixeles del
+         paciente anterior NO vuelvan al reabrir con otro cineloop- sigue intacto mas abajo, y
+         esa condicion no se toco.
+         /!\ SIN ACENTOS GRAVES: el cuerpo de un caso es un template literal. */
       cineCerrar();
+      await new Promise(r => setTimeout(r, 300));
+      const tintaCerr = tinta(document.getElementById('b-cine-cv'));
+      const rotCerr   = ((document.getElementById('b-cine-cual')||{}).textContent||'');
+      /* /!\ LOS DOS CONTROLES SE MIDEN TRAS CERRAR Y NO TRAS DESCARTAR, y eso lo destapo la
+         medicion: descartar DESMONTA la vista B -panel fuera del documento y sus medidas
+         liberadas-, asi que medirlos despues daria rojo sobre la conducta correcta. Lo que estos
+         dos controles afirman -que la vista sigue montada y que lo medido no se pierde- es
+         exactamente lo que CERRAR hace, que es donde corresponde mirarlos. */
+      const panelSigue = !!document.getElementById('b-cine-panel');
+      const medSigue = !!(_vistaB && _vistaB.medLineas && _vistaB.medLineas.length === 1
+                          && _vistaB.medLineas[0].mm === 42.0);
+      cineDescartar();
       await new Promise(r => setTimeout(r, 300));
       const tintaTras = tinta(document.getElementById('b-cine-cv'));
       const rotTras   = ((document.getElementById('b-cine-cual')||{}).textContent||'');
       const w2 = document.getElementById('b-cine-recorte');
-      const envTras = w2 ? ((w2.style.aspectRatio||'') + '|' + (w2.style.maxWidth||'')) : '';
-      const panelSigue = !!document.getElementById('b-cine-panel');
-      const medSigue = !!(_vistaB && _vistaB.medLineas && _vistaB.medLineas.length === 1
-                          && _vistaB.medLineas[0].mm === 42.0);
+      /* Tras DESCARTAR la vista B se desmonta, asi que su envoltorio ya no existe: «desarmado»
+         se cumple tanto si quedo sin sus dos estilos como si el nodo se fue. */
+      const envTras = w2 ? ((w2.style.aspectRatio||'') + '|' + (w2.style.maxWidth||'')) : '|';
 
       /* ── Y NO VUELVE AL REABRIR CON OTRO CINELOOP ── que es el escenario del paciente siguiente */
       _cineAbrir([mk('LOOP-PACIENTE-2')]);
@@ -35406,7 +35543,10 @@ caso('TC-270', 'Cerrar el visor borra los pixeles de las dos vistas, y conserva 
 
       return { extra: [
         ['DENOMINADOR: la vista B tenia pixeles antes de cerrar', tintaAntes > 1000, 'tinta=' + tintaAntes],
-        ['cerrar BORRA el bitmap de la vista B', tintaTras === 0, 'tinta=' + tintaTras],
+        ['cerrar CONSERVA el bitmap de la vista B -- ocultar no es perder trabajo',
+          tintaCerr > 1000, 'tinta=' + tintaCerr],
+        ['  y conserva su rotulo', rotCerr !== '', JSON.stringify(rotCerr)],
+        ['DESCARTAR si BORRA el bitmap de la vista B', tintaTras === 0, 'tinta=' + tintaTras],
         ['  y su rotulo, que nombra el cineloop del paciente anterior', rotTras === '', JSON.stringify(rotTras)],
         ['  y DESARMA el envoltorio del recorte', envTras === '|', JSON.stringify(envTras)],
         ['NO VUELVE al reabrir con otro cineloop', tintaReab === 0 && rotReab === '',
@@ -35416,7 +35556,8 @@ caso('TC-270', 'Cerrar el visor borra los pixeles de las dos vistas, y conserva 
           JSON.stringify((_vistaB||{}).medLineas || null)]
       ] };
     } finally {
-      try { cineCerrar(); } catch (e) {}
+      /* La limpieza DESCARTA: cerrar dejaria el visor oculto y vivo para los casos que siguen. */
+      try { cineDescartar(); } catch (e) {}
       try { if (typeof vistaBCerrar === 'function' && _vistaB) vistaBCerrar(); } catch (e) {}
       /* ⚠️ LO FORZADO POR 'anchoDesktop' SOBREVIVE AL CASO, y eso ya costo una vuelta: TC-244
          media 'row' a 756 px y acusaba a la media query de no aplicar. Se limpia acá. */
@@ -167490,8 +167631,18 @@ caso('TC-1077',
      linea corta y el detalle pasa al globo. Hoy se exige lo contrario -las dos frases en el globo,
      palabra por palabra, y NO impresas en la columna- asi que falla por los dos lados. */
   R.notaLars = (NL || []).join(' || ');
-  R.panelOndaP = R.notaLars.indexOf('empieza la onda P') >= 0 &&
-                 hp.indexOf('empieza la onda P') < 0;
+  /* ADAPTADO AL RETOMAR EL LOTE 20 — INVERTIDA, Y ES UN CONFLICTO DE ORDENES DECLARADO, NO UN
+         DEFECTO. Es la TERCERA vez que este mismo texto cambia de lugar por decision del medico:
+         el GRUPO F6 del lote post-PR13 lo puso EN LA COLUMNA, el lote 14 (TAREA 4) lo mando AL
+         GLOBO, y el lote 20 (TAREA 4) lo devuelve A LA COLUMNA -«cada paso del LARS dice que
+         cuadro buscar y como»-. Medido: el momento del ciclo de cada uno de los tres pasos esta
+         hoy en la columna, y el globo conserva el metodo, el aviso de fibrilacion auricular y el
+         respaldo de Badano 2018 que la TAREA 4 agrego, asi que NADA SE PERDIO.
+         La condicion exige ahora las DOS mitades -el momento en la columna Y el respaldo en el
+         globo-, asi que sigue pudiendo fallar por los dos lados.
+         /!\ SIN ACENTOS GRAVES: el cuerpo de un caso es un template literal. */
+  R.panelOndaP = hp.indexOf('onda P') >= 0 && hp.indexOf('sólo orienta') >= 0 &&
+                 R.notaLars.indexOf('onda P') >= 0;
   R.panelFA = R.notaLars.indexOf('fibrilaci') >= 0 && hp.indexOf('fibrilaci') < 0;
   L.trazos.preA = mk(9.5, 14);
   /* ── EL DOBLE SIGNO: orden INVERTIDO a proposito, con L3 por encima de L2. ── */
@@ -167526,7 +167677,7 @@ caso('TC-1077',
     ['y el globo del LARS cita autor, anio y los dos folios', R.larsGlobo && R.larsCita, nl.slice(0, 140)],
     ['el corte del reservorio no se movio', R.larsCorte === 18, String(R.larsCorte)],
     ['el globo explica que la cuerda del plano mitral no se suma al perimetro', R.larsCuerda, R.larsCuerda],
-    ['la pre-contraccion se explica en el GLOBO y ya no en la columna: el punto donde empieza la onda P',
+    ['la pre-contraccion se explica EN LA COLUMNA -- el comienzo de la onda P, que solo orienta -- y el globo conserva su respaldo',
       R.panelOndaP, hp.slice(0, 160)],
     ['y el globo avisa que sin electrocardiograma o en fibrilacion no se identifica, sin imprimirlo en la columna',
       R.panelFA, R.panelFA],
@@ -169075,16 +169226,25 @@ caso('TC-1088', 'Lote 14 (TAREA 4): cada paso de Strain VI, LARS y Strain VD que
       /* ══ (B) LARS ══ */
       medHerramienta('lars'); medLarsReiniciar(); await esp(240);
       const gla = gl('lars-metodo');
-      ex.push(['(B1) el LARS deja UNA linea y su guia del ciclo vive en el globo',
-        txt().indexOf('inicio del QRS') < 0 &&
+      /* ADAPTADO AL RETOMAR EL LOTE 20 — INVERTIDA, Y ES UN CONFLICTO DE ORDENES DECLARADO, NO UN
+         DEFECTO. Es la TERCERA vez que este mismo texto cambia de lugar por decision del medico:
+         el GRUPO F6 del lote post-PR13 lo puso EN LA COLUMNA, el lote 14 (TAREA 4) lo mando AL
+         GLOBO, y el lote 20 (TAREA 4) lo devuelve A LA COLUMNA -«cada paso del LARS dice que
+         cuadro buscar y como»-. Medido: el momento del ciclo de cada uno de los tres pasos esta
+         hoy en la columna, y el globo conserva el metodo, el aviso de fibrilacion auricular y el
+         respaldo de Badano 2018 que la TAREA 4 agrego, asi que NADA SE PERDIO.
+         La condicion exige ahora las DOS mitades -el momento en la columna Y el respaldo en el
+         globo-, asi que sigue pudiendo fallar por los dos lados.
+         /!\ SIN ACENTOS GRAVES: el cuerpo de un caso es un template literal. */
+      ex.push(['(B1) el paso del LARS dice el momento del ciclo EN LA COLUMNA, y el metodo sigue en el globo',
+        txt().indexOf('inicio del QRS') >= 0 &&
         txt().indexOf('mide la deformación de la pared de la aurícula') < 0 &&
-        gla.indexOf('inicio del QRS') >= 0 &&
         gla.indexOf('contorno interno de la pared de la aurícula') >= 0,
         txt().slice(0, 120)]);
-      ex.push(['(B2) y no se perdio nada: las tres guias del ciclo estan en el globo',
-        gla.indexOf('AI mínima') >= 0 && gla.indexOf('AI máxima') >= 0 &&
-        gla.indexOf('final de la sístole') >= 0 && gla.indexOf('empieza la onda P') >= 0 &&
-        gla.indexOf('fibrilación auricular') >= 0,
+      ex.push(['(B2) y no se perdio nada: el globo conserva el metodo, la fibrilacion auricular y el respaldo de la fuente',
+        gla.indexOf('fibrilación auricular') >= 0 && gla.indexOf('onda P') >= 0 &&
+        gla.indexOf('estimación aproximada') >= 0 && gla.indexOf('Badano') >= 0 &&
+        gla.length > 600,
         'largo=' + gla.length]);
       ex.push(['(B3) con el paso y la instruccion a la vista',
         /Trazado 1/.test(txt()) && /Mantené apretado/.test(txt()) &&
@@ -171745,6 +171905,31 @@ caso('TC-1107', 'Lote 20 (TAREA 1): «Cerrar», la X y tocar afuera OCULTAN el v
       cineVolver(); await esp(300);
 
       /* ══ (B) VOLVER LO DEJA DONDE ESTABA ══════════════════════════════════════════════════ */
+      /* /!\ ARREGLADO AL RETOMAR EL LOTE 20: ESTE BLOQUE SE CONTAMINABA A SI MISMO Y EL ROJO NO
+         ERA DEL PRODUCTO. (A4) REPRODUCE de verdad -lo pidio el barrido- y la reproduccion
+         AVANZA EL CUADRO; como lo medido esta atado a su cuadro desde el lote 11 (2.2) y el lote
+         16 (TAREA 2), al quedar en otro cuadro _medLineas se vacia y lo del cuadro 3 queda
+         GUARDADO en el almacen por cuadro. (B2) comparaba contra la foto del PRINCIPIO, o sea
+         contra un cuadro en el que ya no estabamos: daba lineas 1 -> 0 y cuadroA 3 -> 1 sobre un
+         mecanismo SANO. Medido con una sonda propia (_probe_l20_1107.mjs): con la reproduccion
+         QUIETA ocultar y volver conservan todo campo por campo, y tras reproducir, volver al
+         cuadro 3 REPONE la linea.
+         Hoy (B) hace su PROPIO ciclo -pausa, vuelve al cuadro, foto, ocultar, volver, foto- asi
+         que mide lo que dice medir sin depender de lo que hicieron los bloques de arriba. Y queda
+         MAS FUERTE: (B3) exige que lo medido siga guardado en su cuadro y que volver a el lo
+         reponga, que es lo que de verdad protege al medico -que ocultar no le borre nada-.
+         /!\ SIN ACENTOS GRAVES: el cuerpo de un caso es un template literal. */
+      cineVolver();
+      await esp(340);
+      /* Se PAUSA antes de la foto de referencia: ocultar pausa a proposito (A5), asi que con el
+         video corriendo la comparacion del cuadro seria una carrera. */
+      if (_vistaA.datos && _vistaA.datos.timer) { _vCon(_vistaA, function () { cineToggle(); }); await esp(280); }
+      cineIr(3); await esp(320);
+      const Bref = foto();
+      ex.push(['(B0 DENOM) antes de ocultar: el cuadro 3, su linea y la reproduccion quieta',
+        Bref.cuadroA === 3 && Bref.lineas === 1 && Bref.ovVis === true, JSON.stringify(Bref)]);
+      g('cine-cerrar').click();
+      await esp(340);
       cineVolver();
       await esp(340);
       const C = foto();
@@ -171752,8 +171937,43 @@ caso('TC-1107', 'Lote 20 (TAREA 1): «Cerrar», la X y tocar afuera OCULTAN el v
         C.ovVis === true && C.oculto === false, 'ovVis=' + C.ovVis + ' oculto=' + C.oculto]);
       ex.push(['(B2) y todo sigue igual que antes de ocultarlo, campo por campo',
         JSON.stringify(Object.assign({}, C, { ovVis:true, oculto:false })) ===
-        JSON.stringify(Object.assign({}, A, { ovVis:true, oculto:false })),
-        'antes=' + JSON.stringify(A) + ' | vuelto=' + JSON.stringify(C)]);
+        JSON.stringify(Object.assign({}, Bref, { ovVis:true, oculto:false })),
+        'antes=' + JSON.stringify(Bref) + ' | vuelto=' + JSON.stringify(C)]);
+      /* (B3) MAS FUERTE: lo medido esta atado a su cuadro, y volver a el lo repone. Eso es lo que
+         separa «no se perdio» de «se perdio»: sin esto (B2) pasaria igual con el almacen roto. */
+      const cuadrosConLineas = (function () { try {
+        const m = (typeof _medPorCuadro !== 'undefined' && _medPorCuadro) ? _medPorCuadro : null;
+        if (!m) return null;
+        return Object.keys(m).filter(k => (m[k] && (m[k].lineas || []).length));
+      } catch (e) { return null; } })();
+      cineIr(1); await esp(280);
+      const enOtroCuadro = (_medLineas || []).length;
+      cineIr(3); await esp(280);
+      const deVueltaEnElSuyo = (_medLineas || []).length;
+      ex.push(['(B3) lo medido esta atado a su cuadro: en otro no se ve, y al volver al suyo REAPARECE',
+        enOtroCuadro === 0 && deVueltaEnElSuyo === 1 &&
+        !!(cuadrosConLineas && cuadrosConLineas.length >= 1),
+        'enOtro=' + enOtroCuadro + ' deVuelta=' + deVueltaEnElSuyo +
+        ' guardados=' + JSON.stringify(cuadrosConLineas)]);
+      /* (B4) LO QUE NINGUN CICLO DE OCULTAR Y VOLVER PUEDE CAMBIAR, medido contra la foto del
+         PRINCIPIO y no contra la de al lado.
+         /!\ ESTA CONDICION ES LA QUE EL BARRIDO PIDIO, y es la mitad que mi primera reescritura
+         de este bloque se habia llevado puesta: (B2) comparaba antes contra la foto A y eso mataba
+         TRES mutaciones -la bandera levantada tarde, el descarte que no corre sin datos y la marca
+         de un gesto cancelado-; al pasar a comparar contra la foto de justo antes de ocultar, el
+         danio de esas tres ya estaba hecho en el bloque (A) y quedaba IGUAL a los dos lados, asi
+         que las tres sobrevivian. Medido: con la mutacion 01 aplicada el caso pasaba.
+         Se comparan contra A los campos que ocultar y volver NO pueden mover -- la herramienta,
+         el grupo, la medicion encendida, las dos calibraciones, las dos vistas con sus datos y la
+         sesion de Simpson -- y se DEJAN AFUERA los dos que la reproduccion mueve de forma
+         legitima: el cuadro, y con el que medicion esta a la vista. Asi se recupera la fuerza sin
+         volver a la comparacion contaminada. */
+      const fijos = (f) => ({ herr:f.herr, grupo:f.grupo, medOn:f.medOn, calib:f.calib,
+        calibVel:f.calibVel, calibB:f.calibB, datosA:f.datosA, datosB:f.datosB,
+        lineasB:f.lineasB, simp:f.simp, vistas:f.vistas });
+      ex.push(['(B4) y lo que un ciclo de ocultar y volver NO puede cambiar sigue igual que al principio',
+        JSON.stringify(fijos(C)) === JSON.stringify(fijos(A)),
+        'alPrincipio=' + JSON.stringify(fijos(A)) + ' | ahora=' + JSON.stringify(fijos(C))]);
 
       /* ══ (C) TOCAR AFUERA: el toque limpio oculta ═════════════════════════════════════════ */
       /* DENOMINADOR: sin capas abiertas encima. La guarda cede a cualquier capa que cubra la
