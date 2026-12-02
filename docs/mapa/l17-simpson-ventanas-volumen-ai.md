@@ -353,3 +353,14 @@ treinta de la primera pasada siguen valiendo.
    tarda minutos — y **un `node` que no imprime nada es indistinguible de uno lento**. Bisectado
    hasta el final: con los huérfanos muertos, **TC-1099 pasa byte por byte idéntico al original**.
    Es la misma trampa que el barrido de PR9 ya documenta, por otra puerta.
+
+---
+
+## ⚠️ El lote 22 REEMPLAZÓ el espejo por vista de este lote
+
+`docs/mapa/l22-simpson-lean-circulos.md`. El espejo (`_medResEspejoPoner`) **se retiró**: clonaba
+el panel entero en cada columna, así que cada copia traía la tabla completa —con dos vistas, la
+tabla dos veces y el valor del biplano cuatro—. Hoy los tres paneles de resultado se quedan **en el
+medio**, al nivel del modal, y cada columna recibe una **fila propia** con la medición de **su**
+vista, que no es un clon de nada. Las tres mudanzas a `cine-der-slot` de `_vSlotSync` salieron con
+él.

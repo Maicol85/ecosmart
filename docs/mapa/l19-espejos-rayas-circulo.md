@@ -315,3 +315,14 @@ vuelven. Medido: **TC-1099, TC-1100 y TC-1101 fallan igual en ese lote contra `f
 | los casos | `docs/mapa/tests-fichas-1102.md` |
 | los pasos de prueba en el sitio | `docs/GUIA_PRUEBA_LOTE_POST_PR13.md` → **L19-1** a **L19-5** |
 | lo declarado | `docs/PENDIENTES.md` → **L19-a** a **L19-h** |
+
+---
+
+## ⚠️ El lote 22 REEMPLAZÓ el espejo por vista de este lote
+
+`docs/mapa/l22-simpson-lean-circulos.md`. El espejo (`_medResEspejoPoner`) **se retiró**: clonaba
+el panel entero en cada columna, así que cada copia traía la tabla completa —con dos vistas, la
+tabla dos veces y el valor del biplano cuatro—. Hoy los tres paneles de resultado se quedan **en el
+medio**, al nivel del modal, y cada columna recibe una **fila propia** con la medición de **su**
+vista, que no es un clon de nada. Las tres mudanzas a `cine-der-slot` de `_vSlotSync` salieron con
+él.

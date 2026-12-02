@@ -1047,6 +1047,11 @@
      una columna de 340 px los dejaria angostos y descentrados; dentro del panel ocupan su ancho.
      /!\ CLASE PROPIA Y NO `cine-calc-enpanel`: esa la miden los casos de MEDIR-6 sobre el bloque
      de calculados, y compartirla haria que un cambio de uno moviera al otro. */
+  /* /!\ LOTE 22: NADIE AGREGA YA ESTA CLASE. La ponia `_vSlotSync` cuando los tres paneles de
+     resultado se mudaban a la columna de una vista; este lote los dejo EN EL MEDIO -al nivel del
+     modal- porque el espejo del lote 19 clonaba la tabla entera en la otra columna y la duplicaba.
+     La regla se conserva y no se borra: es lo que haria falta si alguna vez se los vuelve a mudar,
+     y mientras la clase no se aplique no pinta nada. Verificado: cero escrituras en el archivo. */
   #cine-ov #cine-simp-uni.cine-simp-enpanel,
   #cine-ov #cine-aiv-uni.cine-simp-enpanel,
   #cine-ov #cine-biplano.cine-simp-enpanel {
@@ -155825,12 +155830,15 @@ function _aivPanel() {
         (u ? '✅ ' : '') + V.rot + '</button>';
     }).join('') + '</div>';
   const linea = hecha
-    /* LOTE 19 - TAREA 1: decia «el resultado esta en la columna», y con dos vistas eso era FALSO
-       en la que no tenia el nodo -medido: el panel de la B lo decia con la tabla en la columna de
-       la A-. Desde esta tanda el resultado se espeja en el panel de CADA vista visible, asi que
-       «en este mismo panel» es cierto en todas las disposiciones. */
-    ? 'La ' + W.rot + ' ya está medida. El resultado está más abajo, en este mismo panel; ' +
-      'para cambiarla, tocá «Rehacer».'
+    /* LOTE 22 - TAREA 2: la frase se vuelve a corregir, y es la TERCERA vez que este texto cambia
+       de lugar porque el resultado cambio de lugar. El lote 19 escribio «en este mismo panel»
+       porque el resultado se ESPEJABA en cada vista; este lote retiro el espejo -clonaba la tabla
+       entera y la duplicaba- asi que «en este mismo panel» volvio a ser falso para la TABLA. Hoy
+       dice las dos cosas por separado, que es lo unico cierto en las dos disposiciones: la
+       medicion de ESTA vista esta en su panel, y la tabla con todas las ventanas esta mas abajo
+       -al nivel del modal, debajo de los paneles, tanto en escritorio como apilado-. */
+    ? 'La ' + W.rot + ' ya está medida. Su resultado está en este panel; la tabla completa, ' +
+      'más abajo. Para cambiarla, tocá «Rehacer».'
     : (_aiv.pendiente
         ? 'Trazado listo — tocá «Listo» para confirmar la ' + W.rot + '.'
         : 'Pausá en el cuadro de mayor tamaño auricular y trazá el borde de la aurícula: ' +
@@ -159560,10 +159568,12 @@ function _simpPanel() {
      columna en escritorio y al nivel del modal en una ventana angosta. */
   const completo = hechoD && hechoS;
   const linea = completo
-    /* LOTE 19 - TAREA 1: mismo motivo que el texto de la AI. «En el panel de medidas» era cierto
-       en UNA de las dos columnas; «en este mismo panel» lo es en las dos, porque el resultado se
-       espeja en cada vista visible. */
-    ? 'Par completo en esta vista. El resultado está más abajo, en este mismo panel, junto a la tabla.'
+    /* LOTE 22 - TAREA 1: mismo motivo que el texto de la AI, y la misma correccion. El lote 19
+       escribio «en este mismo panel» apoyado en el espejo; retirado el espejo, la tabla vive al
+       nivel del modal y esa frase volvio a ser falsa para ella. Hoy separa las dos cosas: la
+       medicion de ESTA vista en su panel, y la tabla con las dos ventanas y el biplano mas abajo. */
+    ? 'Par completo en esta vista. Su resultado está en este panel; la tabla con las dos ' +
+      'ventanas y el biplano, más abajo.'
     : (_simp.pendiente
         ? 'Trazado listo — tocá «Listo» para confirmar ' + (esD ? 'la diástole' : 'la sístole') + '.'
         : 'Trazá ' + (esD ? 'la diástole' : 'la sístole') + ': mantené apretado desde un lado del ' +
@@ -192461,8 +192471,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261202-0229';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796189374233;                 /* eco-build-ms */
+const ECO_BUILD    = '20261202-0341';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796193718481;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -192548,7 +192558,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261202-0229</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261202-0341</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

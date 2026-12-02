@@ -17939,8 +17939,14 @@ caso('TC-262', 'Cajon Doppler en dos columnas: nada se pierde ni se duplica, y e
       _dopLimpiar();
       const E = _dopEstado();
       Object.assign(E.ao,  { vmax:4, gradMedio:40, vtiAo:100, vtiTsvi:20, diam:20, pht:300 });
+      /* ADAPTADO 2026-12-02 (lote 22): el VTI mitral se abrio en DOS filas, pulsado y CW, porque la
+         app tiene los DOS campos y los distingue en su propio rotulo. Se siembran las dos: el
+         gradiente medio y el AVM por continuidad cuelgan del CW -que es el insumo que el
+         evaluador de la estenosis mitral de la app usa-
+         asi que sin el esas dos filas derivadas no se emiten y el inventario las contaria como
+         faltantes sobre una tabla a medio llenar. */
       Object.assign(E.mit, { ondaE:80, ondaA:60, ePrimaSept:6, ePrimaLat:8, vmaxIm:5, vtiVm:15,
-                             vtiIm:60, gradMedioVm:6, pht:150 });
+                             vtiVmCw:19, vtiIm:60, gradMedioVm:6, pht:150 });
       Object.assign(E.tri, { vmaxIt:3, vmaxEt:1.5 });
       Object.assign(E.pul, { vmaxIp:2, vmaxEp:1.5, tap:100, vp:1.2, diamTsvd:25, vtiPul:18 });
 
@@ -17983,7 +17989,15 @@ caso('TC-262', 'Cajon Doppler en dos columnas: nada se pierde ni se duplica, y e
         ao:  ['Vmax VAo','Grad Máx','Grad Medio','THP IAo','Severidad IAo','Diam TSVI','VTI TSVI','VTI VAo',
               'Diám jet IAo en TSVI','Vena contracta','AVA',
               'DVI','Vol. sistólico'],
-        mit: ['Onda E','Onda A',"e' septal","e' lateral","e' promedio",'THP VM','TRIV','TDE','VTI VM','Grad Medio VM',
+        /* ADAPTADO 2026-12-02 (lote 22): «VTI VM» se abrio en DOS filas -«VTI VM pulsado» y
+           «VTI VM CW»- porque la app tiene los dos campos y los distingue en su propio rotulo, asi
+           que con una sola fila el circulo tenia que elegir y mandaba el numero al campo equivocado
+           la mitad de las veces. Lo que esta lista mide -que cada medicion aparezca UNA vez y en su
+           columna- no cambia: cambia que hay una mas y como se llaman las dos. La lista es
+           exhaustiva por los dos lados, asi que se pone roja tanto si vuelve «VTI VM» a secas como
+           si desaparece una de las dos. */
+        mit: ['Onda E','Onda A',"e' septal","e' lateral","e' promedio",'THP VM','TRIV','TDE',
+              'VTI VM pulsado','VTI VM CW','Grad Medio VM',
               'AVM por THP','AVM por continuidad','E/A',"E/e' (prom)",'Vmax IM','Grad Máx IM','VTI IM',
               'Vmax aliasing','Radio PISA','Vena contracta'],
         tri: ["Onda S' tricuspídeo",'TRIV (TDI)','Vmax IT','G. Máx AD-VD','PSAP (PVC 10)',
@@ -18013,7 +18027,10 @@ caso('TC-262', 'Cajon Doppler en dos columnas: nada se pierde ni se duplica, y e
                    porValv.ao.der.indexOf('VTI VAo') >= 0;
       const pulOk = porValv.pul.izq.indexOf('Vmax proto-diast. IP') >= 0 && porValv.pul.izq.indexOf('Vmax pulmonar') >= 0 &&
                     porValv.pul.der.indexOf('Diam TSVD') >= 0 && porValv.pul.der.indexOf('VTI Pulmonar (TSVD)') >= 0;
-      const mitIzqOk = ['Onda E','Onda A',"e' septal","e' lateral",'VTI VM','Grad Medio VM']
+      /* ADAPTADO 2026-12-02 (lote 22): «VTI VM» son hoy DOS filas, pulsado y CW, y las DOS van en
+         la columna de los medidos — que es donde iba la unica de antes. */
+      const mitIzqOk = ['Onda E','Onda A',"e' septal","e' lateral",'VTI VM pulsado','VTI VM CW',
+                        'Grad Medio VM']
         .every(r => porValv.mit.izq.indexOf(r) >= 0);
       const mitDerOk = ['E/A','Vmax IM','Grad Máx IM','VTI IM']
         .every(r => porValv.mit.der.indexOf(r) >= 0) &&
@@ -31679,9 +31696,15 @@ caso('TC-236', 'Visor: columna derecha, y la calibracion se explica antes de med
 
       /* ── MODO MINIMO ───────────────────────────────────────────────────────────────────── */
       ['MINIMO: el visor abre con la clase puesta',   R.minClase === true, R.minClase],
-      ['y se ven los CUATRO: play, barra, contador, Capturar, Medir y la cruz',
-                                                      R.minPlay === true && R.minSlider === true &&
-                                                      R.minNum === true && R.minCap === true &&
+      /* /!\ INVERTIDA EN SU PRIMERA MITAD POR EL LOTE 22 (TAREA 5b), y no se afloja. El fixture de
+         este caso es una imagen de UN cuadro, y desde este lote el visor NO le dibuja la barra de
+         reproducir -el play, el deslizador, el contador «1 / 1» y las dos flechas de cuadro: cuatro
+         controles que sobre un solo cuadro no pueden hacer nada-. Lo que el modo minimo sigue
+         teniendo que mostrar, y es lo que esta condicion protege, son «Capturar», «Medir» y la
+         cruz. Que un CINELOOP de verdad si muestre las cuatro cosas lo mide TC-1125 (D1). */
+      ['MINIMO sobre UNA fija: sin play, barra ni contador, y SI Capturar, Medir y la cruz',
+                                                      R.minPlay === false && R.minSlider === false &&
+                                                      R.minNum === false && R.minCap === true &&
                                                       R.minMedir === true && R.minCruz === true,
                                                       'play=' + R.minPlay + ' slider=' + R.minSlider +
                                                       ' num=' + R.minNum + ' cap=' + R.minCap +
@@ -31849,7 +31872,14 @@ caso('TC-237', 'Simpson: la ventana declarada nombra la etiqueta, y la tabla cie
       ['y el biplano nombra las dos',              (R.etiqBi||'').indexOf('A4C+A2C ·') === 0, R.etiqBi],
       ['declarar una ya asignada va a ESE par',    R.vuelveAlPar0 === true, R.vuelveAlPar0],
       ['y no la duplica en los dos indices',       R.sinDuplicar === true, R.sinDuplicar],
-      ['la tabla lleva VFD, VFS, VEyec y FEVI',    R.ths === 'Ventana|VFD mL|VFS mL|VEyec mL|FEVI %', R.ths],
+      /* /!\ ADAPTADA POR EL LOTE 22: la tabla gana una columna al final para el CIRCULO de terna de
+         cada fila, asi que su encabezado cierra con una celda sin rotulo. Lo que esta condicion
+         protege -los cuatro rotulos y su orden- no se afloja: se exige que los cuatro esten, en ese
+         orden, y que lo unico que se agregue sea esa celda vacia. */
+      ['la tabla lleva VFD, VFS, VEyec y FEVI, y una celda final para el circulo',
+        (R.ths || '').indexOf('Ventana|VFD mL|VFS mL|VEyec mL|FEVI %') === 0 &&
+        (R.ths || '').replace('Ventana|VFD mL|VFS mL|VEyec mL|FEVI %', '').split('|').join('') === '',
+        R.ths],
       ['una fila por ventana mas el biplano',      F.length === 3, F.join(' ~ ')],
       ['VEyec = VFD - VFS en el biplano',          R.veyecOk === true, F.join(' ~ ')],
       ['y tambien en cada monoplanar',             R.veyecMonoOk === true, F.join(' ~ ')],
@@ -34395,11 +34425,19 @@ caso('TC-250', 'Cajon Doppler: Mitral, Tricuspide y Pulmonar, con sus unidades y
         Math.abs(Dim.gradMaxIm - _medGradMmHg(_dop.mit.vmaxIm)) < 1e-12;
       R.gradImVale9 = Dim.gradMaxIm != null && Math.abs(Dim.gradMaxIm - 9) < 0.15;
 
-      /* El VTI mitral trae su gradiente medio del trazado, igual que el aortico. */
+      /* El VTI mitral trae su gradiente medio del trazado, igual que el aortico.
+         /!\ ADAPTADO 2026-12-02 (lote 22): el VTI mitral son hoy DOS filas -pulsado y CW- y el
+         gradiente medio cuelga del CONTINUO, que es el insumo que el evaluador de la estenosis
+         mitral de la app usa. Se miden las dos: que las dos elijan la herramienta VTI y que el
+         gradiente salga del trazado del CW. */
       dopArmar('mit.vtiVm'); await esperar(110);
       R.vtiVmHerr = _medHerr === 'vti';
       await arrastre();
       R.vtiVmMedido = _dop.mit.vtiVm != null;
+      dopArmar('mit.vtiVmCw'); await esperar(110);
+      R.vtiVmCwHerr = _medHerr === 'vti';
+      await arrastre();
+      R.vtiVmCwMedido = _dop.mit.vtiVmCw != null;
       R.gradMedioVmDelTrazado = _dop.mit.gradMedioVm != null;
       /* ⚠️ Y el pico de la envolvente de LLENADO no se aprovecha como Vmax IM: la onda E no es
          el jet de la insuficiencia. La Vmax medida a proposito tiene que seguir en 1,5. */
@@ -34419,7 +34457,12 @@ caso('TC-250', 'Cajon Doppler: Mitral, Tricuspide y Pulmonar, con sus unidades y
       poner('ao.diam', 20); await esperar(110);
       poner('ao.vtiTsvi', 20); await esperar(110);
       poner('ao.vtiAo', 40); await esperar(110);
-      poner('mit.vtiVm', 10); await esperar(110);
+      /* ADAPTADO 2026-12-02 (lote 22): el insumo pasa a ser el VTI mitral CONTINUO y no el pulsado,
+         y NO es un criterio nuevo: es alinearse con el dueño que la app ya tiene -el evaluador de la
+         estenosis mitral divide por el campo del CW-. Con el pulsado, el visor publicaba un AVM por
+         continuidad calculado con OTRO insumo que el del informe: dos numeros distintos de la misma
+         magnitud del mismo paciente, en dos pantallas. */
+      poner('mit.vtiVmCw', 10); await esperar(110);
       modo('mit'); await esperar(120);
       const Dc = _dopDerivados();
       R.avmCont = Dc.avmCont;
@@ -34745,7 +34788,12 @@ caso('TC-250', 'Cajon Doppler: Mitral, Tricuspide y Pulmonar, con sus unidades y
       ['su gradiente sale de la MISMA funcion del visor', R.gradImEsCuatroVCuadrado, R.gradIm],
       ['y vale 4V² = 9 mmHg',                         R.gradImVale9, R.gradIm],
       ['VTI VM elige la herramienta VTI',             R.vtiVmHerr, R.vtiVmHerr],
-      ['y trae su VTI y su gradiente medio',          R.vtiVmMedido && R.gradMedioVmDelTrazado, R.vtiVmMedido],
+      ['las DOS filas del VTI mitral eligen la herramienta VTI',
+        R.vtiVmHerr === true && R.vtiVmCwHerr === true,
+        'pulsado=' + R.vtiVmHerr + ' cw=' + R.vtiVmCwHerr],
+      ['y el gradiente medio sale del trazado del CONTINUO',
+        R.vtiVmMedido === true && R.vtiVmCwMedido === true && R.gradMedioVmDelTrazado === true,
+        'pulsado=' + R.vtiVmMedido + ' cw=' + R.vtiVmCwMedido + ' grad=' + R.gradMedioVmDelTrazado],
       ['sin pisar la Vmax IM con el pico del llenado', R.vmaxImNoSePiso, R.vmaxImNoSePiso],
       ['sin PHT no hay AVM por PHT',                  R.avmPhtAntes, R.avmPhtAntes],
       ['con 220 ms da 1,00 cm²',                      R.avmPhtVale1, R.avmPht],
@@ -35083,7 +35131,12 @@ caso('TC-251', 'Cajon Doppler: una valvula por cajon, persistente entre imagenes
       poner('ao.vtiTsvi', 21); await esperar(130);
       valv('mit'); await esperar(130);
       poner('mit.ondaE', 90); await esperar(130);
+      /* ADAPTADO 2026-12-02 (lote 22): el VTI mitral son hoy DOS filas -pulsado y CW- y el AVM por
+         continuidad cuelga del CONTINUO, que es el insumo que el evaluador de la estenosis mitral
+         de la app usa. Se siembran las dos: sin el CW esa fila no se emite y la condicion de que
+         viaja junto a sus insumos aorticos mediria SOBRE NADA. */
       poner('mit.vtiVm', 14); await esperar(140);
+      poner('mit.vtiVmCw', 14); await esperar(140);
       /* La MITRAL queda abierta a proposito: es el final del flujo de cuatro imagenes que dejaba
          a la aortica sin artefacto, o sea el defecto que este cambio cierra. */
       R.abiertaAlGuardar = _dop.modo;
@@ -143917,7 +143970,14 @@ caso('TC-884', 'MEDIR-2 bloque D: el gesto de Area ofrece «AI» y «AD» en A4C
       R.d_nombraAI = String(R.d_txt || '').indexOf('Área de AI') >= 0;
       R.d_nombraAD = String(R.d_txt || '').indexOf('Área de AD') >= 0;
       R.d_diceA4C = String(R.d_txt || '').indexOf('en A4C') >= 0;
-      R.d_diceSinCampo = String(R.d_txt || '').indexOf('No se escribe ningún campo') >= 0;
+      /* ADAPTADO 2026-12-02 (lote 22): el pie decia «No se escribe ningún campo» y desde este lote
+         es FALSO -las cuatro areas ganaron su circulo hacia su campo del formulario-. Lo que SIGUE
+         siendo cierto, y es lo que esta condicion afirma ahora, es que MEDIR no escribe nada: el
+         unico camino al informe es el circulo, con su pregunta. La condicion falla por los dos
+         lados: si vuelve la frase vieja y si desaparece la nueva. Y (E) no se toca -el censo entero
+         del formulario antes y despues de trazar- que es la medicion que lo sostiene. */
+      R.d_diceSinCampo = String(R.d_txt || '').indexOf('Medir no escribe nada en el informe') >= 0 &&
+        String(R.d_txt || '').indexOf('No se escribe ningún campo') < 0;
       R.d_dosValores = (String(R.d_txt || '').split('cm²').length - 1) >= 2;
 
       /* -- (E) NO ESCRIBE UN SOLO CAMPO DEL FORMULARIO -- */
@@ -143960,7 +144020,8 @@ caso('TC-884', 'MEDIR-2 bloque D: el gesto de Area ofrece «AI» y «AD» en A4C
       ['(D) y el Area de AD',                               R.d_nombraAD === true, R.d_nombraAD],
       ['(D) con dos resultados en cm²',                     R.d_dosValores === true, R.d_dosValores],
       ['(D) diciendo que las dos van en A4C',               R.d_diceA4C === true, R.d_diceA4C],
-      ['(D) y que no se escribe ningun campo',              R.d_diceSinCampo === true, R.d_diceSinCampo],
+      ['(D) y que MEDIR no escribe nada: el circulo es el que carga',
+        R.d_diceSinCampo === true, String(R.d_txt || '').slice(-220)],
       ['(E) DENOMINADOR: el censo del informe no esta vacio', R.e_largo > 400, R.e_largo],
       ['(E) trazar NO cambio un solo campo',                R.e_igual === true, R.e_igual],
       ['(E) ni escribio en el cajon 2D',                    R.e_d2Vacio === true, R.e_d2],
@@ -145099,7 +145160,16 @@ caso('TC-891', 'MEDIR-3 bloque D: el VD entra al gesto de Area en sus dos fases 
                       acc: (tr.children[2].textContent || '').trim(),
                       it: getComputedStyle(tr).fontStyle === 'italic' })) : [];
       R.c_filas = filas.map(f => f.t + '=' + f.v).join(' / ');
-      R.c_tres = filas.length === 3;
+      /* ADAPTADO 2026-12-02 (lote 22): las CUATRO areas -AI, AD y las dos fases del VD- pasaron a
+         la MISMA tabla, porque las dos auriculas eran dos renglones de texto y un renglon de texto
+         no tiene donde poner un circulo. Asi que la tabla trae CINCO filas: las cuatro areas y el
+         FAC. Lo que esta condicion protege -que las dos fases del VD y el FAC esten, con sus
+         rotulos y sus valores- no se afloja: se exige el numero exacto de filas y que las dos
+         auriculas sean las que se agregaron. */
+      R.c_tres = filas.length === 5 &&
+        filas.filter(f => f.t.indexOf('Área de AI') === 0 || f.t.indexOf('Área AI') === 0).length === 1 &&
+        filas.filter(f => f.t.indexOf('Área de AD') === 0 || f.t.indexOf('AD área') === 0 ||
+                          f.t.indexOf('Área AD') === 0).length === 1;
       const fd = filas.filter(f => f.t.indexOf('Área VD telediast') === 0)[0];
       const fs = filas.filter(f => f.t.indexOf('Área VD telesist') === 0)[0];
       const ff = filas.filter(f => f.t.indexOf('FAC') === 0)[0];
@@ -145165,7 +145235,8 @@ caso('TC-891', 'MEDIR-3 bloque D: el VD entra al gesto de Area en sus dos fases 
       ['(B) DENOMINADOR: y las dos auriculas siguen',      R.b_siguenAuriculas === true, R.b_rots],
       ['(B) CONTROL: con Distancia esas opciones NO estan', R.b_control === true, R.b_control],
       ['(B) y se eligen de verdad',                        R.b_eligeOk === true, R.b_eligeFase],
-      ['(C) la tabla trae TRES filas',                     R.c_tres === true, R.c_filas],
+      ['(C) la tabla trae las CUATRO areas mas el FAC, en la misma tabla',
+        R.c_tres === true, R.c_filas],
       ['(C) con los rotulos exactos de la app',            R.c_rotulosDeLaApp === true,
                                                            R.c_lblD + ' | ' + R.c_lblS],
       ['(C) y los dos valores en cm²',                     R.c_valores && R.c_unidad, R.c_filas],
@@ -145715,12 +145786,25 @@ caso('TC-894', 'MEDIR-4a bloques A1, A5 y B: el resultado integrado vuelve ABAJO
          JUNTOS y con el MISMO reparto, que es lo que impide que un resultado del estudio quede
          colgado dentro de una vista—, medido al reves. Fallan por los dos lados: contra el arbol
          anterior tambien caen. */
-      ['(A) el biplano vive en la columna de medidas',       R.a_bipEnColumna === true, R.a_bipEnColumna],
-      ['(A) el panel de Simpson tambien',                    R.a_uniEnColumna === true, R.a_uniEnColumna],
+      /* /!\ Y VUELVEN A INVERTIRSE CON EL LOTE 22, que es la TERCERA vez que estos dos paneles
+         cambian de lugar: MEDIR-4b los saco de la columna, el lote 17 los devolvio, y el lote 22 los
+         deja EN EL MEDIO otra vez -al nivel del modal, con su franja centrada de 780 px-. El motivo
+         esta medido y no es una preferencia: el lote 19 los CLONABA en la otra columna, y cada clon
+         traia la tabla ENTERA, asi que con dos vistas la tabla salia dos veces y el valor del
+         biplano cuatro. Lo que este caso protege no cambia -que los dos vivan JUNTOS y con el MISMO
+         reparto, para que un resultado del ESTUDIO no quede colgado dentro de una vista- y hoy lo
+         sostiene que los dos esten al nivel del modal con su mismo tope. Falla por los dos lados. */
+      ['(A) el biplano vive EN EL MEDIO, al nivel del modal',  R.a_bipEnColumna === false &&
+                                                               R.a_ranuraBip === 'cine-modal',
+                                                               R.a_bipEnColumna + '/' + R.a_ranuraBip],
+      ['(A) el panel de Simpson tambien',                      R.a_uniEnColumna === false &&
+                                                               R.a_ranuraUni === 'cine-modal',
+                                                               R.a_uniEnColumna + '/' + R.a_ranuraUni],
       ['(A) los dos en la MISMA ranura, uno al lado del otro', R.a_mismaRanura === true, R.a_ranuraBip + ' vs ' + R.a_ranuraUni],
-      ['(A) y los dos pierden el tope de 780 px',            R.a_bipMaxW === 'none' && R.a_uniMaxW === 'none',
+      ['(A) y los dos CONSERVAN su tope de 780 px',          R.a_bipMaxW === '780px' && R.a_uniMaxW === '780px',
                                                              R.a_bipMaxW + ' vs ' + R.a_uniMaxW],
-      ['(A) por la clase que lo declara',                    R.a_claseBip === true && R.a_claseUni === true,
+      ['(A) y NINGUNO lleva la clase que los mudaba a la columna',
+                                                             R.a_claseBip === false && R.a_claseUni === false,
                                                              R.a_claseBip + '/' + R.a_claseUni],
       ['(B) DENOMINADOR: el resultado se ve',                R.b_resVisible === true, R.b_resVisible],
       ['(B) y no empuja ni tapa el panel',                   R.b_noEmpuja === true, R.b_sinRes + ' -> ' + R.b_conRes],
@@ -146504,7 +146588,15 @@ caso('TC-897', 'MEDIR-4b bloques B y C: los trazados de las dos vistas conviven 
          —que el resultado del ESTUDIO no quede colgado dentro de una vista— y hoy lo sostiene que
          los dos vivan en la MISMA ranura: por eso se exige tambien el vecino. Falla por los dos
          lados: contra el arbol anterior cae igual. */
-      ['(C2) en la columna, pegado a la tabla del Simpson',      R.c2_enColumna === true && R.c2_mismaRanura === true,
+      /* /!\ Y VUELVE A INVERTIRSE CON EL LOTE 22, por el mismo motivo que TC-894 (A): el espejo del
+         lote 19 clonaba la tabla entera en la otra columna, asi que los tres paneles de resultado
+         volvieron AL MEDIO. Lo que el bloque protege sigue siendo lo mismo -que el resultado del
+         ESTUDIO no quede colgado dentro de una vista- y hoy lo sostiene que viva al nivel del modal,
+         junto a su vecino. */
+      ['(C2) en el medio, al nivel del modal y pegado a la tabla del Simpson',
+                                                                  R.c2_enColumna === false &&
+                                                                  R.c2_ranura === 'cine-modal' &&
+                                                                  R.c2_mismaRanura === true,
                                                                   R.c2_enColumna + '/' + R.c2_ranura + ' vs ' + R.c2_ranuraUni],
       ['(C2) la tabla trae A4C, A2C y Biplano',                  R.c2_tresFilas === true, R.c2_filas],
       ['(C2) con columnas en mL y en mL/m2, sin desbordar',      R.c2_tieneIX === true && R.c2_sinDesborde === true,
@@ -147720,7 +147812,16 @@ caso('TC-906', 'MEDIR-6 A1: el bloque de calculados se dibuja DEBAJO de la image
          que el caso protege sigue siendo lo mismo: que en una ventana angosta el bloque vuelva al
          nivel del modal y quede DEBAJO de la imagen, no que su vecino sea tal nodo. */
       ['y se ancla en cine-pie, que no se muda nunca',            R.anclaAngosta === 'cine-pie', R.anclaAngosta],
-      ['con el vecino de cine-simp-uni ya mudado a la columna',   R.vecinoAngosto === 'cine-biplano', R.vecinoAngosto],
+      /* /!\ ADAPTADA POR EL LOTE 22: el vecino cambio porque los tres paneles de resultado volvieron
+         AL MEDIO -el espejo del lote 19 clonaba la tabla entera en la otra columna-, asi que el
+         hermano que sigue al pie del visor ya no es el biplano sino la tabla del volumen de la AI.
+         Lo
+         que este caso protege no cambia: que el bloque de calculados se ancle en un nodo que NO se
+         muda y quede DEBAJO de la imagen. Se exige que el vecino sea uno de los tres paneles de
+         resultado, que es la propiedad, y no cual de ellos. */
+      ['con el vecino siendo uno de los tres paneles de resultado, todos al nivel del modal',
+        ['cine-biplano','cine-simp-uni','cine-aiv-uni'].indexOf(R.vecinoAngosto) >= 0,
+        R.vecinoAngosto],
       ['al ensanchar vuelve a entrar al panel',                   R.padreVuelta === 'cine-calc-slot', R.padreVuelta],
       ['el ancho real queda repuesto',                            R.anchoRepuesto === true, R.anchoRepuesto]
     ] };
@@ -162065,7 +162166,16 @@ caso('TC-1027', 'P13 (TAREA 4): el circulo rojo/verde es el UNICO pasaje al info
       _vCon(_vistaA, () => { d2Modo('vd'); });
       await esp(240);
       R.ctrl_tapseLleva = !!circ('vd.tapse');
-      R.ctrl_vdMedioNoLleva = !circ('vd.medio');
+      /* /!\ EL CONTROL NEGATIVO CAMBIO DE FILA CON EL LOTE 22: el VD medio dejo de servir porque es
+         una de las 33 que el medico mando enlazar -hoy tiene su campo y su circulo-. Pasa a la
+         AORTA ABDOMINAL, CLASE D del relevamiento: sin campo en la app, y la orden manda dejarla sin
+         circulo y sin crearle ninguno. Queda MAS FUERTE: las dos filas que compara viven en el MISMO
+         grupo del cajon -una la enlazo este lote y la otra no- asi que distingue el enlace y no el
+         grupo. */
+      _vCon(_vistaA, () => { d2Modo('ao'); });
+      await esp(240);
+      R.ctrl_cayadoLleva = !!circ('ao.cayado');
+      R.ctrl_sinParNoLleva = !circ('ao.abdominal') && !_medAppCampo('ao.abdominal');
     } catch (e) { R.err = String((e && e.message) || e); }
     try { window.confirm = confirmReal; } catch (e) {}
     try { __t.propPuenteOn(); } catch (e) {}
@@ -162093,7 +162203,15 @@ caso('TC-1027', 'P13 (TAREA 4): el circulo rojo/verde es el UNICO pasaje al info
       ['(d) diciendo lo que hay en la app',                       R.d_dice31 === true, R.d_dice31],
       ['(f) los dos botones «usar como Ø TSVI/TSVD» se retiraron', R.f_botones === 0, R.f_botones],
       ['CONTROL: el TAPSE lleva circulo',                         R.ctrl_tapseLleva === true, R.ctrl_tapseLleva],
-      ['CONTROL: y el VD medio, sin contraparte, NO lo lleva',    R.ctrl_vdMedioNoLleva === true, R.ctrl_vdMedioNoLleva]
+      /* /!\ EL CONTROL NEGATIVO CAMBIO DE FILA POR EL LOTE 22, y no se afloja: el VD medio dejo de
+         servir porque es una de las 33 filas que el medico mando enlazar -hoy tiene su campo y su
+         circulo, y TC-1121 (C2) lo afirma-. El control pasa a una fila de CLASE D del relevamiento,
+         que es la que por definicion no tiene campo en la app y que la orden manda dejar sin
+         circulo y sin crearle ninguno. */
+      ['CONTROL: el cayado, que este lote enlazo, SI lleva circulo',
+        R.ctrl_cayadoLleva === true, R.ctrl_cayadoLleva],
+      ['CONTROL: y la aorta abdominal, sin contraparte, NO lo lleva ni gano campo',
+        R.ctrl_sinParNoLleva === true, R.ctrl_sinParNoLleva]
     ] };
   })();
 `);
@@ -170761,15 +170879,23 @@ caso('TC-1099', 'Lote 17 (TAREA 2): el Simpson vive en el panel de la DERECHA --
       const padre = id => { const n = document.getElementById(id);
         return n && n.parentElement ? (n.parentElement.id || '') : null; };
 
-      /* ── (A) Donde vive cada pieza ── */
-      ex.push(['(A1) la tabla del Simpson vive en la ranura de la columna derecha',
-        padre('cine-simp-uni') === 'cine-der-slot', 'padre=' + padre('cine-simp-uni')]);
+      /* ── (A) Donde vive cada pieza ──
+         /!\ LAS TRES ESTAN INVERTIDAS POR EL LOTE 22, y el motivo esta medido: el lote 17 mudo los
+         tres paneles de resultado a la columna de una vista y el 19 los CLONO en la otra, y cada
+         clon traia la tabla ENTERA -con dos vistas, la tabla dos veces y el valor del biplano
+         cuatro-. Medido sobre la base: con UNA sola fila de datos ya habia DOS tablas visibles. El
+         lote 22 retiro el espejo y dejo los tres paneles EN EL MEDIO, al nivel del modal, en su
+         franja centrada de 780 px; cada columna recibe en su lugar una FILA PROPIA con la medicion
+         de SU vista. Hoy el caso exige el reparto nuevo y que la clase muerta NO se aplique, asi
+         que falla por los dos lados. La cobertura de la fila por vista esta en TC-1119 (B1). */
+      ex.push(['(A1) la tabla del Simpson vive EN EL MEDIO, al nivel del modal',
+        padre('cine-simp-uni') === 'cine-modal', 'padre=' + padre('cine-simp-uni')]);
       ex.push(['(A2) y el resultado tambien',
-        padre('cine-biplano') === 'cine-der-slot', 'padre=' + padre('cine-biplano')]);
+        padre('cine-biplano') === 'cine-modal', 'padre=' + padre('cine-biplano')]);
       const uni = document.getElementById('cine-simp-uni');
-      ex.push(['(A3) con la clase que le da el ancho de la columna',
-        !!(uni && uni.classList.contains('cine-simp-enpanel')),
-        uni ? uni.className : 'sin nodo']);
+      ex.push(['(A3) y NO lleva la clase que la mudaba a la columna',
+        !!uni && !uni.classList.contains('cine-simp-enpanel'),
+        uni ? (uni.className || '(sin clases)') : 'sin nodo']);
 
       /* ── (B) El selector de ventana, arriba de los dos pasos y en ningun otro lado ── */
       const sels = Array.from(document.querySelectorAll('[data-simpuni-vista]'));
@@ -170875,9 +171001,16 @@ caso('TC-1100', 'Lote 17 (TAREA 3, PARADA): las filas del Simpson NO llevan circ
         JSON.stringify(['vdfvi','vsfvi','vol_lat','fevi'].map(i2 => i2 + ':' + String(rot(i2))))]);
       const met = g('fevi_met');
       const opc = met ? Array.from(met.options).map(x => x.value || x.text) : [];
-      ex.push(['(A2) y el selector de metodo ofrece «Simpson biplano», sin ninguna opcion monoplanar',
-        opc.indexOf('Simpson biplano') >= 0 &&
-        opc.filter(x => String(x).toLowerCase().indexOf('monoplan') >= 0).length === 0,
+      /* /!\ INVERTIDA POR EL LOTE 22, Y ES EL DIA QUE ESTE CASO ANUNCIABA. Este caso es la PARADA
+         del lote 17: las filas del Simpson no llevaban circulo porque el selector de metodo ofrecia
+         «Simpson biplano», «Teicholz» y «Visual», asi que una FEVI de una sola ventana habria
+         salido rotulada «Simpson biplano» en el informe firmado -lo que faltaba no era un circulo,
+         era UN CAMPO QUE DIJERA EL METODO-. El lote 22 agrego la opcion «Simpson monoplano», que es
+         una OPCION de un select que ya existia y no un campo nuevo, y con eso la PARADA se cierra.
+         Hoy el caso exige que la opcion ESTE: falla por los dos lados. */
+      ex.push(['(A2) y el selector de metodo ya ofrece «Simpson monoplano», que cierra la PARADA',
+        opc.indexOf('Simpson biplano') >= 0 && opc.indexOf('Simpson monoplano') >= 0 &&
+        document.querySelectorAll('#fevi_met').length === 1,
         JSON.stringify(opc)]);
       const porVent = Array.from(document.querySelectorAll('input[id], select[id], textarea[id]'))
         .map(e => e.id).filter(i2 => /a4c|a2c|monoplan|biplan/i.test(i2));
@@ -170927,12 +171060,22 @@ caso('TC-1100', 'Lote 17 (TAREA 3, PARADA): las filas del Simpson NO llevan circ
       const uni = document.getElementById('cine-simp-uni');
       ex.push(['(C1) DENOMINADOR: la tabla del Simpson tiene su fila monoplanar',
         !!uni && _simpFilasVivas().length >= 1, 'filas=' + _simpFilasVivas().length]);
-      ex.push(['(C2) la tabla del Simpson no dibuja NINGUN circulo',
-        !!uni && uni.querySelectorAll('[data-med-circ]').length === 0,
-        'n=' + (uni ? uni.querySelectorAll('[data-med-circ]').length : '?')]);
-      ex.push(['(C3) y el aviso sigue diciendo que un monoplanar no se integra',
-        !!uni && (uni.textContent || '').indexOf('No se integra al informe') > -1,
-        (uni ? (uni.textContent || '').slice(0, 180) : 'sin nodo')]);
+      /* /!\ (C2) Y (C3) INVERTIDAS POR EL LOTE 22, por el mismo motivo que (A2): con la opcion
+         monoplana existiendo, la fila SI puede ir al informe sin mentir el metodo, asi que lleva su
+         circulo -de terna, con su propia marca de atributo- y el aviso «Es monoplanar. No se
+         integra al informe ni va al PDF» se retiro porque desde este lote es FALSO. Lo que NO
+         cambia, y es lo que este caso sigue protegiendo, es (C4): medir no escribe nada por su
+         cuenta. La cobertura de que el circulo escribe los tres campos y el metodo esta en
+         TC-1119 (D1) y (E2). */
+      ex.push(['(C2) la tabla del Simpson dibuja su circulo de terna, con su marca propia',
+        !!uni && uni.querySelectorAll('[data-simp-circ]').length >= 1 &&
+        uni.querySelectorAll('[data-med-circ]').length === 0,
+        'terna=' + (uni ? uni.querySelectorAll('[data-simp-circ]').length : '?') +
+        ' fila=' + (uni ? uni.querySelectorAll('[data-med-circ]').length : '?')]);
+      ex.push(['(C3) y el aviso de que un monoplanar no se integra YA NO ESTA, porque es falso',
+        !!uni && (uni.textContent || '').indexOf('No se integra al informe') < 0 &&
+        (uni.textContent || '').indexOf('Es monoplanar') < 0,
+        (uni ? (uni.textContent || '').slice(0, 150) : 'sin nodo')]);
       ex.push(['(C4) medir NO escribio la FEVI del informe',
         ((g('fevi') || {}).value || '') === fevi0,
         'antes=' + fevi0 + ' ahora=' + ((g('fevi') || {}).value || '')]);
@@ -170941,7 +171084,7 @@ caso('TC-1100', 'Lote 17 (TAREA 3, PARADA): las filas del Simpson NO llevan circ
   })();
 `);
 
-caso('TC-1101', 'Lote 17 (TAREA 4): el boton «Volumen AI» entre «Area» y «Simpson», UN contorno por ventana con su almacen propio indexado por ventana, el biplano con el eje mas largo, el circulo SOLO en el biplano hacia ai_vol, la clasificacion del dueno que ya existe y el globo sin folio', `
+caso('TC-1101', 'Lote 17 (TAREA 4): el boton «Volumen AI» entre «Area» y «Simpson», UN contorno por ventana con su almacen propio indexado por ventana, el biplano con el eje mas largo, el circulo en las TRES filas hacia el mismo campo -invertido por el lote 22-, la clasificacion del dueno que ya existe y el globo sin folio', `
   return (async () => {
     const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
     const aOrig = window.alert; window.alert = () => {};
@@ -171022,12 +171165,24 @@ caso('TC-1101', 'Lote 17 (TAREA 4): el boton «Volumen AI» entre «Area» y «S
         f1.length === 1 && f1[0].mono === true && f1[0].parcial === true,
         JSON.stringify(f1.map(f => f.rot + '/' + f.ml.toFixed(1) + (f.parcial ? '/parcial' : '')))]);
       ex.push(['(B2) el biplano todavia no existe', _aivVolBi() === null, String(_aivVolBi())]);
-      ex.push(['(B3) la tabla vive en la ranura de la columna derecha',
-        !!uni() && uni().parentElement && uni().parentElement.id === 'cine-der-slot',
+      /* /!\ (B3) Y (B4) INVERTIDAS POR EL LOTE 22, las dos con su motivo medido. (B3): los tres
+         paneles de resultado volvieron AL MEDIO -al nivel del modal-, porque el espejo del lote 19
+         clonaba la tabla entera en la otra columna y la duplicaba; cada columna recibe en su lugar
+         una fila propia. (B4): el circulo pasa a las TRES filas y no solo a la del biplano -la
+         razon escrita era que el biplano «es el metodo recomendado para ese campo», que sigue
+         siendo cierto y lo dice el globo, pero el medico pidio poder cargar tambien una monoplanar
+         cuando una de las dos apicales no se puede trazar-. Y la fila de una sola ventana lleva el
+         suyo: es la correccion de L22-l. Lo que NO cambia: el indexado no lleva circulo y la
+         clasificacion sigue saliendo del biplano. */
+      ex.push(['(B3) la tabla vive EN EL MEDIO, al nivel del modal',
+        !!uni() && uni().parentElement && uni().parentElement.id === 'cine-modal',
         'padre=' + (uni() && uni().parentElement ? uni().parentElement.id : '?')]);
-      ex.push(['(B4) y CERO circulos: el monoplanar no tiene campo propio en la app',
-        !!uni() && uni().querySelectorAll('[data-med-circ]').length === 0,
-        'n=' + (uni() ? uni().querySelectorAll('[data-med-circ]').length : '?')]);
+      ex.push(['(B4) y la fila de esa UNICA ventana lleva su circulo hacia ai_vol',
+        !!uni() && uni().querySelectorAll('[data-med-circ="aiv.a4c"]').length === 1 &&
+        uni().querySelectorAll('[data-med-circ]').length === 1,
+        'n=' + (uni() ? uni().querySelectorAll('[data-med-circ]').length : '?') + ' claves=' +
+        (uni() ? Array.prototype.map.call(uni().querySelectorAll('[data-med-circ]'),
+          b => b.getAttribute('data-med-circ')).join(',') : '?')]);
 
       /* ── (C) La segunda ventana en OTRA imagen: el contorno no se dibuja ahi ── */
       const tA = tinta();
@@ -171065,16 +171220,28 @@ caso('TC-1101', 'Lote 17 (TAREA 4): el boton «Volumen AI» entre «Area» y «S
         !!(a4 && a2) && a4.t.cuadro != null && a2.t.cuadro != null && a4.t.loop !== a2.t.loop,
         JSON.stringify([a4 ? [a4.t.loop, a4.t.cuadro] : null, a2 ? [a2.t.loop, a2.t.cuadro] : null])]);
 
-      /* ── (D) El circulo: SOLO el biplano, y hacia ai_vol ── */
+      /* ── (D) El circulo: las TRES filas, las tres hacia ai_vol ──
+         /!\ (D1) INVERTIDA POR EL LOTE 22: el circulo pasa de ir SOLO en la fila del biplano a ir en
+         las tres, porque el medico pidio poder cargar tambien una monoplanar cuando una de las dos
+         apicales no se puede trazar. Y de que las tres resuelvan al MISMO campo salen gratis la
+         exclusividad y la sincronia: el estado es DERIVADO, asi que solo una puede coincidir. Lo
+         que NO cambia, y es lo que (B2), (D2), (D5) y (E1) siguen protegiendo: el indexado no lleva
+         circulo, el campo del informe es el de siempre, el verde borra, y la clasificacion
+         sale del biplano. */
       const circs = uni() ? Array.from(uni().querySelectorAll('[data-med-circ]')) : [];
-      ex.push(['(D1) hay UN solo circulo y es el del biplano',
-        circs.length === 1 && circs[0].getAttribute('data-med-circ') === 'aiv.bi',
-        JSON.stringify(circs.map(b => b.getAttribute('data-med-circ')))]);
+      const claves = circs.map(b => b.getAttribute('data-med-circ'));
+      ex.push(['(D1) hay TRES circulos -A4C, A2C y biplano- y los tres al mismo campo',
+        circs.length === 3 && ['aiv.a4c','aiv.a2c','aiv.bi'].every(k2 => claves.indexOf(k2) >= 0) &&
+        claves.every(k2 => _medAppCampo(k2) === 'ai_vol'),
+        JSON.stringify(claves)]);
       ex.push(['(D2) y su campo de la app es ai_vol', _medAppCampo('aiv.bi') === 'ai_vol',
         'campo=' + String(_medAppCampo('aiv.bi'))]);
       const vol0 = (g('ai_vol') || {}).value || '';
       ex.push(['(D3) DENOMINADOR: medir no escribio nada en la app', vol0 === '', 'ai_vol=' + vol0]);
-      circs[0].click();
+      /* el del BIPLANO se busca POR SU CLAVE y no por su posicion: con tres circulos, «el primero»
+         es el de la A4C y el caso media el volumen equivocado. */
+      const cBi = uni() ? uni().querySelector('[data-med-circ="aiv.bi"]') : null;
+      if (cBi) cBi.click();
       await esp(420);
       const vol1 = (g('ai_vol') || {}).value || '';
       ex.push(['(D4) tocarlo carga el volumen biplanar en ai_vol',
@@ -171138,7 +171305,7 @@ caso('TC-1101', 'Lote 17 (TAREA 4): el boton «Volumen AI» entre «Area» y «S
   })();
 `);
 
-caso('TC-1102', 'Lote 19 (TAREA 1): el resultado compartido del Simpson y del volumen de la AI se dibuja en el panel de CADA vista visible, con el MISMO contenido, el espejo va SIN ids y sus controles funcionan por delegacion, sin ninguna columna a la vista cae al nivel del modal, y los dos textos que dicen donde esta el resultado son ciertos', `
+caso('TC-1102', 'Lote 19, REESCRITO por el lote 22: el espejo se retiro -clonaba la tabla entera y la duplicaba- asi que hoy hay CERO espejos, UNA tabla en el medio y una fila propia por vista con su circulo que actua; sin ninguna columna a la vista el resultado cae al nivel del modal y se ve, y los dos textos que dicen donde esta el resultado son ciertos', `
   return (async () => {
     const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
     const aOrig = window.alert; window.alert = () => {};
@@ -171272,55 +171439,63 @@ caso('TC-1102', 'Lote 19 (TAREA 1): el resultado compartido del Simpson y del vo
         await esp(260);
       }
       const uni = g('cine-simp-uni'), bip = g('cine-biplano');
-      ex.push(['(DENOM B) hay resultado que mostrar: el canonico esta visible y en una columna',
-        !!uni && vis(uni) && !!uni.closest('.cine-col-der'),
+      ex.push(['(DENOM B) hay resultado que mostrar: la tabla esta visible y EN EL MEDIO',
+        !!uni && vis(uni) && uni.parentElement && uni.parentElement.id === 'cine-modal' &&
+        !uni.closest('.cine-col-der'),
         'existe=' + String(!!uni) + ' padre=' + (uni && uni.parentElement ? uni.parentElement.id : '-') +
         ' visible=' + String(!!uni && vis(uni)) +
         ' | pA=[' + pA + '] pB=[' + pB + '] vistas=' + _vTodas().map(V => '[' + V.pfx + ']' +
           V.medHerr + ':' + (V.simp ? V.simp.pares.map(x => x ? Object.keys(x).filter(k => x[k]).length : 0).join('+') : '-')).join(' ')]);
-      const espB = enB();
-      ex.push(['(A1) la vista que NO tiene el nodo canonico recibe su espejo, y se VE',
-        espB.length >= 2 && espB.every(e => vis(e)),
-        'n=' + espB.length + ' ' + espB.map(e => e.id + (vis(e) ? ':VISIBLE' : ':oculto')).join(' ')]);
-      const espUni = g(pB + 'cine-simp-uni-esp'), espBip = g(pB + 'cine-biplano-esp');
+      /* /!\ TODO EL BLOQUE (A) Y (B1)-(B2) ESTAN REESCRITOS POR EL LOTE 22, Y EL CASO CONSERVA SU
+         NUMERO. Este caso medía el ESPEJO del lote 19 -el clon del panel canonico en la otra
+         columna-, y ese mecanismo SE RETIRO: clonaba el panel ENTERO, asi que cada copia traia la
+         tabla completa y con dos vistas la tabla salia dos veces y el valor del biplano cuatro
+         -medido sobre la base: con UNA sola fila de datos ya habia DOS tablas visibles-. Hoy los
+         tres paneles de resultado se quedan EN EL MEDIO, al nivel del modal, y cada columna recibe
+         una FILA PROPIA con la medicion de SU vista, que no es un clon de nada.
+         Lo que el caso mide hoy es esa propiedad y su control: cero espejos, una sola tabla, y cada
+         fila nombrando SU ventana y no la de la otra. Lo que NO se toca y sigue siendo lo que solo
+         este caso cubre: (B3) el indexado, (C) la columna escondida y (D) los dos textos. */
       const norm = t => String(t || '').replace(/\s+/g, ' ').trim();
-      ex.push(['(A2) y el contenido del espejo es el MISMO que el del canonico, los dos paneles',
-        !!espUni && !!espBip && norm(espUni.textContent) === norm(uni.textContent) &&
-        norm(espBip.textContent) === norm(bip.textContent),
-        'uni=' + String(!!espUni && norm(espUni.textContent) === norm(uni.textContent)) +
-        ' bip=' + String(!!espBip && norm(espBip.textContent) === norm(bip.textContent))]);
-      ex.push(['(A3) el espejo va SIN ids: el canonico sigue siendo UNICO en el documento',
-        !!espUni && espUni.querySelectorAll('[id]').length === 0 &&
-        document.querySelectorAll('#cine-ov [id="cine-simp-uni"]').length === 1 &&
-        document.querySelectorAll('#cine-ov [id="cine-biplano"]').length === 1,
-        'idsEnEspejo=' + (espUni ? espUni.querySelectorAll('[id]').length : '?') +
-        ' uni=' + document.querySelectorAll('#cine-ov [id="cine-simp-uni"]').length +
-        ' bip=' + document.querySelectorAll('#cine-ov [id="cine-biplano"]').length]);
-      /* Los botones del espejo no pueden tener id, asi que su conducta cuelga de data-*: se
-         mide que esten y que la marca sea la que el oyente delegado busca. */
-      const botEsp = espUni ? Array.prototype.slice.call(espUni.querySelectorAll('[data-simpu]')) : [];
-      ex.push(['(A4) y sus botones llevan la marca delegada, que es lo que los hace funcionar sin id',
-        botEsp.length >= 1 && botEsp.every(b => !b.id && b.getAttribute('data-simpu')),
-        'n=' + botEsp.length + ' ' + botEsp.map(b => b.getAttribute('data-simpu')).join(',')]);
-      /* Y FUNCIONAN DE VERDAD: se aprieta el «Empezar de nuevo» DEL ESPEJO y la sesion se
-         reinicia. Es el control que distingue un espejo vivo de una foto. */
-      /* /!\ SE CUENTA SOBRE LAS DOS VISTAS Y NO SOBRE LA A: «Empezar de nuevo» actua sobre el
-         DESTINO, que es la vista que tiene el trazado pendiente o la activa — no sobre la vista
-         en cuya columna esta el boton que se toco. Contando solo la A, el caso daba rojo sobre un
-         espejo que SI habia actuado, en la B. Lo que esta condicion prueba es que un boton sin id
-         llega al mismo dueño que el canonico. */
-      /* El texto del panel del Simpson, con el par TODAVIA completo: mas abajo (A5) descarta
-         un par y esa frase deja de dibujarse. Se afirma en (D2). */
+      const espB = enB();
+      ex.push(['(A1) CERO espejos: el mecanismo del lote 19 ya no existe',
+        espB.length === 0 && document.querySelectorAll('[data-med-res-esp]').length === 0,
+        'enB=' + espB.length + ' total=' + document.querySelectorAll('[data-med-res-esp]').length]);
+      let nTab = 0;
+      document.querySelectorAll('#cine-ov table').forEach(t => { if (vis(t)) nTab++; });
+      ex.push(['(A2) y por eso hay UNA sola tabla visible, no dos',
+        nTab === 1, 'tablas=' + nTab]);
+      const filA = g(pA + 'cine-simp-fila'), filB = g(pB + 'cine-simp-fila');
+      ex.push(['(A3) cada vista tiene su propia fila, visible y en su ranura',
+        !!filA && !!filB && vis(filA) && vis(filB) &&
+        filA.parentElement.id === pA + 'cine-der-slot' &&
+        filB.parentElement.id === pB + 'cine-der-slot',
+        'A=' + String(!!filA && vis(filA)) + ' B=' + String(!!filB && vis(filB))]);
+      ex.push(['(A4) y no es un clon: ninguna nombra la ventana de la otra',
+        !!filA && !!filB && norm(filA.textContent) !== norm(filB.textContent) &&
+        norm(filA.textContent).indexOf('A2C') < 0 && norm(filB.textContent).indexOf('A4C') < 0,
+        'A=' + norm(filA ? filA.textContent : '').slice(0, 40) +
+        ' | B=' + norm(filB ? filB.textContent : '').slice(0, 40)]);
+      /* Y EL BOTON DE LA FILA FUNCIONA DE VERDAD, que es el control que distingue una fila viva de
+         una foto: el circulo de cada panel lleva la marca delegada y escribe los tres campos. */
+      const cirA = filA ? filA.querySelector('[data-simp-circ]') : null;
+      const volAntes = String((g('vdfvi') || {}).value || '');
+      if (cirA) { cirA.click(); await esp(560); }
+      ex.push(['(A5) y el circulo DE LA FILA actua: escribe los tres campos del informe',
+        !!cirA && !cirA.id && !!cirA.getAttribute('data-simp-circ') &&
+        volAntes === '' && String((g('vdfvi') || {}).value || '') !== '' &&
+        String((g('fevi') || {}).value || '') !== '',
+        'marca=' + (cirA ? cirA.getAttribute('data-simp-circ') : 'sin boton') +
+        ' vdfvi=' + String((g('vdfvi') || {}).value || '') +
+        ' fevi=' + String((g('fevi') || {}).value || '')]);
+      ['vdfvi','vsfvi','fevi'].forEach(id2 => { const e2 = g(id2); if (e2) { e2.value = '';
+        e2.dispatchEvent(new Event('input', { bubbles:true }));
+        e2.dispatchEvent(new Event('change', { bubbles:true })); } });
+      await esp(220);
+
+      /* El texto del panel del Simpson, con el par completo: lo afirma (D2), mas abajo. Se captura
+         ACA y no alla porque el bloque (B) cambia de herramienta y ese panel deja de dibujarse. */
       const txtSimpB = (g(pB + 'cine-med-barra') || {}).textContent || '';
-      const parTot = () => _vTodas().map(V => V.simp
-        ? V.simp.pares.map(p => p ? Object.keys(p).filter(k => p[k]).length : 0).join('+') : '-').join('|');
-      const antesPares = parTot();
-      const reset = espUni ? espUni.querySelector('[data-simpu="cine-simp-reset-u"]') : null;
-      if (reset) { reset.click(); await esp(420); }
-      const despuesPares = parTot();
-      ex.push(['(A5) un boton DEL ESPEJO actua: «Empezar de nuevo» descarta los trazados de una ventana',
-        !!reset && antesPares !== despuesPares,
-        'habia=' + String(!!reset) + ' antes=' + antesPares + ' despues=' + despuesPares]);
 
       /* == (B) VOLUMEN DE LA AI: la misma propiedad ========================================= */
       g(pA + 'cine-med-aiv').click(); await esp(300);
@@ -171339,40 +171514,73 @@ caso('TC-1102', 'Lote 19 (TAREA 1): el resultado compartido del Simpson y del vo
       await trazarEn(pB, tri(190, 150));
       const l2 = listoEn(pB); if (l2) l2.click();
       await esp(360);
-      const aiv = g('cine-aiv-uni'), espAiv = g(pB + 'cine-aiv-uni-esp');
-      ex.push(['(B1) la tabla del volumen de la AI tambien se espeja, visible y con el mismo texto',
-        !!aiv && vis(aiv) && !!espAiv && vis(espAiv) &&
-        norm(espAiv.textContent) === norm(aiv.textContent),
-        'canon=' + String(!!aiv && vis(aiv)) + ' esp=' + String(!!espAiv && vis(espAiv)) +
-        ' igual=' + String(!!espAiv && !!aiv && norm(espAiv.textContent) === norm(aiv.textContent))]);
-      ex.push(['(B2) y el circulo del biplano viaja con el espejo',
-        !!espAiv && espAiv.querySelectorAll('[data-med-circ="aiv.bi"]').length === 1,
-        'n=' + (espAiv ? espAiv.querySelectorAll('[data-med-circ="aiv.bi"]').length : '?')]);
+      const aiv = g('cine-aiv-uni');
+      const faA = g(pA + 'cine-aiv-fila'), faB = g(pB + 'cine-aiv-fila');
+      ex.push(['(B1) el volumen de la AI: una tabla en el medio y una fila por vista, sin espejo',
+        !!aiv && vis(aiv) && aiv.parentElement.id === 'cine-modal' &&
+        !!faA && !!faB && vis(faA) && vis(faB) &&
+        document.querySelectorAll('[data-med-res-esp]').length === 0,
+        'padre=' + (aiv && aiv.parentElement ? aiv.parentElement.id : '?') +
+        ' filas=' + String(!!faA && vis(faA)) + '/' + String(!!faB && vis(faB)) +
+        ' espejos=' + document.querySelectorAll('[data-med-res-esp]').length]);
+      ex.push(['(B2) y los circulos estan: tres en la tabla y uno en cada fila de vista',
+        !!aiv && aiv.querySelectorAll('[data-med-circ^="aiv."]').length === 3 &&
+        !!faA && faA.querySelectorAll('[data-med-circ^="aiv."]').length === 1 &&
+        !!faB && faB.querySelectorAll('[data-med-circ^="aiv."]').length === 1,
+        'tabla=' + (aiv ? aiv.querySelectorAll('[data-med-circ^="aiv."]').length : '?') +
+        ' A=' + (faA ? faA.querySelectorAll('[data-med-circ^="aiv."]').length : '?') +
+        ' B=' + (faB ? faB.querySelectorAll('[data-med-circ^="aiv."]').length : '?')]);
       /* Lo que se conserva: la fila parcial en cursiva sigue existiendo cuando falta una ventana,
          y el indexado por superficie corporal sigue en la tabla. */
       ex.push(['(B3) se conserva el indexado por superficie corporal en la tabla',
         !!aiv && (aiv.textContent || '').indexOf('mL/m') > -1,
         (aiv ? (aiv.textContent || '').slice(0, 90) : '?')]);
 
-      /* == (C) SIN NINGUNA COLUMNA A LA VISTA: el respaldo al nivel del modal =============== */
+      /* == (C) SIN NINGUNA COLUMNA A LA VISTA ===============================================
+         /!\ (C2) Y (C3) REESCRITAS POR EL LOTE 22: median el respaldo del espejo al nivel del
+         modal, que es el mecanismo que se retiro. Hoy la propiedad que importa es MAS FUERTE y sale
+         gratis: las tres tablas viven SIEMPRE al nivel del modal, asi que esconder la columna no
+         las puede dejar invisibles -no estaban ahi- y mostrarla no las mueve. Lo que se mide es
+         justamente eso: que el resultado sobreviva al gesto en los dos sentidos y sin mudarse. */
       cinePanelToggle(); await esp(360);
       const sinCol = !vis(g(pA + 'cine-col')) && !vis(g(pB + 'cine-col'));
-      const visibles = esps().filter(e => vis(e));
       ex.push(['(C1 DENOM) con la columna escondida ninguna de las dos renderiza',
         sinCol, 'colA=' + String(vis(g(pA + 'cine-col'))) + ' colB=' + String(vis(g(pB + 'cine-col')))]);
-      ex.push(['(C2) y el resultado NO queda invisible: cae al nivel del modal y se ve',
-        visibles.length >= 1 && visibles.every(e => e.parentElement && e.parentElement.id === 'cine-modal'),
-        'n=' + visibles.length + ' ' + visibles.map(e => e.id + '@' + (e.parentElement ? e.parentElement.id : '?')).join(' ')]);
+      /* /!\ SE MIDEN LOS DOS QUE LA HERRAMIENTA EN JUEGO DIBUJA, y no los tres: en este punto la
+         herramienta es «Volumen AI», y el pintor del Simpson esconde su tabla cuando su
+         herramienta no esta activa -conducta de siempre, no un defecto-. Lo que la condicion
+         afirma es que lo que SE DIBUJA no se vuelve invisible al esconder la columna, porque no
+         vive ahi. */
+      const tabs = ['cine-biplano', 'cine-aiv-uni'].map(g).filter(Boolean);
+      ex.push(['(C2) y el resultado NO queda invisible: sigue en el medio y se ve',
+        tabs.length === 2 && tabs.every(e => vis(e)) &&
+        tabs.every(e => e.parentElement && e.parentElement.id === 'cine-modal') &&
+        document.querySelectorAll('[data-med-res-esp]').length === 0,
+        'n=' + tabs.length + ' ' + tabs.map(e => e.id + '@' +
+          (e.parentElement ? e.parentElement.id : '?') + (vis(e) ? ':VE' : ':oculto')).join(' ')]);
       cinePanelToggle(); await esp(360);
-      ex.push(['(C3) y al mostrar la columna vuelve a los paneles, sin dejar el del modal',
-        enB().length >= 1 && !g('cine-aiv-uni-espm') && !g('cine-simp-uni-espm'),
-        'enB=' + enB().length + ' modal=' + String(!!g('cine-aiv-uni-espm') || !!g('cine-simp-uni-espm'))]);
+      const tabs2 = ['cine-biplano', 'cine-aiv-uni'].map(g).filter(Boolean);
+      ex.push(['(C3) y al mostrar la columna no se mueven ni aparece ningun espejo',
+        tabs2.length === 2 && tabs2.every(e => vis(e)) &&
+        tabs2.every(e => e.parentElement && e.parentElement.id === 'cine-modal') &&
+        document.querySelectorAll('[data-med-res-esp]').length === 0,
+        'n=' + tabs2.length + ' ' + tabs2.map(e => e.id + '@' +
+          (e.parentElement ? e.parentElement.id : '?') + (vis(e) ? ':VE' : ':oculto')).join(' ') +
+        ' espejos=' + document.querySelectorAll('[data-med-res-esp]').length]);
 
       /* == (D) LOS TEXTOS QUE DICEN DONDE ESTA EL RESULTADO ================================= */
       const txtB = (g(pB + 'cine-med-barra') || {}).textContent || '';
-      ex.push(['(D1) el panel de la AI ya no manda a «la columna», que era falso en una de las dos',
-        txtB.indexOf('en este mismo panel') > -1 && txtB.indexOf('resultado esta en la columna') < 0 &&
-        txtB.indexOf('resultado está en la columna') < 0,
+      /* /!\ (D1) Y (D2) REESCRITAS POR EL LOTE 22, Y ES LA TERCERA VEZ QUE ESTOS DOS TEXTOS
+         CAMBIAN PORQUE EL RESULTADO CAMBIO DE LUGAR. El lote 19 escribio «en este mismo panel»
+         apoyado en el ESPEJO; retirado el espejo, esa frase volvio a ser falsa para la TABLA, que
+         vive al nivel del modal. Hoy los dos textos dicen las dos cosas por separado -la medicion
+         de ESTA vista en su panel, la tabla completa mas abajo- y el caso exige las dos mitades mas
+         la ausencia de las DOS formas viejas: falla por los dos lados. */
+      ex.push(['(D1) el panel de la AI dice que SU resultado esta en el panel y la tabla mas abajo',
+        txtB.indexOf('Su resultado está en este panel') > -1 &&
+        txtB.indexOf('más abajo') > -1 &&
+        txtB.indexOf('resultado está en la columna') < 0 &&
+        txtB.indexOf('El resultado está más abajo, en este mismo panel') < 0,
         txtB.slice(0, 180)]);
       /* HUECO QUE EL BARRIDO DESTAPO: el texto del Simpson se captura ARRIBA, con el par
          todavia completo. Aca abajo (A5) ya apreto Empezar de nuevo y descarto un par, asi que
@@ -171380,9 +171588,12 @@ caso('TC-1102', 'Lote 19 (TAREA 1): el resultado compartido del Simpson y del vo
          mutacion que devolvia la frase vieja sobrevivia sobre un texto que no estaba. */
       ex.push(['(D2 DENOM) el panel del Simpson dijo algo del par completo: hay texto que medir',
         txtSimpB.indexOf('Par completo') > -1, txtSimpB.slice(0, 180)]);
-      ex.push(['(D2) y el del Simpson tampoco manda a «el panel de medidas» de la otra columna',
+      ex.push(['(D2) y el del Simpson dice lo mismo, sin mandar al panel de medidas de la otra',
         txtSimpB.indexOf('en el panel de medidas') < 0 &&
-        txtSimpB.indexOf('en este mismo panel') > -1, txtSimpB.slice(0, 180)]);
+        txtSimpB.indexOf('Su resultado está en este panel') > -1 &&
+        txtSimpB.indexOf('más abajo') > -1 &&
+        txtSimpB.indexOf('El resultado está más abajo, en este mismo panel') < 0,
+        txtSimpB.slice(0, 180)]);
 
       /* == (E) UNA SOLA VISTA: nada se espeja, que es el control negativo =================== */
       vistaCerrarUna(_vistaB); await esp(460);
@@ -173381,6 +173592,47 @@ caso('TC-1119', 'Lote 22 (TAREA 1): el Simpson LEAN -- una fila por vista en su 
             ped2 === null && Math.abs(parseFloat(__t.val('vdfvi')) - mM.vfd) < 0.06 &&
             Math.abs(parseFloat(__t.val('fevi')) - Math.round(mM.fevi)) < 0.01,
             'preg=' + String(ped2 !== null) + ' vdfvi=' + __t.val('vdfvi') + ' fevi=' + __t.val('fevi')]);
+          /* (H7) DOS de los tres coincidiendo: tampoco alcanza para el verde. Lo pidio el barrido:
+             con una sola coincidencia, «uno» y «dos de tres» dan lo mismo, asi que la mutacion que
+             baja el umbral a hay menos uno sobrevivia sobre la escena de (H1). */
+          __t.set('vdfvi', mM.vfd.toFixed(1));
+          __t.set('vsfvi', (mM.vfs + 25).toFixed(1));
+          __t.set('fevi', String(Math.round(mM.fevi)));
+          await esp(240);
+          const e7 = _simpCircEstado(mM);
+          ex.push(['(DENOM H7) la escena tiene DOS campos coincidiendo y UNO con otro numero',
+            Math.abs(parseFloat(__t.val('vdfvi')) - mM.vfd) < 0.06 &&
+            Math.abs(parseFloat(__t.val('fevi')) - Math.round(mM.fevi)) < 0.01 &&
+            Math.abs(parseFloat(__t.val('vsfvi')) - mM.vfs) > 10,
+            'vdfvi=' + __t.val('vdfvi') + ' vsfvi=' + __t.val('vsfvi') + ' fevi=' + __t.val('fevi')]);
+          ex.push(['(H7) con DOS de los tres coincidiendo el circulo TAMPOCO queda verde',
+            !!e7 && e7.ok === false && e7.caso === 'difiere' && e7.difieren.length === 1,
+            'caso=' + (e7 ? e7.caso : 'null') + ' ok=' + (e7 ? String(e7.ok) : 'null') +
+            ' dif=' + (e7 ? e7.difieren.join(' · ') : 'null')]);
+          /* (H8) uno coincide y los otros dos estan VACIOS: no hay nada que reemplazar, asi que
+             NO se pregunta y se escriben los dos que faltan. Es el otro borde de la pregunta. */
+          __t.set('vdfvi', ''); __t.set('vsfvi', '');
+          __t.set('fevi', String(Math.round(mM.fevi)));
+          await esp(240);
+          const e8 = _simpCircEstado(mM);
+          ex.push(['(DENOM H8) uno coincide, los otros dos vacios, y el estado es «difiere» sin lista',
+            !!e8 && e8.caso === 'difiere' && e8.difieren.length === 0,
+            'caso=' + (e8 ? e8.caso : 'null') + ' dif=' + (e8 ? e8.difieren.length : 'null')]);
+          let ped3 = null;
+          const poM3 = window.preguntaProp;
+          window.preguntaProp = () => { ped3 = true; return Promise.resolve(false); };
+          try { _simpUniPintar(); } catch (x) {}
+          await esp(180);
+          const bM3 = g('cine-simp-uni')
+            ? g('cine-simp-uni').querySelector('[data-simp-circ="' + (fM.k || '') + '"]') : null;
+          if (bM3) { bM3.click(); await esp(620); }
+          window.preguntaProp = poM3;
+          ex.push(['(H8) con los otros dos VACIOS no pregunta nada y escribe los que faltaban',
+            ped3 === null &&
+            Math.abs(parseFloat(__t.val('vdfvi')) - mM.vfd) < 0.06 &&
+            Math.abs(parseFloat(__t.val('vsfvi')) - mM.vfs) < 0.06,
+            'preg=' + String(ped3 !== null) + ' vdfvi=' + __t.val('vdfvi') +
+            ' vsfvi=' + __t.val('vsfvi')]);
         }
       }
 

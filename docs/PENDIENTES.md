@@ -21933,3 +21933,180 @@ está en `main`. **No se perdió nada.** Hoy `git worktree list` muestra sólo e
 Lo que **sí** queda en `/private/tmp` son logs y scripts sueltos de esas tandas (`_l15_*.log`,
 `_l15_diag.mjs` y hermanos). No son del repositorio y el sistema los limpia al reiniciar: **no se
 tocaron.**
+
+---
+
+## Lote 22 (2026-12-02) — el Simpson LEAN, el volumen de la AI y los treinta y tres pares
+
+Sello **`v20261202-0229`**, md5 **`d085e9a4`**, **201.611** líneas. Línea base **`d71119c`**.
+El mapa, en `docs/mapa/l22-simpson-lean-circulos.md`; las fichas, en
+`docs/mapa/tests-fichas-1119.md`.
+
+### L22-a · El Simpson monoplano de una sola vista, y qué queda sin decir en el papel
+
+La **PARADA del lote 17** se cierra: `fevi_met` gana la opción **«Simpson monoplano»**, así que una
+FEVI de una sola ventana ya no sale rotulada «Simpson biplano» en el informe firmado. Es una
+**opción** de un `select` que ya existía, no un campo: cero campos guardados nuevos y cero columnas
+de Excel.
+
+**Lo que queda para el médico:** el informe narrativo y el PDF publican el método por `fevi_met`,
+pero **ninguno de los dos dice de qué ventana salió** un monoplano —A4C o A2C—. El visor sí lo dice
+en su tabla. Agregarlo al papel es contenido clínico nuevo y lo decide Maicol.
+
+### L22-b · Tocar el verde del Simpson deja `fevi_met` como está
+
+Es la orden literal —punto 3 de la TAREA 1: «si el método queda en Simpson monoplano sin valores,
+dejalo como está y reportalo»— y el motivo de fondo es que **ninguna de las tres opciones es
+neutral**: «Simpson biplano» es el valor de fábrica pero afirma un método que ya no tiene número
+detrás, y vaciarlo exigiría una cuarta opción vacía, o sea un campo nuevo.
+
+Así que después de sacar los tres valores del informe, el método **se queda** diciendo lo último que
+se usó, con los tres campos vacíos. Lo fija **TC-1119 (F2)**.
+
+### L22-c · Deshacer con Ctrl/Cmd+Z: evaluado y NO implementado
+
+La orden pide evaluar su viabilidad sin implementarlo. **Es viable y cuesta más de lo que parece.**
+
+Lo que haría falta: una pila de los últimos gestos del círculo —qué campos tocó y con qué valores
+estaban antes—, un oyente de teclado que **no** se pise con el del visor (que ya atiende las flechas,
+el espacio y Escape, y que cede en cuatro casos), y una decisión sobre el alcance: el deshacer
+natural del navegador en un `<input>` ya funciona **dentro** del campo, así que un Ctrl+Z global que
+revierta «el último círculo» y uno que revierta «la última tecla» **compiten por el mismo atajo**.
+
+El camino más barato y sin ambigüedad sería un **botón «Deshacer» en el aviso** que el círculo ya
+emite —el toast que dice qué se cargó—, con una ventana de unos segundos. No se hizo: es una
+decisión de interfaz y la orden no la pide.
+
+**Mientras tanto no hay pérdida irreversible:** tocar el círculo otra vez deshace lo que cargó, y
+los campos del informe son editables a mano.
+
+### L22-d · La vena contracta aórtica se enlazó aunque la orden no la nombra en su grupo
+
+La orden nombra «Vena contracta (las que existan)» **una sola vez**, en la línea de la mitral, y en
+la de la aórtica lista «Grad medio, VTI VAo, Diám jet IAo en TSVI». Pero el relevamiento la trae
+como **clase B con acción «enlazar»** (`L18-21`), su campo `ia_vc` existe y la unidad coincide.
+
+Se enlazó, porque dejar una de las dos venas contractas con círculo y la otra sin él es peor que
+cualquiera de las dos opciones enteras. **Si el médico la quiere sin círculo, se saca una línea de
+`_MED_APP_DECL`.**
+
+### L22-e · El relevamiento NO tiene ninguna fila de válvula de clase B que falte en el visor
+
+La orden pide «agregar al visor las filas de válvula aórtica, tricúspide y pulmonar que tengan campo
+en la app y falten en el visor, con su círculo». Censado el relevamiento fila por fila: **las cuatro
+filas de clase B que faltaban en el visor eran las ÁREAS** —AI, AD y las dos fases del VD—, que son
+las que la TAREA 3 agregó a la tabla del panel guía. **Ninguna fila de válvula faltaba.**
+
+Así que no se inventó ninguna: lo que la orden describe estaba ya cubierto por el resto de su propia
+lista.
+
+### L22-f · La ✕ de la biblioteca SÍ borra — el defecto era la otra, y hay una segunda lectura
+
+**Medido:** la ✕ roja de la biblioteca elimina la imagen (los slots van de 3 a 2 a 1, el contador
+baja y la celda queda como «➕ Agregar imagen»), también con el modo medición encendido.
+
+Lo que estaba mal es que hay **dos ✕ rojas idénticas** en la misma pantalla —mismo tamaño, mismo
+rojo, mismo glifo, misma esquina— y hacen cosas distintas; lo único que las distinguía es el
+`title`, que en una pantalla táctil no se ve nunca. Y la de arriba sacaba del PDF **en silencio**,
+dejando la imagen en la biblioteca de abajo: desde donde el médico mira, «la ✕ no borra». Era la
+**única de su familia sin aviso**, así que se le puso **esa misma frase**.
+
+⚠️ **LA SEGUNDA LECTURA QUEDA DECLARADA Y NO SE DESCARTA.** El médico dice que «aparece un aviso
+arriba»: si lo que apretó fue la ✕ **de la biblioteca** y canceló su cartel, entonces el gesto hizo
+exactamente lo que tenía que hacer y lo que falta es que el cartel sea más claro. Las dos lecturas
+son compatibles con lo medido, y la que decide es él. **Lo que no se hizo:** diferenciar las dos ✕
+por su aspecto —un glifo distinto para «sacar del PDF»— que es la corrección de fondo y es una
+decisión de interfaz.
+
+### L22-g · El 🎞 del cineloop y la estrella son INTENCIONALES
+
+**El 🎞** marca un cineloop, arriba a la izquierda, en la ranura donde una fija muestra su **número**
+—un cineloop no tiene número de imagen: entra con `idx: -1`—. Lo agregó **ECO-CONECTOR-4** cuando los
+cineloops empezaron a aparecer en «Imágenes guardadas». **No se quitó.**
+
+**La estrella** falta en un cineloop **por diseño**: se guarda **por slot** con
+`CeiboImg.marcar(uuid, idx, …)` y un cineloop no tiene uno. Lo declara el comentario de esa rama
+desde **P9 (4.1)**. Medido: un **video en un slot** —un MP4— **sí** lleva su estrella.
+
+Lo que faltaba es que la pantalla lo **dijera**, y ahora el `title` de la celda lo dice. **Si el
+médico quiere marcar un cineloop de interés, hace falta otro almacén** —la estrella por `uuid` +
+`id` de cineloop— y es una decisión suya.
+
+### L22-h · El Doppler NO escribe el campo manual «Vol latido» (solo lectura, verificado)
+
+Censado: `vol_lat` aparece cinco veces en el archivo y **ninguna es una escritura** —su `<input>`, el
+lector del PDF, su columna de Excel y dos comentarios—.
+
+Lo que el Doppler escribe es **`hemo_vs`** («Vol. sistólico»), y lo que aparece al lado del campo
+manual es **`vauto-vol-lat`**, de **solo lectura**, que la app deriva de VDFVI − VSFVI. El
+comentario de `viVolAutoSync` ya lo declaraba: «el `vol_lat` MANUAL de al lado no se toca, no se
+espeja y sigue siendo el único que viaja al estudio, al PDF y a la tarjeta previa al PDF».
+
+**No se cambió nada**, que es lo que la orden pide.
+
+### L22-i · `docs/mapa/tests-punteros-tandas.md` cruzó el techo y esta tanda NO le agregó nada
+
+Pesa **36.353 B**, o sea **por encima** de los ~35 KB que `CLAUDE.md` fija, y hace nueve tandas que
+su propia nota dice que la próxima que lo toque tiene que partirlo. Las fichas de los ocho casos
+salieron a **archivo propio** (`docs/mapa/tests-fichas-1119.md`, 8,9 KB) y **ese archivo no se
+tocó**: agregarle un puntero es exactamente lo que la regla viene a evitar.
+
+**La próxima tanda que lo toque tiene que partirlo.**
+
+### L22-j · El hueco que el barrido destapó: la pregunta de la terna guardaba UN campo
+
+`medSimpCircTocar`, en su rama de «difiere», llamaba a **`_simpPisarFEVIOK`** —la guarda que existía
+cuando el círculo escribía **una** cosa—. Con la terna, un estudio que ya tenía VDFVI y VSFVI
+medidos y la FEVI coincidiendo caía en `difiere`, esa guarda miraba la FEVI, la encontraba igual y
+devolvía que sí: **los dos volúmenes del informe firmado se pisaban SIN PREGUNTAR**. Y la lista de
+lo que difiere ya estaba calculada —`e.difieren`, que el globo del círculo publica— para una
+pregunta que nunca se hacía.
+
+Cerrado con **`_simpPisarTernaOK`**, que nombra todo lo que ya tiene otro valor y **con la lista
+vacía no pregunta** —ahí no hay ningún valor que reemplazar y preguntar por nada es el cuadro que se
+aprende a cerrar sin leer—. `_simpPisarFEVIOK` **no se toca**: sus dos llamadores de tandas
+anteriores siguen con su conducta.
+
+**Lo encontró el barrido y no la lectura**, y lo cubren las siete condiciones del bloque (H) de
+TC-1119 más las mutaciones 32, 33 y 34.
+
+### L22-k · Dos mutaciones estaban mal apuntadas y una era equivalente
+
+La **11** atacaba la **nota chica** y no el círculo, así que no hacía lo que su rótulo decía; medir
+por qué sobrevivía destapó el defecto de **L22-l**. La **20** le ponía `f[9]` a la fila del FAC y
+nada más, y sin par declarado `_medCircEstado` devuelve `null` y el círculo **no se dibuja**: era
+**equivalente**. Las dos están reapuntadas con su lápida en `scripts/_mut_l22.py`, y el barrido pasó
+de **31 a 36** mutaciones.
+
+### L22-l · `ai_vol` no tiene campo de método, y un monoplano cargado ahí es indistinguible
+
+La fila de **una sola ventana** del volumen de la AI pasó a llevar su círculo, porque la orden pide
+«mismo patrón que Simpson» y medido la fila del Simpson con una sola vista sale **con** el suyo. La
+cursiva y el «falta la otra ventana apical» se quedan.
+
+⚠️ **LO QUE ESO DESTAPA, Y ES PARA MAICOL:** `ai_vol` **no tiene** un campo de método, así que un
+volumen monoplano cargado ahí es **indistinguible** de un biplano en el informe firmado, y
+`aiVolClasificar` lo gradúa con las bandas del **biplano** sobre el indexado. Es el **paralelo
+exacto** de la PARADA del lote 17, que para el Simpson se cerró agregando una opción a `fevi_met`;
+acá la orden prohíbe campos nuevos.
+
+**Las tres salidas, con lo que cuesta cada una:** (1) dejarlo así y que el globo lo diga —cero
+código, el riesgo queda—; (2) un campo de método para la AI —lo que la orden prohíbe—; (3) que el
+círculo de una monoplanar **avise** al cargar, con una oración en su toast —una línea, sin campos
+nuevos—. **Lo decide él.**
+
+### L22-m · El lote 21 nunca tuvo su sección en «Estado vigente» de `CLAUDE.md`
+
+Censado al cerrar este lote: `CLAUDE.md` publica el lote 21 **sólo** en el renglón de tamaño —sus
+dos líneas, con el sello, el md5 y el reparto del diff— y la sección «Estado vigente» arranca
+directamente en el **lote 20**. O sea que el relato de qué hizo el lote 21, qué midió y qué trampa
+pagó **no está en ninguna parte de ese archivo**.
+
+Lo que sí está: su bloque en `docs/REGISTRO_TANDAS.md` y lo que dejó en `docs/PENDIENTES.md`. **No
+se reconstruyó** —sería escribir de memoria el relato de una tanda que no corrí, que es exactamente
+lo que esta casa prohíbe— y queda dicho para que la próxima sesión no lo lea como si el lote 21 no
+hubiera existido.
+
+⚠️ **Y «Estado vigente» sigue sin mudarse a `docs/archivo/`**, por trigésima cuarta tanda seguida y
+se declara en vez de dejarlo pasar: la orden acotaba a cinco tareas y no la pedía. `CLAUDE.md` pesa **1,01 MB**
+—medido con `wc -c` al cerrar—. Lo que hay que mudar hoy es todo lo anterior al **lote 20**.

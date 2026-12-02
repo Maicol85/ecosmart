@@ -5619,3 +5619,50 @@ nombraba el momento del paso 2 y se corrige; cada paso dice qué cuadro buscar y
 `docs/mapa/l20-visor-oculto.md`; las fichas, en `docs/mapa/tests-fichas-1107.md`; la fuente, en
 `docs/fuentes/FUENTES.md` → «El lote 20»; los pasos de prueba, en
 `docs/GUIA_PRUEBA_LOTE_POST_PR13.md` → **L20-1** a **L20-5**.
+
+---
+
+## Lote 22 (2026-12-02) — el Simpson LEAN, el volumen de la AI y los treinta y tres pares declarados
+
+Sello **`v20261202-0229`**, md5 **`d085e9a4`**, **201.611** líneas. Línea base **`d71119c`** (cierre
+del lote 21). Cinco commits: uno por tarea con código y el de cierre.
+
+**TAREA 1 — el Simpson LEAN.** El espejo del lote 19 **se retira** —clonaba el panel entero en cada
+columna, así que cada copia traía la tabla completa: con dos vistas, la tabla dos veces y el valor
+del biplano cuatro—. Hoy los tres paneles de resultado se quedan **en el medio** y cada columna
+recibe una **fila propia** con la medición de **su** vista. La tabla del medio lleva **tres** filas
+—A4C, A2C y Biplano— cada una con un **círculo de terna** que escribe VDFVI, VSFVI, FEVI y el
+método, por el **único** escritor que ya existía. La exclusividad y la sincronía salen **gratis** de
+que el estado es **derivado** y las tres filas apuntan a los mismos tres campos. Salen el
+encabezado duplicado, el cartel «Es monoplanar» y los **dos** botones de integrar. `fevi_met` gana
+la opción **«Simpson monoplano»**, que es lo que cierra la **PARADA del lote 17**.
+
+**TAREA 2 — el volumen de la AI.** Mismo patrón y **sin ningún mecanismo nuevo**: el volumen de la
+AI es **un** número, así que alcanzan tres claves de visor que resuelvan al mismo campo. El círculo
+va en las **tres** filas; el indexado no lleva uno; la clasificación sigue saliendo del **biplano**.
+Y la fila de **una sola ventana** lleva su círculo, que se corrigió al cerrar el lote: el guardia
+que lo escondía se justificaba con «es el mismo criterio que el parcial del Simpson» y era **falso**.
+
+**TAREA 3 — los 33 pares declarados.** `_medAppCampo` pasa a consultar **cuatro** fuentes y no tres:
+la nueva va **última**, así que ninguna clave con par pierde el suyo. Cierra **P13-e**, las treinta
+filas de clase B sin enlace, cuya causa era que el par se leía de las tablas de **bandas**, que
+exigen que el campo tenga un rango. **Cero bandas, cero cortes y cero rangos movidos.** Las cuatro
+**áreas** pasan a la misma tabla con su círculo en `f[9]`; el **VTI mitral** se abre en **dos**
+filas, pulsado y CW, con el gradiente medio y el AVM por continuidad colgando del **CW**, que es el
+dueño que `calcEM` ya usa.
+
+**TAREA 4 — remedir.** El mecanismo **ya existía**; lo que se hizo es verificar que también funciona
+en una fila nueva de clase B. Ctrl/Cmd+Z queda evaluado y **no** implementado (**L22-c**).
+
+**TAREA 5 — imágenes y videos.** Una imagen de **un cuadro** deja de mostrar la barra de reproducir
+—lo decide el **conteo de cuadros** y no la marca de fija, y las flechas de **cineloop** se
+quedan—. La ✕ de la biblioteca **sí borraba**: el defecto era que la de arriba sacaba del PDF **en
+silencio**, y ahora lo dice con la frase que su familia ya usaba. El **🎞** del cineloop y la
+**estrella por slot** son intencionales y quedan, con el `title` diciendo por qué.
+
+**Cobertura:** TC-1119 a TC-1126, los ocho cayendo 0/8 contra `d71119c`.
+
+**Lo declarado:** `docs/PENDIENTES.md` → **L22-a** a **L22-l**. El mapa, en
+`docs/mapa/l22-simpson-lean-circulos.md`; las fichas, en `docs/mapa/tests-fichas-1119.md`; los pasos
+de prueba, en `docs/GUIA_PRUEBA_L22.md`; el barrido, en `scripts/_mut_l22.py`; el insertador de
+casos con su guardián, en `scripts/_casos_l22.py`.

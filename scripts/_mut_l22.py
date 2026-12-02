@@ -126,12 +126,13 @@ MUT = [
  # SOBREVIVIO siendo EQUIVALENTE -medido: `_medAppCampo('area.fac')` devuelve null, asi que
  # `_medCircEstado` devuelve null y el circulo NO se dibuja-. Para que haga lo que su rotulo dice
  # tiene que declarar tambien el PAR, que es lo que esta version hace.
- ('20 DE MAS: la fila del FAC gana su par declarado y su circulo', 'TC-1122',
-  "  'area.vds':'vd_area_s'              // Area VD telesistolica (cm2) <-> cm2",
-  "  'area.vds':'vd_area_s',             // Area VD telesistolica (cm2) <-> cm2\n  'area.fac':'vd_fac'                 // MUTADA: el FAC, que la app calcula"),
- ('20b y la fila del FAC lo consume', 'TC-1122',
+ # VA EN UNA SOLA MUTACION Y NO EN DOS, y lo dijo el barrido: partida, cada mitad es EQUIVALENTE
+ # -el par declarado sin que la fila lo consuma no dibuja nada, y la fila con `f[9]` sin par declarado
+ # tampoco, porque `_medAppCampo('area.fac')` devuelve null y `_medCircEstado` corta ahi-. El circulo
+ # del FAC necesita las DOS cosas, asi que la mutacion las aplica juntas.
+ ('20 DE MAS: la fila del FAC gana circulo, reusando el par de la fila de arriba', 'TC-1122',
   "    if (F) fil.push(['FAC VD (%)', F.fac.toFixed(0), '%', null, false, null, null, 'calculada']);",
-  "    if (F) fil.push(['FAC VD (%)', F.fac.toFixed(0), '%', null, false, null, null, 'calculada', null, 'area.fac']);"),
+  "    if (F) fil.push(['FAC VD (%)', F.fac.toFixed(0), '%', null, false, null, null, 'calculada', null, 'area.ai']);"),
  ('21 el valor de un area deja de filtrar por su estructura: las cuatro leen la ultima', 'TC-1122',
   "      (_medAreas || []).forEach(a2 => { if (a2 && a2.est === k && a2.cm2 != null) v = a2.cm2; });",
   "      (_medAreas || []).forEach(a2 => { if (a2 && a2.cm2 != null) v = a2.cm2; });"),
