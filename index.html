@@ -130053,8 +130053,17 @@ function igImgLlenarMes(grupo) {
        nada que ir a buscar después. */
     if (it.loop) {
       b.dataset.igCine = String(it.cineId || '');
+      /* ══ LOTE 22 - TAREA 5 (c) - EL CINELOOP DICE POR QUE NO LLEVA ESTRELLA ═══════════════
+         /!\ LA FALTA DE LA ESTRELLA ES **POR DISEÑO** Y NO UN DEFECTO, y esta medido: se guarda
+         por SLOT con `CeiboImg.marcar(uuid, idx, …)` y un cineloop entra con `idx: -1`, o sea que
+         no hay slot donde escribirla. Lo dice el comentario de esta misma rama desde P9 (4.1). Un
+         video en un SLOT —un MP4— si la tiene: pasa por la rama de abajo, y la sonda lo midio.
+         Lo que faltaba es que la pantalla lo DIJERA: el medico tocaba donde esta la estrella de
+         las fijas y no pasaba nada, sin una palabra. Va en el `title` de la celda, que es donde ya
+         vive lo que esa celda es. Ni un campo nuevo ni una regla nueva. */
       b.title = 'Cineloop · ' + (it.cuadros || 0) + ' cuadros' +
-                (it.bytes ? ' · ' + dstMB(it.bytes) : '') + ' · ' + quien;
+                (it.bytes ? ' · ' + dstMB(it.bytes) : '') + ' · ' + quien +
+                ' · La estrella de interés es de las imágenes fijas: un cineloop no la lleva.';
       b.setAttribute('aria-label', 'Abrir el cineloop de ' + quien);
       /* ⚠️ P9 · 4.1 · EL POSTER SE PINTA AL ENTRAR EN LA VISTA, igual que una fija. Hasta hoy se
          le ponia el `src` a los 57 de golpe al abrir la galeria: cada uno es un dataURL que el
@@ -145877,6 +145886,19 @@ function infMinQuitarCaptura(i) {
   if (typeof imgMarcarEditado === 'function') imgMarcarEditado();
   if (typeof imgRender === 'function') { try { imgRender() } catch (e) {} }
   infMinPintar();
+  /* ══ LOTE 22 - TAREA 5 (a) - ESTA ✕ NO DECIA NADA, Y ES LO QUE SE LEE COMO «NO BORRA» ═══════
+     /!\ HAY DOS ✕ ROJAS IDENTICAS EN LA MISMA PANTALLA Y HACEN COSAS DISTINTAS, medido: las dos
+     miden 22 px, las dos son `var(--red)`, las dos dicen «✕» y las dos van arriba a la derecha de
+     su miniatura. La de la grilla de ARRIBA saca del PDF y la imagen SIGUE en la biblioteca de
+     abajo; la de la biblioteca elimina, con su cartel de confirmacion. Lo unico que las
+     distinguia es el `title`, que en una pantalla tactil no se ve nunca.
+     Asi que al apretar esta, la imagen desaparece de la grilla de arriba y sigue abajo, SIN QUE
+     NADA LO DIGA: desde donde el medico mira, «la ✕ no borra».
+     /!\ Y ERA LA UNICA DE SU FAMILIA EN SILENCIO: `imgPdfTodas` avisa «🗂 N imagen(es) fuera del
+     PDF — siguen en la biblioteca» para el gesto de a varias, y la pastilla «✓ EN EL PDF» de cada
+     miniatura tambien. Lo que se agrega es ESA MISMA frase para una, no un texto nuevo. */
+  if (typeof toast === 'function')
+    toast('🗂 1 imagen fuera del PDF — sigue en la biblioteca, abajo. Para eliminarla, usá su ✕ de ahí.');
 }
 window.infMinQuitarCaptura = infMinQuitarCaptura;
 function infMinReincluir(i) {
@@ -153913,6 +153935,27 @@ function _cineCargarLoop() {
   const pv = q('cine-prev'), nx = q('cine-next');
   if (pv) pv.style.display = D.loops.length > 1 ? '' : 'none';
   if (nx) nx.style.display = D.loops.length > 1 ? '' : 'none';
+  /* ══ LOTE 22 - TAREA 5 (b) - UNA IMAGEN FIJA NO MUESTRA LA BARRA DE REPRODUCIR ════════════
+     /!\ MEDIDO ANTES DE TOCAR NADA: con un archivo de UN cuadro la barra salia entera —el boton
+     «▶ Reproducir», el deslizador, el contador «1 / 1» y las dos flechas de cuadro—, o sea cuatro
+     controles que no pueden hacer nada. Y pasaba igual con la marca `esFija` puesta, que es el
+     camino de una imagen de la biblioteca.
+     /!\ LO QUE DECIDE ES EL CONTEO DE CUADROS Y NO LA MARCA `esFija`, y es a proposito: esa marca
+     la pone `_cineAbrir` desde un REGISTRO (`_vEsFija`), asi que un DICOM de un solo cuadro
+     abierto del pendrive no la trae y seguia mostrando la barra. Un cuadro es un cuadro, venga
+     por donde venga. `L.cuadros` es el mismo numero que el contador publica dos lineas arriba.
+     /!\ LAS FLECHAS DE **CINELOOP** NO SE TOCAN, y es la diferencia que importa: una importacion
+     puede traer VARIAS imagenes fijas, y esas flechas son la unica forma de pasar de una a la
+     otra. Lo que se esconde es lo de NAVEGAR DENTRO de un cuadro, que es lo que no existe. */
+  const _unCuadro = !(L.cuadros > 1);
+  ['cine-play', 'cine-slider', 'cine-num', 'cine-fprev', 'cine-fnext'].forEach(function (id) {
+    const e2 = q(id);
+    if (e2) e2.style.display = _unCuadro ? 'none' : '';
+  });
+  /* El racimo de las dos flechas de cuadro se esconde entero: vacio deja su caja de 44 px sobre
+     la esquina de la imagen, que es un blanco que invita a tocar y no hace nada. */
+  const _br = q('cine-imgbr');
+  if (_br) _br.style.display = _unCuadro ? 'none' : '';
   /* ⚠️ EL `cineIr(0)` VIVE ADENTRO DE `_cineRecorteMedir`, y no acá. Es quien decide CUÁNDO se
      pinta el primer cuadro: en cuanto el recorte esté, o al vencer el plazo. Dejar además uno
      acá pintaría dos veces —una sin recorte y otra con— que es justo el salto que esto evita. */
