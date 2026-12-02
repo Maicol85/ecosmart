@@ -5666,3 +5666,62 @@ silencio**, y ahora lo dice con la frase que su familia ya usaba. El **🎞** de
 `docs/mapa/l22-simpson-lean-circulos.md`; las fichas, en `docs/mapa/tests-fichas-1119.md`; los pasos
 de prueba, en `docs/GUIA_PRUEBA_L22.md`; el barrido, en `scripts/_mut_l22.py`; el insertador de
 casos con su guardián, en `scripts/_casos_l22.py`.
+
+---
+
+## Lote 23 (2026-12-02) — la tarjeta «Datos para el ecógrafo», el panel «Comprobar la conexión» y los cuatro «?»
+
+**Línea base:** `8913fe4`, el cierre del lote 22 y a la vez `origin/main`.
+**Qué cierra:** los **tres pedidos que faltaban** del contrato 1.5 de CeiboLink —§Q1, §Q2 y el
+pedido 4 del handoff—. El pedido 3, el aviso del cine, lo cerró el lote 21. **L21-e queda cerrado.**
+
+**De dónde sale:** la prueba del **30/11/2026** en el hospital. Configurar el cable llevó **una
+hora** porque los números hay que saberlos de antemano, y cuando no llegaba nada el síntoma era
+siempre el mismo —una lista vacía— sin forma de saber por qué.
+
+**TAREA 0 — el pre-chequeo corrigió una premisa de la orden.** «El mecanismo de versión del lote 21
+se decide por el número menor» es **falso para EcoSmart**: ese lote usó la **comparación estricta de
+los campos nuevos**, y el comparador por número menor vive en el **conector falso**, que es otro
+programa. En EcoSmart lo único que había era `_clnkVersionVieja`, por prefijo `'1.0.'`. **Hubo que
+escribir el comparador**, y queda como un solo dueño: `clnkVerNum` → `_clnkVerNum` → `clnkEs15()`.
+`clnkPedir` **sí** era el dueño único de los pedidos, y se reusó.
+
+**TAREA 1 — los dos bloques (§Q1).** «La dirección del ecógrafo» y «Adónde manda el ecógrafo», cada
+uno con su botón de copiar que pone **un renglón por dato con su rótulo**, y **uno por dirección**:
+`ecografo` y `destino` viven **dentro** de cada elemento de `direcciones`, así que con el cable y el
+Wi-Fi son dos pares, cada uno con su rótulo y **su propia calle**. La **fila de chips de arriba no
+se tocó**. Con `ecografo` en `null` el primer bloque **no se dibuja Y SE DICE POR QUÉ**, con el
+motivo que corresponde en los **dos** casos que esta página puede distinguir sola. `enlace` en
+`false` **apaga** sin esconder ni deshabilitar el botón; en `null` **no apaga nada**.
+
+**TAREA 2 — el panel (§Q2).** Los seis pasos en el orden recibido, con su resumen arriba, su detalle
+en chico y las viñetas **sólo** donde no están vacías; el trabado destacado. **Y su mitad más
+importante:** el `no_se_sabe` se dibuja con un **«?» gris**, **no** lleva el color de la falla y
+**se cuenta aparte** —«4 de 6 bien · 1 falta · 1 no se pudo medir»—. **Cero pedidos automáticos**,
+medido envolviendo `fetch` y esperando dos vueltas del sondeo. El botón está en la cabecera **y** en
+el cartel de «CeiboLink no responde», y los tres fallos —404, 401 y la red— tienen cada uno su
+mensaje en criollo.
+
+**TAREA 3 — los cuatro «?».** El ping, el código, la cuarentena y la puerta de enlace, con los
+textos del mapa de problemas del conector **reescritos en criollo y en descriptivo**, sin nombrar
+una guía ni un documento. Usan el mecanismo que la app ya tiene y **ninguno lleva `title`**.
+
+**TAREA 4 — la compuerta.** Las tres piezas se dibujan **sólo** con un puente **1.5 o más**, por el
+**número menor** y no por la cadena: ya hay **dos** puentes 1.5 publicados y el **1.5.1** es el que
+el médico va a instalar. Contra un **1.4.0** no se dibuja nada nuevo —**ni escondido**— y **no se
+pide la ruta nueva**, ni siquiera apretando el botón a mano.
+
+⚠️ **UN DEFECTO PROPIO QUE DESTAPÓ UN CASO MADURO Y SE ARREGLÓ EN EL PRODUCTO.** La primera versión
+dejaba dos de los «?» escondidos con `display:none` y **TC-535** salió rojo: ese caso exige que todo
+globo con la clase `vinfo-btn-44` mida **44×44**, y un botón escondido mide **0×0**. El caso tiene
+razón, así que los dos se **crean y se destruyen** en su ranura. Con eso **TC-535 pasa sin
+adaptarlo** y la compuerta quedó **más fuerte**.
+
+**Cobertura:** TC-1127 a TC-1133, los siete cayendo **0/7** contra `8913fe4` con el mismo archivo de
+casos, **por condición y ninguno por excepción**. **TC-471 y TC-500** adaptados por el conteo de
+globos (173 → **177**), los dos cayendo también contra la base.
+
+**Lo declarado:** `docs/PENDIENTES.md` → **L23-a** a **L23-i**, con **L21-e CERRADO**. El mapa, en
+`docs/mapa/l23-datos-ecografo-comprobacion.md`; las fichas, en `docs/mapa/tests-fichas-1127.md`;
+los pasos de prueba contra el puente real, en `docs/GUIA_PRUEBA_L23.md`; la sonda, en
+`scripts/_probe_l23.mjs` con su cuerpo aparte; el barrido, en `scripts/_mut_l23.py`.

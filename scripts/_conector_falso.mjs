@@ -785,9 +785,23 @@ function escenarioDeFabrica() {
     conexion: {
       puerto_dicom: 4242,
       aet_puente: 'PUENTE',
+      /* ⚠️ LOS TRES CAMPOS DE §Q1 VAN EN EL ESCENARIO Y LOS BORRA LA RUTA con un puente
+         anterior a la 1.5, que es la misma forma con que `tipo`, `enlace` y
+         `carpeta_compartida` se publican detras de la 1.3: asi una sola sonda mide las dos
+         compatibilidades sin dos falsos.
+         ⚠️ LA NOTA TRAE MARCADO ADENTRO A PROPOSITO —`<b>` y un `&`— por el mismo motivo que
+         la ruta de la carpeta compartida y el apodo del equipo: es texto que escribe el puente
+         y si alguna vez se dibuja con `innerHTML`, se ve. El texto real del puente es el que
+         el contrato publica; este agrega los dos caracteres que la prueba necesita. */
       direcciones: [
         { direccion: '192.168.1.23', interfaz: 'en7', probable: true,
-          tipo: 'cable', enlace: true },
+          tipo: 'cable', enlace: true,
+          mascara: '255.255.255.0',
+          ecografo: { ip: '192.168.1.24', mascara: '255.255.255.0', puerta: '192.168.1.23',
+                      nota: 'La puerta de enlace <b>solo</b> hace falta si el ecografo no te deja ' +
+                            'guardar sin ella: pone la direccion de esta computadora. No es una ' +
+                            'salida a internet & no hace falta ningun router.' },
+          destino: { aet: 'PUENTE', puerto: 4242, direccion: '192.168.1.23' } },
       ],
       aviso: null,
       /* ⚠️ LA RUTA Y EL USUARIO SALEN DE UN ARCHIVO QUE ESCRIBE UNA PERSONA, y el contrato dice
@@ -813,6 +827,44 @@ function escenarioDeFabrica() {
     borradas: [],              // los ids que EcoSmart descarto
 
     ajustes: { horas_retencion: 24, aet_puente: 'PUENTE' },
+
+    /* ══ §Q2 · LOS SEIS PASOS DE LA COMPROBACION ══════════════════════════════════
+       DE FABRICA TRAE LOS TRES ESTADOS A LA VEZ, que es el caso que la pantalla tiene que saber
+       dibujar distinto: cuatro en «si», uno en «no» y uno en «no_se_sabe». Los dos casos reales
+       del «no_se_sabe» que el contrato declara son el firewall en Mac y los intentos de conexion
+       vistos desde afuera del programa; aca es el firewall.
+       `resumen`, `todo_bien` y `trabado` se DERIVAN en `sincronizar` y no se escriben a mano:
+       con los tres sueltos, una prueba podria medir un panel que dice «todo bien» con un paso en
+       «no», que es justo lo que el contrato promete que no pasa.
+       ⚠️ UN `detalle` TRAE MARCADO ADENTRO, por lo mismo que la nota de §Q1. */
+    comprobacion: {
+      pasos: [
+        { clave: 'programa_corriendo', titulo: 'CeiboLink esta andando', estado: 'si',
+          detalle: 'El programa contesta en esta computadora.', que_hacer: [] },
+        { clave: 'vinculado', titulo: 'EcoSmart esta vinculado', estado: 'si',
+          detalle: 'Este navegador ya tiene autorizacion.', que_hacer: [] },
+        { clave: 'direccion_del_cable', titulo: 'La computadora tiene una direccion usable',
+          estado: 'si', detalle: 'La direccion 192.168.1.23 <b>del cable</b> sirve & esta fija.',
+          que_hacer: [] },
+        { clave: 'puerta_4242', titulo: 'El puerto 4242 esta escuchando', estado: 'no_se_sabe',
+          detalle: 'El puerto escucha, pero en esta computadora no hay ninguna regla de firewall ' +
+                   'que se pueda consultar.', que_hacer: [] },
+        { clave: 'el_ecografo_toco_la_puerta', titulo: 'El ecografo llego hasta CeiboLink',
+          estado: 'no',
+          detalle: 'Ningun equipo se presento desde que arranco CeiboLink.',
+          que_hacer: [
+            'En el ecografo, el destino tiene que ser la direccion 192.168.1.23 (la del cable), ' +
+            'puerto 4242, y el nombre del destino (AE) tiene que ser PUENTE.',
+            /* ⚠️ UNA VINETA CON MARCADO ADENTRO, a proposito y por el mismo motivo que la nota
+               de §Q1 y el detalle de arriba: si alguna vez se dibuja con `innerHTML`, se ve. Lo
+               destapo el barrido de mutaciones, cuya mutacion 23 sobrevivia porque NINGUNA
+               vineta de la escena traia marcado —una mutacion que no se puede observar no
+               prueba nada—. */
+            'No te guies por el ping: que de error es <b>NORMAL</b> & no dice nada.' ] },
+        { clave: 'llego_una_imagen', titulo: 'Llego alguna imagen', estado: 'si',
+          detalle: 'Hay 3 imagenes esperando.', que_hacer: [] },
+      ],
+    },
   };
 }
 
@@ -897,6 +949,22 @@ function sincronizar(S) {
   /* ⚠️ `bytes_usados` NO se deriva, y es a proposito: el aviso de espacio de EcoSmart se prueba
      fijando ese numero cerca del tope, y una derivada de tres DICOM sinteticos de 570 bytes no
      llega nunca. Se escribe por `/_control`, que es para lo que esa ruta esta. */
+  /* ══ §Q2 · LOS TRES DERIVADOS, Y NO SE ESCRIBEN A MANO ═══════════════════════════
+     `todo_bien` es `true` SOLO si los seis estan en «si» —un «no_se_sabe» lo deja en `false` a
+     proposito, para que un panel verde signifique que se midio todo— y `trabado` es la clave del
+     PRIMER «no», o la cadena vacia. Un «no_se_sabe» NO pone `trabado`: no hay nada que arreglar.
+     Derivarlos aca es lo que impide que un caso arme un escenario imposible. */
+  if (S.comprobacion && Array.isArray(S.comprobacion.pasos)) {
+    const ps = S.comprobacion.pasos;
+    const prim = ps.filter(p => p && p.estado === 'no')[0] || null;
+    S.comprobacion.todo_bien = ps.length > 0 && ps.every(p => p && p.estado === 'si');
+    S.comprobacion.trabado = prim ? String(prim.clave) : '';
+    S.comprobacion.resumen = prim
+      ? ('Lo primero que falta: \u00ab' + String(prim.titulo) + '\u00bb.')
+      : (S.comprobacion.todo_bien
+          ? 'Todo medido y todo bien.'
+          : 'No falta nada, pero hay algo que no se pudo medir.');
+  }
   return S;
 }
 
@@ -1098,7 +1166,7 @@ export function servirConectorFalso(opciones) {
         }
 
         /* ── Desde aca, todo exige token ── */
-        const pideToken = /^\/v1\/(desvincular|equipos|ajustes|conexion|imagenes)/.test(url);
+        const pideToken = /^\/v1\/(desvincular|equipos|ajustes|conexion|imagenes|comprobacion)/.test(url);
         if (pideToken) {
           if (S.tokenInvalido || !conToken) {
             err(rq, 401, 'no_autorizado', 'No autorizado.'); return;
@@ -1126,13 +1194,34 @@ export function servirConectorFalso(opciones) {
           }
           /* El `tipo`, el `enlace` de cada direccion y `carpeta_compartida` son de la 1.3
              (§P7): contra un puente 1.1 la pantalla tiene que poder dibujar igual sin ellos. */
-          if (es13(S)) { json(rq, 200, S.conexion); return; }
+          /* Los tres campos de §Q1 son de la 1.5: con un puente 1.4.0 la pantalla tiene que
+             poder dibujar igual sin ellos, y eso es lo que mide el bloque de compatibilidad. */
+          if (es13(S)) {
+            if (es15(S)) { json(rq, 200, S.conexion); return; }
+            const c15 = Object.assign({}, S.conexion);
+            c15.direcciones = (S.conexion.direcciones || []).map(x => {
+              const c = Object.assign({}, x);
+              delete c.mascara; delete c.ecografo; delete c.destino;
+              return c;
+            });
+            json(rq, 200, c15);
+            return;
+          }
           const cx = Object.assign({}, S.conexion);
           delete cx.carpeta_compartida;
           cx.direcciones = (S.conexion.direcciones || []).map(x => {
             const c = Object.assign({}, x); delete c.tipo; delete c.enlace; return c;
           });
           json(rq, 200, cx);
+          return;
+        }
+
+        /* ── §Q2 comprobacion — RUTA NUEVA de la 1.5, con token ──
+           ⚠️ CON UN PUENTE ANTERIOR DA 404, que es lo que el contrato §7 dice que pasa con una
+           ruta que no existe, y es exactamente lo que EcoSmart tiene que NO pedir. */
+        if (esM('GET', /^\/v1\/comprobacion$/)) {
+          if (!es15(S)) { err(rq, 404, 'no_encontrado', 'No encontrado.'); return; }
+          json(rq, 200, S.comprobacion);
           return;
         }
 

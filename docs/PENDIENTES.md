@@ -130,6 +130,16 @@ por palabra, y lo fija TC-1113 contra `_clnkCinePesos(0)`.
 **Si el médico prefiere el ejemplo fijo**, es una línea: `_clnkCinePesos` devuelve siempre su rama
 sin bytes. Lo decide él.
 
+### L21-e · [CERRADO POR EL LOTE 23, 2026-12-02] Lo que el lote 21 NO hizo de la 1.5
+
+**Los tres que faltaban los cerró el lote 23**, y queda su medición: el **PEDIDO 1** (los dos
+bloques de §Q1, con `mascara`, `ecografo` y `destino`), el **PEDIDO 2** (el panel
+«Comprobar la conexión», `GET /v1/comprobacion`, con los seis pasos y sus tres estados —y con su
+mitad más importante: el `no_se_sabe` que **no** se dibuja como ✗—) y los **otros tres «?»** del
+PEDIDO 4. El mapa es `docs/mapa/l23-datos-ecografo-comprobacion.md` y los casos TC-1127 a TC-1133.
+
+Lo que sigue es el texto original del lote 21, que es el registro de lo que esa tanda midió:
+
 ### L21-e · Lo que esta tanda NO hizo de la 1.5, para que no se espere
 
 El handoff tiene **cuatro** pedidos y esta tanda cerró **uno** —el 3, el del cine— más la mitad del
@@ -22110,3 +22120,155 @@ hubiera existido.
 ⚠️ **Y «Estado vigente» sigue sin mudarse a `docs/archivo/`**, por trigésima cuarta tanda seguida y
 se declara en vez de dejarlo pasar: la orden acotaba a cinco tareas y no la pedía. `CLAUDE.md` pesa **1,01 MB**
 —medido con `wc -c` al cerrar—. Lo que hay que mudar hoy es todo lo anterior al **lote 20**.
+
+---
+
+## Lote 23 (2026-12-02) — la tarjeta en dos bloques, el panel de comprobación y los cuatro «?»
+
+### L23-a · Lo que NO se pudo probar, y lo hará Maicol en el hospital
+
+Todo lo de esta tanda se midió contra el **conector falso** del arnés, con datos **sintéticos**. Lo
+que necesita el puente **real 1.5.1** o un **ecógrafo real** queda sin probar, y está en
+`docs/GUIA_PRUEBA_L23.md`:
+
+- **Si la dirección que el puente sugiere para el ecógrafo está libre de verdad.** El contrato lo
+  declara (§6 y §Q1): el puente **mira su propia máquina** y no sale a la red a preguntar. Si en esa
+  calle hay otra máquina con esa dirección, hay que elegir otra a mano. **EcoSmart no puede saberlo
+  y no lo afirma.**
+- **Si la puerta de enlace hace falta en ese equipo.** Depende del modelo —el SonoScape E2 no deja
+  guardar sin ella, medido; el VINNO sí—, y por eso va con la nota del puente al lado y no como un
+  campo obligatorio.
+- **Qué dicen los seis pasos con un ecógrafo de verdad del otro lado**, y si alguno viene en
+  `no_se_sabe` donde debería venir medido.
+- **Los textos del puente**: `detalle` y `que_hacer` se muestran **tal cual**. Si alguno está mal,
+  se arregla **del lado del conector** y no en EcoSmart.
+
+### L23-b · Con router en el medio, el bloque del ecógrafo depende de la máscara y lo decide el PUENTE
+
+La orden pregunta si con router (y no cable directo) el puente propone una dirección para el
+ecógrafo o si ese bloque queda sin dibujar. **La respuesta está en el contrato y no en EcoSmart:**
+
+`ecografo` viene `null` en **tres** casos, y los tres los decide el puente —§Q1—: **sin máscara**,
+en una **169.254.x.x** y en una **calle sin lugar para dos máquinas** (una /31 o una /32).
+
+Con un router normal, la interfaz recibe su dirección **y su máscara** por DHCP, así que el puente
+**sí** propone una —la convención de la `.11`, o el siguiente número— y **los dos bloques se
+dibujan**. Lo que **no** puede saber es si esa dirección está ocupada, que es **L23-a**.
+
+**Lo que esta app hace con cada caso está medido** y lo fija TC-1128. **Lo que falta medir es qué
+máscara le da el sistema a esa interfaz en la red del hospital**, que es lo que decide si el bloque
+sale.
+
+### L23-c · El «?» del código y el de la cuarentena van detrás de la compuerta, y podrían no ir
+
+Los cuatro «?» son **textos fijos** y **ninguno necesita una ruta**: el del código y el de la
+cuarentena funcionarían igual contra un puente 1.4.0.
+
+**Van detrás de la compuerta igual**, y es por la letra de la orden: «con 1.4.0 **nada nuevo en
+pantalla**». Un globo de texto fijo igual es algo nuevo. Lo fija TC-1132 (a5).
+
+**Si el médico prefiere que esos dos estén siempre**, es sacarles la compuerta: dos líneas, y TC-1132
+(a5) se da vuelta.
+
+### L23-d · El panel de comprobación no se plega: el paso trabado se DESTACA
+
+El contrato dice que el paso cuya clave es `trabado` «conviene mostrarlo **abierto**». En esta
+maqueta **los seis pasos se ven enteros**, con su detalle y sus viñetas, así que no hay nada que
+plegar: lo que se hace es **destacarlo** con su fondo propio, que es lo que ese pedido quiere decir
+acá.
+
+**Si el médico quiere los pasos plegados** —con el trabado abierto y los otros cinco cerrados—, es
+un `<details>` por paso con el mismo molde que los tres plegables de la tarjeta. Lo decide él.
+
+### L23-e · Los campos del contrato que quedaron SIN DIBUJAR, y por qué
+
+De §Q1 y §Q2 **se dibuja todo**, salvo esto:
+
+| campo | por qué |
+|---|---|
+| `direcciones[].interfaz` | **ya se dibujaba**, en el chip de arriba («conexión «en7»»). No se repite en el bloque: ahí el rótulo que sirve es `cable` / `Wi-Fi`, que es el que el médico puede seguir |
+| `direcciones[].probable` | **ya se dibujaba** en el chip («CeiboLink sugiere ésta»). **No** se repite en los bloques a propósito: §Q1 y el handoff dicen que la página **no elige**, y repetir la sugerencia al lado de la instrucción se lee como que eligió |
+| `direcciones[].mascara` | se dibuja **dentro** del bloque del ecógrafo, que es donde el médico la necesita: es la máscara que le pone **al equipo**. No se dibuja como dato suelto de la computadora |
+| `comprobacion.todo_bien` | se usa para el **color** del resumen. **No** se dibuja como un sí/no, porque el conteo de los tres grupos dice más —un panel con un `no_se_sabe` tiene `todo_bien` en `false` y **no** tiene ninguna falla— |
+
+### L23-f · Lo que el puente NO va a hacer, y queda dicho para que no se espere
+
+Del handoff, textual:
+
+- **Convertir AVI, WMV y TIF** (los que exporta el SonoScape a carpeta): no es una sintaxis de
+  transferencia sino otro formato de archivo. Sigue siendo **EC6-b** y sigue sin construirse.
+- **Elegir cuál de dos cables va al ecógrafo**: no hay forma de saberlo. La página muestra los dos
+  rotulados y deja elegir, que es lo que esta tanda hizo.
+- **Decir si una dirección sugerida está libre de verdad**: es **L23-a**.
+
+### L23-g · Un defecto propio que destapó un caso maduro, y se arregló en el PRODUCTO
+
+La primera versión dejaba los dos «?» de ranura **escondidos** en el marcado con `display:none`, y
+**TC-535** salió rojo: ese caso exige que **todos** los globos con la clase `vinfo-btn-44` midan
+**44×44** y no tapen a ningún vecino, y un botón con `display:none` heredado mide **0×0**.
+
+**El caso tiene razón** —un área táctil de cero no es un área táctil— así que se arregló del lado del
+producto: los dos globos **se crean y se destruyen** en su ranura (`cfg-clnk-ping-slot` y
+`cfg-clnk-codigo-slot`) en vez de esconderse. Con eso **TC-535 pasa sin adaptarlo**, y la compuerta
+quedó **más fuerte**: decide si el nodo **existe**, así que contra un puente 1.4.0 no hay nada nuevo
+en el documento **ni escondido**.
+
+### L23-h · Dos premisas de la orden que no se reprodujeron
+
+1. **«El mecanismo de versión del lote 21 se decide por el número menor de `GET /v1/estado`»** es
+   **falso para EcoSmart**. El lote 21 **no** usó ninguna compuerta de versión: usó la **comparación
+   estricta de los campos nuevos** —`se_puede_reproducir !== false`, `arreglo_disponible === true`—,
+   que es más robusta y está documentada con su motivo. El comparador por número menor **sí** existe,
+   pero en el **conector falso** (`scripts/_conector_falso.mjs`, la función `menor`), que es otro
+   programa. En EcoSmart lo único que había era `_clnkVersionVieja`, por prefijo `'1.0.'`.
+   **Hubo que escribir el comparador**, y queda como **un solo dueño** (§ 1 del mapa).
+2. **«Todo pedido al puente pasa por un único dueño (`clnkPedir`)»** es **cierto**, y se reusó: la
+   ruta nueva pasa por ahí, con su token, su tiempo de espera y su token de generación.
+
+### L23-i · Y «Estado vigente» de `CLAUDE.md` sigue sin mudarse a `docs/archivo/`
+
+Por **trigésima quinta** tanda seguida, y se declara en vez de dejarlo pasar: la orden acotaba a
+cuatro tareas y no la pedía. Lo que hay que mudar hoy es todo lo anterior al **lote 21**.
+
+### L23-j · TC-190, TC-191 y TC-196 salen rojos y son PREEXISTENTES, con su medición
+
+La suite completa dio **1128/1141** con **trece** rojos. Diez están en la lista que la orden declara;
+estos tres **no estaban nombrados uno por uno**, aunque **caen en el rango TC-181 a TC-197** que esa
+misma lista agrupa como «los que dependen del pendrive».
+
+⚠️ **Y NO SE EXPLICAN POR EL PENDRIVE, porque estaba MONTADO** —verificado: `/Volumes/DISK_IMG`
+existe—, así que esos dieciocho **sí** verificaron en esta pasada.
+
+**Se caracterizaron de la forma que esta casa manda, y son preexistentes:** corridos aislados contra
+**`8913fe4`**, con el **mismo** archivo de casos y sólo el `index.html` distinto, **fallan idéntico**
+y por las **mismas** condiciones:
+
+- «el panel dice que es monoplanar»
+- «el panel avisa que todavía NO está en el informe»
+- «y el panel explica que es por el campo Método»
+
+Son condiciones del **panel monoplanar del Simpson**, que los lotes 17 y 22 movieron de lugar y de
+texto. **Esta tanda no toca ese camino**: no hay una sola línea del diff en el visor, en la medición
+ni en el Simpson. Quedan **abiertos y declarados**, para el lote que toque ese panel.
+
+### L23-k · El contraste del símbolo, y el dueño que se reusó
+
+El defecto está medido y arreglado, y queda escrito porque es la **tercera** vez que esta casa lo
+paga por la misma causa: un color de acento pensado para el tema oscuro, usado en tema claro.
+
+En **tema claro** el ✓ de `--green` sobre el `--bg2` del panel daba **3,44:1**, por debajo del 4,5
+que esta casa exige. Lo destapó la **sonda de dos motores** —ningún caso medía el contraste— y la
+mutación 40 lo confirmó sobreviviendo.
+
+Se reusa **`_medColorLegible`**, el dueño que **MEDIR-2** dejó escrito para el mismo defecto en el
+selector de Deformación: mide contra `--bg2` y, si no llega, **deriva** el color mezclándolo contra
+`--text` en veinte pasos, devolviendo el primero que alcanza. **El peor caso pasa de 3,44 a 4,62 de
+día y 4,94 de noche.**
+
+⚠️ **SE DERIVA AL PINTAR Y NO EN LA CONSTANTE**: la tabla se evalúa al cargar y el médico puede
+cambiar de tema sin recargar. Y **con guarda**, porque ese dueño vive en otro bloque de `<script>`:
+sin él se cae al color de siempre.
+
+**Lo que queda para el médico**, si quiere: los otros usos de `--green` y `--red` de esta misma
+tarjeta —la luz de estado y los chips de equipo— **no se tocaron**, porque están fuera del alcance
+de esta tanda. Si alguno tiene el mismo problema, es la misma línea.

@@ -7597,6 +7597,26 @@ window.cerrarSesionReal = cerrarSesionReal;
                   aria-expanded="false" style="font-size:13px;"
                   aria-label="Cómo conectar el ecógrafo, paso a paso"
                   onclick="vInfoClic(this)">?</button>
+
+          <!-- ══ EL BOTÓN DE «COMPROBAR LA CONEXIÓN» (CONTRATO 1.5, §Q2) ═══════════════════
+               Va ACÁ, en la cabecera estática que se mira siempre, y no en la fila de
+               «Ver lo que espera»: esa fila se esconde sin token, y la comprobación hace falta
+               justo cuando NADA anda — que es el mismo argumento con que el «?» de la guía está
+               en este renglón. Nace escondido y lo muestra `clnkRender` sólo contra un puente
+               1.5: la ruta es NUEVA y pedirla a un 1.4.0 da 404.
+               Su «?» de al lado es el del ping, que es la pregunta que el médico se hace cuando
+               aprieta esto: el ping con error es NORMAL. -->
+          <span id="cfg-clnk-comprob-fila" style="display:none;align-items:center;gap:4px;">
+            <button type="button" class="btn btn-ghost" id="cfg-clnk-comprob-btn"
+                    style="font-size:11.5px;padding:5px 11px;"
+                    onclick="clnkComprobar()">🩺 Comprobar la conexión</button>
+            <!-- ⚠️ EL «?» LO CREA EL JS EN ESTA RANURA VACIA Y NO VIVE ESCONDIDO EN EL
+                 MARCADO, y lo destapo un caso: TC-535 exige que TODO globo con la clase
+                 `vinfo-btn-44` mida 44x44 y no tape a ningun vecino, y un boton con
+                 `display:none` heredado mide 0x0 — el caso tiene razon, y la forma correcta es
+                 que la compuerta decida si el nodo EXISTE y no si se ve, que es mas fuerte. -->
+            <span id="cfg-clnk-ping-slot"></span>
+          </span>
         </div>
         <div id="cfg-clnk-cuerpo">
           <!-- Los tres números de un vistazo. Sin vincular también se ven: `GET /v1/estado` no
@@ -7638,6 +7658,10 @@ window.cerrarSesionReal = cerrarSesionReal;
               <button type="button" class="btn btn-primary" id="cfg-clnk-vincular-btn" disabled
                       style="font-size:11.5px;padding:5px 13px;"
                       onclick="clnkVincular()">Vincular</button>
+              <!-- El «?» del código: se escribe UNA vez por computadora. Lo CREA el JS en esta
+                   ranura vacía, por el mismo motivo que el del ping: un globo escondido mide
+                   0x0 y TC-535 exige 44. -->
+              <span id="cfg-clnk-codigo-slot"></span>
             </div>
             <!-- PROVISORIO: dónde ve el médico el código está pendiente de decisión. El texto
                  sale de `CLNK_TXT_DONDE_CODIGO`; este nodo lo recibe por `textContent` al
@@ -7656,6 +7680,13 @@ window.cerrarSesionReal = cerrarSesionReal;
                `cfg-clnk-equipos`), y el `<details>` que los envuelve es ESTÁTICO: así vaciar lo
                dinámico nunca se lleva el renglon que lo abre. Y «Ajustes» es al revés —su cuerpo
                es marcado estático— así que ese NO se vacía nunca, sólo se esconde. -->
+          <!-- ══ EL RESULTADO DE LA COMPROBACIÓN (§Q2) ════════════════════════════════════
+               Contenedor PROPIO, ESTÁTICO y VACÍO, y eso no es una preferencia de maquetado:
+               `cfg-clnk-estado` y `cfg-clnk-nums` se VACÍAN en cada repintado, y el sondeo
+               repinta cuatro veces por minuto — el panel se habría borrado solo mientras el
+               médico lo lee. Es la línea que ECO-CONECTOR-1 pagó. -->
+          <div id="cfg-clnk-comprob" style="margin:0 0 9px;"></div>
+
           <details class="clnk-det" id="cfg-clnk-det-conexion" style="display:none;">
             <summary>Datos para el ecógrafo</summary>
             <div class="clnk-det-cuerpo"><div id="cfg-clnk-conexion"></div></div>
@@ -54931,6 +54962,75 @@ const VINFO = Object.freeze({
        + 'a enviar. Así el cine llega en un formato que se ve directo y además pesa menos.\n\n'
        + 'Las tres vías están escritas contra lo que el conector dice de la red. Al probarlas con '
        + 'el ecógrafo del consultorio se corrigen con lo que pase de verdad.'
+  },
+
+  /* ══ LOS CUATRO «?» DE LA TANDA DEL HOSPITAL (CONTRATO 1.5, PEDIDO 4) ══════════════════
+     Los cuatro textos salen del mapa de problemas del conector —sus puntos 5.8, 4.1, 7.1 y 6.1—
+     y están reescritos en criollo y en descriptivo, que es lo que esta casa manda: se dice qué
+     pasa y qué hacer, sin nombrar una guía ni un documento.
+     ⚠️ SON TEXTOS FIJOS Y NO PIDEN NINGUNA RUTA. El handoff lo dice con todas las letras.
+     ⚠️ Y LOS CUATRO SON CORTOS A PROPÓSITO: el globo de la guía completa, que vive arriba de
+     estos, ya tiene el paso a paso. Lo que estos cuatro contestan es UNA pregunta cada uno, la
+     que el médico se hace parado delante de ese control. */
+
+  /* 5.8 del mapa de problemas, MEDIDO ahí: con el cable andando y el «Verificar» del SonoScape
+     dando Éxito, el ping daba Error. Es el dato que más tiempo hace perder, porque manda a
+     desarmar una conexión que funciona. */
+  'clnk-ping': {
+    ancho: 380,
+    tit: 'El ping no sirve para probar esto',
+    lee: 'Que el ping dé error es NORMAL y no quiere decir que la conexión esté mal.',
+    ojo: 'Los ecógrafos casi nunca contestan al ping, y Windows lo bloquea de fábrica. Se ha '
+       + 'visto el cable andando y las imágenes llegando con el ping dando error todo el '
+       + 'tiempo.\n\n'
+       + 'La prueba que vale es la del propio ecógrafo: en su menú DICOM, el botón que dice '
+       + '«Verificar», «Echo» o «Ping DICOM». Ese sí habla con CeiboLink.\n\n'
+       + 'Y para saber dónde se cortó sin tocar el ecógrafo, está el botón «Comprobar la '
+       + 'conexión» de al lado: dice cuál de los pasos falta.'
+  },
+
+  /* 4.1 del mapa de problemas. El síntoma es que el médico busca el código cada vez. */
+  'clnk-codigo': {
+    ancho: 360,
+    tit: 'El código se escribe una sola vez',
+    lee: 'Es por computadora y por navegador: una vez vinculado, no hace falta de nuevo.',
+    ojo: 'EcoSmart se acuerda de la autorización. Si este bloque no aparece, ya está '
+       + 'vinculado y no hay nada que hacer.\n\n'
+       + 'Hace falta otra vez sólo en tres casos: en otra computadora, en otro navegador de esta '
+       + 'misma computadora, o después de apretar «Desvincular EcoSmart».\n\n'
+       + 'El código vence a los pocos minutos y tiene unos pocos intentos. Si se venció, se pide '
+       + 'otro en CeiboLink: no es que esté mal escrito.'
+  },
+
+  /* 7.1 del mapa de problemas, MEDIDO ahí: liberar las imágenes al permitir el equipo tarda
+     13 ms. O sea que lo que parece «no llegó nada» es «falta un clic». */
+  'clnk-cuarentena': {
+    ancho: 380,
+    tit: 'Un equipo nuevo no entrega sus imágenes hasta que lo permitás',
+    lee: 'No es un error: es una decisión que falta. Se arregla con «Permitir».',
+    ojo: 'La primera vez que un ecógrafo manda algo, CeiboLink no lo conoce y lo deja esperando '
+       + 'tu decisión. Sus imágenes quedan guardadas aparte y no se ven en EcoSmart.\n\n'
+       + 'Por eso el síntoma engaña: el ecógrafo dice que mandó, CeiboLink recibió, y en la lista '
+       + 'no hay nada. No hay nada roto.\n\n'
+       + 'Con «Permitir» las imágenes aparecen enseguida. Y se permite una vez por equipo: desde '
+       + 'ahí en adelante entra directo.'
+  },
+
+  /* 6.1 del mapa de problemas, MEDIDO en el SonoScape E2: no deja guardar la configuración de
+     red sin una puerta de enlace, aunque no haya ningún router. El VINNO sí deja. */
+  'clnk-puerta': {
+    ancho: 380,
+    tit: 'La puerta de enlace no es una salida a internet',
+    lee: 'Algunos equipos no dejan guardar la configuración de red sin una, aunque no haya ningún '
+       + 'router. Se les pone la dirección de esta computadora.',
+    ojo: 'Es un requisito del menú del ecógrafo y nada más. Ponérsela no conecta nada a '
+       + 'internet, no hace falta ningún router y las imágenes siguen quedando en esta '
+       + 'computadora.\n\n'
+       + 'Se ha visto un equipo que daba «Error de configuración ethernet» al guardar y que, con '
+       + 'la puerta de enlace cargada, guardó sin problema. Otros equipos dejan guardar sin '
+       + 'ella.\n\n'
+       + 'El número que va ahí es el de arriba, la dirección de esta computadora: es el mismo que '
+       + 'el del bloque «Adónde manda el ecógrafo».'
   }
 });
 let _vInfoId = null;
@@ -192471,8 +192571,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261202-0341';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796193718481;                 /* eco-build-ms */
+const ECO_BUILD    = '20261202-0836';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796211380497;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -192558,7 +192658,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261202-0341</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261202-0836</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
@@ -193288,6 +193388,50 @@ var CLNK_ESPERA = 8000;
    lectura del estado y lo leen el pintado de la conexión y la fila de cada equipo. */
 var _clnkVersionVieja = false;
 
+/* ══ LA COMPUERTA DE VERSIÓN, POR NÚMERO Y EN UN SOLO LUGAR (CONTRATO 1.5) ═══════════════
+   Lo que el contrato 1.5 agrega es ADITIVO salvo en una cosa: `GET /v1/comprobacion` es una RUTA
+   NUEVA, y pedirla a un puente 1.4.0 da 404. Un 404 por una ruta que no existe no es un error que
+   el médico tenga que ver —lo dice el contrato §7 para el conector 1.0— así que lo que
+   corresponde es NO PEDIRLA.
+
+   ⚠️ Y ESTO HACÍA FALTA PORQUE EN ESTA APP NO HABÍA NINGÚN COMPARADOR POR NÚMERO, medido antes de
+   escribirlo: lo único que había era `_clnkVersionVieja`, que compara el PREFIJO `'1.0.'`. Ese
+   predicado contesta otra pregunta —«es el conector 1.0, el que no tiene las dos rutas de la
+   1.1»— y no sirve para distinguir una 1.5 de una 1.4. El comparador por número menor sí existía,
+   pero en el CONECTOR FALSO del arnés (`scripts/_conector_falso.mjs`, la función `menor`), que es
+   otro programa.
+
+   ⚠️ SE COMPARA EL NÚMERO MENOR Y NO LA CADENA, por lo mismo que el falso: el contrato §7 dice que
+   `'1.5.0'` y `'1.5.1'` implementan los dos el contrato 1.5, y ya hay DOS puentes 1.5 publicados.
+   Con una comparación de texto, el puente 1.5.1 —que es el que el médico va a instalar— quedaría
+   afuera de todo lo que esta tanda agrega.
+
+   ⚠️ Y `_clnkVersionVieja` NO SE DERIVA DE ACÍ, aunque la cuenta casi coincida. `indexOf('1.0.')`
+   y `=== 100` difieren en un borde —la cadena `'1.0'` sin tercer componente—, y cambiar la
+   conducta de un camino maduro, que leen el pintado de la conexión y la fila de cada equipo, para
+   ahorrar tres líneas no vale. Son dos lectores de la versión con dos preguntas distintas, y queda
+   dicho que son dos.
+
+   FALLA CERRADO: sin versión, con una versión que no se entiende o con el conector sin contestar,
+   `_clnkVerNum` queda en 0 y nada nuevo se dibuja ni se pide. Es la conducta de hoy. */
+function clnkVerNum(v) {
+  var p = String(v == null ? '' : v).split('.');
+  var a = parseInt(p[0], 10), b = parseInt(p[1], 10);
+  if (!isFinite(a) || a < 0) return 0;
+  return a * 100 + (isFinite(b) && b > 0 ? b : 0);
+}
+window.clnkVerNum = clnkVerNum;
+
+/* El número de la última versión que el conector informó. Lo escribe `clnkLeerEstado`, en la
+   misma línea donde ya escribe `_clnkVersionVieja`, y lo leen los predicados de abajo. */
+var _clnkVerNum = 0;
+
+/* El ÚNICO predicado de «el puente implementa la 1.5». Lo consultan las tres piezas que esta
+   tanda agrega —los dos bloques de la tarjeta, el panel de comprobación y los cuatro «?»— así
+   que no puede haber dos que decidan distinto sobre el mismo puente. */
+function clnkEs15() { return _clnkVerNum >= 105; }
+window.clnkEs15 = clnkEs15;
+
 /* ⚠️ EL NAVEGADOR DA EL MISMO `TypeError` SI EL CONECTOR ESTÁ APAGADO Y SI ALGO LO BLOQUEA, y
    no hay forma de distinguirlos desde la página —es a propósito del navegador, para no filtrar
    qué hay escuchando en la máquina—. Así que el mensaje tiene que nombrar las DOS causas: con
@@ -193494,6 +193638,29 @@ function _clnkNodo(tag, css, txt) {
   return e;
 }
 
+/* ══ UN «?» DE AYUDA, CON EL MECANISMO QUE LA APP YA TIENE (PEDIDO 4) ═════════════════
+   Es el mismo patrón que el «?» de la guía completa que PANT-38 dejó en la cabecera de esta
+   tarjeta: `data-vinfo` + `vInfoClic`, así que hereda su tarjeta, su cierre con Escape, su foco y
+   su área táctil de 44 px sin una línea propia. El glifo es «?» y no el ⓘ de los globos
+   clínicos, que es lo que el médico pidió para esta tarjeta.
+
+   ⚠️ SIN `title`, y no es un olvido: TC-500 (A3) exige que NINGÚN globo de la app lo lleve,
+   porque la explicación vive en la tarjeta que el globo abre y un `title` encima pone un segundo
+   cartel compitiendo con ella. Lo que lleva es `aria-label`, que es lo que lee un lector de
+   pantalla sin dibujar nada. */
+function _clnkGlobo(clave, etiqueta) {
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'vinfo-btn vinfo-btn-44';
+  b.setAttribute('data-vinfo', String(clave));
+  b.setAttribute('aria-expanded', 'false');
+  if (etiqueta) b.setAttribute('aria-label', String(etiqueta));
+  b.style.cssText = 'font-size:12px;';
+  b.textContent = '?';
+  b.onclick = function () { if (typeof vInfoClic === 'function') vInfoClic(b); };
+  return b;
+}
+
 /* Un aviso con su barra de color. Mismo molde que el del panel viejo. */
 function _clnkAviso(cont, txt, color) {
   if (!cont) return;
@@ -193593,7 +193760,14 @@ if (!window._clnkCopiarCableado) {
     if (!b) return;
     ev.preventDefault();
     var txt = b.getAttribute('data-clnk-copiar') || '';
-    var ok = function () { if (typeof toast === 'function') toast('📋 Copiado: ' + txt); };
+    /* ⚠️ EL RÓTULO ES OPCIONAL Y LO TRAE UN BLOQUE (§Q1): el toast dice el VALOR copiado, que
+       para una dirección es lo correcto —el médico la está leyendo por teléfono— pero para un
+       bloque de tres renglones es un toast de tres renglones. Sin el atributo, los cuatro usos
+       de antes de esta tanda no cambian en nada. */
+    var rot = b.getAttribute('data-clnk-copiar-rot') || '';
+    var ok = function () {
+      if (typeof toast === 'function') toast('📋 Copiado: ' + (rot || txt));
+    };
     var falla = function () {
       if (typeof toast === 'function') toast('⚠️ El navegador no dejó copiar. Seleccioná el valor a mano.');
     };
@@ -193885,6 +194059,26 @@ async function clnkLeerEstado(porMedico) {
     /* ⚠️ CADA AÑADIDO VA DETRAS DE `pintar`: sin vaciar el contenedor, un `appendChild` por turno
        apila el mismo aviso cuatro veces por minuto. */
     if (pintar) _clnkAviso(cont, r.msg, 'var(--amber, var(--text2))');
+    /* ══ EL BOTÓN DE COMPROBAR, TAMBIÉN ACÍ (§Q2) ═══════════════════════════════════
+       El handoff lo pide en los DOS lugares, y acá tiene más sentido que arriba: «no responde»
+       es el síntoma que no dice nada.
+       ⚠️ Y SÍ SIRVE AUNQUE EL CONECTOR NO CONTESTE, que es lo que a primera vista parece que no:
+       el navegador da el MISMO error si el programa está apagado y si algo lo bloquea —lo dice
+       `CLNK_MSG_RED`—, y el permiso de red local negado es el segundo caso. Con el programa
+       andando y el permiso negado, el botón falla con el mismo mensaje y eso ya acota; con el
+       programa apagado de verdad, el panel lo DICE en vez de dejar al médico sin nada que probar.
+       Detrás de la compuerta: el número de versión es el de la última lectura que SÍ contestó, así
+       que con un puente 1.4.0 que se apagó tampoco se dibuja. */
+    if (pintar && clnkEs15()) {
+      var fb = _clnkNodo('div', 'margin-top:7px;');
+      var bb = _clnkNodo('button', 'font-size:11.5px;padding:5px 11px;',
+                         '\ud83e\ude7a Comprobar la conexión');
+      bb.type = 'button'; bb.className = 'btn btn-ghost';
+      bb.setAttribute('data-clnk-comprob-btn', 'red');
+      bb.onclick = function () { clnkComprobar(); };
+      fb.appendChild(bb);
+      cont.appendChild(fb);
+    }
     /* Sin conector no hay nada que leer de las otras rutas: se esconden en vez de dejar tres
        plegables vacíos que parecen roto. */
     _clnkEsconderDependientes();
@@ -193949,6 +194143,7 @@ async function clnkLeerEstado(porMedico) {
   var e = clnkEspacio(d.bytes_usados, d.bytes_tope, d.bytes_aviso);
   if (e && pintar) _clnkAviso(cont, e.txt, e.nivel === 'rojo' ? 'var(--red, #c0392b)' : 'var(--amber, #d98c00)');
   _clnkVersionVieja = String(d.version || '').indexOf('1.0.') === 0;
+  _clnkVerNum = clnkVerNum(d.version);
   if (vinculado) {
     clnkLeerConexion();
     clnkLeerEquipos();
@@ -194114,6 +194309,436 @@ function clnkDirsOrden(dirs) {
 }
 window.clnkDirsOrden = clnkDirsOrden;
 
+/* ════════════════════════════════════════════════════════════════════════════════════════════
+   EL PANEL «COMPROBAR LA CONEXIÓN» (CONTRATO 1.5, §Q2)
+   ════════════════════════════════════════════════════════════════════════════════════════════
+   EL DEFECTO QUE ESTO CIERRA, medido en el hospital el 30/11/2026: cuando no llegaba nada, el
+   síntoma era SIEMPRE el mismo —una lista de imágenes vacía— y no había forma de saber por qué.
+   El puente mide los seis pasos y los entrega escritos; lo que faltaba era dibujarlos.
+
+   ⚠️ «no_se_sabe» NO SE DIBUJA COMO ✗, Y ES LA MITAD DEL VALOR DE ESTA RUTA. Son TRES estados y
+   el tercero significa «no se pudo medir». El handoff y el contrato lo subrayan los dos con el
+   mismo argumento medido: una cruz ahí manda al médico a arreglar algo que puede estar perfecto
+   —los dos casos reales de hoy son el firewall en Mac, donde no hay regla que consultar, y los
+   intentos de conexión vistos desde afuera del programa—. Y mostrarlo como ✓ le escondaría justo
+   el dato que falta. Así que es un «?» gris, SE CUENTA APARTE y no entra en el conteo de fallas.
+
+   ⚠️ LOS TEXTOS SON DEL PUENTE Y SE MUESTRAN TAL CUAL, con `textContent`. No se reescriben acá a
+   propósito: `detalle` y `que_hacer` los escribió quien SABE qué se midió, con los números de esta
+   computadora adentro. Una página que los reescribiera diría lo que supone, no lo que se midió.
+   ⚠️ Y VAN POR `textContent` **POR SEGURIDAD Y NO POR PROLIJIDAD**: ahi adentro viajan nombres de
+   equipo (el AET que el ecógrafo manda) y direcciones, o sea texto que esta app no controla.
+
+   ⚠️ CERO PEDIDOS AUTOMÁTICOS. Esta ruta se pide SÓLO cuando el médico aprieta el botón: no
+   cuelga del sondeo de cuatro segundos ni de `clnkRefrescar`. Lo que el panel mide —los intentos
+   de conexión, el puerto, el firewall— no cambia cuatro veces por minuto, y una ruta con token
+   pedida sola es tráfico que el médico no pidió. */
+
+/* Los tres estados, en UNA tabla: el símbolo, el color y cómo se lee en palabras.
+   ⚠️ EL COLOR NO ES LA ÚNICA SEÑAL, que es la regla de esta casa y está escrita en `_clnkLuz`:
+   un ✓ verde y un ✗ rojo del mismo tamaño no se distinguen con un monitor mal calibrado ni con
+   un daltonismo rojo-verde. Por eso el símbolo cambia de FORMA y además va su `aria-label`. */
+var CLNK_CQ_ESTADOS = {
+  si:          ['\u2713', '--green',  'var(--green, #2e9e5b)', 'bien'],
+  no:          ['\u2717', '--red',    'var(--red, #c0392b)',   'falta'],
+  no_se_sabe:  ['?',  '--text2', 'var(--text2)',          'no se pudo medir']
+};
+
+/* ⚠️ EL COLOR SE **DERIVA AL PINTAR** Y NO SE ESCRIBE EN LA TABLA, Y LO DESTAPÓ LA SONDA DE DOS
+   MOTORES: en **tema claro** el verde de `--green` sobre el `--bg2` de este panel da **3,44:1**,
+   por debajo del 4,5 que esta casa exige —el mismo defecto que MEDIR-2 encontró en el selector de
+   Deformación, y por la misma causa: un color de acento pensado para el tema oscuro—.
+   Se reusa **`_medColorLegible`**, el dueño que esa tanda dejó escrito: mide contra `--bg2`
+   —que es exactamente el fondo de este panel— y, si no llega, **deriva** el color mezclándolo
+   contra `--text` en veinte pasos, devolviendo el primero que alcanza, o sea el que menos se
+   aleja del color del estado.
+   ⚠️ SE DERIVA EN CADA PINTADO Y NO UNA VEZ: la tabla se evalúa al cargar y el médico puede
+   cambiar de tema sin recargar.
+   ⚠️ CON GUARDA, porque ese dueño vive en otro bloque de `<script>`: sin él se cae al color de
+   siempre, que es la conducta de antes de esta línea. */
+function _clnkCqColor(v, respaldo) {
+  try {
+    if (typeof _medColorLegible === 'function') return _medColorLegible(v);
+  } catch (e) {}
+  return respaldo;
+}
+
+/* ⚠️ UN ESTADO QUE EL CONTRATO NO DECLARA SE DIBUJA COMO «no se pudo medir» Y NO COMO FALLA.
+   El contrato declara tres, pero una versión futura puede agregar un cuarto, y el lado seguro es
+   el que no afirma: una cruz sobre un estado que esta app no conoce manda a arreglar algo que
+   nadie midió. Es la misma forma con que `clnkFmtDe` trata un formato que no conoce. */
+function clnkCqEstado(e) {
+  var k = String(e == null ? '' : e);
+  var t = CLNK_CQ_ESTADOS[k] || CLNK_CQ_ESTADOS.no_se_sabe;
+  /* Se devuelve con la MISMA forma de siempre —símbolo, color, cómo se lee— y el color ya
+     derivado: así quien pinta no tiene que saber que hay una derivación. */
+  return [t[0], _clnkCqColor(t[1], t[2]), t[3]];
+}
+window.clnkCqEstado = clnkCqEstado;
+
+/* El conteo, en un solo lugar: los tres grupos por separado, que es lo que permite decir
+   «cuatro de seis bien, uno falta y uno no se pudo medir» sin sumar peras con manzanas. */
+function clnkCqConteo(pasos) {
+  var c = { si: 0, no: 0, nose: 0, total: 0 };
+  (Array.isArray(pasos) ? pasos : []).forEach(function (p) {
+    c.total++;
+    var e = String((p && p.estado) || '');
+    if (e === 'si') c.si++;
+    else if (e === 'no') c.no++;
+    else c.nose++;
+  });
+  return c;
+}
+window.clnkCqConteo = clnkCqConteo;
+
+var _clnkCqPidiendo = false;
+
+/* El pintado. Recibe los datos ya leídos y dibuja; así se puede medir sin red. */
+function clnkCqPintar(cont, d) {
+  if (!cont) return 0;
+  cont.textContent = '';
+  var caja = _clnkNodo('div',
+    'padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);');
+  caja.setAttribute('data-clnk-comprob', '1');
+  var enc = _clnkNodo('div', 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;' +
+    'margin-bottom:7px;');
+  enc.appendChild(_clnkNodo('b', 'font-size:11.5px;', 'Comprobación de la conexión'));
+  var cerrar = _clnkNodo('button', 'padding:2px 8px;font-size:10.5px;margin-left:auto;', 'Cerrar');
+  cerrar.type = 'button'; cerrar.className = 'btn btn-ghost';
+  cerrar.setAttribute('data-clnk-comprob-cerrar', '1');
+  cerrar.onclick = function () { cont.textContent = ''; };
+  enc.appendChild(cerrar);
+  caja.appendChild(enc);
+  var pasos = Array.isArray(d && d.pasos) ? d.pasos : [];
+  /* El `resumen` del puente, ARRIBA y tal cual. Es la única línea que dice qué falta primero. */
+  var res = String((d && d.resumen) || '');
+  if (res) {
+    var cr = _clnkNodo('div', 'margin-bottom:8px;');
+    caja.appendChild(cr);
+    _clnkAviso(cr, res, (d && d.todo_bien === true)
+      ? 'var(--green, #2e9e5b)' : 'var(--amber, var(--text2))');
+  }
+  var c = clnkCqConteo(pasos);
+  /* El conteo propio, que dice los TRES grupos. `todo_bien` del puente es `true` sólo si los
+     seis están en «si» —un «no_se_sabe» lo deja en `false` a propósito, para que un panel verde
+     signifique que se midió todo— y ese matiz se pierde si sólo se dibuja el booleano. */
+  if (c.total) {
+    var partes = [String(c.si) + ' de ' + String(c.total) + ' bien'];
+    if (c.no) partes.push(String(c.no) + (c.no === 1 ? ' falta' : ' faltan'));
+    if (c.nose) partes.push(String(c.nose) + (c.nose === 1 ? ' no se pudo medir'
+                                                           : ' no se pudieron medir'));
+    var ln = _clnkNodo('div', 'font-size:10.5px;color:var(--text2);margin:0 0 8px;' +
+      'line-height:1.5;', partes.join(' · '));
+    ln.setAttribute('data-clnk-comprob-conteo', '1');
+    caja.appendChild(ln);
+  }
+  var trabado = String((d && d.trabado) || '');
+  pasos.forEach(function (p) {
+    if (!p || typeof p !== 'object') return;
+    var est = clnkCqEstado(p.estado);
+    var fila = _clnkNodo('div', 'padding:5px 0;border-top:1px solid var(--border);min-width:0;');
+    fila.setAttribute('data-clnk-paso', String(p.clave == null ? '' : p.clave));
+    fila.setAttribute('data-clnk-paso-estado', String(p.estado == null ? '' : p.estado));
+    fila.setAttribute('data-clnk-paso-simbolo', est[0]);
+    var ln1 = _clnkNodo('div', 'display:flex;align-items:flex-start;gap:7px;min-width:0;');
+    var sm = _clnkNodo('span', 'font-size:13px;font-weight:700;flex:0 0 auto;width:14px;' +
+      'text-align:center;color:' + est[1] + ';', est[0]);
+    sm.setAttribute('aria-label', est[2]);
+    ln1.appendChild(sm);
+    ln1.appendChild(_clnkNodo('span', 'font-size:11.5px;font-weight:600;min-width:0;',
+      String(p.titulo == null ? '' : p.titulo)));
+    /* El «?» de la cuarentena va en SU paso y en ningún otro: el paso de las imágenes es el que
+       sale en ✗ «llegaron N, pero están esperando que autorices el equipo». */
+    if (String(p.clave || '') === 'llego_una_imagen') {
+      ln1.appendChild(_clnkGlobo('clnk-cuarentena',
+        'Por qué un equipo nuevo no entrega sus imágenes'));
+    }
+    fila.appendChild(ln1);
+    var det = String(p.detalle == null ? '' : p.detalle);
+    if (det) {
+      fila.appendChild(_clnkNodo('div', 'font-size:10.5px;color:var(--text2);line-height:1.5;' +
+        'margin:2px 0 0 21px;', det));
+    }
+    /* ⚠️ `que_hacer` SÓLO CUANDO NO ESTÁ VACÍA, que es lo que el contrato pide: una lista de
+       «qué hacer» vacía debajo de un paso que está bien es un renglón que dice que hay algo que
+       hacer cuando no hay nada. */
+    var qh = Array.isArray(p.que_hacer) ? p.que_hacer.filter(function (t) {
+      return t != null && String(t) !== '';
+    }) : [];
+    if (qh.length) {
+      var ul = _clnkNodo('ul', 'margin:4px 0 0 21px;padding-left:16px;font-size:10.5px;' +
+        'color:var(--text2);line-height:1.55;');
+      ul.setAttribute('data-clnk-paso-quehacer', String(qh.length));
+      qh.forEach(function (t) { ul.appendChild(_clnkNodo('li', '', String(t))); });
+      fila.appendChild(ul);
+    }
+    /* El paso TRABADO queda marcado: es el primero que hay que arreglar, y el contrato lo pide
+       «mostrado abierto». Acá no hay nada que plegar —los seis pasos se ven enteros— así que
+       lo que se hace es DESTACARLO, que es lo que ese pedido quiere decir en esta maqueta. */
+    if (trabado && String(p.clave || '') === trabado) {
+      fila.style.cssText += 'background:var(--bg3);border-radius:6px;padding-left:7px;' +
+        'padding-right:7px;';
+      fila.setAttribute('data-clnk-paso-trabado', '1');
+    }
+    caja.appendChild(fila);
+  });
+  cont.appendChild(caja);
+  return pasos.length;
+}
+window.clnkCqPintar = clnkCqPintar;
+
+/* El que pide. ⚠️ SÓLO DESDE UN BOTÓN: no hay un solo llamador automático, y eso se mide.
+   ⚠️ Y FALLA DICIENDO QUÉ PASÓ, nunca con un error críptico ni con el panel a medio dibujar: un
+   404 es «este puente no tiene la comprobación», un 401 es «falta vincular» —que es uno de los
+   seis pasos, así que decirlo es contestar la mitad de la pregunta— y un fallo de red es el
+   mensaje de las dos causas que esta app ya tiene escrito. */
+async function clnkComprobar() {
+  var cont = document.getElementById('cfg-clnk-comprob');
+  if (!cont) return;
+  if (_clnkCqPidiendo) return;      // dos clics seguidos no piden dos veces
+  if (!clnkEs15()) {
+    cont.textContent = '';
+    _clnkAviso(cont, 'Esta comprobación la trae una versión más nueva de CeiboLink.',
+               'var(--text2)');
+    return;
+  }
+  _clnkCqPidiendo = true;
+  cont.textContent = '';
+  _clnkAviso(cont, 'Comprobando…', 'var(--text2)');
+  var r;
+  try { r = await clnkPedir('/v1/comprobacion', { conToken: true, espera: 8000 }); }
+  catch (e) { r = null; }
+  _clnkCqPidiendo = false;
+  cont = document.getElementById('cfg-clnk-comprob');
+  if (!cont) return;
+  if (!r || !r.vigente) { cont.textContent = ''; return; }
+  if (r.ok) {
+    var d = r.datos || {};
+    if (!Array.isArray(d.pasos) || !d.pasos.length) {
+      cont.textContent = '';
+      _clnkAviso(cont, 'CeiboLink contestó pero no mandó ningún paso para mostrar.',
+                 'var(--text2)');
+      return;
+    }
+    clnkCqPintar(cont, d);
+    return;
+  }
+  cont.textContent = '';
+  var msg;
+  if (r.estado === 404) {
+    msg = 'No se pudo comprobar: este CeiboLink no tiene la comprobación. La trae una versión ' +
+          'más nueva.';
+  } else if (r.estado === 401) {
+    msg = 'No se pudo comprobar: falta vincular este navegador con CeiboLink. Es el paso de ' +
+          'arriba, «Vincular este navegador».';
+  } else {
+    msg = 'No se pudo comprobar. ' + String(r.msg || '');
+  }
+  _clnkAviso(cont, msg, 'var(--amber, var(--text2))');
+}
+window.clnkComprobar = clnkComprobar;
+
+/* ════════════════════════════════════════════════════════════════════════════════════════════
+   LOS DOS BLOQUES DE «DATOS PARA EL ECÓGRAFO» (CONTRATO 1.5, §Q1)
+   ════════════════════════════════════════════════════════════════════════════════════════════
+   EL DEFECTO QUE ESTO CIERRA, medido en el hospital el 30/11/2026: configurar el cable llevó UNA
+   HORA. La confusión es que la dirección DEL ECÓGRAFO y la DE ESTA COMPUTADORA son dos cosas
+   distintas, y el equipo las pide en menús parecidos, uno abajo del otro —el mapa de problemas
+   del conector lo tiene como su punto 6.2—. Hasta esta tanda la tarjeta mostraba CINCO números en
+   una sola fila de chips, sin decir cuál va en cuál menú: es exactamente lo que el contrato §Q1
+   describe como «un solo bloque con cinco números es lo que ya hay».
+
+   ⚠️ LOS BLOQUES VAN **POR DIRECCIÓN** Y NO UNA VEZ, y eso lo decide el contrato y no un gusto:
+   `ecografo` y `destino` viven DENTRO de cada elemento de `direcciones`. Con dos direcciones —el
+   cable y el Wi-Fi, que es el caso del hospital— son dos pares de bloques, cada uno con su
+   rótulo, y el médico elige. §Q1 y el handoff lo dicen con todas las letras: el puente NO puede
+   saber cuál de dos cables va al ecógrafo, y «equivocarse le hace perder una tarde al médico».
+   Una página que eligiera por él acertaría a veces, y un acierto y un error se leen igual.
+
+   ⚠️ LA FILA DE CHIPS DE ARRIBA **NO SE TOCA**. Sigue publicando el puerto, el nombre y todas las
+   direcciones con su rótulo, su alias del menú DICOM y su «Copiar». Lo de abajo se AGREGA: los
+   chips son el inventario de la computadora —y hay cuatro casos de la batería que los miden— y
+   los bloques son la instrucción de qué escribir en cada menú.
+   ⚠️ Y VAN DETRÁS DE `clnkEs15()` **MÁS** LA COMPARACIÓN ESTRICTA DE SUS CAMPOS, o sea dos capas
+   que fallan hacia no dibujar: contra un puente 1.4.0 ni el predicado da verdadero ni los campos
+   vienen. Con una sola capa, un puente que informara mal su versión dibujaría bloques vacíos. */
+
+/* El texto que el botón «Copiar» de un bloque pone en el portapapeles: un renglón por dato, con
+   su rótulo. Lo arma la MISMA lista de filas que se dibuja, así que lo copiado y lo que el médico
+   ve en pantalla no pueden divergir —que es el defecto que un texto escrito aparte tendría el día
+   que una fila cambie de rótulo—. */
+function _clnkBloqueTexto(filas) {
+  var l = [];
+  (filas || []).forEach(function (f) {
+    if (!f || !f[1]) return;
+    l.push(String(f[0]) + ': ' + String(f[1]));
+  });
+  return l.join('\n');
+}
+
+/* ⚠️ EL BOTÓN DE UN BLOQUE REUSA `data-clnk-copiar` Y SU MANEJADOR DELEGADO, que es el único
+   que esta app tiene para copiar —con sus dos vías y su aviso cuando las dos fallan—. Lo único
+   que se agrega es `data-clnk-copiar-rot`: ese manejador mete el VALOR COPIADO en el toast, y un
+   bloque de tres renglones ahí adentro es un toast de tres renglones. Con el rótulo puesto el
+   toast dice qué se copió; sin él, los cuatro usos de antes de esta tanda siguen igual. */
+function _clnkBloque(cont, titulo, rotuloTipo, filas, apagada, marca) {
+  var caja = _clnkNodo('div',
+    'margin-top:10px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;' +
+    'background:var(--bg2);min-width:0;' + (apagada ? 'opacity:.58;' : ''));
+  if (marca) caja.setAttribute('data-clnk-bloque', marca);
+  if (apagada) caja.setAttribute('data-clnk-bloque-apagada', '1');
+  var enc = _clnkNodo('div', 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;' +
+    'margin-bottom:7px;');
+  var t = _clnkNodo('b', 'font-size:11.5px;color:var(--text);', titulo);
+  enc.appendChild(t);
+  /* El rótulo de la dirección va EN EL TÍTULO del bloque y no en una nota al pie: con dos pares
+     de bloques, «cuál es el del cable» es lo primero que el médico necesita leer. */
+  if (rotuloTipo) {
+    enc.appendChild(_clnkNodo('span',
+      'font-size:10px;padding:1px 6px;border-radius:999px;background:var(--bg3);' +
+      'color:var(--text2);text-transform:uppercase;letter-spacing:.3px;', rotuloTipo));
+  }
+  var txt = _clnkBloqueTexto(filas);
+  if (txt) {
+    var b = _clnkNodo('button', 'padding:2px 8px;font-size:10.5px;margin-left:auto;', 'Copiar');
+    b.type = 'button'; b.className = 'btn btn-ghost';
+    b.setAttribute('data-clnk-copiar', txt);
+    b.setAttribute('data-clnk-copiar-rot', titulo);
+    enc.appendChild(b);
+  }
+  caja.appendChild(enc);
+  (filas || []).forEach(function (f) {
+    if (!f) return;
+    var fl = _clnkNodo('div', 'display:flex;align-items:center;gap:7px;flex-wrap:wrap;' +
+      'margin-bottom:3px;min-width:0;');
+    fl.appendChild(_clnkNodo('span',
+      'font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.3px;' +
+      'min-width:112px;', String(f[0])));
+    fl.appendChild(_clnkNodo('code',
+      'font-size:12.5px;font-weight:600;padding:2px 7px;border-radius:5px;background:var(--bg3);',
+      String(f[1] || '\u2014')));
+    /* El tercer elemento de una fila es su globo «?», opcional. Lo usa la puerta de enlace. */
+    if (f[2]) fl.appendChild(_clnkGlobo(f[2], f[3] || ''));
+    caja.appendChild(fl);
+  });
+  cont.appendChild(caja);
+  return caja;
+}
+
+/* ⚠️ LOS DOS BLOQUES DE UNA DIRECCIÓN, Y POR QUÉ EL PRIMERO PUEDE NO ESTAR. §Q1 declara los tres
+   casos en que `ecografo` viene `null` —sin máscara, en una 169.254 y en una calle sin lugar para
+   dos máquinas— y los tres tienen el mismo motivo: no se puede calcular, y «una sugerencia de
+   otra calle no se distingue de una buena mirándola». Así que no se dibuja Y SE DICE POR QUÉ: un
+   bloque que falta sin explicación manda al médico a buscar el número en otra parte.
+   ⚠️ `destino` SÍ VA EN ESOS CASOS, que es lo que el contrato dice textualmente: no depende de la
+   máscara. El segundo bloque es el que contesta «adónde manda», y eso se sabe siempre. */
+function clnkBloquesDir(cont, x) {
+  if (!cont || !x || typeof x !== 'object') return 0;
+  var n = 0;
+  var rot = clnkDirRotulo(x);
+  /* El mismo criterio de las tres líneas de arriba: `false` apaga, `null` NO apaga nada. */
+  var apagada = (x.enlace === false) ||
+                String(x.direccion || '').indexOf('169.254.') === 0;
+  var eco = (x.ecografo && typeof x.ecografo === 'object') ? x.ecografo : null;
+  if (eco) {
+    _clnkBloque(cont, 'La dirección del ecógrafo', rot, [
+      ['Dirección', eco.ip == null ? '' : String(eco.ip)],
+      ['Máscara', eco.mascara == null ? '' : String(eco.mascara)],
+      ['Puerta de enlace', eco.puerta == null ? '' : String(eco.puerta),
+       'clnk-puerta', 'Para qué sirve la puerta de enlace']
+    ], apagada, 'ecografo');
+    /* La nota del puente, TAL CUAL y por `textContent`. Es el texto que explica que la puerta de
+       enlace no es una salida a internet, y lo escribió quien sabe qué midió. */
+    if (eco.nota) {
+      var cn = _clnkNodo('div', 'margin-top:6px;');
+      cont.lastChild.appendChild(cn);
+      _clnkAviso(cn, String(eco.nota), 'var(--text2)');
+    }
+    n++;
+  } else {
+    /* POR QUÉ NO ESTÁ, en una línea y con el motivo que corresponde. Los dos que esta página
+       PUEDE distinguir sola son la 169.254 —la mira por su prefijo, como ya lo hace arriba— y la
+       falta de máscara, que viene en el campo de al lado. El tercero de §Q1 —una calle sin lugar
+       para dos máquinas— no se puede derivar sin la máscara en la mano, así que cae en el texto
+       general y no se afirma de más. */
+    var por;
+    if (String(x.direccion || '').indexOf('169.254.') === 0) {
+      por = 'Para esta dirección CeiboLink no puede sugerir una para el ecógrafo: la 169.254 se la ' +
+            'asignó sola la computadora y puede cambiar en el próximo arranque. Hay que fijarle una ' +
+            'dirección a mano al cable.';
+    } else if (x.mascara == null || x.mascara === '') {
+      por = 'Para esta dirección CeiboLink no puede sugerir una para el ecógrafo: el sistema no dio ' +
+            'la máscara, y sin ella no se sabe qué direcciones quedan del mismo lado.';
+    } else {
+      por = 'Para esta dirección CeiboLink no puede sugerir una para el ecógrafo.';
+    }
+    var cp = _clnkNodo('div', 'margin-top:10px;');
+    cp.setAttribute('data-clnk-bloque', 'sin-ecografo');
+    cont.appendChild(cp);
+    _clnkAviso(cp, por, 'var(--text2)');
+  }
+  var de = (x.destino && typeof x.destino === 'object') ? x.destino : null;
+  if (de) {
+    _clnkBloque(cont, 'Adónde manda el ecógrafo', rot, [
+      ['Dirección', de.direccion == null ? '' : String(de.direccion)],
+      ['Puerto', de.puerto == null ? '' : String(de.puerto)],
+      ['Nombre (AE)', de.aet == null ? '' : String(de.aet)]
+    ], apagada, 'destino');
+    cont.lastChild.appendChild(_clnkNodo('div',
+      'font-size:10.5px;color:var(--text2);line-height:1.5;margin-top:6px;',
+      'Esta es la dirección de ESTA computadora. Va en el destino DICOM del ecógrafo.'));
+    n++;
+  }
+  return n;
+}
+window.clnkBloquesDir = clnkBloquesDir;
+
+/* El reparto: una sección por dirección, en el MISMO orden que los chips de arriba —`clnkDirsOrden`,
+   así que las 169.254 quedan al final también acá y el criterio de enlace del puente sigue
+   intacto—. Con una sola dirección no se dibuja el encabezado de la sección: sería un rótulo para
+   distinguir una cosa de ninguna otra. */
+function clnkBloquesConexion(cont, dirs) {
+  if (!cont) return 0;
+  if (!clnkEs15()) return 0;
+  var l = clnkDirsOrden(Array.isArray(dirs) ? dirs : []).filter(function (x) {
+    return x && ((x.ecografo && typeof x.ecografo === 'object') ||
+                 (x.destino && typeof x.destino === 'object'));
+  });
+  if (!l.length) return 0;
+  var caja = _clnkNodo('div', 'margin-top:12px;padding-top:10px;' +
+    'border-top:1px solid var(--border);');
+  caja.setAttribute('data-clnk-q1', '1');
+  caja.appendChild(_clnkNodo('div',
+    'font-size:11px;font-weight:700;color:var(--text);margin:0 0 2px;',
+    'Qué escribir en el ecógrafo'));
+  caja.appendChild(_clnkNodo('p', 'font-size:10.5px;color:var(--text2);margin:0 0 2px;' +
+    'line-height:1.5;', 'Son DOS cosas distintas y el equipo las pide en menús parecidos: la ' +
+    'dirección que se le pone AL ECÓGRAFO, y la dirección A DONDE MANDA, que es la de esta ' +
+    'computadora.'));
+  var varias = l.length > 1;
+  if (varias) {
+    caja.appendChild(_clnkNodo('p', 'font-size:10.5px;color:var(--text2);margin:4px 0 0;' +
+      'line-height:1.5;', 'Esta computadora tiene más de una dirección. Elegí la del cable que va ' +
+      'al ecógrafo: CeiboLink no puede saber cuál es.'));
+  }
+  var n = 0;
+  l.forEach(function (x) {
+    var sec = _clnkNodo('div', 'margin-top:8px;min-width:0;');
+    sec.setAttribute('data-clnk-q1-dir', String(x.direccion || ''));
+    if (varias) {
+      var rot = clnkDirRotulo(x);
+      sec.appendChild(_clnkNodo('div',
+        'font-size:10.5px;color:var(--text2);margin:0 0 2px;line-height:1.5;',
+        'Para la dirección ' + String(x.direccion || '') + (rot ? ' (' + rot + ')' : '')));
+    }
+    n += clnkBloquesDir(sec, x);
+    caja.appendChild(sec);
+  });
+  cont.appendChild(caja);
+  return n;
+}
+window.clnkBloquesConexion = clnkBloquesConexion;
+
 async function clnkLeerConexion() {
   var cont = document.getElementById('cfg-clnk-conexion');
   var det = document.getElementById('cfg-clnk-det-conexion');
@@ -194140,7 +194765,13 @@ async function clnkLeerConexion() {
      llevaba. La firma incluye la carpeta compartida porque de ella cuelga su propio panel. */
   var firmaCx = JSON.stringify([d.puerto_dicom, d.aet_puente, d.aviso,
     (Array.isArray(d.direcciones) ? d.direcciones : []).map(function (x) {
-      return [x && x.direccion, x && x.interfaz, x && x.tipo, x && x.enlace, x && x.probable];
+      /* ⚠️ LOS TRES CAMPOS DE §Q1 ENTRAN A LA FIRMA, y sin eso los dos bloques se quedarían
+         con lo de antes: esta sección no se repinta si la firma no cambió, así que un cambio
+         que SOLO toque `ecografo` —el técnico le fija una dirección al cable y la sugerencia
+         pasa a existir— no se vería hasta el próximo cambio de otro campo. */
+      return [x && x.direccion, x && x.interfaz, x && x.tipo, x && x.enlace, x && x.probable,
+              x && x.mascara, x && x.ecografo ? JSON.stringify(x.ecografo) : null,
+              x && x.destino ? JSON.stringify(x.destino) : null];
     }), d.carpeta_compartida || null]);
   _clnkConexDirs = Array.isArray(d.direcciones) ? d.direcciones.slice() : [];
   if (_clnkFocoEn(cont)) return;
@@ -194219,6 +194850,7 @@ async function clnkLeerConexion() {
       'encontrar esta computadora. Hay que fijarle una dirección a mano, como se explica en ' +
       '«Cómo conectar el ecógrafo».', 'var(--amber, var(--text2))');
   }
+  clnkBloquesConexion(cont, dirs);
   clnkCarpetaPanel(cont, d.carpeta_compartida);
 }
 
@@ -194848,8 +195480,23 @@ function _clnkFilaGrupo(cont, g, nGrupos) {
     if (titulo) b.title = titulo;
     dest.appendChild(b);
   };
+  /* ⚠️ EL «?» DE LA CUARENTENA, EN UN AYUDANTE Y NO COPIADO EN DOS LADOS (PEDIDO 4). Los
+     botones de «Permitir» se dibujan en DOS ramas de esta función —con una sola dirección van
+     en la línea de arriba, con varias en la línea de SU dirección— y el globo tiene que estar
+     en las dos: lo primero que el médico lee es la fila, y con una sola dirección esa fila es
+     la de arriba. Lo destapó la sonda, no la lectura.
+     El síntoma que cierra está medido en el mapa de problemas del conector: «el ecógrafo dice
+     que mandó, CeiboLink recibió, y en EcoSmart no aparecen». No es un error: es una decisión
+     que falta. Va ANTES de «Permitir», que es la respuesta.
+     Detrás de la compuerta de la tanda, como los otros tres «?». */
+  var mkAyuda = function (dest) {
+    if (!clnkEs15()) return;
+    dest.appendChild(_clnkGlobo('clnk-cuarentena',
+      'Por qué un equipo nuevo no entrega sus imágenes'));
+  };
   if (uno && esperaAlguna) {
     var urg = _clnkNodo('span', 'display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;');
+    mkAyuda(urg);
     mk(urg, idPrim, 'permitir', 'Permitir', 'btn-primary');
     mk(urg, idPrim, 'bloquear', 'Bloquear');
     linea.appendChild(urg);
@@ -194896,6 +195543,7 @@ function _clnkFilaGrupo(cont, g, nGrupos) {
         pe[0]));
       var acc = _clnkNodo('span', 'display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;');
       if (String(eq.estado) === 'pendiente') {
+        mkAyuda(acc);
         mk(acc, id, 'permitir', 'Permitir', 'btn-primary');
         mk(acc, id, 'bloquear', 'Bloquear');
       }
@@ -195226,6 +195874,37 @@ function clnkRender() {
      `block` —los dos botones apilados—. */
   var ba = document.getElementById('cfg-clnk-acciones');
   _clnkDisp(ba, vin ? 'flex' : 'none');
+  /* ⚠️ EL BOTÓN DE COMPROBAR SE MUESTRA SÓLO CONTRA UN PUENTE 1.5, y `inline-flex` y no la
+     cadena vacía por lo mismo que la fila de arriba: su `display` está declarado en línea y
+     restaurarlo con '' lo dejaría en `inline`, con el «?» desalineado.
+     NO depende del token: la ruta lo lleva, pero el paso «vinculado» es UNO de los seis que esa
+     ruta contesta, así que esconder el botón sin vincular sería esconder justo el panel que dice
+     que falta vincular. Lo que pasa sin token es un 401, y el panel lo DICE. */
+  var bq = document.getElementById('cfg-clnk-comprob-fila');
+  _clnkDisp(bq, clnkEs15() ? 'inline-flex' : 'none');
+  /* ⚠️ LOS DOS «?» DE RANURA SE CREAN O SE DESTRUYEN, no se esconden, y es una medición: un
+     globo con `display:none` heredado mide 0x0 y TC-535 exige que todos los que llevan la clase
+     midan 44x44 y no tapen a ningún vecino. Ese caso tiene razón —un área táctil de cero no es
+     un área táctil— y la forma correcta es que la compuerta decida si el nodo EXISTE, que
+     además es más fuerte: contra un puente 1.4.0 no hay NADA nuevo en el documento, ni
+     escondido. Y es idempotente: con la ranura ya llena no se agrega un segundo. */
+  /* ⚠️ EL DEL CÓDIGO LLEVA SU PROPIA CONDICIÓN, Y LO DESTAPÓ LA SONDA DE DOS MOTORES: su
+     ranura vive DENTRO de «Vincular este navegador», que `clnkRender` esconde en cuanto hay
+     token. Así que con el navegador ya vinculado ese globo medía 0x0 —un nodo escondido con la
+     clase, que es exactamente lo que TC-535 prohiíbe y lo que este lote vino a cerrar—. Hoy se
+     crea **sólo cuando su bloque se ve**, que además es su semántica: el código se escribe antes
+     de vincular, y después no hay nada que explicar. */
+  [['cfg-clnk-ping-slot', 'clnk-ping',
+    'Por qué el ping no sirve para probar la conexión', true],
+   ['cfg-clnk-codigo-slot', 'clnk-codigo',
+    'Cuántas veces hay que escribir el código', !vin]].forEach(function (p) {
+    var sl = document.getElementById(p[0]);
+    if (!sl) return;
+    var hay = !!sl.firstChild;
+    var va = clnkEs15() && p[3];
+    if (va && !hay) sl.appendChild(_clnkGlobo(p[1], p[2]));
+    else if (!va && hay) sl.textContent = '';
+  });
   var b = document.getElementById('cfg-clnk-vincular-btn');
   var inp = document.getElementById('cfg-clnk-codigo');
   if (b && inp) {

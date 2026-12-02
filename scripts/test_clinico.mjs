@@ -700,6 +700,30 @@ window._l21Lista = async function (F) {
   ((d && d.imagenes) || []).forEach(function (i) { m[String(i.id)] = i; });
   return m;
 };
+window._l23Esc = async function (F, extra) {
+  var ctl = function (o) { return fetch(F.base + '/_control', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(o) }).then(function (r) { return r.json(); }); };
+  await ctl(Object.assign({ reset: true, version: '1.5.1' }, extra || {}));
+  return ctl;
+};
+/* Relee el estado y abre el plegable de «Datos para el ecografo».
+   ⚠️ VACIA LAS DOS FIRMAS ANTI-REPINTADO, y sin eso un bloque mide lo que le dejo el anterior:
+   la tarjeta NO se repinta si la firma no cambio -es la decision del bloque B de ECO-CONECTOR-2,
+   y esta bien- asi que volver a una conexion que ya estuvo en pantalla no redibuja nada. */
+window._l23Releer = async function () {
+  try { window._clnkConexFirma = ''; window._clnkEqFirma = ''; } catch (e) {}
+  await clnkLeerEstado(true);
+  await new Promise(function (r) { setTimeout(r, 700); });
+  var d = document.getElementById('cfg-clnk-det-conexion');
+  if (d) { try { d.open = true; } catch (e) {} }
+  await new Promise(function (r) { setTimeout(r, 60); });
+};
+window._l23Cx = function (dirs, aviso) {
+  return { puerto_dicom: 4242, aet_puente: 'PUENTE', direcciones: dirs,
+           aviso: aviso || null, carpeta_compartida: null };
+};
+window._l23Txt = function (n) { return String((n && n.textContent) || ''); };
 window._l21Rot = function (k) { var b = document.getElementById('clnkav-b' + k);
   return b ? String(b.textContent || '') : '(no hay)'; };
 window._l21Abierto = function () { var o = document.getElementById('clnkav-ov');
@@ -68019,6 +68043,12 @@ caso('TC-471', 'Valvulas D1: la insuficiencia mitral en TRES columnas de SEIS co
      del registro completo. Sin esta separacion, el dia que otro modulo agregue un globo este caso
      se pone rojo sin que nada de Valvulas haya cambiado. */
   ex.push(['(H) las claves del marcado tienen entrada en el registro, sin ninguna de legado',
+    /*       ⚠️ ADAPTADO POR EL LOTE 23 (los tres pedidos del contrato 1.5): 173 -> 177. Las CUATRO
+       entradas nuevas son los cuatro «?» de ayuda de la tarjeta de CeiboLink —clnk-ping,
+       clnk-codigo, clnk-cuarentena y clnk-puerta—, con los textos del mapa de problemas del
+       conector reescritos en criollo. NINGUNO esta en Valvulas: lo que cambia es el denominador
+       del registro, no lo que esta condicion afirma. Se exigen DOS de los cuatro por nombre para
+       que el conteo no pase solo por el numero. */
     /* ADAPTADO el 2026-10-15 (Z5): 22 -> 23 entradas de registro, por prot-obstr.
        ADAPTADO el 2026-10-16 (L): 23 -> 26, por ai-card, vi-card y vi-geo, las tres tarjetas
        graficas de la pestana AI/VI. Esos globos NO estan en Valvulas, igual que tapse-psap vive
@@ -68174,7 +68204,7 @@ caso('TC-471', 'Valvulas D1: la insuficiencia mitral en TRES columnas de SEIS co
        ori-vd, ori-im, ori-ia, ori-it y ori-ea, cada uno con el autor, la revista y el anio de su
        fuente y sin un solo folio en pantalla. NINGUNO esta en Valvulas: lo que cambia es el
        denominador del registro, no lo que estas condiciones afirman de esa pestania. */
-    Object.keys(VINFO).length === 173 && ('ori-diast' in VINFO) && ('ori-em' in VINFO) && ('ori-ad-dil' in VINFO) && ('sc-caja' in VINFO) && ('vd-tei' in VINFO)
+    Object.keys(VINFO).length === 177 && ('ori-diast' in VINFO) && ('ori-em' in VINFO) && ('ori-ad-dil' in VINFO) && ('sc-caja' in VINFO) && ('vd-tei' in VINFO) && ('clnk-ping' in VINFO) && ('clnk-puerta' in VINFO)
       && ('tep-6060' in VINFO) && ('hfaicos-bnp' in VINFO)
       && ('tavi-calc' in VINFO) && ('cc9-ebs-cel' in VINFO) && ('cc9-vap-sec' in VINFO)
       && ('masa-ref' in VINFO) && ('masa-ref-ei' in VINFO) && ('wi-aplica' in VINFO),
@@ -79740,7 +79770,13 @@ caso('TC-500', 'Tanda Q: las OCHO tarjetas i de las valvulas arriba de su pastil
      ADAPTADO EN PR8: 150 -> 155, por los CINCO globos de las celdas de la tabla «Calculos de
      strain» (sc-prom, sc-niv, sc-terr, sc-asr y sc-fsgl). Lo que este denominador afirma no
      cambia: que el mecanismo existe y que el registro es el dueno unico. */
-  ex.push(['DENOMINADOR: el mecanismo de los globos existe y el registro tiene las 166 entradas',
+  ex.push(['DENOMINADOR: el mecanismo de los globos existe y el registro tiene las 177 entradas',
+    /*       ⚠️ ADAPTADO POR EL LOTE 23 (los tres pedidos del contrato 1.5): 173 -> 177. Las CUATRO
+       entradas nuevas son los cuatro «?» de ayuda de la tarjeta de CeiboLink —clnk-ping,
+       clnk-codigo, clnk-cuarentena y clnk-puerta—, con los textos del mapa de problemas del
+       conector reescritos en criollo. NINGUNO esta en Valvulas: lo que cambia es el denominador
+       del registro, no lo que esta condicion afirma. Se exigen DOS de los cuatro por nombre para
+       que el conteo no pase solo por el numero. */
     /* ADAPTADO POR EL LOTE 16 (TAREA 3): 166 -> 173. Las SIETE entradas nuevas son los globos de
        las siete filas nuevas del cajon de orientacion: ori-sect, ori-ai-dil, ori-ad-dil, ori-em,
        ori-et, ori-ep y ori-ip. Se exigen TRES por nombre -una vieja y dos nuevas- para que el
@@ -79802,7 +79838,7 @@ caso('TC-500', 'Tanda Q: las OCHO tarjetas i de las valvulas arriba de su pastil
        strain» -- sc-prom, sc-niv, sc-terr, sc-asr y sc-fsgl --. Lo que este denominador afirma no
        cambia: que el mecanismo exista y que el registro sea el dueno unico. */
     /* ADAPTADO el 2026-11-28 (lote post-PR13, GRUPO C1): 156 -> 157, por hfaicos-bnp. */
-    FN('vInfoClic') && !!CARD() && !!REG() && Object.keys(REG() || {}).length === 173 && ('ori-diast' in (REG() || {})) && ('ori-sect' in (REG() || {})) && ('ori-ip' in (REG() || {})) && ('wi-aplica' in (REG() || {})) && ('sc-caja' in (REG() || {})) && ('hfaicos-bnp' in (REG() || {})),
+    FN('vInfoClic') && !!CARD() && !!REG() && Object.keys(REG() || {}).length === 177 && ('ori-diast' in (REG() || {})) && ('ori-sect' in (REG() || {})) && ('ori-ip' in (REG() || {})) && ('wi-aplica' in (REG() || {})) && ('sc-caja' in (REG() || {})) && ('hfaicos-bnp' in (REG() || {})) && ('clnk-codigo' in (REG() || {})) && ('clnk-cuarentena' in (REG() || {})),
     'VINFO=' + (REG() ? Object.keys(REG()).length : 'SIN REGISTRO') + ' card=' + !!CARD()]);
   ex.push(['(A1) los OCHO botones de lesion existen, son BUTTON, sin atributo title y con aria-expanded',
     CLAVES.every(function (k) { const b = BTN(k);
@@ -174407,6 +174443,744 @@ caso('TC-1126', 'Lote 22 (TAREA 5a y 5c): la ✕ de la biblioteca ELIMINA y la d
       try { imgVaciar(); } catch (e) {}
     }
     return { extra: ex };
+  })();
+`);
+
+/* ══ LOTE 23 · LA TARJETA EN DOS BLOQUES, EL PANEL DE COMPROBACION Y LOS CUATRO «?» ═══════════
+   Los tres pedidos que faltaban del contrato 1.5 (§Q1, §Q2 y §Q4 del handoff), uno por caso.
+   Todo lo que se siembra es SINTETICO: lo escribe el conector falso en memoria. Ni un dato de
+   ningun paciente, ni una direccion de una red de verdad.
+   ⚠️ LOS CASOS PIDEN LA 1.5.1 EXPLICITAMENTE, porque el falso sigue siendo 1.4.0 DE FABRICA: asi
+   la compatibilidad contra un puente viejo queda medida por omision en todos los demas casos. Y
+   se pide la 1.5.1 y no la 1.5.0 a proposito: es la version que el medico va a instalar, y una
+   comparacion por CADENA la dejaria afuera. */
+
+caso('TC-1127', 'Lote 23 (§Q1): la tarjeta «Datos para el ecografo» dibuja DOS bloques separados -«La direccion del ecografo» y «Adonde manda el ecografo»-, cada uno con su boton de copiar que pone un renglon por dato; la nota del puente se ve TAL CUAL, con su marcado literal y sin inyectar un solo elemento; y los chips de siempre NO se tocan', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tOrig = window.toast; const toasts = []; window.toast = t => toasts.push(String(t));
+    try {
+      const F = window.__CLNK_FAKE;
+      if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, '']] };
+      if (typeof clnkBloquesConexion !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae los dos bloques', false,
+                          'no existe clnkBloquesConexion']] };
+      await _l23Esc(F);
+      const ok = await __t.ec5Vincular(F);
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso', ok, '']);
+      await _l23Releer();
+      const c = document.getElementById('cfg-clnk-conexion');
+      ex.push(['DENOMINADOR: la tarjeta se pinto', !!(c && c.firstChild), '']);
+      const q1 = c ? c.querySelector('[data-clnk-q1]') : null;
+      const be = c ? c.querySelector('[data-clnk-bloque="ecografo"]') : null;
+      const bd = c ? c.querySelector('[data-clnk-bloque="destino"]') : null;
+
+      ex.push(['(a1) hay DOS bloques y no uno', !!be && !!bd,
+        'ecografo ' + !!be + ', destino ' + !!bd]);
+      ex.push(['(a2) el primero se llama «La direccion del ecografo»',
+        !!be && _l23Txt(be.querySelector('b')) === 'La direcci\u00f3n del ec\u00f3grafo',
+        be ? _l23Txt(be.querySelector('b')) : '']);
+      ex.push(['(a3) el segundo se llama «Adonde manda el ecografo»',
+        !!bd && _l23Txt(bd.querySelector('b')) === 'Ad\\u00f3nde manda el ec\\u00f3grafo',
+        bd ? _l23Txt(bd.querySelector('b')) : '']);
+      /* Los tres datos de cada bloque, en el orden que el contrato manda. */
+      const vE = be ? Array.prototype.map.call(be.querySelectorAll('code'), _l23Txt) : [];
+      const vD = bd ? Array.prototype.map.call(bd.querySelectorAll('code'), _l23Txt) : [];
+      ex.push(['(a4) el bloque del ecografo trae su direccion, su mascara y su puerta',
+        vE.length === 3 && vE[0] === '192.168.1.24' && vE[1] === '255.255.255.0' &&
+        vE[2] === '192.168.1.23', vE.join(' | ')]);
+      ex.push(['(a5) el del destino trae la direccion de ESTA computadora, el puerto y el nombre',
+        vD.length === 3 && vD[0] === '192.168.1.23' && vD[1] === '4242' && vD[2] === 'PUENTE',
+        vD.join(' | ')]);
+      /* ⚠️ LA MEDICION QUE CIERRA EL DEFECTO DEL HOSPITAL: las dos direcciones son DISTINTAS y
+         cada una esta en su bloque. Un solo bloque con cinco numeros es lo que ya habia. */
+      ex.push(['(a6) la del ecografo y la de la computadora son DISTINTAS y van separadas',
+        vE[0] !== vD[0], vE[0] + ' contra ' + vD[0]]);
+
+      /* El copiado: un renglon por dato, con su rotulo. */
+      const cE = be && be.querySelector('[data-clnk-copiar]')
+        ? be.querySelector('[data-clnk-copiar]').getAttribute('data-clnk-copiar') : '';
+      const cD = bd && bd.querySelector('[data-clnk-copiar]')
+        ? bd.querySelector('[data-clnk-copiar]').getAttribute('data-clnk-copiar') : '';
+      ex.push(['(b1) cada bloque tiene SU boton de copiar', !!cE && !!cD,
+        cE.length + ' y ' + cD.length + ' caracteres']);
+      ex.push(['(b2) y copia el bloque en texto claro, un renglon por dato',
+        cE.split(String.fromCharCode(10)).length === 3 && cE.indexOf('192.168.1.24') >= 0 &&
+        cE.indexOf('Puerta de enlace') >= 0, JSON.stringify(cE)]);
+      ex.push(['(b3) el del destino, lo mismo',
+        cD.split(String.fromCharCode(10)).length === 3 && cD.indexOf('PUENTE') >= 0 &&
+        cD.indexOf('Puerto') >= 0, JSON.stringify(cD)]);
+      /* Y avisa que copio, sin un dialogo del navegador: el toast dice el ROTULO del bloque y
+         no sus tres renglones. */
+      /* ⚠️ EL ROTULO DEL TOAST SE MIDE POR SU ATRIBUTO Y NO POR EL TOAST, y es una medicion:
+         en el arnes el copiado cae en su VIA DE RESPALDO -«navigator.clipboard» exige contexto
+         seguro y activacion de usuario, y «execCommand» no siempre anda sin ella- asi que el
+         aviso que sale es el de «el navegador no dejo copiar», que es el camino correcto y el
+         que la app ya tenia. Lo que este caso afirma es lo que SI depende de esta tanda: que el
+         boton declara el rotulo con que el toast nombraria el bloque, y que el aviso -el que
+         salga de los dos- NO vuelca los tres renglones encima del medico. */
+      const rotA = be && be.querySelector('[data-clnk-copiar-rot]')
+        ? be.querySelector('[data-clnk-copiar-rot]').getAttribute('data-clnk-copiar-rot') : '';
+      ex.push(['(b4) el boton declara el rotulo con que se nombra el bloque',
+        rotA === 'La direcci\u00f3n del ec\u00f3grafo', JSON.stringify(rotA)]);
+      if (be) { const b = be.querySelector('[data-clnk-copiar]'); if (b) b.click(); }
+      await esp(300);
+      const ult = toasts.length ? toasts[toasts.length - 1] : '';
+      ex.push(['(b5) y al apretarlo SE AVISA, sin volcar los tres renglones ni abrir un dialogo',
+        ult.length > 0 && ult.indexOf(String.fromCharCode(10)) < 0 && ult.indexOf('192.168.1.24') < 0,
+        JSON.stringify(ult)]);
+
+      /* ⚠️ EL TEXTO DEL PUENTE, TAL CUAL. La nota de fabrica trae un «<b>» y un «&» adentro a
+         proposito: si alguna vez se dibuja con «innerHTML», el «<b>» desaparece del texto y
+         aparece un elemento. Se mide de las DOS formas. */
+      const tq = q1 ? _l23Txt(q1) : '';
+      ex.push(['(c1) la nota del puente se ve TAL CUAL, con su marcado literal',
+        tq.indexOf('<b>solo</b>') >= 0, tq.slice(0, 120)]);
+      ex.push(['(c2) y su ampersand sin traducir', tq.indexOf('internet & no hace') >= 0, '']);
+      /* Los dos «b» que hay son los TITULOS de los dos bloques, que los escribe este archivo. */
+      ex.push(['(c3) y no inyecto un solo elemento: los dos «b» son los titulos propios',
+        !!q1 && q1.querySelectorAll('b').length === 2,
+        q1 ? String(q1.querySelectorAll('b').length) : '']);
+
+      /* La fila de chips de arriba NO se toca: es el inventario de la computadora. */
+      ex.push(['(d1) los chips de siempre siguen ahi, con su propio «Copiar»',
+        !!c && c.querySelectorAll('[data-clnk-copiar]:not([data-clnk-copiar-rot])').length >= 3,
+        c ? String(c.querySelectorAll('[data-clnk-copiar]:not([data-clnk-copiar-rot])').length) : '']);
+      /* El rotulo de la direccion, en el titulo del bloque. */
+      ex.push(['(d2) el bloque dice de que direccion es: «cable»',
+        !!be && _l23Txt(be.querySelector('span[style*="999px"]')) === 'cable',
+        be ? _l23Txt(be.querySelector('span[style*="999px"]')) : '']);
+      return { extra: ex };
+    } finally { window.toast = tOrig; }
+  })();
+`);
+
+caso('TC-1128', 'Lote 23 (§Q1): con «ecografo» en null el primer bloque NO se dibuja y la tarjeta DICE POR QUE -sin mascara, o una 169.254 que se puso sola la maquina-, mientras el bloque del destino SI se dibuja, porque no depende de la mascara', `
+  return (async () => {
+    const ex = [];
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      const F = window.__CLNK_FAKE;
+      if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, '']] };
+      if (typeof clnkBloquesConexion !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae los dos bloques', false,
+                          'no existe clnkBloquesConexion']] };
+      const ctl = await _l23Esc(F);
+      const ok = await __t.ec5Vincular(F);
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso', ok, '']);
+
+      /* (1) SIN MASCARA: sin saber donde termina la calle no se puede sugerir una direccion. */
+      await ctl({ conexion: _l23Cx([{ direccion: '10.0.0.5', interfaz: 'en1', probable: true,
+        tipo: 'cable', enlace: true, mascara: null, ecografo: null,
+        destino: { aet: 'PUENTE', puerto: 4242, direccion: '10.0.0.5' } }]) });
+      await _l23Releer();
+      let c = document.getElementById('cfg-clnk-conexion');
+      let sin = c ? c.querySelector('[data-clnk-bloque="sin-ecografo"]') : null;
+      ex.push(['DENOMINADOR: la tarjeta se pinto con la escena sin mascara',
+        !!(c && c.querySelector('[data-clnk-q1]')), '']);
+      ex.push(['(a1) sin mascara, el bloque del ecografo NO se dibuja',
+        !!c && c.querySelectorAll('[data-clnk-bloque="ecografo"]').length === 0,
+        c ? String(c.querySelectorAll('[data-clnk-bloque="ecografo"]').length) : '']);
+      ex.push(['(a2) pero el del destino SI: no depende de la mascara',
+        !!c && c.querySelectorAll('[data-clnk-bloque="destino"]').length === 1,
+        c ? String(c.querySelectorAll('[data-clnk-bloque="destino"]').length) : '']);
+      ex.push(['(a3) y la tarjeta dice POR QUE, nombrando la mascara',
+        !!sin && _l23Txt(sin).indexOf('m\\u00e1scara') >= 0, sin ? _l23Txt(sin).slice(0, 150) : 'SIN NODO']);
+
+      /* (2) UNA 169.254: se la pone sola la maquina y puede cambiar en el proximo arranque. */
+      await ctl({ conexion: _l23Cx([{ direccion: '169.254.7.9', interfaz: 'en2', probable: false,
+        tipo: 'cable', enlace: true, mascara: '255.255.0.0', ecografo: null,
+        destino: { aet: 'PUENTE', puerto: 4242, direccion: '169.254.7.9' } }]) });
+      await _l23Releer();
+      c = document.getElementById('cfg-clnk-conexion');
+      sin = c ? c.querySelector('[data-clnk-bloque="sin-ecografo"]') : null;
+      ex.push(['(b1) con una 169.254 tampoco se dibuja el bloque del ecografo',
+        !!c && c.querySelectorAll('[data-clnk-bloque="ecografo"]').length === 0, '']);
+      /* ⚠️ Y EL MOTIVO ES OTRO, no el generico: esta app distingue los dos casos que PUEDE
+         distinguir sola -el prefijo de la direccion y la mascara que falta- y no afirma el
+         tercero de §Q1, que no se puede derivar sin la mascara en la mano. */
+      ex.push(['(b2) y el motivo que dice es el de la direccion automatica, no el de la mascara',
+        !!sin && _l23Txt(sin).indexOf('169.254') >= 0 && _l23Txt(sin).indexOf('m\\u00e1scara') < 0,
+        sin ? _l23Txt(sin).slice(0, 150) : 'SIN NODO']);
+
+      /* (3) CONTROL: con los dos campos puestos, los dos bloques se dibujan. */
+      await ctl({ reset: true, version: '1.5.1' });
+      await _l23Releer();
+      c = document.getElementById('cfg-clnk-conexion');
+      ex.push(['(c1) CONTROL: con «ecografo» presente los DOS bloques se dibujan',
+        !!c && c.querySelectorAll('[data-clnk-bloque="ecografo"]').length === 1 &&
+        c.querySelectorAll('[data-clnk-bloque="destino"]').length === 1, '']);
+      ex.push(['(c2) y ahi no hay ninguna linea de «por que no esta»',
+        !!c && c.querySelectorAll('[data-clnk-bloque="sin-ecografo"]').length === 0, '']);
+      return { extra: ex };
+    } finally { window.toast = tOrig; }
+  })();
+`);
+
+caso('TC-1129', 'Lote 23 (§Q1): con DOS direcciones -el cable y el Wi-Fi- se dibujan las dos rotuladas, cada una con su propio par de bloques y su propia calle, y la pagina NO elige por el medico: ninguna se esconde y el texto le pide que elija. Y «enlace» en false APAGA la direccion sin esconderla ni deshabilitar su boton, mientras en null NO apaga nada', `
+  return (async () => {
+    const ex = [];
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      const F = window.__CLNK_FAKE;
+      if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, '']] };
+      if (typeof clnkBloquesConexion !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae los dos bloques', false,
+                          'no existe clnkBloquesConexion']] };
+      const ctl = await _l23Esc(F);
+      const ok = await __t.ec5Vincular(F);
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso', ok, '']);
+
+      /* ══ DOS DIRECCIONES: el cable y el Wi-Fi, las dos con enlace ══ */
+      await ctl({ conexion: _l23Cx([
+        { direccion: '192.168.50.10', interfaz: 'en7', probable: true, tipo: 'cable',
+          enlace: true, mascara: '255.255.255.0',
+          ecografo: { ip: '192.168.50.11', mascara: '255.255.255.0', puerta: '192.168.50.10',
+                      nota: 'nota' },
+          destino: { aet: 'PUENTE', puerto: 4242, direccion: '192.168.50.10' } },
+        { direccion: '10.20.30.40', interfaz: 'en0', probable: false, tipo: 'wifi',
+          enlace: true, mascara: '255.255.0.0',
+          ecografo: { ip: '10.20.30.41', mascara: '255.255.0.0', puerta: '10.20.30.40',
+                      nota: 'nota' },
+          destino: { aet: 'PUENTE', puerto: 4242, direccion: '10.20.30.40' } }]) });
+      await _l23Releer();
+      const c = document.getElementById('cfg-clnk-conexion');
+      const secs = c ? Array.prototype.slice.call(c.querySelectorAll('[data-clnk-q1-dir]')) : [];
+      ex.push(['DENOMINADOR: la escena trae DOS direcciones', secs.length === 2,
+        secs.length + ' secciones']);
+      ex.push(['(a1) las dos se dibujan, cada una con su par de bloques',
+        secs.length === 2 && secs.every(s =>
+          s.querySelectorAll('[data-clnk-bloque="ecografo"]').length === 1 &&
+          s.querySelectorAll('[data-clnk-bloque="destino"]').length === 1),
+        secs.map(s => s.querySelectorAll('[data-clnk-bloque]').length).join('+')]);
+      const rots = secs.map(s => {
+        const b = s.querySelector('[data-clnk-bloque="ecografo"] span[style*="999px"]');
+        return b ? _l23Txt(b) : '';
+      });
+      ex.push(['(a2) y cada una dice si es el cable o el Wi-Fi',
+        rots.length === 2 && rots[0] === 'cable' && rots[1] === 'Wi-Fi', rots.join(' | ')]);
+      /* ⚠️ EL ROTULO ESTA EN **DOS** LUGARES Y HAY QUE MEDIR LOS DOS. (a2) mide el del titulo
+         de cada bloque; el encabezado de la SECCION tiene el suyo -«Para la direccion X (cable)»-
+         y es el primero que el medico lee cuando hay dos. Lo destapo el barrido: su mutacion 14
+         saca el del encabezado y (a2) pasaba igual, porque el de los bloques seguia ahi. */
+      const encs = secs.map(s2 => { const d = s2.firstChild; return d ? _l23Txt(d) : ''; });
+      ex.push(['(a2b) y el encabezado de cada seccion nombra su direccion Y su tipo',
+        encs.length === 2 &&
+        encs[0].indexOf('192.168.50.10') >= 0 && encs[0].indexOf('cable') >= 0 &&
+        encs[1].indexOf('10.20.30.40') >= 0 && encs[1].indexOf('Wi-Fi') >= 0,
+        encs.join(' | ')]);
+      /* ⚠️ CADA SECCION CON SU PROPIA CALLE: los dos «ecografo» son DISTINTOS. Un solo par de
+         bloques para dos direcciones mandaria al tecnico a la calle equivocada. */
+      const ips = secs.map(s => {
+        const cs = s.querySelectorAll('[data-clnk-bloque="ecografo"] code');
+        return cs.length ? _l23Txt(cs[0]) : '';
+      });
+      ex.push(['(a3) y la direccion que sugiere para el ecografo es la de SU calle',
+        ips[0] === '192.168.50.11' && ips[1] === '10.20.30.41', ips.join(' | ')]);
+      /* ⚠️ LA PAGINA NO ELIGE: el contrato lo prohibe con su motivo medido -el puente no puede
+         saber cual de dos cables va al ecografo, y equivocarse le cuesta una tarde al medico-. */
+      ex.push(['(a4) ninguna de las dos se esconde: la pagina no elige por el medico',
+        secs.every(s => s.getBoundingClientRect().width > 0), '']);
+      ex.push(['(a5) y el texto le pide que elija el del cable que va al ecografo',
+        !!c && _l23Txt(c).indexOf('Eleg') >= 0 && _l23Txt(c).indexOf('no puede saber') >= 0, '']);
+
+      /* ══ «enlace» EN FALSE APAGA; EN NULL NO ══ */
+      const medir = async (enl) => {
+        await ctl({ conexion: _l23Cx([{ direccion: '192.168.9.9', interfaz: 'en9',
+          probable: true, tipo: 'cable', enlace: enl, mascara: '255.255.255.0',
+          ecografo: { ip: '192.168.9.10', mascara: '255.255.255.0', puerta: '192.168.9.9',
+                      nota: 'nota' },
+          destino: { aet: 'PUENTE', puerto: 4242, direccion: '192.168.9.9' } }]) });
+        await _l23Releer();
+        const cc = document.getElementById('cfg-clnk-conexion');
+        const b = cc ? cc.querySelector('[data-clnk-bloque="ecografo"]') : null;
+        return { bloques: cc ? cc.querySelectorAll('[data-clnk-bloque]').length : -1,
+                 apagadas: cc ? cc.querySelectorAll('[data-clnk-bloque-apagada]').length : -1,
+                 copiar: !!(b && b.querySelector('[data-clnk-copiar]:not([disabled])')),
+                 op: b ? getComputedStyle(b).opacity : '' };
+      };
+      const mF = await medir(false), mN = await medir(null), mT = await medir(true);
+      ex.push(['(b1) con «enlace» en false los dos bloques quedan apagados',
+        mF.bloques === 2 && mF.apagadas === 2 && Number(mF.op) < 1,
+        JSON.stringify(mF)]);
+      /* ⚠️ APAGADA PERO LEGIBLE Y COPIABLE, que es la regla que esta tarjeta ya tenia escrita:
+         una direccion sin enlace puede ser la buena con el cable todavia sin enchufar. */
+      ex.push(['(b2) pero se siguen viendo y su «Copiar» sigue vivo',
+        mF.bloques === 2 && mF.copiar === true, JSON.stringify(mF)]);
+      ex.push(['(b3) con «enlace» en null NO se apaga nada: no se pudo averiguar no es un «no»',
+        mN.bloques === 2 && mN.apagadas === 0 && Number(mN.op) === 1, JSON.stringify(mN)]);
+      ex.push(['(b4) CONTROL: con «enlace» en true tampoco',
+        mT.bloques === 2 && mT.apagadas === 0, JSON.stringify(mT)]);
+      return { extra: ex };
+    } finally { window.toast = tOrig; }
+  })();
+`);
+
+caso('TC-1130', 'Lote 23 (§Q2): el panel «Comprobar la conexion» dibuja los seis pasos en el orden recibido, con su resumen arriba, el detalle en chico, las vinetas de «que hacer» SOLO donde no estan vacias y el paso trabado destacado; y «no_se_sabe» se dibuja con un «?» gris que NO es la cruz, NO lleva su color y NO se cuenta como falla, que es la mitad del valor de esta ruta', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      const F = window.__CLNK_FAKE;
+      if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, '']] };
+      if (typeof clnkComprobar !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae el panel de comprobacion', false,
+                          'no existe clnkComprobar']] };
+      const ctl = await _l23Esc(F);
+      const ok = await __t.ec5Vincular(F);
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso', ok, '']);
+      await _l23Releer();
+      const p0 = document.getElementById('cfg-clnk-comprob');
+      ex.push(['(a1) el panel NACE vacio: nada se pidio todavia',
+        !!p0 && _l23Txt(p0) === '', p0 ? _l23Txt(p0).slice(0, 60) : 'SIN NODO']);
+      const btn = document.getElementById('cfg-clnk-comprob-btn');
+      ex.push(['DENOMINADOR: el boton existe y se ve',
+        !!btn && btn.getBoundingClientRect().width > 0, '']);
+      if (btn) btn.click();
+      await esp(1100);
+      const p = document.getElementById('cfg-clnk-comprob');
+      const pasos = p ? Array.prototype.slice.call(p.querySelectorAll('[data-clnk-paso]')) : [];
+      ex.push(['DENOMINADOR: el panel dibujo los seis pasos', pasos.length === 6,
+        pasos.length + ' pasos']);
+      const cl = pasos.map(x => x.getAttribute('data-clnk-paso'));
+      const es = pasos.map(x => x.getAttribute('data-clnk-paso-estado'));
+      const sm = pasos.map(x => x.getAttribute('data-clnk-paso-simbolo'));
+      ex.push(['(a2) en el orden en que vienen, con sus seis claves',
+        cl.join(',') === 'programa_corriendo,vinculado,direccion_del_cable,puerta_4242,' +
+                         'el_ecografo_toco_la_puerta,llego_una_imagen', cl.join(',')]);
+      ex.push(['(a3) con el resumen arriba',
+        !!p && _l23Txt(p).indexOf('Lo primero que falta') >= 0, '']);
+      ex.push(['(a4) los tres simbolos, uno por estado',
+        sm.join('') === '\\u2713\\u2713\\u2713?\\u2717\\u2713', sm.join('') + ' / ' + es.join(',')]);
+
+      /* ══ ⚠️ LA MEDICION QUE IMPORTA: «no_se_sabe» NO ES UNA CRUZ ══════════════════════════
+         Son TRES estados y el tercero significa «no se pudo medir». Una cruz ahi manda al
+         medico a arreglar algo que puede estar perfecto -los dos casos reales son el firewall
+         en Mac y los intentos de conexion vistos desde afuera del programa-. */
+      const nse = pasos.filter(x => x.getAttribute('data-clnk-paso-estado') === 'no_se_sabe');
+      ex.push(['DENOMINADOR: la escena trae un paso en «no_se_sabe»', nse.length === 1,
+        nse.length + ' pasos']);
+      ex.push(['(b1) y NO se dibuja con la cruz',
+        nse.length === 1 && nse[0].getAttribute('data-clnk-paso-simbolo') !== '\\u2717',
+        nse.length ? nse[0].getAttribute('data-clnk-paso-simbolo') : '']);
+      const noq = pasos.filter(x => x.getAttribute('data-clnk-paso-estado') === 'no')[0];
+      const cNse = nse.length ? getComputedStyle(nse[0].querySelector('span')).color : '';
+      const cNo = noq ? getComputedStyle(noq.querySelector('span')).color : '';
+      ex.push(['(b2) ni con el color de la falla', !!cNse && !!cNo && cNse !== cNo,
+        cNse + ' contra ' + cNo]);
+      /* ⚠️ Y NO SE CUENTA COMO FALLA: el conteo propio lo dice aparte. */
+      const cnt = p ? _l23Txt(p.querySelector('[data-clnk-comprob-conteo]')) : '';
+      ex.push(['(b3) y el conteo lo dice APARTE: cuatro bien, uno falta, uno no se pudo medir',
+        cnt.indexOf('4 de 6 bien') >= 0 && cnt.indexOf('1 falta') >= 0 &&
+        cnt.indexOf('1 no se pudo medir') >= 0, JSON.stringify(cnt)]);
+      /* El paso trabado es el del PRIMER «no», y es el unico destacado. */
+      const tr = pasos.filter(x => x.getAttribute('data-clnk-paso-trabado'));
+      ex.push(['(c1) el paso trabado esta destacado, y es UNO solo', tr.length === 1,
+        tr.length + ' destacados']);
+      ex.push(['(c2) y es el del primer «no», no el del «no_se_sabe»',
+        tr.length === 1 && tr[0].getAttribute('data-clnk-paso') === 'el_ecografo_toco_la_puerta',
+        tr.length ? tr[0].getAttribute('data-clnk-paso') : '']);
+      /* «que_hacer» SOLO donde no esta vacia: una lista vacia debajo de un paso que esta bien
+         es un renglon que dice que hay algo que hacer cuando no hay nada. */
+      const conQ = pasos.filter(x => x.querySelector('[data-clnk-paso-quehacer]'))
+                        .map(x => x.getAttribute('data-clnk-paso'));
+      ex.push(['(c3) las vinetas de «que hacer» salen SOLO en el paso que las trae',
+        conQ.length === 1 && conQ[0] === 'el_ecografo_toco_la_puerta', conQ.join(',')]);
+      ex.push(['(c4) y son las dos que el puente mando',
+        !!p && p.querySelectorAll('[data-clnk-paso-quehacer] li').length === 2,
+        p ? String(p.querySelectorAll('[data-clnk-paso-quehacer] li').length) : '']);
+      /* Los textos del puente, TAL CUAL. Uno de los detalles trae marcado adentro a proposito. */
+      ex.push(['(d1) el detalle del puente se ve TAL CUAL, con su marcado literal',
+        !!p && _l23Txt(p).indexOf('<b>del cable</b>') >= 0, '']);
+      ex.push(['(d2) y su ampersand sin traducir',
+        !!p && _l23Txt(p).indexOf('sirve & esta fija') >= 0, '']);
+      /* ⚠️ LA VINETA TAMBIEN TRAE MARCADO, y es otra puerta: el detalle y las vinetas se
+         dibujan en dos lugares distintos. Lo destapo el barrido, cuya mutacion 23 mete las
+         vinetas por innerHTML y sobrevivia porque ninguna de la escena traia marcado. */
+      ex.push(['(d2b) y las vinetas tambien se ven tal cual, con su marcado literal',
+        !!p && _l23Txt(p).indexOf('<b>NORMAL</b>') >= 0 &&
+        _l23Txt(p).indexOf('NORMAL</b> & no dice') >= 0,
+        p ? _l23Txt(p.querySelector('[data-clnk-paso-quehacer]')).slice(0, 120) : '']);
+      ex.push(['(d3) y no inyecto un solo elemento: el unico «b» es el titulo propio',
+        !!p && p.querySelectorAll('b').length === 1,
+        p ? String(p.querySelectorAll('b').length) : '']);
+
+      /* ══ UN ESTADO QUE EL CONTRATO NO DECLARA ═════════════════════════════════════
+         El contrato declara TRES, pero una version futura puede agregar un cuarto, y el lado
+         seguro es el que NO AFIRMA: una cruz sobre un estado que esta app no conoce manda al
+         medico a arreglar algo que nadie midio. Lo destapo el barrido: su mutacion 16 lo dibuja
+         como una FALLA y sobrevivia porque la escena no traia ninguno. */
+      await ctl({ comprobacion: { pasos: [
+        { clave: 'programa_corriendo', titulo: 'anda', estado: 'si', detalle: '', que_hacer: [] },
+        { clave: 'puerta_4242', titulo: 'estado que vendra', estado: 'quizas_mas_adelante',
+          detalle: '', que_hacer: [] } ] } });
+      if (btn) btn.click();
+      await esp(1000);
+      const p3 = document.getElementById('cfg-clnk-comprob');
+      const raro = p3 ? p3.querySelector('[data-clnk-paso="puerta_4242"]') : null;
+      ex.push(['DENOMINADOR: la escena trae un estado que el contrato no declara',
+        !!raro && raro.getAttribute('data-clnk-paso-estado') === 'quizas_mas_adelante',
+        raro ? raro.getAttribute('data-clnk-paso-estado') : 'SIN PASO']);
+      ex.push(['(f1) un estado desconocido se dibuja como «no se pudo medir» y NO como una falla',
+        !!raro && raro.getAttribute('data-clnk-paso-simbolo') === '?',
+        raro ? raro.getAttribute('data-clnk-paso-simbolo') : '']);
+      ex.push(['(f2) y no pone ningun paso como trabado',
+        !!p3 && p3.querySelectorAll('[data-clnk-paso-trabado]').length === 0,
+        p3 ? String(p3.querySelectorAll('[data-clnk-paso-trabado]').length) : '']);
+      ex.push(['(f3) y el conteo lo cuenta como «no se pudo medir» y no como falta',
+        !!p3 && _l23Txt(p3.querySelector('[data-clnk-comprob-conteo]'))
+                  .indexOf('1 no se pudo medir') >= 0 &&
+        _l23Txt(p3.querySelector('[data-clnk-comprob-conteo]')).indexOf('falta') < 0,
+        p3 ? _l23Txt(p3.querySelector('[data-clnk-comprob-conteo]')) : '']);
+
+      /* ══ TODO BIEN: los seis en «si» ══ */
+      const seis = ['programa_corriendo','vinculado','direccion_del_cable','puerta_4242',
+                    'el_ecografo_toco_la_puerta','llego_una_imagen'].map(k => ({
+        clave: k, titulo: 'paso ' + k, estado: 'si', detalle: 'medido', que_hacer: [] }));
+      await ctl({ comprobacion: { pasos: seis } });
+      if (btn) btn.click();
+      await esp(1000);
+      const p2 = document.getElementById('cfg-clnk-comprob');
+      const ps2 = p2 ? Array.prototype.slice.call(p2.querySelectorAll('[data-clnk-paso]')) : [];
+      ex.push(['(e1) con los seis en «si», seis tildes y cero cruces',
+        ps2.length === 6 &&
+        ps2.filter(x => x.getAttribute('data-clnk-paso-simbolo') === '\\u2713').length === 6 &&
+        ps2.filter(x => x.getAttribute('data-clnk-paso-simbolo') === '\\u2717').length === 0,
+        ps2.map(x => x.getAttribute('data-clnk-paso-simbolo')).join('')]);
+      ex.push(['(e2) ningun paso destacado y ninguna vineta',
+        ps2.filter(x => x.getAttribute('data-clnk-paso-trabado')).length === 0 &&
+        p2.querySelectorAll('[data-clnk-paso-quehacer]').length === 0, '']);
+      ex.push(['(e3) y el conteo dice seis de seis',
+        _l23Txt(p2.querySelector('[data-clnk-comprob-conteo]')).indexOf('6 de 6 bien') >= 0,
+        _l23Txt(p2.querySelector('[data-clnk-comprob-conteo]'))]);
+      /* ══ EL CONTRASTE DEL SIMBOLO, EN LOS DOS TEMAS ══════════════════════════════
+         ⚠️ LO DESTAPO EL BARRIDO, cuya mutacion 40 saca la derivacion del color y sobrevivia
+         porque NINGUN caso medía el contraste —eso lo veia solo la sonda de dos motores—. Y lo
+         que de verdad se midio ahi es un DEFECTO: en tema CLARO el verde de los acentos sobre el
+         fondo de este panel daba 3,44:1, por debajo del 4,5 que esta casa exige.
+         ⚠️ SE SIEMBRA EL TEMA CLARO Y NO SE MIDE EL QUE HAYA, porque es el tema donde fallaba:
+         medir solo el oscuro pasaria igual con la derivacion sacada. Y se usan los DOS duenos que
+         la app ya tiene —_medLumDe y _medContraste— en vez de reimplementar la cuenta. */
+      const temaAntes = (function () { try { return localStorage.getItem('ett_theme'); }
+                                       catch (e) { return null; } })();
+      try { localStorage.setItem('ett_theme', 'light'); loadTheme(); } catch (e) {}
+      await esp(120);
+      ex.push(['DENOMINADOR: el tema claro quedo puesto',
+        document.documentElement.classList.contains('light-mode'), '']);
+      await ctl({ comprobacion: { pasos: [
+        { clave: 'programa_corriendo', titulo: 'a', estado: 'si', detalle: '', que_hacer: [] },
+        { clave: 'vinculado', titulo: 'b', estado: 'no', detalle: '', que_hacer: [] },
+        { clave: 'puerta_4242', titulo: 'c', estado: 'no_se_sabe', detalle: '', que_hacer: [] } ] } });
+      if (btn) btn.click();
+      await esp(1000);
+      const pc = document.getElementById('cfg-clnk-comprob');
+      const caja = pc ? pc.querySelector('[data-clnk-comprob]') : null;
+      const fondo = caja ? getComputedStyle(caja).backgroundColor : '';
+      const cts = {};
+      if (pc) Array.prototype.forEach.call(pc.querySelectorAll('[data-clnk-paso]'), x => {
+        const e = x.getAttribute('data-clnk-paso-estado');
+        const col = getComputedStyle(x.querySelector('span')).color;
+        const A1 = _medLumDe(col), B1 = _medLumDe(fondo);
+        cts[e] = (A1 && B1) ? Math.round(_medContraste(A1.L, B1.L) * 100) / 100 : -1;
+      });
+      const peor = Math.min.apply(null, Object.keys(cts).map(k => cts[k]));
+      ex.push(['(g1) en tema CLARO los tres simbolos llegan a 4,5:1 sobre el fondo del panel',
+        Object.keys(cts).length === 3 && peor >= 4.5,
+        JSON.stringify(cts) + ' sobre ' + fondo]);
+      try { if (temaAntes == null) localStorage.removeItem('ett_theme');
+            else localStorage.setItem('ett_theme', temaAntes);
+            document.documentElement.classList.remove('light-mode'); loadTheme(); } catch (e) {}
+      await esp(120);
+
+      /* Y el panel se cierra. */
+      const cz = p2 ? p2.querySelector('[data-clnk-comprob-cerrar]') : null;
+      if (cz) cz.click();
+      await esp(200);
+      ex.push(['(e4) y se cierra',
+        _l23Txt(document.getElementById('cfg-clnk-comprob')) === '', '']);
+      return { extra: ex };
+    } finally { window.toast = tOrig; }
+  })();
+`);
+
+caso('TC-1131', 'Lote 23 (§Q2): la ruta de comprobacion se pide SOLO cuando el medico aprieta el boton -cero pedidos automaticos, medido envolviendo fetch y esperando dos vueltas del sondeo-; el boton esta tambien en el cartel de «CeiboLink no responde»; y cuando no se puede comprobar el panel lo DICE con claridad y no rompe nada', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tOrig = window.toast; window.toast = () => {};
+    const fOrig = window.fetch;
+    let n = 0;
+    window.fetch = function (u) {
+      try { if (String(u).indexOf('/v1/comprobacion') >= 0) n++; } catch (e) {}
+      return fOrig.apply(this, arguments);
+    };
+    try {
+      const F = window.__CLNK_FAKE;
+      if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, '']] };
+      if (typeof clnkComprobar !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae el panel de comprobacion', false,
+                          'no existe clnkComprobar']] };
+      const ctl = await _l23Esc(F);
+      const ok = await __t.ec5Vincular(F);
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso', ok, '']);
+      await _l23Releer();
+      /* ⚠️ CERO PEDIDOS AUTOMATICOS, y se mide esperando de verdad: el sondeo corre cada cuatro
+         segundos, asi que nueve son dos vueltas. Lo que esta ruta mide -el puerto, el firewall,
+         los intentos de conexion- no cambia cuatro veces por minuto, y una ruta con token
+         pedida sola es trafico que el medico no pidio. */
+      const antes = n;
+      await esp(9000);
+      ex.push(['(a1) en nueve segundos -dos vueltas del sondeo- nadie pidio la ruta',
+        n - antes === 0, (n - antes) + ' pedidos']);
+      const btn = document.getElementById('cfg-clnk-comprob-btn');
+      if (btn) btn.click();
+      await esp(1100);
+      ex.push(['(a2) y apretando el boton se pide UNA vez', n - antes === 1,
+        (n - antes) + ' pedidos']);
+      ex.push(['DENOMINADOR: y el panel dibujo sus pasos',
+        document.querySelectorAll('#cfg-clnk-comprob [data-clnk-paso]').length === 6, '']);
+
+      /* ══ EL BOTON DEL CARTEL DE «NO RESPONDE» ══════════════════════════════════════════
+         Con el conector contestando NO hay cartel, asi que no hay boton: es el control. */
+      ex.push(['(b1) CONTROL: con el conector contestando no hay boton en ningun cartel',
+        !document.querySelector('[data-clnk-comprob-btn="red"]'), '']);
+      /* Se apunta el modulo a un puerto CERRADO: el navegador da el mismo error que si el
+         programa estuviera apagado, que es el caso que el cartel cubre. */
+      const base = window.__clnkBaseTest;
+      window.__clnkBaseTest = 'http://127.0.0.1:1';
+      await clnkLeerEstado(true);
+      await esp(1100);
+      const bb = document.querySelector('[data-clnk-comprob-btn="red"]');
+      ex.push(['(b2) con el conector sin responder, el boton aparece en el cartel', !!bb,
+        bb ? _l23Txt(bb) : 'SIN BOTON']);
+      if (bb) bb.click();
+      await esp(1100);
+      const dice = _l23Txt(document.getElementById('cfg-clnk-comprob'));
+      /* ⚠️ Y DICE QUE NO PUDO, nunca un error criptico ni el panel a medio dibujar. */
+      ex.push(['(b3) y el panel dice que no pudo comprobar, nombrando las dos causas',
+        dice.indexOf('No se pudo comprobar') >= 0 && dice.indexOf('no responde') >= 0,
+        dice.slice(0, 130)]);
+      ex.push(['(b4) y no dibujo ningun paso a medias',
+        document.querySelectorAll('#cfg-clnk-comprob [data-clnk-paso]').length === 0, '']);
+      window.__clnkBaseTest = base;
+      await clnkLeerEstado(true);
+      await esp(800);
+
+      /* ══ SIN TOKEN: el 401 se dice en criollo y nombra el paso que falta ══
+         ⚠️ VA AL FINAL Y NO EN SU ORDEN, y es una medicion: un 401 hace que la app BORRE el
+         token -es lo correcto y hay un caso que lo fija- asi que esto deja EcoSmart
+         DESVINCULADO y contamina lo que venga despues. */
+      await ctl({ tokenInvalido: true });
+      const b2 = document.getElementById('cfg-clnk-comprob-btn');
+      if (b2) b2.click();
+      await esp(1100);
+      const d401 = _l23Txt(document.getElementById('cfg-clnk-comprob'));
+      ex.push(['(c1) sin token, el panel dice que falta vincular y nombra el paso',
+        d401.indexOf('No se pudo comprobar') >= 0 && d401.indexOf('vincular') >= 0,
+        d401.slice(0, 130)]);
+      return { extra: ex };
+    } finally { window.toast = tOrig; window.fetch = fOrig; }
+  })();
+`);
+
+caso('TC-1132', 'Lote 23 (compatibilidad): contra un puente 1.4.0 -el que esta publicado- la aplicacion se ve y funciona EXACTAMENTE igual que antes de esta tanda: cero bloques nuevos, cero panel, cero globos nuevos a la vista, los chips de siempre intactos y NINGUN pedido a la ruta nueva, ni siquiera apretando el boton a mano', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tOrig = window.toast; window.toast = () => {};
+    const fOrig = window.fetch;
+    let n = 0;
+    window.fetch = function (u) {
+      try { if (String(u).indexOf('/v1/comprobacion') >= 0) n++; } catch (e) {}
+      return fOrig.apply(this, arguments);
+    };
+    try {
+      const F = window.__CLNK_FAKE;
+      if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, '']] };
+      if (typeof clnkEs15 !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae la compuerta de version', false,
+                          'no existe clnkEs15']] };
+      /* ⚠️ DOS EQUIPOS, Y EL SEGUNDO ESTA PENDIENTE: asi hay una fila donde el «?» de la
+         cuarentena SE DIBUJARIA con un puente 1.5. Con un solo equipo -el autorizado- no hay
+         fila donde vivir y el cero de abajo no probaria nada. */
+      const ctl = await _l23Esc(F, { version: '1.4.0', equipos: 2 });
+      const ok = await __t.ec5Vincular(F);
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso', ok, '']);
+      try { document.getElementById('cfg-clnk-comprob').textContent = ''; } catch (e) {}
+      await _l23Releer();
+      await esp(400);
+      const c = document.getElementById('cfg-clnk-conexion');
+      ex.push(['DENOMINADOR: la tarjeta de siempre se pinto', !!(c && c.firstChild), '']);
+      ex.push(['DENOMINADOR: y hay una fila de equipo pendiente, donde el globo se dibujaria',
+        !!document.querySelector('#cfg-clnk-equipos [data-clnk-acc="permitir"]'), '']);
+
+      ex.push(['(a1) la compuerta dice que NO es un puente 1.5',
+        clnkEs15() === false && window._clnkVerNum === 104,
+        'num ' + window._clnkVerNum]);
+      ex.push(['(a2) cero bloques nuevos en la tarjeta',
+        !!c && c.querySelectorAll('[data-clnk-q1]').length === 0 &&
+        c.querySelectorAll('[data-clnk-bloque]').length === 0,
+        c ? (c.querySelectorAll('[data-clnk-q1]').length + '+' +
+             c.querySelectorAll('[data-clnk-bloque]').length) : '']);
+      /* ⚠️ Y LOS CHIPS DE SIEMPRE SIGUEN AHI: lo de esta tanda se AGREGA, no reemplaza. */
+      ex.push(['(a3) y los chips de siempre siguen ahi, con su «Copiar»',
+        !!c && c.querySelectorAll('[data-clnk-copiar]').length >= 3,
+        c ? String(c.querySelectorAll('[data-clnk-copiar]').length) : '']);
+      const bq = document.getElementById('cfg-clnk-comprob-fila');
+      ex.push(['(a4) el boton de comprobar no se ve',
+        !bq || bq.getBoundingClientRect().width === 0, '']);
+      const vis = s => { const e = document.querySelector(s);
+                         return !!(e && e.getBoundingClientRect().width > 0); };
+      /* ⚠️ SE EXIGE QUE EL NODO **NO EXISTA**, Y NO QUE «NO SE VEA», y lo destapo el barrido:
+         su mutacion 39 dibuja los dos «?» de ranura tambien contra un puente 1.4.0 y sobrevivia
+         porque sus contenedores estan escondidos por OTRA razon -la fila del boton por la
+         compuerta, el bloque de vinculacion porque ya esta vinculado- asi que medir visibilidad
+         pasaba igual. Lo que el producto garantiza desde que los globos se CREAN en su ranura es
+         mas fuerte: contra un puente 1.4.0 no hay nada nuevo en el documento, ni escondido. */
+      const nodos = k => document.querySelectorAll('[data-vinfo="' + k + '"]').length;
+      ex.push(['(a5) y los cuatro «?» de esta tanda NO EXISTEN en el documento',
+        nodos('clnk-ping') === 0 && nodos('clnk-codigo') === 0 &&
+        nodos('clnk-puerta') === 0 && nodos('clnk-cuarentena') === 0,
+        'ping ' + nodos('clnk-ping') + ', codigo ' + nodos('clnk-codigo') +
+        ', puerta ' + nodos('clnk-puerta') + ', cuarentena ' + nodos('clnk-cuarentena')]);
+      /* ⚠️ Y NINGUN PEDIDO A LA RUTA NUEVA: pedirla a un 1.4.0 da 404, y un 404 por una ruta
+         que no existe no es un error que el medico tenga que ver. */
+      ex.push(['(b1) y nadie pidio la ruta nueva', n === 0, n + ' pedidos']);
+      await clnkComprobar();
+      await esp(500);
+      ex.push(['(b2) y apretando el boton a mano tampoco se pide: lo DICE y nada mas', n === 0,
+        n + ' pedidos']);
+      ex.push(['(b3) y lo que dice es que la trae una version mas nueva',
+        _l23Txt(document.getElementById('cfg-clnk-comprob')).indexOf('versi\\u00f3n m\\u00e1s nueva') >= 0,
+        _l23Txt(document.getElementById('cfg-clnk-comprob')).slice(0, 90)]);
+
+      /* ══ CONTROL POSITIVO: con la 1.5.1, todo lo de arriba SI se dibuja ══ */
+      await ctl({ version: '1.5.1' });
+      await _l23Releer();
+      const c2 = document.getElementById('cfg-clnk-conexion');
+      ex.push(['(c1) CONTROL: con un puente 1.5.1 los bloques SI se dibujan',
+        clnkEs15() === true && !!c2 &&
+        c2.querySelectorAll('[data-clnk-bloque]').length === 2,
+        'es15 ' + clnkEs15() + ', bloques ' +
+        (c2 ? c2.querySelectorAll('[data-clnk-bloque]').length : -1)]);
+      const bq2 = document.getElementById('cfg-clnk-comprob-fila');
+      ex.push(['(c2) y el boton de comprobar SI se ve',
+        !!bq2 && bq2.getBoundingClientRect().width > 0, '']);
+      ex.push(['(c3) y los «?» de ranura SI existen: la compuerta los crea, no los esconde',
+        document.querySelectorAll('[data-vinfo="clnk-ping"]').length === 1 &&
+        document.querySelectorAll('[data-vinfo="clnk-puerta"]').length === 1,
+        'ping ' + document.querySelectorAll('[data-vinfo="clnk-ping"]').length +
+        ', puerta ' + document.querySelectorAll('[data-vinfo="clnk-puerta"]').length]);
+      return { extra: ex };
+    } finally { window.toast = tOrig; window.fetch = fOrig; }
+  })();
+`);
+
+caso('TC-1133', 'Lote 23 (pedido 4): los cuatro «?» de ayuda -el ping, el codigo, la cuarentena y la puerta de enlace- estan en el registro de globos con el mecanismo que la app ya tiene, abren su tarjeta con su titulo y su texto, NINGUNO lleva el atributo «title» y el de la cuarentena vive en la fila de SU equipo, antes del boton que lo resuelve', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      const F = window.__CLNK_FAKE;
+      if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, '']] };
+      const REG = (typeof VINFO !== 'undefined') ? VINFO : null;
+      if (!REG) return { extra: [['DENOMINADOR: el registro de globos se alcanza', false,
+                                  'VINFO no esta']] };
+      const CLAVES = ['clnk-ping', 'clnk-codigo', 'clnk-cuarentena', 'clnk-puerta'];
+      /* (1) Las cuatro, en el registro y con su texto. */
+      ex.push(['(a1) las cuatro claves estan en el registro de globos',
+        CLAVES.every(k => !!REG[k]),
+        CLAVES.filter(k => !REG[k]).join(',') || 'las cuatro']);
+      ex.push(['(a2) y las cuatro traen titulo y cuerpo',
+        CLAVES.every(k => REG[k] && String(REG[k].tit || '').length > 10 &&
+                          String(REG[k].ojo || '').length > 80),
+        CLAVES.map(k => k + ':' + (REG[k] ? String(REG[k].ojo || '').length : -1)).join(' ')]);
+      /* ⚠️ NINGUNO NOMBRA UNA GUIA NI UN DOCUMENTO: la regla de esta casa es que el texto de la
+         app es descriptivo. Los textos salen del mapa de problemas del conector, reescritos. */
+      const todo = CLAVES.map(k => String((REG[k] && REG[k].tit) || '') + ' ' +
+                                   String((REG[k] && REG[k].lee) || '') + ' ' +
+                                   String((REG[k] && REG[k].ojo) || '')).join(' ');
+      ex.push(['(a3) y ninguno nombra una guia, una sociedad ni un documento',
+        ['ESC ', 'AHA', 'ACC/', 'guia cl', 'gu\\u00eda cl', 'MAPA_DE', 'CONTRATO', 'handoff',
+         'seg\\u00fan la gu\\u00eda'].every(t => todo.indexOf(t) < 0), '']);
+
+      /* (2) Los cuatro botones, con un puente 1.5 y un equipo pendiente.
+         ⚠️ EL DEL CODIGO SE MIDE PRIMERO, SIN TOKEN, por el motivo de arriba. */
+      await _l23Esc(F, { equipos: 2 });
+      try { localStorage.removeItem('ett_ceibolink_token'); } catch (e) {}
+      try { cfgSetMode('avanzado'); clnkToggle(true); showTab('config');
+            if (window.cfgOnShow) cfgOnShow(); } catch (e) {}
+      window.__clnkBaseTest = F.base;
+      await clnkLeerEstado(true);
+      await esp(900);
+      const bCod = document.querySelector('[data-vinfo="clnk-codigo"]');
+      const rCod = bCod ? bCod.getBoundingClientRect() : null;
+      ex.push(['(b0) SIN VINCULAR, el «?» del codigo existe y mide 44x44',
+        !!rCod && Math.round(rCod.width) === 44 && Math.round(rCod.height) === 44 &&
+        !(bCod.getAttribute('title') || ''),
+        rCod ? (Math.round(rCod.width) + 'x' + Math.round(rCod.height)) : 'SIN NODO']);
+      const ok = await __t.ec5Vincular(F);
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso', ok, '']);
+      /* ⚠️ Y VINCULADO **NO EXISTE**, que es lo correcto: su bloque se escondio. */
+      ex.push(['(b0b) y vinculado NO EXISTE, porque su bloque se escondio',
+        document.querySelectorAll('[data-vinfo="clnk-codigo"]').length === 0,
+        String(document.querySelectorAll('[data-vinfo="clnk-codigo"]').length)]);
+      await _l23Releer();
+      const dq = document.getElementById('cfg-clnk-det-equipos');
+      if (dq) { try { dq.open = true; } catch (e) {} }
+      await esp(150);
+      /* ⚠️ EL DEL CODIGO SE CAPTURA **ANTES** DE VINCULAR, y es una medicion: su ranura vive
+         dentro de «Vincular este navegador», que «clnkRender» esconde en cuanto hay token. Asi
+         que vinculado ese globo NO EXISTE —y eso es lo CORRECTO, porque el codigo se escribe
+         antes de vincular y despues no hay nada que explicar—. Lo destapo la sonda de dos
+         motores, que lo media en 0x0 estando escondido: un nodo escondido con la clase es
+         exactamente lo que TC-535 prohibe. */
+      const bts = {};
+      CLAVES.forEach(k => { bts[k] = document.querySelector('[data-vinfo="' + k + '"]'); });
+      /* Los TRES que viven fuera del bloque de vinculacion; el del codigo lo mide (b0). */
+      const C3 = CLAVES.filter(k => k !== 'clnk-codigo');
+      ex.push(['(b1) los tres que viven fuera del bloque de vincular tienen su boton',
+        C3.every(k => !!bts[k]),
+        C3.filter(k => !bts[k]).join(',') || 'los tres']);
+      /* ⚠️ SIN «title», Y NO ES UN OLVIDO: la explicacion vive en la tarjeta que el globo abre,
+         y un «title» encima pone un segundo cartel compitiendo con ella. */
+      ex.push(['(b2) y NINGUNO lleva el atributo «title»',
+        C3.every(k => !bts[k] || !(bts[k].getAttribute('title') || '')),
+        C3.map(k => k + ':' + (bts[k] ? JSON.stringify(bts[k].getAttribute('title')) : 'sin boton')).join(' ')]);
+      ex.push(['(b3) los tres con su area tactil de 44 px y su etiqueta para el lector',
+        C3.every(k => !!bts[k] &&
+          bts[k].className.indexOf('vinfo-btn-44') >= 0 &&
+          String(bts[k].getAttribute('aria-label') || '').length > 10),
+        C3.map(k => k + ':' + (bts[k] ? bts[k].className : '-')).join(' ')]);
+
+      /* (3) El de la cuarentena, en la fila de SU equipo y antes del boton que lo resuelve. */
+      const bc = bts['clnk-cuarentena'];
+      ex.push(['(c1) el de la cuarentena vive en la fila del equipo que espera decision',
+        !!bc && !!bc.closest('#cfg-clnk-equipos'), '']);
+      let antes = false;
+      if (bc) {
+        const hs = Array.prototype.slice.call(bc.parentNode.children);
+        const ip = hs.findIndex(x => String(x.textContent || '').indexOf('Permitir') >= 0);
+        antes = ip > hs.indexOf(bc) && hs.indexOf(bc) >= 0;
+      }
+      ex.push(['(c2) y va ANTES de «Permitir», que es la respuesta', antes, '']);
+
+      /* (4) El de la puerta de enlace abre de verdad, por el gesto real. */
+      const bp = bts['clnk-puerta'];
+      ex.push(['(d1) el de la puerta vive DENTRO del bloque de la direccion del ecografo',
+        !!bp && !!bp.closest('[data-clnk-bloque="ecografo"]'), '']);
+      if (bp) bp.click();
+      await esp(400);
+      const card = document.getElementById('vinfo-card');
+      ex.push(['(d2) y abre su tarjeta, con su titulo',
+        !!card && card.getBoundingClientRect().width > 0 &&
+        _l23Txt(card.querySelector('h4')).indexOf('puerta de enlace') >= 0,
+        card ? _l23Txt(card.querySelector('h4')) : 'SIN TARJETA']);
+      ex.push(['(d3) y su texto dice que no es una salida a internet',
+        !!card && _l23Txt(card).indexOf('no es una salida a internet') >= 0 &&
+        _l23Txt(card).length > 300, card ? String(_l23Txt(card).length) : '']);
+      try { if (typeof vInfoCerrar === 'function') vInfoCerrar(); } catch (e) {}
+      await esp(200);
+      return { extra: ex };
+    } finally { window.toast = tOrig; }
   })();
 `);
 

@@ -190,6 +190,7 @@ grep -nE '^#{1,4} ' docs/historial/CLAUDE_historial_2026-10-01.md > /tmp/idx.txt
 | **Tocar el VEREDICTO POR ARCHIVO del importador** —qué devuelven `mediosImportar` y `dcmImgImportar`, por qué `imgCompressLoad` devuelve una promesa, quién confirma a CeiboLink y cuándo—, **el TOPE de un DICOM sin comprimir** con su pregunta y su tope duro, **las MINIATURAS y el visor de «Sin estudio»**, o **los CINELOOPS en «Imágenes guardadas»** con su índice, su filtro y su exclusión del PPT | `docs/mapa/ec4-confirmar-pesados.md` |
 | **Tocar los EQUIPOS de CeiboLink** —el renglón por equipo con sus direcciones, el rótulo de conexión por rango, separar y unir, la pregunta del «mismo equipo con otra dirección»—, **el SONDEO que no redibuja el panel** —las tres reglas, el borrador del apodo, las firmas— **o el BORRADO DE A VARIOS** de la bandeja y de los estudios con su confirmación propia | `docs/mapa/eq-equipos-panel-borrado.md` |
 | **Tocar el PANEL DE CeiboLink de Configuración** —el interruptor, el estado con su luz, la vinculación, los datos para el ecógrafo, la lista de equipos con su apodo, los ajustes o la ayuda de las tres vías—, **la CAPA DE COMUNICACIÓN con el conector** —el token, el token de generación, la traducción de errores o el mensaje de fallo de red—, o **los seis ayudantes que sobrevivieron al panel de Orthanc** | `docs/mapa/ceibolink-panel.md` |
+| **Tocar la tarjeta «DATOS PARA EL ECÓGRAFO» en dos bloques, el panel «COMPROBAR LA CONEXIÓN» o los cuatro «?» de ayuda de CeiboLink** —la compuerta de versión por número, los dos bloques por dirección con su copiado, el motivo cuando el puente no puede sugerir una dirección, los tres estados de los seis pasos con el «?» que NO es una cruz, o por qué los globos de ranura se crean en vez de esconderse | `docs/mapa/l23-datos-ecografo-comprobacion.md` |
 | **Tocar el PANEL COMPACTO de CeiboLink** —la cabecera de dos renglones, los cuatro plegables nativos, el renglón de un equipo, el hueco de la grilla—, **el SONDEO**, **el AVISO de imágenes o de equipo nuevo** con su agrupación por tiempo, **ADJUNTAR al estudio** con su confirmación al guardar, **la BANDEJA de imágenes sin estudio**, o **la REGLA de nombre Y documento** y el aviso de espacio | `docs/mapa/ec2-aviso-bandeja.md` |
 | **Tocar el PANEL EN LÍNEA de la vista 2D**: el botón que prende y apaga, el apagado automático, la sincronía en vivo, el alto del dibujo o la línea de fase | `docs/mapa/vista-2d-en-linea.md` |
 | **Tocar el RECUADRO de la hoja de congénitas del PDF, el rótulo de la caja «Tricúspide / PSAP», el ESQUEMA DE CIRCULACIÓN EN EL PDF con su botón único, el PANEL DE EVIDENCIA COMPACTO** —una línea por pregunta, los tres estados «Sí | No | ?», la etiqueta de guía, los grupos, el contador o las dos columnas por ancho de panel—, **o la CONCLUSIÓN DE PANTALLA de la TGA** | `docs/mapa/tga4-pdf-panel-compacto.md` |
@@ -311,7 +312,31 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,51 MB / 201.621 líneas**, medido con `wc -c` y `wc -l` el 2026-12-02 al cierre del **lote 22** (el Simpson LEAN, el volumen de la AI y los treinta y tres pares declarados), sobre el árbol ya sellado: sello **`v20261202-0341`**, md5 **`ff78b6dd`**.
+  sin frameworks. Hoy **14,55 MB / 202.300 líneas**, medido con `wc -c` y `wc -l` el 2026-12-02 al cierre del **lote 23** (la tarjeta «Datos para el ecógrafo» en dos bloques, el panel «Comprobar la conexión» y los cuatro «?» de ayuda), sobre el árbol ya sellado: sello **`v20261202-0836`**, md5 **`77180be4`**.
+  El diff del lote 23 son **684 líneas agregadas y 5 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `8913fe4` **sobre el árbol ya sellado**, de las que **435 son
+  código de verdad**, 215 comentario y 34 en blanco — las 684 cierran exacto, y el filtro lleva
+  el estado del comentario de bloque.
+  Con **CERO** `innerHTML`, `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, claves y
+  contraseñas nuevos —contados sobre las líneas agregadas y no de memoria—, y **CERO** `<input>`,
+  `<select>` y `<textarea>` nuevos, así que **cero campos guardados nuevos** y las **457**
+  columnas quietas **por construcción**. **Semgrep queda en su línea base exacta de 126.**
+  **CINCO ids nuevos en el marcado** —`cfg-clnk-comprob`, `cfg-clnk-comprob-fila`,
+  `cfg-clnk-comprob-btn`, `cfg-clnk-ping-slot` y `cfg-clnk-codigo-slot`—; el sexto que el diff
+  muestra, `eco-build-sello`, **ya existía** y reaparece porque el sello cambió.
+  ⚠️ **LOS CINCO LLEVAN EL PREFIJO `cfg-`, QUE ES LO QUE LOS DEJA FUERA DEL CENSO DEL ESTUDIO Y
+  DEL EXCEL POR LAS DOS LISTAS A LA VEZ** (`_noEsDelEstudio` y `_CAMPOS_FUERA_DEL_ESTUDIO`), y
+  **ninguno de los cinco cae en ninguno de los 35 barridos destructivos por sufijo o prefijo de
+  id del archivo** (26 `id$=` y 9 `id^=`), verificado uno por uno.
+  **Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y CERO bandas movidas**: lo
+  que este lote mueve es **cómo se muestran los datos de red** de la computadora y del ecógrafo en
+  la pantalla de Configuración, y **qué dice** un panel de diagnóstico cuyos textos escribe el
+  puente. **No escribe en el informe, el EN SUMA, el PDF, el PPT ni el Laboratorio.**
+  ⚠️ **POR SEPTUAGÉSIMA OCTAVA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se
+  verificó de las dos formas que esta casa manda: `git show 8913fe4:index.html` da **201.621**
+  líneas, **14.509.293** bytes y el md5 **`ff78b6dd`**, los tres idénticos a lo que el renglón
+  decía, y el sello del pie coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: **14,51 MB / 201.621 líneas**, medido con `wc -c` y `wc -l` el 2026-12-02 al cierre del **lote 22** (el Simpson LEAN, el volumen de la AI y los treinta y tres pares declarados), sobre el árbol ya sellado: sello **`v20261202-0341`**, md5 **`ff78b6dd`**.)
   El diff del lote 22 son **887 líneas agregadas y 224 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `d71119c` **sobre el árbol ya sellado**, de las que **390 son código
   de verdad**, 482 comentario y 15 en blanco — las 887 cierran exacto, y el filtro lleva el estado
@@ -2079,6 +2104,43 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 23: `8913fe4`**, el cierre del **lote 22**
+—sello `v20261202-0341`, md5 `ff78b6dd`, **201.621** líneas—. **Es lo último que hay en `main`
+publicado, y a la vez `origin/main`**: verificado al abrir y al cerrar, `git rev-parse origin/main`
+da **`8913fe4`** y `git rev-list --count origin/main..main` daba **CERO**, o sea que **el lote 22 ya
+está publicado** y el párrafo de más abajo —que declara `d71119c` y seis commits sin pushear— es el
+registro de lo que ese lote midió en su momento y ya no es el estado de hoy.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, que sólo se mueve al hacer `fetch` o `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit 8913fe4..main && git commit -m "Revertir el lote 23: volver al arbol de 8913fe4" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout 8913fe4 -- index.html version.json && git commit -m "Volver index.html y version.json a 8913fe4" && git push origin main
+```
+
+⚠️ **PERO OJO: ESTE REVERT DEVUELVE LA TARJETA CON CINCO NÚMEROS EN UNA FILA Y DEJA AL MÉDICO SIN
+FORMA DE SABER POR QUÉ NO LLEGA NADA.** Volver a `8913fe4` deja otra vez la confusión que le costó
+**una hora** en el hospital —la dirección del ecógrafo y la de la computadora mezcladas en la misma
+fila de chips, sin decir cuál va en cuál menú—, el síntoma «no llega nada» **sin ningún panel que
+diga cuál de los seis pasos falta**, y los cuatro «?» que explican el ping, el código, la
+cuarentena y la puerta de enlace. **Las tres piezas son independientes**: si hay que revertir una
+sola, es un `git revert` de su commit.
+⚠️ **Y NO SE PIERDE NADA DE LO QUE EL PUENTE MANDA**: lo de este lote es **aditivo**, así que la
+EcoSmart de `8913fe4` sigue funcionando contra un puente 1.5.1 exactamente como hoy —lo que pierde
+es lo que ganó—.
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan al
+día. No es un defecto de la app: es el caso haciendo lo suyo.
+
+**El punto de retorno que el lote 22 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 22: `d71119c`**, el cierre del **lote 21**
 —sello `v20261202-0021`, md5 `7653aa17`, **200.958** líneas—. **Es lo último que hay en `main`
 publicado, y a la vez `origin/main`**: verificado, `git rev-parse origin/main` da **`d71119c`** y
@@ -2524,6 +2586,230 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md`, textuales y en su orden. Se buscan con
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
+
+**El lote 23 (2026-12-02) — la tarjeta «Datos para el ecógrafo» en dos bloques, el panel
+«Comprobar la conexión» y los cuatro «?» de ayuda.** CUATRO tareas y CUATRO commits. Sello
+**`v20261202-0836`**, md5 **`77180be4`**, **202.300** líneas. Línea base **`8913fe4`**, el cierre
+del lote 22 y a la vez `origin/main`. **Sin push: lo corre Maicol.**
+
+Cierra los **tres pedidos que faltaban** del contrato 1.5 de CeiboLink —§Q1, §Q2 y el pedido 4 del
+handoff—; el pedido 3, el aviso del cine, lo cerró el lote 21. **L21-e queda CERRADO.**
+**De dónde sale:** la prueba del **30/11/2026** en el hospital. Configurar el cable llevó **una
+hora** porque los números hay que saberlos de antemano, y cuando no llegaba nada el síntoma era
+siempre el mismo —una lista vacía— sin forma de saber por qué.
+
+**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad y
+cero bandas. **CERO** `innerHTML`, `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`,
+claves y contraseñas nuevos; **CERO** `<input>`, `<select>` y `<textarea>` nuevos, así que **cero
+campos guardados nuevos** y las **457** columnas quietas **por construcción**; y **CINCO ids nuevos**,
+los cinco con prefijo `cfg-` —que es lo que los deja fuera del censo del estudio y del Excel por las
+DOS listas a la vez— y **ninguno** cayendo en ninguno de los **35** barridos destructivos por sufijo
+o prefijo, verificado uno por uno. **Esta tanda no escribe en el informe, el EN SUMA, el PDF, el PPT
+ni el Laboratorio.**
+
+⚠️ **UNA PREMISA DE LA ORDEN SE DIO VUELTA, Y CAMBIÓ QUÉ HABÍA QUE HACER.** «El mecanismo de versión
+del lote 21 se decide por el número menor de `GET /v1/estado`» es **falso para EcoSmart**: ese lote
+**no usó ninguna compuerta de versión** —usó la **comparación estricta de los campos nuevos**, que es
+más robusta y está documentada con su motivo— y el comparador por número menor **sí** existe, pero
+en el **conector falso** (`scripts/_conector_falso.mjs`, la función `menor`), que es **otro
+programa**. En EcoSmart lo único que había era `_clnkVersionVieja`, que compara el **prefijo
+`'1.0.'`** y contesta otra pregunta. **Hubo que escribir el comparador**, y queda como un solo
+dueño: `clnkVerNum` → `_clnkVerNum` → **`clnkEs15()`**.
+⚠️ **SE COMPARA EL NÚMERO MENOR Y NO LA CADENA**, y es lo que decide si esto sirve: §7 dice que
+`'1.5.0'` y `'1.5.1'` implementan los dos el contrato 1.5, y **ya hay dos puentes 1.5 publicados**
+—con una comparación de texto, el **1.5.1**, que es el que el médico va a instalar, quedaría afuera
+de todo lo que esta tanda agrega—. Lo mide la mutación 36.
+⚠️ **Y `_clnkVersionVieja` NO SE DERIVA DEL NUEVO, aunque la cuenta casi coincida**: difieren en un
+borde —la cadena `'1.0'` sin tercer componente— y cambiar la conducta de un camino maduro, que leen
+el pintado de la conexión y la fila de cada equipo, para ahorrar tres líneas no vale. **Son dos
+lectores de la versión con dos preguntas distintas**, y queda dicho que son dos. **FALLA CERRADO**:
+sin versión, con una que no se entiende o con el conector sin contestar, nada nuevo se dibuja ni se
+pide. **`clnkPedir` sí era el dueño único de los pedidos, y se reusó.**
+
+**TAREA 1 · LOS DOS BLOQUES, Y LA CONFUSIÓN QUE CIERRAN ESTÁ MEDIDA.** Hasta esta tanda la tarjeta
+mostraba **cinco números en una sola fila de chips** sin decir cuál va en cuál menú, que es lo que
+§Q1 describe como «un solo bloque con cinco números es lo que ya hay». Hoy hay **«La dirección del
+ecógrafo»** —dirección, máscara y puerta, con la nota del puente— y **«Adónde manda el ecógrafo»**
+—la dirección de **esta** computadora, el puerto y el nombre—, cada uno con su botón de copiar que
+pone **un renglón por dato con su rótulo**.
+⚠️ **VAN POR DIRECCIÓN Y NO UNA VEZ, y lo decide el contrato**: `ecografo` y `destino` viven
+**dentro** de cada elemento de `direcciones`, así que con el cable y el Wi-Fi son **dos pares**,
+cada uno con su rótulo y **su propia calle**. §Q1 y el handoff lo dicen con todas las letras: el
+puente **no puede** saber cuál de dos cables va al ecógrafo, y «equivocarse le hace perder una tarde
+al médico». Una página que eligiera por él acertaría a veces, **y un acierto y un error se leen
+igual**. Medido: dos secciones, **1+1** bloques cada una, rótulos `cable` y `Wi-Fi`, y las dos
+sugerencias en **su** calle —`192.168.50.11` y `10.20.30.41`—.
+⚠️ **LA FILA DE CHIPS DE ARRIBA NO SE TOCÓ.** Lo de abajo se **agrega**: los chips son el inventario
+de la computadora —y hay cuatro casos de la batería que los miden— y los bloques son la instrucción
+de qué escribir en cada menú.
+**Con `ecografo` en `null` el primer bloque NO se dibuja Y SE DICE POR QUÉ**, con el motivo que
+corresponde en los **dos** casos que esta página puede distinguir sola —la **169.254** por su
+prefijo y la **máscara** que falta por el campo de al lado—; el **tercero** de §Q1 —una calle sin
+lugar para dos máquinas— **no se puede derivar sin la máscara en la mano**, así que cae en el texto
+general y **no se afirma de más**. **`destino` SÍ va en esos casos**, que es lo que el contrato dice
+textualmente: no depende de la máscara.
+**`enlace` tiene TRES estados y sólo uno apaga**: `false` **apaga**, `null` **no apaga nada** —no se
+pudo averiguar no es un «no»— y **apagada queda legible y copiable**, porque una dirección sin
+enlace puede ser la buena con el cable todavía sin enchufar.
+⚠️ **LOS TRES CAMPOS NUEVOS ENTRAN A LA FIRMA ANTI-REPINTADO**, y sin eso los bloques se quedarían
+con lo de antes: un cambio que **sólo** toque `ecografo` —el técnico le fija una dirección al cable y
+la sugerencia pasa a existir— no se vería hasta el próximo cambio de otro campo.
+⚠️ **EL BOTÓN REUSA `data-clnk-copiar` Y SU MANEJADOR DELEGADO**, que es el único que esta app tiene
+para copiar. Lo único nuevo es `data-clnk-copiar-rot`: ese manejador mete el **valor copiado** en el
+toast, y un bloque de tres renglones ahí adentro es un toast de tres renglones. **Sin el atributo,
+los cuatro usos de antes de esta tanda siguen igual.**
+
+**TAREA 2 · EL PANEL, Y SU MITAD MÁS IMPORTANTE.** Los **seis** pasos en el orden recibido, con su
+resumen arriba, su detalle en chico y las viñetas **sólo** donde no están vacías; el trabado
+destacado. **Y el `no_se_sabe` se dibuja con un «?» gris**: **no** es la cruz, **no** lleva su color
+y **se cuenta aparte** —«4 de 6 bien · 1 falta · 1 no se pudo medir»—. El handoff y el contrato lo
+subrayan con el mismo argumento medido: una cruz ahí manda al médico a arreglar algo que **puede
+estar perfecto** —el firewall en Mac y los intentos de conexión vistos desde afuera del programa— y
+un ✓ le esconde justo el dato que falta. Lo miden las mutaciones 15, 16 y 17.
+⚠️ **UN ESTADO QUE EL CONTRATO NO DECLARA SE DIBUJA COMO «no se pudo medir» Y NO COMO FALLA**: el
+contrato declara tres, pero una versión futura puede agregar un cuarto, y el lado seguro es el que
+no afirma. Es la misma forma con que `clnkFmtDe` trata un formato que no conoce.
+⚠️ **LOS TEXTOS SON DEL PUENTE Y VAN POR `textContent`**, no reescritos: los escribió quien **sabe
+qué se midió**, con los números de esta computadora adentro. Y es **por seguridad y no por
+prolijidad**: ahí viajan nombres de equipo —el AET que el ecógrafo manda— y direcciones. Medido con
+una nota, un detalle y una viñeta que traen `<b>` y `&` adentro: se ven **literales** y **cero**
+elementos inyectados.
+⚠️ **CERO PEDIDOS AUTOMÁTICOS**, medido **envolviendo `fetch`** y esperando **nueve segundos** —dos
+vueltas del sondeo de cuatro—: **cero** pedidos, y apretando el botón **uno**. Lo que el panel mide
+no cambia cuatro veces por minuto, y una ruta con token pedida sola es tráfico que el médico no
+pidió.
+**El botón está en la cabecera Y en el cartel de «CeiboLink no responde»**, que es donde el handoff
+lo pide. ⚠️ **Y SÍ SIRVE AUNQUE EL CONECTOR NO CONTESTE**: el navegador da el **mismo** error si el
+programa está apagado y si algo lo bloquea, y el permiso de red local negado es el segundo caso.
+Los **tres** fallos tienen su mensaje: el **404** dice que la trae una versión más nueva, el **401**
+que falta vincular —que es **uno de los seis pasos**, así que decirlo contesta la mitad de la
+pregunta— y la red nombra **las dos** causas.
+⚠️ **SU CONTENEDOR ES PROPIO Y ESTÁTICO**, y no es una preferencia de maquetado: los dos que esta
+tarjeta ya tiene **se vacían** en cada repintado, y el sondeo repinta cuatro veces por minuto —el
+panel se habría borrado solo mientras el médico lo lee—. Es la línea que ECO-CONECTOR-1 pagó.
+
+**TAREA 3 · LOS CUATRO «?».** El ping, el código, la cuarentena y la puerta de enlace, con los textos
+del mapa de problemas del conector **reescritos en criollo y en descriptivo**: medido, **cero**
+apariciones de nueve formas de nombrar una guía, una sociedad o un documento. Usan el mecanismo que
+la app ya tiene —`data-vinfo` + `vInfoClic`, con el helper `_clnkGlobo`— así que heredan su tarjeta,
+su cierre con Escape y su área táctil de 44 px, y **ninguno lleva `title`**, que es la regla de
+TC-500 (A3). `VINFO` pasa de **173 a 177**.
+⚠️ **EL DE LA CUARENTENA VA EN LAS DOS RAMAS DE `_clnkFilaGrupo`, POR UN AYUDANTE Y NO COPIADO, Y
+LO DESTAPÓ LA SONDA**: los botones de «Permitir» se dibujan en **dos** lugares de esa función —con
+una sola dirección en la línea de arriba, con varias en la línea de **su** dirección— y el globo
+tiene que estar en los dos. Va **antes** de «Permitir», que es la respuesta.
+
+**TAREA 4 · LA COMPUERTA, Y CONTRA UN PUENTE 1.4.0 NO CAMBIA NADA.** Medido con el denominador
+puesto —hay una fila de equipo pendiente, o sea un lugar **donde el globo se dibujaría** con un
+puente 1.5—: **cero** bloques nuevos, **cero** panel, **cero** de los cuatro «?», los **cinco** chips
+de siempre intactos y **cero** pedidos a la ruta nueva **ni apretando el botón a mano** —lo **dice**
+y nada más—. Con la **1.5.1**, todo eso sí.
+
+⚠️ **TRES DEFECTOS PROPIOS QUE DESTAPARON UN CASO MADURO Y LA SONDA, Y LOS TRES SE ARREGLARON EN EL
+PRODUCTO.** (1) La primera versión dejaba dos de los «?» **escondidos** con `display:none` y
+**TC-535 salió rojo**: ese caso exige que todo globo con la clase `vinfo-btn-44` mida **44×44** y no
+tape a ningún vecino, y un botón escondido mide **0×0**. El caso **tiene razón** —un área táctil de
+cero no es un área táctil— así que los dos **se crean y se destruyen** en su ranura; con eso
+**TC-535 pasa sin adaptarlo** y la compuerta quedó **más fuerte**: decide si el nodo **existe**, o
+sea que contra un 1.4.0 no hay nada nuevo en el documento **ni escondido**. (2) El del **código**
+seguía midiendo 0×0 **estando vinculado**, porque su ranura vive dentro de «Vincular este
+navegador», que `clnkRender` esconde en cuanto hay token: hoy se crea **sólo cuando su bloque se
+ve**, que además es su semántica. (3) **EL CONTRASTE**: en **tema claro** el ✓ verde sobre el fondo
+del panel daba **3,44:1**, por debajo del 4,5 que esta casa exige —el mismo defecto que MEDIR-2
+encontró en el selector de Deformación y por la misma causa—. Se reusa **`_medColorLegible`**, el
+dueño que esa tanda dejó escrito, **derivando al pintar y no en la constante**: el peor caso pasa de
+3,44 a **4,62 de día y 4,94 de noche**.
+
+**COBERTURA: SIETE casos nuevos, TC-1127 a TC-1133**, uno por comportamiento, y los siete caen
+**0/7 contra `8913fe4`** con el mismo archivo de casos y sólo el `index.html` distinto, **por
+condición y CERO excepciones** —leído motivo por motivo—. **DOS casos adaptados**: **TC-471** y
+**TC-500**, el conteo de globos (173 → **177**), los dos exigiendo **dos** de las cuatro claves
+nuevas **por nombre** para que el conteo no pase sólo por el número, y los dos cayendo también
+contra la base. **TC-502 y TC-535 pasan en los dos árboles y se declara**: ninguno se tocó —el
+primero ya pasaba y el segundo pasa porque el defecto se arregló en el producto—.
+
+**41/41 MUTACIONES DIRIGIDAS MUERTAS**, en un worktree y **nunca** sobre el vivo, con el md5 del
+vivo **idéntico** antes y después, **cero sobrevivientes y cero que no corrieran**, y las **41
+anclas verificadas ANTES** de correr. Al menos **seis por tarea**, y **cuatro no revierten nada: la
+aplican DE MÁS**, porque las condiciones que las matan son **controles negativos**.
+⚠️ **EL PRIMER BARRIDO DEJÓ CUATRO SOBREVIVIENTES Y LAS CUATRO ERAN HUECOS REALES**, cerrados con
+**siete** condiciones nuevas y **sin aflojar una sola mutación**: el rótulo del **encabezado de
+sección** —el rótulo está en **dos** lugares y la condición medía sólo el del título del bloque—;
+un **estado que el contrato no declara**, que ninguna escena traía; una **viñeta con marcado
+adentro**, que es otra puerta distinta del detalle; y los dos «?» de ranura, cuya condición medía
+**visibilidad** y pasaba igual porque sus contenedores están escondidos por **otra** razón —hoy
+exige que el nodo **no exista**, que es lo que el producto garantiza y es más fuerte—. Y una
+**quinta** sobrevivió al barrido siguiente: **nadie medía el contraste** —eso lo veía sólo la sonda
+de dos motores—, así que TC-1130 ganó una condición que **siembra el tema claro** —el tema donde
+fallaba— y mide los tres símbolos con los dos dueños que la app ya tiene.
+⚠️ **Y EL PRIMER BARRIDO NO SE INFORMA PORQUE CORRIERON DOS A LA VEZ SOBRE EL MISMO WORKTREE**: el
+`nohup` que creí muerto —su log quedó en cero bytes, que es la trampa que esta casa documenta—
+**seguía vivo**, y uno mataba el Chrome del otro: una mutación se coló 900 s y el log salió
+mezclado. Es exactamente lo que PR8 pagó. Se mataron los dos, se limpió el worktree, se verificó
+que no quedara ninguno y se corrió **uno**.
+
+**CHROME Y WEBKIT COINCIDEN EN LOS DIECISÉIS CRUCES** (dos motores × 1440, 1280, 1000 y 390 px × los
+dos temas **reales**, puestos con `ett_theme` más `loadTheme()` y **devueltos** por la sonda: ocho
+«día» y ocho «noche»), con **UNA sola firma de estructura por (motor, ancho)** y **CERO errores de
+consola y de página en los dos motores**: las **dos** secciones con sus **cuatro** bloques, los
+cuatro **dentro** de la pantalla, el botón de comprobar en **44 px** y dentro, los **seis** pasos con
+`✓✓✓?✗✓` y los seis dentro, el conteo palabra por palabra, los globos en **44×44**, **cero** textos
+recortados y **cero** desplazamiento horizontal del documento. El bloque mide **538 / 470 / 330 /
+276** px.
+⚠️ **EL TEMA DE ESTA APP NO ES `prefers-color-scheme`**, y la sonda lo pagó: es la clase
+`light-mode` que `loadTheme()` pone en **`documentElement`** —no en `body`— leyendo `ett_theme` con
+los valores **`light`** y **`dark`**. La primera corrida midió **dos veces el tema oscuro**, que es
+el hallazgo de método que PANT-34 dejó escrito.
+⚠️ **WebKit de Playwright no es Safari, y se declara.** Chrome va por el del sistema.
+
+**VERIFICACIÓN. Semgrep 126 WARNING / 0 ERROR**, la línea base exacta, sin un aviso nuevo. **Sin
+huérfanos nuevos.** **17 de 17** bloques de JS inline parsean. **CELULAR: 38 ALTA**, la línea base
+exacta —y ninguno es de este lote: son los `input.ind-chk` de 15×15 px de los acordeones de
+Evidencia, que es el **M5-n** que decide el médico—.
+
+**LA SUITE COMPLETA: 1128/1141**, en **VEINTISÉIS** lotes cubriendo los **1141 casos distintos**
+—contados con el patrón completo del id, **cero duplicados**—, en UNA sola pasada sobre el árbol ya
+sellado, con los **1141 ejecutados**, **ningún lote cortado por tiempo** y el md5 de `index.html`
+**idéntico** antes y después (`77180be4`). **El pendrive `DISK_IMG` estaba MONTADO**, así que los
+dieciocho casos que dependen de él **sí** verifican.
+**Los TRECE rojos están TODOS caracterizados y NINGUNO es de este lote**: **diez** son los que la
+orden declara —TC-376, TC-406, TC-1000, TC-557, TC-562, TC-706, TC-899, TC-900, TC-551 y TC-249
+(L20-k)— y los **tres** restantes —**TC-190**, **TC-191** y **TC-196**— caen en el rango
+**TC-181 a TC-197** que esa misma lista nombra **y además fallan IDÉNTICO contra `8913fe4`**, con las
+**mismas** condiciones y con el mismo archivo de casos y sólo el `index.html` distinto: son
+**preexistentes**, del panel monoplanar del Simpson, y esta tanda no toca ese camino.
+**Ningún rojo nuevo**, y los siete casos nuevos y los dos adaptados en verde. **TC-957 y TC-958, que
+la orden lista como conocidos, salieron VERDES.**
+⚠️ **Y EL ÚNICO HALLAZGO DE `check_backticks.py` ES PREEXISTENTE Y NO ES DE ESTE LOTE**:
+`scripts/_probe_aj2.mjs`, sin tocar, con sus cuatro acentos graves a propósito.
+
+⚠️ **CINCO TRAMPAS DE ESTA CASA, PAGADAS OTRA VEZ.** (1) El **acento grave dentro de mis propios
+comentarios**, por **cuadragésima tercera** tanda seguida: **dieciocho** veces, y lo que las cazó
+fue el **guardián** que cuenta dos por caso y **aborta antes de escribir** —abortó de verdad, tres
+veces—. (2) **La barra invertida no sobrevive al template literal**: un `\n` escrito en el cuerpo de
+un caso llega como un **salto real** dentro de una cadena de una línea y el caso entero cae con
+«Invalid or unexpected token»; se cerró **no usando ninguna**, con `String.fromCharCode(10)`. (3)
+**Las secuencias `\uXXXX` no emparejan donde el archivo trae el carácter real**: cinco anclas del
+barrido daban **x0**, que se lee igual que «no hay nada que mutar» —es para esto que las anclas se
+verifican antes—. (4) **Dos barridos a la vez**, arriba. (5) **Una nota insertada sin sus
+delimitadores de comentario** dentro de los argumentos de una llamada, que tiró dos casos maduros
+con un `SyntaxError`.
+⚠️ **Y DOS DENOMINADORES VACÍOS PROPIOS, los dos corregidos antes de creerle a la medición**:
+`VINFO` **no está en `window`** —es un `const` de nivel de script y se alcanza por su **nombre
+pelado**, la misma trampa que `_cm3d` ya documenta—, así que la sonda daba los cuatro globos «no
+registrados»; y `equiposDe(1)` trae **sólo el autorizado**, así que el «?» de la cuarentena no tenía
+fila donde vivir y su cero no probaba nada.
+⚠️ **Y UN BLOQUE DE LA SONDA HUBO QUE MOVERLO AL FINAL**: el que mide el **401** deja EcoSmart
+**desvinculado** —un 401 hace que la app **borre** el token, que es lo correcto y hay un caso que lo
+fija— así que en el medio contaminaba todo lo que venía después.
+
+Lo declarado, en **L23-a** a **L23-i** —con **L21-e CERRADO**—; el mapa, en
+`docs/mapa/l23-datos-ecografo-comprobacion.md`; las fichas, en `docs/mapa/tests-fichas-1127.md`
+—**archivo propio**, porque `tests-punteros-tandas.md` pesa 36.353 B y **ya cruzó** el techo—; el
+puntero, en `docs/mapa/ceibolink-panel.md` —medido **antes** de escribirlo: 23.056 B—; las dos
+fuentes del conector, en `docs/fuentes/FUENTES.md` → «El lote 23»; los pasos de prueba **contra el
+puente real**, en `docs/GUIA_PRUEBA_L23.md`; el barrido, en `scripts/_mut_l23.py`; las sondas, en
+`scripts/_probe_l23.mjs` y `scripts/_probe_l23anchos.mjs`, **cada una con su cuerpo aparte**.
 
 **El lote 22 (2026-12-02) — el Simpson LEAN, el volumen de la AI, los treinta y tres pares
 declarados y la barra de una imagen fija.** CINCO tareas y CINCO commits. Sello

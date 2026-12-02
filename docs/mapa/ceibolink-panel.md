@@ -387,3 +387,27 @@ otra dirección?», separar y unir, el rótulo de conexión por rango, y **el so
 redibujar el panel** —de 40 mutaciones por turno a cero, con el apodo que ya se puede escribir—:
 todo eso vive en `docs/mapa/eq-equipos-panel-borrado.md` §§ 2 a 5 y 8.
 `_clnkFilaEquipo` pasó a llamarse **`_clnkFilaGrupo`** y recibe un grupo, no un equipo.
+
+---
+
+## El lote 23 agregó los dos bloques de §Q1, el panel de §Q2 y los cuatro «?» (2026-12-02)
+
+Medido ANTES de escribir este puntero: este mapa estaba en **23.056 bytes**, debajo del techo de
+~35 KB, así que recibe un puntero y no una sección.
+
+Lo que la tanda agregó a **esta misma tarjeta** vive en
+**`docs/mapa/l23-datos-ecografo-comprobacion.md`**:
+
+- **La compuerta de versión por número** —`clnkVerNum`, `_clnkVerNum`, `clnkEs15()`— que esta app
+  **no tenía**: lo único que había era `_clnkVersionVieja`, que compara el prefijo `'1.0.'` y
+  contesta otra pregunta. Son **dos lectores** de la versión, cada uno con la suya (§ 1).
+- **Los dos bloques** «La dirección del ecógrafo» y «Adónde manda el ecógrafo», **uno por
+  dirección**, con su botón de copiar y el motivo escrito cuando el puente no puede sugerir una
+  dirección (§ 2). La **fila de chips de arriba no se tocó**.
+- **El panel «Comprobar la conexión»**, con los seis pasos, sus **tres** estados y el «?» gris que
+  **no es una cruz ni cuenta como falla** (§ 3). Su contenedor es **propio y estático**, porque los
+  dos que esta tarjeta ya tiene se **vacían** en cada repintado.
+- **Los cuatro «?»** —el ping, el código, la cuarentena y la puerta de enlace— y por qué los dos de
+  ranura **se crean y se destruyen** en vez de esconderse (§ 4).
+
+`clnkPedir` sigue siendo el **dueño único** de todo pedido al puente; la ruta nueva pasa por ahí.

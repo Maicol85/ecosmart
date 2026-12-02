@@ -13347,3 +13347,37 @@ ondas R y P del electrocardiograma sólo sirven como estimación aproximada (Bad
 **Cero cortes, cero fórmulas y cero umbrales se movieron en esta tanda.** El corte del reservorio
 (18 %) y el valor normal (39 %) siguen siendo los del lote post-PR13, con su propia fuente y su
 propio folio ya registrados más arriba.
+
+---
+
+## El lote 23 (2026-12-02) — los tres pedidos que faltaban del contrato 1.5 de CeiboLink
+
+**No hay ninguna fuente clínica en esta tanda**, y queda dicho: lo que mueve es **la pantalla de
+Configuración** —cómo se muestran los datos de red de la computadora y del ecógrafo, y qué dice un
+panel de diagnóstico—. **Cero cortes clínicos, cero umbrales, cero fórmulas de severidad y cero
+bandas.**
+
+Las fuentes son **dos documentos del repositorio del conector**, leídos en **solo lectura**:
+
+| documento | qué aportó | qué se usó |
+|---|---|---|
+| `ecosmart-conector/docs/CONTRATO.md` | **§Q1** (los tres campos nuevos de `GET /v1/conexion`, con los tres casos en que `ecografo` viene `null` y por qué no se inventa), **§Q2** (`GET /v1/comprobacion`: los seis pasos, sus **tres** estados y los dos casos reales del `no_se_sabe`) y **§7** (`'1.5.0'` y `'1.5.1'` implementan los dos el contrato 1.5) | **manda sobre el handoff**, y se siguió él |
+| `ecosmart-conector/docs/MAPA_DE_PROBLEMAS.md` | los **cuatro** textos de ayuda: su **5.8** (el ping con error es normal, medido con el «Verificar» del SonoScape dando Éxito), su **4.1** (el código, una vez por computadora), su **7.1** (la cuarentena, con los 13 ms medidos en liberar las imágenes) y su **6.1** (la puerta de enlace, medido en el SonoScape E2 que no deja guardar sin ella) | **reescritos** en criollo y en descriptivo |
+
+⚠️ **LOS CUATRO TEXTOS NO SE COPIARON: SE REESCRIBIERON.** La regla de esta casa es que el texto de
+la app es **descriptivo** y **no nombra una guía, una sociedad ni un documento**, y el mapa de
+problemas es un documento interno del otro repositorio. Lo que entró a la app es **qué pasa y qué
+hacer**, con los hechos medidos que esos puntos declaran. Lo fija **TC-1133 (a3)**, que busca nueve
+formas de nombrar una fuente y exige **cero**.
+
+⚠️ **Y DONDE EL HANDOFF Y EL CONTRATO DIFIEREN, MANDA EL CONTRATO**, que es lo que la orden pide.
+Se encontró **una** diferencia y es de valor, no de forma: el handoff escribe el rótulo del tipo de
+dirección como `"wifi"` y la app lo **muestra** como **«Wi-Fi»** —eso ya lo hacía `clnkDirRotulo`
+desde la 1.3, y no se tocó—.
+
+### Cambios de evidencia — lote 23
+
+**Ninguno.** Esta tanda no agrega, quita ni mueve una sola cita, nota, clase, nivel, tabla ni folio
+del panel de Evidencia ni de Referencias. Los cuatro textos nuevos viven en el **registro de globos**
+(`VINFO`, que pasa de **173** a **177** entradas) y **ninguno** de los cuatro tiene entrada en
+Referencias ni publica un folio.
