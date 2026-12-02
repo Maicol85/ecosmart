@@ -150523,7 +150523,23 @@ try {
    RECORRE `_medCebarDesdeApp` llamando a `_d2Poner` por cada clave, asi que una entrada ahi
    intentaria cebar una fila que el cajon 2D no tiene. El dueño unico de «con que campo de la app
    se empareja una fila del visor» sigue siendo ESTA funcion; lo que se agrega es una fuente. */
-const _AIV_APP_DE = Object.assign(Object.create(null), { 'aiv.bi': 'ai_vol' });
+/* ══ LOTE 22 - TAREA 2 - LAS TRES FILAS DE LA AI APUNTAN AL **MISMO** CAMPO ════════════════
+   Mismo patron que el Simpson, y aca es todavia mas directo porque el volumen de la AI es UN
+   numero y no una terna: alcanza con tres claves de visor que resuelvan al mismo campo del
+   informe, y el circulo de siempre hace el resto.
+   /!\ LA EXCLUSIVIDAD Y LA SINCRONIA SALEN GRATIS, por lo mismo que en el Simpson: el estado es
+   DERIVADO de comparar la fila con `ai_vol`, asi que solo una de las tres puede coincidir —marcar
+   una deja las otras dos en rojo sin que nadie las apague— y el circulo de la tabla del medio y
+   el del panel de su vista muestran siempre lo mismo porque no hay dos estados, hay una
+   comparacion hecha dos veces. CERO estado nuevo y CERO mecanismo nuevo.
+   /!\ EL INDEXADO NO LLEVA CIRCULO, y es la orden literal: `ai-idx` es un campo de solo lectura
+   que la app deriva del volumen y de la superficie corporal. Un circulo ahi ofreceria escribir
+   lo que la app ya calcula. */
+const _AIV_APP_DE = Object.assign(Object.create(null), {
+  'aiv.bi':  'ai_vol',      // Volumen AI (ml) <-> mL — el biplano, que es el metodo recomendado
+  'aiv.a4c': 'ai_vol',      // la monoplanar de la apical de cuatro camaras
+  'aiv.a2c': 'ai_vol'       // la monoplanar de la apical de dos camaras
+});
 /* == LOTE 22 - TAREA 3 - LOS PARES QUE EL MEDICO DECLARO, Y POR QUE SON UN CUARTO MAPA =======
    /!\ EL PAR Y LA BANDA SON DOS PREGUNTAS DISTINTAS, Y CONFUNDIRLAS ES LO QUE TENIA A ESTAS
    TREINTA FILAS SIN CIRCULO. `_D2_BANDA_DE` y `_DOP_BANDA_DE` contestan «de que campo sale el
@@ -150706,6 +150722,23 @@ function _medCircRot(campo) {
   return campo;
 }
 
+/* ══ LOTE 22 - TAREA 2 - EL NOMBRE DE LA FILA Y EL DEL CAMPO NO SIEMPRE SON EL MISMO ════════
+   /!\ ESTO LO DESTAPO LA MEDICION Y NO LA LECTURA, y era una frase FALSA sobre un campo clinico.
+   Con tres filas apuntando al mismo campo —las tres del volumen de la AI— la pregunta de
+   sustitucion decia «El informe tiene Volumen AI (A4C) = 114,6» cuando el 114,6 que el campo
+   tenia era el del BIPLANO: nombraba el valor cargado con el rotulo de la fila que el medico
+   acababa de tocar.
+   Asi que hay dos nombres y cada uno se usa donde corresponde: `_medCircRot` nombra la FILA —lo
+   que el medico esta por cargar, que es lo que va en el globo y en el aviso— y esta funcion
+   nombra el CAMPO, que es de lo que habla la frase «el informe tiene…».
+   Para las treinta y tantas filas que tienen su campo propio los dos nombres son el MISMO, asi
+   que no cambia ni una letra de lo que ya decian. */
+function _medCircRotApp(campo) {
+  if (String(campo).slice(0, 4) === 'aiv.') return 'Volumen AI';
+  return _medCircRot(campo);
+}
+window._medCircRotApp = _medCircRotApp;
+
 /* El circulo, como boton. Se ve de 14 px y se toca en 44 por la clase `med-fbot`, que ya trae
    esa area medida con su `::after` absoluto —asi la fila sigue midiendo 44 px de alto y dos
    areas de filas consecutivas no se encimAN (la cuenta de MEDIR-3)—. El color va en el relleno
@@ -150721,8 +150754,8 @@ function _medCircHTML(campo, visorVal) {
         ? ('El informe no tiene ' + rot + ' cargado. Medí o escribí el número y después tocá acá.')
         : e.caso === 'cargar'
           ? ('Tocá para cargar ' + e.vis.toFixed(1) + ' en el informe.')
-          : ('El informe tiene ' + e.app.toFixed(1) + ' y acá hay ' + e.vis.toFixed(1) +
-             '. Tocá para sustituirlo.'));
+          : ('El informe tiene ' + _medCircRotApp(campo) + ' = ' + e.app.toFixed(1) +
+             ' y acá hay ' + e.vis.toFixed(1) + '. Tocá para sustituirlo.'));
   const col = e.ok ? 'var(--green)' : 'var(--red)';
   return '<button type="button" class="btn btn-ghost med-fbot" ' +
     'style="padding:0 2px;background:none;border:none;" ' +
@@ -150857,8 +150890,13 @@ async function medCircTocar(campo, pintado) {
     let ok = true;
     try {
       if (typeof preguntaProp === 'function') {
+        /* LOTE 22 - TAREA 2: la frase habla del CAMPO -«el informe tiene…»- y el renglon de abajo
+           de la FILA que se toco. Ver la nota de `_medCircRotApp`. */
         ok = await preguntaProp('¿Sustituir el valor del informe?',
-          ['El informe tiene ' + rot + ' = ' + e.app.toFixed(1) + '.',
+          ['El informe tiene ' + _medCircRotApp(campo) + ' = ' + e.app.toFixed(1) + '.',
+           /* El renglon de abajo NO repite el rotulo de la fila: el circulo que el medico acaba
+              de tocar esta DENTRO de esa fila, asi que «(Volumen AI (A4C))» era un parentesis
+              anidado que no agregaba nada. */
            'Acá hay ' + e.vis.toFixed(1) + '. Si sustituís, el informe se queda con el nuevo.'],
           'Sí, sustituir', 'btn-primary');
       }
@@ -151745,6 +151783,33 @@ function _simpFilaVistaSync() {
   });
 }
 window._simpFilaVistaSync = _simpFilaVistaSync;
+
+/* La fila del volumen de la AI de cada vista. Mismo mecanismo y mismo dueño unico que la del
+   Simpson: sale de `_aivFilas` y se la queda la vista cuyo prefijo la fila publica. */
+function _aivFilaVistaSync() {
+  let F = [];
+  try { F = (typeof _aivFilas === 'function') ? _aivFilas() : []; } catch (e) { F = []; }
+  const vistas = (typeof _vTodas === 'function') ? _vTodas() : [];
+  vistas.forEach(V => {
+    const pfx = (V && V.pfx != null) ? V.pfx : '';
+    let html = '';
+    try {
+      const f = F.filter(x => x && x.mono && x.pfx === pfx)[0];
+      if (f) {
+        const it = !!f.parcial;
+        html = '<div style="font-size:10.5px;line-height:1.5;' + (it ? 'font-style:italic;color:var(--text2);' : '') + '">' +
+          '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
+            '<b style="font-size:11.5px;">AI · ' + escHtml(f.rot) + (it ? ' · parcial' : '') + '</b>' +
+            (it ? '' : _medCircHTML('aiv.' + (f.k || ''), f.ml)) +
+          '</div>' +
+          '<div style="font-variant-numeric:tabular-nums;">Volumen <b>' + f.ml.toFixed(1) + '</b> mL' +
+          (it ? ' — falta la otra ventana apical.' : '') + '</div></div>';
+      }
+    } catch (e) { html = ''; }
+    try { _medFilaVistaPoner(pfx, 'cine-aiv-fila', html); } catch (e) {}
+  });
+}
+window._aivFilaVistaSync = _aivFilaVistaSync;
 
 /* ══ P13 (1l) — MANTENER APRETADA LA FLECHA PASA LOS CUADROS DE SEGUIDO ══════════════════════
    A la velocidad que declara el archivo —`_cineFps(L.d).ms`, el mismo dueño que usa el
@@ -155654,11 +155719,15 @@ function _aivFilas() {
     if (!u) return;
     const ml = _aivVolMono(u.t);
     if (ml == null) return;
-    out.push({ rot: W.rot, ml: ml, mono: true });
+    /* LOTE 22 - TAREA 2: la fila publica la CLAVE de su ventana y el PREFIJO de la vista de la
+       que salio, por lo mismo que la del Simpson: la clave es lo que el circulo usa para volver a
+       encontrarla y el prefijo es lo que deja al panel de cada vista quedarse con la suya. */
+    out.push({ rot: W.rot, ml: ml, mono: true, k: W.k,
+               pfx: (u.V && u.V.pfx != null) ? u.V.pfx : null });
   });
   if (!out.length) return out;
   const B = _aivVolBi();
-  if (B) out.push({ rot: 'Biplano', ml: B.ml, mono: false });
+  if (B) out.push({ rot: 'Biplano', ml: B.ml, mono: false, k: null, pfx: null });
   else out.forEach(f => { f.parcial = true; });
   return out;
 }
@@ -155800,15 +155869,24 @@ function _aivTablaHTML() {
   const num = x => x.toFixed(1);
   const cel = (t, b2, it) => '<td style="padding:2px 6px;text-align:right;font-variant-numeric:tabular-nums;' +
     (b2 ? 'font-weight:700;' : '') + (it ? 'font-style:italic;' : '') + '">' + t + '</td>';
-  /* El circulo va SOLO en la fila del biplano, y la clasificacion sale de `aiVolClasificar`
-     sobre el volumen INDEXADO, que es la unidad de sus bandas. */
+  /* ══ LOTE 22 - TAREA 2 - EL CIRCULO VA EN LAS **TRES** FILAS ════════════════════════════
+     /!\ HASTA HOY IBA SOLO EN LA DEL BIPLANO, y el motivo escrito era que el biplano «es el
+     metodo recomendado para ese campo, no una aproximacion a otro». Sigue siendo cierto y por eso
+     el GLOBO lo dice; lo que cambia es que el medico pidio poder cargar tambien una monoplanar
+     —hay estudios en que una de las dos apicales no se puede trazar— y el campo `ai_vol` es el
+     mismo para las tres, con la misma unidad y la misma banda.
+     Las tres claves resuelven a `ai_vol` por `_AIV_APP_DE`, asi que la exclusividad entre ellas
+     es automatica: ver la nota de ese mapa.
+     La clasificacion sigue saliendo de `aiVolClasificar` sobre el volumen INDEXADO, que es la
+     unidad de sus bandas, y sigue siendo la del BIPLANO: no se gradua una monoplanar. */
   const cuerpo = filas.map(f => {
     const it = !!f.parcial;
     const idx = hayBsa ? (f.ml / bsa) : null;
-    const circ = (!f.mono && typeof _medCircHTML === 'function')
-      ? _medCircHTML('aiv.bi', f.ml) : '';
-    const nota = (!f.mono && typeof _medCircNota === 'function')
-      ? _medCircNota('aiv.bi', f.ml) : '';
+    const ck = f.mono ? ('aiv.' + (f.k || '')) : 'aiv.bi';
+    /* Un PARCIAL no lleva circulo: falta la otra ventana, asi que el numero que ofreceria no es
+       el que el medico va a querer en el informe. Es el mismo criterio que el parcial del Simpson. */
+    const circ = (!it && typeof _medCircHTML === 'function') ? _medCircHTML(ck, f.ml) : '';
+    const nota = (!it && typeof _medCircNota === 'function') ? _medCircNota(ck, f.ml) : '';
     return '<tr' + (f.mono ? '' : ' style="border-top:1px solid var(--border);"') +
       (it ? ' style="font-style:italic;color:var(--text2);"' : '') + '>' +
       '<td style="padding:2px 6px;' + (f.mono ? '' : 'font-weight:700;') + '">' +
@@ -155849,7 +155927,11 @@ function _aivTablaHTML() {
 
 /* LOTE 19 - TAREA 1: envuelto por lo mismo que los otros dos. */
 function _aivUniPintar() {
-  try { _aivUniPintar0(); } finally { try { _medResEspejos('cine-aiv-uni'); } catch (e) {} }
+  /* LOTE 22 - TAREA 2: la fila por vista, igual que el Simpson. */
+  try { _aivUniPintar0(); } finally {
+    try { _medResEspejos('cine-aiv-uni'); } catch (e) {}
+    try { _aivFilaVistaSync(); } catch (e) {}
+  }
 }
 window._aivUniPintar = _aivUniPintar;
 
@@ -160139,7 +160221,13 @@ function _simpUniBotones() {
 /* LOTE 19 - TAREA 1: envuelto por lo mismo que `_vBiplanoPintar` — dos de sus tres salidas
    esconden el panel, y son las que tienen que borrar el espejo. */
 function _simpUniPintar() {
-  try { _simpUniPintar0(); } finally { try { _medResEspejos('cine-simp-uni'); } catch (e) {} }
+  /* LOTE 22 - TAREA 1: la fila por vista se repinta con el canonico y por el mismo motivo por el
+     que el espejo lo hacia -dos de las tres salidas de `_simpUniPintar0` ESCONDEN el panel, y son
+     las que tienen que borrar la fila de las columnas-. */
+  try { _simpUniPintar0(); } finally {
+    try { _medResEspejos('cine-simp-uni'); } catch (e) {}
+    try { _simpFilaVistaSync(); } catch (e) {}
+  }
 }
 window._simpUniPintar = _simpUniPintar;
 
@@ -163029,6 +163117,10 @@ function _vBiplanoPintar() {
   try { _vBiplanoPintar0(); } finally {
     try { _medResEspejos('cine-simp-uni'); } catch (e) {}
     try { _medResEspejos('cine-biplano');  } catch (e) {}
+    /* LOTE 22 - TAREA 1: y la fila por vista, que es lo que reemplaza al espejo. Va aca ademas
+       de en `_simpUniPintar` porque este pintor llama a aquel al principio, y si aquel se cae la
+       fila igual se tiene que poner al dia. */
+    try { _simpFilaVistaSync(); } catch (e) {}
   }
 }
 window._vBiplanoPintar = _vBiplanoPintar;
