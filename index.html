@@ -8223,8 +8223,19 @@ window.cerrarSesionReal = cerrarSesionReal;
         </div>
         <div class="fg">
           <label>FEVI método</label>
+          <!-- ══ LOTE 22 - TAREA 1 - «Simpson monoplano», LA OPCION QUE FALTABA ═══════════════
+               /!\ ES UNA OPCION Y NO UN CAMPO: el `select` es el mismo, con su mismo id, asi que
+               no se agrega un campo guardado ni una columna de Excel. Verificado: ningun
+               consumidor de `fevi_met` valida contra una lista de valores -los cinco que lo leen
+               miran el prefijo «visual» o lo imprimen tal cual- y no existe ninguna lista de
+               valores permitidos en los dos importadores.
+               Hasta hoy el visor NO podia integrar un monoplanar, y el motivo era exactamente la
+               falta de esta opcion: una FEVI de una sola ventana escrita en `fevi` salia rotulada
+               «Simpson biplano» en el informe firmado. Con la opcion, el circulo de la fila de la
+               A4C o de la A2C escribe el metodo junto con los numeros y lo nombra bien. -->
           <select id="fevi_met" onchange="feviRangoUI();if(typeof calcVI==='function')calcVI();">
             <option>Simpson biplano</option>
+            <option>Simpson monoplano</option>
             <option>Teicholz</option>
             <option>Visual</option>
           </select>
@@ -150780,6 +150791,10 @@ function _medCircCampoApp(id) {
     try { if (typeof _DOP_BANDA_DE !== 'undefined') sumar(_DOP_BANDA_DE); } catch (e) {}
     try { sumar(_AIV_APP_DE); } catch (e) {}
     try { sumar(_MED_APP_DECL); } catch (e) {}
+    /* LOTE 22 - TAREA 1: los tres campos de la terna del Simpson. Sin ellos, editar el VFD a mano
+       en la app NO repintaba los circulos de las tres filas y el color quedaba viejo — el mismo
+       defecto que el lote 19 encontro con el circulo del biplano de la AI. */
+    try { _SIMP_CIRC_CAMPOS.forEach(c => { _MED_CIRC_IDS[c.id] = 1; }); } catch (e) {}
   }
   return !!_MED_CIRC_IDS[id];
 }
@@ -151536,31 +151551,20 @@ function _vSlotSync() {
   const _esSimp = V => !!(V && V.medHerr === 'simpson');
   mudar('cine-dop-slot', dueno(_esDop),  null, _esDop);
   mudar('d2-cajon',      dueno(_esDist), null, _esDist);
-  /* == LOTE 17 - TAREA 2 - LA TABLA Y EL RESULTADO DEL SIMPSON, A LA COLUMNA ================
-     Mismo mecanismo, mismo dueño y misma pegajosidad que los dos cajones: no se reemiten por
-     vista, se MUEVEN -son nodos unicos, y reemitirlos duplicaria sus ids con las dos vistas
-     abiertas, que es el defecto que la barra de la vista B ya pago-. La tabla sigue siendo UNA
-     para las dos vistas, que es lo que MEDIR-4b decidio: su contenido sale de `_simpFilasVivas`,
-     que recorre las dos, y el resultado es del ESTUDIO y no de la vista.
-     /!\ EL ORDEN DE LAS DOS LLAMADAS ES EL ORDEN EN QUE QUEDAN: `appendChild` los agrega al final
-     de la ranura, asi que primero la tabla y despues el resultado, que es como se leen.
-     La clase dice donde estan: dentro de la columna ocupan su ancho, y al nivel del modal
-     conservan su franja centrada de 780 px. */
-  mudar('cine-simp-uni', dueno(_esSimp), null, _esSimp);
-  mudar('cine-biplano',  dueno(_esSimp), null, _esSimp);
-  /* LOTE 17 - TAREA 4: la tabla del volumen de la AI, mismo mecanismo y mismo dueño. */
-  const _esAiv = V => !!(V && V.medHerr === 'aivol');
-  mudar('cine-aiv-uni', dueno(_esAiv), null, _esAiv);
-  try {
-    const _enp = id => {
-      const n = document.getElementById(id);
-      if (!n) return;
-      const dentro = !!(n.parentElement && n.parentElement.id &&
-        n.parentElement.id.slice(-('cine-der-slot'.length)) === 'cine-der-slot');
-      n.classList[dentro ? 'add' : 'remove']('cine-simp-enpanel');
-    };
-    _enp('cine-simp-uni'); _enp('cine-biplano'); _enp('cine-aiv-uni');
-  } catch (e) {}
+  /* ══ LOTE 22 - TAREA 1 - LOS TRES PANELES DE RESULTADO SE QUEDAN **EN EL MEDIO** ═══════════
+     /!\ ACA VIVIA LA MITAD DE LA CAUSA DEL DEFECTO QUE EL MEDICO REPORTO. El lote 17 mudo
+     `cine-simp-uni`, `cine-biplano` y `cine-aiv-uni` a la ranura de la columna de una vista, y el
+     lote 19 los ESPEJO en la columna de la otra para que el resultado se viera en las dos. Las dos
+     decisiones juntas dan lo que el medico vio: la tabla dibujada dos veces y el valor del biplano
+     repetido cuatro, porque cada copia trae la tabla ENTERA con sus tres filas.
+     El modelo del lote 22 es otro: la tabla integrada va UNA sola vez, en el medio —al nivel del
+     modal, centrada en su franja de 780 px, que es el `style` con el que estos tres nodos nacen en
+     el marcado— y lo que va en la columna de cada vista es SOLO la fila de esa vista, que
+     `_simpFilaVistaSync` y `_aivFilaVistaSync` dibujan.
+     Asi que las tres mudanzas se retiran, y con ellas el reparto de la clase `cine-simp-enpanel`:
+     estos nodos ya no entran nunca en una columna, asi que no hay de que sacarles el tope.
+     /!\ `cine-calc` SIGUE MUDANDOSE y no se toca: su ancla al nivel del modal es `cine-pie`, que
+     es hijo directo del modal y no se muda nunca. */
   /* ══ A1 (MEDIR-6) — LOS CALCULADOS VIAJAN A LA COLUMNA DE SU IMAGEN ═══════════════════════
      Mismo mecanismo y mismo dueño que el cajón Doppler, porque los números de ese bloque salen
      de `_dop`: el AVA, la AVM y los cocientes son de la válvula que ese cajón tiene abierta, así
@@ -151648,79 +151652,99 @@ window._vSlotSync = _vSlotSync;
    la columna escondida, el resultado quedaria invisible, y la orden dice que eso no puede pasar.
    Son numeros medidos y esconderlos seria perderlos, que es el argumento que P11 (1.2) ya dejo
    escrito para el bloque de calculados. */
-function _medResEspejoPoner(n, id, cont, eid, antes, enColumna) {
-  let e = document.getElementById(eid);
-  if (!e) {
-    e = document.createElement('div');
-    e.id = eid;
-    e.setAttribute('data-med-res-esp', id);
-  }
-  if (e.parentElement !== cont) {
-    if (antes && antes.parentElement === cont) cont.insertBefore(e, antes);
-    else cont.appendChild(e);
-  }
-  /* La misma pinta que el canonico: su `style` en linea trae el tope de 780 px y el centrado, y
-     la clase `cine-simp-enpanel` es la que se los saca DENTRO de la columna. Al nivel del modal
-     la clase NO va, porque ahi el tope y el centrado son los que corresponden. */
-  e.setAttribute('style', n.getAttribute('style') || '');
-  e.style.display = '';
-  e.className = enColumna ? 'cine-simp-enpanel' : '';
-  e.innerHTML = '';
-  const cl = n.cloneNode(true);
-  try {
-    if (cl.removeAttribute) cl.removeAttribute('id');
-    Array.prototype.forEach.call(cl.querySelectorAll('[id]'), x => x.removeAttribute('id'));
-  } catch (x) {}
-  while (cl.firstChild) e.appendChild(cl.firstChild);
-}
-
+/* ══ LOTE 22 - TAREA 1 - LAPIDA: EL ESPEJO POR VISTA DEL LOTE 19 SE RETIRA ═══════════════════
+   Aca vivia `_medResEspejoPoner`, que CLONABA el panel canonico entero en la columna de cada otra
+   vista sacandole los ids. Resolvia un problema real —el resultado se veia en una sola de las dos
+   columnas— y creo otro: cada clon traia la tabla completa, asi que con dos vistas el medico veia
+   la tabla dos veces y el valor del biplano cuatro. Es el defecto que el medico reporto y que esta
+   tanda reemplaza.
+   El modelo nuevo no necesita clonar nada: la tabla integrada va UNA vez en el medio y cada
+   columna recibe SOLO la fila de su vista, armada para esa vista. Lo que queda de esta funcion es
+   la LIMPIEZA —quitar los dos nodos que el espejo podia haber dejado— para que un estado viejo no
+   sobreviva a un repintado, y para que los seis llamadores de siempre sigan funcionando sin
+   tocarlos. */
 function _medResEspejos(id) {
   try {
-    const n = document.getElementById(id);
-    if (!n) return;
-    const vivo = (n.style.display !== 'none') && !!String(n.innerHTML || '').trim();
-    const host = n.parentElement;
     const quitar = eid => { const e = document.getElementById(eid);
       if (e && e.parentElement) e.parentElement.removeChild(e); };
-    /* Lo que decide es si la COLUMNA renderiza, y no el panel de la vista: la ranura vive dentro
-       de la columna, y la clase `cine-sinpanel` esconde las columnas dejando los paneles a la
-       vista. `offsetParent` es null justo cuando el elemento no se renderiza. */
-    const colRinde = pfx => { try { const c = document.getElementById(pfx + 'cine-col');
-      return !!c && c.offsetParent !== null; } catch (e) { return false; } };
+    quitar(id + '-espm');
     const vistas = (typeof _vTodas === 'function') ? _vTodas() : [];
-    let nCol = 0;
-    vistas.forEach(V => {
-      const pfx = (V && V.pfx) ? V.pfx : '';
-      const eid = pfx + id + '-esp';
-      const slot = document.getElementById(pfx + 'cine-der-slot');
-      const rinde = colRinde(pfx);
-      if (rinde) nCol++;
-      if (!vivo || !slot || !rinde || slot === host) { quitar(eid); return; }
-      _medResEspejoPoner(n, id, slot, eid, null, true);
-    });
-    /* El respaldo al nivel del modal: solo cuando el canonico esta dentro de una columna -o sea
-       escondido con ella- y NINGUNA columna renderiza. */
-    const eidM = id + '-espm';
-    const rn = 'cine-der-slot';
-    const hostEnCol = !!(host && host.id && host.id.length >= rn.length &&
-      host.id.slice(host.id.length - rn.length) === rn);
-    const modal = document.getElementById('cine-modal');
-    const pie = document.getElementById('cine-pie');
-    if (vivo && nCol === 0 && hostEnCol && modal && pie && pie.parentElement === modal) {
-      _medResEspejoPoner(n, id, modal, eidM, pie, false);
-    } else quitar(eidM);
+    vistas.forEach(V => { quitar(((V && V.pfx) ? V.pfx : '') + id + '-esp'); });
   } catch (e) {}
 }
 window._medResEspejos = _medResEspejos;
 
-/* Los tres paneles de resultado compartido, en un solo lugar: con la lista repartida, el proximo
-   que se agregue vuelve a quedarse en una sola columna. */
+/* Los tres paneles de resultado compartido, en un solo lugar. */
 function _medResSync() {
   _medResEspejos('cine-simp-uni');
   _medResEspejos('cine-biplano');
   _medResEspejos('cine-aiv-uni');
+  /* LOTE 22 - TAREA 1: y las filas por vista, que son lo que reemplaza al espejo. */
+  try { if (typeof _simpFilaVistaSync === 'function') _simpFilaVistaSync(); } catch (e) {}
+  try { if (typeof _aivFilaVistaSync === 'function') _aivFilaVistaSync(); } catch (e) {}
 }
 window._medResSync = _medResSync;
+
+/* ══ LOTE 22 - TAREA 1 - LA FILA DE CADA VISTA, EN LA COLUMNA DE SU VISTA ═══════════════════════
+   Un nodo por vista dentro de su propia ranura (`<pfx>cine-der-slot`), con el id prefijado como
+   todo lo de la plantilla por vista: un id sin prefijo queda duplicado con las dos vistas
+   abiertas, que es el defecto que la barra de la vista B ya pago.
+   /!\ NO ES UN ESPEJO: el contenido de cada uno es DISTINTO a proposito -el de la izquierda la
+   fila de su ventana, el de la derecha la de la suya- asi que no hay nada que clonar y no puede
+   haber dos copias del mismo numero. Es la diferencia con el mecanismo del lote 19.
+   /!\ SE CREA AL VUELO Y SE DESTRUYE: sin fila que mostrar el nodo se quita del documento, asi
+   que no deja una caja vacia empujando la tabla de medidas hacia abajo. */
+function _medFilaVistaPoner(pfx, suf, html) {
+  const eid = pfx + suf;
+  let e = document.getElementById(eid);
+  if (!html) { if (e && e.parentElement) e.parentElement.removeChild(e); return; }
+  const slot = document.getElementById(pfx + 'cine-der-slot');
+  if (!slot) { if (e && e.parentElement) e.parentElement.removeChild(e); return; }
+  if (!e) {
+    e = document.createElement('div');
+    e.id = eid;
+    e.setAttribute('style', 'margin-top:6px;padding-top:6px;border-top:1px solid var(--border);');
+  }
+  if (e.parentElement !== slot) slot.appendChild(e);
+  e.innerHTML = html;
+}
+window._medFilaVistaPoner = _medFilaVistaPoner;
+
+/* La fila del Simpson de cada vista. Sale del UNICO dueño de las filas -`_simpFilasVivas`- y se
+   la queda la vista cuyo prefijo la fila publica: con una segunda derivacion, la fila de la
+   columna y la de la tabla del medio podrian mostrar dos ternas distintas del mismo contorno. */
+function _simpFilaVistaSync() {
+  let F = [];
+  try { F = (typeof _simpFilasVivas === 'function') ? _simpFilasVivas() : []; } catch (e) { F = []; }
+  let P = [];
+  try { P = (typeof _simpFilasParciales === 'function') ? _simpFilasParciales() : []; } catch (e) { P = []; }
+  const vistas = (typeof _vTodas === 'function') ? _vTodas() : [];
+  vistas.forEach(V => {
+    const pfx = (V && V.pfx != null) ? V.pfx : '';
+    let html = '';
+    try {
+      const f = F.filter(x => x && x.mono && x.pfx === pfx)[0];
+      if (f) {
+        html = '<div style="font-size:10.5px;line-height:1.5;">' +
+          '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
+            '<b style="font-size:11.5px;">' + escHtml(f.rot) + '</b>' +
+            _simpCircHTML(f.k || '', f.m, false) +
+          '</div>' +
+          '<div style="font-variant-numeric:tabular-nums;">' +
+            'VFD <b>' + f.m.vfd.toFixed(1) + '</b> mL · VFS <b>' + f.m.vfs.toFixed(1) + '</b> mL · ' +
+            'FEVI <b>' + f.m.fevi.toFixed(1) + '</b> %</div></div>';
+      } else {
+        /* Un PARCIAL se dice igual, en cursiva y con su palabra, que es como el resto del visor
+           distingue un valor que todavia no es un resultado. Sin circulo: no hay terna. */
+        const q = P.filter(x => x && x.pfx === pfx)[0];
+        if (q) html = '<div style="font-size:10.5px;font-style:italic;color:var(--text2);">' +
+          escHtml(q.rot) + ' · parcial — VFD ' + q.m.vfd.toFixed(1) + ' mL, falta la sístole.</div>';
+      }
+    } catch (e) { html = ''; }
+    try { _medFilaVistaPoner(pfx, 'cine-simp-fila', html); } catch (e) {}
+  });
+}
+window._simpFilaVistaSync = _simpFilaVistaSync;
 
 /* ══ P13 (1l) — MANTENER APRETADA LA FLECHA PASA LOS CUADROS DE SEGUIDO ══════════════════════
    A la velocidad que declara el archivo —`_cineFps(L.d).ms`, el mismo dueño que usa el
@@ -155174,15 +155198,31 @@ function medSimpsonSegundaVista() {
 }
 window.medSimpsonSegundaVista = medSimpsonSegundaVista;
 
-/* Integra la FEVI al formulario. SÓLO biplano, y no es una limitación arbitraria: el campo
-   «Método» de la app ofrece «Simpson biplano», «Teicholz» y «Visual» — no hay monoplano. Un
-   monoplano integrado saldría en el informe firmado rotulado «Simpson biplano», que es
-   nombrar mal el método en un documento clínico. */
+/* ══ LOTE 22 - TAREA 1 - LA TERNA DEL SIMPSON, Y EL METODO QUE LA NOMBRA ═══════════════════
+   /!\ EL MOTIVO POR EL QUE ESTO ERA «SOLO BIPLANO» DEJO DE EXISTIR, Y NO SE SACO UNA GUARDA:
+   SE AGREGO LA OPCION QUE FALTABA. El comentario que estaba aca decia, con razon, que un
+   monoplano integrado «saldria en el informe firmado rotulado Simpson biplano, que es nombrar mal
+   el metodo en un documento clinico», porque `fevi_met` ofrecia solo «Simpson biplano»,
+   «Teicholz» y «Visual». El medico pidio la opcion «Simpson monoplano», asi que hoy el metodo se
+   puede nombrar bien y la limitacion no tiene de que colgarse.
+   Lo que NO cambia es que el metodo se escribe SIEMPRE junto con el numero: una FEVI monoplanar
+   con `fevi_met` en «Simpson biplano» es el mismo error que la guarda vieja evitaba, por otra
+   puerta.
+
+   /!\ Y SIGUE SIENDO EL UNICO ESCRITOR DE `fevi` Y DE `fevi_met` DEL SIMPSON. El circulo de una
+   fila escribe TRES campos, y la tentacion era un segundo escritor con los tres juntos: eso deja
+   dos funciones tocando el campo del informe firmado, y el dia que una gane una guarda la otra
+   queda sin ella — que es literalmente lo que `_simpPisarFEVIOK` vino a arreglar. Asi que esta
+   funcion se EXTIENDE: `opts.vfd` y `opts.vfs` agregan los dos volumenes, `opts.met` nombra el
+   metodo y `opts.silencioso` deja el aviso al llamador, que es el que sabe que fila se toco.
+   Sus dos llamadores de siempre pasan SOLO la FEVI, asi que su conducta no cambia en una letra.
+   Devuelve true si escribio. */
 /* Escribe la FEVI en el formulario. UNA sola implementación para las dos vías que pueden
    integrar un biplano —la sesión de una vista, y el cruce entre las dos vistas—: con dos
    copias, una podría pisar un valor cargado sin preguntar y la otra no, sobre el mismo
    campo del informe firmado. Devuelve true si escribió. */
-function _simpEscribirFEVI(fevi) {
+function _simpEscribirFEVI(fevi, opts) {
+  const O = opts || {};
   const el = document.getElementById('fevi');
   if (!el) { toast('❌ No se encontró el campo FEVI'); return false; }
   const nuevo = fevi.toFixed(0);
@@ -155199,9 +155239,24 @@ function _simpEscribirFEVI(fevi) {
   el.value = nuevo;
   el.dispatchEvent(new Event('input', { bubbles:true }));
   el.dispatchEvent(new Event('change', { bubbles:true }));
+  /* LOTE 22 - TAREA 1: los dos volumenes, cuando el llamador los trae. Van con UN decimal, que
+     es el que `_medAppEscribir` usa para todos los campos numericos del informe, y con los dos
+     eventos que la FEVI ya despachaba — sin ellos los derivados (el VSFVI automatico, el volumen
+     latido, los indexados) no se enteran. */
+  if (O.vfd != null || O.vfs != null) {
+    [['vdfvi', O.vfd], ['vsfvi', O.vfs]].forEach(par => {
+      if (par[1] == null || !isFinite(par[1])) return;
+      const e2 = document.getElementById(par[0]);
+      if (!e2) return;
+      e2.value = Number(par[1]).toFixed(1);
+      e2.dispatchEvent(new Event('input', { bubbles:true }));
+      e2.dispatchEvent(new Event('change', { bubbles:true }));
+    });
+  }
+  const _met = O.met || 'Simpson biplano';
   const met = document.getElementById('fevi_met');
-  if (met) { met.value = 'Simpson biplano'; met.dispatchEvent(new Event('change', { bubbles:true })); }
-  toast('✅ FEVI ' + nuevo + ' % integrada al informe (Simpson biplano)');
+  if (met) { met.value = _met; met.dispatchEvent(new Event('change', { bubbles:true })); }
+  if (!O.silencioso) toast('✅ FEVI ' + nuevo + ' % integrada al informe (' + _met + ')');
   return true;
 }
 
@@ -155215,19 +155270,192 @@ function _simpEscribirFEVI(fevi) {
    y leen el campo en la línea siguiente siguen funcionando igual. Lo único que se vuelve
    asíncrono es pisar un valor cargado, que es lo que necesita un cartel.
    El llamador distingue los dos casos con `=== true`. */
-function _simpPisarFEVIOK(fevi) {
+function _simpPisarFEVIOK(fevi, met) {
   const el = document.getElementById('fevi');
   if (!el) return true;                       // sin campo no hay nada que pisar; ya avisa el escritor
   const nuevo = Number(fevi).toFixed(0);
   const previo = String(el.value || '').trim();
   if (!previo || previo === nuevo) return true;
+  /* LOTE 22 - TAREA 1: la pregunta nombra el metodo REAL y no «Simpson biplano» fijo. Con la
+     opcion monoplana existiendo, decirle al medico que va a reemplazar por un biplano cuando lo
+     que toco es la fila de la A4C es nombrarle mal lo que esta por aceptar. */
+  const _m = met || 'Simpson biplano';
   /* Mismo criterio que el importador DICOM con «Este estudio ya tiene X guardado». */
   return preguntaProp('El campo FEVI ya tiene un valor',
     ['El campo FEVI ya tiene ' + previo + ' %.',
-     '¿Reemplazarlo por ' + nuevo + ' % (Simpson biplano)?'],
+     '¿Reemplazarlo por ' + nuevo + ' % (' + _m + ')?'],
     'Reemplazar', 'btn-primary');
 }
 window._simpPisarFEVIOK = _simpPisarFEVIOK;
+
+/* ══════════════════════════════════════════════════════════════════════════════════════════════
+   LOTE 22 - TAREA 1 - EL CIRCULO DE UNA FILA DEL SIMPSON: UN GESTO, TRES CAMPOS
+   ══════════════════════════════════════════════════════════════════════════════════════════════
+   El circulo de siempre empareja UNA fila del visor con UN campo del informe. Una fila del
+   Simpson no es una medicion: es una TERNA —los dos volumenes y la fraccion— mas el METODO con
+   que se la nombra, y las tres salen del mismo par de contornos. Un circulo por campo pondria
+   tres botones en una fila y dejaria alcanzable el estado en que el VFD es de la A4C, el VFS de
+   la A2C y la FEVI de ninguno de los dos: un informe firmado con tres numeros que no son del
+   mismo calculo.
+
+   /!\ LA EXCLUSIVIDAD Y LA SINCRONIA SON **GRATIS**, y de eso depende que no haya estado nuevo.
+   El estado del circulo es DERIVADO —se compara la fila con el campo— y las tres filas apuntan a
+   los MISMOS tres campos, asi que solo una puede coincidir: marcar una deja las otras dos en rojo
+   sin que nadie las apague. Y por lo mismo el circulo de la tabla del medio y el del panel de su
+   vista muestran siempre lo mismo: no hay dos estados que sincronizar, hay una comparacion que se
+   hace dos veces. Es la propiedad que el lote 19 ya habia escrito para el circulo de la AI, usada
+   ahora para lo que la orden pide.
+
+   /!\ LA FEVI SE COMPARA CON **CERO** DECIMALES Y LOS VOLUMENES CON UNO, porque es con los que se
+   ESCRIBEN. `_simpEscribirFEVI` escribe la FEVI con `toFixed(0)` desde siempre —es lo que el campo
+   del informe guarda y lo que el papel imprime— asi que compararla con un decimal dejaria el
+   circulo ROJO para siempre sobre un valor que el medico ve igual: 58,2 escrito da «58», y 58 no
+   es 58,2. Cada campo declara su redondeo al lado de su id. */
+const _SIMP_CIRC_CAMPOS = [
+  { id:'vdfvi', k:'vfd',  dec:1, rot:'VFD'  },
+  { id:'vsfvi', k:'vfs',  dec:1, rot:'VFS'  },
+  { id:'fevi',  k:'fevi', dec:0, rot:'FEVI' }
+];
+window._SIMP_CIRC_CAMPOS = _SIMP_CIRC_CAMPOS;
+
+/* El estado de la terna. Las mismas cuatro respuestas que `_medCircEstado` da para una fila
+   sola, para que el circulo signifique lo mismo en las dos clases de tabla:
+     · `igual`     los tres campos tienen estos tres valores  -> VERDE
+     · `cargar`    los tres campos estan vacios               -> rojo, tocar carga
+     · `difiere`   alguno tiene otro valor                    -> rojo, tocar pregunta
+     · `vacio`     la fila no tiene terna que ofrecer         -> sin circulo
+   /!\ «IGUAL» EXIGE LOS TRES, no la mayoria: con dos de tres coincidiendo el informe NO tiene
+   esta fila, tiene una mezcla, y pintarlo verde seria decirle al medico que ya esta cargada. */
+function _simpCircEstado(m) {
+  if (!m) return null;
+  const r = (x, d) => (x == null || !isFinite(x)) ? null : Number(Number(x).toFixed(d));
+  let vacios = 0, iguales = 0, hay = 0;
+  const difieren = [];
+  for (let i = 0; i < _SIMP_CIRC_CAMPOS.length; i++) {
+    const c = _SIMP_CIRC_CAMPOS[i];
+    const vis = r(m[c.k], c.dec);
+    if (vis == null) return null;                 // la fila no esta completa: no hay terna
+    hay++;
+    const el = document.getElementById(c.id);
+    const app = el ? r(parseFloat(String(el.value == null ? '' : el.value).replace(',', '.')), c.dec) : null;
+    if (app == null) { vacios++; continue; }
+    if (app === vis) iguales++; else difieren.push(c.rot + ' ' + app.toFixed(c.dec));
+  }
+  if (!hay) return null;
+  if (iguales === hay) return { ok:true,  caso:'igual',   difieren:[] };
+  if (vacios === hay)  return { ok:false, caso:'cargar',  difieren:[] };
+  return { ok:false, caso:'difiere', difieren:difieren };
+}
+window._simpCircEstado = _simpCircEstado;
+
+/* El boton. MISMA pinta y MISMA area tactil que el circulo de una fila sola —`med-fbot`, 14 px
+   visibles y 44 de toque— para que el medico no tenga que aprender dos cosas. Lo que cambia es la
+   marca (`data-simp-circ`) y que el estado habla de los tres campos. */
+function _simpCircHTML(clave, m, bi) {
+  const e = _simpCircEstado(m);
+  if (!e) return '';
+  const rot = (bi ? 'Biplano' : String(clave).toUpperCase());
+  const tip = e.ok
+    ? ('En el informe: los dos volúmenes, la FEVI y el método. Tocá para SACARLOS (los números quedan acá).')
+    : (e.caso === 'cargar'
+        ? ('Tocá para cargar al informe el VFD, el VFS y la FEVI de ' + rot + '.')
+        : ('El informe tiene ' + e.difieren.join(' · ') + '. Tocá para sustituirlo por ' + rot + '.'));
+  const col = e.ok ? 'var(--green)' : 'var(--red)';
+  return '<button type="button" class="btn btn-ghost med-fbot" ' +
+    'style="padding:0 2px;background:none;border:none;" ' +
+    'data-simp-circ="' + escHtml(clave) + '" ' +
+    'aria-pressed="' + (e.ok ? 'true' : 'false') + '" ' +
+    'title="' + escHtml(tip) + '" aria-label="' + escHtml(rot + ' — ' + tip) + '">' +
+    '<span style="display:block;width:14px;height:14px;border-radius:50%;background:' + col + ';' +
+    'border:1px solid var(--border);"></span></button>';
+}
+window._simpCircHTML = _simpCircHTML;
+
+/* La fila que una clave nombra, pedida al UNICO dueño de las filas: `_simpFilasVivas`. Con una
+   segunda busqueda, el circulo podria cargar al informe una terna distinta de la que la fila de
+   al lado muestra. */
+function _simpCircFila(clave) {
+  try {
+    const F = _simpFilasVivas();
+    for (let i = 0; i < F.length; i++) {
+      const f = F[i];
+      if (clave === 'bi') { if (!f.mono) return f; continue; }
+      if (f.mono && f.k === clave) return f;
+    }
+  } catch (e) {}
+  return null;
+}
+
+/* Las tres acciones, las mismas que el circulo de una fila sola.
+   /!\ ES `async` PORQUE LA SUSTITUCION PREGUNTA, con el cartel propio y por el DUEÑO UNICO de
+   esa pregunta (`_simpPisarFEVIOK`): con la pregunta escrita aca, una puerta podria pisar sin
+   preguntar y la otra no, sobre el mismo campo del informe firmado. */
+async function medSimpCircTocar(clave, pintado) {
+  const f = _simpCircFila(clave);
+  if (!f) return;
+  const m = f.m, bi = !f.mono;
+  const e = _simpCircEstado(m);
+  if (!e) return;
+  const rot = bi ? 'Biplano' : String(clave).toUpperCase();
+  const met = bi ? 'Simpson biplano' : 'Simpson monoplano';
+  /* LOTE 19 - TAREA 3, misma guarda: un circulo que se VE rojo no puede borrar nada. `pintado`
+     es el estado con el que el boton se dibujo; ante un desacuerdo se le cree al medico. */
+  if (e.ok && pintado === false) {
+    _medCircRefrescar();
+    if (typeof toast === 'function') toast('🟢 ' + rot + ' ya está en el informe.');
+    return;
+  }
+  if (e.ok) {
+    /* VERDE -> ROJO: los tres salen del informe y quedan en la tabla del visor.
+       /!\ EL METODO **NO** SE TOCA, y es la orden literal -punto 3 de la TAREA 1-: «si el metodo
+       queda en Simpson monoplano sin valores, dejalo como esta y reportalo». Borrarlo exigiria
+       decidir a cual de las tres opciones volver, y ninguna es neutral: «Simpson biplano» es el
+       valor de fabrica pero afirma un metodo que ya no tiene numero detras. Queda declarado. */
+    let n = 0;
+    _SIMP_CIRC_CAMPOS.forEach(c => {
+      const el = document.getElementById(c.id);
+      if (!el) return;
+      el.value = '';
+      el.dispatchEvent(new Event('input', { bubbles:true }));
+      el.dispatchEvent(new Event('change', { bubbles:true }));
+      n++;
+    });
+    if (typeof toast === 'function')
+      toast('🔴 ' + rot + ': los ' + n + ' valores se borraron del informe. Quedan acá, en la tabla del visor.');
+    _medCircRefrescar();
+    return;
+  }
+  const esc = () => {
+    const ok = _simpEscribirFEVI(m.fevi, { met:met, vfd:m.vfd, vfs:m.vfs, silencioso:true });
+    if (ok && typeof toast === 'function')
+      toast('🟢 ' + rot + ' → informe: VFD ' + m.vfd.toFixed(1) + ' mL · VFS ' + m.vfs.toFixed(1) +
+            ' mL · FEVI ' + m.fevi.toFixed(0) + ' % (' + met + ')');
+    /* La marca de «integrada» de las dos vistas, que es lo que los paneles leen. Se pone solo si
+       se escribio, igual que en MEDIR-4b (C2). */
+    if (ok) { try { _vTodas().forEach(V => { if (V && V.simp) V.simp.integrada = true; }); } catch (x) {} }
+    _medCircRefrescar();
+  };
+  if (e.caso === 'cargar') { esc(); return; }
+  const g = _simpPisarFEVIOK(m.fevi, met);
+  if (g === true) { esc(); return; }
+  g.then(si => { if (si) esc(); else _medCircRefrescar(); });
+}
+window.medSimpCircTocar = medSimpCircTocar;
+
+/* UN solo oyente delegado en el documento, una sola vez: las dos superficies que dibujan este
+   circulo —la tabla del medio y el panel de cada vista— se reconstruyen por `innerHTML` en cada
+   repintado, asi que enganchar por boton acumularia uno por pintada. Mismo recurso y mismo
+   motivo que `_medCircObservar`. */
+try {
+  document.addEventListener('click', ev => {
+    const b = ev.target && ev.target.closest ? ev.target.closest('[data-simp-circ]') : null;
+    if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const ap = b.getAttribute('aria-pressed');
+    medSimpCircTocar(b.getAttribute('data-simp-circ'),
+      ap === 'true' ? true : (ap === 'false' ? false : null));
+  }, true);
+} catch (e) {}
 
 function medSimpsonIntegrar() {
   if (!_simp || !_simp.res || !_simp.res.bi) return;
@@ -159431,8 +159659,12 @@ function _simpFilasVivas() {
       const m = _simpMonoDeS(S, i);
       if (!m) return;
       const nk = S.nombres && S.nombres[i];
-      const V = nk ? _SIMP_VISTAS.filter(x => x.k === nk)[0] : null;
-      let rot = V ? V.rot : (rotVista + (i ? ' · 2' : ''));
+      /* ⚠️ LOTE 22 - TAREA 1 - ESTA CONSTANTE SE LLAMABA `V` Y SOMBREABA A LA VISTA. Daba igual
+         mientras la fila no necesitara nada de la vista; desde que publica su prefijo, leer `V`
+         aca devolvia la VENTANA del catalogo y no la vista. Se renombra a `W`, que es como el
+         resto del archivo llama a una entrada de `_SIMP_VISTAS`. */
+      const W = nk ? _SIMP_VISTAS.filter(x => x.k === nk)[0] : null;
+      let rot = W ? W.rot : (rotVista + (i ? ' · 2' : ''));
       /* ══ MEDIR-4b (B3, decisión b) — UN ROTULO REPETIDO SE DISTINGUE, NO SE DESCARTA ═══════
          Con las dos vistas declarando la MISMA ventana, las dos filas se llamaban «A4C» y esta
          dedup se comía la segunda: el médico veía UNA monoplanar donde había dos medidas. La
@@ -159444,7 +159676,13 @@ function _simpFilasVivas() {
       if (vistos.indexOf(rot) >= 0) rot = rot + ' · ' + rotVista;
       if (vistos.indexOf(rot) >= 0) return;   // sigue repetido: es de verdad la misma fila
       vistos.push(rot);
-      filas.push({ rot: rot, m: m, mono: true });
+      /* LOTE 22 - TAREA 1: la fila publica la CLAVE de su ventana (`a4c` / `a2c`) y el PREFIJO de
+         la vista de la que salio. La clave es lo que el circulo usa para volver a encontrarla, y
+         el prefijo es lo que deja al panel de cada vista quedarse con la suya — que es el modelo
+         «cada panel muestra SOLO la medida de su propia vista» de la orden. Con el rotulo como
+         identificador no alcanzaria: la desambiguacion de MEDIR-4b lo cambia. */
+      filas.push({ rot: rot, m: m, mono: true, k: nk || null,
+                   pfx: (V && V.pfx != null) ? V.pfx : null });
     });
   };
   _agregar(_vistaA, 'Vista A');
@@ -159515,7 +159753,10 @@ function _simpFilasParciales() {
       if (!m) return;
       const nk = S.nombres && S.nombres[i];
       const W = nk ? _SIMP_VISTAS.filter(x => x.k === nk)[0] : null;
-      out.push({ rot: W ? W.rot : (rotVista + (i ? ' · 2' : '')), m: m });
+      /* LOTE 22 - TAREA 1: el parcial publica tambien el prefijo de su vista, por lo mismo que
+         la fila definitiva — el panel de cada vista se queda con el suyo. */
+      out.push({ rot: W ? W.rot : (rotVista + (i ? ' · 2' : '')), m: m,
+                 pfx: (V && V.pfx != null) ? V.pfx : null });
     });
   };
   try { _ag(_vistaA, 'Vista A'); _ag(_vistaB, 'Vista B'); } catch (e) {}
@@ -159544,6 +159785,18 @@ function _simpTablaHTML() {
   try { bsa = (typeof getBSA === 'function') ? getBSA() : null; } catch (e) { bsa = null; }
   const hayBsa = (bsa != null && isFinite(bsa) && bsa > 0);
   const ix = x => hayBsa ? (x / bsa).toFixed(1) : '—';
+  /* ══ LOTE 22 - TAREA 1 - CADA FILA LLEVA SU CIRCULO, Y EL VEyec **NO** ═════════════════════
+     Es la tabla «integrada en el medio» de la orden: A4C, A2C y Biplano, una fila cada una y un
+     circulo por fila. El circulo es el de la TERNA (`_simpCircHTML`): marca los dos volumenes, la
+     fraccion y el metodo de una vez, y los tres son del mismo par de contornos.
+     /!\ EL VOLUMEN EYECTIVO NO LLEVA CIRCULO, y es la orden literal: «la app lo calcula sola».
+     Y es cierto medido: el campo `vol_lat` del formulario es MANUAL y nadie lo escribe —ni el
+     Doppler, ni el visor, ni el Simpson—, mientras el `vauto-vol-lat` de al lado es un campo de
+     solo lectura que la app deriva de VDFVI − VSFVI. O sea que al cargar los dos volumenes el
+     latido aparece solo, y un circulo en esa columna ofreceria escribir un campo que la app ya
+     calcula.
+     /!\ UNA FILA GUARDADA NO LLEVA CIRCULO: `_simpFilasTabla` cae a la tabla persistida cuando
+     no hay sesiones vivas, y esas filas no tienen con que recalcular la terna. */
   const cuerpo = filas.map(f =>
     '<tr' + (f.mono ? '' : ' style="border-top:1px solid var(--border);"') + '>' +
       '<td style="padding:2px 6px;' + (f.mono ? '' : 'font-weight:700;') + '">' + f.rot + '</td>' +
@@ -159551,6 +159804,8 @@ function _simpTablaHTML() {
       cel(num(f.m.vfs), !f.mono) + (hayBsa ? cel(ix(f.m.vfs), !f.mono) : '') +
       cel(num(f.m.vey), !f.mono) + (hayBsa ? cel(ix(f.m.vey), !f.mono) : '') +
       cel(num(f.m.fevi), !f.mono) +
+      '<td style="padding:2px 6px;white-space:nowrap;">' +
+        (f.guardada ? '' : _simpCircHTML(f.mono ? (f.k || '') : 'bi', f.m, !f.mono)) + '</td>' +
     '</tr>').join('') +
     /* ══ MEDIR-5 (M5-a) — LAS FILAS PARCIALES, AL FINAL Y EN CURSIVA ═══════════════════════
        El VFD en su columna y un guion en las otras: el guion es el mismo recurso con que esta
@@ -159565,6 +159820,9 @@ function _simpTablaHTML() {
         cel('—', false) + (hayBsa ? cel('—', false) : '') +
         cel('—', false) + (hayBsa ? cel('—', false) : '') +
         cel('—', false) +
+        /* La celda del circulo, VACIA: un parcial no tiene terna que cargar -falta la sistole- y
+           la columna tiene que seguir alineada con las filas de arriba. */
+        '<td style="padding:2px 6px;"></td>' +
       '</tr>').join('');
   return '<div style="margin-top:8px;">' +
     '<table style="width:100%;border-collapse:collapse;font-size:10.5px;line-height:1.5;">' +
@@ -159577,6 +159835,7 @@ function _simpTablaHTML() {
         '<th style="text-align:right;padding:2px 6px;font-weight:600;">VEyec mL</th>' +
         (hayBsa ? '<th style="text-align:right;padding:2px 6px;font-weight:600;">VEyec mL/m²</th>' : '') +
         '<th style="text-align:right;padding:2px 6px;font-weight:600;">FEVI %</th>' +
+        '<th style="padding:2px 6px;"></th>' +
       '</tr></thead><tbody>' + cuerpo + '</tbody></table>' +
     '<div style="font-size:9.5px;color:var(--text2);margin-top:4px;line-height:1.45;">' +
       /* ══ MEDIR-4b (C3) — LAS DOS NOTAS DE METODO DE ESTE PIE SE MUDARON AL GLOBO ⓘ ════════
@@ -159675,39 +159934,18 @@ function _simpUniHerrActiva() {
   } catch (e) { return false; }
 }
 
-/* El resultado que encabeza el panel. Si el cruce A × B existe, el titular ya lo publica
-   `cine-biplano` justo arriba y acá NO se repite: serían dos veces el mismo número, que es
-   exactamente el ruido que este cambio vino a sacar. Sin cruce se muestra el monoplanar. */
-function _simpUniCabecera() {
-  if (_vBiplanoDatos()) return '';
-  const d = _simpDestino();
-  const R = d ? _vCon(d.V, () => { try { return _simpCalcular(); } catch (e) { return null; } }) : null;
-  if (!R || !isFinite(R.fevi)) return '';
-  const c = _simpClasificar(R.fevi);
-  /* ⚠️ LA INTEGRACIÓN DEL BIPLANO DE UNA SOLA VISTA VIVE ACÁ, y no es un adorno: el botón
-     estaba en el panel por vista que este cambio recortó, y `cine-biplano` sólo aparece con el
-     cruce A × B. Sin esto, un biplano trazado con las dos ventanas dentro de UNA vista —cambiar
-     de cineloop y trazar la otra apical, que el propio panel recomienda— se quedaba sin ninguna
-     forma de llegar al campo FEVI del informe. */
-  /* `d.V` y NO `_simpDestino().V`: llamarlo de nuevo acá era un deref sin guarda sobre una
-     función que devuelve null cuando no hay ninguna sesión. Hoy no es alcanzable —si `R` existe,
-     `d` existía— pero es la forma de que deje de serlo el día que alguien mueva una línea. */
-  const integ = R.bi
-    ? (_vCon(d.V, () => _simp && _simp.integrada)
-        ? '<div style="margin-top:5px;"><span style="font-size:10.5px;color:#22d36a;">✅ Integrada al campo FEVI del informe.</span>' +
-          '<button type="button" class="btn btn-ghost" id="cine-simp-integ-u" style="margin-left:8px;padding:3px 10px;font-size:11px;">Integrar de nuevo</button></div>'
-        : '<div style="margin-top:5px;"><button type="button" class="btn btn-primary" id="cine-simp-integ-u" ' +
-          'style="padding:3px 10px;font-size:11px;">¿Integrás la FEVI biplano al informe?</button></div>')
-    : '';
-  return '<div style="font-size:12px;line-height:1.7;">' +
-      '<b>Simpson ' + (R.bi ? 'biplano' : 'monoplanar') + '</b> · ' + SIMP_N + ' discos · ' +
-      (R.bi ? 'dos ventanas' : 'una ventana') + '<br>' +
-      'VFD <b>' + R.vfd.toFixed(1) + ' mL</b> · VFS <b>' + R.vfs.toFixed(1) + ' mL</b> · ' +
-      'FEVI <b style="font-size:16px;color:' + c.col + ';">' + R.fevi.toFixed(1) + ' %</b> — ' +
-      '<b style="color:' + c.col + ';">' + c.txt + '</b></div>' + integ +
-    '';
-}
-
+/* ══ LOTE 22 - TAREA 1 - LAPIDA: `_simpUniCabecera` SE RETIRA ENTERA ════════════════════════
+   Era el encabezado del panel: «Simpson monoplanar · 20 discos · una ventana» con VFD, VFS y la
+   FEVI grande, mas el boton «¿Integras la FEVI biplano al informe?» de la vista sola.
+   La orden lo manda sacar con esas palabras —«el texto/fila duplicada del encabezado monoplanar
+   (VFD/VFS/FEVI repetidos)»— y es exacto: la tabla del medio publica esos tres numeros en la fila
+   de su ventana, asi que el encabezado los decia por segunda vez, dos centimetros arriba.
+   /!\ Y SU BOTON NO DEJA UN HUECO, que era lo unico que lo sostenia. Ese boton existia porque un
+   biplano trazado con las DOS ventanas dentro de UNA vista no tiene cruce A x B y se quedaba sin
+   forma de llegar al campo FEVI. Hoy `_simpFilasVivas` empuja su fila «Biplano» igual —lo hace
+   desde `_simp.res` cuando `R.bi`— asi que ese caso tiene su circulo como cualquier otro.
+   `_vBiplanoIntegrar` y `medSimpsonIntegrar` NO se retiran: son el camino programatico y cuatro
+   casos de la bateria los llaman directo. Lo que se fue es su boton. */
 /* ⚠️ LAS SALVEDADES, UNA SOLA VEZ — y ninguna es prescindible. Al recortar el panel por vista
    estas frases se perdieron y lo cazó TC-190, no la lectura: son las que dicen que el número
    de arriba puede estar mal (ápex escorzado), que TODAVÍA no está en el informe, y que un
@@ -159742,8 +159980,22 @@ function _simpUniTexto() {
      notas de método —son un hallazgo sobre los datos que están en pantalla— y mandarlas a un globo
      que el médico puede no abrir es esconder el único aviso de que el número de arriba no es un
      biplano. Queda declarado en PENDIENTES.
-     Se queda también el «monoplanar» como PALABRA del rótulo —lo pone `_simpUniCabecera`— y la
-     línea de que todavía no está en el informe, que es operativa y va al lado de su botón. */
+     ⚠️ LOTE 22 - TAREA 1 - ESTE RENGLON DECIA QUE SE QUEDABAN EL «monoplanar» DEL ROTULO DE
+     `_simpUniCabecera` Y LA LINEA DE «todavia no esta en el informe», Y LAS DOS SE FUERON: esa
+     funcion se retiro entera y la linea se fue con su boton. Lo que dice hoy si una fila esta en
+     el informe es el color de su circulo, en la fila. Las nueve notas de metodo NO se tocaron. */
+  /* ══ LOTE 22 - TAREA 1 - LA PARADA DEL LOTE 17 QUEDA **CERRADA**, Y POR LA UNICA VIA QUE
+     TENIA: EL MEDICO AGREGO EL CAMPO QUE FALTABA. La salvaguarda de abajo decia, textual, «si
+     los campos de la app NO son especificos del A4C (o son biplanares/genericos), NO escribas el
+     monoplanar en ellos», y la razon medida era que `fevi_met` ofrecia SOLO «Simpson biplano»,
+     «Teicholz» y «Visual»: una FEVI monoplanar escrita en `fevi` salia rotulada «Simpson
+     biplano» en el informe firmado. Lo que faltaba no era un circulo, era «un campo que diga el
+     metodo» — y eso es exactamente lo que el renglon final de esta nota pedia.
+     La orden del lote 22 agrega la opcion «Simpson monoplano» a `fevi_met`, y el circulo escribe
+     el metodo JUNTO con los numeros, en el mismo gesto y por el mismo dueño. Asi que ya no hay
+     como publicar un monoplanar nombrado mal.
+     El texto original queda abajo, sin tocar, porque es el que explica por que esto no se podia
+     hacer antes y con que condicion se podia. */
   /* == LOTE 17 - TAREA 3 - PARADA: LAS FILAS DEL A4C NO LLEVAN CIRCULO ======================
      /!\ LA SALVAGUARDA DE LA ORDEN SE DISPARO, Y ESTA MEDIDA. El pedido era ponerle circulo a
      las cuatro filas del A4C -VFD, VFS, VEyec y FEVI- con la misma logica que las demas filas
@@ -159774,10 +160026,15 @@ function _simpUniTexto() {
      /!\ SI ALGUN DIA SE HACE, LO QUE HACE FALTA ES UN CAMPO QUE DIGA EL METODO, no un circulo
      mas: el biplano ya tiene su camino al informe —el boton de integrar, que exige biplano
      justamente por esto— y es el unico que no miente sobre como se midio. */
-  if (!bi)
-    t += '<b>Es monoplanar.</b> <b>No se integra al informe</b> ni va al PDF. ';
-  else if (!_vCon(d ? d.V : _V, () => _simp && _simp.integrada) && !AB)
-    t += '<b>Todavía NO está en el informe:</b> se integra con el botón de arriba. ';
+  /* ══ LOTE 22 - TAREA 1 - LAS DOS FRASES DE INTEGRACION SE RETIRAN, Y LAS DOS ERAN FALSAS ═══
+     /!\ «Es monoplanar. No se integra al informe ni va al PDF» LA MANDA SACAR LA ORDEN, y desde
+     esta tanda ademas es FALSA: el circulo de la fila de la A4C o de la A2C carga su terna al
+     informe y fija el metodo en «Simpson monoplano», que es la opcion que la orden agrego a
+     `fevi_met` justamente para que se pueda nombrar bien.
+     /!\ Y «Todavia NO esta en el informe: se integra con el boton de arriba» se va con el boton:
+     ese boton era el de `_simpUniCabecera`, retirada. Lo que dice si una fila esta en el informe
+     es el COLOR de su circulo, que esta en la fila y no tres parrafos abajo — y lo dice por fila,
+     que es la unica forma de decirlo bien cuando hay tres. */
   /* El ⓘ con las notas de método. Va acá y no sólo en `cine-biplano` porque con un monoplanar
      —o con las dos ventanas iguales— ese panel no se dibuja, y las notas quedarían sin puerta. */
   const info = _medInfoBoton('simp-metodo', 'Simpson — notas de método', _SIMP_NOTAS_METODO);
@@ -159903,7 +160160,9 @@ function _simpUniPintar0() {
   /* LOTE 17 - TAREA 2: el selector de ventana YA NO sale de aca — se dibuja arriba de los dos
      pasos, en el panel de cada vista (`_simpPanel`). Emitirlo en los dos lugares lo duplicaria
      con el mismo estado y dos juegos de botones para una sola decision. */
-  const html = _simpUniCabecera() + _simpUniTexto() + _simpTablaHTML() + _simpUniBotones();
+  /* LOTE 22 - TAREA 1: sin `_simpUniCabecera` — ver su lapida. Lo que queda es el texto de las
+     salvedades, la tabla del medio con sus tres filas y sus circulos, y los botones. */
+  const html = _simpUniTexto() + _simpTablaHTML() + _simpUniBotones();
   c.innerHTML = html;
   _simpUniCablear();
 }
@@ -162841,15 +163100,22 @@ function _vBiplanoPintar0() {
       (bsa
         ? 'Indexado por la superficie corporal del estudio: <b>' + bsa.toFixed(2) + ' m²</b>. '
         : '<b>Sólo en mL:</b> falta el peso o la talla, así que no se puede indexar por superficie corporal. ') +
+      /* LOTE 22 - TAREA 1: la linea que hablaba del boton se va con el boton. Lo que dice si el
+         biplano esta en el informe es el COLOR de su circulo, en su fila de la tabla del medio —y
+         ahi lo dice de los TRES valores y no solo de la FEVI, que es lo que de verdad se carga. */
       (integrada
-        ? '<b style="color:#22d36a;">Integrada al campo FEVI del informe.</b>'
-        : '<b>Todavía NO está en el informe:</b> se integra con el botón.') +
+        ? '<b style="color:#22d36a;">Integrado al informe.</b>'
+        : '<b>Todavía NO está en el informe:</b> se carga con el círculo de su fila, abajo.') +
     '</div>' +
-    /* LOTE 19 - TAREA 1: el id se conserva -un caso lo mide- y la conducta cuelga de
-       `data-bipinteg`, delegado: este panel se espeja en la columna de cada vista visible y el
-       espejo va SIN ids. */
-    '<button type="button" class="btn btn-primary" id="cine-biplano-integ" data-bipinteg="1" ' +
-      'style="margin-top:7px;padding:4px 11px;font-size:11px;">¿Integrás la FEVI biplano al informe?</button>';
+    /* ══ LOTE 22 - TAREA 1 - EL BOTON «¿Integras la FEVI biplano al informe?» SE RETIRA ═══════
+       La orden lo dice y dice con que se reemplaza: «lo reemplaza el circulo de la tercera fila».
+       Ese circulo hace MAS que el boton: el boton escribia la FEVI sola -`_simpEscribirFEVI(fevi)`
+       pelado- y el circulo escribe los dos volumenes, la fraccion y el metodo, que es la terna
+       entera del mismo par de contornos.
+       /!\ `_vBiplanoIntegrar` NO se retira: es el camino programatico y su oyente delegado por
+       `data-bipinteg` queda en pie, asi que el dia que vuelva a hacer falta un boton alcanza con
+       emitirlo. Lo que se fue es el boton. */
+    '';
   c.innerHTML = html;
 }
 
