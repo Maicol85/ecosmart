@@ -2079,6 +2079,42 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 22: `d71119c`**, el cierre del **lote 21**
+—sello `v20261202-0021`, md5 `7653aa17`, **200.958** líneas—. **Es lo último que hay en `main`
+publicado, y a la vez `origin/main`**: verificado, `git rev-parse origin/main` da **`d71119c`** y
+`git rev-list --count origin/main..main` da **SEIS**, que son los seis commits de este lote, todos
+**sin pushear**.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, que sólo se mueve al hacer `fetch` o `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit d71119c..main && git commit -m "Revertir el lote 22: volver al arbol de d71119c" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout d71119c -- index.html version.json && git commit -m "Volver index.html y version.json a d71119c" && git push origin main
+```
+
+⚠️ **PERO OJO: ESTE REVERT DEVUELVE LA TABLA DUPLICADA Y DEJA TREINTA FILAS SIN CÍRCULO.** Volver a
+`d71119c` deja otra vez el espejo del lote 19 clonando el panel entero en cada columna —con dos
+vistas, la tabla dos veces y el valor del biplano **cuatro**—, las filas del Simpson y las dos
+monoplanares de la AI **sin forma de llegar al informe**, `fevi_met` **sin** la opción monoplana —o
+sea una FEVI de una sola ventana rotulada «Simpson biplano» en el informe firmado—, las **treinta**
+filas de clase B sin par, las cuatro áreas sin círculo, el **VTI mitral en una sola fila** mandando
+el número al campo equivocado la mitad de las veces, la barra de reproducir sobre una imagen de un
+cuadro y la ✕ de arriba sacando del PDF **en silencio**.
+**Las cinco tareas son independientes**: si hay que revertir una sola, es un `git revert` de su
+commit —cada tarea tiene el suyo—.
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan
+al día. No es un defecto de la app: es el caso haciendo lo suyo.
+
+**El punto de retorno que el lote 19 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 19: `b8a8e06`**, el cierre del **lote 17**
 —sello `v20261129-1248`, md5 `2224da23`, **199.814** líneas—. **Es lo último que hay
 en `main` publicado, y a la vez `origin/main`**: verificado, `git rev-parse origin/main` da
@@ -2488,6 +2524,210 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md`, textuales y en su orden. Se buscan con
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
+
+**El lote 22 (2026-12-02) — el Simpson LEAN, el volumen de la AI, los treinta y tres pares
+declarados y la barra de una imagen fija.** CINCO tareas y CINCO commits. Sello
+**`v20261202-0229`**, md5 **`d085e9a4`**, **201.611** líneas. Línea base **`d71119c`**, el cierre
+del lote 21 y a la vez `origin/main`. **Sin push: lo corre Maicol.**
+
+El diff del lote 22 son **867 líneas agregadas y 214 quitadas** en `index.html`, medido con
+`git diff --numstat` contra `d71119c` **sobre el árbol ya sellado**, de las que **386 son código
+de verdad**, 466 comentario y 15 en blanco — las 867 cierran exacto, y el filtro lleva el estado
+del comentario de bloque.
+Con **CERO** `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, claves y contraseñas
+nuevos, **CERO** `<input>`, `<select>` y `<textarea>` nuevos —así que **cero campos guardados
+nuevos** y las **457** columnas quietas **por construcción**, con `LAB_XLS_MAP` **sin una sola
+línea** en el diff—, **CERO ids nuevos en el marcado** y **UN** solo `innerHTML`, el de
+`_medFilaVistaPoner`, que recibe un marcado armado **sólo con literales de este archivo**,
+`escHtml` y números. **Semgrep queda en su línea base exacta de 126.**
+**Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y CERO bandas movidas**: lo
+único que entra al formulario es una **opción** de un `select` que ya existía.
+
+**ESTE LOTE REEMPLAZA EL ESPEJO DEL LOTE 19, Y LA CAUSA ESTABA MEDIDA ANTES DE TOCAR NADA.** El
+lote 17 mudó los tres paneles de resultado a la columna de una vista y el 19 los **clonó** en la
+otra; cada clon traía la tabla **entera**, así que con dos vistas la tabla salía dos veces y el
+valor del biplano **cuatro**. Medido sobre la base: con **UNA** sola fila de datos ya había **DOS**
+tablas visibles y **un** nodo de espejo. Hoy `_medResEspejoPoner` **se retiró**, los tres paneles se
+quedan **en el medio** —al nivel del modal, en su franja centrada de 780 px— y cada columna recibe
+una **fila propia** con la medición de **su** vista, que no es un clon de nada. Medido después: **1**
+tabla visible, el valor del biplano **una** vez, **0** espejos y **cero** desplazamiento horizontal.
+
+**EL CÍRCULO DE TERNA: UN GESTO, TRES CAMPOS, Y LA EXCLUSIVIDAD SALE GRATIS.** Cada fila —A4C, A2C y
+Biplano— lleva un círculo que escribe **VDFVI, VSFVI, FEVI y el método** por el **único** escritor
+que ya existía (`_simpEscribirFEVI`, con tres opciones nuevas y sus dos llamadores de siempre
+intactos). El estado es **derivado** y las tres filas apuntan a los **mismos** tres campos, así que
+**sólo una puede coincidir**: marcar una deja las otras dos en rojo **sin que nadie las apague**, y
+el círculo de la tabla del medio y el del panel de su vista muestran siempre lo mismo porque no hay
+dos estados que sincronizar — hay **una comparación hecha dos veces**.
+⚠️ **«IGUAL» EXIGE LOS TRES, NO LA MAYORÍA**: con dos de tres coincidiendo el informe no tiene esta
+fila, tiene una **mezcla**. ⚠️ **Y LA FEVI SE COMPARA CON CERO DECIMALES PORQUE ES CON LOS QUE SE
+ESCRIBE**: con un decimal el círculo quedaba **rojo para siempre** sobre un valor que el médico ve
+igual —58,2 escrito da «58», y 58 no es 58,2—.
+
+**`fevi_met` GANA «SIMPSON MONOPLANO», Y CON ESO SE CIERRA LA PARADA DEL LOTE 17.** La razón medida
+de esa parada era que el selector ofrecía sólo «Simpson biplano», «Teicholz» y «Visual», así que una
+FEVI de una sola ventana salía rotulada **«Simpson biplano»** en el informe firmado: lo que faltaba
+no era un círculo, era **un campo que dijera el método**. Es una **opción** y no un campo: censado,
+ningún consumidor de `fevi_met` valida contra una lista de valores.
+**VERIFICADO GENERANDO EL PAPEL DE VERDAD, con el monoplano y con el biplano:** el informe
+narrativo publica **«FEVI 56% por Simpson monoplano»** y **«FEVI 57% por Simpson biplano»**, y el
+**PDF generado** —leído sobre sus propios operadores de texto— imprime «estólica normal, FEVI 56%
+por Simpson monoplano» y «FEVI 57% por Simpson biplano», con los campos en 159,7 / 71,0 / 56 y
+149,8 / 65,1 / 57.
+
+**EL VOLUMEN DE LA AI: MISMO PATRÓN Y NINGÚN MECANISMO NUEVO.** Es **un** número, así que alcanzan
+**tres claves** de visor que resuelvan al mismo campo `ai_vol`. El círculo va en las **tres** filas
+—hasta hoy iba sólo en la del biplano—, el **indexado no lleva uno** porque la app lo deriva, y la
+**clasificación sigue saliendo del biplano** sobre el indexado: no se gradúa una monoplanar.
+⚠️ **UN DEFECTO QUE DESTAPÓ LA MEDICIÓN Y NO LA LECTURA**: con tres filas apuntando al **mismo**
+campo, la pregunta de sustitución decía «El informe tiene **Volumen AI (A4C)** = 114,6» cuando ese
+114,6 era el del **BIPLANO** — una frase falsa sobre un campo clínico. Nace `_medCircRotApp`, que
+nombra el **CAMPO**; `_medCircRot` sigue nombrando la **FILA**, y para las treinta y tantas filas con
+campo propio los dos nombres son el mismo.
+
+**LOS TREINTA Y TRES PARES DECLARADOS, Y P13-e QUEDA CERRADO.** `_medAppCampo` pasa a consultar
+**cuatro** fuentes y no tres, con la nueva **última**: así ninguna clave con par pierde el suyo.
+⚠️ **EL PAR Y LA BANDA SON DOS PREGUNTAS DISTINTAS, Y CONFUNDIRLAS ERA LA CAUSA**: las dos tablas de
+bandas contestan «de qué campo sale el **rango de plausibilidad**», y para eso ese campo tiene que
+**tener** un rango; el par contesta «qué campo guarda esta **misma medición**». Coincidían porque el
+par se leía de las tablas de bandas, así que una fila cuyo campo existe pero no tiene rango se
+quedaba sin par — las **treinta** filas de clase B que `docs/relevamiento_visor_app.csv` midió.
+**Cero bandas, cero cortes y cero rangos movidos.**
+**La unidad se verificó una por una, leyendo el `label` de cada campo y no deduciéndola del
+nombre.** Las 33 coinciden, y **la que no coincide quedó afuera**: la **Vmax ET**, que el visor
+publica en **m/s** mientras `et_e_vmax` es «Velocidad pico de E tricuspídea (**cm/s**)».
+⚠️ **DOS DEFECTOS DE LOS PARES NUEVOS, CERRADOS ANTES DE QUE EXISTIERAN.** (1) **Se ceban desde la
+app**: `_medCircEstado` devuelve `solo-app` con `ok:true` —o sea **verde**— cuando el campo tiene
+valor y la fila no, y tocar ese verde **BORRA** el campo; una fila nueva sin cebar quedaba con el
+círculo verde al lado de un guion y el primer toque le borraba al médico un dato del informe. (2)
+**`_medEstado` entra al refrescador de círculos**, que es su **cuarta** superficie: sin esa línea,
+editar `ai_area` en la app dejaba su círculo viejo.
+
+**LAS CUATRO ÁREAS Y EL VTI MITRAL EN DOS FILAS.** Las áreas eran **dos renglones de texto** y una
+tabla aparte, y un renglón de texto no tiene dónde poner un círculo: pasan al **mismo** armador de
+los dos cajones, con el par en **`f[9]`** y no en `f[3]` —son dos preguntas distintas que hasta hoy
+contestaba el mismo elemento, y con `f[3]` esas filas ganarían tres botones cableados a un prefijo
+**sin oyente**—. ⚠️ **SIN ÁREA TRAZADA NO SE DIBUJA EL CÍRCULO**: esas filas no se pueden cebar —un
+área no se reconstruye sin su contorno— así que caerían en el verde que borra. El **FAC sigue sin
+círculo**, que es la orden literal.
+El **VTI mitral** se abre en **dos** filas porque la app tiene los **dos** campos y los distingue en
+su propio rótulo —pulsado y CW—, así que con una sola fila el círculo tenía que elegir, y cualquiera
+de las dos elecciones manda el número al campo equivocado la mitad de las veces. ⚠️ **El gradiente
+medio y el AVM por continuidad cuelgan del CW, y no es un criterio nuevo: es alinearse con el dueño
+que la app ya tiene** —`calcEM` divide por `em_vtimit`—, o el visor publicaría un AVM calculado con
+**otro insumo** que el del informe.
+
+**REMEDIR: EL MECANISMO YA EXISTÍA.** `_medCircEstado` devuelve `difiere`, y de ahí salen el número
+nuevo en **rojo**, el viejo chico como «en la app: 33.0» y la **pregunta** al tocar. Verificado en
+una fila **nueva** de clase B, que es lo que la orden pide. **Ctrl/Cmd+Z no se implementó**; su
+viabilidad queda evaluada en **L22-c**.
+
+**IMÁGENES Y VIDEOS.** Una imagen de **un cuadro** deja de mostrar la barra de reproducir —medido
+antes: salían el play, el deslizador, el contador «1 / 1» y las dos flechas de cuadro, cuatro
+controles que no pueden hacer nada—. ⚠️ **LO DECIDE EL CONTEO DE CUADROS Y NO LA MARCA `esFija`**,
+que la pone `_cineAbrir` desde un **registro**, así que un DICOM de un solo cuadro del pendrive no la
+trae; y **las flechas de CINELOOP no se tocan**, que son la única forma de pasar de una fija a la
+otra.
+⚠️ **LA ✕ DE LA BIBLIOTECA SÍ BORRA, MEDIDO** —los slots van de 3 a 2 a 1—: el defecto está en que
+hay **dos ✕ rojas idénticas** en la misma pantalla y la de arriba sacaba del PDF **en silencio**,
+dejando la imagen en la biblioteca de abajo. Era la **única de su familia sin aviso**, así que se le
+puso **esa misma frase**. La otra lectura posible queda declarada en **L22-f**.
+⚠️ **EL 🎞 DEL CINELOOP ES INTENCIONAL Y NO SE QUITA**: marca un cineloop en la ranura donde una
+fija muestra su **número** —un cineloop entra con `idx: -1`—, y lo agregó ECO-CONECTOR-4. La
+**estrella** falta **por diseño**: se guarda **por slot** y un cineloop no tiene uno; un **video en
+un slot** sí la lleva, medido. Lo que faltaba es que la pantalla lo **dijera**.
+**Y EL DOPPLER NO ESCRIBE «Vol latido»**, censado: `vol_lat` aparece cinco veces y **ninguna es una
+escritura**. Lo que el Doppler escribe es `hemo_vs`, y lo que aparece al lado es `vauto-vol-lat`, de
+**solo lectura**, que la app deriva de VDFVI − VSFVI.
+
+**COBERTURA: OCHO casos nuevos, TC-1119 a TC-1126**, uno por conducta, y los ocho caen **0/8 contra
+`d71119c`** con el archivo de casos **FINAL** y sólo el `index.html` distinto: cinco por su
+**denominador declarado** y TC-1125 y TC-1126 por **condiciones reales** —`play=true`,
+`fprev=true`, el aviso en vacío y el título del cineloop sin su cláusula—, con **cero excepciones**
+en todo el log. En el árbol vivo, **8/8**. **Ningún caso existente hubo que adaptar.**
+
+**35/35 MUTACIONES DIRIGIDAS MUERTAS**, en un worktree y **nunca** sobre el vivo, con el md5 del
+vivo **idéntico** antes y después (`d085e9a4`), **cero sobrevivientes y cero que no corrieran**, y
+las **35 anclas verificadas ANTES** de correr, emparejando exactamente una vez. Al menos **dos por
+tarea**, y **siete no revierten nada: la aplican DE MÁS**, porque las condiciones que las matan son
+**controles negativos**.
+⚠️ **EL PRIMER BARRIDO DEJÓ TRES SOBREVIVIENTES Y DIJERON TRES COSAS DISTINTAS.** **Un hueco real
+de cobertura**: ninguna condición sembraba una coincidencia **parcial** de la terna, así que poner
+el círculo en verde con que coincida UNO de los tres sobrevivía —las escenas tenían los tres vacíos
+o los tres iguales, y ahí «uno» y «los tres» dan lo mismo—; y al sembrarlo apareció el defecto de
+**L22-j**, que es el más grave de la tanda. **Una MAL APUNTADA** —atacaba la nota chica y no el
+círculo—, y medir por qué sobrevivía destapó **L22-l**, un defecto mío. Y **una EQUIVALENTE**: le
+ponía `f[9]` a la fila del FAC y nada más, y sin par declarado el círculo **no se dibuja**. El
+barrido pasó de **31 a 35** mutaciones, con **ocho** condiciones nuevas y **sin aflojar una sola**.
+
+**VERIFICACIÓN. Semgrep 126 WARNING / 0 ERROR**, la línea base exacta, sin un aviso nuevo. **Sin
+huérfanos nuevos.** **17 de 17** bloques de JS inline parsean. **CELULAR: 38 ALTA**, la línea base
+exacta, medido con la máquina sola — y **ninguno es de este lote**: los 38 son los `input.ind-chk`
+de los acordeones de Evidencia, que es el **M5-n** que decide el médico.
+⚠️ **EL PENDRIVE `DISK_IMG` NO ESTABA MONTADO, así que los DIECIOCHO casos que dependen de él
+—TC-181 a TC-197 y TC-1004— NO PRUEBAN NADA en esta corrida y no son cobertura.** Ninguna de las
+cinco tareas toca ese camino —ni la importación del pendrive, ni el lector DICOM, ni la escala del
+archivo—, así que lo que queda sin verificar es lo que ya estaba cubierto antes.
+
+**LA SUITE COMPLETA: 1104/1134**, en **VEINTISÉIS** lotes cubriendo los **1134 casos distintos**
+—contados nombre por nombre con el patrón completo del id, **cero duplicados**—, en UNA sola pasada
+sobre el árbol resellado, con los **1134 ejecutados**, **ningún lote cortado por tiempo** y el md5
+de `index.html` **idéntico** antes y después (`ff78b6dd`).
+**Los TREINTA rojos están TODOS en la línea base que la orden declara, y ninguno queda fuera de la
+lista**, verificado uno por uno: **TC-376** y **TC-406**, los dos fijos; **TC-551** y **TC-1000**,
+sensibles al lote; **TC-182**, intermitente; **TC-899**, **TC-900**, **TC-957**, **TC-958**,
+**TC-557**, **TC-562**, **TC-706** y **TC-249**, preexistentes; y los **DIECIOCHO** del pendrive
+—TC-181 a TC-197 y TC-1004—, que con el disco desmontado **no prueban nada**. **Ningún rojo nuevo**,
+y los ocho casos nuevos y los quince adaptados en verde.
+⚠️ **ES LA SEGUNDA PASADA, Y LA PRIMERA NO SE INFORMA PORQUE EL ÁRBOL Y EL ARCHIVO DE CASOS
+CAMBIARON DESPUÉS**: aquella dio **1089/1134** con **45** rojos, y los **quince** de más son los que
+destapó —adaptados arriba— más el defecto de producto de los dos textos, que obligó a resellar. Esta
+casa no informa un número de una pasada hecha sobre otro árbol.
+
+⚠️ **Y LA SUITE COMPLETA DESTAPÓ QUINCE CASOS MADUROS Y UN DEFECTO DE PRODUCTO QUE LA LECTURA NO.**
+Los quince **pasan contra `d71119c` con el MISMO archivo de casos**, así que son **consecuencia
+autorizada**: afirmaban la forma que este lote cambió a propósito. Cinco son el reparto de los tres
+paneles —**es la TERCERA vez que cambian de lugar**: MEDIR-4b los sacó de la columna, el lote 17 los
+devolvió, y este lote los deja en el medio con el motivo medido—; **TC-1100 es la PARADA del lote
+17**, cuyas condiciones exigían que `fevi_met` NO tuviera opción monoplana; **TC-1102 quedó
+REESCRITO conservando su número**, porque medía el espejo entero; tres son el VTI mitral en dos
+filas; dos las cuatro áreas; y **TC-1027 cambió de fila de control** —el VD medio es una de las 33
+que el médico mandó enlazar— y quedó **más fuerte**, porque sus dos filas viven en el **mismo**
+grupo del cajón.
+**Y el defecto de producto son los DOS TEXTOS que dicen dónde está el resultado**: el lote 19 los
+escribió «en este mismo panel» apoyado en el **espejo**, y retirado el espejo esa frase volvió a ser
+**falsa** para la tabla, que vive al nivel del modal. Hoy dicen las dos cosas por separado —la
+medición de esta vista en su panel, la tabla completa más abajo— que es lo único cierto en las dos
+disposiciones. Es la **tercera** vez que esos dos textos cambian porque el resultado cambió de lugar.
+**A/B con el archivo de casos FINAL: 12 de los 15 caen contra la base.** Los **tres** que pasan en
+los dos árboles se declaran y **ninguno quedó más débil**: TC-237 acepta la celda del círculo sin
+aflojar los cuatro rótulos ni su orden, TC-251 sólo ganó una **siembra**, y TC-906 pasa a exigir la
+**propiedad** —que el vecino sea uno de los tres paneles de resultado— en vez de cuál de ellos.
+
+⚠️ **CINCO TRAMPAS DE ESTA CASA, PAGADAS OTRA VEZ.** (1) El **acento grave dentro de mis propios
+comentarios** en el cuerpo de un caso, por **cuadragésima segunda** tanda seguida: **nueve** veces,
+y lo único que lo caza es `node --check`, porque lo que queda a veces es JS **válido**. (2) **La
+barra invertida no sobrevive al template literal**: escribí `/\|/g` para partir el encabezado de una
+tabla y llegó como una alternación vacía, así que la condición daba rojo sobre un encabezado
+correcto; se cerró **no usando ninguna expresión regular**. (3) **Una constante que sombreaba a la
+vista** dentro de un `forEach` —`const V` contra el `V` de la vista—, que daba igual mientras la
+fila no necesitara nada de ella y dejó de dar igual cuando pasó a publicar su prefijo. (4) **`timeout`
+no existe en este bash**, así que una corrida de diagnóstico no imprimió nada y se leyó como un
+cuelgue. (5) **Un `const` declarado dentro del `try`** que el `return` no alcanza.
+
+Lo declarado, en **L22-a** a **L22-m**; el mapa, en `docs/mapa/l22-simpson-lean-circulos.md`; las
+fichas, en `docs/mapa/tests-fichas-1119.md` —**archivo propio**, porque `tests-punteros-tandas.md`
+pesa 36.353 B y **ya cruzó** el techo—; los pasos de prueba, en `docs/GUIA_PRUEBA_L22.md`; el
+barrido, en `scripts/_mut_l22.py`; el corredor de la suite completa, en `scripts/_lotes_l22.sh`; el
+insertador de casos con su guardián, en `scripts/_casos_l22.py`; las sondas, en
+`scripts/_probe_l22_t0.mjs` a `_t7.mjs`, cada una con su cuerpo aparte.
+
+⚠️ **EL LOTE 21 NO TIENE SECCION ACA, y se declara en vez de dejarlo pasar**: `CLAUDE.md` lo
+publica **solo** en el renglon de tamaño —sus dos lineas, con el sello, el md5 y el reparto del
+diff— y esta seccion salta del lote 22 al **lote 20**. El relato de que hizo, que midio y que
+trampa pago **no esta en este archivo**; si esta su bloque en `docs/REGISTRO_TANDAS.md` y lo que
+dejo en `docs/PENDIENTES.md`. **No se reconstruyo**: seria escribir de memoria el relato de una
+tanda que no corri. Queda en **L22-m**.
 
 **El lote 20 (2026-11-30, cerrado el 2026-12-01) — el visor que se oculta sin perder nada, los
 dos accesos de vuelta, maximizar desde la barra y los textos del strain auricular.** CUATRO tareas
