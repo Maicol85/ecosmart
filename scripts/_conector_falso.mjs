@@ -225,6 +225,69 @@ function escenas() {
       img('img_c1', 'eq_3f8a1c', iso(t0 + 60000), 'imagen', uno),
       img('img_c2', 'eq_3f8a1c', iso(t0 + 72000), 'imagen', uno),
     ],
+    /* ══ §Q3 Y §Q4 · EL CINE QUE NO SE PUEDE REPRODUCIR, LOS TRES CASOS QUE LA PAGINA DIBUJA
+       DISTINTO ══════════════════════════════════════════════════════════════════════════════
+       Los ids NO aparecen en ninguna otra escena, por el motivo que `masNuevas` deja escrito: el
+       aviso no vuelve por las mismas imagenes en la misma sesion.
+       ⚠️ LOS CUATRO CAMPOS SE ESCRIBEN A MANO Y NO SE DERIVAN DEL ARCHIVO, y es a proposito: el
+       puente de verdad los calcula leyendo la cabecera, y lo que esta escena prueba es que
+       EcoSmart dibuje lo que la LISTA dice —que es el contrato— y no lo que ella misma adivine.
+       ⚠️ Y `_bufConv` ES UN DICOM NATIVO MULTICUADRO DE VERDAD: con una cabecera cualquiera la
+       conversion «saldria bien» y el visor no abriria nada, que es el defecto de nuevo. */
+    cineNoVa: () => [
+      /* (b) 80 cuadros en JPEG sin perdida: NO se ve y SI hay arreglo -> cartel con boton. */
+      img('img_q1', 'eq_3f8a1c', iso(t0), 'video',
+          dicomNoSoportado('1.2.840.10008.1.2.4.70'), false,
+          { cuadros: 80, sintaxis: '1.2.840.10008.1.2.4.70',
+            sintaxis_nombre: 'JPEG sin p\u00e9rdida', se_puede_reproducir: false,
+            arreglo_disponible: true,
+            /* ⚠️ `bytes` SE PISA CON EL NUMERO MEDIDO POR EL PUENTE (§Q4: 18.121.650), y no es un
+               adorno: de ese campo sale la oracion que le dice al medico cuanto va a pesar el
+               convertido, y con los 278 bytes del DICOM sintetico el cartel diria «de 1 KB a unos
+               1 KB» — una medicion que no mide nada. Los BYTES QUE SE ENTREGAN siguen siendo los
+               del archivo sintetico: esto es la lista, no el cuerpo. */
+            bytes: 18121650,
+            _bufConv: dicomNativo({ cuadros: 4, filas: 16, cols: 16 }) }),
+      /* (c) JPEG 2000: NO se ve y NO hay arreglo -> cartel SIN boton (§Q3, medido). */
+      img('img_q2', 'eq_3f8a1c', iso(t0 + 4000), 'video',
+          dicomNoSoportado('1.2.840.10008.1.2.4.90'), false,
+          { cuadros: 60, sintaxis: '1.2.840.10008.1.2.4.90',
+            sintaxis_nombre: 'JPEG 2000 sin p\u00e9rdida', se_puede_reproducir: false,
+            arreglo_disponible: false, bytes: 9400000 }),
+      /* ⚠️ LOS DOS BORDES QUE EL BARRIDO DE MUTACIONES DESTAPO (01/12/2026), y que ninguna
+         escena ejercitaba:
+         - `img_q5` no informa `arreglo_disponible`. Un puente que informa los otros campos y no
+           ese NO promete un arreglo, asi que el boton no se dibuja: con una comparacion laxa
+           (`!== false`) `undefined` se leeria como «si hay arreglo» y el medico apretaria un
+           boton que no puede hacer nada.
+         - `img_q6` trae `sintaxis_nombre` IGUAL al UID, que es lo que §Q3 declara que pasa
+           cuando el puente no conoce ese UID. Un UID crudo en el cartel no es un nombre en
+           criollo: ahi manda la tabla propia, y el UID se conserva al lado porque sirve para
+           buscarlo. */
+      img('img_q5', 'eq_3f8a1c', iso(t0 + 16000), 'video',
+          dicomNoSoportado('1.2.840.10008.1.2.4.80'), false,
+          { cuadros: 40, sintaxis: '1.2.840.10008.1.2.4.80',
+            sintaxis_nombre: 'JPEG-LS sin p\u00e9rdida', se_puede_reproducir: false,
+            bytes: 7200000 }),
+      img('img_q6', 'eq_3f8a1c', iso(t0 + 20000), 'video',
+          dicomNoSoportado('1.2.840.10008.1.2.4.57'), false,
+          { cuadros: 50, sintaxis: '1.2.840.10008.1.2.4.57',
+            sintaxis_nombre: '1.2.840.10008.1.2.4.57', se_puede_reproducir: false,
+            arreglo_disponible: true, bytes: 8100000 }),
+      /* (a) EL CONTROL NEGATIVO: un cine que SI se reproduce. Sin el, «sale el cartel» no
+         distingue entre mirar la lista y decir que si a todo. */
+      img('img_q3', 'eq_3f8a1c', iso(t0 + 8000), 'video', loop, false,
+          { cuadros: 3, sintaxis: '1.2.840.10008.1.2.4.50',
+            sintaxis_nombre: 'JPEG', se_puede_reproducir: true,
+            arreglo_disponible: false }),
+      /* EL OTRO CONTROL: `cuadros` en 1 con `se_puede_reproducir` en false. §Q3 dice que ahi el
+         equipo mando UNA imagen y no hay cine que convertir, asi que este cartel NO sale. */
+      img('img_q4', 'eq_3f8a1c', iso(t0 + 12000), 'imagen',
+          dicomNoSoportado('1.2.840.10008.1.2.4.70'), false,
+          { cuadros: 1, sintaxis: '1.2.840.10008.1.2.4.70',
+            sintaxis_nombre: 'JPEG sin p\u00e9rdida', se_puede_reproducir: false,
+            arreglo_disponible: true }),
+    ],
     /* UNA SOLA, de 16 MB, para la prueba de memoria. */
     grande: () => [
       img('img_g1', 'eq_3f8a1c', iso(t0), 'video',
@@ -696,6 +759,19 @@ function escenarioDeFabrica() {
     cuarentena: false,          // las rutas de equipo responden 409
     errorDePedido: null,        // texto: toda ruta con token responde 400 con ese mensaje
     confirmarFalla: false,      // la confirmacion responde 503 SIN borrar: la imagen se queda
+    /* ⚠️ §Q4 · LA CONVERSION QUE NO SE PUDO HACER. Es una LISTA DE IDS y no un booleano, igual
+       que `bajarFalla`: el caso que importa es que el puente entregue el archivo TAL CUAL con
+       `X-CeiboLink-Convertida: no` —no un error— y que EcoSmart siga mostrando su aviso. */
+    convertirFalla: [],
+    /* ══ ⚠️ HALLAZGO MEDIDO (01/12/2026) · LOS DOS ENCABEZADOS DE §Q4 NO LLEGAN AL JAVASCRIPT
+       El servidor los manda —verificado con `fetch` desde Node: `Convertida: si` y
+       `Sintaxis: 1.2.840.10008.1.2.1`— y en el navegador llegan VACIOS, porque la regla de CORS
+       solo deja leer siete encabezados de respuesta salvo que el servidor los liste en
+       `Access-Control-Expose-Headers`, y el contrato NO lo tiene (§5, medido: cero apariciones).
+       DE FABRICA ESTE FLAG VA EN `false`, que es lo que el puente de verdad hace hoy: asi la
+       medicion dice la verdad sobre lo que EcoSmart puede leer. En `true` reproduce el dia que el
+       conector los exponga, para que la primera puerta se pueda probar. */
+    exponerCabeceras: false,
     /* ⚠️ LA DESCARGA QUE FALLA A PROPOSITO (ECO-CONECTOR-5, Tarea 1). Es una LISTA DE IDS y no
        un booleano: lo que la decision 6g pide es que una miniatura que falla no frene a las
        demas, y con un booleano global fallan las tres y no se puede distinguir «siguio con las
@@ -832,6 +908,7 @@ function menor(S) {
   const m = String(S.version || '').split('.');
   return (Number(m[0]) || 0) * 100 + (Number(m[1]) || 0);
 }
+const es15 = S => menor(S) >= 105;
 const es14 = S => menor(S) >= 104;
 const es13 = S => menor(S) >= 103;
 
@@ -1166,7 +1243,15 @@ export function servirConectorFalso(opciones) {
           const vis = S.imagenes.filter(i => !i._cuarentena && auto.indexOf(i.equipo) >= 0);
           const cuerpo = { imagenes: vis.map(i => {
             const c = Object.assign({}, i);
-            delete c._buf; delete c._cuarentena; delete c._lote;
+            delete c._buf; delete c._cuarentena; delete c._lote; delete c._bufConv;
+            /* ══ §Q3 · LOS CINCO CAMPOS DEL CINE LLEGARON EN LA 1.5 ═══════════════════════
+               Contra un puente anterior la imagen NO los trae, y eso es lo que deja medir con UN
+               solo falso que EcoSmart no dibuje nada nuevo contra la 1.4.0 —que sigue siendo la
+               version de fabrica de este archivo, a proposito—. */
+            if (!es15(S)) {
+              delete c.cuadros; delete c.sintaxis; delete c.sintaxis_nombre;
+              delete c.se_puede_reproducir; delete c.arreglo_disponible;
+            }
             /* §P2 y §P8 llegaron en la 1.3: contra un puente anterior la imagen no los trae. */
             if (!es13(S)) {
               delete c.origen; delete c.formato; delete c.se_puede_ver;
@@ -1205,13 +1290,41 @@ export function servirConectorFalso(opciones) {
              es lo que hace que el navegador lo baje en vez de interpretarlo. */
           const fmt = String(im.formato || 'dicom');
           const ext = fmt === 'dicom' ? 'dcm' : fmt;
-          rq.writeHead(200, { 'Content-Type': es13(S) ? (TIPO_MIME[fmt] || 'application/octet-stream')
+          /* ══ §Q4 · `?reproducible=1` ════════════════════════════════════════════════════
+             SIN el parametro no cambia NADA, byte por byte: eso es la mitad del contrato y por
+             eso se mira el query crudo y no se toca la rama de arriba.
+             ⚠️ LOS DOS ENCABEZADOS VAN **SOLO** CON EL PARAMETRO, que es lo que §Q4 fija, y
+             solo desde la 1.5: asi una sonda puede medir que EcoSmart trata su ausencia como
+             «no se sabe» y no como «si».
+             ⚠️ Y CON `no` EL CUERPO ES EL ARCHIVO TAL CUAL, no un error: el puente de verdad
+             prefiere entregar algo sin convertir antes que perder la imagen, y EcoSmart tiene
+             que seguir mostrando su aviso en vez de intentar reproducirlo. */
+          const pidioConv = es15(S) && /[?&]reproducible=1(&|$)/.test(String(req.url || ''));
+          let buf = im._buf, extra = {};
+          if (pidioConv) {
+            const puede = im.arreglo_disponible === true && !!im._bufConv &&
+                          !(Array.isArray(S.convertirFalla) && S.convertirFalla.indexOf(im.id) >= 0);
+            if (puede) {
+              buf = im._bufConv;
+              extra = { 'X-CeiboLink-Convertida': 'si',
+                        'X-CeiboLink-Sintaxis': '1.2.840.10008.1.2.1' };
+            } else {
+              extra = { 'X-CeiboLink-Convertida': 'no',
+                        'X-CeiboLink-Sintaxis': String(im.sintaxis || '') };
+            }
+            if (S.exponerCabeceras === true) {
+              extra['Access-Control-Expose-Headers'] =
+                'X-CeiboLink-Convertida, X-CeiboLink-Sintaxis';
+            }
+          }
+          rq.writeHead(200, Object.assign({
+                              'Content-Type': es13(S) ? (TIPO_MIME[fmt] || 'application/octet-stream')
                                                       : 'application/dicom',
-                              'Content-Length': im._buf.length,
+                              'Content-Length': buf.length,
                               'X-Content-Type-Options': 'nosniff',
                               'Content-Disposition': 'attachment; filename="' + im.id + '.' + ext + '"',
-                              'Cache-Control': 'no-store' });
-          rq.end(Buffer.from(im._buf));
+                              'Cache-Control': 'no-store' }, extra));
+          rq.end(Buffer.from(buf));
           return;
         }
 

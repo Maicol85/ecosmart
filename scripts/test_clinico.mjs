@@ -678,6 +678,48 @@ const PRELUDIO = `
       return (localStorage.getItem('ett_ceibolink_token') || '').length === 64;
     }
   };
+/* ══ LOTE 21 · EL CINE QUE LLEGO COMPLETO Y NO SE PUEDE REPRODUCIR (CONTRATO 1.5 §Q3 y §Q4) ══
+   Los siete puntos (a) a (g) que el pedido manda cubrir, uno por caso. Todo lo que se siembra es
+   SINTETICO: los DICOM los arma '_dicom_falso.mjs' en memoria y los cinco campos del cine los
+   escribe la escena 'cineNoVa' del conector falso. Ni un dato de ningun paciente.
+   ⚠️ LOS CASOS PIDEN LA 1.5.0 EXPLICITAMENTE, porque el falso sigue siendo 1.4.0 DE FABRICA: asi
+   la compatibilidad contra un puente viejo queda medida por omision en todos los demas casos. */
+
+window._l21Esc = async function (F, extra) {
+  var ctl = function (o) { return fetch(F.base + '/_control', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(o) }).then(function (r) { return r.json(); }); };
+  await ctl(Object.assign({ reset: true, escena: 'cineNoVa' }, extra || {}));
+  return ctl;
+};
+window._l21Lista = async function (F) {
+  var tk = localStorage.getItem('ett_ceibolink_token') || '';
+  var d = await fetch(F.base + '/v1/imagenes', { headers: { Authorization: 'Bearer ' + tk } })
+    .then(function (r) { return r.json(); }).catch(function () { return null; });
+  var m = {};
+  ((d && d.imagenes) || []).forEach(function (i) { m[String(i.id)] = i; });
+  return m;
+};
+window._l21Rot = function (k) { var b = document.getElementById('clnkav-b' + k);
+  return b ? String(b.textContent || '') : '(no hay)'; };
+window._l21Abierto = function () { var o = document.getElementById('clnkav-ov');
+  return !!(o && o.style.display !== 'none'); };
+window._l21Tit = function () { var t = document.getElementById('clnkav-title');
+  return t ? String(t.textContent || '') : ''; };
+window._l21Txt = function () { var x = document.getElementById('clnkav-txt');
+  return x ? String(x.textContent || '') : ''; };
+window._l21Cine = function () { var c = document.getElementById('cine-ov');
+  return !!(c && c.style.display !== 'none' && c.offsetWidth > 0); };
+/* ⚠️ SE VACIAN EL TITULO Y EL TEXTO A MANO: 'clnkAvisoCerrar' esconde el modal y NO los vacia
+   -- el prompt 7 ya lo documenta--, asi que un caso que lea el titulo despues de cerrar lee el
+   del cartel ANTERIOR y da un verde falso. Y un cartel que queda abierto se lo lleva puesto el
+   caso siguiente de su lote. */
+window._l21Limpiar = function () {
+  try { if (window.cineCerrar) cineCerrar(); } catch (e) {}
+  try { clnkAvisoCerrar(); } catch (e) {}
+  var t = document.getElementById('clnkav-title'); if (t) t.textContent = '';
+  var x = document.getElementById('clnkav-txt'); if (x) x.textContent = '';
+};
 `;
 
 // ═══ GRUPO 1 — Ventriculo derecho ═══════════════════════════════════════════════════════════
@@ -172614,6 +172656,467 @@ caso('TC-1111', 'Lote 20 (TAREA 4): cada paso del strain de la auricula dice que
       try { cineDescartar(); } catch (e) {}
       try { limpiarCampos(true); } catch (e) {}
     }
+  })();
+`);
+
+
+caso('TC-1112', 'Lote 21 (a y d): un cine que SI se reproduce no saca ningun cartel nuevo -y se abre como siempre-; y contra un puente 1.4.0, que no informa los cinco campos de §Q3, la aplicacion se porta EXACTAMENTE igual que antes de esta tanda', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      const F = window.__CLNK_FAKE;
+      if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, '']] };
+      if (typeof clnkCineNoVa !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae la regla del cine', false, 'no existe clnkCineNoVa']] };
+      const ctl = await _l21Esc(F, { version: '1.4.0' });
+      const ok = await __t.ec5Vincular(F);
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso', ok, '']);
+
+      /* ══ (d) CONTRA UN PUENTE 1.4.0 NO SE DIBUJA NADA NUEVO ════════════════════════════
+         La compatibilidad no se consigue con una compuerta de version sino preguntando por el
+         TIPO del campo: contra la 1.4.0 no viene, undefined no es false, y la regla calla. */
+      const L14 = await _l21Lista(F);
+      const q1 = L14['img_q1'];
+      ex.push(['DENOMINADOR: la escena trae la imagen del cine', !!q1, Object.keys(L14).join(',')]);
+      ex.push(['(d1) un puente 1.4.0 NO informa se_puede_reproducir',
+        !!q1 && !('se_puede_reproducir' in q1), q1 ? Object.keys(q1).join(',') : '']);
+      ex.push(['(d2) y entonces la regla del cine NO se activa: nada nuevo en pantalla',
+        clnkCineNoVa(q1) === null, JSON.stringify(clnkCineNoVa(q1))]);
+
+      /* ══ (a) CON LA 1.5.0, UN CINE QUE SI SE REPRODUCE SIGUE ABRIENDOSE ═════════════════ */
+      await ctl({ version: '1.5.0' });
+      await esp(250);
+      const L = await _l21Lista(F);
+      const q3 = L['img_q3'];
+      ex.push(['DENOMINADOR: el control positivo llega con se_puede_reproducir en true',
+        !!q3 && q3.se_puede_reproducir === true && Number(q3.cuadros) > 1,
+        q3 ? (q3.cuadros + ' / ' + q3.se_puede_reproducir) : '']);
+      ex.push(['(a1) la regla NO se activa sobre un cine que se reproduce',
+        clnkCineNoVa(q3) === null, JSON.stringify(clnkCineNoVa(q3))]);
+      _l21Limpiar();
+      await clnkPrevAbrir('img_q3', 'img_q3', q3);
+      await esp(900);
+      ex.push(['(a2) y abrirlo NO saca el cartel del cine',
+        _l21Tit().indexOf('no se puede reproducir') < 0, _l21Tit()]);
+      ex.push(['(a3) sino que abre el visor de siempre', _l21Cine() === true, '']);
+
+      /* EL OTRO CONTROL: cuadros en 1 con se_puede_reproducir en false. §Q3 dice que ahi el
+         equipo mando UNA imagen y no hay cine que convertir: este cartel NO sale. */
+      const q4 = L['img_q4'];
+      ex.push(['DENOMINADOR: la escena trae una imagen de UN cuadro no reproducible',
+        !!q4 && Number(q4.cuadros) === 1 && q4.se_puede_reproducir === false,
+        q4 ? (q4.cuadros + ' / ' + q4.se_puede_reproducir) : '']);
+      ex.push(['(a4) con UN solo cuadro la regla tampoco se activa: no hay cine que convertir',
+        clnkCineNoVa(q4) === null, JSON.stringify(clnkCineNoVa(q4))]);
+      return { extra: ex };
+    } finally { _l21Limpiar(); window.toast = tOrig;
+      try { await _l21Esc(window.__CLNK_FAKE, {}); } catch (e) {} }
+  })();
+`);
+
+caso('TC-1113', 'Lote 21 (b): un cine que llego completo y no se puede reproducir, con arreglo disponible, saca el cartel que lo describe y el boton «Convertir para ver» -y NO baja un solo byte para descubrirlo-', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tOrig = window.toast; window.toast = () => {};
+    const foOrig = window.fetch;
+    const bajadas = {};
+    try {
+      const F = window.__CLNK_FAKE;
+      if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, '']] };
+      if (typeof clnkCineCartel !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae el cartel del cine', false, 'no existe clnkCineCartel']] };
+      await _l21Esc(F, { version: '1.5.0' });
+      const ok = await __t.ec5Vincular(F);
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso', ok, '']);
+      const L = await _l21Lista(F);
+      const q1 = L['img_q1'];
+      ex.push(['DENOMINADOR: la lista informa los cinco campos de §Q3',
+        !!q1 && q1.se_puede_reproducir === false && q1.arreglo_disponible === true &&
+        Number(q1.cuadros) === 80 && String(q1.sintaxis_nombre).length > 0,
+        q1 ? JSON.stringify([q1.cuadros, q1.sintaxis_nombre, q1.se_puede_reproducir, q1.arreglo_disponible]) : '']);
+
+      const a = clnkCineNoVa(q1);
+      ex.push(['(b1) la regla se activa y publica los cuadros, el formato y que HAY arreglo',
+        !!a && a.cuadros === 80 && a.arreglo === true && String(a.fmt).length > 0,
+        JSON.stringify(a)]);
+
+      /* ⚠️ LAS BAJADAS SE CUENTAN POR ID: esto es la mitad del arreglo. Hasta esta tanda este
+         camino bajaba los 18 MB enteros para despues decir que no podia abrirlos. */
+      _l21Limpiar();
+      window.fetch = function (u, o) {
+        const m = String(u).indexOf('/v1/imagenes/img_q1/archivo');
+        if (m > -1) bajadas.q1 = (bajadas.q1 || 0) + 1;
+        return foOrig.call(window, u, o);
+      };
+      const r = await clnkPrevAbrir('img_q1', 'img_q1', q1);
+      await esp(500);
+      ex.push(['(b2) abrirlo devuelve que SI hizo algo', r === true, String(r)]);
+      ex.push(['(b3) y el cartel queda ABIERTO, no un aviso que se va solo', _l21Abierto() === true, '']);
+      ex.push(['(b4) con el titulo diciendo que este cine no se puede reproducir',
+        _l21Tit().indexOf('no se puede reproducir') > -1, _l21Tit()]);
+      const t = _l21Txt();
+      ex.push(['(b5) el texto dice que llego COMPLETO, con sus cuadros y su formato',
+        t.indexOf('llego completo') > -1 || t.indexOf('llegó completo') > -1,
+        t.slice(0, 90)]);
+      ex.push(['(b6) nombra los 80 cuadros y el formato que informo el puente',
+        t.indexOf('80 cuadros') > -1 && t.indexOf('JPEG sin p') > -1, t.slice(0, 140)]);
+      ex.push(['(b7) dice cuanto va a pesar el convertido, con los numeros de ESTE archivo',
+        t.indexOf('17,3 MB') > -1 && t.indexOf('60,0 MB') > -1, t]);
+      ex.push(['(b8) y ofrece la otra salida: cambiar la calidad del cine en el ecografo',
+        t.indexOf('Sin pérdida') > -1 && (t.indexOf('ecografo') > -1 || t.indexOf('ecógrafo') > -1),
+        t.slice(-150)]);
+      ex.push(['(b9) el primer boton es «Convertir para ver»',
+        _l21Rot(1).indexOf('Convertir para ver') > -1, _l21Rot(1)]);
+      ex.push(['(b10) y el segundo vuelve a la vista previa, que es de donde se vino',
+        _l21Rot(2).indexOf('Volver') > -1, _l21Rot(2)]);
+      /* EL PUNTO: el cartel se dibuja SIN bajar el archivo. */
+      ex.push(['(b11) y para saberlo NO se bajo un solo byte del cine',
+        !bajadas.q1, JSON.stringify(bajadas)]);
+      ex.push(['(b12) ni se abrio el visor con un cuadro quieto, que es el defecto del hospital',
+        _l21Cine() === false, '']);
+      /* NINGUN TEXTO DEL CARTEL NOMBRA UNA GUIA NI AFIRMA NADA CLINICO. */
+      const mal = ['ESC', 'AHA', 'ACC', 'ASE', 'EACVI', 'severa', 'moderada', 'indicad', 'Clase I'];
+      const hay = mal.filter(function (w) { return (_l21Tit() + ' ' + t).indexOf(w) > -1; });
+      ex.push(['(b13) y el cartel DESCRIBE: ni una guia, ni un grado, ni una indicacion',
+        hay.length === 0, hay.join(',')]);
+      /* ⚠️ EL OTRO BORDE QUE EL BARRIDO DESTAPO, y §Q3 lo declara: cuando el puente no conoce
+         el UID, sintaxis_nombre ES EL UID. Un UID crudo no es un nombre en criollo. */
+      const q6 = L['img_q6'];
+      ex.push(['DENOMINADOR: la escena trae una imagen cuyo sintaxis_nombre ES el UID',
+        !!q6 && String(q6.sintaxis_nombre) === String(q6.sintaxis),
+        q6 ? q6.sintaxis_nombre : '']);
+      const a6 = clnkCineNoVa(q6);
+      ex.push(['(b14) ahi el formato NO se dice con el UID crudo, sino con el nombre que esta app conoce',
+        !!a6 && String(a6.fmt) !== String(q6.sintaxis) &&
+        String(a6.fmt).indexOf('JPEG Lossless') > -1, a6 ? a6.fmt : '']);
+      ex.push(['(b15) y el UID se conserva al lado, porque sirve para buscarlo',
+        !!a6 && String(a6.fmt).indexOf(String(q6.sintaxis)) > -1, a6 ? a6.fmt : '']);
+      return { extra: ex };
+    } finally { window.fetch = foOrig; _l21Limpiar(); window.toast = tOrig;
+      try { await _l21Esc(window.__CLNK_FAKE, {}); } catch (e) {} }
+  })();
+`);
+
+caso('TC-1114', 'Lote 21 (c): un cine que no se puede reproducir y que CeiboLink no puede convertir -JPEG 2000, medido en §Q3- saca el mismo cartel SIN el boton, y dice que ese formato no se puede convertir desde aca', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      const F = window.__CLNK_FAKE;
+      if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, '']] };
+      if (typeof clnkCineTexto !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae el texto del cine', false, 'no existe clnkCineTexto']] };
+      await _l21Esc(F, { version: '1.5.0' });
+      const ok = await __t.ec5Vincular(F);
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso', ok, '']);
+      const L = await _l21Lista(F);
+      const q2 = L['img_q2'];
+      ex.push(['DENOMINADOR: la lista informa arreglo_disponible en FALSE',
+        !!q2 && q2.se_puede_reproducir === false && q2.arreglo_disponible === false,
+        q2 ? JSON.stringify([q2.sintaxis_nombre, q2.se_puede_reproducir, q2.arreglo_disponible]) : '']);
+      const a = clnkCineNoVa(q2);
+      ex.push(['(c1) la regla se activa y publica que NO hay arreglo',
+        !!a && a.arreglo === false && a.cuadros === 60, JSON.stringify(a)]);
+      _l21Limpiar();
+      const r = await clnkPrevAbrir('img_q2', 'img_q2', q2);
+      await esp(500);
+      ex.push(['(c2) el cartel sale igual', r === true && _l21Abierto() === true, String(r)]);
+      ex.push(['(c3) con el mismo titulo', _l21Tit().indexOf('no se puede reproducir') > -1, _l21Tit()]);
+      /* EL PUNTO: NINGUN boton de convertir. Un boton que no hace nada es peor que no tenerlo. */
+      const rots = [1, 2, 3, 4, 5].map(_l21Rot).join(' | ');
+      ex.push(['(c4) y NINGUNO de los cinco botones ofrece convertir',
+        rots.indexOf('Convertir') < 0, rots]);
+      ex.push(['(c5) el unico boton es el de volver', _l21Rot(1).indexOf('Volver') > -1, _l21Rot(1)]);
+      const t = _l21Txt();
+      ex.push(['(c6) el texto dice que ese formato NO se puede convertir desde aca',
+        t.indexOf('no se puede convertir desde ac') > -1, t.slice(0, 200)]);
+      ex.push(['(c7) y sugiere cambiar la calidad del cine en el ecografo',
+        t.indexOf('Sin pérdida') > -1 && t.indexOf('calidad del cine') > -1, t.slice(-160)]);
+      ex.push(['(c8) nombra los 60 cuadros y el formato', t.indexOf('60 cuadros') > -1 &&
+        t.indexOf('JPEG 2000') > -1, t.slice(0, 160)]);
+      /* CONTROL: el mismo texto SIN el parrafo de convertir, que es la otra mitad de la regla. */
+      ex.push(['(c9) y NO promete convertirlo, ni como posibilidad',
+        t.indexOf('Podés convertirlo') < 0, t]);
+      /* ⚠️ EL BORDE QUE EL BARRIDO DE MUTACIONES DESTAPO: un puente que NO informa
+         arreglo_disponible tampoco promete un arreglo. Con una comparacion laxa, undefined se
+         leeria como «si hay» y el medico apretaria un boton que no puede hacer nada. */
+      const q5 = L['img_q5'];
+      ex.push(['DENOMINADOR: la escena trae una imagen SIN el campo arreglo_disponible',
+        !!q5 && !('arreglo_disponible' in q5) && q5.se_puede_reproducir === false,
+        q5 ? Object.keys(q5).join(',') : '']);
+      const a5 = clnkCineNoVa(q5);
+      ex.push(['(c10) sin ese campo la regla dice que NO hay arreglo',
+        !!a5 && a5.arreglo === false, JSON.stringify(a5)]);
+      _l21Limpiar();
+      await clnkPrevAbrir('img_q5', 'img_q5', q5);
+      await esp(500);
+      const rots5 = [1, 2, 3, 4, 5].map(_l21Rot).join(' | ');
+      ex.push(['(c11) y el cartel sale SIN boton de convertir', rots5.indexOf('Convertir') < 0,
+        rots5]);
+      return { extra: ex };
+    } finally { _l21Limpiar(); window.toast = tOrig;
+      try { await _l21Esc(window.__CLNK_FAKE, {}); } catch (e) {} }
+  })();
+`);
+
+caso('TC-1115', 'Lote 21 (e): el boton «Convertir para ver» pide el cine convertido con el parametro de §Q4, se apaga diciendo «Convirtiendo...» mientras trabaja, y al terminar bien recarga ese video en el visor para que se reproduzca', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tOrig = window.toast; window.toast = () => {};
+    const foOrig = window.fetch;
+    const pedidos = [];
+    try {
+      const F = window.__CLNK_FAKE;
+      if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, '']] };
+      if (typeof clnkCineConvertir !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae la conversion', false, 'no existe clnkCineConvertir']] };
+      await _l21Esc(F, { version: '1.5.0' });
+      const ok = await __t.ec5Vincular(F);
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso', ok, '']);
+      const L = await _l21Lista(F);
+      const q1 = L['img_q1'];
+      ex.push(['DENOMINADOR: la imagen tiene arreglo disponible',
+        !!q1 && q1.arreglo_disponible === true, '']);
+      window.fetch = function (u, o) { pedidos.push(String(u)); return foOrig.call(window, u, o); };
+
+      _l21Limpiar();
+      await clnkPrevAbrir('img_q1', 'img_q1', q1);
+      await esp(400);
+      ex.push(['DENOMINADOR: el cartel esta abierto con su boton',
+        _l21Abierto() && _l21Rot(1).indexOf('Convertir') > -1, _l21Rot(1)]);
+      ex.push(['DENOMINADOR: el visor NO esta abierto antes de convertir', _l21Cine() === false, '']);
+
+      /* EL GESTO REAL: se aprieta el boton, no se llama a la funcion. */
+      const b = document.getElementById('clnkav-b1');
+      const p = new Promise(function (res) { setTimeout(res, 60); });
+      b.click();
+      await p;
+      /* ══ (e1) MIENTRAS CONVIERTE: apagado y diciendo que esta trabajando ═══════════════ */
+      ex.push(['(e1) mientras convierte el boton dice «Convirtiendo...»',
+        _l21Rot(1).indexOf('Convirtiendo') > -1, _l21Rot(1)]);
+      ex.push(['(e2) y queda deshabilitado, asi que no se puede pedir dos veces',
+        b.disabled === true, String(b.disabled)]);
+      await esp(1800);
+      /* ══ (e3) AL TERMINAR: el visor con el cine ════════════════════════════════════════ */
+      ex.push(['(e3) al terminar bien se recarga el video en el visor', _l21Cine() === true, '']);
+      ex.push(['(e4) y el cartel ya no esta encima', _l21Abierto() === false, '']);
+      const conv = pedidos.filter(function (u) { return u.indexOf('reproducible=1') > -1; });
+      ex.push(['(e5) se pidio con el parametro EXACTO de §Q4, una sola vez',
+        conv.length === 1, conv.join(' | ')]);
+      ex.push(['(e6) sobre la ruta del archivo de ESA imagen',
+        conv.length === 1 && conv[0].indexOf('/v1/imagenes/img_q1/archivo?reproducible=1') > -1,
+        conv.join(' | ')]);
+      return { extra: ex };
+    } finally { window.fetch = foOrig; _l21Limpiar(); window.toast = tOrig;
+      try { await _l21Esc(window.__CLNK_FAKE, {}); } catch (e) {} }
+  })();
+`);
+
+caso('TC-1116', 'Lote 21 (f): si la conversion falla -porque CeiboLink no responde, o porque entrego el archivo tal cual sin poder convertirlo- se dice en criollo, el cartel se mantiene con su boton para reintentar, y NO se abre un visor con un cuadro quieto', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      const F = window.__CLNK_FAKE;
+      if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, '']] };
+      if (typeof clnkCineConvertir !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae la conversion', false, 'no existe clnkCineConvertir']] };
+      const ctl = await _l21Esc(F, { version: '1.5.0' });
+      const ok = await __t.ec5Vincular(F);
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso', ok, '']);
+      const L = await _l21Lista(F);
+      const q1 = L['img_q1'];
+
+      /* ══ (f1) EL PUENTE ENTREGA EL ARCHIVO TAL CUAL (§Q4) ══════════════════════════════
+         No es un error: §Q4 dice que perder la imagen por no poder convertirla seria peor. Lo
+         que NO puede pasar es que EcoSmart lo tome por convertido y abra un cuadro quieto. */
+      await ctl({ convertirFalla: ['img_q1'] });
+      await esp(250);
+      _l21Limpiar();
+      const r1 = await clnkCineConvertir('img_q1', 'img_q1', q1, null);
+      await esp(700);
+      ex.push(['(f1) devuelve que NO pudo', r1 === false, String(r1)]);
+      ex.push(['(f2) el cartel se mantiene abierto', _l21Abierto() === true, '']);
+      const t1 = _l21Txt();
+      ex.push(['(f3) y dice en criollo que no se pudo convertir',
+        t1.indexOf('❌') > -1 && (t1.indexOf('sigue comprimido') > -1 ||
+          t1.indexOf('no pudo convertirlo') > -1), t1.slice(0, 170)]);
+      ex.push(['(f4) conserva la explicacion entera, no la reemplaza',
+        t1.indexOf('80 cuadros') > -1, t1.slice(0, 250)]);
+      ex.push(['(f5) el boton de convertir sigue ahi, asi que se puede reintentar',
+        _l21Rot(1).indexOf('Convertir para ver') > -1, _l21Rot(1)]);
+      ex.push(['(f6) y el boton volvio a estar habilitado', (function () {
+        const b = document.getElementById('clnkav-b1'); return !!b && b.disabled === false; })(), '']);
+      /* EL PUNTO: NO se abre un visor con un cuadro quieto. */
+      ex.push(['(f7) y NO se abrio ningun visor con un cuadro quieto', _l21Cine() === false, '']);
+
+      /* ══ (f8) CEIBOLINK NO RESPONDE: un 503 ═══════════════════════════════════════════ */
+      await ctl({ convertirFalla: [], bajarFalla: ['img_q1'] });
+      await esp(250);
+      _l21Limpiar();
+      const r2 = await clnkCineConvertir('img_q1', 'img_q1', q1, null);
+      await esp(700);
+      ex.push(['(f8) con CeiboLink sin responder tambien devuelve que no pudo', r2 === false, String(r2)]);
+      const t2 = _l21Txt();
+      ex.push(['(f9) lo dice en criollo y ofrece intentarlo de nuevo',
+        t2.indexOf('No se pudo convertir') > -1 && t2.indexOf('intentarlo de nuevo') > -1,
+        t2.slice(0, 190)]);
+      ex.push(['(f10) sin dos puntos seguidos, que es lo que la primera version escribia',
+        t2.indexOf('..') < 0, t2.slice(0, 190)]);
+      ex.push(['(f11) el cartel se mantiene con su boton para reintentar',
+        _l21Abierto() === true && _l21Rot(1).indexOf('Convertir para ver') > -1, _l21Rot(1)]);
+      ex.push(['(f12) y tampoco se abrio ningun visor', _l21Cine() === false, '']);
+      return { extra: ex };
+    } finally { _l21Limpiar(); window.toast = tOrig;
+      try { await _l21Esc(window.__CLNK_FAKE, {}); } catch (e) {} }
+  })();
+`);
+
+caso('TC-1117', 'Lote 21 (g): al cargar la pantalla NO se dispara ninguna conversion sola -ni al pintar la tira de la vista previa, ni al abrir el cartel, ni al revisar lo que espera-: el unico camino es el clic en el boton', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tOrig = window.toast; window.toast = () => {};
+    const foOrig = window.fetch;
+    let conv = 0, bajadas = 0;
+    try {
+      const F = window.__CLNK_FAKE;
+      if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, '']] };
+      if (typeof clnkCineConvertir !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae la conversion', false, 'no existe clnkCineConvertir']] };
+      await _l21Esc(F, { version: '1.5.0' });
+      const ok = await __t.ec5Vincular(F);
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso', ok, '']);
+      const L = await _l21Lista(F);
+      const q1 = L['img_q1'], q2 = L['img_q2'], q3 = L['img_q3'];
+      ex.push(['DENOMINADOR: la escena trae las tres', !!q1 && !!q2 && !!q3, '']);
+      window.fetch = function (u, o) {
+        const s = String(u);
+        if (s.indexOf('reproducible=1') > -1) conv++;
+        if (s.indexOf('/archivo') > -1) bajadas++;
+        return foOrig.call(window, u, o);
+      };
+      /* ── Los tres caminos que se recorren SOLOS ─────────────────────────────────────── */
+      _l21Limpiar();
+      clnkVistaPreviaDe([q1, q2, q3], 'ECOFALSO', null);
+      await esp(2200);
+      ex.push(['(g1) pintar la tira de la vista previa no dispara ninguna conversion', conv === 0, String(conv)]);
+      ex.push(['DENOMINADOR: la tira SI bajo algo -la que se reproduce-, o esto no mide nada',
+        bajadas > 0, String(bajadas)]);
+      _l21Limpiar();
+      await clnkPrevAbrir('img_q1', 'img_q1', q1);
+      await esp(800);
+      ex.push(['DENOMINADOR: el cartel quedo abierto', _l21Abierto() === true, '']);
+      ex.push(['(g2) abrir el cartel tampoco la dispara', conv === 0, String(conv)]);
+      _l21Limpiar();
+      try { await clnkRevisarImagenes(true); } catch (e) {}
+      await esp(900);
+      ex.push(['(g3) y revisar lo que espera tampoco', conv === 0, String(conv)]);
+      /* EL CONTROL POSITIVO: con el clic SI se dispara, una sola vez. Sin esto, un cero en los
+         tres no distingue «no se dispara sola» de «no se dispara nunca». */
+      _l21Limpiar();
+      await clnkPrevAbrir('img_q1', 'img_q1', q1);
+      await esp(400);
+      const b = document.getElementById('clnkav-b1');
+      ex.push(['DENOMINADOR: el boton de convertir esta en pantalla', !!b &&
+        String(b.textContent).indexOf('Convertir') > -1, b ? String(b.textContent) : '(no hay)']);
+      b.click();
+      await esp(1800);
+      ex.push(['(g4) CONTROL: con el clic del medico SI se pide, y una sola vez', conv === 1, String(conv)]);
+      return { extra: ex };
+    } finally { window.fetch = foOrig; _l21Limpiar(); window.toast = tOrig;
+      try { await _l21Esc(window.__CLNK_FAKE, {}); } catch (e) {} }
+  })();
+`);
+
+caso('TC-1118', 'Lote 21: la celda de la tira de la vista previa avisa que ese cine no se puede reproducir SIN bajarlo; la descarga sin el parametro de §Q4 entrega los mismos bytes que antes; y los dos encabezados de la respuesta se leen cuando el puente los expone', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tOrig = window.toast; window.toast = () => {};
+    const foOrig = window.fetch;
+    const bajadas = {};
+    try {
+      const F = window.__CLNK_FAKE;
+      if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, '']] };
+      if (typeof clnkCineNoVa !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae la regla del cine', false, 'no existe clnkCineNoVa']] };
+      const ctl = await _l21Esc(F, { version: '1.5.0' });
+      const ok = await __t.ec5Vincular(F);
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso', ok, '']);
+      const L = await _l21Lista(F);
+      const q1 = L['img_q1'], q2 = L['img_q2'], q3 = L['img_q3'];
+
+      /* ══ LA CELDA DE LA TIRA: ni un byte ══════════════════════════════════════════════ */
+      window.fetch = function (u, o) {
+        const m = String(u).split('/v1/imagenes/')[1];
+        if (m && m.indexOf('/archivo') > -1) {
+          const id = m.split('/')[0];
+          bajadas[id] = (bajadas[id] || 0) + 1;
+        }
+        return foOrig.call(window, u, o);
+      };
+      _l21Limpiar();
+      clnkVistaPreviaDe([q1, q2, q3], 'ECOFALSO', null);
+      await esp(2400);
+      const cel = Array.prototype.slice.call(document.querySelectorAll('[data-clnk-prev-celda]'));
+      ex.push(['DENOMINADOR: la tira dibujo sus tres celdas', cel.length === 3, String(cel.length)]);
+      const marcas = cel.map(function (c) { return c.getAttribute('data-clnk-cine-nova') || ''; });
+      ex.push(['(t1) la celda del cine con arreglo queda marcada como tal',
+        marcas[0] === 'arreglo', marcas.join(' | ')]);
+      ex.push(['(t2) la del que no se puede convertir, como sin arreglo',
+        marcas[1] === 'sin-arreglo', marcas.join(' | ')]);
+      ex.push(['(t3) y la que SI se reproduce no lleva marca -el control negativo-',
+        marcas[2] === '', marcas.join(' | ')]);
+      const pies = cel.map(function (c) { const p = c.querySelector('[data-clnk-prev-pie]');
+        return p ? String(p.textContent || '') : ''; });
+      ex.push(['(t4) el pie lo dice con palabras: los cuadros y que no se puede reproducir',
+        pies[0].indexOf('80 cuadros') > -1 && pies[0].indexOf('no se puede reproducir') > -1,
+        pies.join(' | ')]);
+      ex.push(['(t5) y las dos celdas del cine no bajaron un solo byte',
+        !bajadas.img_q1 && !bajadas.img_q2, JSON.stringify(bajadas)]);
+      ex.push(['DENOMINADOR: la que se reproduce SI se bajo, o el cero de arriba no mide nada',
+        bajadas.img_q3 === 1, JSON.stringify(bajadas)]);
+
+      /* ══ §Q4 · SIN EL PARAMETRO NO CAMBIA NADA, BYTE POR BYTE ═════════════════════════ */
+      window.fetch = foOrig;
+      const rSin = await clnkPedir('/v1/imagenes/img_q1/archivo', { conToken: true, bytes: true });
+      const rCon = await clnkPedir('/v1/imagenes/img_q1/archivo?reproducible=1',
+                                   { conToken: true, bytes: true });
+      ex.push(['(q1) las dos descargas salen bien', rSin.ok === true && rCon.ok === true, '']);
+      ex.push(['(q2) y con el parametro el cuerpo es OTRO: el convertido pesa mas',
+        rCon.datos.byteLength > rSin.datos.byteLength,
+        rSin.datos.byteLength + ' -> ' + rCon.datos.byteLength]);
+
+      /* ══ LOS DOS ENCABEZADOS ══════════════════════════════════════════════════════════
+         ⚠️ HALLAZGO MEDIDO: el puente los MANDA y el navegador NO los deja leer, porque CORS
+         solo expone siete encabezados salvo que el servidor liste los demas en
+         Access-Control-Expose-Headers, y el CONTRATO NO LO TIENE. Asi que con el puente de
+         hoy llegan VACIOS, y esta aplicacion tiene que tratar eso como «no se sabe». */
+      ex.push(['(q3) con el puente de hoy los dos encabezados llegan VACIOS -CORS-',
+        rCon.convertida === '' && rCon.sintaxis === '',
+        JSON.stringify([rCon.convertida, rCon.sintaxis])]);
+      ex.push(['(q4) y sin el parametro tampoco vienen, que es lo que §Q4 fija',
+        rSin.convertida === '', String(rSin.convertida)]);
+      /* Y el dia que el conector los exponga, se leen y la PRIMERA puerta frena antes de leer. */
+      await ctl({ exponerCabeceras: true });
+      await esp(250);
+      const rE = await clnkPedir('/v1/imagenes/img_q1/archivo?reproducible=1',
+                                 { conToken: true, bytes: true });
+      ex.push(['(q5) con el encabezado expuesto se lee que SI se convirtio, y cual sintaxis',
+        rE.convertida === 'si' && rE.sintaxis === '1.2.840.10008.1.2.1',
+        JSON.stringify([rE.convertida, rE.sintaxis])]);
+      await ctl({ exponerCabeceras: true, convertirFalla: ['img_q1'] });
+      await esp(250);
+      _l21Limpiar();
+      const rP = await clnkCineConvertir('img_q1', 'img_q1', q1, null);
+      await esp(700);
+      ex.push(['(q6) y con «Convertida: no» la PRIMERA puerta frena sin leer el archivo',
+        rP === false && _l21Txt().indexOf('no pudo convertirlo y entreg') > -1,
+        _l21Txt().slice(0, 150)]);
+      ex.push(['(q7) sin abrir ningun visor con un cuadro quieto', _l21Cine() === false, '']);
+      return { extra: ex };
+    } finally { window.fetch = foOrig; _l21Limpiar(); window.toast = tOrig;
+      try { await _l21Esc(window.__CLNK_FAKE, { exponerCabeceras: false }); } catch (e) {} }
   })();
 `);
 

@@ -54898,6 +54898,21 @@ const VINFO = Object.freeze({
        + '«Importar DICOM» sigue leyendo el pendrive del ecógrafo igual que siempre. Es la vía que '
        + 'conviene mientras la red no esté resuelta, y sigue andando aunque CeiboLink esté '
        + 'apagado.\n\n'
+       + 'CUANDO UN CINE LLEGA Y NO SE PUEDE REPRODUCIR\n\n'
+       + 'Algunos ecógrafos guardan el cine en un formato comprimido que el navegador no sabe '
+       + 'mostrar. El archivo llega completo —no se pierde nada—, pero al abrirlo se vería un '
+       + 'cuadro quieto. Cuando eso pasa, en vez del reproductor sale un aviso que lo dice, con '
+       + 'cuántos cuadros tiene y en qué formato está, y la tira de miniaturas lo marca sin '
+       + 'bajarlo.\n\n'
+       + 'Si CeiboLink puede arreglarlo, el aviso trae el botón «Convertir para ver». Se aprieta '
+       + 'una vez, de a un video por vez, y mientras trabaja dice «Convirtiendo…». Al terminar, '
+       + 'el video se abre en el visor. El convertido pesa bastante más —unas tres veces y media— '
+       + 'así que el aviso dice antes cuánto va a ocupar. Nunca se convierte nada solo: hasta que '
+       + 'no se aprieta el botón, no se baja un byte de más.\n\n'
+       + 'Hay formatos que no se pueden convertir, y ahí el botón no aparece: un botón que no '
+       + 'puede hacer nada es peor que no tenerlo. En los dos casos hay otra salida, y conviene '
+       + 'más: en el ecógrafo, poner la calidad del cine en una que no diga «Sin pérdida» y volver '
+       + 'a enviar. Así el cine llega en un formato que se ve directo y además pesa menos.\n\n'
        + 'Las tres vías están escritas contra lo que el conector dice de la red. Al probarlas con '
        + 'el ecógrafo del consultorio se corrigen con lo que pase de verdad.'
   }
@@ -191793,8 +191808,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261130-2059';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796083156705;                 /* eco-build-ms */
+const ECO_BUILD    = '20261202-0021';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796181694103;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -191880,7 +191895,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261130-2059</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261202-0021</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
@@ -192723,7 +192738,16 @@ async function clnkPedir(ruta, op) {
         return { ok: false, estado: r.status, datos: null, red: true, vigente: vigente,
                  msg: 'La descarga se cortó antes de terminar. Probá de nuevo.' };
       }
-      return { ok: true, estado: r.status, datos: datos, red: false, vigente: vigente, msg: '' };
+      /* ⚠️ LOS DOS ENCABEZADOS DE §Q4 SE LEEN ACÁ Y NO EN UN `fetch` PROPIO, por el mismo
+         motivo por el que `op.bytes` vive en esta función: con un pedido aparte para la descarga
+         convertida el token se leería en DOS lugares. Los otros ocho llamadores los ignoran.
+         Contra un puente 1.4 o sin el parámetro `?reproducible=1` NO vienen, y entonces quedan en
+         cadena vacía: quien los mira tiene que tratar eso como «no se sabe» y NO como «sí». */
+      var _cv = '', _cs = '';
+      try { _cv = String(r.headers.get('X-CeiboLink-Convertida') || ''); } catch (e) { _cv = ''; }
+      try { _cs = String(r.headers.get('X-CeiboLink-Sintaxis') || ''); } catch (e) { _cs = ''; }
+      return { ok: true, estado: r.status, datos: datos, red: false, vigente: vigente, msg: '',
+               convertida: _cv, sintaxis: _cs };
     }
     try { datos = await r.json(); } catch (e) { datos = null; }
     return { ok: false, estado: r.status, datos: datos, red: false, vigente: vigente,
@@ -196500,6 +196524,189 @@ function clnkFmtDe(i) {
 }
 window.clnkFmtDe = clnkFmtDe;
 
+/* ══ EL CINE QUE LLEGÓ COMPLETO Y NO SE PUEDE REPRODUCIR (CONTRATO 1.5, §Q3 y §Q4) ══════════
+   EL DEFECTO QUE ESTO CIERRA, medido en el hospital el 30/11/2026 con un SonoScape E2: el cine
+   llegó ENTERO y se vio como UN CUADRO QUIETO, sin un solo aviso. El médico apretaba play y no
+   pasaba nada. Hasta esta tanda EcoSmart no mira ninguno de los cinco campos que §Q3 agrega
+   —medido antes de tocar nada: cero apariciones de `se_puede_reproducir`, `arreglo_disponible`,
+   `sintaxis_nombre` y `?reproducible=1` en todo el archivo—, así que lo único que tenía era su
+   propia tabla `DCMIMG_TS`, que recién se consulta DESPUÉS de bajar el archivo entero.
+
+   ⚠️ LA REGLA PREGUNTA POR EL TIPO Y NO POR LA VERDAD, y de eso depende la compatibilidad con un
+   puente viejo. `se_puede_reproducir === false` con comparación ESTRICTA: contra un puente 1.4.0
+   el campo no viene, `undefined !== false`, y no se dibuja nada nuevo — la EcoSmart de hoy sigue
+   funcionando igual, que es lo que el contrato promete y lo que el pedido pide. Con un `!`, una
+   imagen de una versión anterior se leería como «no se puede reproducir» y pondría un cartel de
+   error encima de todo lo que se viene viendo bien. Es la misma forma con que el bloque J del
+   prompt 6 mira `tanda_abierta` y con que `clnkFmtDe` mira `se_puede_ver`.
+
+   ⚠️ Y `arreglo_disponible === true` TAMBIÉN ES ESTRICTO: un puente que no lo informa NO promete
+   un arreglo, así que el botón no se dibuja. §Q3 lo dice con todas las letras —RLE y las dos
+   JPEG 2000 vienen `false` y ahí el botón no tiene que estar—: un botón que no hace nada es peor
+   que no tenerlo.
+
+   ⚠️ `cuadros > 1` ES PARTE DE LA REGLA Y NO UN ADORNO. Con `cuadros === 1` el equipo mandó UNA
+   imagen y no hay cine que convertir, y con `cuadros === 0` el campo no se leyó (§Q3), así que
+   tampoco se afirma nada. */
+
+/* El factor del archivo convertido, MEDIDO por el puente (§Q4): 18.121.650 bytes pasan a
+   62.915.538, o sea 3,47 veces. Se usa para decirle al médico cuánto va a pesar ESTE archivo
+   antes de que apriete, que es lo que el handoff pide («va a tardar, son unos 60 MB»). */
+var CLNK_CINE_FACTOR = 3.47;
+
+/* Cómo se llama el formato, en una sola función.
+   ⚠️ EL NOMBRE DEL PUENTE MANDA, porque ya viene en castellano y lo escribió quien sabe qué
+   midió. Pero §Q3 avisa que `sintaxis_nombre` ES EL UID cuando el puente no conoce ese UID, y un
+   UID crudo en un cartel no es un nombre en criollo: en ese caso se cae a `DCMIMG_TS`, que es la
+   tabla que esta app YA tiene con los nombres de las catorce sintaxis, y el UID se conserva entre
+   paréntesis porque —lo dice el handoff— igual sirve para buscarlo. Si no hay ninguno de los dos,
+   un texto genérico y nada inventado. */
+function _clnkCineFmtNombre(fila) {
+  var nom = String((fila && fila.sintaxis_nombre) || '');
+  var uid = String((fila && fila.sintaxis) || '');
+  var esUid = /^[0-9][0-9.]*$/.test(nom);
+  if (nom && !esUid) return nom;
+  var t = uid ? DCMIMG_TS[uid] : null;
+  if (t && t.nom) return t.nom + (uid ? ' · ' + uid : '');
+  if (esUid && nom) return 'un formato que esta app no conoce · ' + nom;
+  if (uid) return 'un formato que esta app no conoce · ' + uid;
+  return 'un formato que esta app no conoce';
+}
+window._clnkCineFmtNombre = _clnkCineFmtNombre;
+
+/* EL DUEÑO ÚNICO DE LA REGLA. Devuelve `null` cuando no hay nada que avisar, o la ficha del
+   aviso. Lo consultan los TRES lugares que lo necesitan —la celda de la tira, el camino de abrir
+   una imagen de la vista previa y el cartel—, así que no puede haber dos que decidan distinto
+   sobre la misma fila. */
+function clnkCineNoVa(fila) {
+  if (!fila) return null;
+  if (fila.se_puede_reproducir !== false) return null;
+  var n = Number(fila.cuadros);
+  if (!isFinite(n) || n <= 1) return null;
+  return { cuadros: n, fmt: _clnkCineFmtNombre(fila),
+           arreglo: (fila.arreglo_disponible === true),
+           bytes: Number(fila.bytes) || 0 };
+}
+window.clnkCineNoVa = clnkCineNoVa;
+
+/* Los dos pesos de la oración, con los números de ESTE archivo cuando la lista los trae.
+   ⚠️ SE APARTA DEL EJEMPLO FIJO DEL PEDIDO A PROPÓSITO, y queda declarado: el pedido escribe «por
+   ejemplo, de 18 MB a unos 60 MB», que son los dos números MEDIDOS del cine del hospital, y la
+   lista del contrato trae `bytes` de este archivo. Decir «de 18 a 60» sobre un cine de 4 MB le
+   daría al médico un número que no es el suyo. Sin `bytes` sale el ejemplo literal del pedido. */
+function _clnkCinePesos(bytes) {
+  var b = Number(bytes) || 0;
+  if (b <= 0) return 'por ejemplo, de 18 MB a unos 60 MB';
+  return 'de ' + dstMB(b) + ' a unos ' + dstMB(Math.round(b * CLNK_CINE_FACTOR));
+}
+window._clnkCinePesos = _clnkCinePesos;
+
+/* EL DUEÑO ÚNICO DEL TEXTO. Los dos casos salen de acá, así que el cartel y la celda de la tira
+   no pueden describir el mismo archivo de dos formas. DESCRIBE y no indica: ni una guía, ni una
+   sociedad, ni una afirmación clínica — lo que dice es qué llegó, por qué no se ve y qué se puede
+   hacer con el ecógrafo. */
+function clnkCineTexto(a) {
+  if (!a) return '';
+  var base = 'Este video llegó completo (' + a.cuadros + ' cuadros), pero está guardado en un ' +
+             'formato que el navegador no puede mostrar (' + a.fmt + ').';
+  if (a.arreglo) {
+    return base + ' Podés convertirlo para verlo; el archivo va a ocupar bastante más espacio (' +
+           _clnkCinePesos(a.bytes) + '). Otra opción: en el ecógrafo, cambiá la calidad del cine ' +
+           'a una que no diga «Sin pérdida» y volvé a enviar.';
+  }
+  return base + ' Ese formato no se puede convertir desde acá. Lo que sí se puede: en el ' +
+         'ecógrafo, cambiá la calidad del cine a una que no diga «Sin pérdida» y volvé a enviar.';
+}
+window.clnkCineTexto = clnkCineTexto;
+
+/* El cartel. `volver` es el estado del modal al que hay que regresar, o `null`.
+   ⚠️ SE ABRE SOBRE EL MISMO MODAL Y CON EL MECANISMO DE `_clnkAvisoGuardar`, no en un cartel
+   aparte: así «Volver» devuelve la vista previa ENTERA —su tira de miniaturas con sus oyentes y
+   sus cinco botones—, que es lo que ese mecanismo existe para hacer (ECO-CONECTOR-5, decisión 4).
+   ⚠️ Y SI EL MODAL NO SE PUEDE ABRIR SE CAE AL `toast`, que es lo que la app hacía hasta hoy: un
+   bloqueante en pantalla no puede dejar al médico sin ninguna explicación. */
+function clnkCineCartel(id, nombre, fila, volver, aviso) {
+  var a = clnkCineNoVa(fila);
+  if (!a) return false;
+  var est = volver || null;
+  var txt = (aviso ? String(aviso) + ' ' : '') + clnkCineTexto(a);
+  var bots = [];
+  if (a.arreglo) {
+    bots.push({ txt: '🔄 Convertir para ver', fn: function () {
+      clnkCineConvertir(id, nombre, fila, est);
+    } });
+  }
+  bots.push({ txt: est ? '← Volver' : 'Cerrar', fn: function () {
+    if (est) _clnkAvisoReponer(est); else clnkAvisoCerrar();
+  } });
+  var ok = clnkAvisoAbrir('⚠ Este cine no se puede reproducir', txt, bots);
+  if (!ok) {
+    if (typeof toast === 'function') toast('⚠ ' + clnkCineTexto(a));
+    return false;
+  }
+  return true;
+}
+window.clnkCineCartel = clnkCineCartel;
+
+/* Pide el cine convertido (§Q4) y, si de verdad vino convertido, lo abre en el visor.
+   ⚠️ NUNCA SE DISPARA SOLA: el único camino a esta función es el clic en su botón, y se pide UN
+   video por vez. Bajar 60 MB sin que nadie los pida es exactamente lo que §Q4 prohíbe —«una
+   EcoSmart que no pidió nada no puede empezar a recibir archivos de 60 MB porque el puente se
+   actualizó»—.
+   ⚠️ Y SE MIRAN LOS ENCABEZADOS. Con `X-CeiboLink-Convertida: no` el puente entregó el archivo
+   TAL CUAL a propósito —perder la imagen por no poder convertirla sería peor—, así que intentar
+   reproducirlo devolvería el cuadro quieto que esta tanda viene a cerrar. El cartel se queda. */
+async function clnkCineConvertir(id, nombre, fila, volver) {
+  var a = clnkCineNoVa(fila);
+  if (!a) return false;
+  var b = document.getElementById('clnkav-b1');
+  if (b) { b.disabled = true; b.textContent = 'Convirtiendo…'; }
+  var r = await clnkPedir('/v1/imagenes/' + encodeURIComponent(String(id)) +
+                          '/archivo?reproducible=1',
+                          { conToken: true, bytes: true, espera: 300000 });
+  if (!r.vigente) return false;
+  var volverAlCartel = function (msg) {
+    clnkCineCartel(id, nombre, fila, volver, msg);
+    return false;
+  };
+  if (!r.ok || !r.datos) {
+    /* El mensaje del puente YA viene con su punto final -- lo traduce `clnkMensajeError` -- asi
+       que se agrega uno solo si falta: sin esto el cartel decia «...apreta Actualizar».». */
+    var m = String(r.msg || 'CeiboLink no respondió');
+    if (!/[.!?»]$/.test(m)) m += '.';
+    return volverAlCartel('❌ No se pudo convertir: ' + m + ' Podés intentarlo de nuevo.');
+  }
+  /* LA PRIMERA PUERTA: lo que el puente DICE que entregó. */
+  if (String(r.convertida || '') === 'no') {
+    return volverAlCartel('❌ CeiboLink no pudo convertirlo y entregó el archivo tal cual, ' +
+      'así que sigue sin poder reproducirse.');
+  }
+  /* LA SEGUNDA PUERTA: lo que el archivo ES. Con el encabezado en blanco —un puente que convierte
+     y no lo informa— manda el lector, que es el que de verdad sabe. */
+  var d = null;
+  try { d = _dcmImgLeer(r.datos); } catch (e) { d = null; }
+  r.datos = null;
+  if (!d) return volverAlCartel('❌ No se pudo leer el archivo convertido.');
+  if (d.rechazo) {
+    return volverAlCartel('❌ Lo que llegó sigue comprimido en ' + d.rechazo + '.');
+  }
+  if (d.crudo) {
+    var cr = await _dcmCrudoAFrags(d, { nombre: String(nombre || ''), origen: 'ceibolink' });
+    if (!cr.ok) return volverAlCartel('❌ ' + cr.err);
+  }
+  var cl = _dcmClasificar(d, String(nombre || 'imagen'));
+  if (cl.rechazo) return volverAlCartel('❌ ' + cl.rechazo);
+  if (!cl.loop) {
+    return volverAlCartel('❌ El archivo convertido trae un solo cuadro, no un cine.');
+  }
+  /* El MISMO visor que usan la tira del estudio, la bandeja y la vista previa de un DICOM que sí
+     se puede leer. No hay un segundo camino que pueda desincronizarse. */
+  _cineAbrir([cl.loop], 'bib');
+  _clnkPrevTapar();
+  return true;
+}
+window.clnkCineConvertir = clnkCineConvertir;
+
 var CLNK_PREV_VISTA = 6;              // cuántas celdas se ven de una; el resto, desplazando
 var _clnkPrevGen = 0;
 
@@ -196650,6 +196857,21 @@ function clnkPrevDestapar() {
 window.clnkPrevDestapar = clnkPrevDestapar;
 
 async function clnkPrevAbrir(id, nombre, fila) {
+  /* ══ EL CINE QUE NO SE PUEDE REPRODUCIR VA **ANTES** DE BAJAR UN SOLO BYTE ════════════
+     Es la mitad que importa del pedido: hasta esta tanda este camino bajaba los 18 MB enteros,
+     se los pasaba a `_dcmImgLeer`, caía en `d.rechazo` y recién ahí decía —con un `toast` que se
+     va solo— que no lo podía abrir. Ahora la lista del contrato ya trae la respuesta, así que no
+     se baja nada y el cartel se queda en pantalla con su botón.
+     ⚠️ VA ANTES DE `clnkFmtDe`, Y NO ES INDISTINTO: esta pregunta es más específica —un cine
+     DICOM de varios cuadros en una sintaxis que el navegador no decodifica— y su respuesta dice
+     mucho más que «este formato no se puede ver acá». Los formatos del buzón no compiten con
+     ella: §Q3 fija que una `sintaxis` en `null` —todo lo que no es DICOM— viene con
+     `se_puede_reproducir: true`, así que para un AVI esta guarda no se activa.
+     ⚠️ Y SE GUARDA EL ESTADO DEL MODAL ANTES DE PISARLO: así «← Volver» devuelve la vista previa
+     entera, con su tira de miniaturas y sus oyentes. */
+  if (clnkCineNoVa(fila)) {
+    return clnkCineCartel(id, nombre, fila, _clnkAvisoGuardar(), '');
+  }
   /* ══ BLOQUE E · NUNCA SE INTENTA DICOM SOBRE UN ARCHIVO QUE NO LO ES ═══════════════════════
      Es la primera linea del cuerpo y no una rama mas abajo, a proposito: lo que el medico vio en
      Windows fue la rueda girando y los dos mensajes de `_dcmImgLeer`, que esta funcion llamaba
@@ -196779,6 +197001,21 @@ function _clnkPrevPintar(cu, filas) {
         cel.caja.title = FF.sigla + ': este formato no se puede ver acá';
         cel.pie.textContent = FF.sigla + ' · no se puede ver';
         cel.c.setAttribute('data-clnk-prev-nover', '1');
+        continue;
+      }
+      /* ══ EL CINE QUE NO SE PUEDE REPRODUCIR: TAMPOCO SE BAJA ════════════════════
+         Va antes de las dos puertas de tamaño por la misma razón que el bloque F: la lista ya dice
+         que esos píxeles no se pueden dibujar, así que bajarlos es gastar el disco del médico en
+         nada. La celda lo dice y el botón abre el cartel con su explicación y su arreglo. */
+      var AV = clnkCineNoVa(it);
+      if (AV) {
+        cel.caja.textContent = '⚠️';
+        cel.caja.title = 'Cine de ' + AV.cuadros + ' cuadros en ' + AV.fmt +
+                         ': el navegador no lo puede mostrar';
+        cel.pie.textContent = AV.cuadros + ' cuadros · no se puede reproducir';
+        cel.c.setAttribute('data-clnk-cine-nova', AV.arreglo ? 'arreglo' : 'sin-arreglo');
+        ponerBoton(cel, AV.arreglo ? '⚠ Ver por qué' : '⚠ Ver por qué',
+                   'Abre la explicación' + (AV.arreglo ? ' y el botón para convertirlo' : ''));
         continue;
       }
       /* LA PRIMERA PUERTA: el tamaño del archivo, que la lista SÍ da. */

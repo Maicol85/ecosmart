@@ -310,7 +310,26 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,44 MB / 200.721 líneas**, medido con `wc -c` y `wc -l` el 2026-11-30 al cierre del **lote 20** (el visor que se oculta sin perder nada, los dos accesos de vuelta, maximizar desde la barra y los textos del strain auricular), sobre el árbol ya sellado: sello **`v20261130-2059`**, md5 **`738b28e5`**.
+  sin frameworks. Hoy **14,46 MB / 200.958 líneas**, medido con `wc -c` y `wc -l` el 2026-12-02 al cierre del **lote 21** (el cine que llegó completo y no se puede reproducir: el cartel, el botón «Convertir para ver» y los dos encabezados de §Q4), sobre el árbol ya sellado: sello **`v20261202-0021`**, md5 **`7653aa17`**.
+  El diff del lote 21 son **241 líneas agregadas y 4 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `6ccc86f` **sobre el árbol ya sellado**, de las que **144 son código
+  de verdad**, 86 comentario y 11 en blanco — las 241 cierran exacto, y el filtro lleva el estado
+  del comentario de bloque.
+  Con **CERO** `innerHTML`, `eval(`, `new Function`, `insertAdjacentHTML`, `document.write`,
+  `localStorage`, claves, contraseñas y `fetch(` directos nuevos —contados sobre las líneas
+  agregadas y no de memoria—, **CERO** `<input>`, `<select>` y `<textarea>` nuevos, así que **cero
+  campos guardados nuevos** y las **457** columnas quietas **por construcción**, y **CERO ids
+  nuevos en el marcado**: el único `id="` que el diff muestra es `eco-build-sello`, que **ya
+  existía** y reaparece porque el sello cambió. Lo único nuevo es un **atributo**,
+  `data-clnk-cine-nova`, que no entra a ninguno de los barridos por id del archivo.
+  **Y CERO cortes clínicos, cero umbrales y cero fórmulas de severidad**: lo que este lote mueve
+  es **cuándo** se dibuja un cartel en vez de un visor, **qué dice**, y **qué se le pide** al
+  conector cuando el médico aprieta un botón. **Semgrep queda en su línea base exacta de 126.**
+  ⚠️ **POR SEPTUAGÉSIMA SEXTA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó
+  de las dos formas que esta casa manda: `git show 6ccc86f:index.html` da **200.721** líneas,
+  **14.444.480** bytes y el md5 **`738b28e5`**, los tres idénticos a lo que el renglón decía, y el
+  sello del pie coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: 14,44 MB / 200.721 líneas al cierre del **lote 20** (el visor que se oculta sin perder nada, los dos accesos de vuelta, maximizar desde la barra y los textos del strain auricular), sobre el árbol ya sellado: sello **`v20261130-2059`**, md5 **`738b28e5`**.
   El diff del lote 20 son **612 líneas agregadas y 71 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `2e19391` **sobre el árbol ya sellado**, de las que **221 son código
   de verdad**, 374 comentario y 17 en blanco — las 612 cierran exacto, y el filtro lleva el estado

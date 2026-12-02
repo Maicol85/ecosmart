@@ -34,6 +34,202 @@ se leen 20-80 lineas con `sed -n`.
 
 <!-- /L1:INDICE -->
 
+# LOTE 21 (2026-12-02) — lo declarado
+
+> El cine que llegó completo y no se puede reproducir (contrato CeiboLink **1.5**, §Q3 y §Q4).
+> Línea base `6ccc86f`, el cierre del lote 20 y a la vez `origin/main`. Cobertura: **TC-1112** a
+> **TC-1118**. **Sin push: lo corre Maicol.**
+>
+> ⚠️ **TODA LA DOCUMENTACIÓN DE ESTA TANDA VIVE ACÁ, Y NO SE CREÓ NINGÚN MAPA EN `docs/mapa/`,
+> por orden expresa:** la verificación 3 del pedido acota el diff a `index.html`, los tests y este
+> archivo. Es la primera tanda desde que esta casa escribe mapas que no deja uno, y queda dicho
+> para que la próxima sesión no lo busque. Lo que un mapa diría está en las entradas de abajo.
+
+### L21-a · ⚠️ LOS DOS ENCABEZADOS DE §Q4 NO LLEGAN AL JAVASCRIPT DE ECOSMART — es del lado del conector
+
+El handoff (`PEDIDO 3`, punto 2) dice con todas las letras «**HAY QUE MIRAR LOS ENCABEZADOS DE LA
+RESPUESTA**»: `X-CeiboLink-Convertida` y `X-CeiboLink-Sintaxis`. **Con el puente de hoy EcoSmart no
+los puede leer**, y está medido de las dos formas:
+
+- **el servidor SÍ los manda** — `fetch` desde Node contra el conector falso, que implementa §Q4
+  tal cual: `X-CeiboLink-Convertida: si` y `X-CeiboLink-Sintaxis: 1.2.840.10008.1.2.1` con el
+  parámetro, y **ninguno de los dos** sin él;
+- **en el navegador llegan en cadena vacía.** La causa no es del contrato de datos sino de CORS:
+  un `fetch` entre orígenes sólo deja leer **siete** encabezados de respuesta —`Cache-Control`,
+  `Content-Language`, `Content-Length`, `Content-Type`, `Expires`, `Last-Modified` y `Pragma`—
+  salvo que el servidor liste los demás en **`Access-Control-Expose-Headers`**. Y el contrato
+  **no lo tiene**: cero apariciones de `Expose-Headers` en `docs/CONTRATO.md`, verificado.
+
+**Qué hace EcoSmart mientras tanto, y por qué sigue siendo correcto.** `clnkCineConvertir` tiene
+**DOS puertas** y no una:
+
+1. la **primera** mira lo que el puente **dice** que entregó (`X-CeiboLink-Convertida: no`) y
+   frena sin leer el archivo. Hoy no se dispara nunca, porque el encabezado llega vacío;
+2. la **segunda** mira lo que el archivo **es** —`_dcmImgLeer` y su `d.rechazo`— y es la que
+   sostiene todo hoy: medido, con la conversión fallada el cartel vuelve diciendo «Lo que llegó
+   sigue comprimido en JPEG Lossless SV1» y **no se abre ningún visor con un cuadro quieto**.
+
+Un encabezado vacío se trata como **«no se sabe»** y nunca como «sí», que es el lado seguro: un
+puente que convierte y no lo informa no le puede negar su cine al médico.
+
+**Lo que le toca al conector**, en una línea: agregar
+`Access-Control-Expose-Headers: X-CeiboLink-Convertida, X-CeiboLink-Sintaxis` a la respuesta de
+`GET /v1/imagenes/{id}/archivo`, y decirlo en §5 del contrato. El día que eso esté, la primera
+puerta empieza a funcionar **sin tocar una línea de EcoSmart**: el conector falso ya reproduce las
+dos realidades con su flag `exponerCabeceras` —de fábrica en `false`, que es lo que el puente hace
+hoy—, y **TC-1118 (q5) y (q6) miden las dos**.
+
+### L21-b · El cine REAL del SonoScape todavía NO se probó, y es lo único que falta de verdad
+
+Todo lo de esta tanda se midió contra el **conector falso**, con DICOM **sintéticos** armados en
+memoria por `scripts/_dicom_falso.mjs` y los cinco campos de §Q3 escritos por la escena `cineNoVa`.
+**No hay un dato de ningún paciente en ninguna parte.**
+
+Lo que eso **no** prueba, y hay que probar en el hospital con el SonoScape E2 por cable directo:
+
+1. que un cine real de 80 cuadros en JPEG sin pérdida llegue con `se_puede_reproducir: false` y
+   `arreglo_disponible: true` **de verdad** —el falso lo escribe a mano a propósito, porque lo que
+   esta tanda mide es que EcoSmart dibuje **lo que la lista dice**—;
+2. que `?reproducible=1` devuelva los **62.915.538 bytes** que §Q4 declara, y en cuánto tiempo:
+   la espera está puesta en **300 segundos** y eso no se midió contra un archivo de 60 MB;
+3. que el cine convertido **se reproduzca** en el visor, cuadro por cuadro. El camino es el mismo
+   que un DICOM crudo del pendrive ya recorre (`_dcmCrudoAFrags` → `_dcmClasificar` → `_cineAbrir`),
+   pero con **80** cuadros de 1016 × 708 en color los píxeles crudos rondan los 60 MB y ahí entra
+   `_dcmCrudoTope()`, que **pregunta** por encima de 192 MB: con el cine del hospital no debería
+   preguntar, y no está medido;
+4. que el aviso de **cuánto va a pesar** diga un número parecido al real. El factor **3,47** sale
+   de la única medición que el contrato publica (18.121.650 → 62.915.538) y es **uno solo**: con
+   otro equipo o otra compresión puede ser otro.
+
+Hasta que eso corra, lo de esta tanda está **medido contra el contrato y no contra el ecógrafo**.
+
+### L21-c · El LARS queda en la columna — decisión tomada, no se volvió a mover
+
+Por decisión del médico del **30/11/2026** (lote 20, TAREA 4), los tres pasos del strain auricular
+dicen **en la columna** el momento del ciclo que hay que buscar, y el globo ⓘ conserva el método,
+el aviso de fibrilación auricular y el respaldo de Badano 2018. **Esta tanda no lo tocó.**
+
+Queda anotado acá porque es la **tercera** vez que ese texto cambia de lugar —el grupo F6 del lote
+post-PR13 lo puso en la columna, el lote 14 lo mandó al globo *por orden expresa*, y el lote 20 lo
+devolvió a la columna— y **L20-l** ya deja escrito que si el médico lo quiere de vuelta en el globo
+hay que revertir esa tarea y dar vuelta las tres condiciones de TC-204, TC-1077 y TC-1088. **Nada
+de eso se hizo en el lote 21 y nada hay que hacer: la decisión está tomada.**
+
+### L21-d · Un desvío del texto que el pedido escribe, declarado: los pesos son los de ESTE archivo
+
+El pedido escribe la oración del caso con arreglo así: «el archivo va a ocupar bastante más
+espacio (**por ejemplo, de 18 MB a unos 60 MB**)». Esos dos números son los **medidos** del cine
+del hospital, y la lista del contrato trae `bytes` de cada imagen.
+
+**Lo que la aplicación dice es «de 17,3 MB a unos 60,0 MB»** cuando el archivo pesa 18.121.650
+bytes, o sea los números de **este** archivo, con el factor 3,47 de §Q4. El motivo: decir «de 18 a
+60» sobre un cine de 4 MB le daría al médico un número que no es el suyo, y la propia frase del
+pedido dice «por ejemplo». **Sin `bytes` en la lista sale el ejemplo literal del pedido**, palabra
+por palabra, y lo fija TC-1113 contra `_clnkCinePesos(0)`.
+
+**Si el médico prefiere el ejemplo fijo**, es una línea: `_clnkCinePesos` devuelve siempre su rama
+sin bytes. Lo decide él.
+
+### L21-e · Lo que esta tanda NO hizo de la 1.5, para que no se espere
+
+El handoff tiene **cuatro** pedidos y esta tanda cerró **uno** —el 3, el del cine— más la mitad del
+4 que el pedido acota (el «?» de la tarjeta explicando el cartel y el botón). **No se empezaron:**
+
+- **PEDIDO 1** · la tarjeta «Datos para el ecógrafo» en **dos bloques** con su botón de copiar,
+  con `mascara`, `ecografo` y `destino` de cada dirección (§Q1). Es el que le costó **una hora** al
+  médico en el hospital: la confusión entre la dirección del ecógrafo y la de la computadora.
+- **PEDIDO 2** · el panel **«Comprobar la conexión»** (`GET /v1/comprobacion`, §Q2, **ruta
+  nueva**), con los seis pasos y sus tres estados. ⚠️ Y su mitad más importante, que el handoff
+  subraya: **`"no_se_sabe"` NO se dibuja como ✗** — son tres estados y el tercero significa «no se
+  pudo medir»; una cruz ahí manda al médico a arreglar algo que puede estar perfecto.
+- **PEDIDO 4** · los otros tres «?» (el código de vinculación, la tarjeta del ecógrafo y el panel
+  de comprobación), con los textos de `docs/MAPA_DE_PROBLEMAS.md` del conector.
+
+Ninguno de los tres necesita nada de esta tanda: son aditivos y entre ellos independientes.
+
+### L21-f · El cine de UN cuadro no tiene su propio aviso, y el handoff lo pide
+
+§Q3 y el handoff dicen que con `cuadros === 1` «el equipo mandó **una sola imagen**, y no hay nada
+que convertir. El aviso tiene que ser **otro** (“el ecógrafo mandó un solo cuadro”)».
+
+**Esta tanda NO escribe ese segundo aviso.** La regla de `clnkCineNoVa` exige `cuadros > 1`, así
+que con un cuadro **no sale ningún cartel nuevo** y el camino es el de antes de esta tanda —lo mide
+TC-1112 (a4) con la imagen `img_q4` de la escena, que llega con `cuadros: 1` y
+`se_puede_reproducir: false`—. Es lo que el pedido acota (habla de «un video/cine»), y escribir un
+aviso clínico nuevo no es algo que esta tanda pueda decidir.
+
+Lo que **hoy** ve el médico con esa imagen: el camino de la vista previa la baja, `_dcmImgLeer` la
+rechaza por su sintaxis y sale el aviso de siempre, que se va solo. **Si el médico quiere el cartel
+también ahí**, es la misma función con la condición de `cuadros` invertida y su propio texto.
+
+### L21-g · El barrido de mutaciones encontró dos huecos reales y una equivalente
+
+Las tres que sobrevivieron a la primera pasada dijeron cosas distintas, y por eso se mide:
+
+- **dos huecos reales**, cerrados con **cinco** condiciones nuevas y **sin aflojar una sola
+  mutación**: ninguna escena traía una imagen no reproducible **sin** `arreglo_disponible` —donde
+  una comparación laxa prometería un arreglo que no existe— ni una cuyo `sintaxis_nombre` **fuera
+  el UID**, que es el caso que §Q3 declara. La escena ganó `img_q5` y `img_q6`;
+- **una equivalente, declarada con su medición**: cambiar la comparación estricta
+  `se_puede_reproducir !== false` por una laxa **sobrevive**, porque contra un puente 1.4.0 tampoco
+  viene `cuadros` y la **segunda** guarda devuelve `null` igual. Las dos guardas se cubren, que es
+  redundancia y no un hueco; lo que sí es observable —y lo que la mutación 01 ataca ahora— es que
+  la regla deje de mirar el campo, y ahí un cine que **sí** se reproduce saca el cartel.
+
+### L21-i · Dos desvíos de la verificación 3 del pedido, declarados con su motivo
+
+El pedido acota el diff a «**solo index.html, los tests y docs/PENDIENTES.md**». El diff trae dos
+archivos más, y los dos son consecuencia de la **TAREA 4**, que pide «actualizá el sello de versión
+**como en los lotes anteriores**»:
+
+- **`version.json`** · lo escribe `scripts/sellar_version.py`, que imprime «Acordate de incluir
+  los DOS archivos en el commit». Sin él, la app pide al arrancar un sello que no existe.
+- **`CLAUDE.md`** · su renglón de tamaño publica el sello y el md5, y **TC-753** —un caso maduro—
+  exige que el sello del pie de `index.html` esté nombrado en `CLAUDE.md` **con un md5 de ocho
+  hexadecimales en la MISMA línea**. Medido: con `CLAUDE.md` sin tocar, TC-753 sale **rojo con
+  razón** por sus condiciones (C1) y (C4); con el renglón al día, **verde**. Dejarlo rojo habría
+  sido entregar un caso en rojo que nadie pidió romper.
+
+Y hay **cuatro archivos nuevos** en `scripts/`, que son el arnés de esta tanda y entran en «los
+tests»: el corredor de lotes (`_lotes_l21.sh`), el barrido de mutaciones (`_mut_l21.py`, que la
+TAREA 3 pide con todas las letras) y la sonda de medición (`_probe_l21.mjs` con su cuerpo aparte).
+`scripts/_conector_falso.mjs` también es parte de los tests: **sin la 1.5 del lado del falso los
+siete casos no pueden medir nada**, y de fábrica sigue siendo **1.4.0**, que es lo que deja la
+compatibilidad hacia atrás medida por omisión en los otros 1.119 casos.
+
+**Lo que NO se tocó, verificado:** `docs/3d` (intacto, `git status` vacío), la rama
+`respaldo-pant32` (en `0828e12`, sin mover) y el repositorio del conector (solo lectura).
+
+### L21-j · Dos defectos del corredor de lotes heredado, arreglados
+
+Los encontró la primera pasada de la suite y los dos escondían información:
+
+1. **`echo "casos seleccionados: $N"`** usaba una variable que el reemplazo de la selección dejó
+   sin definir, y con `set -u` eso aborta la línea.
+2. Más grave: el `node` se lanzaba con `&` **dentro** del subshell que alimentaba el `tee`, así que
+   el subshell terminaba enseguida, el pipe se cerraba y el log se quedaba **sólo con los
+   RESULTADO**. Las líneas de cada caso —y con ellas **los nombres de los rojos**— se perdían, así
+   que la primera pasada pudo decir «30 rojos» y **no cuál**. Hoy cada lote escribe a su propio
+   archivo y el corredor lo concatena. Y gana `LOTE_LISTA`, para rehacer sólo los lotes con falla
+   sin repetir los veintiséis.
+
+### L21-h · Dos trampas que esta tanda pagó, para la próxima
+
+1. **Un ancla se verifica contra el ARCHIVO, no contra lo que uno cree que escribió.** Seis de las
+   dieciséis anclas del barrido daban **x0** porque las escribí con secuencias `\uXXXX` y el
+   archivo tiene los **caracteres reales** (`…`, `🔄`, `❌`, `⚠`, `ó`). Un `x0` se lee igual que
+   «no hay cobertura», y por eso `--anclas` corre **antes** de la primera mutación.
+2. **El preludio del arnés se evalúa DENTRO de una función** —`ev(PRELUDIO + ' return 1;')`—, así
+   que un `var` de nivel superior queda **local** y no llega al global. Es por eso que `__t` se
+   cuelga de `window` explícitamente, y los ocho ayudantes `_l21*` hacen lo mismo. El síntoma es
+   un `ReferenceError` en el primer caso que los use.
+3. Y por **cuadragésima segunda** tanda seguida, el **acento grave dentro de mis propios
+   comentarios** en el cuerpo de un caso: dos veces. Lo cazó el guardián de inserción, que los
+   cuenta y **aborta antes de escribir nada**.
+
+
+---
+
 # LOTE 16 (2026-11-29) — lo declarado
 
 > Sello **`v20261129-0237`**, md5 **`89069c17`**, línea base `259dac1`. Tres tareas: la vista del
