@@ -149748,7 +149748,11 @@ const _MED_EST_DOP = ['mit', 'ao', 'tri', 'pul'];
    del boton es el unico texto propio, porque el largo no entra en un boton de 28 px.
    ⚠️ ESTO NO ESCRIBE NINGUN CAMPO, igual que las dos auriculas: el pedido lo dice con todas las
    letras y el caso lo mide censando todos los controles del documento antes y despues de trazar.
-   `vd_area_d`, `vd_area_s` y `vd_fac` del formulario NO se tocan. */
+   ⚠️ LOTE 22 - TAREA 3 - ESTE COMENTARIO DECIA QUE `vd_area_d`, `vd_area_s` Y `vd_fac` «NO se
+   tocan», Y YA NO ES CIERTO PARA LOS DOS PRIMEROS: el medico pidio su circulo y las cuatro areas
+   —AI, AD y las dos fases del VD— lo tienen. Lo que SIGUE siendo cierto es que MEDIR no escribe
+   nada: el unico camino al informe es tocar el circulo, con su pregunta. Y `vd_fac` sigue sin
+   tocarse, porque la app lo calcula sola. */
 const _MED_EST_AREA = [
   { m:'ai',  rot:'AI',        nom:'Área de AI' },
   { m:'ad',  rot:'AD',        nom:'Área de AD' },
@@ -150509,12 +150513,107 @@ try {
    intentaria cebar una fila que el cajon 2D no tiene. El dueño unico de «con que campo de la app
    se empareja una fila del visor» sigue siendo ESTA funcion; lo que se agrega es una fuente. */
 const _AIV_APP_DE = Object.assign(Object.create(null), { 'aiv.bi': 'ai_vol' });
+/* == LOTE 22 - TAREA 3 - LOS PARES QUE EL MEDICO DECLARO, Y POR QUE SON UN CUARTO MAPA =======
+   /!\ EL PAR Y LA BANDA SON DOS PREGUNTAS DISTINTAS, Y CONFUNDIRLAS ES LO QUE TENIA A ESTAS
+   TREINTA FILAS SIN CIRCULO. `_D2_BANDA_DE` y `_DOP_BANDA_DE` contestan «de que campo sale el
+   RANGO de plausibilidad de esta fila», y para eso ese campo tiene que TENER un rango en
+   `DCM_RANGO` o `CHM_RANGO`. El par visor <-> informe es otra cosa: «que campo guarda esta misma
+   medicion». Las dos coincidian hasta hoy porque el par se leia de las tablas de bandas, asi que
+   una fila cuyo campo existe pero no tiene rango se quedaba sin par — y el relevamiento de
+   `docs/relevamiento_visor_app.csv` lo midio fila por fila: de las 110, treinta son de clase B,
+   o sea «el campo existe en la app y falta el enlace».
+   P13-e declaraba ese estado y decia, textual, que enlazarlas «es una decision clinica». El
+   medico la tomo en la orden del lote 22, nombrando grupo por grupo las filas que quiere
+   enlazadas, asi que esto es esa decision escrita.
+
+   /!\ LA UNIDAD DE CADA PAR SE VERIFICO UNA POR UNA LEYENDO EL `label` DEL CAMPO EN EL
+   FORMULARIO, no se dedujo del nombre: es lo unico que P13-e ponia como condicion —«escribir un
+   numero en un campo clinico con la unidad equivocada es el peor error posible»—. Las treinta
+   coinciden, y las que NO coinciden quedaron AFUERA y declaradas:
+     · `tri.vmaxEt` (Vmax ET) — el visor la publica en m/s y `et_e_vmax` es «Velocidad pico de E
+       tricuspidea (cm/s)». La orden lo dice con todas las letras: queda SIN circulo.
+   /!\ Y NO SE TOCA NINGUNA BANDA. Las filas de aca siguen validando con lo que validaban: las
+   cuatro distancias 2D con su banda generica de `_D2_BANDA_FIJA` y las del cajon Doppler sin
+   banda, igual que ayer. Cero cortes movidos, cero rangos nuevos.
+   /!\ ES UN MAPA APARTE Y NO ENTRADAS EN LAS DOS TABLAS DE BANDAS, por lo mismo que `_AIV_APP_DE`
+   nacio aparte en el lote 17: `_medCebarDesdeApp` RECORRE esas tablas, y una entrada ahi haria
+   que `_d2Banda` empiece a buscar un rango que no existe para decidir si un numero medido se
+   acepta. El dueño unico de «con que campo se empareja una fila» sigue siendo `_medAppCampo`;
+   lo que se agrega es una fuente mas. */
+const _MED_APP_DECL = Object.assign(Object.create(null), {
+  /* -- 2D: las dos distancias de la aorta y las dos del VD. El comentario de `_D2_BANDA_FIJA`
+     afirmaba que «el cayado, la descendente y la abdominal no tienen campo en la app»: es FALSO
+     para las dos primeras -`diam_cayado` y `diam_ao_toracica` existen- y queda corregido alla. */
+  'ao.cayado':'diam_cayado',          // Diam cayado (mm) <-> mm
+  'ao.descend':'diam_ao_toracica',    // Diam Ao toracica descendente (mm) <-> mm
+  'vd.medio':'vd_mid',                // VD medio (mm) <-> mm
+  'vd.longit':'vd_long',              // VD longitudinal (mm) <-> mm
+  /* -- Doppler mitral -- */
+  'mit.pht':'thp',                    // THP mitral (ms) - EM <-> ms
+  'mit.triv':'triv',                  // TRIV (ms) <-> ms
+  'mit.tde':'tde',                    // TDE (ms) <-> ms
+  'mit.gradMedioVm':'em_gmedio',      // G. medio (mmHg) <-> mmHg
+  'mit.vmaxIm':'im_vmax',             // Vmax IM (m/s) <-> m/s
+  'mit.vtiIm':'im_itv',               // VTI IM (cm) <-> cm
+  'mit.vmaxAlias':'pisa_val',         // Valiasing PISA (cm/s) <-> cm/s
+  'mit.pisa':'pisa_r',                // Radio PISA (mm) <-> mm
+  'mit.vc':'im_vc',                   // Vena contracta (mm) <-> mm
+  /* /!\ EL VTI MITRAL VA EN DOS FILAS Y NO EN UNA, y es la orden literal: «pulsado para
+     volumenes, continuo para gradientes/continuidad». La app tiene los DOS campos y los
+     distingue en su propio rotulo —`itv_mitral` dice «VTI mitral de entrada - Doppler pulsado
+     (cm)» y `em_vtimit` dice «VTI mitral CW (cm)»—, asi que una sola fila del visor tenia que
+     elegir a cual escribir y cualquiera de las dos elecciones manda el numero al campo
+     equivocado la mitad de las veces. */
+  'mit.vtiVm':'itv_mitral',           // VTI mitral de entrada - Doppler pulsado (cm) <-> cm
+  'mit.vtiVmCw':'em_vtimit',          // VTI mitral CW (cm) <-> cm
+  /* -- Doppler aortica -- */
+  'ao.gradMedio':'gmedio_ao',         // G. medio (mmHg) <-> mmHg
+  'ao.vtiAo':'itv_ao',                // VTI Vao (cm) <-> cm
+  'ao.jetDiam':'ia_jet_diam',         // Diam jet IAo en TSVI (mm) <-> mm
+  /* /!\ LA VENA CONTRACTA AORTICA NO ESTA EN LA LISTA DE LA ORDEN Y SE ENLAZA IGUAL, declarado:
+     la orden la nombra una sola vez, «Vena contracta (las que existan)», en la linea de la
+     mitral, y el relevamiento la trae como clase B con accion «enlazar» (L18-21). Dejar una de
+     las dos venas contractas con circulo y la otra sin el es peor que las dos opciones: el
+     medico aprende que la fila no lo lleva y deja de buscarlo. */
+  'ao.vc':'ia_vc',                    // Vena contracta (mm) <-> mm
+  /* -- Doppler tricuspide. `tri.vmaxEt` queda AFUERA: unidades distintas, ver arriba. -- */
+  'tri.ondaS':'s_prime',              // S' tricuspideo (cm/s) <-> cm/s
+  'tri.trivTdi':'dt_triv',            // TRIV por Doppler tisular (ms) <-> ms
+  'tri.vtiVt':'et_vti_diast',         // VTI diastolico tricuspideo (cm) <-> cm
+  'tri.gradMedioVt':'et_gmedio',      // Gradiente medio ET (mmHg) <-> mmHg
+  'tri.thpVt':'et_thp',               // THP tricuspideo (ms) <-> ms
+  /* /!\ EL MISMO CAMPO QUE `vci.vci`, Y NO ES UN ERROR. El relevamiento lo dice: «el MISMO valor
+     se dibuja tambien en la fila Diam VCI del Doppler tricuspideo, y ALLA no lleva circulo». Los
+     dos circulos apuntan a `vci_diam` y el estado es DERIVADO de comparar con ese campo, asi que
+     no pueden discrepar: o los dos verdes o los dos rojos. */
+  'tri.vciDiam':'vci_diam',           // VCI diametro (mm) <-> mm
+  /* -- Doppler pulmonar. Las dos velocidades de la IP tenian campo y no banda: era el caso que
+     M3-b declaro, y es el mismo de siempre -falta el rango, no el campo-. -- */
+  'pul.tap':'tvia',                   // TAP (ms) <-> ms
+  'pul.vmaxIp':'ip_vmax',             // Vmax proto-diast. IP (m/s) <-> m/s
+  'pul.vmaxIpTd':'ip_vtd',            // Vmax telediastolica IP (m/s) <-> m/s
+  /* -- La frecuencia cardiaca, «en ambos sentidos»: el circulo la carga al campo y el cebado la
+     trae del campo a la fila, que son las dos direcciones. -- */
+  'gen.fc':'ao_fc',                   // FC (lpm) <-> lpm
+  /* -- LAS CUATRO AREAS. No tenian fila en el visor: el resultado se publicaba en el panel guia
+     como dos lineas (AI y AD) y una tabla de dos filas mas el FAC (VD). Ahora son filas de tabla
+     con su circulo, y el FAC sigue SIN circulo porque la app lo calcula sola. -- */
+  'area.ai':'ai_area',                // Area AI (cm2) <-> cm2
+  'area.ad':'ad_area',                // AD area (cm2) <-> cm2
+  'area.vdd':'vd_area_d',             // Area VD telediastolica (cm2) <-> cm2
+  'area.vds':'vd_area_s'              // Area VD telesistolica (cm2) <-> cm2
+});
+window._MED_APP_DECL = _MED_APP_DECL;
 
 function _medAppCampo(campo) {
   if (!campo) return null;
   try { if (typeof _D2_BANDA_DE !== 'undefined' && _D2_BANDA_DE[campo]) return _D2_BANDA_DE[campo]; } catch (e) {}
   try { if (typeof _DOP_BANDA_DE !== 'undefined' && _DOP_BANDA_DE[campo]) return _DOP_BANDA_DE[campo]; } catch (e) {}
   try { if (_AIV_APP_DE[campo]) return _AIV_APP_DE[campo]; } catch (e) {}
+  /* LOTE 22 - TAREA 3: la cuarta fuente, los pares que el medico declaro. Va ULTIMA para que
+     ninguna clave de las tres de arriba cambie de campo: si una ya tenia par, ese sigue siendo
+     el suyo. */
+  try { if (_MED_APP_DECL[campo]) return _MED_APP_DECL[campo]; } catch (e) {}
   return null;
 }
 window._medAppCampo = _medAppCampo;
@@ -150582,6 +150681,15 @@ window._medCircEstado = _medCircEstado;
    tabla, para que la pregunta nombre la fila con las mismas palabras que la pantalla. */
 function _medCircRot(campo) {
   if (campo === 'aiv.bi') return 'Volumen AI (biplano)';   // LOTE 17 (T4)
+  /* LOTE 22 - TAREA 2: las dos monoplanares de la AI, con la ventana en el rotulo. */
+  if (campo === 'aiv.a4c') return 'Volumen AI (A4C)';
+  if (campo === 'aiv.a2c') return 'Volumen AI (A2C)';
+  /* LOTE 22 - TAREA 3: las cuatro areas. El nombre sale de `_MED_EST_AREA`, que es el dueño de
+     como se llama cada estructura en este visor — con una segunda lista, el circulo y la fila
+     podrian nombrar la misma medicion de dos formas. */
+  if (String(campo).slice(0, 5) === 'area.') {
+    try { return _medAreaNom(String(campo).slice(5)) || campo; } catch (e) { return campo; }
+  }
   try { if (typeof _D2_ROT !== 'undefined' && _D2_ROT[campo]) return _D2_ROT[campo]; } catch (e) {}
   try { if (typeof _DOP_ROT !== 'undefined' && _DOP_ROT[campo]) return _DOP_ROT[campo]; } catch (e) {}
   return campo;
@@ -150643,13 +150751,25 @@ function _medCircRefrescar() {
   try { if (typeof _dopRender === 'function') _dopRender(); } catch (e) {}
   try { if (typeof _d2Render === 'function') _d2Render(); } catch (e) {}
   try { if (typeof _aivUniPintar === 'function') _aivUniPintar(); } catch (e) {}
+  /* ══ LOTE 22 - TAREA 3 - LA CUARTA SUPERFICIE: LA TABLA DE LAS AREAS ══════════════════════
+     Vive en el panel guia de la medicion, que lo pinta `_medEstado`, asi que sin esta linea el
+     circulo de un area se quedaba viejo al editar su campo en la app — que es exactamente el
+     defecto que el lote 19 encontro con la tabla del volumen de la AI, por otra puerta.
+     /!\ NO HAY CIRCULO DE REPINTADO: censado, `_medEstado` no llama a esta funcion. Lo que si
+     llama son `_simpUniPintar` y `_aivUniPintar`, que solo pintan.
+     /!\ Y VA ULTIMA: es la mas cara de las cuatro, asi que las tres de arriba ya repintaron si
+     esta lanza. */
+  try { if (typeof _medEstado === 'function') _medEstado(); } catch (e) {}
 }
 window._medCircRefrescar = _medCircRefrescar;
 
-/* Los campos del informe de los que cuelga algun circulo. Se derivan de los TRES mapas que
-   `_medAppCampo` consulta —no de una cuarta lista— y se arman una sola vez: el oyente de abajo
-   corre en cada tecla de la aplicacion entera y preguntarle a tres objetos por pulsacion seria
-   trabajo por nada. */
+/* Los campos del informe de los que cuelga algun circulo. Se derivan de los CUATRO mapas que
+   `_medAppCampo` consulta —no de una quinta lista— y se arman una sola vez: el oyente de abajo
+   corre en cada tecla de la aplicacion entera y preguntarle a cuatro objetos por pulsacion seria
+   trabajo por nada.
+   /!\ LOTE 22 - TAREA 3: la cuarta es `_MED_APP_DECL`, y sin ella los treinta campos que esa
+   tanda enlazo quedaban fuera de este censo — o sea que editarlos a mano en la app NO repintaba
+   su circulo y el color se quedaba viejo, que es el defecto que el lote 19 ya pago una vez. */
 let _MED_CIRC_IDS = null;
 function _medCircCampoApp(id) {
   if (!id) return false;
@@ -150659,6 +150779,7 @@ function _medCircCampoApp(id) {
     try { if (typeof _D2_BANDA_DE  !== 'undefined') sumar(_D2_BANDA_DE);  } catch (e) {}
     try { if (typeof _DOP_BANDA_DE !== 'undefined') sumar(_DOP_BANDA_DE); } catch (e) {}
     try { sumar(_AIV_APP_DE); } catch (e) {}
+    try { sumar(_MED_APP_DECL); } catch (e) {}
   }
   return !!_MED_CIRC_IDS[id];
 }
@@ -150751,6 +150872,28 @@ function _medCircValDe(campo) {
     try { const B = (typeof _aivVolBi === 'function') ? _aivVolBi() : null;
           return B ? B.ml : null; } catch (e) { return null; }
   }
+  /* LOTE 22 - TAREA 2: las dos monoplanares salen del MISMO dueño que las dibuja, `_aivFilas`,
+     buscando por la ventana declarada. Con una segunda cuenta, el circulo podria cargar al
+     informe un numero distinto del que la fila de al lado muestra. */
+  if (campo === 'aiv.a4c' || campo === 'aiv.a2c') {
+    try {
+      const k = (campo === 'aiv.a4c') ? 'a4c' : 'a2c';
+      const F = (typeof _aivFilas === 'function') ? _aivFilas() : [];
+      const f = F.filter(x => x && x.mono && x.k === k)[0];
+      return f ? f.ml : null;
+    } catch (e) { return null; }
+  }
+  /* LOTE 22 - TAREA 3: el area trazada de esa estructura. Sale de `_medAreas`, que es donde
+     `_medAreaUp` la guarda con su `est`, y se toma LA ULTIMA: volver a trazar es como el medico
+     corrige un contorno, y es el mismo criterio que el panel guia ya usa para publicarla. */
+  if (String(campo).slice(0, 5) === 'area.') {
+    try {
+      const k = String(campo).slice(5);
+      let v = null;
+      (_medAreas || []).forEach(a2 => { if (a2 && a2.est === k && a2.cm2 != null) v = a2.cm2; });
+      return v;
+    } catch (e) { return null; }
+  }
   try { if (typeof _d2Valor === 'function' && _medAppCampo(campo)) {
     const v = _d2Valor(campo); if (v != null) return v; } } catch (e) {}
   try {
@@ -150793,6 +150936,23 @@ window._medCircObservar = _medCircObservar;
    QUE vista salio un numero, y este no salio de ninguna — salio del formulario. */
 function _medCebarDesdeApp() {
   let n = 0;
+  /* ══ LOTE 22 - TAREA 3 - LOS PARES DECLARADOS SE CEBAN TAMBIEN, Y NO ES UN ADORNO ═════════
+     /!\ SIN ESTO LAS TREINTA FILAS NUEVAS NACIAN CON UNA TRAMPA, y es la misma que el lote 19
+     cerro por otra puerta. `_medCircEstado` devuelve `caso:'solo-app'` con `ok:true` —o sea
+     VERDE— cuando el campo del informe tiene un valor y la fila del visor no: tocar ese verde
+     BORRA el campo. Las filas de los dos cajones nunca llegan a ese estado porque se ceban, asi
+     que una fila nueva sin cebar quedaba con el circulo verde al lado de un guion y el primer
+     toque le borraba al medico un dato del informe.
+     Las claves que un cajon no reconoce las descartan sus propias guardas —`_d2Poner` devuelve
+     false y el bucle Doppler mira `hasOwnProperty`—, asi que la union se pasa entera y cada
+     cajon se queda con lo suyo. Las cuatro `area.*` no las reconoce ninguno: un area no se puede
+     cebar sin inventar un contorno, y eso se resuelve donde se dibuja su circulo. */
+  const _union = tabla => {
+    const o = Object.create(null);
+    try { for (const k in tabla) if (tabla[k]) o[k] = tabla[k]; } catch (e) {}
+    try { for (const k in _MED_APP_DECL) if (_MED_APP_DECL[k]) o[k] = _MED_APP_DECL[k]; } catch (e) {}
+    return o;
+  };
   const cebar = (tabla, poner, valor, marcar) => {
     if (!tabla) return;
     for (const campo in tabla) {
@@ -150806,7 +150966,7 @@ function _medCebarDesdeApp() {
   };
   try {
     if (typeof _D2_BANDA_DE !== 'undefined' && typeof _d2Poner === 'function')
-      cebar(_D2_BANDA_DE, _d2Poner, _d2Valor, _d2MarcarOrigen);
+      cebar(_union(_D2_BANDA_DE), _d2Poner, _d2Valor, _d2MarcarOrigen);
   } catch (e) {}
   /* El cajon Doppler no expone un `poner`: su escritura vive dentro de `_dopCapturar`. Se escribe
      por el mismo camino que esa funcion —`hasOwnProperty` y `_dopNormalizar`— y no con una
@@ -150816,7 +150976,8 @@ function _medCebarDesdeApp() {
   try {
     if (typeof _DOP_BANDA_DE !== 'undefined' && typeof _dopEstado === 'function') {
       const E = _dopEstado();
-      for (const campo in _DOP_BANDA_DE) {
+      const _dopUni = _union(_DOP_BANDA_DE);
+      for (const campo in _dopUni) {
         try {
           const q = String(campo).split('.');
           if (!(E[q[0]] && Object.prototype.hasOwnProperty.call(E[q[0]], q[1]))) continue;
@@ -150877,6 +151038,16 @@ function _medTablaHTML(filas, pfx, destino, sueltas) {
     '</tr></thead><tbody>';
   const fila = f => {
     const calc = (f[3] == null);
+    /* ══ LOTE 22 - TAREA 3 - UNA FILA PUEDE TENER PAR EN LA APP Y NO SER EDITABLE ACA ═════════
+       /!\ SON DOS PREGUNTAS DISTINTAS Y HASTA HOY LAS CONTESTABA EL MISMO `f[3]`: «se escribe en
+       este cajon» (de ahi salen «Medir», la ✕ y el numero que se toca) y «tiene par en el
+       informe» (de ahi sale el circulo). Las cuatro filas de AREA son el primer caso en que se
+       separan: se miden con el gesto de Area y NO con un «Medir», asi que no tienen `f[3]` —si lo
+       tuvieran, sus tres botones quedarian cableados a un prefijo sin oyente, o sea muertos— pero
+       si tienen campo en la app y el medico pidio su circulo.
+       `f[9]` es ese par, y SOLO para el circulo. Las filas que no lo pasan —todas las de los dos
+       cajones— no cambian en una sola propiedad. */
+    const _cir = calc ? (f[9] || null) : f[3];
     const marcado = (destino && destino === f[3]) ? 'background:var(--bg3);' : '';
     const bot = (rot, attr, tip) =>
       '<button type="button" class="btn btn-ghost med-fbot" style="padding:0 5px;font-size:10px;" ' +
@@ -150905,7 +151076,7 @@ function _medTablaHTML(filas, pfx, destino, sueltas) {
     /* El VALOR en 17 px y la UNIDAD en 9,5: es el «numeros grandes y letra chica» del pedido, y
        la unidad va DENTRO de la misma celda para no gastar una columna en tres caracteres. */
     /* P13 (TAREA 4, punto b) — el numero NUEVO en rojo cuando no coincide con el informe. */
-    const _cEst = calc ? null : _medCircEstado(f[3], f[1]);
+    const _cEst = _cir ? _medCircEstado(_cir, f[1]) : null;
     const _rojo = !!(_cEst && !_cEst.ok && _cEst.caso === 'difiere');
     /* ══ LOTE 19 - TAREA 5 - UN VALOR QUE ES TEXTO NO ENTRA EN LA COLUMNA DEL NUMERO ═════
        /!\ ACA VIVIA EL RECORTE QUE EL MEDICO REPORTO, Y ESTA CUANTIFICADO. La columna del valor
@@ -150974,12 +151145,18 @@ function _medTablaHTML(filas, pfx, destino, sueltas) {
          Y ahi significa lo que tiene que significar: es el estado de ESTA medida en el informe. */
       '<td style="padding:11px 5px;color:var(--text2);white-space:normal;word-break:break-word;' +
         'line-height:1.25;">' +
-        (calc ? '' : _medCircHTML(f[3], f[1])) + esc(f[0]) + '</td>' +
+        /* /!\ LOTE 22 - TAREA 3 - SIN VALOR MEDIDO NO SE DIBUJA EL CIRCULO DE UNA FILA `f[9]`.
+           Esas filas no se pueden CEBAR desde la app -un area no se reconstruye sin su contorno-
+           asi que con el campo del informe cargado y la fila vacia caerian en `solo-app`, que es
+           VERDE y cuyo toque BORRA el campo: el medico abriria el visor, veria un verde al lado
+           de un guion y el primer toque le sacaria el area del informe. Las filas de los dos
+           cajones si se ceban, asi que no pasan por aca. */
+        ((_cir && (f[3] != null || f[1] != null)) ? _medCircHTML(_cir, f[1]) : '') + esc(f[0]) + '</td>' +
       /* ⚠️ `white-space` PASA A `normal` CUANDO HAY NOTA: con `nowrap` la linea «en la app: 20»
          no puede caer debajo del numero y ensancha la celda, que es `table-layout:fixed` — o sea
          que el numero se recorta en silencio. Sin nota se queda como estaba. */
       (function () {
-        const nota = calc ? '' : _medCircNota(f[3], f[1]);
+        const nota = (_cir && (f[3] != null || f[1] != null)) ? _medCircNota(_cir, f[1]) : '';
         /* LOTE 19 - TAREA 5: con un valor de TEXTO las dos celdas de la derecha son UNA, para
            que el texto entre completo. Con un numero quedan las dos de siempre, intactas. */
         if (!_esNum) {
@@ -160430,47 +160607,48 @@ function _medEstado() {
       if (a && a.cm2 != null && a.est) porEst[a.est] = a.cm2;
       else if (a && a.cm2 != null) sueltas++;
     });
-    let li = '';
-    /* Las dos auriculas siguen publicandose como dos lineas, igual que en MEDIR-2: son dos
-       resultados independientes y no hay nada que derivar de ellos. */
-    _MED_EST_AREA.filter(S => S.m === 'ai' || S.m === 'ad').forEach(S => {
-      const v2 = porEst[S.m];
-      li += '<div style="display:flex;justify-content:space-between;gap:10px;' +
-        (v2 == null ? 'color:var(--text2);' : 'font-weight:600;') + '">' +
-        '<span>' + escHtml(S.nom) + '</span><span>' +
-        (v2 == null ? '—' : escHtml(v2.toFixed(2) + ' cm²')) + '</span></div>';
-    });
-    /* ══ MEDIR-3 — EL VD VA EN TABLA, PORQUE TIENE UNA FILA DERIVADA (bloque D) ════════════════
-       ⚠️ VA POR `_medTablaHTML` Y NO COMO DOS LINEAS MAS: la tercera fila es un DERIVADO de las
-       otras dos, y la unica forma de que se vea como tal —en cursiva, sin botones y diciendolo—
-       es el armador que ya distingue las filas calculadas de las medidas. Con tres lineas
-       sueltas, el FAC se leeria como un tercer numero que alguien midio.
-       ⚠️ LA FILA DEL FAC NO SE DIBUJA HASTA TENER LAS DOS AREAS, que es el pedido literal: un
-       FAC a partir de una sola area no existe, y un «—» en su lugar invita a leerlo como «dio
-       cero». Lo decide `_medFacVD` devolviendo `null`.
-       ⚠️ Y NO SE MUESTRA NINGUN CORTE CLINICO, tambien por pedido: la app ya publica el suyo en
-       la pestaña VD, con su banda y su cita. Dos lugares que gradúen el mismo numero son dos
-       lugares que pueden discrepar. */
+    /* ══ LOTE 22 - TAREA 3 - LAS CUATRO AREAS, EN UNA TABLA Y CON SU CIRCULO ══════════════════
+       /!\ ERAN DOS LINEAS Y UNA TABLA, Y AHORA ES UNA SOLA TABLA. Las dos auriculas se publicaban
+       como dos renglones de texto —«Area de AI … 18,40 cm²»— y el VD en una tabla aparte con su
+       FAC. Un renglon de texto no tiene donde poner un circulo, y la orden pide circulo en las
+       cuatro, asi que las cuatro pasan al MISMO armador que ya dibuja el circulo de las filas de
+       los dos cajones: con dos armadores, el circulo de la AI y el del VD podrian terminar
+       significando cosas distintas.
+       /!\ EL PAR VA EN `f[9]` Y NO EN `f[3]`: estas filas se miden con el gesto de Area y no con
+       un «Medir», asi que no son editables en esta tabla —ver la nota de `_medTablaHTML`—.
+       Conservan su etiqueta «medida» en la celda de acciones, que es la que MEDIR-3 les puso
+       justamente para no llamarlas «calculada».
+       /!\ EL FAC SIGUE SIN CIRCULO, y es la orden literal: «la FAC VD la calcula la app, sin
+       circulo». No lleva `f[9]`, asi que su celda no cambia en nada. */
     const _aD = porEst[_MED_EST_VD_D], _aS = porEst[_MED_EST_VD_S];
-    let tablaVD = '';
-    if (_aD != null || _aS != null) {
-      const fil = [];
-      _MED_EST_AREA.filter(S => S.m === _MED_EST_VD_D || S.m === _MED_EST_VD_S).forEach(S => {
-        const v2 = porEst[S.m];
-        fil.push([S.nom, v2 == null ? null : v2.toFixed(2), 'cm²', null, false, null, null, 'medida']);
-      });
-      const F = _medFacVD(_aD, _aS);
-      if (F) fil.push(['FAC VD (%)', F.fac.toFixed(0), '%', null, false, null, null, 'calculada']);
-      tablaVD = _medTablaHTML(fil, 'vdfac', null) +
-        (F && F.invertido
-          ? '<div style="font-size:9.5px;color:var(--yellow,#fbbf24);margin-top:3px;">' +
-            'El área sistólica salió mayor que la diastólica: revisá que las dos fases no estén invertidas.' +
-            '</div>'
-          : '');
-    }
+    const fil = [];
+    _MED_EST_AREA.forEach(S => {
+      const v2 = porEst[S.m];
+      fil.push([S.nom, v2 == null ? null : v2.toFixed(2), 'cm²', null, false, null, null,
+                'medida', null, 'area.' + S.m]);
+    });
+    /* ⚠️ MEDIR-3 — LA FILA DEL FAC NO SE DIBUJA HASTA TENER LAS DOS AREAS, que es el pedido
+       literal: un FAC a partir de una sola area no existe, y un «—» en su lugar invita a leerlo
+       como «dio cero». Lo decide `_medFacVD` devolviendo `null`.
+       ⚠️ Y NO SE MUESTRA NINGUN CORTE CLINICO, tambien por pedido: la app ya publica el suyo en
+       la pestaña VD, con su banda y su cita. Dos lugares que graduen el mismo numero son dos
+       lugares que pueden discrepar. */
+    const F = _medFacVD(_aD, _aS);
+    if (F) fil.push(['FAC VD (%)', F.fac.toFixed(0), '%', null, false, null, null, 'calculada']);
+    const tablaAreas = _medTablaHTML(fil, 'areas', null) +
+      (F && F.invertido
+        ? '<div style="font-size:9.5px;color:var(--yellow,#fbbf24);margin-top:3px;">' +
+          'El área sistólica salió mayor que la diastólica: revisá que las dos fases no estén invertidas.' +
+          '</div>'
+        : '');
+    /* ⚠️ EL PIE DECIA «No se escribe ningún campo» Y DESDE ESTA TANDA ES FALSO: el circulo de
+       cada fila carga su area al campo del informe. Lo que SIGUE siendo cierto —y es lo que el
+       pie tiene que decir— es que MEDIR no escribe nada: el unico camino al informe es el
+       circulo, con su pregunta, igual que en los dos cajones. */
     txt += '<div style="margin-top:5px;padding-top:5px;border-top:1px solid var(--border);font-size:10.5px;">' +
-      li + tablaVD + '<div style="font-size:9.5px;color:var(--text2);margin-top:3px;">' +
-      'Las dos aurículas se miden en la misma imagen, en A4C. No se escribe ningún campo.' +
+      tablaAreas + '<div style="font-size:9.5px;color:var(--text2);margin-top:3px;">' +
+      'Las dos aurículas se miden en la misma imagen, en A4C. Medir no escribe nada en el ' +
+      'informe: el círculo de cada fila es el que lo carga.' +
       (sueltas ? ' Hay ' + sueltas + ' contorno(s) sin estructura elegida.' : '') +
       '</div></div>';
   }
@@ -164545,7 +164723,7 @@ function _dopNuevo() {
        construccion y no por una lista: `f[3]` de una fila es la ruta dentro de `_dop`, que es lo
        que `dopCorregir` y `dopBorrar` escriben. Pasarlos al informe es MEDIR-4c. */
     mit: { ondaE:null, ondaA:null, ePrimaSept:null, ePrimaLat:null, vmaxIm:null,
-           vtiVm:null, vtiIm:null, gradMedioVm:null, pht:null,
+           vtiVm:null, vtiVmCw:null, vtiIm:null, gradMedioVm:null, pht:null,
            triv:null, tde:null, vmaxAlias:null, pisa:null, vc:null },
     /* ══ MEDIR-5 (B6) — SIETE CAMPOS NUEVOS DE LA TRICUSPIDE ════════════════════════════
        `ondaS` y `trivTdi` son el Doppler tisular del anillo (`s_prime`, «S' tricuspídeo», y
@@ -164869,7 +165047,15 @@ const _DOP_VEL_CMS = { 'mit.ondaE':1, 'mit.ondaA':1, 'mit.ePrimaSept':1, 'mit.eP
 /* Los destinos de VTI que además traen el gradiente medio de la envolvente. El visor lo calcula
    integrando `4v²` en el tiempo —no es `4·(v media)²`, que por Jensen subestima siempre— así
    que se toma el que viene y no se recalcula. */
-const _DOP_VTI_GRADMEDIO = { 'ao.vtiAo':'ao.gradMedio', 'mit.vtiVm':'mit.gradMedioVm',
+/* ══ LOTE 22 - TAREA 3 - EL GRADIENTE MEDIO MITRAL CUELGA DEL VTI **CW**, NO DEL PULSADO ═════
+   /!\ NO ES UN CRITERIO NUEVO: ES ALINEARSE CON EL DUEÑO QUE LA APP YA TIENE. Con el VTI mitral
+   partido en dos filas, hay que decidir de cual de las dos sale el gradiente medio, y la app lo
+   tiene decidido desde antes: `em_gmedio` («G. medio») vive en el MISMO bloque de la estenosis
+   mitral que `em_vtimit` («VTI mitral CW»), y el gradiente medio se obtiene trazando la
+   envolvente del flujo con Doppler CONTINUO. La orden lo dice igual —«continuo para
+   gradientes/continuidad»—.
+   Colgarlo del pulsado dejaria al visor derivando de un trazo del que la app no lo deriva. */
+const _DOP_VTI_GRADMEDIO = { 'ao.vtiAo':'ao.gradMedio', 'mit.vtiVmCw':'mit.gradMedioVm',
   /* MEDIR-5: el VTI diastolico tricuspideo trae su gradiente medio por el mismo camino. */
   'tri.vtiVt':'tri.gradMedioVt' };
 
@@ -165072,8 +165258,16 @@ function _dopDerivados() {
      Un par de campos propios acá sería la segunda entrada del mismo TSVI: el patrón del espesor
      parietal, que este archivo documenta con tres copias. La fila lo DICE, porque si no un AVM
      que depende de dos campos de otra pestaña del cajón se lee como autónomo. */
+  /* ══ LOTE 22 - TAREA 3 - EL DENOMINADOR ES EL VTI **CW**, QUE ES EL QUE LA APP USA ════════
+     /!\ MISMO ARGUMENTO QUE EL GRADIENTE MEDIO, Y ACA ES VERIFICABLE EN EL CODIGO DE LA APP:
+     `calcEM` divide el volumen sistolico del TSVI por **`em_vtimit`** —«VTI mitral CW»— y no por
+     `itv_mitral` —«VTI mitral de entrada, Doppler pulsado»—. Con el VTI partido en dos filas, el
+     visor tenia que elegir, y elegir el pulsado lo dejaba publicando un AVM por continuidad
+     calculado con otro insumo que el AVM por continuidad del informe: dos numeros distintos de
+     la misma magnitud del mismo paciente, en dos pantallas.
+     La orden lo pide con esas palabras: «continuo para gradientes/continuidad». */
   R.avmCont = (typeof _avaContinuidad === 'function')
-    ? _avaContinuidad(A.diam, A.vtiTsvi, M.vtiVm) : null;
+    ? _avaContinuidad(A.diam, A.vtiTsvi, M.vtiVmCw) : null;
 
   /* ── TRICÚSPIDE ───────────────────────────────────────────────────────────────────────── */
   R.gradIt = G(T.vmaxIt);
@@ -165164,7 +165358,7 @@ function _dopSevPHT(pht) {
 const _DOP_HERR = {
   'ao.vmax':'vel', 'ao.vtiAo':'vti', 'ao.vtiTsvi':'vti', 'ao.pht':'tiempo',
   'mit.ondaE':'vel', 'mit.ondaA':'vel', 'mit.ePrimaSept':'vel', 'mit.ePrimaLat':'vel',
-  'mit.vmaxIm':'vel', 'mit.vtiVm':'vti', 'mit.vtiIm':'vti', 'mit.pht':'tiempo',
+  'mit.vmaxIm':'vel', 'mit.vtiVm':'vti', 'mit.vtiVmCw':'vti', 'mit.vtiIm':'vti', 'mit.pht':'tiempo',
   'tri.vmaxIt':'vel', 'tri.vmaxEt':'vel',
   /* El TAP es un TIEMPO de aceleración y la VP una VELOCIDAD: son dos herramientas distintas
      sobre el mismo trazo pulmonar, y el pedido las nombraba así. Cruzarlas daría un número con
@@ -165327,7 +165521,15 @@ const _DOP_ROT = {
   'ao.vmax':'Vmax VAo', 'ao.gradMedio':'Grad Medio', 'ao.vtiAo':'VTI VAo',
   'ao.vtiTsvi':'VTI TSVI', 'ao.diam':'Diam TSVI', 'ao.pht':'THP IAo',
   'mit.ondaE':'Onda E', 'mit.ondaA':'Onda A', 'mit.ePrimaSept':"e' septal",
-  'mit.ePrimaLat':"e' lateral", 'mit.vmaxIm':'Vmax IM', 'mit.vtiVm':'VTI VM',
+  'mit.ePrimaLat':"e' lateral", 'mit.vmaxIm':'Vmax IM',
+  /* ══ LOTE 22 - TAREA 3 - EL VTI MITRAL EN DOS FILAS, CON LA PALABRA QUE LA APP USA ═════════
+     La app tiene DOS campos y los distingue en su propio rotulo: `itv_mitral` es «VTI mitral de
+     entrada - Doppler pulsado» y `em_vtimit` es «VTI mitral CW». Hasta hoy el visor tenia UNA
+     fila, «VTI VM», asi que su circulo tenia que elegir a cual de los dos escribir — y cualquiera
+     de las dos elecciones manda el numero al campo equivocado la mitad de las veces.
+     El rotulo conserva «VTI VM» y agrega la palabra que los separa ALLA, para que el medico
+     reconozca la fila y sepa cual es sin tener que abrir el formulario. */
+  'mit.vtiVm':'VTI VM pulsado', 'mit.vtiVmCw':'VTI VM CW',
   'mit.vtiIm':'VTI IM', 'mit.gradMedioVm':'Grad Medio VM', 'mit.pht':'THP VM',
   'tri.vmaxIt':'Vmax IT', 'tri.vmaxEt':'Vmax ET',
   /* Los dos rotulos de la insuficiencia pulmonar son LOS DE LA APP, palabra por palabra: los
@@ -165585,7 +165787,10 @@ function _dopFilas(modo) {
     L('THP VM',     n(M.pht, 0),          'ms',   'mit.pht',   true);
     L(_DOP_ROT['mit.triv'], n(M.triv, 0), 'ms',   'mit.triv',  true);
     L(_DOP_ROT['mit.tde'],  n(M.tde, 0),  'ms',   'mit.tde',   true);
-    L('VTI VM',     n(M.vtiVm, 1),        'cm',   'mit.vtiVm', true);
+    /* LOTE 22 - TAREA 3: las DOS filas del VTI mitral, juntas y en la misma columna que tenia
+       la unica -«VTI VM, que es un VTI y NO va a la derecha», dice el reparto de arriba-. */
+    L(_DOP_ROT['mit.vtiVm'],   n(M.vtiVm, 1),   'cm', 'mit.vtiVm',   true);
+    L(_DOP_ROT['mit.vtiVmCw'], n(M.vtiVmCw, 1), 'cm', 'mit.vtiVmCw', true);
     L('Grad Medio VM', n(M.gradMedioVm, 1), 'mmHg', 'mit.gradMedioVm', false);
     /* ── Columna 2 de B4: la insuficiencia ── */
     R('Vmax IM',    n(M.vmaxIm, 2),       'm/s',  'mit.vmaxIm', true);
@@ -165602,7 +165807,7 @@ function _dopFilas(modo) {
     /* ⚠️ EL AVM POR CONTINUIDAD DECLARA SUS TRES INSUMOS Y DOS SON AORTICOS, que se miden en otra
        valvula del cajon: con dos vistas abiertas esos planos pueden ser dos pantallas distintas, y
        la marca de origen de la fila sale de esta lista. */
-    if (D.avmCont != null) Lc('AVM por continuidad', n(D.avmCont, 2), 'cm²', null, false, ['ao.diam','ao.vtiTsvi','mit.vtiVm']);
+    if (D.avmCont != null) Lc('AVM por continuidad', n(D.avmCont, 2), 'cm²', null, false, ['ao.diam','ao.vtiTsvi','mit.vtiVmCw']);
     if (D.ea != null) Rc('E/A', n(D.ea, 2), '', null, false, ['mit.ondaE','mit.ondaA']);
     if (D.ee != null) {
       const cual = D.epromCual === 'prom' ? 'prom' : (D.epromCual === 'sept' ? 'septal' : 'lateral');
@@ -166667,6 +166872,14 @@ const _D2_ROT = Object.assign(Object.create(null), {
        esa banda RECHAZA una medición normal — exactamente el modo de falla que la regla describe.
      · `vd.medio` tampoco: es otra dimensión de la misma cavidad y no tiene contrapartida propia.
      · El cayado, la descendente y la abdominal no tienen campo en la app. Sin banda.
+   ⚠️ LOTE 22 - TAREA 3 - ESE ÚLTIMO RENGLÓN ERA FALSO EN DOS DE SUS TRES FILAS, y lo midió el
+   relevamiento (L18-1 y L18-2): `diam_cayado` y `diam_ao_toracica` EXISTEN en el formulario, con
+   su rótulo y su unidad en mm. Lo que no existe es su RANGO en `DCM_RANGO` / `CHM_RANGO`, que es
+   de donde esta tabla saca la banda — y eso es lo único que esta tabla contesta. La abdominal sí
+   sigue sin campo, censado.
+   Las cuatro filas de este bloque —las dos de la aorta y las dos del VD— tienen desde el lote 22
+   su par con el informe, declarado en `_MED_APP_DECL`, y siguen validando con la banda genérica
+   de abajo: el par y la banda son dos preguntas distintas, y ésta no cambia.
    Los espesores SISTÓLICOS sí toman la banda de su diastólico (`siv`, `ppvi`, [3–35] mm): es la
    MISMA magnitud física medida en otro instante del ciclo, y los dos extremos están verificados
    contra los dos casos límite —un septum sistólico de una miocardiopatía hipertrófica queda muy
