@@ -310,7 +310,31 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,46 MB / 200.958 líneas**, medido con `wc -c` y `wc -l` el 2026-12-02 al cierre del **lote 21** (el cine que llegó completo y no se puede reproducir: el cartel, el botón «Convertir para ver» y los dos encabezados de §Q4), sobre el árbol ya sellado: sello **`v20261202-0021`**, md5 **`7653aa17`**.
+  sin frameworks. Hoy **14,51 MB / 201.611 líneas**, medido con `wc -c` y `wc -l` el 2026-12-02 al cierre del **lote 22** (el Simpson LEAN, el volumen de la AI y los treinta y tres pares declarados), sobre el árbol ya sellado: sello **`v20261202-0229`**, md5 **`d085e9a4`**.
+  El diff del lote 22 son **867 líneas agregadas y 214 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `d71119c` **sobre el árbol ya sellado**, de las que **386 son código
+  de verdad**, 466 comentario y 15 en blanco — las 867 cierran exacto, y el filtro lleva el estado
+  del comentario de bloque.
+  Con **CERO** `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, claves y contraseñas
+  nuevos —contados sobre las líneas agregadas y no de memoria—, **CERO** `<input>`, `<select>` y
+  `<textarea>` nuevos, así que **cero campos guardados nuevos** y las **457** columnas quietas
+  **por construcción**, **CERO ids nuevos en el marcado** —el único `id="` que el diff muestra es
+  `eco-build-sello`, que **ya existía** y reaparece porque el sello cambió— y **UN** solo
+  `innerHTML`, el de `_medFilaVistaPoner`, que recibe un marcado armado **sólo con literales de
+  este archivo**, `escHtml` y números: **Semgrep queda en su línea base exacta de 126.**
+  **Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y CERO bandas movidas**: lo
+  que este lote mueve es **dónde se dibuja** un resultado, **qué fila tiene círculo** y **a qué
+  campo del informe lo manda**. La única cosa que entra al formulario es una **opción** de un
+  `select` que ya existía, «Simpson monoplano» en `fevi_met`, que es lo que cierra la **PARADA del
+  lote 17**.
+  ⚠️ **LOS CUATRO IDS QUE EL JS CREA —`cine-simp-fila` y `cine-aiv-fila`, prefijados por vista—
+  NO CAEN EN NINGUNO DE LOS 35 BARRIDOS DESTRUCTIVOS POR SUFIJO O PREFIJO DEL ARCHIVO** (26
+  `id$=` y 9 `id^=`), verificado uno por uno.
+  ⚠️ **POR SEPTUAGÉSIMA SÉPTIMA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se
+  verificó de las dos formas que esta casa manda: `git show d71119c:index.html` da **200.958**
+  líneas, **14.459.221** bytes y el md5 **`7653aa17`**, los tres idénticos a lo que el renglón
+  decía, y el sello del pie coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: 14,46 MB / 200.958 líneas al cierre del **lote 21** (el cine que llegó completo y no se puede reproducir: el cartel, el botón «Convertir para ver» y los dos encabezados de §Q4), sobre el árbol ya sellado: sello **`v20261202-0021`**, md5 **`7653aa17`**.
   El diff del lote 21 son **241 líneas agregadas y 4 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `6ccc86f` **sobre el árbol ya sellado**, de las que **144 son código
   de verdad**, 86 comentario y 11 en blanco — las 241 cierran exacto, y el filtro lleva el estado

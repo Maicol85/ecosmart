@@ -173120,6 +173120,1045 @@ caso('TC-1118', 'Lote 21: la celda de la tira de la vista previa avisa que ese c
   })();
 `);
 
+caso('TC-1119', 'Lote 22 (TAREA 1): el Simpson LEAN -- una fila por vista en su panel, la tabla integrada en el medio con A4C, A2C y Biplano, tres circulos EXCLUSIVOS y sincronizados que escriben VDFVI, VSFVI, FEVI y el metodo, y sin espejo ni tabla duplicada', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const vis = n => { if (!n) return false; if (n.offsetParent === null) return false;
+      const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+    const txt = n => (n ? String(n.textContent || '') : '');
+    const aOrig = window.alert; window.alert = () => {};
+    const _desDesktop = () => { try { const c = g('cine-paneles'); if (!c) return;
+      c.style.removeProperty('flex-direction');
+      Array.prototype.forEach.call(c.children, x => x.style.removeProperty('display'));
+    } catch (e) {} };
+    try {
+      /* DENOMINADOR: contra un arbol anterior el circulo de terna del Simpson no existe, y un
+         acceso pelado tiraria ReferenceError que se lleva el caso entero (la leccion de TC-827). */
+      if (typeof _simpCircEstado !== 'function' || typeof _simpFilaVistaSync !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae el circulo de terna del Simpson', false, 'falta _simpCircEstado']] };
+      const jpg = new Uint8Array([255,216,255,217]);
+      const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
+      const mk = n => ({ nombre:n, cuadros:8,
+        d:{ frags:Array(8).fill(jpg), cols:600, filas:500, msCuadro:40, regiones:REG } });
+      __t.limpiar(); imgVaciar();
+      try { cineCerrar(); } catch (e) {}
+      await esp(300);
+      try { const o = g('cine-ov'); if (o) { o.classList.remove('cine-max'); o.classList.remove('cine-sinpanel'); } } catch (e) {}
+      _desDesktop();
+      await esp(140);
+      __t.set('peso','70'); __t.set('talla','170');
+      const b64 = btoa(String.fromCharCode.apply(null, jpg));
+      const UU = 'estudio-tc1119';
+      const reg = { id:'c-tc1119', uuid:UU, nombre:'A2C-fix', cuadros:8, bytes:9000,
+        tipo:'loop', poster:'data:image/jpeg;base64,' + b64 };
+      const lsO = CeiboCine.listar, inO = CeiboCine.indice, ldO = window._cineLoopDeDisco, imO = CeiboImg.leer;
+      CeiboCine.listar = async () => [reg]; CeiboCine.indice = async () => [reg];
+      window._cineLoopDeDisco = async () => mk('A2C-fix');
+      CeiboImg.leer = async () => [];
+      try { cfgToggleGuardarImagenes(true); } catch (e) {}
+      await esp(160); await imgRestaurar(UU); await esp(240);
+      _cineAbrir([mk('A4C-fix')]);
+      await esp(460);
+      const pA = (_vistaA && _vistaA.pfx) ? _vistaA.pfx : '';
+      if (!_medOn) g(pA + 'cine-medir').click();
+      await esp(300);
+      const pr = vistaBAbrir(); await esp(680);
+      const th = document.querySelector('[data-vpick-i]');
+      if (th) { th.click(); await esp(880); }
+      try { await pr; } catch (e) {}
+      await esp(440);
+      __t.anchoDesktop();
+      try { _vSlotSync(); } catch (e) {}
+      await esp(380);
+      ex.push(['(DENOM A) las dos vistas abiertas y las dos columnas renderizan',
+        !!_vistaB && vis(g(pA + 'cine-col')) && vis(g('b-cine-col')),
+        'B=' + String(!!_vistaB) + ' colA=' + String(vis(g(pA+'cine-col'))) + ' colB=' + String(vis(g('b-cine-col')))]);
+      if (!_vistaB) { _desDesktop(); return { extra: ex }; }
+      const pB = _vistaB.pfx;
+      const aseg = (pfx, h) => { try { _vCon(_vTodas().filter(V => V.pfx === pfx)[0] || _V,
+        () => { if (_medHerr !== h) medHerramienta(h); }); } catch (e) {} };
+      const trazarEn = async (pfx, pts) => {
+        const cv = g(pfx + 'cine-med'); if (!cv) return false;
+        const ac = (x,y) => { const r = cv.getBoundingClientRect();
+          return { clientX: r.left + x*(r.width/cv.width), clientY: r.top + y*(r.height/cv.height) }; };
+        cv.dispatchEvent(new MouseEvent('mousedown', Object.assign({bubbles:true}, ac(pts[0].x,pts[0].y))));
+        for (let i=1;i<pts.length;i++) cv.dispatchEvent(new MouseEvent('mousemove', Object.assign({bubbles:true}, ac(pts[i].x,pts[i].y))));
+        document.dispatchEvent(new MouseEvent('mouseup', {bubbles:true}));
+        await esp(170); return true;
+      };
+      const tri = (W, H) => { const p=[],cx=300,yb=235,x0=cx-W/2,x1=cx+W/2,ya=yb-H,paso=12;
+        const n1=Math.ceil(Math.hypot(W/2,H)/paso);
+        for (let i=0;i<=n1;i++) p.push({x:Math.round(x0+(cx-x0)*i/n1),y:Math.round(yb+(ya-yb)*i/n1)});
+        for (let i=1;i<=n1;i++) p.push({x:Math.round(cx+(x1-cx)*i/n1),y:Math.round(ya+(yb-ya)*i/n1)});
+        return p; };
+      aseg(pA, 'simpson'); await esp(220);
+      await trazarEn(pA, tri(150, 190)); _vCon(_vistaA, () => medSimpsonConfirmar()); await esp(200);
+      await trazarEn(pA, tri(110, 170)); _vCon(_vistaA, () => medSimpsonConfirmar()); await esp(240);
+      aseg(pB, 'simpson'); await esp(220);
+      await trazarEn(pB, tri(140, 185)); _vCon(_vistaB, () => medSimpsonConfirmar()); await esp(200);
+      await trazarEn(pB, tri(100, 165)); _vCon(_vistaB, () => medSimpsonConfirmar()); await esp(300);
+      try { _vBiplanoPintar(); _vSlotSync(); } catch (e) {}
+      await esp(400);
+      const F = _simpFilasVivas();
+      const bip = F.filter(f => !f.mono)[0];
+      ex.push(['(DENOM B) las tres filas existen: A4C, A2C y Biplano',
+        F.length === 3 && !!bip && F.filter(f => f.mono).length === 2,
+        'n=' + F.length + ' rots=' + F.map(f => f.rot).join(',')]);
+      if (F.length !== 3) { _desDesktop(); return { extra: ex }; }
+
+      /* (A) LA DUPLICACION SE FUE: una tabla y el valor del biplano UNA vez */
+      let nt = 0; document.querySelectorAll('#cine-ov table').forEach(t => { if (vis(t)) nt++; });
+      const pat = bip.m.fevi.toFixed(1);
+      let hojas = 0;
+      document.querySelectorAll('#cine-ov div,#cine-ov td,#cine-ov span').forEach(d => {
+        if (!vis(d)) return; if (d.children.length) return;
+        if (txt(d).indexOf(pat) >= 0) hojas++; });
+      ex.push(['(A1) UNA sola tabla visible y el valor del biplano aparece UNA vez',
+        nt === 1 && hojas === 1, 'tablas=' + nt + ' hojas=' + hojas]);
+      ex.push(['(A2) cero espejos del lote 19',
+        document.querySelectorAll('[data-med-res-esp]').length === 0,
+        'esp=' + document.querySelectorAll('[data-med-res-esp]').length]);
+      ex.push(['(A3) la tabla y el resultado viven EN EL MEDIO, al nivel del modal',
+        g('cine-simp-uni') && g('cine-simp-uni').parentElement.id === 'cine-modal' &&
+        g('cine-biplano') && g('cine-biplano').parentElement.id === 'cine-modal',
+        'uni=' + (g('cine-simp-uni') ? g('cine-simp-uni').parentElement.id : '?') +
+        ' bip=' + (g('cine-biplano') ? g('cine-biplano').parentElement.id : '?')]);
+
+      /* (B) CADA PANEL CON SU PROPIA FILA */
+      const fA = g(pA + 'cine-simp-fila'), fB = g(pB + 'cine-simp-fila');
+      ex.push(['(B1) cada panel tiene su fila, en su propia ranura',
+        !!fA && !!fB && fA.parentElement.id === pA + 'cine-der-slot' && fB.parentElement.id === pB + 'cine-der-slot',
+        'A=' + (fA ? fA.parentElement.id : 'NO') + ' B=' + (fB ? fB.parentElement.id : 'NO')]);
+      ex.push(['(B2) ninguna nombra la ventana de la otra',
+        !!fA && !!fB && txt(fA).indexOf('A2C') < 0 && txt(fB).indexOf('A4C') < 0,
+        'A=' + txt(fA).replace(/\\s+/g,' ').slice(0,46) + ' | B=' + txt(fB).replace(/\\s+/g,' ').slice(0,46)]);
+      const cu = Array.prototype.map.call(g('cine-simp-uni').querySelectorAll('[data-simp-circ]'), b => b.getAttribute('data-simp-circ'));
+      ex.push(['(B3) tres circulos en la tabla del medio y uno en cada panel',
+        cu.length === 3 && cu.indexOf('a4c') >= 0 && cu.indexOf('a2c') >= 0 && cu.indexOf('bi') >= 0 &&
+        (fA ? fA.querySelectorAll('[data-simp-circ]').length : 0) === 1 &&
+        (fB ? fB.querySelectorAll('[data-simp-circ]').length : 0) === 1,
+        'uni=' + cu.join(',') + ' pA=' + (fA ? fA.querySelectorAll('[data-simp-circ]').length : 'NO') +
+        ' pB=' + (fB ? fB.querySelectorAll('[data-simp-circ]').length : 'NO')]);
+
+      /* (C) SIN MARCADO AUTOMATICO */
+      const cd = k => g('cine-simp-uni').querySelector('[data-simp-circ="' + k + '"]');
+      ex.push(['(C1) el visor NO toco la app por su cuenta: los tres campos vacios y los tres circulos rojos',
+        __t.val('vdfvi') === '' && __t.val('vsfvi') === '' && __t.val('fevi') === '' &&
+        cd('a4c').getAttribute('aria-pressed') === 'false' &&
+        cd('a2c').getAttribute('aria-pressed') === 'false' &&
+        cd('bi').getAttribute('aria-pressed') === 'false',
+        'vdfvi=' + __t.val('vdfvi') + ' fevi=' + __t.val('fevi') +
+        ' pres=' + cd('a4c').getAttribute('aria-pressed') + '/' + cd('a2c').getAttribute('aria-pressed') + '/' + cd('bi').getAttribute('aria-pressed')]);
+
+      /* (D) MARCAR EL BIPLANO: tres campos y el metodo */
+      cd('bi').click(); await esp(540);
+      const okBi = __t.val('vdfvi') === bip.m.vfd.toFixed(1) && __t.val('vsfvi') === bip.m.vfs.toFixed(1) &&
+                   __t.val('fevi') === bip.m.fevi.toFixed(0) && __t.val('fevi_met') === 'Simpson biplano';
+      ex.push(['(D1) el circulo del biplano escribe VDFVI, VSFVI, FEVI y el metodo «Simpson biplano»',
+        okBi, 'vdfvi=' + __t.val('vdfvi') + ' vsfvi=' + __t.val('vsfvi') + ' fevi=' + __t.val('fevi') +
+        ' met=' + __t.val('fevi_met') + ' (esperado ' + bip.m.vfd.toFixed(1) + '/' + bip.m.vfs.toFixed(1) + '/' + bip.m.fevi.toFixed(0) + ')']);
+      ex.push(['(D2) EXCLUSIVO: el biplano verde y las dos monoplanares rojas',
+        cd('bi').getAttribute('aria-pressed') === 'true' &&
+        cd('a4c').getAttribute('aria-pressed') === 'false' &&
+        cd('a2c').getAttribute('aria-pressed') === 'false',
+        'bi=' + cd('bi').getAttribute('aria-pressed') + ' a4c=' + cd('a4c').getAttribute('aria-pressed') +
+        ' a2c=' + cd('a2c').getAttribute('aria-pressed')]);
+      ex.push(['(D3) el volumen eyectivo NO lleva circulo y la app lo calcula sola',
+        String(__t.val('vauto-vol-lat') || '').length > 0 && __t.val('vol_lat') === '',
+        'vauto=' + __t.val('vauto-vol-lat') + ' manual=' + __t.val('vol_lat')]);
+
+      /* (E) MARCAR LA A4C DESDE SU PANEL: pregunta, escribe monoplano y se da vuelta */
+      const pO = window.preguntaProp; let preg = null;
+      window.preguntaProp = (t, ps) => { preg = String(t) + ' || ' + (ps||[]).join(' | '); return Promise.resolve(true); };
+      const bA = fA ? fA.querySelector('[data-simp-circ]') : null;
+      if (bA) bA.click();
+      await esp(640);
+      window.preguntaProp = pO;
+      const fA4 = F.filter(f => f.mono && f.k === 'a4c')[0];
+      ex.push(['(E1) tocar la A4C con otra terna cargada PREGUNTA, y la pregunta nombra «Simpson monoplano»',
+        !!preg && preg.indexOf('Simpson monoplano') >= 0, 'preg=' + String(preg).slice(0,110)]);
+      ex.push(['(E2) escribe la terna de la A4C y fija el metodo en «Simpson monoplano»',
+        !!fA4 && __t.val('vdfvi') === fA4.m.vfd.toFixed(1) && __t.val('fevi') === fA4.m.fevi.toFixed(0) &&
+        __t.val('fevi_met') === 'Simpson monoplano',
+        'vdfvi=' + __t.val('vdfvi') + ' fevi=' + __t.val('fevi') + ' met=' + __t.val('fevi_met')]);
+      ex.push(['(E3) la exclusividad se da vuelta: la A4C verde y el biplano rojo',
+        cd('a4c').getAttribute('aria-pressed') === 'true' && cd('bi').getAttribute('aria-pressed') === 'false',
+        'a4c=' + cd('a4c').getAttribute('aria-pressed') + ' bi=' + cd('bi').getAttribute('aria-pressed')]);
+      const bA2 = g(pA + 'cine-simp-fila') ? g(pA + 'cine-simp-fila').querySelector('[data-simp-circ]') : null;
+      ex.push(['(E4) SINCRONIZADOS: el circulo del panel y el de la tabla dicen lo mismo',
+        !!bA2 && bA2.getAttribute('aria-pressed') === cd('a4c').getAttribute('aria-pressed'),
+        'panel=' + (bA2 ? bA2.getAttribute('aria-pressed') : 'NO') + ' tabla=' + cd('a4c').getAttribute('aria-pressed')]);
+
+      /* (F) TOCAR EL VERDE: saca los tres y DEJA el metodo (declarado) */
+      cd('a4c').click(); await esp(520);
+      ex.push(['(F1) tocar el verde saca los TRES valores del informe y la fila queda en el visor',
+        __t.val('vdfvi') === '' && __t.val('vsfvi') === '' && __t.val('fevi') === '' &&
+        _simpFilasVivas().filter(f => f.mono && f.k === 'a4c').length === 1,
+        'vdfvi=' + __t.val('vdfvi') + ' fevi=' + __t.val('fevi') +
+        ' filaViva=' + _simpFilasVivas().filter(f => f.mono && f.k === 'a4c').length]);
+      ex.push(['(F2) y el METODO no se toca, que es lo declarado para este gesto',
+        __t.val('fevi_met') === 'Simpson monoplano', 'met=' + __t.val('fevi_met')]);
+
+      /* (G) LO QUE SE RETIRO */
+      ex.push(['(G1) sin el cartel «Es monoplanar», sin los dos botones de integrar y sin su pregunta',
+        txt(g('cine-simp-uni')).indexOf('Es monoplanar') < 0 && !g('cine-biplano-integ') &&
+        !g('cine-simp-integ-u') && txt(g('cine-ov')).indexOf('Integrás la FEVI biplano') < 0,
+        'mono=' + String(txt(g('cine-simp-uni')).indexOf('Es monoplanar') < 0) +
+        ' bInteg=' + String(!g('cine-biplano-integ')) + ' bU=' + String(!g('cine-simp-integ-u'))]);
+      ex.push(['(G2) «Simpson monoplano» es una OPCION de fevi_met y el select sigue siendo UNO',
+        document.querySelectorAll('#fevi_met').length === 1 &&
+        Array.prototype.map.call(g('fevi_met').options, o => o.value).join('|') ===
+          'Simpson biplano|Simpson monoplano|Teicholz|Visual',
+        'n=' + document.querySelectorAll('#fevi_met').length + ' opc=' +
+        Array.prototype.map.call(g('fevi_met').options, o => o.value).join('|')]);
+      /* (H) EL ESTADO MEZCLADO: uno de los tres coincide y los otros dos tienen OTRO numero.
+         /!\ ESTE BLOQUE LO PIDIO EL BARRIDO DE MUTACIONES, no la lectura: ninguna condicion
+         sembraba una coincidencia PARCIAL, asi que la mutacion que pone el circulo en verde con
+         que coincida UNO de los tres sobrevivia -las escenas de arriba tienen los tres vacios o
+         los tres iguales, y ahi «uno» y «los tres» dan lo mismo-. Y al sembrarlo aparecio un
+         hueco de verdad: el camino de «difiere» guardaba SOLO la FEVI, asi que con la FEVI
+         coincidiendo los dos volumenes del informe se pisaban sin preguntar. */
+      {
+        const fM = _simpFilasVivas().filter(x => x.mono)[0];
+        const mM = fM ? fM.m : null;
+        ex.push(['(DENOM H) hay una fila monoplanar completa para sembrar el estado mezclado',
+          !!mM && mM.vfd != null && mM.vfs != null && mM.fevi != null,
+          'hay=' + String(!!mM)]);
+        if (mM) {
+          __t.set('fevi', String(Math.round(mM.fevi)));
+          __t.set('vdfvi', (mM.vfd + 40).toFixed(1));
+          __t.set('vsfvi', (mM.vfs + 30).toFixed(1));
+          await esp(240);
+          const eM = _simpCircEstado(mM);
+          ex.push(['(H1) con UNO de los tres coincidiendo el circulo NO queda verde',
+            !!eM && eM.ok === false && eM.caso === 'difiere',
+            'caso=' + (eM ? eM.caso : 'null') + ' ok=' + (eM ? String(eM.ok) : 'null') +
+            ' fevi=' + __t.val('fevi') + ' vdfvi=' + __t.val('vdfvi')]);
+          ex.push(['(DENOM H2) y la FEVI del informe SI coincide con la de la fila',
+            Math.abs(parseFloat(__t.val('fevi')) - Math.round(mM.fevi)) < 0.01,
+            'campo=' + __t.val('fevi') + ' fila=' + Math.round(mM.fevi)]);
+          ex.push(['(H2) y la lista de lo que difiere nombra los DOS volumenes',
+            !!eM && eM.difieren.length === 2 &&
+            eM.difieren.join(' ').indexOf('VFD') >= 0 && eM.difieren.join(' ').indexOf('VFS') >= 0,
+            'dif=' + (eM ? eM.difieren.join(' · ') : 'null')]);
+          /* el gesto: PREGUNTA nombrando lo que el informe ya tiene, y un NO no toca nada */
+          try { _simpUniPintar(); } catch (x) {}
+          await esp(200);
+          let ped = null;
+          const poM = window.preguntaProp;
+          window.preguntaProp = (t2, ps) => { ped = { t: t2, ps: (ps || []).join(' ') };
+            return Promise.resolve(false); };
+          const bM = g('cine-simp-uni')
+            ? g('cine-simp-uni').querySelector('[data-simp-circ="' + (fM.k || '') + '"]') : null;
+          const pM = bM ? bM.getAttribute('aria-pressed') : null;
+          if (bM) { bM.click(); await esp(600); }
+          window.preguntaProp = poM;
+          ex.push(['(H3) el circulo se dibuja ROJO en ese estado',
+            pM === 'false', 'pressed=' + String(pM)]);
+          ex.push(['(H4) tocarlo PREGUNTA, nombrando lo que el informe ya tiene',
+            !!ped && ped.ps.indexOf('VFD ' + (mM.vfd + 40).toFixed(1)) >= 0 &&
+            ped.ps.indexOf('VFS ' + (mM.vfs + 30).toFixed(1)) >= 0,
+            'preg=' + (ped ? (ped.t + ' | ' + ped.ps).slice(0, 110) : 'NO PREGUNTO')]);
+          ex.push(['(H5) y diciendo NO los tres campos del informe quedan como estaban',
+            Math.abs(parseFloat(__t.val('vdfvi')) - (mM.vfd + 40)) < 0.06 &&
+            Math.abs(parseFloat(__t.val('vsfvi')) - (mM.vfs + 30)) < 0.06 &&
+            Math.abs(parseFloat(__t.val('fevi')) - Math.round(mM.fevi)) < 0.01,
+            'vdfvi=' + __t.val('vdfvi') + ' vsfvi=' + __t.val('vsfvi') + ' fevi=' + __t.val('fevi')]);
+          /* CONTROL: con los tres VACIOS no pregunta nada -no hay valor que reemplazar- */
+          __t.set('fevi', ''); __t.set('vdfvi', ''); __t.set('vsfvi', '');
+          await esp(220);
+          let ped2 = null;
+          const poM2 = window.preguntaProp;
+          window.preguntaProp = (t2, ps) => { ped2 = true; return Promise.resolve(false); };
+          try { _simpUniPintar(); } catch (x) {}
+          await esp(180);
+          const bM2 = g('cine-simp-uni')
+            ? g('cine-simp-uni').querySelector('[data-simp-circ="' + (fM.k || '') + '"]') : null;
+          if (bM2) { bM2.click(); await esp(600); }
+          window.preguntaProp = poM2;
+          ex.push(['(H6) CONTROL: con los tres vacios NO pregunta y escribe los tres',
+            ped2 === null && Math.abs(parseFloat(__t.val('vdfvi')) - mM.vfd) < 0.06 &&
+            Math.abs(parseFloat(__t.val('fevi')) - Math.round(mM.fevi)) < 0.01,
+            'preg=' + String(ped2 !== null) + ' vdfvi=' + __t.val('vdfvi') + ' fevi=' + __t.val('fevi')]);
+        }
+      }
+
+      try { CeiboCine.listar = lsO; CeiboCine.indice = inO; window._cineLoopDeDisco = ldO; CeiboImg.leer = imO; } catch (e) {}
+    } catch (e) {
+      ex.push(['sin excepciones', false, String(e && e.message || e).slice(0, 150)]);
+    } finally { window.alert = aOrig; _desDesktop(); try { cineCerrar(); } catch (e) {} }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1120', 'Lote 22 (TAREA 2): el volumen de la AI con tres circulos -- A4C, A2C y Biplano a un UNICO campo, exclusivos y sincronizados, el indexado sin circulo, una fila por panel y la fila de una sola ventana con su circulo', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const vis = n => { if (!n) return false; if (n.offsetParent === null) return false;
+      const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+    const txt = n => (n ? String(n.textContent || '') : '');
+    const aOrig = window.alert; window.alert = () => {};
+    const _desDesktop = () => { try { const c = g('cine-paneles'); if (!c) return;
+      c.style.removeProperty('flex-direction');
+      Array.prototype.forEach.call(c.children, x => x.style.removeProperty('display'));
+    } catch (e) {} };
+    try {
+      if (typeof _aivFilaVistaSync !== 'function' || typeof _AIV_APP_DE === 'undefined')
+        return { extra: [['DENOMINADOR: este arbol trae la fila por vista del volumen de la AI', false, 'falta _aivFilaVistaSync']] };
+      ex.push(['(DENOM 0) las tres claves de la AI apuntan al MISMO campo del informe',
+        _medAppCampo('aiv.a4c') === 'ai_vol' && _medAppCampo('aiv.a2c') === 'ai_vol' &&
+        _medAppCampo('aiv.bi') === 'ai_vol',
+        'a4c=' + _medAppCampo('aiv.a4c') + ' a2c=' + _medAppCampo('aiv.a2c') + ' bi=' + _medAppCampo('aiv.bi')]);
+      const jpg = new Uint8Array([255,216,255,217]);
+      const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
+      const mk = n => ({ nombre:n, cuadros:8,
+        d:{ frags:Array(8).fill(jpg), cols:600, filas:500, msCuadro:40, regiones:REG } });
+      __t.limpiar(); imgVaciar();
+      try { cineCerrar(); } catch (e) {}
+      await esp(300);
+      try { const o = g('cine-ov'); if (o) { o.classList.remove('cine-max'); o.classList.remove('cine-sinpanel'); } } catch (e) {}
+      _desDesktop(); await esp(140);
+      __t.set('peso','70'); __t.set('talla','170');
+      const b64 = btoa(String.fromCharCode.apply(null, jpg));
+      const UU = 'estudio-tc1120';
+      const reg = { id:'c-tc1120', uuid:UU, nombre:'A2C-fix', cuadros:8, bytes:9000,
+        tipo:'loop', poster:'data:image/jpeg;base64,' + b64 };
+      const lsO = CeiboCine.listar, inO = CeiboCine.indice, ldO = window._cineLoopDeDisco, imO = CeiboImg.leer;
+      CeiboCine.listar = async () => [reg]; CeiboCine.indice = async () => [reg];
+      window._cineLoopDeDisco = async () => mk('A2C-fix');
+      CeiboImg.leer = async () => [];
+      try { cfgToggleGuardarImagenes(true); } catch (e) {}
+      await esp(160); await imgRestaurar(UU); await esp(240);
+      _cineAbrir([mk('A4C-fix')]);
+      await esp(460);
+      const pA = (_vistaA && _vistaA.pfx) ? _vistaA.pfx : '';
+      if (!_medOn) g(pA + 'cine-medir').click();
+      await esp(300);
+      const pr = vistaBAbrir(); await esp(680);
+      const th = document.querySelector('[data-vpick-i]');
+      if (th) { th.click(); await esp(880); }
+      try { await pr; } catch (e) {}
+      await esp(440);
+      __t.anchoDesktop();
+      try { _vSlotSync(); } catch (e) {}
+      await esp(380);
+      ex.push(['(DENOM A) las dos vistas abiertas', !!_vistaB, 'B=' + String(!!_vistaB)]);
+      if (!_vistaB) { _desDesktop(); return { extra: ex }; }
+      const pB = _vistaB.pfx;
+      const aseg = (pfx, h) => { try { _vCon(_vTodas().filter(V => V.pfx === pfx)[0] || _V,
+        () => { if (_medHerr !== h) medHerramienta(h); }); } catch (e) {} };
+      const trazarEn = async (pfx, pts) => {
+        const cv = g(pfx + 'cine-med'); if (!cv) return false;
+        const ac = (x,y) => { const r = cv.getBoundingClientRect();
+          return { clientX: r.left + x*(r.width/cv.width), clientY: r.top + y*(r.height/cv.height) }; };
+        cv.dispatchEvent(new MouseEvent('mousedown', Object.assign({bubbles:true}, ac(pts[0].x,pts[0].y))));
+        for (let i=1;i<pts.length;i++) cv.dispatchEvent(new MouseEvent('mousemove', Object.assign({bubbles:true}, ac(pts[i].x,pts[i].y))));
+        document.dispatchEvent(new MouseEvent('mouseup', {bubbles:true}));
+        await esp(170); return true;
+      };
+      const tri = (W, H) => { const p=[],cx=300,yb=235,x0=cx-W/2,x1=cx+W/2,ya=yb-H,paso=12;
+        const n1=Math.ceil(Math.hypot(W/2,H)/paso);
+        for (let i=0;i<=n1;i++) p.push({x:Math.round(x0+(cx-x0)*i/n1),y:Math.round(yb+(ya-yb)*i/n1)});
+        for (let i=1;i<=n1;i++) p.push({x:Math.round(cx+(x1-cx)*i/n1),y:Math.round(ya+(yb-ya)*i/n1)});
+        return p; };
+
+      /* (A) UNA ventana: su fila, CON su circulo, y la pantalla diciendo que falta la otra.
+         /!\ (A1) y (A2) ESTAN INVERTIDAS respecto de la primera version de este caso, y el motivo
+         esta medido: afirmaban que con una sola ventana la fila sale SIN circulo, que es lo que el
+         guardia del parcial hacia. Ese guardia se justificaba con «es el mismo criterio que el
+         del Simpson» y era FALSO -el parcial del Simpson es un par con una sola fase, donde no hay
+         numero que cargar; aca el volumen monoplano de esa ventana esta COMPLETO-, y medido en el
+         navegador la fila del Simpson con una sola vista sale CON su circulo. La orden pide «mismo
+         patron que Simpson» justo para el caso de una sola apical trazable. Hoy el caso exige el
+         circulo EN LAS DOS superficies y que el texto siga avisando: falla por los dos lados. */
+      aseg(pA, 'aivol'); await esp(240);
+      await trazarEn(pA, tri(150, 180)); _vCon(_vistaA, () => medAivConfirmar()); await esp(320);
+      try { _aivUniPintar(); _aivFilaVistaSync(); _vSlotSync(); } catch (e) {}
+      await esp(320);
+      const F1 = _aivFilas();
+      const cU1 = g('cine-aiv-uni')
+        ? g('cine-aiv-uni').querySelectorAll('[data-med-circ^="aiv."]').length : 0;
+      const cP1 = g(pA + 'cine-aiv-fila')
+        ? g(pA + 'cine-aiv-fila').querySelectorAll('[data-med-circ^="aiv."]').length : 0;
+      ex.push(['(A1) con UNA ventana su fila LLEVA circulo, en la tabla Y en su panel',
+        F1.length === 1 && !!F1[0].parcial && cU1 === 1 && cP1 === 1,
+        'n=' + F1.length + ' parcial=' + String(!!(F1[0] && F1[0].parcial)) +
+        ' circTabla=' + cU1 + ' circPanel=' + cP1]);
+      ex.push(['(A2) y la pantalla igual avisa que falta la otra ventana apical',
+        txt(g(pA + 'cine-aiv-fila')).indexOf('parcial') >= 0 &&
+        txt(g(pA + 'cine-aiv-fila')).indexOf('falta la otra ventana apical') >= 0,
+        'panel=' + txt(g(pA + 'cine-aiv-fila')).replace(/\s+/g,' ').slice(0,80)]);
+      /* y ese circulo CARGA el volumen monoplano, que es para lo que esta */
+      const bU1 = g('cine-aiv-uni')
+        ? g('cine-aiv-uni').querySelector('[data-med-circ^="aiv."]') : null;
+      const mlU1 = F1.length ? +F1[0].ml.toFixed(1) : null;
+      if (bU1) { bU1.click(); await esp(520); }
+      const vU1 = String((g('ai_vol') || {}).value || '');
+      ex.push(['(A3) y tocarlo carga ESE volumen en el campo del informe',
+        !!bU1 && mlU1 != null && Math.abs(parseFloat(vU1) - mlU1) < 0.15,
+        'fila=' + mlU1 + ' campo=' + vU1]);
+      { const e2 = g('ai_vol'); if (e2) { e2.value = '';
+          e2.dispatchEvent(new Event('input', { bubbles:true }));
+          e2.dispatchEvent(new Event('change', { bubbles:true })); } }
+      await esp(200);
+
+      /* (B) la OTRA ventana en la vista B: biplano y tres circulos */
+      aseg(pB, 'aivol'); await esp(240);
+      _vCon(_vistaB, () => { try { medAivVentana('a2c'); } catch (e) {} });
+      await esp(220);
+      await trazarEn(pB, tri(130, 170)); _vCon(_vistaB, () => medAivConfirmar()); await esp(320);
+      try { _aivUniPintar(); _vSlotSync(); } catch (e) {}
+      await esp(380);
+      const F = _aivFilas();
+      const bi = F.filter(f => !f.mono)[0];
+      ex.push(['(DENOM B) tres filas: A4C, A2C y Biplano, ninguna parcial',
+        F.length === 3 && !!bi && !F.some(f => f.parcial),
+        'n=' + F.length + ' rots=' + F.map(f => f.rot).join(',')]);
+      if (F.length !== 3) { _desDesktop(); return { extra: ex }; }
+      const cu = Array.prototype.map.call(
+        g('cine-aiv-uni').querySelectorAll('[data-med-circ^="aiv."]'), b => b.getAttribute('data-med-circ'));
+      ex.push(['(B1) tres circulos en la tabla y uno en cada panel',
+        cu.length === 3 &&
+        (g(pA+'cine-aiv-fila') ? g(pA+'cine-aiv-fila').querySelectorAll('[data-med-circ]').length : 0) === 1 &&
+        (g(pB+'cine-aiv-fila') ? g(pB+'cine-aiv-fila').querySelectorAll('[data-med-circ]').length : 0) === 1,
+        'uni=' + cu.join(',')]);
+      ex.push(['(B2) tantos circulos como FILAS: el indexado no lleva uno',
+        g('cine-aiv-uni').querySelectorAll('tbody tr').length === 3 &&
+        g('cine-aiv-uni').querySelectorAll('tbody [data-med-circ]').length === 3,
+        'filas=' + g('cine-aiv-uni').querySelectorAll('tbody tr').length +
+        ' circ=' + g('cine-aiv-uni').querySelectorAll('tbody [data-med-circ]').length]);
+      ex.push(['(B3) la tabla vive en el medio y no hay espejo',
+        g('cine-aiv-uni').parentElement.id === 'cine-modal' &&
+        document.querySelectorAll('[data-med-res-esp]').length === 0,
+        'padre=' + g('cine-aiv-uni').parentElement.id +
+        ' esp=' + document.querySelectorAll('[data-med-res-esp]').length]);
+      const cd = k => g('cine-aiv-uni').querySelector('[data-med-circ="aiv.' + k + '"]');
+      ex.push(['(C1) sin marcado automatico: el campo vacio y los tres rojos',
+        __t.val('ai_vol') === '' && cd('a4c').getAttribute('aria-pressed') === 'false' &&
+        cd('a2c').getAttribute('aria-pressed') === 'false' && cd('bi').getAttribute('aria-pressed') === 'false',
+        'ai_vol=' + __t.val('ai_vol')]);
+      cd('bi').click(); await esp(540);
+      ex.push(['(D1) el circulo del biplano carga su volumen y deja las otras dos en rojo',
+        __t.val('ai_vol') === bi.ml.toFixed(1) && cd('bi').getAttribute('aria-pressed') === 'true' &&
+        cd('a4c').getAttribute('aria-pressed') === 'false' && cd('a2c').getAttribute('aria-pressed') === 'false',
+        'ai_vol=' + __t.val('ai_vol') + ' esperado=' + bi.ml.toFixed(1) +
+        ' pres=' + cd('bi').getAttribute('aria-pressed') + '/' + cd('a4c').getAttribute('aria-pressed')]);
+      const pO = window.preguntaProp; let preg = null;
+      window.preguntaProp = (t, ps) => { preg = String(t) + ' || ' + (ps||[]).join(' | '); return Promise.resolve(true); };
+      const bpa = g(pA + 'cine-aiv-fila') ? g(pA + 'cine-aiv-fila').querySelector('[data-med-circ]') : null;
+      if (bpa) bpa.click();
+      await esp(640);
+      window.preguntaProp = pO;
+      const f4 = F.filter(f => f.k === 'a4c')[0];
+      ex.push(['(E1) tocar la A4C desde SU panel pregunta nombrando el CAMPO y no la fila',
+        !!preg && preg.indexOf('Volumen AI =') >= 0 && preg.indexOf('Volumen AI (A4C) =') < 0,
+        'preg=' + String(preg).slice(0,110)]);
+      ex.push(['(E2) escribe su volumen y da vuelta la exclusividad',
+        !!f4 && __t.val('ai_vol') === f4.ml.toFixed(1) &&
+        cd('a4c').getAttribute('aria-pressed') === 'true' && cd('bi').getAttribute('aria-pressed') === 'false',
+        'ai_vol=' + __t.val('ai_vol') + ' esperado=' + (f4 ? f4.ml.toFixed(1) : '?') +
+        ' pres=' + cd('a4c').getAttribute('aria-pressed') + '/' + cd('bi').getAttribute('aria-pressed')]);
+      const bpa2 = g(pA + 'cine-aiv-fila') ? g(pA + 'cine-aiv-fila').querySelector('[data-med-circ]') : null;
+      ex.push(['(E3) sincronizados: el circulo del panel y el de la tabla dicen lo mismo',
+        !!bpa2 && bpa2.getAttribute('aria-pressed') === cd('a4c').getAttribute('aria-pressed'),
+        'panel=' + (bpa2 ? bpa2.getAttribute('aria-pressed') : 'NO') + ' tabla=' + cd('a4c').getAttribute('aria-pressed')]);
+      cd('a4c').click(); await esp(520);
+      ex.push(['(F1) tocar el verde lo saca del informe y la fila queda en el visor',
+        __t.val('ai_vol') === '' && _aivFilas().some(f => f.k === 'a4c'),
+        'ai_vol=' + __t.val('ai_vol') + ' filaSigue=' + String(_aivFilas().some(f => f.k === 'a4c'))]);
+      try { CeiboCine.listar = lsO; CeiboCine.indice = inO; window._cineLoopDeDisco = ldO; CeiboImg.leer = imO; } catch (e) {}
+    } catch (e) {
+      ex.push(['sin excepciones', false, String(e && e.message || e).slice(0, 150)]);
+    } finally { window.alert = aOrig; _desDesktop(); try { cineCerrar(); } catch (e) {} }
+    return { extra: ex };
+  })();
+`);
+caso('TC-1121', 'Lote 22 (TAREA 3): los pares que el medico declaro -- un circulo de cada grupo (aorta 2D, VD 2D, mitral, aortica, tricuspide, pulmonar y FC), con su campo existente, su unidad verificada y el cebado desde la app en los dos sentidos', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const aOrig = window.alert; window.alert = () => {};
+    try {
+      if (typeof _MED_APP_DECL === 'undefined')
+        return { extra: [['DENOMINADOR: este arbol trae el mapa de pares declarados', false, 'falta _MED_APP_DECL']] };
+      /* (A) EL MAPA: cada campo EXISTE y cada par RESUELVE por el dueño unico */
+      const faltan = [], noResuelven = [];
+      Object.keys(_MED_APP_DECL).forEach(k => {
+        const id = _MED_APP_DECL[k];
+        if (!g(id)) faltan.push(k + '->' + id);
+        if (_medAppCampo(k) !== id) noResuelven.push(k);
+      });
+      ex.push(['(A1) los campos de los 33 pares declarados EXISTEN en el formulario',
+        Object.keys(_MED_APP_DECL).length === 33 && faltan.length === 0,
+        'n=' + Object.keys(_MED_APP_DECL).length + ' faltan=' + (faltan.join(',') || 'ninguno')]);
+      ex.push(['(A2) los 33 resuelven por el dueno unico _medAppCampo',
+        noResuelven.length === 0, 'noResuelven=' + (noResuelven.join(',') || 'ninguno')]);
+      /* (A3) NINGUNA de las tres fuentes viejas cambio de campo */
+      const pisados = [];
+      [['D2', typeof _D2_BANDA_DE !== 'undefined' ? _D2_BANDA_DE : null],
+       ['DOP', typeof _DOP_BANDA_DE !== 'undefined' ? _DOP_BANDA_DE : null],
+       ['AIV', _AIV_APP_DE]].forEach(par => {
+        const t = par[1]; if (!t) return;
+        for (const k in t) if (_medAppCampo(k) !== t[k]) pisados.push(par[0] + ':' + k);
+      });
+      ex.push(['(A3) ninguna de las tres fuentes anteriores quedo pisada por la nueva',
+        pisados.length === 0, 'pisados=' + (pisados.join(',') || 'ninguno')]);
+      /* (A4) la Vmax ET queda SIN par, declarada: el visor en m/s y el campo en cm/s */
+      ex.push(['(A4) la Vmax ET sigue SIN circulo, porque las unidades no coinciden',
+        _medAppCampo('tri.vmaxEt') === null, 'par=' + String(_medAppCampo('tri.vmaxEt'))]);
+      /* (A5) los campos nuevos entran al censo del oyente que repinta el color */
+      ex.push(['(A5) los campos nuevos entran al censo que repinta el circulo al editarlos a mano',
+        _medCircCampoApp('diam_cayado') && _medCircCampoApp('et_thp') &&
+        _medCircCampoApp('ai_area') && _medCircCampoApp('ip_vtd'),
+        'cayado=' + String(!!_medCircCampoApp('diam_cayado')) + ' etThp=' + String(!!_medCircCampoApp('et_thp')) +
+        ' aiArea=' + String(!!_medCircCampoApp('ai_area')) + ' ipVtd=' + String(!!_medCircCampoApp('ip_vtd'))]);
+
+      /* (B) EL CEBADO: lo que el campo tiene llega a la fila al abrir el visor */
+      const jpg = new Uint8Array([255,216,255,217]);
+      const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
+      const mk = n => ({ nombre:n, cuadros:8,
+        d:{ frags:Array(8).fill(jpg), cols:600, filas:500, msCuadro:40, regiones:REG } });
+      __t.limpiar(); imgVaciar();
+      try { cineCerrar(); } catch (e) {}
+      await esp(300);
+      try { const o = g('cine-ov'); if (o) { o.classList.remove('cine-max'); o.classList.remove('cine-sinpanel'); } } catch (e) {}
+      await esp(140);
+      __t.set('diam_cayado','28'); __t.set('vd_mid','33'); __t.set('thp','55');
+      __t.set('et_thp','210'); __t.set('ip_vmax','2.4'); __t.set('ao_fc','72');
+      __t.set('gmedio_ao','18');
+      await esp(200);
+      _cineAbrir([mk('A4C-fix')]);
+      await esp(460);
+      const pA = (_vistaA && _vistaA.pfx) ? _vistaA.pfx : '';
+      if (!_medOn) g(pA + 'cine-medir').click();
+      await esp(320);
+      const E = _dopEstado();
+      ex.push(['(B1) el cebado trae a la fila el cayado y el VD medio del formulario (2D)',
+        _d2Valor('ao.cayado') === 28 && _d2Valor('vd.medio') === 33,
+        'cayado=' + _d2Valor('ao.cayado') + ' vdMedio=' + _d2Valor('vd.medio')]);
+      ex.push(['(B2) y los del cajon Doppler: THP mitral, THP tricuspideo, Vmax IP, gradiente medio Ao y FC',
+        E.mit.pht === 55 && E.tri.thpVt === 210 && E.pul.vmaxIp === 2.4 &&
+        E.ao.gradMedio === 18 && E.gen.fc === 72,
+        'thp=' + E.mit.pht + ' etThp=' + E.tri.thpVt + ' ipVmax=' + E.pul.vmaxIp +
+        ' gmedioAo=' + E.ao.gradMedio + ' fc=' + E.gen.fc]);
+
+      /* (C) UN CIRCULO DE CADA GRUPO, dibujado y funcionando */
+      const circs = cont => Array.prototype.map.call(
+        document.querySelectorAll('#cine-ov [data-med-circ]'), b => b.getAttribute('data-med-circ'));
+      _vCon(_vistaA, () => { medHerramienta('dist'); d2Modo('ao'); }); await esp(260);
+      const cAo = circs();
+      ex.push(['(C1) 2D aorta: el cayado y la toracica descendente llevan circulo',
+        cAo.indexOf('ao.cayado') >= 0 && cAo.indexOf('ao.descend') >= 0, 'circ=' + cAo.join(',')]);
+      _vCon(_vistaA, () => { d2Modo('vd'); }); await esp(240);
+      const cVd = circs();
+      ex.push(['(C2) 2D VD: el medio y el longitudinal llevan circulo',
+        cVd.indexOf('vd.medio') >= 0 && cVd.indexOf('vd.longit') >= 0, 'circ=' + cVd.join(',')]);
+      _vCon(_vistaA, () => { medHerramienta('vel'); dopModo('mit'); }); await esp(260);
+      const cMit = circs();
+      ex.push(['(C3) mitral: THP, TRIV, TDE, gradiente medio, Vmax IM, VTI IM, aliasing, PISA y vena contracta',
+        ['mit.pht','mit.triv','mit.tde','mit.gradMedioVm','mit.vmaxIm','mit.vtiIm',
+         'mit.vmaxAlias','mit.pisa','mit.vc'].every(k => cMit.indexOf(k) >= 0),
+        'circ=' + cMit.join(',')]);
+      _vCon(_vistaA, () => { dopModo('ao'); }); await esp(240);
+      const cAoD = circs();
+      ex.push(['(C4) aortica: gradiente medio, VTI VAo, diametro del jet y vena contracta',
+        ['ao.gradMedio','ao.vtiAo','ao.jetDiam','ao.vc'].every(k => cAoD.indexOf(k) >= 0),
+        'circ=' + cAoD.join(',')]);
+      _vCon(_vistaA, () => { dopModo('tri'); }); await esp(240);
+      const cTri = circs();
+      ex.push(['(C5) tricuspide: S, TRIV tisular, VTI diastolico, gradiente medio, THP y diametro de la VCI; la Vmax ET SIN circulo',
+        ['tri.ondaS','tri.trivTdi','tri.vtiVt','tri.gradMedioVt','tri.thpVt','tri.vciDiam']
+          .every(k => cTri.indexOf(k) >= 0) && cTri.indexOf('tri.vmaxEt') < 0,
+        'circ=' + cTri.join(',')]);
+      _vCon(_vistaA, () => { dopModo('pul'); }); await esp(240);
+      const cPul = circs();
+      ex.push(['(C6) pulmonar: TAP y las dos velocidades de la insuficiencia',
+        ['pul.tap','pul.vmaxIp','pul.vmaxIpTd'].every(k => cPul.indexOf(k) >= 0), 'circ=' + cPul.join(',')]);
+      ex.push(['(C7) y la FC lleva circulo en cualquiera de las tablas',
+        cPul.indexOf('gen.fc') >= 0 && cMit.indexOf('gen.fc') >= 0 && cAo.indexOf('gen.fc') >= 0,
+        'pul=' + String(cPul.indexOf('gen.fc') >= 0) + ' mit=' + String(cMit.indexOf('gen.fc') >= 0)]);
+
+      /* (D) UN CIRCULO NUEVO ESCRIBE SU CAMPO Y NO TOCA NINGUN OTRO */
+      __t.set('et_thp','');
+      await esp(200);
+      _vCon(_vistaA, () => { dopModo('tri'); }); await esp(240);
+      const antes = { thp: __t.val('thp'), cayado: __t.val('diam_cayado'), fc: __t.val('ao_fc') };
+      await medCircTocar('tri.thpVt', false);
+      await esp(420);
+      ex.push(['(D1) tocar el circulo del THP tricuspideo carga SU campo y no toca los otros',
+        __t.val('et_thp') === '210.0' && __t.val('thp') === antes.thp &&
+        __t.val('diam_cayado') === antes.cayado && __t.val('ao_fc') === antes.fc,
+        'etThp=' + __t.val('et_thp') + ' thp=' + __t.val('thp') + ' cayado=' + __t.val('diam_cayado')]);
+      /* (D2) CONTROL NEGATIVO: una fila de clase D sigue SIN circulo y no se le invento campo */
+      _vCon(_vistaA, () => { medHerramienta('dist'); d2Modo('vi'); }); await esp(260);
+      const cVi = circs();
+      ex.push(['(D2) CONTROL: los espesores sistolicos y la aorta abdominal siguen sin circulo y sin campo',
+        cVi.indexOf('vi.sivs') < 0 && cVi.indexOf('vi.pps') < 0 &&
+        _medAppCampo('vi.sivs') === null && _medAppCampo('vi.pps') === null &&
+        _medAppCampo('ao.abdominal') === null,
+        'sivs=' + String(cVi.indexOf('vi.sivs') < 0) + ' par=' + String(_medAppCampo('vi.sivs'))]);
+    } catch (e) {
+      ex.push(['sin excepciones', false, String(e && e.message || e).slice(0, 150)]);
+    } finally { window.alert = aOrig; try { cineCerrar(); } catch (e) {} }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1122', 'Lote 22 (TAREA 3): las cuatro areas en UNA tabla con su circulo -- AI, AD y las dos fases del VD, el FAC calculado y SIN circulo, cero botones de medir en esas filas y sin circulo mientras no haya area trazada', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const aOrig = window.alert; window.alert = () => {};
+    try {
+      if (typeof _MED_APP_DECL === 'undefined' || !_MED_APP_DECL['area.ai'])
+        return { extra: [['DENOMINADOR: este arbol declara el par de las cuatro areas', false, 'falta area.ai']] };
+      ex.push(['(DENOM 0) los cuatro pares de area apuntan a los campos del formulario',
+        _medAppCampo('area.ai') === 'ai_area' && _medAppCampo('area.ad') === 'ad_area' &&
+        _medAppCampo('area.vdd') === 'vd_area_d' && _medAppCampo('area.vds') === 'vd_area_s',
+        'ai=' + _medAppCampo('area.ai') + ' ad=' + _medAppCampo('area.ad') +
+        ' vdd=' + _medAppCampo('area.vdd') + ' vds=' + _medAppCampo('area.vds')]);
+      const jpg = new Uint8Array([255,216,255,217]);
+      const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
+      const mk = n => ({ nombre:n, cuadros:8,
+        d:{ frags:Array(8).fill(jpg), cols:600, filas:500, msCuadro:40, regiones:REG } });
+      __t.limpiar(); imgVaciar();
+      try { cineCerrar(); } catch (e) {}
+      await esp(300);
+      try { const o = g('cine-ov'); if (o) { o.classList.remove('cine-max'); o.classList.remove('cine-sinpanel'); } } catch (e) {}
+      await esp(140);
+      _cineAbrir([mk('A4C-fix')]);
+      await esp(460);
+      const pA = (_vistaA && _vistaA.pfx) ? _vistaA.pfx : '';
+      if (!_medOn) g(pA + 'cine-medir').click();
+      await esp(300);
+      _vCon(_vistaA, () => { medHerramienta('area'); });
+      await esp(300);
+      /* (A) SIN AREA TRAZADA NO HAY CIRCULO, aunque el campo del informe tenga valor */
+      __t.set('ai_area','18.4');
+      await esp(200);
+      _vCon(_vistaA, () => { _medEstado(); });
+      await esp(260);
+      ex.push(['(A1) sin area trazada la fila NO dibuja circulo, aunque el campo tenga un valor',
+        document.querySelectorAll('#cine-ov [data-med-circ^="area."]').length === 0 &&
+        __t.val('ai_area') === '18.4',
+        'circ=' + document.querySelectorAll('#cine-ov [data-med-circ^="area."]').length +
+        ' campo=' + __t.val('ai_area')]);
+      __t.set('ai_area','');
+      await esp(160);
+      /* (B) las cuatro areas trazadas: una tabla, cuatro circulos y el FAC */
+      _vCon(_vistaA, () => {
+        _medAreas.push(_medSello({ pts:[{x:1,y:1}], cm2: 18.4, est:'ai' }));
+        _medAreas.push(_medSello({ pts:[{x:1,y:1}], cm2: 15.2, est:'ad' }));
+        _medAreas.push(_medSello({ pts:[{x:1,y:1}], cm2: 22.0, est:'vdd' }));
+        _medAreas.push(_medSello({ pts:[{x:1,y:1}], cm2: 13.2, est:'vds' }));
+        _medEstado();
+      });
+      await esp(340);
+      const cs = Array.prototype.map.call(
+        document.querySelectorAll('#cine-ov [data-med-circ^="area."]'), b => b.getAttribute('data-med-circ'));
+      ex.push(['(B1) las cuatro areas llevan circulo',
+        cs.length === 4 && ['area.ai','area.ad','area.vdd','area.vds'].every(k => cs.indexOf(k) >= 0),
+        'circ=' + cs.join(',')]);
+      const filas = Array.prototype.map.call(
+        document.querySelectorAll('#cine-ov table.med-tabla tbody tr'),
+        t => String(t.children[0] ? t.children[0].textContent : '').trim());
+      ex.push(['(B2) las cuatro y el FAC estan en la MISMA tabla, en su orden',
+        filas.indexOf('Área de AI') >= 0 && filas.indexOf('Área de AD') >= 0 &&
+        filas.indexOf('Área VD telediastólica') >= 0 && filas.indexOf('Área VD telesistólica') >= 0 &&
+        filas.some(x => x.indexOf('FAC VD') >= 0),
+        'filas=' + filas.slice(0,6).join(' | ')]);
+      ex.push(['(B3) el FAC NO lleva circulo: lo calcula la app',
+        cs.indexOf('area.fac') < 0 && _medAppCampo('area.fac') === null,
+        'facCirc=' + String(cs.indexOf('area.fac') >= 0) + ' par=' + String(_medAppCampo('area.fac'))]);
+      ex.push(['(B4) y esas filas NO ganan botones de medir, borrar ni editar',
+        document.querySelectorAll('#cine-ov [data-areas-armar],#cine-ov [data-areas-borrar],#cine-ov [data-areas-corr]').length === 0,
+        'botones=' + document.querySelectorAll('#cine-ov [data-areas-armar],#cine-ov [data-areas-borrar],#cine-ov [data-areas-corr]').length]);
+      ex.push(['(B5) el valor de cada circulo sale del area trazada de SU estructura',
+        _medCircValDe('area.ai') === 18.4 && _medCircValDe('area.ad') === 15.2 &&
+        _medCircValDe('area.vdd') === 22 && _medCircValDe('area.vds') === 13.2,
+        'ai=' + _medCircValDe('area.ai') + ' ad=' + _medCircValDe('area.ad') +
+        ' vdd=' + _medCircValDe('area.vdd') + ' vds=' + _medCircValDe('area.vds')]);
+      /* (C) tocar el circulo de la AI carga SU campo y no toca los otros tres ni el FAC */
+      await medCircTocar('area.ai', false);
+      await esp(420);
+      ex.push(['(C1) tocar el circulo de la AI carga su campo y deja los otros tres vacios',
+        __t.val('ai_area') === '18.4' && __t.val('ad_area') === '' &&
+        __t.val('vd_area_d') === '' && __t.val('vd_area_s') === '',
+        'ai=' + __t.val('ai_area') + ' ad=' + __t.val('ad_area') +
+        ' vdd=' + __t.val('vd_area_d') + ' vds=' + __t.val('vd_area_s')]);
+      ex.push(['(C2) y el FAC del formulario no se toca',
+        String(__t.val('vd_fac') || '') === '', 'fac=' + String(__t.val('vd_fac'))]);
+      const bAi = document.querySelector('#cine-ov [data-med-circ="area.ai"]');
+      ex.push(['(C3) el circulo de la AI queda verde',
+        !!bAi && bAi.getAttribute('aria-pressed') === 'true',
+        'pres=' + (bAi ? bAi.getAttribute('aria-pressed') : 'NO')]);
+      /* (D) el pie ya no afirma que no se escribe ningun campo */
+      const pie = String((g(pA + 'cine-med-barra') || {}).textContent || '');
+      ex.push(['(D1) el pie dejo de afirmar «No se escribe ningún campo» y dice que el circulo es el que carga',
+        pie.indexOf('No se escribe ningún campo') < 0 && pie.indexOf('el círculo de cada fila') >= 0,
+        'pie=' + pie.slice(-160).replace(/\\s+/g,' ')]);
+    } catch (e) {
+      ex.push(['sin excepciones', false, String(e && e.message || e).slice(0, 150)]);
+    } finally { window.alert = aOrig; try { cineCerrar(); } catch (e) {} }
+    return { extra: ex };
+  })();
+`);
+caso('TC-1123', 'Lote 22 (TAREA 3): el VTI mitral en DOS filas -- pulsado a su campo y CW al suyo, con el gradiente medio y el AVM por continuidad colgando del CW, que es el que la app usa', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const aOrig = window.alert; window.alert = () => {};
+    try {
+      if (typeof _MED_APP_DECL === 'undefined' || !_MED_APP_DECL['mit.vtiVmCw'])
+        return { extra: [['DENOMINADOR: este arbol tiene la segunda fila del VTI mitral', false, 'falta mit.vtiVmCw']] };
+      ex.push(['(A1) el pulsado va al campo del Doppler pulsado y el CW al del continuo',
+        _medAppCampo('mit.vtiVm') === 'itv_mitral' && _medAppCampo('mit.vtiVmCw') === 'em_vtimit',
+        'pulsado=' + _medAppCampo('mit.vtiVm') + ' cw=' + _medAppCampo('mit.vtiVmCw')]);
+      ex.push(['(A2) los dos rotulos los distinguen con la palabra que la app usa',
+        _DOP_ROT['mit.vtiVm'] === 'VTI VM pulsado' && _DOP_ROT['mit.vtiVmCw'] === 'VTI VM CW',
+        'rot=' + _DOP_ROT['mit.vtiVm'] + ' | ' + _DOP_ROT['mit.vtiVmCw']]);
+      ex.push(['(A3) el gradiente medio mitral cuelga del CW y NO del pulsado',
+        _DOP_VTI_GRADMEDIO['mit.vtiVmCw'] === 'mit.gradMedioVm' && !_DOP_VTI_GRADMEDIO['mit.vtiVm'],
+        'cw=' + String(_DOP_VTI_GRADMEDIO['mit.vtiVmCw']) + ' pulsado=' + String(_DOP_VTI_GRADMEDIO['mit.vtiVm'])]);
+      ex.push(['(A4) los dos se miden con la herramienta VTI',
+        _DOP_HERR['mit.vtiVm'] === 'vti' && _DOP_HERR['mit.vtiVmCw'] === 'vti',
+        'h=' + _DOP_HERR['mit.vtiVm'] + '/' + _DOP_HERR['mit.vtiVmCw']]);
+      const jpg = new Uint8Array([255,216,255,217]);
+      const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
+      const mk = n => ({ nombre:n, cuadros:8,
+        d:{ frags:Array(8).fill(jpg), cols:600, filas:500, msCuadro:40, regiones:REG } });
+      __t.limpiar(); imgVaciar();
+      try { cineCerrar(); } catch (e) {}
+      await esp(300);
+      try { const o = g('cine-ov'); if (o) { o.classList.remove('cine-max'); o.classList.remove('cine-sinpanel'); } } catch (e) {}
+      await esp(140);
+      _cineAbrir([mk('A4C-fix')]);
+      await esp(460);
+      const pA = (_vistaA && _vistaA.pfx) ? _vistaA.pfx : '';
+      if (!_medOn) g(pA + 'cine-medir').click();
+      await esp(300);
+      _vCon(_vistaA, () => { medHerramienta('vti'); dopModo('mit'); });
+      await esp(300);
+      const rots = Array.prototype.map.call(
+        document.querySelectorAll('#cine-ov .med-tabla tbody tr'),
+        t => String(t.children[0] ? t.children[0].textContent : '').trim());
+      ex.push(['(B1) la tabla dibuja las DOS filas, una debajo de la otra',
+        rots.indexOf('VTI VM pulsado') >= 0 && rots.indexOf('VTI VM CW') >= 0 &&
+        rots.indexOf('VTI VM CW') === rots.indexOf('VTI VM pulsado') + 1,
+        'i(pulsado)=' + rots.indexOf('VTI VM pulsado') + ' i(cw)=' + rots.indexOf('VTI VM CW')]);
+      _vCon(_vistaA, () => { _dopEstado().mit.vtiVm = 21.0; _dopEstado().mit.vtiVmCw = 19.0; _dopRender(); });
+      await esp(260);
+      await medCircTocar('mit.vtiVm', false); await esp(380);
+      await medCircTocar('mit.vtiVmCw', false); await esp(380);
+      ex.push(['(B2) cada circulo escribe SU campo: 21,0 al pulsado y 19,0 al continuo',
+        __t.val('itv_mitral') === '21.0' && __t.val('em_vtimit') === '19.0',
+        'pulsado=' + __t.val('itv_mitral') + ' cw=' + __t.val('em_vtimit')]);
+      /* (C) EL AVM POR CONTINUIDAD DEL VISOR USA EL CW, igual que calcEM de la app */
+      _vCon(_vistaA, () => {
+        const E = _dopEstado();
+        E.ao.diam = 20; E.ao.vtiTsvi = 22; E.mit.vtiVmCw = 19.0; E.mit.vtiVm = 40.0;
+        _dopRender();
+      });
+      await esp(280);
+      const D1 = _dopDerivados();
+      const esperado = (Math.PI * Math.pow(20 / 10 / 2, 2) * 22) / 19.0;
+      ex.push(['(C1) el AVM por continuidad se calcula con el VTI CW y no con el pulsado',
+        D1.avmCont != null && Math.abs(D1.avmCont - esperado) < 0.02,
+        'avm=' + (D1.avmCont == null ? 'null' : D1.avmCont.toFixed(3)) + ' esperado=' + esperado.toFixed(3)]);
+      /* CONTROL: cambiando SOLO el pulsado el AVM no se mueve; cambiando el CW si */
+      _vCon(_vistaA, () => { _dopEstado().mit.vtiVm = 80.0; _dopRender(); });
+      await esp(240);
+      const D2 = _dopDerivados();
+      _vCon(_vistaA, () => { _dopEstado().mit.vtiVmCw = 38.0; _dopRender(); });
+      await esp(240);
+      const D3 = _dopDerivados();
+      ex.push(['(C2) CONTROL: mover el pulsado no mueve el AVM, y mover el CW lo divide a la mitad',
+        D2.avmCont != null && Math.abs(D2.avmCont - D1.avmCont) < 0.001 &&
+        D3.avmCont != null && Math.abs(D3.avmCont - D1.avmCont / 2) < 0.02,
+        'conPulsado=' + (D2.avmCont == null ? 'null' : D2.avmCont.toFixed(3)) +
+        ' conCW=' + (D3.avmCont == null ? 'null' : D3.avmCont.toFixed(3)) +
+        ' base=' + (D1.avmCont == null ? 'null' : D1.avmCont.toFixed(3))]);
+    } catch (e) {
+      ex.push(['sin excepciones', false, String(e && e.message || e).slice(0, 150)]);
+    } finally { window.alert = aOrig; try { cineCerrar(); } catch (e) {} }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1124', 'Lote 22 (TAREA 4): remedir una fila que ya estaba verde -- el numero nuevo en ROJO, el viejo chico como «en la app», la app sin cambiar hasta tocar el circulo, que pregunta; verificado en una fila NUEVA de clase B, que es lo que la orden pide', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const aOrig = window.alert; window.alert = () => {};
+    try {
+      if (typeof _MED_APP_DECL === 'undefined' || typeof _medCircNota !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae los pares declarados y la nota del circulo', false, 'falta _MED_APP_DECL']] };
+      const jpg = new Uint8Array([255,216,255,217]);
+      const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
+      const mk = n => ({ nombre:n, cuadros:8,
+        d:{ frags:Array(8).fill(jpg), cols:600, filas:500, msCuadro:40, regiones:REG } });
+      __t.limpiar(); imgVaciar();
+      try { cineCerrar(); } catch (e) {}
+      await esp(300);
+      try { const o = g('cine-ov'); if (o) { o.classList.remove('cine-max'); o.classList.remove('cine-sinpanel'); } } catch (e) {}
+      await esp(140);
+      _cineAbrir([mk('A4C-fix')]);
+      await esp(460);
+      const pA = (_vistaA && _vistaA.pfx) ? _vistaA.pfx : '';
+      if (!_medOn) g(pA + 'cine-medir').click();
+      await esp(300);
+      _vCon(_vistaA, () => { medHerramienta('dist'); d2Modo('vd'); });
+      await esp(280);
+      /* (A) la fila NUEVA «VD medio» en 33, cargada y VERDE */
+      _vCon(_vistaA, () => { _d2Poner('vd.medio', 33); _d2Render(); });
+      await esp(240);
+      await medCircTocar('vd.medio', false);
+      await esp(400);
+      const b1 = document.querySelector('#cine-ov [data-med-circ="vd.medio"]');
+      ex.push(['(DENOM A) la fila nueva quedo cargada y su circulo verde',
+        __t.val('vd_mid') === '33.0' && !!b1 && b1.getAttribute('aria-pressed') === 'true',
+        'campo=' + __t.val('vd_mid') + ' pres=' + (b1 ? b1.getAttribute('aria-pressed') : 'NO')]);
+      /* (B) SE VUELVE A MEDIR: 41 */
+      _vCon(_vistaA, () => { _d2Poner('vd.medio', 41); _d2Render(); });
+      await esp(300);
+      const b2 = document.querySelector('#cine-ov [data-med-circ="vd.medio"]');
+      const fila = b2 ? b2.closest('tr') : null;
+      const tfila = fila ? String(fila.textContent || '').replace(/\\s+/g, ' ') : '';
+      ex.push(['(B1) el circulo pasa a ROJO y la app NO cambio',
+        !!b2 && b2.getAttribute('aria-pressed') === 'false' && __t.val('vd_mid') === '33.0',
+        'pres=' + (b2 ? b2.getAttribute('aria-pressed') : 'NO') + ' campo=' + __t.val('vd_mid')]);
+      ex.push(['(B2) la fila muestra el numero NUEVO y, chico, lo que la app tiene',
+        tfila.indexOf('41') >= 0 && tfila.indexOf('en la app: 33.0') >= 0,
+        'fila=' + tfila.slice(0, 90)]);
+      /* el valor nuevo se pinta en rojo: lo decide _medCircEstado con caso «difiere» */
+      const est = _medCircEstado('vd.medio', 41);
+      ex.push(['(B3) el estado dice «difiere», que es lo que pinta el numero en rojo',
+        !!est && est.caso === 'difiere' && est.app === 33 && est.vis === 41,
+        'caso=' + (est ? est.caso : 'NULL') + ' app=' + (est ? est.app : '?') + ' vis=' + (est ? est.vis : '?')]);
+      /* (C) TOCAR EL CIRCULO PREGUNTA, nombrando los dos numeros */
+      const pO = window.preguntaProp; let preg = null;
+      window.preguntaProp = (t, ps) => { preg = (ps || []).join(' | '); return Promise.resolve(true); };
+      b2.click();
+      await esp(560);
+      window.preguntaProp = pO;
+      ex.push(['(C1) tocarlo PREGUNTA nombrando el valor cargado y el nuevo',
+        !!preg && preg.indexOf('33.0') >= 0 && preg.indexOf('41.0') >= 0,
+        'preg=' + String(preg).slice(0, 110)]);
+      ex.push(['(C2) y recien ahi la app se queda con el nuevo',
+        __t.val('vd_mid') === '41.0', 'campo=' + __t.val('vd_mid')]);
+      /* (D) CONTROL: si se dice NO, la app no cambia */
+      _vCon(_vistaA, () => { _d2Poner('vd.medio', 52); _d2Render(); });
+      await esp(280);
+      window.preguntaProp = () => Promise.resolve(false);
+      const b3 = document.querySelector('#cine-ov [data-med-circ="vd.medio"]');
+      if (b3) b3.click();
+      await esp(520);
+      window.preguntaProp = pO;
+      ex.push(['(D1) CONTROL: diciendo NO a la pregunta, la app se queda con el valor anterior',
+        __t.val('vd_mid') === '41.0', 'campo=' + __t.val('vd_mid')]);
+      /* (E) SIN BOTONES NUEVOS: la fila sigue con Medir y la ✕, y nada mas */
+      const acc = b3 ? b3.closest('tr').querySelectorAll('[data-d2-armar],[data-d2-borrar],[data-d2-corr]').length : null;
+      ex.push(['(E1) la fila no gano ningun boton: siguen Medir, la ✕ y el numero que se toca',
+        acc === 3, 'botones=' + acc]);
+    } catch (e) {
+      ex.push(['sin excepciones', false, String(e && e.message || e).slice(0, 150)]);
+    } finally { window.alert = aOrig; try { cineCerrar(); } catch (e) {} }
+    return { extra: ex };
+  })();
+`);
+caso('TC-1125', 'Lote 22 (TAREA 5b): una imagen de UN cuadro no muestra la barra de reproducir -- se van el play, el deslizador, el contador y las flechas de cuadro, QUEDAN las de cineloop con varias fijas, y un cineloop de verdad la muestra entera', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const vis = n => { if (!n) return false; if (n.offsetParent === null) return false;
+      const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+    const aOrig = window.alert; window.alert = () => {};
+    try {
+      const jpg = new Uint8Array([255,216,255,217]);
+      const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
+      const mk = (n, c) => ({ nombre:n, cuadros:c,
+        d:{ frags:Array(c).fill(jpg), cols:600, filas:500, msCuadro:40, regiones:REG } });
+      __t.limpiar(); imgVaciar();
+      try { cineCerrar(); } catch (e) {}
+      await esp(300);
+      try { const o = g('cine-ov'); if (o) { o.classList.remove('cine-max'); o.classList.remove('cine-sinpanel'); } } catch (e) {}
+      await esp(140);
+      /* (A) UNA sola imagen de UN cuadro */
+      _cineAbrir([mk('fija-1c', 1)]);
+      await esp(480);
+      const p1 = (_vistaA && _vistaA.pfx) ? _vistaA.pfx : '';
+      ex.push(['(DENOM A) el visor abrio un archivo de UN cuadro',
+        !!(_vistaA && _vistaA.datos && _vistaA.datos.loops[0] && _vistaA.datos.loops[0].cuadros === 1),
+        'cuadros=' + ((_vistaA && _vistaA.datos && _vistaA.datos.loops[0]) ? _vistaA.datos.loops[0].cuadros : 'NO')]);
+      ex.push(['(A1) se van el play, el deslizador y el contador',
+        !vis(g(p1+'cine-play')) && !vis(g(p1+'cine-slider')) && !vis(g(p1+'cine-num')),
+        'play=' + String(vis(g(p1+'cine-play'))) + ' slider=' + String(vis(g(p1+'cine-slider'))) +
+        ' num=' + String(vis(g(p1+'cine-num')))]);
+      ex.push(['(A2) y las dos flechas de CUADRO, con su racimo',
+        !vis(g(p1+'cine-fprev')) && !vis(g(p1+'cine-fnext')) && !vis(g(p1+'cine-imgbr')),
+        'fprev=' + String(vis(g(p1+'cine-fprev'))) + ' racimo=' + String(vis(g(p1+'cine-imgbr')))]);
+      /* (B) con la marca de FIJA puesta, igual */
+      try { if (_vistaA) _vistaA.esFija = true; _vCon(_vistaA, () => { if (typeof _medEstado === 'function') _medEstado(); }); } catch (e) {}
+      await esp(300);
+      ex.push(['(B1) con la marca de fija puesta sigue sin barra',
+        !vis(g(p1+'cine-play')) && !vis(g(p1+'cine-slider')),
+        'esFija=' + String(!!(_vistaA && _vistaA.esFija)) + ' play=' + String(vis(g(p1+'cine-play')))]);
+      /* (C) DOS imagenes fijas: las flechas de CINELOOP tienen que QUEDAR */
+      try { cineCerrar(); } catch (e) {}
+      await esp(280);
+      _cineAbrir([mk('fija-a', 1), mk('fija-b', 1)]);
+      await esp(480);
+      const p2 = (_vistaA && _vistaA.pfx) ? _vistaA.pfx : '';
+      ex.push(['(C1) con DOS fijas no hay play ni flechas de cuadro, y SI las de cineloop',
+        !vis(g(p2+'cine-play')) && !vis(g(p2+'cine-fprev')) &&
+        vis(g(p2+'cine-prev')) && vis(g(p2+'cine-next')),
+        'play=' + String(vis(g(p2+'cine-play'))) + ' fcuadro=' + String(vis(g(p2+'cine-fprev'))) +
+        ' loopPrev=' + String(vis(g(p2+'cine-prev'))) + ' loopNext=' + String(vis(g(p2+'cine-next')))]);
+      _vCon(_vistaA, () => { try { cineLoop(1); } catch (e) {} });
+      await esp(460);
+      ex.push(['(C2) y al pasar a la segunda fija sigue igual',
+        (_vistaA && _vistaA.datos ? _vistaA.datos.i : -1) === 1 &&
+        !vis(g(p2+'cine-play')) && vis(g(p2+'cine-prev')),
+        'i=' + (_vistaA && _vistaA.datos ? _vistaA.datos.i : '?') +
+        ' play=' + String(vis(g(p2+'cine-play'))) + ' loopPrev=' + String(vis(g(p2+'cine-prev')))]);
+      /* (D) CONTROL POSITIVO: un cineloop de verdad muestra la barra entera */
+      try { cineCerrar(); } catch (e) {}
+      await esp(280);
+      _cineAbrir([mk('cine-8c', 8)]);
+      await esp(480);
+      const p3 = (_vistaA && _vistaA.pfx) ? _vistaA.pfx : '';
+      ex.push(['(D1) CONTROL: un cineloop de 8 cuadros muestra play, deslizador, contador y flechas de cuadro',
+        vis(g(p3+'cine-play')) && vis(g(p3+'cine-slider')) && vis(g(p3+'cine-num')) &&
+        vis(g(p3+'cine-fprev')) && String((g(p3+'cine-num')||{}).textContent||'').indexOf('/ 8') >= 0,
+        'play=' + String(vis(g(p3+'cine-play'))) + ' slider=' + String(vis(g(p3+'cine-slider'))) +
+        ' num=' + String((g(p3+'cine-num')||{}).textContent||'').trim()]);
+    } catch (e) {
+      ex.push(['sin excepciones', false, String(e && e.message || e).slice(0, 150)]);
+    } finally { window.alert = aOrig; try { cineCerrar(); } catch (e) {} }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1126', 'Lote 22 (TAREA 5a y 5c): la ✕ de la biblioteca ELIMINA y la de arriba saca del PDF AVISANDO que la imagen sigue abajo; y en la galeria un cineloop lleva su 🎞 sin estrella mientras un video en slot la lleva', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const aOrig = window.alert; window.alert = () => {};
+    const bcO = window.borrConfirmar, tO = window.toast;
+    const giO = window.getInformes, ciO = CeiboImg.indice, clO = CeiboCine.indice, ilO = CeiboImg.leer;
+    try {
+      const cv0 = document.createElement('canvas'); cv0.width = 24; cv0.height = 18;
+      const cx0 = cv0.getContext('2d'); cx0.fillStyle = '#4a7'; cx0.fillRect(0, 0, 24, 18);
+      const DURL = cv0.toDataURL('image/jpeg', 0.7);
+      __t.limpiar(); imgVaciar();
+      try { cineCerrar(); } catch (e) {}
+      await esp(260);
+      try { showTab('imagenes'); } catch (e) {}
+      await esp(240);
+      imgSlots[0] = { dataURL: DURL, origen: 'estudio' };
+      imgSlots[1] = { dataURL: DURL, origen: 'estudio' };
+      try { imgRender(); } catch (e) {}
+      await esp(340);
+      ex.push(['(DENOM A) dos imagenes fijas en la biblioteca y las dos en el PDF',
+        imgSlots.filter(x => x && x.dataURL).length === 2 &&
+        document.querySelectorAll('#img-pdf-grid > div[data-idx]').length === 2,
+        'slots=' + imgSlots.filter(x => x && x.dataURL).length +
+        ' pdf=' + document.querySelectorAll('#img-pdf-grid > div[data-idx]').length]);
+      /* (A) LA ✕ DE ARRIBA: saca del PDF, deja la imagen y AVISA */
+      let avisos = [];
+      window.toast = m => { avisos.push(String(m)); };
+      const xPdf = Array.prototype.filter.call(document.querySelectorAll('#img-pdf-grid button'),
+        b => String(b.textContent || '').trim() === '✕')[0];
+      ex.push(['(DENOM B) la grilla de arriba tiene su ✕', !!xPdf, 'hay=' + String(!!xPdf)]);
+      if (xPdf) { xPdf.click(); await esp(520); }
+      window.toast = tO;
+      ex.push(['(A1) la ✕ de arriba NO borra: saca del PDF y la imagen sigue en la biblioteca',
+        imgSlots.filter(x => x && x.dataURL).length === 2 &&
+        imgSlots.filter(x => x && x.dataURL && !x.noPdf).length === 1,
+        'slots=' + imgSlots.filter(x => x && x.dataURL).length +
+        ' enPdf=' + imgSlots.filter(x => x && x.dataURL && !x.noPdf).length]);
+      ex.push(['(A2) y lo DICE, con la frase que su familia ya usaba para el gesto de a varias',
+        avisos.join(' ').indexOf('fuera del PDF') >= 0 &&
+        avisos.join(' ').indexOf('sigue en la biblioteca') >= 0,
+        'aviso=' + avisos.join(' ~ ').slice(0, 110)]);
+      /* (B) LA ✕ DE LA BIBLIOTECA: pregunta y ELIMINA */
+      let cartel = null;
+      window.borrConfirmar = (t, ps) => { cartel = String(t) + ' || ' + (ps || []).join(' | ');
+        return Promise.resolve(true); };
+      const xBib = Array.prototype.filter.call(document.querySelectorAll('#img-grid button'),
+        b => String(b.textContent || '').trim() === '✕')[0];
+      ex.push(['(DENOM C) la biblioteca tiene su ✕ y llama al borrado con confirmacion',
+        !!xBib && String(xBib.getAttribute('onclick') || '').indexOf('imgBorrarBib') >= 0,
+        'oc=' + (xBib ? String(xBib.getAttribute('onclick') || '') : 'NO')]);
+      if (xBib) { xBib.click(); await esp(760); }
+      window.borrConfirmar = bcO;
+      ex.push(['(B1) pregunta con un cartel que dice la cantidad y que no se puede deshacer',
+        !!cartel && cartel.indexOf('1 imagen') >= 0 && cartel.indexOf('no se puede deshacer') >= 0,
+        'cartel=' + String(cartel).slice(0, 110)]);
+      ex.push(['(B2) y ELIMINA: queda una sola imagen en la biblioteca',
+        imgSlots.filter(x => x && x.dataURL).length === 1,
+        'slots=' + imgSlots.filter(x => x && x.dataURL).length]);
+      /* (C) LA GALERIA: el 🎞 del cineloop, su falta de estrella y la estrella del video en slot */
+      const UU = 'estudio-tc1126';
+      const slots = [{ dataURL: DURL, origen: 'estudio' },
+                     { dataURL: DURL, origen: 'estudio', videoId: 'v-tc1126' }];
+      const cines = [{ id: 'c-tc1126', uuid: UU, nombre: 'loop-de-prueba', cuadros: 102,
+                       bytes: 7000000, tipo: 'loop', poster: DURL }];
+      window.getInformes = () => [{ id: 1, uuid: UU, nombre: 'Paciente de prueba',
+        fecha_estudio: '2026-12-02', documento: '0', edad: '50', sexo: 'M' }];
+      CeiboImg.indice = async () => [{ uuid: UU, slots: slots.map(x => ({ video: !!x.videoId,
+        esquema: false, star: false, nota: '' })) }];
+      CeiboImg.leer = async () => slots;
+      CeiboCine.indice = async () => cines;
+      try { showTab('guardados'); } catch (e) {}
+      await esp(340);
+      try { igVistaCambiar('img'); } catch (e) {}
+      await esp(950);
+      try { document.querySelectorAll('.ig-mes').forEach(h => h.click()); } catch (e) {}
+      await esp(760);
+      const cels = Array.prototype.map.call(document.querySelectorAll('.ig-img-th'), b => {
+        const rb = b.getBoundingClientRect();
+        const n = b.querySelector('.ig-img-n');
+        const rn = n ? n.getBoundingClientRect() : null;
+        return { cine: b.dataset.igCine || '', idx: String(b.dataset.igIdx == null ? '' : b.dataset.igIdx),
+          star: b.querySelectorAll('.ig-img-st').length,
+          nTxt: n ? String(n.textContent || '').trim() : '',
+          nDx: rn ? Math.round(rn.left - rb.left) : null,
+          nDy: rn ? Math.round(rn.top - rb.top) : null,
+          titulo: String(b.title || '') };
+      });
+      const loop = cels.filter(c => c.cine)[0];
+      const vid = cels.filter(c => !c.cine && c.idx === '1')[0];
+      const fija = cels.filter(c => !c.cine && c.idx === '0')[0];
+      ex.push(['(DENOM D) la galeria dibujo las tres celdas: una fija, un video en slot y un cineloop',
+        cels.length === 3 && !!loop && !!vid && !!fija,
+        'n=' + cels.length + ' loop=' + String(!!loop) + ' video=' + String(!!vid)]);
+      if (!loop || !vid) { return { extra: ex }; }
+      ex.push(['(C1) el icono de arriba a la izquierda de un CINELOOP es el 🎞, en la ranura del numero',
+        loop.nTxt === '🎞' && loop.nDx <= 8 && loop.nDy <= 8,
+        'txt=' + loop.nTxt + ' dx=' + loop.nDx + ' dy=' + loop.nDy]);
+      ex.push(['(C2) un cineloop NO lleva estrella -- se guarda por slot y el no tiene uno',
+        loop.star === 0 && loop.idx === '-1', 'star=' + loop.star + ' idx=' + loop.idx]);
+      ex.push(['(C3) y la celda lo DICE en su titulo, en vez de dejar al medico tocando la nada',
+        loop.titulo.indexOf('La estrella de interés es de las imágenes fijas') >= 0,
+        'titulo=' + loop.titulo.slice(-80)]);
+      ex.push(['(C4) CONTROL: un VIDEO en un slot si lleva su estrella, y la fija tambien',
+        vid.star === 1 && fija.star === 1 && fija.nTxt === '1',
+        'video=' + vid.star + ' fija=' + fija.star + ' nFija=' + fija.nTxt]);
+    } catch (e) {
+      ex.push(['sin excepciones', false, String(e && e.message || e).slice(0, 150)]);
+    } finally {
+      window.alert = aOrig; window.borrConfirmar = bcO; window.toast = tO;
+      try { window.getInformes = giO; CeiboImg.indice = ciO; CeiboCine.indice = clO; CeiboImg.leer = ilO; } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+
 
 
 

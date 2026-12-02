@@ -151822,7 +151822,11 @@ function _aivFilaVistaSync() {
         html = '<div style="font-size:10.5px;line-height:1.5;' + (it ? 'font-style:italic;color:var(--text2);' : '') + '">' +
           '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
             '<b style="font-size:11.5px;">AI · ' + escHtml(f.rot) + (it ? ' · parcial' : '') + '</b>' +
-            (it ? '' : _medCircHTML('aiv.' + (f.k || ''), f.ml)) +
+            /* EL CIRCULO VA TAMBIEN CON UNA SOLA VENTANA, por lo mismo que en la tabla del medio
+               -y porque los dos tienen que decir lo MISMO: la orden pide que esten sincronizados-.
+               Con el guardia puesto aca y no alla, la tabla mostraba su circulo y el panel de la
+               misma vista no, sobre la misma fila. */
+            _medCircHTML('aiv.' + (f.k || ''), f.ml) +
           '</div>' +
           '<div style="font-variant-numeric:tabular-nums;">Volumen <b>' + f.ml.toFixed(1) + '</b> mL' +
           (it ? ' — falta la otra ventana apical.' : '') + '</div></div>';
@@ -155498,6 +155502,29 @@ function _simpCircFila(clave) {
    /!\ ES `async` PORQUE LA SUSTITUCION PREGUNTA, con el cartel propio y por el DUEÑO UNICO de
    esa pregunta (`_simpPisarFEVIOK`): con la pregunta escrita aca, una puerta podria pisar sin
    preguntar y la otra no, sobre el mismo campo del informe firmado. */
+/* LA PREGUNTA DE LA TERNA: nombra TODO lo que ya tiene otro valor, y no solo la FEVI.
+   /!\ ACA VIVIA UN HUECO QUE EL BARRIDO DE MUTACIONES DESTAPO AL CERRAR EL LOTE, y la lectura no:
+   este camino llamaba a `_simpPisarFEVIOK`, que guarda UN campo -el que existia cuando el circulo
+   escribia una sola cosa-. Con la terna, un estudio que ya tenia VDFVI y VSFVI medidos y la FEVI
+   coincidiendo caia en `difiere`, esa guarda miraba la FEVI, la encontraba igual y devolvia que si:
+   los DOS volumenes del informe firmado se pisaban SIN PREGUNTAR. Y la lista de lo que difiere ya
+   estaba calculada -`e.difieren`, que el globo del circulo publica- para una pregunta que nunca se
+   hacia. La orden lo pide con todas las letras: «pregunta ¿sustituir X por Y? si ya hay otro valor».
+   Con la lista vacia NO pregunta: ahi no hay ningun valor que reemplazar -los campos estan vacios-
+   y preguntar por nada es el cuadro que se aprende a cerrar sin leer.
+   `_simpPisarFEVIOK` NO se toca: sus dos llamadores de tandas anteriores siguen con su conducta. */
+function _simpPisarTernaOK(e, m, met) {
+  if (!e || !e.difieren || !e.difieren.length) return true;
+  const _m = met || 'Simpson biplano';
+  const nue = 'VFD ' + m.vfd.toFixed(1) + ' mL · VFS ' + m.vfs.toFixed(1) +
+              ' mL · FEVI ' + m.fevi.toFixed(0) + ' %';
+  return preguntaProp('El informe ya tiene valores cargados',
+    ['El informe tiene ' + e.difieren.join(' · ') + '.',
+     'Reemplazarlos por ' + nue + ' (' + _m + ')?'],
+    'Reemplazar', 'btn-primary');
+}
+window._simpPisarTernaOK = _simpPisarTernaOK;
+
 async function medSimpCircTocar(clave, pintado) {
   const f = _simpCircFila(clave);
   if (!f) return;
@@ -155544,7 +155571,7 @@ async function medSimpCircTocar(clave, pintado) {
     _medCircRefrescar();
   };
   if (e.caso === 'cargar') { esc(); return; }
-  const g = _simpPisarFEVIOK(m.fevi, met);
+  const g = _simpPisarTernaOK(e, m, met);
   if (g === true) { esc(); return; }
   g.then(si => { if (si) esc(); else _medCircRefrescar(); });
 }
@@ -155926,10 +155953,22 @@ function _aivTablaHTML() {
     const it = !!f.parcial;
     const idx = hayBsa ? (f.ml / bsa) : null;
     const ck = f.mono ? ('aiv.' + (f.k || '')) : 'aiv.bi';
-    /* Un PARCIAL no lleva circulo: falta la otra ventana, asi que el numero que ofreceria no es
-       el que el medico va a querer en el informe. Es el mismo criterio que el parcial del Simpson. */
-    const circ = (!it && typeof _medCircHTML === 'function') ? _medCircHTML(ck, f.ml) : '';
-    const nota = (!it && typeof _medCircNota === 'function') ? _medCircNota(ck, f.ml) : '';
+    /* LA FILA DE UNA VENTANA LLEVA SU CIRCULO TAMBIEN CUANDO ES LA UNICA, y eso se corrigio al
+       cerrar el lote 22: el guardia que lo escondia se justificaba con «es el mismo criterio que el
+       parcial del Simpson» y ESO ERA FALSO, medido. El parcial del Simpson es un par con UNA sola
+       fase -ahi el volumen no se puede calcular y no hay numero que cargar-; aca `parcial` significa
+       nada mas que todavia no hay biplano, y el volumen monoplano de esa ventana esta COMPLETO.
+       Medido en el navegador con una sola vista: la fila del Simpson sale SIN marca de parcial y CON
+       su circulo, asi que esconderlo aca rompia el «mismo patron que Simpson» que la orden pide,
+       justo en el caso que la orden describe -una sola apical trazable-. La cursiva y el «falta la
+       otra ventana apical» se QUEDAN: la pantalla sigue diciendo que la medicion esta incompleta.
+       /!\ Y LO QUE ESTO DESTAPA QUEDA DECLARADO -L22-l-: `ai_vol` no tiene campo de metodo, asi que
+       un volumen monoplano cargado ahi es indistinguible de un biplano en el informe firmado y
+       `aiVolClasificar` lo gradua con las bandas del biplano. Es el paralelo exacto de la PARADA del
+       lote 17, que para el Simpson se cerro agregando una opcion a `fevi_met`; aca la orden prohibe
+       campos nuevos, asi que lo decide Maicol. */
+    const circ = (typeof _medCircHTML === 'function') ? _medCircHTML(ck, f.ml) : '';
+    const nota = (typeof _medCircNota === 'function') ? _medCircNota(ck, f.ml) : '';
     return '<tr' + (f.mono ? '' : ' style="border-top:1px solid var(--border);"') +
       (it ? ' style="font-style:italic;color:var(--text2);"' : '') + '>' +
       '<td style="padding:2px 6px;' + (f.mono ? '' : 'font-weight:700;') + '">' +
@@ -192422,8 +192461,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261202-0021';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796181694103;                 /* eco-build-ms */
+const ECO_BUILD    = '20261202-0229';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796189374233;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -192509,7 +192548,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261202-0021</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261202-0229</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
