@@ -1,5 +1,7 @@
 # Guía de prueba manual — tanda P12 (2026-11-22)
 
+> ⚠️ **Desde el LOTE 24 (05/12/2026) los dos controles ya no se ven iguales**: el que **elimina** de la biblioteca es un **🗑** y el que **saca del PDF** es una **✕ chica y gris**. Donde abajo diga «✕ roja» de la biblioteca, hoy es el tacho.
+
 Sello **`v20261122-1436`**, md5 **`ae874798`**. Para **Mac** y para **Windows**; donde algo
 cambia entre los dos, lo dice.
 

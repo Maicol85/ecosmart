@@ -1,5 +1,7 @@
 # Guía de prueba — Lote post-PR13 (2026-11-28)
 
+> ⚠️ **Desde el LOTE 24 (05/12/2026) los dos controles ya no se ven iguales**: el que **elimina** de la biblioteca es un **🗑** y el que **saca del PDF** es una **✕ chica y gris**. Donde abajo diga «✕ roja» de la biblioteca, hoy es el tacho.
+
 Un paso por grupo. Lo que hay que mirar y lo que tiene que pasar. Nada de esto necesita abrir la
 consola: todo se ve en pantalla.
 

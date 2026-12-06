@@ -1,5 +1,7 @@
 # Guía de prueba — P9 (el modelo de imágenes, guardar/reabrir, duplicados y pantalla)
 
+> ⚠️ **Desde el LOTE 24 (05/12/2026) los dos controles ya no se ven iguales**: el que **elimina** de la biblioteca es un **🗑** y el que **saca del PDF** es una **✕ chica y gris**. Donde abajo diga «✕ roja» de la biblioteca, hoy es el tacho.
+
 Para probar en la **Mac** y en **Windows**. Pasos cortos; cada uno dice qué tiene que pasar.
 **Paciente inventado**: usá «PRUEBA P9» y documento `99999999`. No uses un paciente real.
 

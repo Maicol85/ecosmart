@@ -157068,10 +157068,15 @@ caso('TC-978', 'P8 1.1: todo lo que llega --cable y pendrive-- entra a la BIBLIO
       const pas = Array.prototype.slice.call(document.querySelectorAll('#img-grid [data-img-pdf]'));
       const fuera = pas.filter(b => b.getAttribute('aria-pressed') === 'false');
       R.ePas = pas.length; R.eFuera = fuera.length;
-      ex.push(['(E1) cada imagen tiene su pastilla y las tres estan en «al PDF»',
+      /* LOTE 24 (TAREA 1b) -- CONDICION INVERTIDA. El rotulo de la pastilla paso de
+         «＋ AL PDF» a «＋ PDF» por decision de Maicol: con «AL PDF» la pastilla medía 80 px de
+         ancho y no cabia al lado del tacho en la celda mas angosta. Se exige el rotulo NUEVO y
+         que el VIEJO ya no este, asi que falla por los dos lados. */
+      const txtPas = (fuera[0] ? (fuera[0].textContent || '') : '');
+      ex.push(['(E1) cada imagen tiene su pastilla y las tres dicen «＋ PDF» (ya no «＋ AL PDF»)',
         pas.length >= 3 && fuera.length >= 3 &&
-        (fuera[0].textContent || '').indexOf('AL PDF') >= 0,
-        'pastillas=' + pas.length + ' fuera=' + fuera.length]);
+        txtPas.indexOf('PDF') >= 0 && txtPas.indexOf('AL PDF') < 0,
+        'pastillas=' + pas.length + ' fuera=' + fuera.length + ' txt=' + txtPas]);
       /* -- F - Y EL BOTON VIEJO NO EXISTE ---------------------------------------------- */
       const viejo = Array.prototype.slice.call(document.querySelectorAll('#img-grid button'))
         .filter(b => /Incluir en el PDF/.test(b.textContent || ''));
@@ -157244,9 +157249,20 @@ caso('TC-980', 'P8 1.2: borrar de la biblioteca PREGUNTA y la saca tambien del P
       R.aRespondio = await responder(false);
       await esp(250);
       R.aPreguntas = preguntas; R.aSlots = vivas(); R.aEnPdf = infMinCapturas().length;
-      ex.push(['(A1) la ✕ roja PREGUNTA y con «cancelar» no borra ni saca del PDF',
-        R.aHayX && preguntas === 1 && R.aSlots === 2 && R.aEnPdf === 2,
-        'x=' + R.aHayX + ' preg=' + preguntas + ' slots=' + R.aSlots + ' enPdf=' + R.aEnPdf]);
+      /* LOTE 24 (TAREA 1b) -- CONDICION INVERTIDA EN SU PRIMERA MITAD. El control que ELIMINA
+         es un TACHO y ya no una ✕ roja: eran dos ✕ rojas identicas con dos significados --una
+         elimina, la otra solo saca del PDF-- y es lo que el medico reporto (L22-f). El selector
+         sigue siendo el title, que no cambio; lo que se agrega es que el glifo sea el tacho y
+         que en la celda NO quede ninguna ✕. */
+      R.aGlifo = eq ? (eq.textContent || '').trim() : '';
+      R.aEquisEnCelda = cel ? Array.prototype.filter.call(cel.querySelectorAll('button'),
+        b => (b.textContent || '').trim() === '✕').length : -1;
+      ex.push(['(A1) el TACHO 🗑 PREGUNTA y con «cancelar» no borra ni saca del PDF, y en la celda no queda ninguna ✕',
+        R.aHayX && R.aGlifo === '🗑' && R.aEquisEnCelda === 0 &&
+        preguntas === 1 && R.aSlots === 2 && R.aEnPdf === 2,
+        'x=' + R.aHayX + ' glifo=' + R.aGlifo + ' equis=' + R.aEquisEnCelda +
+        ' preg=' + preguntas + ' slots=' + R.aSlots + ' enPdf=' + R.aEnPdf]);
+      /* (A2) no se toca: acepta «✕ roja» O «pastilla», y la frase nueva conserva «pastilla». */
       ex.push(['(A2) la pregunta dice LA CANTIDAD y manda a la otra ✕ para solo sacarla del PDF',
         textoConf.indexOf('1 imagen') >= 0 && textoConf.indexOf('biblioteca') >= 0 &&
         (textoConf.indexOf('✕ roja') >= 0 || textoConf.indexOf('pastilla') >= 0),
@@ -158988,8 +159004,14 @@ caso('TC-992', 'P9 1.1 a 1.3: dos secciones --arriba lo que va al PDF, abajo la 
       ex.push(['(C2) CONTROL NEGATIVO: no pregunta nada, porque no borra nada',
         R.dCartel === false, 'cartel=' + R.dCartel]);
       R.dTitulo = (bx ? (bx.getAttribute('title') || '') : '');
-      ex.push(['(C3) y su titulo dice que no borra, que es lo que la distingue de la de abajo',
-        R.dTitulo.indexOf('no se borra') >= 0 || R.dTitulo.indexOf('Sacar del PDF') >= 0, 'title=' + R.dTitulo]);
+      /* LOTE 24 (TAREA 1c) -- CONDICION INVERTIDA. El titulo se acorto y dice las dos cosas
+         que importan: que SOLO la saca del PDF y que QUEDA en la biblioteca. Las dos formas
+         viejas --«no se borra» y «Sacar del PDF»-- ya no estan, y se exige que no vuelvan. */
+      R.dChica = bx ? (getComputedStyle(bx).backgroundColor || '') : '';
+      ex.push(['(C3) su titulo dice que SOLO la saca del PDF y que queda en la biblioteca, y ya no es roja',
+        R.dTitulo.indexOf('saca del PDF') >= 0 && R.dTitulo.indexOf('biblioteca') >= 0 &&
+        R.dTitulo.indexOf('Sacar del PDF') < 0 && bx && bx.className.indexOf('img-pdf-x') >= 0,
+        'title=' + R.dTitulo + ' bg=' + R.dChica]);
     } finally {
       window.toast = toastOrig;
       try { imgVaciar(); } catch (e) {}
@@ -174375,9 +174397,12 @@ caso('TC-1126', 'Lote 22 (TAREA 5a y 5c): la ✕ de la biblioteca ELIMINA y la d
       let cartel = null;
       window.borrConfirmar = (t, ps) => { cartel = String(t) + ' || ' + (ps || []).join(' | ');
         return Promise.resolve(true); };
+      /* LOTE 24 (TAREA 1b): el control que elimina es un TACHO y ya no una ✕. Se busca por su
+         GLIFO nuevo --no por el title, que es lo que el caso de al lado ya usa-- para que los
+         dos no dependan de la misma marca. */
       const xBib = Array.prototype.filter.call(document.querySelectorAll('#img-grid button'),
-        b => String(b.textContent || '').trim() === '✕')[0];
-      ex.push(['(DENOM C) la biblioteca tiene su ✕ y llama al borrado con confirmacion',
+        b => String(b.textContent || '').trim() === '🗑')[0];
+      ex.push(['(DENOM C) la biblioteca tiene su TACHO 🗑 y llama al borrado con confirmacion',
         !!xBib && String(xBib.getAttribute('onclick') || '').indexOf('imgBorrarBib') >= 0,
         'oc=' + (xBib ? String(xBib.getAttribute('onclick') || '') : 'NO')]);
       if (xBib) { xBib.click(); await esp(760); }
@@ -175183,6 +175208,174 @@ caso('TC-1133', 'Lote 23 (pedido 4): los cuatro «?» de ayuda -el ping, el codi
     } finally { window.toast = tOrig; }
   })();
 `);
+
+caso('TC-1134', 'Lote 24 (TAREA 1): el control que ELIMINA una imagen de la biblioteca es un TACHO alcanzable -la barra de calidad y la pastilla ya no lo tapan-, tocarlo abre el cartel y NO el visor, la pastilla y el tacho no se solapan a ningun ancho de celda, y la equis de la grilla del PDF es chica, no roja y solo saca del PDF sin preguntar', `
+  /* Este caso aprieta un cartel propio POR GESTO, asi que desarma el puente del runner. */
+  __t.propPuenteOff();
+
+  return (async () => {
+    const R = {}; const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tOrig = window.toast; window.toast = () => {};
+    const cartel = () => document.querySelector('[data-borr-conf]');
+    /* ⚠️ LA ESPERA VA ACOTADA: la promesa de ese cartel SOLO la resuelve un clic, asi que un
+       caso que no encuentre el boton se colgaria para siempre en vez de dar un rojo. Es la
+       leccion que la tanda EQ pago con una hora y media clavada en el lote 18. */
+    const responder = async (si) => {
+      for (let i = 0; i < 40 && !cartel(); i++) await esp(50);
+      const c = cartel();
+      if (!c) return false;
+      const bs = [].slice.call(c.querySelectorAll('button'));
+      const b = bs.filter(x => (x.textContent || '').toLowerCase()
+        .indexOf(si ? 'eliminar' : 'cancelar') >= 0)[0];
+      if (!b) { try { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); } catch (e) {} return false; }
+      b.click(); await esp(120); return true;
+    };
+    const cerrarVisor = () => {
+      try { if (typeof cineDescartar === 'function') { cineDescartar(); return; } } catch (e) {}
+      try { if (typeof cineCerrar === 'function') cineCerrar(); } catch (e) {}
+    };
+    const visorVivo = () => {
+      const n = document.getElementById('cine-ov');
+      if (!n) return false;
+      try { return getComputedStyle(n).display !== 'none'; } catch (e) { return false; }
+    };
+    /* un JPEG de verdad: uno de 22 bytes no se decodifica */
+    const du = (() => {
+      const c = document.createElement('canvas'); c.width = 48; c.height = 36;
+      const x = c.getContext('2d'); x.fillStyle = '#2a4a6a'; x.fillRect(0, 0, 48, 36);
+      return c.toDataURL('image/jpeg', 0.8);
+    })();
+    /* ⚠️ POR EL NOMBRE PELADO: imgSlots es un let de nivel de script, asi que
+       window.imgSlots = [] crea otra propiedad y NO lo tapa. */
+    const sembrar = () => {
+      imgSlotCount = 8;
+      for (let i = 0; i < 8; i++) imgSlots[i] = { dataURL: du, ampliada: false, calidad: 'media', noPdf: i >= 5 };
+      imgSlots.length = 8;
+      imgRender();
+    };
+    const dentro = (el, tac, pas) => !el ? 'null'
+      : el === tac ? 'TACHO' : el === pas ? 'PASTILLA'
+      : (el.querySelector && el.querySelector('input[name^="imgcal-"]')) ? 'BARRA-DE-CALIDAD'
+      : (el.tagName + '|' + (el.getAttribute ? (el.getAttribute('title') || '').slice(0, 18) : ''));
+
+    try {
+      imgVaciar(); await esp(60);
+      showTab('imagenes'); await esp(100);
+      sembrar(); await esp(160);
+
+      /* ── (0) DENOMINADOR: las ocho celdas, los dos controles y la barra que tapaba ── */
+      const grid = document.getElementById('img-grid');
+      const cel = grid ? grid.querySelector('div[data-idx="0"]') : null;
+      if (cel) cel.scrollIntoView({ block: 'center' });
+      await esp(80);
+      const tac = cel ? cel.querySelector('.img-bib-del') : null;
+      const pas = cel ? cel.querySelector('[data-img-pdf]') : null;
+      const barra = cel ? Array.prototype.filter.call(cel.querySelectorAll('div'),
+        d => d.querySelector('input[name^="imgcal-"]'))[0] : null;
+      R.celdas = grid ? grid.children.length : 0;
+      R.glifo = tac ? (tac.textContent || '').trim() : 'NO HAY';
+      R.title = tac ? (tac.getAttribute('title') || '') : '';
+      R.pasTxt = pas ? (pas.textContent || '').trim() : 'NO HAY';
+      const rt = tac ? tac.getBoundingClientRect() : null;
+      const rb = barra ? barra.getBoundingClientRect() : null;
+      /* la barra TIENE que superponerse al tacho: es lo que hace que este caso pueda fallar */
+      R.barraTapa = !!(rt && rb) && rb.top < rt.bottom && rb.bottom > rt.top;
+      ex.push(['(0a) DENOMINADOR: ocho celdas, el tacho con su title y su glifo, y la pastilla acortada',
+        R.celdas === 8 && R.glifo === '🗑' && R.title === 'Eliminar' && R.pasTxt === '✓ PDF',
+        'celdas=' + R.celdas + ' glifo=' + R.glifo + ' title=' + R.title + ' past=' + R.pasTxt]);
+      ex.push(['(0b) DENOMINADOR: la barra del selector de calidad SIGUE superponiendose al tacho -es la que lo tapaba-',
+        R.barraTapa, 'barra=' + (rb ? Math.round(rb.top) + '..' + Math.round(rb.bottom) : 'NO HAY') +
+        ' tacho=' + (rt ? Math.round(rt.top) + '..' + Math.round(rt.bottom) : 'NO HAY')]);
+
+      /* ── (A) EL TACHO ES ALCANZABLE ── */
+      let cx = 0, cy = 0;
+      if (rt) { cx = Math.round(rt.left + rt.width / 2); cy = Math.round(rt.top + rt.height / 2); }
+      R.recibe = dentro(document.elementFromPoint(cx, cy), tac, pas);
+      ex.push(['(A1) el toque en el centro del tacho lo recibe EL TACHO, y no la barra de calidad ni la pastilla',
+        R.recibe === 'TACHO', 'recibe=' + R.recibe]);
+      R.zTacho = tac ? getComputedStyle(tac).zIndex : '';
+      ex.push(['(A2) y lo que lo sostiene es su z-index, por encima de la pastilla y de la barra',
+        R.zTacho === '3', 'z=' + R.zTacho]);
+
+      /* ── (B) EL CLIC EN ESE PUNTO ABRE EL CARTEL Y NO EL VISOR ── */
+      const blanco = document.elementFromPoint(cx, cy);
+      if (blanco) blanco.click();
+      R.bRespondio = await responder(false);
+      await esp(700);
+      R.bVisor = visorVivo();
+      R.bSlots = imgSlots.filter(s => s && s.dataURL).length;
+      ex.push(['(B1) tocar ahi PREGUNTA si eliminar, y con «cancelar» no borra nada',
+        R.bRespondio === true && R.bSlots === 8,
+        'respondio=' + R.bRespondio + ' slots=' + R.bSlots]);
+      ex.push(['(B2) y NO abre el visor -que es el defecto que el medico reporto-',
+        R.bVisor === false, 'visor=' + R.bVisor]);
+      if (R.bVisor) cerrarVisor();
+      await esp(120);
+
+      /* ── (C) NINGUN CONTROL TAPA A OTRO A NINGUN ANCHO DE CELDA ── */
+      R.anchos = {};
+      [90, 120, 180].forEach(w => {
+        if (!grid) return;
+        grid.style.gridTemplateColumns = 'repeat(auto-fill,' + w + 'px)';
+        let sol = 0, alc = 0;
+        [].slice.call(grid.children).forEach(c2 => {
+          c2.scrollIntoView({ block: 'center' });
+          const t2 = c2.querySelector('.img-bib-del'), p2 = c2.querySelector('[data-img-pdf]');
+          if (!t2 || !p2) return;
+          const a = t2.getBoundingClientRect(), b = p2.getBoundingClientRect();
+          if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0) sol++;
+          const e2 = document.elementFromPoint(Math.round(a.left + a.width / 2), Math.round(a.top + a.height / 2));
+          if (e2 === t2) alc++;
+        });
+        R.anchos[w] = sol + '/' + alc;
+      });
+      if (grid) grid.style.gridTemplateColumns = '';
+      imgRender(); await esp(120);
+      const todosOK = Object.keys(R.anchos).every(k => R.anchos[k] === '0/8');
+      ex.push(['(C1) a 90, 120 y 180 px de celda: CERO solapes entre la pastilla y el tacho, y el tacho alcanzable en las ocho',
+        todosOK, 'solape/alcanzable: ' + JSON.stringify(R.anchos)]);
+
+      /* ── (D) LA EQUIS DE LA GRILLA DEL PDF: CHICA, GRIS Y SIN PREGUNTA ── */
+      const bx = document.querySelector('#img-pdf-grid [data-pdf-quitar]');
+      R.dClase = bx ? String(bx.className || '') : '';
+      R.dTitle = bx ? (bx.getAttribute('title') || '') : '';
+      R.dBgX = bx ? getComputedStyle(bx).backgroundColor : '';
+      R.dBgT = tac ? getComputedStyle(tac).backgroundColor : '';
+      R.dGlifo = bx ? (bx.textContent || '').trim() : '';
+      ex.push(['(D1) la de arriba sigue siendo una ✕, es CHICA, su fondo NO es el rojo del tacho y su titulo dice que solo la saca del PDF',
+        R.dGlifo === '✕' && R.dClase.indexOf('img-pdf-x') >= 0 && R.dBgX !== R.dBgT &&
+        R.dTitle.indexOf('saca del PDF') >= 0 && R.dTitle.indexOf('biblioteca') >= 0,
+        'glifo=' + R.dGlifo + ' clase=' + R.dClase + ' bgX=' + R.dBgX + ' bgTacho=' + R.dBgT + ' title=' + R.dTitle]);
+      const enPdf0 = infMinCapturas().length;
+      if (bx) bx.click();
+      await esp(300);
+      R.dEnPdf = infMinCapturas().length;
+      R.dSlots = imgSlots.filter(s => s && s.dataURL).length;
+      R.dCartel = !!cartel();
+      ex.push(['(D2) tocarla saca UNA del PDF, deja las ocho en la biblioteca y NO pregunta nada',
+        R.dEnPdf === enPdf0 - 1 && R.dSlots === 8 && R.dCartel === false,
+        'enPdf=' + enPdf0 + '->' + R.dEnPdf + ' slots=' + R.dSlots + ' cartel=' + R.dCartel]);
+
+      /* ── (E) CONTROL NEGATIVO: tocar la IMAGEN sigue abriendo el visor ── */
+      const cel2 = grid ? grid.querySelector('div[data-idx="0"]') : null;
+      const im = cel2 ? cel2.querySelector('img') : null;
+      if (im) { im.click(); }
+      await esp(900);
+      R.eVisor = visorVivo();
+      ex.push(['(E1) CONTROL NEGATIVO: tocar la IMAGEN de la celda SI abre el visor -el gesto de medir no se perdio-',
+        R.eVisor === true, 'visor=' + R.eVisor]);
+      cerrarVisor(); await esp(150);
+    } finally {
+      window.toast = tOrig;
+      try { cerrarVisor(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+      try { const g = document.getElementById('img-grid'); if (g) g.style.gridTemplateColumns = ''; } catch (e) {}
+    }
+    return { extra: ex, diag: R };
+  })();
+`);
+
 
 
 

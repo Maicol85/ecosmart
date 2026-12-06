@@ -1,5 +1,7 @@
 # Guía de prueba — MEDIR-5 (para Safari, en el Mac)
 
+> ⚠️ **Desde el LOTE 24 (05/12/2026) los dos controles ya no se ven iguales**: el que **elimina** de la biblioteca es un **🗑** y el que **saca del PDF** es una **✕ chica y gris**. Donde abajo diga «✕ roja» de la biblioteca, hoy es el tacho.
+
 Diez pasos. Abrí `index.html` en Safari, entrá a un estudio y andá a **Imágenes**.
 
 ---

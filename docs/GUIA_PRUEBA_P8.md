@@ -1,5 +1,7 @@
 # Guía de prueba manual — P8 (Windows, VINNO real)
 
+> ⚠️ **Desde el LOTE 24 (05/12/2026) los dos controles ya no se ven iguales**: el que **elimina** de la biblioteca es un **🗑** y el que **saca del PDF** es una **✕ chica y gris**. Donde abajo diga «✕ roja» de la biblioteca, hoy es el tacho.
+
 Pasos cortos, en orden, para hacer vos con el ecógrafo. Cada uno dice **qué tiene que pasar**.
 Si algo no coincide, anotá el paso y qué viste.
 

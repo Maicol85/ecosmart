@@ -1974,6 +1974,56 @@
      vecina. */
   .vci-nv-mk::after { left: -18.5px; right: -18.5px; top: -16.5px; bottom: -16.5px; }
   .vci-nv-lbl { font-weight: 400; color: var(--text2); font-size: 10px; margin-left: 4px; }
+  /* == LOTE 24 (TAREA 1) -- LOS DOS CONTROLES DE LA CELDA DE LA BIBLIOTECA ==================
+     EL DEFECTO QUE ESTO CIERRA SE MIDIO, Y TENIA DOS CAUSAS. Tocar la equis roja de una celda
+     NO preguntaba si eliminar: ABRIA EL VISOR. Medido a 1190 px, con celdas de 130 px:
+     (1) el piso tactil global de este archivo --`button,...{ min-height:44px; min-width:44px }`,
+         sin media query-- le gana a `width:22px`, asi que la equis medía 44 x 44 y no 22 x 22; y
+     (2) la barra del selector de calidad --`left:0;right:0;bottom:0` con `flex-wrap:wrap`--
+         envuelve en una celda angosta y medía 92 px de alto arrancando en y=11 sobre una celda
+         de 104: tapaba la equis ENTERA. La equis no llevaba `z-index` y la barra viene DESPUES
+         en el DOM, asi que ganaba por orden de pintado. `elementFromPoint` en el centro de la
+         equis devolvia el DIV de la barra, y la cadena medida del clic real era
+         `medFijaClic -> medImagenAbrir -> _cineAbrir`, con el visor quedando abierto.
+     Y a 90 px de celda se sumaba la PASTILLA, de 80 px de ancho y `z-index:2`, que la tapaba
+     con un solape de 44 px --o sea entera-- y el toque devolvia la pastilla.
+     DECISION DE MAICOL (L22-f, 05/12/2026): las dos acciones dejan de verse iguales. La que
+     ELIMINA es un tacho; la que solo saca del PDF es una equis chica y discreta, no roja.
+     `min-height:0; min-width:0` NO ES OPCIONAL Y NO LLEVA `!important`: es lo unico que deja
+     a los dos controles caber lado a lado en la celda mas angosta. `.img-bib-del` es (0,1,0) y
+     `button` es (0,0,1), asi que gana por especificidad --el mismo mecanismo que `.pac-id-mk`
+     y que la excepcion del header--.
+     Y EL AREA TACTIL NO SE PIERDE: la extiende un `::after` absoluto SOLO en `pointer:coarse`,
+     que no ocupa lugar en el flujo. Las extensiones son ASIMETRICAS a proposito --la de la
+     pastilla crece hacia la izquierda y la del tacho hacia los dos lados-- para que las dos
+     areas queden PEGADAS y no SOLAPADAS en la celda de 90 px.
+     EL TACHO VA EN `z-index:3`: por encima de la pastilla (2) y por encima de la barra de
+     calidad (auto), que son los dos que lo tapaban. */
+  .img-bib-pdf, .img-bib-del { min-height: 0; min-width: 0; position: absolute; top: 6px; }
+  .img-bib-pdf { left: 6px; z-index: 2; font-size: 9px; font-weight: 700; line-height: 1.2;
+                 padding: 2px 6px; border-radius: 9px; cursor: pointer; }
+  .img-bib-del { right: 6px; z-index: 3; width: 22px; height: 22px; border-radius: 50%;
+                 border: none; background: var(--red); color: #fff; font-size: 12px;
+                 line-height: 1; cursor: pointer; padding: 0; }
+  /* La equis de la grilla del PDF: chica, gris y sin relleno rojo. Ahi la celda mide 478 px,
+     asi que su area tactil puede crecer parejo sin tocar a nadie. */
+  .img-pdf-x { min-height: 0; min-width: 0; position: absolute; top: 6px; right: 6px; z-index: 3;
+               width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--border);
+               background: var(--bg3); color: var(--text2); font-size: 11px; line-height: 1;
+               cursor: pointer; padding: 0; }
+  @media (pointer: coarse) {
+    .img-bib-pdf::after, .img-bib-del::after, .img-pdf-x::after { content: ''; position: absolute; }
+    /* ⚠️ LOS NUMEROS SALEN DE UNA MEDICION Y NO DE UNA ESTIMACION, y son ASIMETRICOS por dos
+       razones a la vez. (1) La celda es `overflow:hidden`, asi que una extension hacia ARRIBA
+       se RECORTA: con `top:-11px` el area del tacho medía 44 x 40 y no 44 x 44 --los 11 px de
+       arriba caian fuera de la celda--. Las dos crecen hacia ABAJO desde y=0. (2) En la celda
+       mas angosta que la orden manda medir --90 px-- las dos areas de 44 px no caben con aire
+       en el medio, asi que la de la pastilla se CORTA en x=44 (`right:4px`, hacia adentro) y la
+       del tacho arranca en x=46: quedan pegadas y con CERO solape, medido. */
+    .img-bib-pdf::after { top: -6px; bottom: -21px; left: -7px; right: 5px; }
+    .img-bib-del::after { top: -6px; bottom: -16px; left: -17px; right: -7px; }
+    .img-pdf-x::after { top: -12px; bottom: -12px; left: -12px; right: -12px; }
+  }
   /* ══ FRASES RÁPIDAS ══
      Desktop: panel lateral fijo al lado del textarea, que se achica por el flex.
      Móvil (<=768px, el mismo corte que usa el resto de la app): drawer desde abajo al 65 %
@@ -24378,7 +24428,7 @@ setTimeout(()=>{ eeBullInited.basal=true; eeRenderBull('basal'); eeImgRender(); 
            arriba es la MISMA lista que las miniaturas del Informe --las dos salen de
            `infMinCapturas()`-- asi que sacar de una es sacar de la otra, por construccion. -->
       <h3 style="font-size:13px;font-weight:700;margin:0 0 4px;display:flex;align-items:center;gap:7px;">📄 Imágenes que van al PDF <span id="img-pdf-cnt" style="font-size:10.5px;font-weight:600;color:var(--text2);"></span></h3>
-      <p style="font-size:11px;color:var(--text2);margin:0 0 8px;line-height:1.5;">Se eligen <b>arrastrando desde la biblioteca</b> o con el botón <b>AL PDF</b> de cada miniatura. La <b>✕ roja</b> de acá arriba <b>sólo la saca del PDF</b>: la imagen sigue en la biblioteca.</p>
+      <p style="font-size:11px;color:var(--text2);margin:0 0 8px;line-height:1.5;">Entran con el botón <b>PDF</b> o arrastrándolas. La <b>✕</b> sólo las saca del PDF.</p>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
         <!-- ⚠️ LOS DOS BOTONES DE LOTE SE MUDAN ACA, a la seccion que gobiernan. En P8 vivian
              en la fila de «Cantidad de slots» de la biblioteca, que es la otra seccion: un
@@ -24397,7 +24447,7 @@ setTimeout(()=>{ eeBullInited.basal=true; eeRenderBull('basal'); eeImgRender(); 
       <div id="img-pdf-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:64px;"></div>
       <div style="border-top:1px solid var(--border);margin:16px 0 12px;"></div>
       <h3 style="font-size:13px;font-weight:700;margin:0 0 4px;">🗂 Biblioteca de imágenes del estudio</h3>
-      <p style="font-size:11px;color:var(--text2);margin:0 0 8px;line-height:1.5;">Acá llega <b>todo</b>: del ecógrafo por cable o Wi-Fi, del pendrive y de archivos. La <b>✕ roja</b> de acá abajo <b>la elimina</b> —pregunta antes—. Doble click (PC) o tap prolongado (mobile) la marca como <b>ampliada</b>: sale a ancho completo en el PDF. Los <b>videos y cineloops</b> viven acá y <b>nunca</b> salen en el PDF. Con «Guardar imágenes con los estudios» de ⚙️ Config quedan en este dispositivo y vuelven al reabrir el estudio.</p>
+      <p style="font-size:11px;color:var(--text2);margin:0 0 8px;line-height:1.5;">Acá llega todo: ecógrafo, pendrive y archivos. El <b>🗑</b> la elimina —pregunta antes—. Doble click o tap largo la marca <b>ampliada</b>. Videos y cineloops no van al PDF. Con «Guardar imágenes» quedan en el equipo.</p>
       <!-- El renglon de cuenta: lo escribe `imgRender` y es lo que deja ver de un vistazo que
            hay veintidos en la biblioteca y ninguna en el papel. -->
       <div id="img-cuenta" style="font-size:11.5px;color:var(--text2);margin:0 0 10px;font-weight:600;"></div>
@@ -53024,9 +53074,9 @@ const VINFO = Object.freeze({
     lee: 'La fila muestra, en orden, todo lo que se va a imprimir.\n'
        + 'Una imagen que llega al estudio NO sale en el PDF hasta que vos la mand\u00e1s: '
        + 'arrastrala desde la biblioteca (pesta\u00f1a «🖼️ Im\u00e1genes») hasta esta fila, o tocale '
-       + 'la pastilla «＋ AL PDF». «Todas al PDF» las manda a todas de una vez.\n'
+       + 'la pastilla «＋ PDF». «Todas al PDF» las manda a todas de una vez.\n'
        + 'La ✕ quita del PDF y NO borra: la imagen sigue en la biblioteca con su pastilla, y esa '
-       + 'decisi\u00f3n se guarda con el estudio. Para borrarla de verdad est\u00e1 la ✕ roja de la '
+       + 'decisi\u00f3n se guarda con el estudio. Para borrarla de verdad est\u00e1 el 🗑 de la '
        + 'biblioteca, que pregunta antes.\n'
        + 'Las CAPTURAS se reordenan arrastr\u00e1ndolas o con ◀ ▶, y ese es el orden en que se '
        + 'imprimen.\n'
@@ -146133,7 +146183,7 @@ function infMinPintar() {
     vac.style.cssText = 'font-size:11px;color:var(--text2);border:1px dashed var(--accent);' +
       'border-radius:8px;padding:10px 12px;line-height:1.5;flex:1 1 100%;';
     vac.textContent = 'Ninguna imagen sale en el PDF. Arrastrá acá las de la biblioteca ' +
-      '(pestaña Imágenes), o tocá su pastilla «＋ AL PDF».';
+      '(pestaña Imágenes), o tocá su pastilla «＋ PDF».';
     lista.appendChild(vac);
     return;
   }
@@ -146668,22 +146718,26 @@ function imgRender(){
            Hoy el estado es una pastilla ARRIBA A LA IZQUIERDA, con color y con palabras, y la
            pastilla ES el boton: un toque la cambia. Un estado que se lee y un control que se
            toca, en un solo lugar, no pueden discrepar. */
+        /* ⚠️ LA GEOMETRIA VIVE EN `.img-bib-pdf` Y NO ACA EN LINEA, y de eso depende el
+           arreglo del LOTE 24: un `font-size` o un `padding` en linea le gana a la clase, y
+           con la pastilla de 80 px de ancho no caben los dos controles en la celda angosta.
+           Lo que queda en linea son los COLORES de cada estado, que son lo unico que cambia. */
         + (_imgEnPdf(slot)
-            ? '<button type="button" data-img-pdf="' + idx + '" aria-pressed="true"' +
-              ' title="Esta imagen sale en el PDF. Tocá para sacarla (no se borra de la biblioteca)."' +
-              ' style="position:absolute;top:6px;left:6px;z-index:2;border:1px solid var(--green);' +
-              'background:var(--green);color:#06130c;font-size:10px;font-weight:700;padding:3px 8px;' +
-              'border-radius:10px;cursor:pointer;line-height:1.2;">✓ EN EL PDF</button>'
-            : '<button type="button" data-img-pdf="' + idx + '" aria-pressed="false"' +
-              ' title="Sólo en la biblioteca del estudio. Tocá para que salga en el PDF, o arrastrala a la fila del informe."' +
-              ' style="position:absolute;top:6px;left:6px;z-index:2;border:1px dashed var(--accent);' +
-              'background:var(--bg3);color:var(--text);font-size:10px;font-weight:700;padding:3px 8px;' +
-              'border-radius:10px;cursor:pointer;line-height:1.2;">＋ AL PDF</button>')
-        /* ⚠️ EL ✕ CONSERVA SU `title="Eliminar"` Y LLAMA A UN ENVOLTORIO QUE PREGUNTA. El titulo
-           lo exige un caso de la bateria que recorre las celdas, y la confirmacion la exige la
-           regla de esta casa: ningun borrado sin pedirla. `imgRemove` queda intacta --la llaman
-           tres casos y `igSelEliminar`-- y lo que cambia es la PUERTA de pantalla. */
-        + '<button type="button" title="Eliminar" onclick="imgBorrarBib(event,'+idx+')" style="position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;border:none;background:var(--red);color:#fff;font-size:12px;cursor:pointer;line-height:1;">✕</button>'
+            ? '<button type="button" class="img-bib-pdf" data-img-pdf="' + idx + '" aria-pressed="true"' +
+              ' title="Sale en el PDF. Tocá para sacarla; no se borra."' +
+              ' style="border:1px solid var(--green);background:var(--green);color:#06130c;">✓ PDF</button>'
+            : '<button type="button" class="img-bib-pdf" data-img-pdf="' + idx + '" aria-pressed="false"' +
+              ' title="Sólo en la biblioteca. Tocá para que salga en el PDF."' +
+              ' style="border:1px dashed var(--accent);background:var(--bg3);color:var(--text);">＋ PDF</button>')
+        /* ⚠️ EL TACHO CONSERVA SU `title="Eliminar"` Y LLAMA A UN ENVOLTORIO QUE PREGUNTA. El
+           titulo lo exige un caso de la bateria que recorre las celdas, y la confirmacion la
+           exige la regla de esta casa: ningun borrado sin pedirla. `imgRemove` queda intacta
+           --la llaman tres casos y `igSelEliminar`-- y lo que cambia es la PUERTA de pantalla.
+           ⚠️ ERA UNA ✕ ROJA IGUAL A LA DE LA GRILLA DE ARRIBA, Y POR ESO CAMBIA EL GLIFO: dos
+           controles con el mismo dibujo y dos significados --una elimina, la otra solo saca del
+           PDF-- es lo que el medico reporto en el lote 22 (L22-f). El `z-index:3` de la clase
+           es la otra mitad del arreglo: sin el, la barra de calidad la tapaba. */
+        + '<button type="button" class="img-bib-del" title="Eliminar" onclick="imgBorrarBib(event,'+idx+')">🗑</button>'
         + _imgSelectorCalidad(slot, idx);
     } else {
       cell.innerHTML = '<button type="button" onclick="imgPick('+idx+')" style="background:none;border:none;color:var(--text2);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;"><span style="font-size:30px;line-height:1;">➕</span>Agregar imagen</button>';
@@ -146795,7 +146849,7 @@ function imgPdfRender() {
     v.setAttribute('data-pdf-vacio', '1');
     v.style.cssText = 'grid-column:1/-1;border:1.5px dashed var(--border);border-radius:10px;' +
       'padding:16px 12px;text-align:center;font-size:11.5px;color:var(--text2);line-height:1.6;';
-    v.textContent = 'Todavía no mandaste ninguna imagen al PDF. Arrastrá una de la biblioteca de abajo, o tocá su botón «＋ AL PDF».';
+    v.textContent = 'Todavía no mandaste ninguna imagen al PDF. Arrastrá una de la biblioteca de abajo, o tocá su botón «＋ PDF».';
     g.appendChild(v);
   } else caps.forEach(c => {
     const idx = c.i, slot = c.slot, amp = !!slot.ampliada;
@@ -146824,10 +146878,12 @@ function imgPdfRender() {
     }
     const x = document.createElement('button');
     x.type = 'button';
-    x.title = 'Sacar del PDF (no se borra: sigue en la biblioteca)';
+    x.title = 'Sólo la saca del PDF. Queda en la biblioteca.';
     x.setAttribute('data-pdf-quitar', String(idx));
-    x.style.cssText = 'position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;' +
-      'border:none;background:var(--red);color:#fff;font-size:12px;cursor:pointer;line-height:1;z-index:2;';
+    /* ⚠️ CHICA Y GRIS, NO ROJA (L22-f): el rojo es el del tacho que ELIMINA, y dos controles
+       rojos con dos significados distintos es el defecto que el medico reporto. La geometria
+       vive en `.img-pdf-x`. */
+    x.className = 'img-pdf-x';
     x.textContent = '✕';
     cell.appendChild(x);
     const pie = document.createElement('div');
@@ -147054,7 +147110,9 @@ function imgBorrarBib(ev, idx) {
   const qué = esVideo ? '1 video' : '1 imagen';
   const ps = ['Se va a eliminar ' + qué + ' de la biblioteca de este estudio.'];
   if (enPdf) ps.push('Está en el PDF, así que también sale del informe y de la grilla de arriba.');
-  ps.push('Si lo que querés es sacarla del PDF y conservarla, usá la ✕ roja de la grilla de arriba («Imágenes que van al PDF») o la pastilla «✓ EN EL PDF» de esta misma miniatura.');
+  /* ⚠️ «pastilla» SE CONSERVA EN ESTA FRASE A PROPOSITO: la condicion (A1) de TC-882 acepta
+     «✕ roja» O «pastilla», y desde el LOTE 24 la ✕ roja ya no existe en esta pantalla. */
+  ps.push('Para sacarla del PDF y conservarla: la ✕ de la grilla de arriba, o la pastilla «✓ PDF» de esta miniatura.');
   ps.push('Esto no se puede deshacer.');
   const pedir = (typeof borrConfirmar === 'function')
     ? borrConfirmar('¿Eliminar ' + qué + ' de la biblioteca?', ps, 'Eliminar')
