@@ -175223,6 +175223,105 @@ caso('TC-1133', 'Lote 23 (pedido 4): los cuatro «?» de ayuda -el ping, el codi
   })();
 `);
 
+caso('TC-1136', 'Lote 24 (TAREA 3): un cine que llego con UN solo cuadro saca su propio aviso -el texto que decidio el medico, en el mismo lugar y estilo que el del cine no reproducible y SIN boton de convertir-, lo dice en el pie de su celda sin bloquear la miniatura, y no se activa ni con una imagen fija normal ni con un cine de varios cuadros ni contra un puente 1.4.0', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      const F = window.__CLNK_FAKE;
+      if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, '']] };
+      if (typeof clnkCineUnCuadro !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae la regla del cine de un cuadro', false, 'no existe clnkCineUnCuadro']] };
+      const ctl = await _l21Esc(F, { version: '1.5.0', escena: 'cineUnCuadro' });
+      const ok = await __t.ec5Vincular(F);
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso', ok, '']);
+      const L = await _l21Lista(F);
+      const cine1 = L['img_1c1'], fija = L['img_1c2'], cine3 = L['img_1c3'];
+      ex.push(['DENOMINADOR: la lista trae un cine de UN cuadro, una fija normal y un cine de tres',
+        !!cine1 && String(cine1.tipo) === 'video' && Number(cine1.cuadros) === 1 &&
+        !!fija && String(fija.tipo) === 'imagen' && Number(fija.cuadros) === 1 &&
+        !!cine3 && String(cine3.tipo) === 'video' && Number(cine3.cuadros) === 3,
+        JSON.stringify([cine1 && [cine1.tipo, cine1.cuadros], fija && [fija.tipo, fija.cuadros],
+                        cine3 && [cine3.tipo, cine3.cuadros]])]);
+
+      /* ══ (A) LA REGLA SE ACTIVA SOLO EN EL CINE DE UN CUADRO ════════════════════════════ */
+      ex.push(['(A1) la regla se activa con el cine de UN cuadro',
+        !!clnkCineUnCuadro(cine1), JSON.stringify(clnkCineUnCuadro(cine1))]);
+      ex.push(['(A2) CONTROL NEGATIVO: una imagen fija normal con un cuadro NO activa nada',
+        clnkCineUnCuadro(fija) === null, String(clnkCineUnCuadro(fija))]);
+      ex.push(['(A3) CONTROL NEGATIVO: un cine de TRES cuadros tampoco',
+        clnkCineUnCuadro(cine3) === null, String(clnkCineUnCuadro(cine3))]);
+      ex.push(['(A4) CONTROL NEGATIVO: y el otro cartel -el del cine que no se reproduce- no se activa acá',
+        clnkCineNoVa(cine1) === null, String(clnkCineNoVa(cine1))]);
+
+      /* ══ (B) AL ABRIRLO SALE EL CARTEL, CON EL TEXTO DEL MEDICO Y SIN BOTON DE CONVERTIR ══ */
+      _l21Limpiar();
+      const r = await clnkPrevAbrir('img_1c1', 'img_1c1', cine1);
+      await esp(450);
+      ex.push(['(B1) abrirlo devuelve que SI hizo algo, y el cartel queda abierto',
+        r === true && _l21Abierto() === true, 'r=' + r + ' abierto=' + _l21Abierto()]);
+      const tt = _l21Tit(), tx = _l21Txt();
+      ex.push(['(B2) el titulo dice que llego un solo cuadro',
+        tt.indexOf('un solo cuadro') > -1, tt]);
+      ex.push(['(B3) el texto es el que decidio el medico, palabra por palabra',
+        tx.indexOf('Llegó un solo cuadro del cine.') > -1 &&
+        tx.indexOf('Revisá el ecógrafo.') > -1, tx]);
+      /* El modal reusa sus cinco ranuras de boton, asi que la segunda EXISTE y queda VACIA:
+         se exige que no tenga texto, no que no exista. */
+      ex.push(['(B4) y NO ofrece convertirlo: aca no hay nada que pedirle al puente -un solo boton, el de volver-',
+        _l21Rot(1).indexOf('onvertir') < 0 && String(_l21Rot(2)).trim() === '' &&
+        _l21Rot(1).indexOf('Volver') > -1,
+        'b1=' + _l21Rot(1) + ' b2=[' + _l21Rot(2) + ']']);
+      ex.push(['(B5) ni abre un visor con un cuadro quieto', _l21Cine() === false, '']);
+      _l21Limpiar(); await esp(120);
+
+      /* ══ (C) LA CELDA DE LA VISTA PREVIA LO DICE, Y NO BLOQUEA LA MINIATURA ════════════ */
+      /* clnkVistaPreviaDe NO devuelve un nodo: abre el cartel y pinta la grilla DENTRO del
+         cuerpo del modal. Se mide ahi, que es donde el medico la ve. */
+      if (typeof clnkVistaPreviaDe === 'function') {
+        const abrio = clnkVistaPreviaDe([cine1, fija, cine3], 'prueba', null);
+        await esp(1400);
+        /* NO se llama a clnkAvisoCuerpo(): esa funcion hace cu.textContent = '' cada vez que
+           se la llama, asi que medir con ella BORRA la tira que se quiere medir. Se lee el nodo. */
+        const cuerpo = document.getElementById('clnkav-cuerpo') || document.body;
+        const marcadas = cuerpo.querySelectorAll('[data-clnk-cine-1cuadro]').length;
+        const pies = [].slice.call(cuerpo.querySelectorAll('[data-clnk-prev-pie]'))
+          .map(n => String(n.textContent || ''));
+        const conAviso = pies.filter(t2 => t2.indexOf('revisá el ecógrafo') > -1).length;
+        const minis = cuerpo.querySelectorAll('[data-clnk-prev-caja] img').length;
+        ex.push(['(C1) una sola celda queda marcada y su pie lo dice',
+          abrio === true && marcadas === 1 && conAviso === 1,
+          'abrio=' + abrio + ' marcadas=' + marcadas + ' conAviso=' + conAviso + ' pies=' + JSON.stringify(pies)]);
+        ex.push(['(C2) y NO bloquea la vista previa: ese cuadro se ve, que es la mitad que no hay que perder',
+          minis >= 1, 'miniaturas=' + minis]);
+      } else {
+        ex.push(['(C0) DENOMINADOR: este arbol trae la vista previa por filas', false, 'falta clnkVistaPreviaDe']);
+      }
+
+      /* ══ (D) CONTRA UN PUENTE 1.4.0 NO CAMBIA NADA ════════════════════════════════════ */
+      await ctl({ version: '1.4.0' });
+      if (typeof clnkLeerEstado === 'function') { try { await clnkLeerEstado(); } catch (e) {} }
+      await esp(260);
+      ex.push(['(D1) con la 1.4.0 la regla no se activa: la compuerta por version manda',
+        clnkCineUnCuadro(cine1) === null && (typeof clnkEs15 !== 'function' || clnkEs15() === false),
+        'regla=' + String(clnkCineUnCuadro(cine1)) +
+        ' es15=' + (typeof clnkEs15 === 'function' ? clnkEs15() : 'n/a')]);
+      _l21Limpiar();
+      const r2 = await clnkPrevAbrir('img_1c1', 'img_1c1', cine1);
+      await esp(400);
+      ex.push(['(D2) y abrirlo NO saca ningun cartel nuevo',
+        _l21Tit().indexOf('un solo cuadro') < 0,
+        'r=' + r2 + ' tit=' + _l21Tit()]);
+    } finally {
+      window.toast = tOrig;
+      try { _l21Limpiar(); } catch (e) {}
+      try { await _l21Esc(window.__CLNK_FAKE, { version: '1.4.0', escena: 'vacio' }); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+
 caso('TC-1135', 'Lote 24 (TAREA 2): los dos botones «Visor abierto» no se ven nunca a la vez -manda el del renglon cuando esta a la vista y el flotante cuando no-, cada uno trae su ✕ «Cerrar visor» que descarta de verdad preguntando con un cartel propio si hay mediciones, y tras descartar no queda ningun boton apuntando a un visor sin sesion', `
   /* Este caso aprieta un cartel propio POR GESTO, asi que desarma el puente del runner. */
   __t.propPuenteOff();

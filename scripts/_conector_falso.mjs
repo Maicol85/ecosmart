@@ -288,6 +288,28 @@ function escenas() {
             sintaxis_nombre: 'JPEG sin p\u00e9rdida', se_puede_reproducir: false,
             arreglo_disponible: true }),
     ],
+    /* ══ LOTE 24 (TAREA 3): EL CINE QUE LLEGO CON UN SOLO CUADRO ═══════════════════════════
+       La firma que EcoSmart puede leer sin adivinar: el puente dice `tipo: 'video'` -o sea «esto
+       es un cine»- y dice `cuadros: 1`. El cine se ve -es un cuadro valido, con su JPEG- asi que
+       la vista previa NO se bloquea: lo que se agrega es el aviso.
+       Y los DOS controles negativos que la regla necesita:
+        - `img_1c2` es una IMAGEN FIJA normal, con `cuadros: 1`: NO tiene que avisar nada. Es la
+          mitad que la aplicacion no puede distinguir si el puente manda `tipo: 'imagen'`.
+        - `img_1c3` es un cine de VARIOS cuadros: tampoco avisa. */
+    cineUnCuadro: () => [
+      img('img_1c1', 'eq_3f8a1c', iso(t0), 'video',
+          dicomSintetico({ frags: [JPEG_1x1], cuadros: 1 }), false,
+          { cuadros: 1, sintaxis: '1.2.840.10008.1.2.4.50',
+            sintaxis_nombre: 'JPEG', se_puede_reproducir: true, arreglo_disponible: false }),
+      img('img_1c2', 'eq_3f8a1c', iso(t0 + 3000), 'imagen',
+          dicomSintetico({ frags: [JPEG_1x1], cuadros: 1 }), false,
+          { cuadros: 1, sintaxis: '1.2.840.10008.1.2.4.50',
+            sintaxis_nombre: 'JPEG', se_puede_reproducir: true, arreglo_disponible: false }),
+      img('img_1c3', 'eq_3f8a1c', iso(t0 + 6000), 'video',
+          dicomSintetico({ frags: [JPEG_1x1, JPEG_1x1, JPEG_1x1], cuadros: 3 }), false,
+          { cuadros: 3, sintaxis: '1.2.840.10008.1.2.4.50',
+            sintaxis_nombre: 'JPEG', se_puede_reproducir: true, arreglo_disponible: false }),
+    ],
     /* UNA SOLA, de 16 MB, para la prueba de memoria. */
     grande: () => [
       img('img_g1', 'eq_3f8a1c', iso(t0), 'video',

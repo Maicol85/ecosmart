@@ -198142,6 +198142,52 @@ function clnkCineNoVa(fila) {
 }
 window.clnkCineNoVa = clnkCineNoVa;
 
+/* ══ EL CINE QUE LLEGO CON UN SOLO CUADRO (LOTE 24, TAREA 3) ════════════════════════════════
+   EL DEFECTO QUE ESTO CIERRA, reportado el 05/12/2026: el médico mandó SOLO VIDEOS desde un
+   SonoScape E2 con CeiboLink 1.5.1 y en EcoSmart llegaron imágenes fijas, sin un solo cartel. Un
+   cine de un cuadro se ve como una foto y parece que todo anda bien.
+
+   ⚠️ QUE SE PUEDE DISTINGUIR SIN ADIVINAR, Y QUE NO. La lista del contrato trae `cuadros` desde
+   1.5 y `tipo` desde §P2, y `clnkFmtDe` ya declara que «dentro del DICOM lo que distingue una
+   fija de un cineloop es `tipo`, que la lista sí trae». O sea que `tipo: 'video'` con
+   `cuadros: 1` es una firma que la aplicación PUEDE leer: el puente dice «esto es un video» y
+   dice «tiene un cuadro». Eso es lo que esta función mira.
+   ⚠️ LO QUE NO SE PUEDE: si lo que llegó vino con `tipo: 'imagen'`, la aplicación NO TIENE NADA
+   para distinguirlo de una fija normal —`cuadros: 1`, `se_puede_reproducir: true` y el mismo
+   formato—, y este aviso no se dibuja. La clase SOP del archivo (0002,0002) sí lo diría, y
+   `_dcmImgLeer` ya la lee en `d.sop`, pero recién DESPUES de bajar el archivo entero: llega tarde
+   y en otro lugar. Queda declarado en docs/PENDIENTES.md → L24-c, con el campo que haría falta.
+   ⚠️ EL MEDICO PUEDE DECIR CUAL DE LOS DOS CASOS TUVO EN UN SOLO VISTAZO: el icono de la celda
+   es 🎬 cuando el puente dijo «video» y 📷 cuando dijo «imagen».
+
+   ⚠️ COMPARACIONES ESTRICTAS Y COMPUERTA POR VERSION, por el mismo motivo que `clnkCineNoVa`:
+   contra un puente 1.4.0 `cuadros` no viene y NO se dibuja nada nuevo. Y `cuadros` tiene que ser
+   EXACTAMENTE 1: con 0 el campo no se leyó (§Q3) y no se afirma nada. */
+var CLNK_CINE_1CUADRO = 'Llegó un solo cuadro del cine. Revisá el ecógrafo.';
+
+function clnkCineUnCuadro(fila) {
+  if (!fila) return null;
+  if (typeof clnkEs15 === 'function' && !clnkEs15()) return null;
+  if (String(fila.tipo || '') !== 'video') return null;
+  if (Number(fila.cuadros) !== 1) return null;
+  return { cuadros: 1 };
+}
+window.clnkCineUnCuadro = clnkCineUnCuadro;
+
+/* El cartel, en el MISMO lugar y con el MISMO estilo que el del cine que no se reproduce, y SIN
+   el botón de convertir: acá no hay nada que pedirle al puente —el cuadro llegó y se ve—, lo que
+   hay que revisar es el ecógrafo. */
+function clnkCine1Cartel(volver) {
+  var est = volver || null;
+  var bots = [{ txt: est ? '← Volver' : 'Cerrar', fn: function () {
+    if (est) _clnkAvisoReponer(est); else clnkAvisoCerrar();
+  } }];
+  var ok = clnkAvisoAbrir('⚠ Llegó un solo cuadro', CLNK_CINE_1CUADRO, bots);
+  if (!ok && typeof toast === 'function') toast('⚠ ' + CLNK_CINE_1CUADRO);
+  return !!ok;
+}
+window.clnkCine1Cartel = clnkCine1Cartel;
+
 /* Los dos pesos de la oración, con los números de ESTE archivo cuando la lista los trae.
    ⚠️ SE APARTA DEL EJEMPLO FIJO DEL PEDIDO A PROPÓSITO, y queda declarado: el pedido escribe «por
    ejemplo, de 18 MB a unos 60 MB», que son los dos números MEDIDOS del cine del hospital, y la
@@ -198425,6 +198471,12 @@ async function clnkPrevAbrir(id, nombre, fila) {
   if (clnkCineNoVa(fila)) {
     return clnkCineCartel(id, nombre, fila, _clnkAvisoGuardar(), '');
   }
+  /* LOTE 24 (TAREA 3): el cine que llegó con UN cuadro. Va DESPUES del de arriba porque aquella
+     pregunta es más específica —y las dos no pueden darse a la vez: `clnkCineNoVa` exige
+     `cuadros > 1`—, y antes de bajar nada, que es donde el aviso sirve. */
+  if (clnkCineUnCuadro(fila)) {
+    return clnkCine1Cartel(_clnkAvisoGuardar());
+  }
   /* ══ BLOQUE E · NUNCA SE INTENTA DICOM SOBRE UN ARCHIVO QUE NO LO ES ═══════════════════════
      Es la primera linea del cuerpo y no una rama mas abajo, a proposito: lo que el medico vio en
      Windows fue la rueda girando y los dos mensajes de `_dcmImgLeer`, que esta funcion llamaba
@@ -198570,6 +198622,15 @@ function _clnkPrevPintar(cu, filas) {
         ponerBoton(cel, AV.arreglo ? '⚠ Ver por qué' : '⚠ Ver por qué',
                    'Abre la explicación' + (AV.arreglo ? ' y el botón para convertirlo' : ''));
         continue;
+      }
+      /* ══ EL CINE DE UN SOLO CUADRO: SE DICE, Y NO SE BLOQUEA (LOTE 24, TAREA 3) ═════════
+         ⚠️ NO LLEVA `continue`, Y ES LA DECISION: ese cuadro SI se puede ver, asi que cortar acá
+         le sacaría al médico la vista previa de una imagen que está perfecta. El camino normal de
+         más abajo no vuelve a escribir el pie cuando la miniatura sale bien —verificado leyéndolo,
+         no supuesto—, así que esto queda. */
+      if (clnkCineUnCuadro(it)) {
+        cel.pie.textContent = '1 cuadro · revisá el ecógrafo';
+        cel.c.setAttribute('data-clnk-cine-1cuadro', '1');
       }
       /* LA PRIMERA PUERTA: el tamaño del archivo, que la lista SÍ da. */
       if ((Number(it.bytes) || 0) > _clnkPrevTopeArchivo()) {
