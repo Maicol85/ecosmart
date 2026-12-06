@@ -151935,8 +151935,74 @@ function _medResEspejos(id) {
 }
 window._medResEspejos = _medResEspejos;
 
+/* ══ LOTE 25 - TAREA 1 - DONDE VIVE EL PANEL DE RESULTADO : UN SOLO DUEÑO ═══════════════════
+   Decision del medico, puntos 1a y 1b: con UNA vista la tabla va en la columna derecha, en el
+   lugar de la fila suelta, y NO hay tabla integrada abajo -seria el mismo numero dos veces-; con
+   DOS vistas la integrada se queda en el medio y cada columna recibe su propia tabla de una fila.
+   /!\ SE MUDA EL NODO Y NO SE CLONA, que es el mecanismo de `_vSlotSync` para los dos cajones y
+   la leccion que el lote 22 dejo escrita al retirar el espejo del lote 19: estos tres nodos son
+   UNICOS con id fijo -siete de sus botones los miden los casos- asi que reemitirlos por vista
+   duplicaria sus ids y `getElementById` devolveria el primero, con el segundo dibujandose sin
+   responder a un clic.
+   /!\ Y LOS BOTONES VIAJAN CON LA TABLA SIN UNA LINEA DE MAS, porque viven DENTRO de
+   `cine-simp-uni`: con una vista se van con el a la columna y con dos se quedan con la integrada,
+   que es exactamente lo que los puntos 1a y 1b piden.
+   /!\ «UNA VISTA» ES «UNA SOLA A LA VISTA» Y NO «UNA SOLA ABIERTA»: por debajo de 1024 px la app
+   muestra una vista por vez con las dos abiertas, y ahi la integrada no tiene con que integrar en
+   pantalla. Se mira el PANEL y no la ranura, que puede tener alto cero por estar vacia, con la
+   misma prueba de `offsetParent` que `_vSlotSync` ya usa. Falla hacia EL MEDIO: cualquier
+   excepcion deja los tres donde nacieron, que es la conducta del lote 22. */
+function _medResVistaUnica() {
+  try {
+    if (typeof _vTodas !== 'function') return null;
+    const vs = _vTodas().filter(function (V) {
+      try {
+        const p = document.getElementById(((V && V.pfx) ? V.pfx : '') + 'cine-panel');
+        return !!p && p.offsetParent !== null;
+      } catch (e) { return false; }
+    });
+    return (vs.length === 1) ? vs[0] : null;
+  } catch (e) { return null; }
+}
+window._medResVistaUnica = _medResVistaUnica;
+
+/* Muda UN panel a donde le toca. La clase `cine-simp-enpanel` le quita su franja centrada de
+   780 px y su margen automatico: en una columna de 328 a 380 px eso lo dejaria angosto y
+   descentrado. La regla la escribio el lote 17 y el 22 la dejo sin usar con su lapida diciendo
+   que es «lo que haria falta si alguna vez se los vuelve a mudar» — es esta vez, y no hace falta
+   una linea de CSS nueva. */
+function _medResMudar(id) {
+  try {
+    const n = document.getElementById(id);
+    if (!n) return;
+    const V = _medResVistaUnica();
+    if (V) {
+      const slot = document.getElementById(((V.pfx != null) ? V.pfx : '') + 'cine-der-slot');
+      if (slot) {
+        if (n.parentElement !== slot) slot.appendChild(n);
+        n.classList.add('cine-simp-enpanel');
+        return;
+      }
+    }
+    /* Al medio: antes de `cine-pie`, que es hijo directo del modal, es el ultimo y NO se muda
+       nunca. Es el mismo ancla que `cine-calc` usa desde el lote 17, y por el mismo motivo: un
+       ancla que esta funcion tambien mueve se va de lugar y `insertBefore` LANZA. */
+    const modal = document.getElementById('cine-modal');
+    const pie = document.getElementById('cine-pie');
+    if (modal && pie && pie.parentElement === modal && n.parentElement !== modal)
+      modal.insertBefore(n, pie);
+    n.classList.remove('cine-simp-enpanel');
+  } catch (e) {}
+}
+window._medResMudar = _medResMudar;
+
 /* Los tres paneles de resultado compartido, en un solo lugar. */
 function _medResSync() {
+  /* LOTE 25 - TAREA 1: primero DONDE viven y despues que se dibuja en cada columna. El orden
+     importa: la tabla por vista solo se emite con dos vistas, y eso lo decide el mismo dueño. */
+  _medResMudar('cine-simp-uni');
+  _medResMudar('cine-biplano');
+  _medResMudar('cine-aiv-uni');
   _medResEspejos('cine-simp-uni');
   _medResEspejos('cine-biplano');
   _medResEspejos('cine-aiv-uni');
@@ -151974,34 +152040,29 @@ window._medFilaVistaPoner = _medFilaVistaPoner;
 /* La fila del Simpson de cada vista. Sale del UNICO dueño de las filas -`_simpFilasVivas`- y se
    la queda la vista cuyo prefijo la fila publica: con una segunda derivacion, la fila de la
    columna y la de la tabla del medio podrian mostrar dos ternas distintas del mismo contorno. */
+/* ══ LOTE 25 - TAREA 1 - LA TABLA DE SU VISTA, Y SOLO CON DOS VISTAS ════════════════════════
+   /!\ CON UNA SOLA VISTA ESTO NO EMITE NADA, y es el punto 1a: ahi el panel ENTERO -con su tabla
+   y sus botones- ya vive en la columna, asi que una fila aparte al lado seria el mismo numero dos
+   veces. Es exactamente el defecto que el lote 22 cerro al retirar el espejo del lote 19, y lo
+   que lo evita es que el dueño de las dos cosas sea el MISMO (`_medResVistaUnica`).
+   /!\ Y LO QUE SE PINTA ES LA TABLA, con `_simpTablaHTML(pfx)`: el mismo armador y el mismo
+   formato que la integrada. Antes eran dos renglones de texto escritos a mano -«VFD 140.1 mL ·
+   VFS 67.0 mL · FEVI 52.2 %»- y el punto 1b pide «su propia tabla de una fila».
+   /!\ MUESTRA **TODAS** LAS FILAS DE SU VISTA, QUE ES EL ARREGLO DE 1c. La version anterior
+   tomaba `filter(...)[0]`, o sea la PRIMERA, y con las dos ventanas declaradas dentro de una
+   vista -`medSimpsonSegundaVista`- la segunda no aparecia en ninguna columna. Reproducido antes
+   de tocar: con `nombres:['a2c','a4c']` en la vista A, su columna publicaba solo la A2C y la A4C
+   no se veia. El filtro vive DENTRO de `_simpTablaHTML`, que las devuelve todas.
+   /!\ LOS CIRCULOS QUEDAN SINCRONIZADOS POR CONSTRUCCION y no por una segunda escritura: los dos
+   salen de `_simpCircHTML`, que deriva su estado de `_medCircEstado` comparando el campo del
+   informe contra el valor del visor. Hay UNA fuente del estado, no dos que haya que mantener. */
 function _simpFilaVistaSync() {
-  let F = [];
-  try { F = (typeof _simpFilasVivas === 'function') ? _simpFilasVivas() : []; } catch (e) { F = []; }
-  let P = [];
-  try { P = (typeof _simpFilasParciales === 'function') ? _simpFilasParciales() : []; } catch (e) { P = []; }
   const vistas = (typeof _vTodas === 'function') ? _vTodas() : [];
+  const unica = (typeof _medResVistaUnica === 'function') ? _medResVistaUnica() : null;
   vistas.forEach(V => {
     const pfx = (V && V.pfx != null) ? V.pfx : '';
     let html = '';
-    try {
-      const f = F.filter(x => x && x.mono && x.pfx === pfx)[0];
-      if (f) {
-        html = '<div style="font-size:10.5px;line-height:1.5;">' +
-          '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
-            '<b style="font-size:11.5px;">' + escHtml(f.rot) + '</b>' +
-            _simpCircHTML(f.k || '', f.m, false) +
-          '</div>' +
-          '<div style="font-variant-numeric:tabular-nums;">' +
-            'VFD <b>' + f.m.vfd.toFixed(1) + '</b> mL · VFS <b>' + f.m.vfs.toFixed(1) + '</b> mL · ' +
-            'FEVI <b>' + f.m.fevi.toFixed(1) + '</b> %</div></div>';
-      } else {
-        /* Un PARCIAL se dice igual, en cursiva y con su palabra, que es como el resto del visor
-           distingue un valor que todavia no es un resultado. Sin circulo: no hay terna. */
-        const q = P.filter(x => x && x.pfx === pfx)[0];
-        if (q) html = '<div style="font-size:10.5px;font-style:italic;color:var(--text2);">' +
-          escHtml(q.rot) + ' · parcial — VFD ' + q.m.vfd.toFixed(1) + ' mL, falta la sístole.</div>';
-      }
-    } catch (e) { html = ''; }
+    try { if (!unica) html = _simpTablaHTML(pfx); } catch (e) { html = ''; }
     try { _medFilaVistaPoner(pfx, 'cine-simp-fila', html); } catch (e) {}
   });
 }
@@ -152009,30 +152070,15 @@ window._simpFilaVistaSync = _simpFilaVistaSync;
 
 /* La fila del volumen de la AI de cada vista. Mismo mecanismo y mismo dueño unico que la del
    Simpson: sale de `_aivFilas` y se la queda la vista cuyo prefijo la fila publica. */
+/* LOTE 25 - TAREA 1: el mismo mecanismo y el mismo dueño que la del Simpson. Con una sola vista
+   no emite nada porque el panel entero ya esta en la columna. */
 function _aivFilaVistaSync() {
-  let F = [];
-  try { F = (typeof _aivFilas === 'function') ? _aivFilas() : []; } catch (e) { F = []; }
   const vistas = (typeof _vTodas === 'function') ? _vTodas() : [];
+  const unica = (typeof _medResVistaUnica === 'function') ? _medResVistaUnica() : null;
   vistas.forEach(V => {
     const pfx = (V && V.pfx != null) ? V.pfx : '';
     let html = '';
-    try {
-      const f = F.filter(x => x && x.mono && x.pfx === pfx)[0];
-      if (f) {
-        const it = !!f.parcial;
-        html = '<div style="font-size:10.5px;line-height:1.5;' + (it ? 'font-style:italic;color:var(--text2);' : '') + '">' +
-          '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
-            '<b style="font-size:11.5px;">AI · ' + escHtml(f.rot) + (it ? ' · parcial' : '') + '</b>' +
-            /* EL CIRCULO VA TAMBIEN CON UNA SOLA VENTANA, por lo mismo que en la tabla del medio
-               -y porque los dos tienen que decir lo MISMO: la orden pide que esten sincronizados-.
-               Con el guardia puesto aca y no alla, la tabla mostraba su circulo y el panel de la
-               misma vista no, sobre la misma fila. */
-            _medCircHTML('aiv.' + (f.k || ''), f.ml) +
-          '</div>' +
-          '<div style="font-variant-numeric:tabular-nums;">Volumen <b>' + f.ml.toFixed(1) + '</b> mL' +
-          (it ? ' — falta la otra ventana apical.' : '') + '</div></div>';
-      }
-    } catch (e) { html = ''; }
+    try { if (!unica) html = _aivTablaHTML(pfx); } catch (e) { html = ''; }
     try { _medFilaVistaPoner(pfx, 'cine-aiv-fila', html); } catch (e) {}
   });
 }
@@ -156159,8 +156205,16 @@ function _aivPanel() {
        dice las dos cosas por separado, que es lo unico cierto en las dos disposiciones: la
        medicion de ESTA vista esta en su panel, y la tabla con todas las ventanas esta mas abajo
        -al nivel del modal, debajo de los paneles, tanto en escritorio como apilado-. */
-    ? 'La ' + W.rot + ' ya está medida. Su resultado está en este panel; la tabla completa, ' +
-      'más abajo. Para cambiarla, tocá «Rehacer».'
+    /* ══ LOTE 25 - TAREA 1 (1f) - CUARTA VEZ QUE ESTE TEXTO CAMBIA, Y SIEMPRE POR LO MISMO ═══
+       El lote 19 escribio «en este mismo panel» apoyado en el espejo; el 22 lo partio en dos
+       porque la tabla volvio al medio; este lote la manda a la columna con UNA vista, asi que
+       «mas abajo» es falso otra vez — y con DOS sigue siendo cierto. Un texto que dice donde esta
+       algo que se muda tiene que salir del MISMO dueño que lo muda, o se contradicen: sale de
+       `_medResVistaUnica`, el mismo que decide la mudanza. Y se acorta, que es lo que 1f pide. */
+    ? 'La ' + W.rot + ' ya está medida. Su tabla está acá' +
+      (((typeof _medResVistaUnica === 'function') && _medResVistaUnica())
+        ? '' : '; la integrada, más abajo') +
+      '. Para cambiarla, tocá «Rehacer».'
     : (_aiv.pendiente
         ? 'Trazado listo — tocá «Listo» para confirmar la ' + W.rot + '.'
         : 'Pausá en el cuadro de mayor tamaño auricular y trazá el borde de la aurícula: ' +
@@ -156256,8 +156310,13 @@ const _AIV_NOTAS = [
 ];
 
 /* == LA TABLA, EN LA COLUMNA DE LA DERECHA (mismo lugar que el Simpson, TAREA 2) =========== */
-function _aivTablaHTML() {
-  const filas = _aivFilas();
+/* LOTE 25 - TAREA 1: el mismo parametro y por el mismo motivo que en `_simpTablaHTML`. Con un
+   prefijo salen SOLO las filas de esa vista y no la del biplano; la clasificacion del pie es del
+   BIPLANO, asi que con filtro no se publica -graduar una monoplanar es justo lo que el globo de
+   esta tabla declara que no se hace-. */
+function _aivTablaHTML(soloPfx) {
+  let filas = _aivFilas();
+  if (soloPfx != null) filas = filas.filter(function (f) { return f && f.mono && f.pfx === soloPfx; });
   if (!filas.length) return '';
   let bsa = null;
   try { bsa = (typeof getBSA === 'function') ? getBSA() : null; } catch (e) { bsa = null; }
@@ -156305,7 +156364,7 @@ function _aivTablaHTML() {
     '</tr>';
   }).join('');
   const B = _aivVolBi();
-  const clas = (B && hayBsa && typeof aiVolClasificar === 'function')
+  const clas = (soloPfx == null && B && hayBsa && typeof aiVolClasificar === 'function')
     ? aiVolClasificar((B.ml / bsa).toFixed(1)) : null;
   const rotClas = (clas && typeof aiVolRotulo === 'function') ? aiVolRotulo(clas) : '';
   const info = (typeof _medInfoBoton === 'function')
@@ -156325,11 +156384,11 @@ function _aivTablaHTML() {
           (filas.length > 1 ? 'son parciales' : 'es parcial') + ':</b> falta la otra ventana ' +
           'apical, así que todavía no hay volumen biplanar. '
         : '') +
-      (hayBsa
+      (soloPfx != null ? '' : (hayBsa
         ? 'Indexado por la superficie corporal del estudio: <b>' + bsa.toFixed(2) + ' m²</b>.'
         : '<b>Sólo en mL:</b> falta el peso o la talla, así que no se puede indexar por ' +
-          'superficie corporal.') +
-      ' ' + info +
+          'superficie corporal.')) +
+      (soloPfx != null ? '' : ' ' + info) +
     '</div></div>';
 }
 
@@ -159890,8 +159949,11 @@ function _simpPanel() {
        escribio «en este mismo panel» apoyado en el espejo; retirado el espejo, la tabla vive al
        nivel del modal y esa frase volvio a ser falsa para ella. Hoy separa las dos cosas: la
        medicion de ESTA vista en su panel, y la tabla con las dos ventanas y el biplano mas abajo. */
-    ? 'Par completo en esta vista. Su resultado está en este panel; la tabla con las dos ' +
-      'ventanas y el biplano, más abajo.'
+    /* LOTE 25 - TAREA 1 (1f): mismo motivo, mismo dueño y misma correccion que el texto de la AI
+       — ver su nota. Con una vista la tabla ESTA en este panel, asi que no hay nada «mas abajo». */
+    ? 'Par completo en esta vista. Su tabla está acá' +
+      (((typeof _medResVistaUnica === 'function') && _medResVistaUnica())
+        ? '.' : '; la integrada con el biplano, más abajo.')
     : (_simp.pendiente
         ? 'Trazado listo — tocá «Listo» para confirmar ' + (esD ? 'la diástole' : 'la sístole') + '.'
         : 'Trazá ' + (esD ? 'la diástole' : 'la sístole') + ': mantené apretado desde un lado del ' +
@@ -160256,9 +160318,24 @@ function _simpFilasParciales() {
 }
 window._simpFilasParciales = _simpFilasParciales;
 
-function _simpTablaHTML() {
-  const filas = _simpFilasTabla();
-  const parc = (typeof _simpFilasParciales === 'function') ? _simpFilasParciales() : [];
+/* ══ LOTE 25 - TAREA 1 - `soloPfx` : LA MISMA TABLA, ACOTADA A UNA VISTA ════════════════════
+   Con un prefijo devuelve SOLO las filas monoplanares de esa vista -TODAS, no la primera- y sin
+   la fila del biplano, que es del estudio y no de una imagen. Sin prefijo no cambia nada: es la
+   tabla integrada de siempre.
+   /!\ ES UN PARAMETRO Y NO UN SEGUNDO ARMADOR, y de eso depende el punto 1a de la orden -«con el
+   mismo formato que hoy tiene la tabla de abajo»-. Con dos armadores, el dia que una columna
+   cambie de forma la tabla de la columna y la del medio mostrarian la misma medicion distinto.
+   /!\ Y «TODAS LAS DE ESA VISTA» ES EL ARREGLO DE 1c: una vista puede tener DOS ventanas
+   declaradas -`medSimpsonSegundaVista`- y hasta hoy la columna mostraba la PRIMERA y la otra no
+   se veia en ninguna parte. Medido antes de tocar: con `nombres:['a2c','a4c']` en la vista A, su
+   columna publicaba solo la A2C. */
+function _simpTablaHTML(soloPfx) {
+  let filas = _simpFilasTabla();
+  let parc = (typeof _simpFilasParciales === 'function') ? _simpFilasParciales() : [];
+  if (soloPfx != null) {
+    filas = filas.filter(function (f) { return f && f.mono && f.pfx === soloPfx; });
+    parc  = parc.filter(function (f) { return f && f.pfx === soloPfx; });
+  }
   /* La tabla se dibuja tambien con SOLO parciales: antes salia vacia hasta cerrar una sistole, que
      es justo el hueco que esta decision viene a llenar. */
   if (!filas.length && !parc.length) return '';
@@ -160336,7 +160413,10 @@ function _simpTablaHTML() {
          leen en el ⓘ del panel. Se queda el TITULAR de que la tabla es la guardada —que es un
          estado de lo que se está mirando, no una nota de método— y la línea de la superficie
          corporal, que publica el VALOR con el que se indexó y es un dato. */
-      (guardada ? '<b>Tabla guardada con el estudio.</b> ' : '') +
+      /* LOTE 25 - TAREA 1: con la tabla acotada a una vista el pie se acorta -el titular de la
+         tabla guardada y la linea de la superficie corporal son del ESTUDIO, y la tabla integrada
+         de abajo ya los dice-. Sin filtro no cambia nada. */
+      (guardada && soloPfx == null ? '<b>Tabla guardada con el estudio.</b> ' : '') +
       /* ══ MEDIR-5 (M5-a) — QUE ES UN PARCIAL, DICHO DONDE SE LO VE ═══════════════════════
          Sale SOLO si hay alguno: una nota permanente sobre un estado que casi nunca esta en
          pantalla se vuelve ruido y se deja de leer. Dice las tres cosas que la decision exige
@@ -160348,10 +160428,10 @@ function _simpTablaHTML() {
           'todavía no hay volumen de fin de sístole ni FEVI. Un parcial <b>no se integra al ' +
           'informe</b> ni va al PDF. '
         : '') +
-      (hayBsa
+      (soloPfx != null ? '' : (hayBsa
         ? 'Indexado por la superficie corporal del estudio: <b>' + bsa.toFixed(2) + ' m²</b>.'
         : '<b>Sólo en mL:</b> falta el peso o la talla, así que no se puede indexar por ' +
-          'superficie corporal.') +
+          'superficie corporal.')) +
       '</div>' +
     /* ⚠️ LOS BOTONES YA NO SALEN DE ACÁ: se mudaron al panel único (`_simpUniPintar`). Esta
        función la llamaba el panel de CADA vista, así que con las dos midiendo Simpson emitía
@@ -160400,8 +160480,22 @@ function _simpUniHay() {
    para una medición de ÁREA es una función que hoy no existe —las áreas no guardan ventana en
    ningún lado— y construirla es cambiar el modelo de la herramienta Área, no la visibilidad de
    este cuadro. Queda fuera de este commit; si era eso lo que se pedía, es un pedido aparte. */
+/* ══ LOTE 25 - TAREA 1 (1d) y TAREA 2 - `area` SALE DE ESTA LISTA ═══════════════════════════
+   /!\ ERA LA CAUSA DE «sigue apareciendo ... los volumenes A4C al tocar otros campos». Con la
+   herramienta Area este panel se dibujaba —`_SIMP_UNI_HERRS.area = 1`— asi que midiendo un area
+   el medico veia la tabla de Simpson con sus volumenes del A4C al lado. Los puntos 1d y el de la
+   TAREA 2 lo mandan sacar con esas palabras: «cada tabla aparece SOLO con su herramienta
+   seleccionada» y «NO se muestran filas de otra herramienta».
+   /!\ LA DUDA QUE EL LOTE 17 DEJO ABIERTA QUEDA CERRADA EN CONTRA: su comentario decia que el
+   pedido de entonces queria el cuadro «en modo Area» porque la AI tambien se mide por area, y
+   que declarar la VENTANA de una medicion de area era una funcion que no existia. Hoy la AI
+   tiene su propia herramienta —«Volumen AI»— con su propio panel y su propio selector de
+   ventana, asi que el motivo ya no aplica.
+   /!\ LOS DOS ESCAPES DE `_simpUniHerrActiva` NO SE TOCAN: un trazado sin confirmar y un
+   guardado reciente siguen sosteniendo el panel con cualquier herramienta, que es lo que evita
+   que «Confirmar trazado» y «Eliminar» queden inalcanzables. */
 const _SIMP_UNI_HERRS = Object.create(null);
-_SIMP_UNI_HERRS.area = 1; _SIMP_UNI_HERRS.simpson = 1;
+_SIMP_UNI_HERRS.simpson = 1;
 /* ⚠️ Y LA COMPUERTA TIENE DOS ESCAPES, porque la versión que sólo miraba la herramienta PERDÍA UN
    TRAZADO. Reproducido: con el contorno de diástole trazado y sin confirmar, tocar «medir» en el
    cajón 2D pasa la vista a Distancia, este cuadro se escondía **con «Confirmar trazado» adentro**,
