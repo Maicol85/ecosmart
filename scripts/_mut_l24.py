@@ -117,7 +117,10 @@ MUT = [
  ('15 el renglon se dibuja DESPUES del flotante: el orden que rompe el arreglo', 'TC-1135',
   """  const renglon = _cineRenglonALaVista();""",
   """  const renglon = false;"""),
- ('16 DE MAS: la equis de descarte se vuelve hija del boton -marcado invalido-', 'TC-1109',
+ # ⚠️ ESTA MUTACION LA MATA TC-1135 Y NO TC-1109, y lo dijo el barrido: la condicion que
+ # exige que la equis sea HERMANA y no hija es (C2) de TC-1135, el caso de ESTA tanda. TC-1109
+ # es el de la tanda 22 y mide cual de los dos botones se ve, no de quien es hija la equis.
+ ('16 DE MAS: la equis de descarte se vuelve hija del boton -marcado invalido-', 'TC-1135',
   """    document.body.appendChild(fx);""",
   """    (document.getElementById('cine-volver-fijo') || document.body).appendChild(fx);"""),
 
