@@ -230,6 +230,17 @@ lugar**, y lo consultan **el pintor, el círculo, el texto del globo y el escrit
    `_dopFilas`, `_dopFilasSueltas` y `_d2Filas`.
 3. Sin fila que consultar, **1**, que es lo de siempre.
 
+⚠️ **UNA FILA VACÍA NO DECIDE LOS DECIMALES, y es por construcción de los armadores.** El riesgo
+era real y se descartó leyendo el mecanismo exacto: si una fila sin medir llevara el `—` en `f[1]`,
+`String('—').split('.')` daría longitud 1 y `_dec` devolvería **0**, así que el texto del globo
+publicaría un valor del informe **redondeado a entero** —«En el informe: 16» sobre un campo que dice
+15,96—, que es justo la clase de defecto que esta tanda persigue. **No pasa**: los **tres** armadores
+del cajón Doppler usan `(x == null || !isFinite(x)) ? null : Number(x).toFixed(d)` y el del 2D
+`_d2Valor(c) == null ? null : …`, así que una fila sin valor lleva **`null`** —el `—` lo pone el
+**pintor** al dibujar la celda, no el armador— y `_dec` lo descarta en su **primera** línea, con lo
+que `_buscar` sigue a la siguiente. Y los **derivados** del 2D van **sin campo** (`f[3]` y `f[9]` en
+`null`), así que `_buscar` no los empareja aunque publiquen `toFixed(0)`.
+
 ⚠️ **SE DERIVA Y NO SE ESCRIBE UNA TABLA DE QUINCE ENTRADAS**: con una tabla a mano, el día que una
 fila cambie de formato la tabla queda vieja y el círculo vuelve a quedar rojo sobre un número
 cargado. Derivándolo de la muestra, **lo que la celda muestra y lo que se escribe no pueden
@@ -284,6 +295,39 @@ las reglas de folio comprobadas en el pie o el encabezado **impreso** de cada ho
 
 ---
 
+## 6-bis · Lo que el barrido de mutaciones destapó
+
+El primer barrido dejó **cuatro sobrevivientes y una que no corrió**, y se repartieron en **tres
+clases**. Es exactamente para esto que el barrido existe.
+
+**UN HUECO REAL DE COBERTURA, cerrado con una condición nueva y sin aflojar la mutación.**
+**TC-1102 (B1)** exigía «una fila por vista» para el volumen de la AI, y eso **no alcanza**: con el
+filtro por vista roto —tomando la **primera** fila monoplanar en vez de la de su prefijo— **sigue
+habiendo una fila por columna**, sólo que es **la misma** en las dos, así que (B1) pasaba en verde.
+Nace **(B1b)**, el equivalente exacto de **(A4)** —que el Simpson ya tenía y la AI no—: cada fila
+nombra **su** ventana y no la de la otra.
+
+**TRES MAL DECLARADAS, y el motivo es el mismo para las tres**: el **filtro por vista sólo corre
+con DOS vistas** —con una, `unica` es verdadero y la tabla entera va a la columna **sin filtrar**—
+y la **ventana del arnés mide 756 px**, por debajo del corte de 1369. Declaradas a **TC-1137**, que
+usa **una** vista, sobrevivían **sobre cobertura que ya existía**. Reapuntadas a **TC-1102**, que
+monta las dos y además esconde la columna en su bloque (C) —el otro caso en que el nodo vuelve al
+nivel del modal—, **mueren**.
+
+**UNA EQUIVALENTE, y medirla enseñó cómo decide el armador.** La mutación que le daba círculo a la
+fila del FAC usaba `'area.fac'`, y el armador hace `_cir = calc ? (f[9] || null) : f[3]` y después
+`_medCircEstado(_cir, …)`, que consulta el **par en la app**: con una clave que **no está en ningún
+mapa** devuelve `null` y **el círculo no se dibuja**, así que la mutación no cambiaba nada
+observable. Reescrita con **`'area.ai'`**, que **sí** tiene par (`ai_area`), el FAC gana un círculo
+que **funciona** —justo el defecto que (C3) protege— y **muere**.
+
+**Y UNA QUE NO CORRIÓ POR UN ERROR DE SINTAXIS MÍO**: el ternario `f3 += (0 ? …` quedaba sin
+cerrar, así que el bloque de JS no parseaba y el caso no imprimía la línea `RESULTADO`. ⚠️ **Y eso
+el scorer lo reporta como «NO CORRIO» y no como «muerta»**, que es la guarda que esta casa tiene
+escrita desde que un barrido reportó siete falsos.
+
+---
+
 ## 7 · Las trampas que esta tanda pagó
 
 | trampa | síntoma | cómo se cerró |
@@ -295,6 +339,8 @@ las reglas de folio comprobadas en el pie o el encabezado **impreso** de cada ho
 | **El snapshot de `_dop` se toma DESPUÉS de la siembra** | el diámetro de VCI viajaba dentro de la foto y **sobrevivía al caso**: TC-1140 pasaba solo y salía rojo detrás de TC-250 | se suelta la siembra **antes** del snapshot |
 | **`data-borr-conf` y no `role="dialog"`** | el cartel propio no se encuentra | la marca propia, la lección de la tanda EQ |
 | **Un `nohup` lanzado dentro de una llamada que termina muere con ella** | el log del barrido quedó en **cero bytes** | se corre con el segundo plano del propio arnés |
+| **NUEVA — Python buferea su salida cuando no escribe a un terminal** | el barrido corrió **diecinueve minutos sin imprimir una línea**, así que no había forma de saber cuántas mutaciones llevaba ni si una estaba colgada: se lee **igual** que un cuelgue | **`python3 -u`**, y el barrido gana **tope por mutación** (`TOPE`, 420 s) — sin él, una sola mutación que cuelgue un caso deja la pasada parada para siempre, que es la lección de la tanda EQ |
+| **Matar el barrido con SIGTERM no corre su `finally`** | el **worktree** quedó con una mutación aplicada (md5 `350c7e4c` contra `bab67263`) y su respaldo ya borrado | se corta con **SIGINT**, que sí lanza `KeyboardInterrupt`, y se verifica el md5 del worktree después. **El árbol vivo nunca se tocó**, y la guarda de worktree del script es lo que lo garantiza |
 | **El cajón necesita valores para dibujarse** | `_dopVisible()` en falso → 0 botones de colapso, denominador vacío | se siembra antes de medir |
 | **`timeout` no existe en este bash** | una corrida de diagnóstico no imprime nada y se lee como un cuelgue | — |
 

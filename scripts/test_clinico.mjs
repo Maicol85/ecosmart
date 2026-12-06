@@ -171938,6 +171938,17 @@ caso('TC-1102', 'Lote 19, REESCRITO por el lote 22: el espejo se retiro -clonaba
         'padre=' + (aiv && aiv.parentElement ? aiv.parentElement.id : '?') +
         ' filas=' + String(!!faA && vis(faA)) + '/' + String(!!faB && vis(faB)) +
         ' espejos=' + document.querySelectorAll('[data-med-res-esp]').length]);
+      /* (B1b) AGREGADA 2026-12-06 (lote 25) -- EL HUECO QUE EL BARRIDO DESTAPO. (B1) exige «una
+         fila por vista» y eso NO alcanza: con el filtro por vista roto -tomando la PRIMERA fila
+         monoplanar en vez de la de su prefijo- sigue habiendo UNA fila por columna, solo que es LA
+         MISMA en las dos, y (B1) pasa en verde. Es el equivalente exacto de (A4) para el volumen
+         de la AI, que el Simpson ya tenia y la AI no. La mutacion 04 del barrido del lote 25
+         sobrevivia por esto. */
+      ex.push(['(B1b) y la fila de la AI de cada columna nombra SU ventana, no la de la otra',
+        !!faA && !!faB && norm(faA.textContent) !== norm(faB.textContent) &&
+        norm(faA.textContent).indexOf('A2C') < 0 && norm(faB.textContent).indexOf('A4C') < 0,
+        'A=' + norm(faA ? faA.textContent : '').slice(0, 40) +
+        ' | B=' + norm(faB ? faB.textContent : '').slice(0, 40)]);
       ex.push(['(B2) y los circulos estan: tres en la tabla y uno en cada fila de vista',
         !!aiv && aiv.querySelectorAll('[data-med-circ^="aiv."]').length === 3 &&
         !!faA && faA.querySelectorAll('[data-med-circ^="aiv."]').length === 1 &&
