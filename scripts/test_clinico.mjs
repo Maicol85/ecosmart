@@ -676,6 +676,150 @@ const PRELUDIO = `
       await clnkVincular();
       await this.ec5Esp(400);
       return (localStorage.getItem('ett_ceibolink_token') || '').length === 64;
+    },
+
+    /* ══ LOTE 25 — LOS AYUDANTES DE LOS CINCO CASOS, EN UN SOLO LUGAR ════════════════════════
+       Los cinco montan la misma escena -un cineloop sintetico de ocho cuadros, sin un dato de
+       ningun paciente- y trazan con el raton por el camino real. Van aca y no copiados en cada
+       caso: con cinco copias, el dia que el visor cambie de puerta cuatro quedan viejas.
+       /!\ 'l25Vis' NO usa 'offsetParent', que es NULL para 'position:fixed' -el cartel de
+       'preguntaProp' lo es-. La sonda de esta tanda lo pago: publico «el cartel no abrio» con el
+       cartel abierto, el clic recibido y la funcion llamada. */
+    l25Vis(n) {
+      if (!n) return false;
+      try { if (getComputedStyle(n).display === 'none') return false; } catch (e) {}
+      const r = n.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    },
+    l25Esp(ms) { return new Promise(r => setTimeout(r, ms)); },
+    /* Normaliza espacios SIN expresiones regulares. La barra invertida de un literal de regex no
+       sobrevive a la escritura de estos parches, y lo que queda -de s mas- reemplaza las ESES:
+       la PSAP salia como 'provi oria'. Este lote lo pago dos veces. */
+    l25Lim(x) {
+      let o = '', sp = false;
+      const t = String(x == null ? '' : x);
+      for (let i = 0; i < t.length; i++) {
+        const c = t.charCodeAt(i);
+        if (c === 32 || c === 9 || c === 10 || c === 13 || c === 160) { if (!sp && o) { o += ' '; sp = true; } }
+        else { o += t[i]; sp = false; }
+      }
+      return (o.charAt(o.length - 1) === ' ') ? o.slice(0, -1) : o;
+    },
+    async l25Visor() {
+      const jpg = new Uint8Array([255, 216, 255, 217]);
+      const REG = [{ ux: 3, uy: 3, dx: 0.05, dy: 0.05, x0: 0, y0: 0, x1: 600, y1: 500, tipo: 1 }];
+      const mk = n => ({ nombre: n, cuadros: 8,
+        d: { frags: Array(8).fill(jpg), cols: 600, filas: 500, msCuadro: 40, regiones: REG } });
+      try { limpiarCampos(true); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+      try { cineCerrar(); } catch (e) {}
+      await this.l25Esp(260);
+      try { const o = document.getElementById('cine-ov');
+        if (o) { o.classList.remove('cine-max'); o.classList.remove('cine-sinpanel'); } } catch (e) {}
+      this.set('peso', '70'); this.set('talla', '170');
+      await this.l25Esp(140);
+      try { _cineAbrir([mk('A4C-fix')]); } catch (e) { return { ok: false, diag: String(e).slice(0, 90) }; }
+      await this.l25Esp(420);
+      const pfx = (typeof _vistaA !== 'undefined' && _vistaA && _vistaA.pfx) ? _vistaA.pfx : '';
+      try { if (!_medOn) document.getElementById(pfx + 'cine-medir').click(); } catch (e) {}
+      await this.l25Esp(320);
+      /* el ancho de escritorio: la ventana del arnes mide 756 px y por debajo de 1024 la app
+         muestra una vista por vez. Es el mismo recurso que 'anchoDesktop' de MEDIR-4b. */
+      try { const c = document.getElementById('cine-paneles');
+        if (c) { c.style.setProperty('flex-direction', 'row', 'important');
+          Array.prototype.forEach.call(c.children, x => x.style.setProperty('display', 'flex', 'important')); } } catch (e) {}
+      try { _vSlotSync(); } catch (e) {}
+      await this.l25Esp(320);
+      const ok = !!(typeof _medOn !== 'undefined' && _medOn && document.getElementById(pfx + 'cine-med'));
+      return { ok: ok, pfx: pfx, diag: 'medOn=' + (typeof _medOn !== 'undefined' ? _medOn : '?') };
+    },
+    l25Herr(pfx, h) {
+      try { _vCon(_vTodas().filter(V => V.pfx === pfx)[0] || _V,
+        () => { if (_medHerr !== h) medHerramienta(h); }); } catch (e) {}
+    },
+    async l25Trazar(pfx, pts) {
+      const cv = document.getElementById(pfx + 'cine-med');
+      if (!cv) return false;
+      const ac = (x, y) => { const r = cv.getBoundingClientRect();
+        return { clientX: r.left + x * (r.width / cv.width), clientY: r.top + y * (r.height / cv.height) }; };
+      cv.dispatchEvent(new MouseEvent('mousedown', Object.assign({ bubbles: true }, ac(pts[0].x, pts[0].y))));
+      for (let i = 1; i < pts.length; i++)
+        cv.dispatchEvent(new MouseEvent('mousemove', Object.assign({ bubbles: true }, ac(pts[i].x, pts[i].y))));
+      document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+      await this.l25Esp(180);
+      return true;
+    },
+    l25Tri(W, H) {
+      const p = [], cx = 300, yb = 235, x0 = cx - W / 2, x1 = cx + W / 2, ya = yb - H, paso = 12;
+      const n1 = Math.ceil(Math.hypot(W / 2, H) / paso);
+      for (let i = 0; i <= n1; i++) p.push({ x: Math.round(x0 + (cx - x0) * i / n1), y: Math.round(yb + (ya - yb) * i / n1) });
+      for (let i = 1; i <= n1; i++) p.push({ x: Math.round(cx + (x1 - cx) * i / n1), y: Math.round(ya + (yb - ya) * i / n1) });
+      return p;
+    },
+    async l25Simpson(pfx, soloRepintar) {
+      this.l25Herr(pfx, 'simpson');
+      await this.l25Esp(260);
+      await this.l25Trazar(pfx, this.l25Tri(150, 190));
+      try { _vCon(_vistaA, () => medSimpsonConfirmar()); } catch (e) {}
+      await this.l25Esp(200);
+      await this.l25Trazar(pfx, this.l25Tri(110, 170));
+      try { _vCon(_vistaA, () => medSimpsonConfirmar()); } catch (e) {}
+      await this.l25Esp(300);
+      try { _simpUniPintar(); _vSlotSync(); } catch (e) {}
+      await this.l25Esp(400);
+      return true;
+    },
+    async l25Aiv(pfx, vent, W, H) {
+      this.l25Herr(pfx, 'aivol');
+      await this.l25Esp(280);
+      try { _vCon(_vistaA, () => medAivVentana(vent)); } catch (e) {}
+      await this.l25Esp(180);
+      await this.l25Trazar(pfx, this.l25Tri(W, H));
+      try { _vCon(_vistaA, () => medAivConfirmar()); } catch (e) {}
+      await this.l25Esp(300);
+      try { _aivUniPintar(); _vSlotSync(); } catch (e) {}
+      await this.l25Esp(360);
+      return true;
+    },
+    async l25Area(pfx, est, W, H) {
+      this.l25Herr(pfx, 'area');
+      await this.l25Esp(260);
+      try { _vCon(_vistaA, () => medAreaEstructura(est)); } catch (e) {}
+      await this.l25Esp(180);
+      await this.l25Trazar(pfx, this.l25Tri(W, H));
+      await this.l25Esp(300);
+      return true;
+    },
+    /* El cartel propio del tacho. Se busca por 'data-borr-conf', su marca PROPIA, y no por
+       «el primer [role=dialog] visible»: con un cartel ajeno abierto ese es EL OTRO, que es la
+       trampa que la tanda EQ dejo escrita y que la sonda de este lote pago. */
+    async l25Tacho(k, si) {
+      const b = document.querySelector('[data-aiv-borrar="' + k + '"]');
+      if (!b) return { abrio: false, texto: '', apreto: false };
+      b.click();
+      await this.l25Esp(300);
+      const ovs = Array.prototype.filter.call(document.querySelectorAll('[data-borr-conf]'),
+        n => this.l25Vis(n));
+      const ov = ovs[ovs.length - 1];
+      if (!ov) return { abrio: false, texto: '', apreto: false };
+      const t0 = this.l25Lim(ov.textContent);
+      const bt = Array.prototype.filter.call(ov.querySelectorAll('button'),
+        x => si ? /borrar/i.test(x.textContent || '') : /cancelar/i.test(x.textContent || ''))[0];
+      if (bt) { bt.click(); await this.l25Esp(420); }
+      return { abrio: true, texto: t0, apreto: !!bt };
+    },
+    l25FilaPSAP() {
+      let s0 = null; const self2 = this;
+      document.querySelectorAll('#cine-ov table.med-tabla tbody tr').forEach(tr => {
+        if (String(tr.textContent || '').indexOf('PSAP') >= 0) s0 = self2.l25Lim(tr.textContent); });
+      return s0;
+    },
+    l25Celda(pat) {
+      let s0 = ''; const self3 = this;
+      document.querySelectorAll('#cine-ov table.med-tabla tbody tr').forEach(tr => {
+        if (String(tr.textContent || '').indexOf(pat) >= 0)
+          s0 = self3.l25Lim(tr.textContent); });
+      return s0;
     }
   };
 /* ══ LOTE 21 · EL CINE QUE LLEGO COMPLETO Y NO SE PUEDE REPRODUCIR (CONTRATO 1.5 §Q3 y §Q4) ══
@@ -16582,6 +16726,18 @@ caso('TC-257', 'Cajon 2D de Distancia: cinco grupos, el Diam TSVI alimenta el AV
       const cuadroConSimpson = cajaVis();
       const cuadroConDistancia = (clic('cine-med-dist'), cajaVis());
       const cuadroConArea = (clic('cine-med-area'), cajaVis());
+      /* ADAPTADO 2026-12-06 (lote 25, TAREA 1d): EL AREA TAMBIEN LO ESCONDE, y es una inversion
+         con su motivo. Hasta este lote el Area compartia el selector de ventana apical del
+         Simpson -estaba en el registro de herramientas que lo muestran-, asi que ese cuadro
+         quedaba a la vista con el Area activa. El punto 1d pide que cada tabla aparezca SOLO con
+         su propia herramienta, y la TAREA 2 le dio al Area su PROPIA botonera de estructura
+         -AI / AD / VD diast. / VD sist.-, que es como declara que esta midiendo.
+         /!\ NO SE AFLOJA: se exige ADEMAS que esa botonera este a la vista con sus CUATRO
+         botones, asi que la condicion no puede pasar en verde dejando al Area sin ninguna forma
+         de declarar su estructura. */
+      const areaBotonera = ['ai', 'ad', 'vdd', 'vds'].filter(m =>
+        __t.l25Vis(document.getElementById(
+          ((_vistaA && _vistaA.pfx) ? _vistaA.pfx : '') + 'cine-est-area-' + m))).length;
       grupo('dop');
       const cuadroConVel = (clic('cine-med-vel'), cajaVis());
       const cuadroConVti = (clic('cine-med-vti'), cajaVis());
@@ -16663,7 +16819,9 @@ caso('TC-257', 'Cajon 2D de Distancia: cinco grupos, el Diam TSVI alimenta el AV
         ['  y que la IMAGEN de la tabla si queda guardada', diceQueLaImagenSi, ''],
         ['DENOMINADOR: el cuadro de ventana se ve con Simpson', cuadroConSimpson, ''],
         ['EL CUADRO YA NO QUEDA PEGADO: Distancia lo esconde', !cuadroConDistancia, ''],
-        ['  Area lo muestra (hay ventana que declarar)', cuadroConArea, ''],
+        ['  Area TAMBIEN lo esconde (lote 25: tiene su propia botonera)', !cuadroConArea, ''],
+        ['  y el Area declara su estructura con SUS CUATRO botones', areaBotonera === 4,
+          'botones=' + areaBotonera],
         ['  Velocidad lo esconde', !cuadroConVel, ''],
         ['  VTI lo esconde', !cuadroConVti, ''],
         ['UN TRAZADO SIN CONFIRMAR lo mantiene alcanzable', pendMantiene === true, 'pend=' + pendMantiene],
@@ -18024,7 +18182,18 @@ caso('TC-262', 'Cajon Doppler en dos columnas: nada se pierde ni se duplica, y e
               'VTI VM pulsado','VTI VM CW','Grad Medio VM',
               'AVM por THP','AVM por continuidad','E/A',"E/e' (prom)",'Vmax IM','Grad Máx IM','VTI IM',
               'Vmax aliasing','Radio PISA','Vena contracta'],
-        tri: ["Onda S' tricuspídeo",'TRIV (TDI)','Vmax IT','G. Máx AD-VD','PSAP (PVC 10)',
+        /* ADAPTADO 2026-12-06 (lote 25, TAREA 4): «PSAP (PVC 10)» SALE DE ESTA LISTA, y no es
+           un aflojamiento. El selector de PVC 5/10/15 se retiro: la PmAD ya no es un valor de
+           fabrica sino la que sale de pmadEstimar con el diametro y el colapso de la VCI -o la
+           del formulario si esta cargada-, asi que el rotulo lleva SU PRESION adentro y cambia
+           con el paciente: «PSAP (PmAD 3 provisoria)», «PSAP (PmAD 15 provisoria)» o
+           «PSAP (PmAD 8)». Un literal fijo no se puede listar.
+           /!\ Y SIN INSUMOS LA FILA NO SE DIBUJA, que es mas seguro que la PVC de 10 inventada:
+           esta escena no siembra VCI ni la PmAD del formulario, asi que la tricuspide emite DIEZ filas y no once.
+           Lo que esta lista protegia -que la PSAP exista y diga de donde salio- pasa a la
+           condicion (PSAP) de mas abajo, que siembra los insumos y lo exige con su numero MEDIDO,
+           con su control negativo. Igual que PmAD (VCI), esa fila nunca estuvo en esta lista. */
+        tri: ["Onda S' tricuspídeo",'TRIV (TDI)','Vmax IT','G. Máx AD-VD',
               'VTI diastólico tricuspídeo','Gradiente medio ET','THP tricuspídeo',
               'Vmax ET','Grad Máx ET','Diam VCI'],
         /* ADAPTADO 2026-11-13 (MEDIR-2): «VP» y «Vmax EP» median LO MISMO -velocidad pico de la
@@ -18037,6 +18206,30 @@ caso('TC-262', 'Cajon Doppler en dos columnas: nada se pierde ni se duplica, y e
         pul: ['Vmax proto-diast. IP','Grad Máx IP','Vmax telediastólica IP','Vmax pulmonar',
               'Grad Máx pulmonar','TAP','Diam TSVD','VTI Pulmonar (TSVD)','Vol Eyectivo VD']
       };
+      /* LOTE 25 (TAREA 4): las CUATRO escenas de la PmAD, medidas sobre el MISMO dueno que el
+         informe. El vocabulario del colapso es '>50' / '<50' -lo que pmadEstimar compara-: con
+         cualquier otra forma cae en la rama de 15 mmHg y la medicion sale plausible y falsa. */
+      const _psapEsc = (diam, col, pmadApp) => {
+        const Et = _dopEstado();
+        Et.tri.vmaxIt = 3.5; Et.tri.vciDiam = diam; Et.tri.vciCol = col;
+        __t.set('pmad', pmadApp == null ? '' : String(pmadApp));
+        const D = _dopDerivados();
+        const rots = _dopFilas('tri').map(f => String(f[0]).split(' \u00b7 ')[0]);
+        const rot = rots.filter(r => r.indexOf('PSAP (') === 0)[0] || null;
+        const pf  = rots.filter(r => r.indexOf('PmAD (VCI)') === 0)[0] || null;
+        let estim = null;
+        try { const e = pmadEstimar(diam, col); estim = e ? e.pmad : null; } catch (x) {}
+        return { fila: rot != null, rotulo: rot, pmadFila: pf,
+                 pad: D.padPsap, fuente: D.padPsapFuente, psap: D.psap, estim: estim,
+                 gradMas: (D.gradIt != null && D.padPsap != null) ? (D.gradIt + D.padPsap) : null };
+      };
+      const psapSin = _psapEsc(null, null, null);
+      const psapCol = _psapEsc(15, '>50', null);
+      const psapDil = _psapEsc(25, '<50', null);
+      const psapApp = _psapEsc(25, '<50', 8);
+      __t.set('pmad', '');
+      _dopEstado().tri.vciDiam = null; _dopEstado().tri.vciCol = null;
+
       const faltan = [], sobran = [];
       ['ao','mit','tri','pul'].forEach(v => {
         ESPERADO[v].forEach(r => { if (porValv[v].rot.indexOf(r) < 0) faltan.push(v + ':' + r); });
@@ -18251,6 +18444,23 @@ caso('TC-262', 'Cajon Doppler en dos columnas: nada se pierde ni se duplica, y e
           ['ao','mit','tri','pul'].map(v => v + ':' + porValv[v].dup.join('/')).join(' ')],
         ['no FALTA ninguna fila del inventario anterior', faltan.length === 0, faltan.join(', ')],
         ['ni aparecio ninguna de mas', sobran.length === 0, sobran.join(', ')],
+        /* LOTE 25 (TAREA 4): la PSAP del visor sale de la PmAD de la VCI por pmadEstimar, el
+           MISMO dueno del informe, y el rotulo publica esa presion con su procedencia. Sin
+           insumos no se dibuja -control negativo-, que es lo que reemplaza a la PVC de 10. */
+        ['SIN insumos de VCI la PSAP no se dibuja y no inventa una presion',
+          psapSin.fila === false && psapSin.pad === null && psapSin.psap === null,
+          'fila=' + psapSin.fila + ' pad=' + psapSin.pad + ' psap=' + psapSin.psap],
+        ['con VCI normal que colapsa la PmAD es 3 y la fila lo DICE',
+          psapCol.pad === 3 && psapCol.fuente === 'visor' && psapCol.rotulo === 'PSAP (PmAD 3 provisoria)' &&
+          psapCol.pmadFila === 'PmAD (VCI) provisoria',
+          'pad=' + psapCol.pad + ' rot=' + psapCol.rotulo + ' pmadFila=' + psapCol.pmadFila],
+        ['con VCI dilatada sin colapso es 15, el MISMO valor que pmadEstimar',
+          psapDil.pad === 15 && psapDil.pad === psapDil.estim && psapDil.psap === psapDil.gradMas,
+          'pad=' + psapDil.pad + ' estim=' + psapDil.estim + ' psap=' + psapDil.psap + ' suma=' + psapDil.gradMas],
+        ['y la PmAD del FORMULARIO manda sobre la del visor, sin la palabra provisoria',
+          psapApp.pad === 8 && psapApp.fuente === 'app' && psapApp.rotulo === 'PSAP (PmAD 8)' &&
+          psapApp.pmadFila === 'PmAD (VCI)',
+          'pad=' + psapApp.pad + ' rot=' + psapApp.rotulo + ' pmadFila=' + psapApp.pmadFila],
         ['ninguna fila esta en las DOS columnas', sinCruce, ''],
         ['AORTICA: el reparto del pedido', aoOk, 'izq=' + porValv.ao.izq.join('|') + ' der=' + porValv.ao.der.join('|')],
         ['PULMONAR: el reparto del pedido', pulOk, 'izq=' + porValv.pul.izq.join('|') + ' der=' + porValv.pul.der.join('|')],
@@ -34574,19 +34784,45 @@ caso('TC-250', 'Cajon Doppler: Mitral, Tricuspide y Pulmonar, con sus unidades y
       R.gradItEsCuatroVCuadrado = Dt.gradIt != null &&
         Math.abs(Dt.gradIt - _medGradMmHg(_dop.tri.vmaxIt)) < 1e-12;
       R.gradItVale4 = Dt.gradIt != null && Math.abs(Dt.gradIt - 4) < 0.1;
-      /* PSAP = gradiente IT + PVC. La PVC de fabrica es 10. */
-      R.pvcDefecto = _dop.tri.pvc;
-      R.psap10 = _dopDerivados().psap;
-      /* ⚠️ POR CLIC, no llamando a dopPVC: el selector va por data-* con oyente delegado y el
-         innerHTML se reescribe en cada repintado — es el hueco por el que paso el defecto del
+      /* ADAPTADO 2026-12-06 (lote 25, TAREA 4): EL SELECTOR DE PVC 5/10/15 SE RETIRO, y con el
+         la PVC de fabrica de 10. La PmAD sale del campo del informe o, si esta vacio, de
+         pmadEstimar con el diametro y el colapso de la VCI -el MISMO dueno que el informe-, asi
+         que la PSAP del visor y la del papel no pueden discrepar.
+         /!\ LAS CONDICIONES SE INVIERTEN Y QUEDAN MAS FUERTES: antes exigian que la PSAP siguiera
+         a una presion INVENTADA y que la fila dijera «PVC 15»; ahora exigen que sin insumos NO SE
+         DIBUJE -no inventa una presion-, que con insumos valga lo mismo que pmadEstimar y que el
+         rotulo publique esa presion con su procedencia. Y se sigue midiendo POR CLIC sobre el
+         selector que QUEDA -el del colapso de la VCI-, que es el hueco por el que paso el defecto
+         del VTI: el innerHTML se reescribe en cada repintado. */
+      R.sinInsumos = (function () {
+        const E0 = _dopEstado(); E0.tri.vciDiam = null; E0.tri.vciCol = null;
+        __t.set('pmad', '');
+        const d = _dopDerivados();
+        const rots = _dopFilas('tri').map(f => String(f[0]).split(' \u00b7 ')[0]);
+        return { pad: d.padPsap, psap: d.psap,
+                 fila: rots.filter(r => r.indexOf('PSAP (') === 0).length };
+      })();
+      R.noInventaPresion = R.sinInsumos.pad === null && R.sinInsumos.psap === null &&
+                           R.sinInsumos.fila === 0;
+      /* ⚠️ POR CLIC, no llamando a la funcion: el selector va por data-* con oyente delegado y
+         el innerHTML se reescribe en cada repintado — es el hueco por el que paso el defecto del
          VTI. Y el numero tiene que MOVERSE: sin eso, «PSAP = gradiente» pasa en verde. */
       const clkDop = sel => { const b = cajon.querySelector(sel); if (!b) return 'NO EXISTE ' + sel;
                               b.click(); return 1; };
-      R.clicPvc5 = clkDop('[data-dop-pvc="5"]'); await esperar(130);
-      R.pvcTras5 = _dop.tri.pvc;
-      R.psap5 = _dopDerivados().psap;
-      R.clicPvc15 = clkDop('[data-dop-pvc="15"]'); await esperar(130);
-      R.psap15 = _dopDerivados().psap;
+      /* el selector de PVC YA NO EXISTE: se exige que no haya vuelto. */
+      R.sinSelectorPvc = cajon.querySelectorAll('[data-dop-pvc]').length === 0;
+      /* y el que QUEDA es el del colapso de la VCI, con el vocabulario que pmadEstimar compara */
+      _dopEstado().tri.vciDiam = 15; _dopRender(); await esperar(130);
+      R.clicColSi = clkDop('[data-dop-vcicol=">50"]'); await esperar(130);
+      R.colTras = _dop.tri.vciCol;
+      R.psapCol = _dopDerivados().psap;
+      R.padCol = _dopDerivados().padPsap;
+      _dopEstado().tri.vciDiam = 25; _dopRender(); await esperar(130);
+      R.clicColNo = clkDop('[data-dop-vcicol="<50"]'); await esperar(130);
+      R.psapSin = _dopDerivados().psap;
+      R.padSin = _dopDerivados().padPsap;
+      R.estimCol = (function () { try { const e = pmadEstimar(15, '>50'); return e ? e.pmad : null; } catch (x) { return 'ERR'; } })();
+      R.estimSin = (function () { try { const e = pmadEstimar(25, '<50'); return e ? e.pmad : null; } catch (x) { return 'ERR'; } })();
       /* ⚠️ ADAPTADO EN P11 — CON TOLERANCIA Y NO CON IGUALDAD EXACTA DE FLOTANTES. La condicion
          compara una RESTA de dos numeros que salen de 4V^2 + PVC, y el === 10 solo se cumple
          cuando los dos arrastran exactamente el mismo error de redondeo. Desde P11 la imagen se
@@ -34594,13 +34830,30 @@ caso('TC-250', 'Cajon Doppler: Mitral, Tricuspide y Pulmonar, con sus unidades y
          da 10.000000000000002: medido, 19.000032306980934 - 9.000032306980932. Lo que el caso
          fija —que la PSAP siga a la PVC uno a uno— se mide igual, y ahora no depende de la
          suerte del flotante. */
-      R.psapSigueALaPvc = R.psap5 != null && R.psap15 != null &&
-                          Math.abs((R.psap15 - R.psap5) - 10) < 1e-9;
-      R.psapEsSuma = R.psap15 != null && Dt.gradIt != null &&
-        Math.abs(R.psap15 - (Dt.gradIt + 15)) < 1e-12;
-      /* Y la fila DICE con que PVC salio: sin eso no se puede auditar contra la del informe,
-         donde la PVC se estima desde la VCI y puede no coincidir. */
-      R.filaDicePvc = cajon.textContent.indexOf('PSAP (PVC 15)') > -1;
+      /* LA PSAP SE MUEVE CON EL COLAPSO, y el salto es el de pmadEstimar: 3 -> 15.
+         Con tolerancia y no con igualdad exacta de flotantes, que es lo que P11 dejo escrito: la
+         V medida cambia en el decimoquinto decimal segun la escala en que se dibuja la imagen. */
+      R.psapSigueALaPmad = R.psapCol != null && R.psapSin != null && R.estimCol != null &&
+        R.estimSin != null &&
+        Math.abs((R.psapSin - R.psapCol) - (R.estimSin - R.estimCol)) < 1e-9;
+      R.padEsElDePmadEstimar = R.padCol === R.estimCol && R.padSin === R.estimSin;
+      R.psapEsSuma = R.psapSin != null && Dt.gradIt != null && R.padSin != null &&
+        Math.abs(R.psapSin - (Dt.gradIt + R.padSin)) < 1e-12;
+      /* Y la fila DICE con que PmAD salio y de DONDE: sin eso no se puede auditar contra el
+         informe. Cuando la calcula el visor lleva la palabra «provisoria»; cargada en el
+         formulario, no. */
+      R.filaDicePmad = cajon.textContent.indexOf('PSAP (PmAD 15 provisoria)') > -1;
+      __t.set('pmad', '9'); _dopRender(); await esperar(140);
+      R.filaDiceApp = cajon.textContent.indexOf('PSAP (PmAD 9)') > -1 &&
+                      cajon.textContent.indexOf('PSAP (PmAD 9 provisoria)') < 0;
+      R.appManda = _dopDerivados().padPsap === 9 && _dopDerivados().padPsapFuente === 'app';
+      __t.set('pmad', ''); _dopRender(); await esperar(140);
+      /* /!\ LA SIEMBRA DE LA VCI SE SUELTA ACA, Y NO ES OPCIONAL: el snapshot de _dop que este
+         caso toma mas abajo -y que restaura antes de sus condiciones- se saca DESPUES de este
+         bloque, asi que un diametro de VCI dejado puesto viaja dentro de esa foto y sobrevive al
+         caso. Lo pago TC-1140, que pasa 1/1 solo y salia rojo detras de este. */
+      _dopEstado().tri.vciDiam = null; _dopEstado().tri.vciCol = null;
+      _dopRender(); await esperar(120);
 
       dopArmar('tri.vmaxEt'); await esperar(110);
       clic(300, 100); await esperar(200);
@@ -34670,7 +34923,16 @@ caso('TC-250', 'Cajon Doppler: Mitral, Tricuspide y Pulmonar, con sus unidades y
          aparezca la cita del AVM: la primera version lo hacia y daba rojo sobre el arreglo. Se
          siembra el PHT en las dos, que es lo que publica «AVM por PHT» y «Severidad IAo». */
       const dMit = soloUna('mit.pht', 120), qMit = dMit.txt;
-      const dTri = soloUna('tri.vmaxIt', 2.8), qTri = dTri.txt;
+      /* ADAPTADO 2026-12-06 (lote 25, TAREA 4): LA TRICUSPIDE NECESITA TRES INSUMOS Y NO UNO, y es
+         la MISMA leccion que el comentario de arriba. El descargo de la PSAP se ata a la FILA de
+         PSAP, y desde esta tanda esa fila sale solo si hay PmAD: con el selector de PVC retirado
+         ya no hay una presion de fabrica de 10 que la haga aparecer sola. Se siembran el diametro
+         y el colapso de la VCI -el vocabulario que pmadEstimar compara-, que es lo que de verdad
+         produce la fila cuyo descargo esta condicion mide. Sembrar solo la Vmax de la IT medía
+         sobre una tabla SIN PSAP, que es justo el escenario del control negativo de mas abajo. */
+      const dTri = (function () { _dop = _dopNuevo();
+        _dop.tri.vmaxIt = 2.8; _dop.tri.vciDiam = 25; _dop.tri.vciCol = '<50';
+        return dibujar(); })(), qTri = dTri.txt;
       const qPul = soloUna('pul.vmaxIp', 1.2).txt;
       const qAo  = soloUna('ao.pht', 480).txt;
       /* ⚠️ Y LA OTRA MITAD, que es el defecto que /sharp-edges encontro: una valvula INCLUIDA
@@ -34701,6 +34963,9 @@ caso('TC-250', 'Cajon Doppler: Mitral, Tricuspide y Pulmonar, con sus unidades y
          Sin esa segunda mitad, «entra» se cumple sobre cualquier titulo corto. */
       _dop = _dopNuevo();
       _dop.ao.vmax = 3.4; _dop.mit.ondaE = 80; _dop.tri.vmaxIt = 2.8; _dop.pul.vmaxIp = 1.2;
+      /* LOTE 25 (TAREA 4): los dos insumos de la PmAD, para que la meta tenga una PSAP que
+         publicar. No cambian el numero de secciones ni el titulo, que es lo que mide este bloque. */
+      _dop.tri.vciDiam = 25; _dop.tri.vciCol = '<50';
       const d4 = dibujar();
       const reglaTxt = document.createElement('canvas').getContext('2d');
       R.tit4 = d4.tit; R.font4 = d4.font;
@@ -34735,7 +35000,12 @@ caso('TC-250', 'Cajon Doppler: Mitral, Tricuspide y Pulmonar, con sus unidades y
          seccion publica, y sin el ese numero no se puede auditar contra el del informe. */
       _dop.modo = 'ao';
       const meta4 = _dopMetaGuardado();
-      R.pvcViajaConLaTri = meta4.pvc === _dop.tri.pvc && _dop.tri.pvc > 0;
+      /* ADAPTADO 2026-12-06 (lote 25, TAREA 4): LA META PUBLICA LA PmAD DE VERDAD Y SU FUENTE, no
+         el campo tri.pvc -que se conserva en el estado por los registros guardados y que NADIE
+         actualiza desde esta tanda, asi que habria dicho «PVC 10» mientras la PSAP de la imagen
+         salio con otra presion-. Sale del MISMO dueno que la fila. */
+      R.pmadViajaConLaTri = meta4.pmad === _dopDerivados().padPsap && meta4.pmad > 0 &&
+                            meta4.pmadFuente === _dopDerivados().padPsapFuente;
       R.metaCuatroSecciones = (meta4.secciones || []).length === 4;
       /* ⚠️ EL AVAi LLEVA SU BSA ADENTRO DEL ROTULO, como la PSAP lleva su PVC. La superficie
          corporal sale de getBSA(), que lee peso y talla DEL FORMULARIO, mientras el cajon es
@@ -34872,11 +35142,19 @@ caso('TC-250', 'Cajon Doppler: Mitral, Tricuspide y Pulmonar, con sus unidades y
       ['Vmax IT se mide con Velocidad y queda en m/s', R.vmaxItHerr && R.vmaxItEnMs, R.vmaxIt],
       ['Grad Max IT sale de la misma funcion del visor', R.gradItEsCuatroVCuadrado, R.gradItVale4],
       ['y vale 4 mmHg',                               R.gradItVale4, R.gradItVale4],
-      ['la PVC de fabrica es 10',                     R.pvcDefecto === 10, R.pvcDefecto],
-      ['EL CLIC sobre el selector de PVC funciona',   R.clicPvc5 === 1 && R.pvcTras5 === 5, R.clicPvc5],
-      ['y la PSAP SE MUEVE con la PVC',               R.psapSigueALaPvc, 'pvc5=' + R.psap5 + ' pvc15=' + R.psap15],
-      ['PSAP = gradiente IT + PVC',                   R.psapEsSuma, R.psap15],
-      ['y la fila DICE con que PVC salio',            R.filaDicePvc, R.filaDicePvc],
+      ['SIN insumos la PSAP no se dibuja y no inventa una presion', R.noInventaPresion,
+        'pad=' + R.sinInsumos.pad + ' psap=' + R.sinInsumos.psap + ' filas=' + R.sinInsumos.fila],
+      ['el selector de PVC 5/10/15 ya no existe',     R.sinSelectorPvc, R.sinSelectorPvc],
+      ['EL CLIC sobre el selector de colapso de VCI funciona',
+        R.clicColSi === 1 && R.colTras === '>50', R.clicColSi + ' col=' + R.colTras],
+      ['y la PSAP SE MUEVE con la PmAD de la VCI',    R.psapSigueALaPmad,
+        'col=' + R.psapCol + ' sin=' + R.psapSin],
+      ['la PmAD es la MISMA que da pmadEstimar',      R.padEsElDePmadEstimar,
+        'pad=' + R.padCol + '/' + R.padSin + ' estim=' + R.estimCol + '/' + R.estimSin],
+      ['PSAP = gradiente IT + PmAD',                  R.psapEsSuma, R.psapSin],
+      ['y la fila DICE con que PmAD salio, y que es provisoria', R.filaDicePmad, R.filaDicePmad],
+      ['con la PmAD del formulario manda esa y no dice provisoria',
+        R.filaDiceApp && R.appManda, 'fila=' + R.filaDiceApp + ' manda=' + R.appManda],
       ['Grad Max ET vale 9 mmHg',                     R.gradEtVale9, R.gradEtVale9],
       ['el acordeon Pulmonar se abre',                R.modoPul, R.modoPul],
       ['Grad Max IP y EP salen de 4V²',               R.gradIpVale1 && R.gradEpVale4, R.gradIpVale1],
@@ -34910,7 +35188,8 @@ caso('TC-250', 'Cajon Doppler: Mitral, Tricuspide y Pulmonar, con sus unidades y
       ['sin perder ninguna valvula por el recorte',   R.largoNoSeRecorto, R.titLargo],
       ['DENOMINADOR: el rotulo se repuso',            R.rotRepuesto, R.rotRepuesto],
       ['la meta lleva una seccion por valvula',       R.metaCuatroSecciones, R.metaCuatroSecciones],
-      ['y la PVC viaja porque la tricuspide ENTRO',   R.pvcViajaConLaTri, R.pvcViajaConLaTri],
+      ['y la PmAD viaja porque la tricuspide ENTRO, con su fuente', R.pmadViajaConLaTri,
+        R.pmadViajaConLaTri],
       ['DENOMINADOR: los campos del informe existen', R.idsExisten === '', R.idsExisten || 'los seis'],
       ['DENOMINADOR: el cajon tiene las tres valvulas', R.cajonCargado, R.cajonCargado],
       ['y NO escribe ningun campo del informe',       R.informeIntacto, R.informeSucio || 'todos vacios'],
@@ -170986,14 +171265,30 @@ caso('TC-1099', 'Lote 17 (TAREA 2): el Simpson vive en el panel de la DERECHA --
          franja centrada de 780 px; cada columna recibe en su lugar una FILA PROPIA con la medicion
          de SU vista. Hoy el caso exige el reparto nuevo y que la clase muerta NO se aplique, asi
          que falla por los dos lados. La cobertura de la fila por vista esta en TC-1119 (B1). */
-      ex.push(['(A1) la tabla del Simpson vive EN EL MEDIO, al nivel del modal',
-        padre('cine-simp-uni') === 'cine-modal', 'padre=' + padre('cine-simp-uni')]);
-      ex.push(['(A2) y el resultado tambien',
-        padre('cine-biplano') === 'cine-modal', 'padre=' + padre('cine-biplano')]);
+      /* LOTE 25 - TAREA 1 - INVERTIDAS. Afirmaban que los dos viven al nivel del modal, que es
+         donde el lote 22 los dejo. Este lote los muda a la ranura de la vista cuando hay UNA sola
+         a la vista -puntos 1a y 1b- y los devuelve al medio con dos. Se le pregunta al dueno de la
+         mudanza, asi que las dos condiciones valen en las dos disposiciones y fallan por los dos
+         lados. Lo que este caso protege sigue intacto: que los dos vivan en el MISMO lugar. */
+      const _l25u = () => ((typeof _medResVistaUnica === 'function') ? _medResVistaUnica() : null);
+      const _l25esp = () => { const u = _l25u();
+        return u ? ((u.pfx != null ? u.pfx : '') + 'cine-der-slot') : 'cine-modal'; };
+      ex.push(['(A1) la tabla del Simpson vive en la columna de su vista, o al medio con dos vistas',
+        padre('cine-simp-uni') === _l25esp(),
+        'padre=' + padre('cine-simp-uni') + ' esperado=' + _l25esp()]);
+      ex.push(['(A2) y el resultado en el MISMO lugar que ella',
+        padre('cine-biplano') === _l25esp(),
+        'padre=' + padre('cine-biplano') + ' esperado=' + _l25esp()]);
       const uni = document.getElementById('cine-simp-uni');
-      ex.push(['(A3) y NO lleva la clase que la mudaba a la columna',
-        !!uni && !uni.classList.contains('cine-simp-enpanel'),
-        uni ? (uni.className || '(sin clases)') : 'sin nodo']);
+      /* LOTE 25 - TAREA 1 - INVERTIDA. Afirmaba que el panel NO lleva la clase que lo muda a la
+         columna, porque el lote 22 lo habia dejado al medio. El lote 25 lo vuelve a mudar con UNA
+         vista a la vista, asi que hoy SI la lleva — y con DOS no, que es lo que sigue. La
+         condicion sale del MISMO dueno que decide la mudanza, asi que falla por los dos lados. */
+      ex.push(['(A3) lleva la clase que le saca su franja de 780 px si y solo si vive en la columna',
+        !!uni && (uni.classList.contains('cine-simp-enpanel') ===
+                  !!(typeof _medResVistaUnica === 'function' && _medResVistaUnica())),
+        uni ? ((uni.className || '(sin clases)') + ' unica=' +
+               !!(typeof _medResVistaUnica === 'function' && _medResVistaUnica())) : 'sin nodo']);
 
       /* ── (B) El selector de ventana, arriba de los dos pasos y en ningun otro lado ── */
       const sels = Array.from(document.querySelectorAll('[data-simpuni-vista]'));
@@ -171272,9 +171567,17 @@ caso('TC-1101', 'Lote 17 (TAREA 4): el boton «Volumen AI» entre «Area» y «S
          cuando una de las dos apicales no se puede trazar-. Y la fila de una sola ventana lleva el
          suyo: es la correccion de L22-l. Lo que NO cambia: el indexado no lleva circulo y la
          clasificacion sigue saliendo del biplano. */
-      ex.push(['(B3) la tabla vive EN EL MEDIO, al nivel del modal',
-        !!uni() && uni().parentElement && uni().parentElement.id === 'cine-modal',
-        'padre=' + (uni() && uni().parentElement ? uni().parentElement.id : '?')]);
+      /* LOTE 25 - TAREA 1 - INVERTIDA. Afirmaba que la tabla vive al nivel del modal; desde este
+         lote, con UNA vista a la vista vive en la ranura de esa vista y con DOS vuelve al medio.
+         Se pregunta al dueno de la mudanza, asi que la condicion vale en las dos disposiciones. */
+      ex.push(['(B3) la tabla vive en la columna de su vista con una sola a la vista, y al medio con dos',
+        (function () {
+          const u = (typeof _medResVistaUnica === 'function') ? _medResVistaUnica() : null;
+          const p = (uni() && uni().parentElement) ? uni().parentElement.id : '';
+          return u ? (p === ((u.pfx != null ? u.pfx : '') + 'cine-der-slot')) : (p === 'cine-modal');
+        })(),
+        'padre=' + (uni() && uni().parentElement ? uni().parentElement.id : '?') +
+        ' unica=' + !!(typeof _medResVistaUnica === 'function' && _medResVistaUnica())]);
       ex.push(['(B4) y la fila de esa UNICA ventana lleva su circulo hacia ai_vol',
         !!uni() && uni().querySelectorAll('[data-med-circ="aiv.a4c"]').length === 1 &&
         uni().querySelectorAll('[data-med-circ]').length === 1,
@@ -171569,8 +171872,14 @@ caso('TC-1102', 'Lote 19, REESCRITO por el lote 22: el espejo se retiro -clonaba
         'enB=' + espB.length + ' total=' + document.querySelectorAll('[data-med-res-esp]').length]);
       let nTab = 0;
       document.querySelectorAll('#cine-ov table').forEach(t => { if (vis(t)) nTab++; });
-      ex.push(['(A2) y por eso hay UNA sola tabla visible, no dos',
-        nTab === 1, 'tablas=' + nTab]);
+      /* LOTE 25 - TAREA 1 - INVERTIDA. Afirmaba UNA sola tabla visible, que es lo que el lote 22
+         dejo. Desde este lote, con DOS vistas hay TRES a proposito: la integrada al medio y la de
+         cada columna con la fila de SU vista -punto 1b de la orden- y con UNA sola hay una, en su
+         columna. Lo que sigue valiendo, y es lo que este caso protege, es que el valor del biplano
+         aparezca UNA vez: solo la integrada lo publica. */
+      ex.push(['(A2) tres tablas con dos vistas -la integrada y una por columna- o una con una sola',
+        nTab === (((typeof _medResVistaUnica === 'function') && _medResVistaUnica()) ? 1 : 3),
+        'tablas=' + nTab + ' unica=' + !!((typeof _medResVistaUnica === 'function') && _medResVistaUnica())]);
       const filA = g(pA + 'cine-simp-fila'), filB = g(pB + 'cine-simp-fila');
       ex.push(['(A3) cada vista tiene su propia fila, visible y en su ranura',
         !!filA && !!filB && vis(filA) && vis(filB) &&
@@ -171682,11 +171991,16 @@ caso('TC-1102', 'Lote 19, REESCRITO por el lote 22: el espejo se retiro -clonaba
          vive al nivel del modal. Hoy los dos textos dicen las dos cosas por separado -la medicion
          de ESTA vista en su panel, la tabla completa mas abajo- y el caso exige las dos mitades mas
          la ausencia de las DOS formas viejas: falla por los dos lados. */
-      ex.push(['(D1) el panel de la AI dice que SU resultado esta en el panel y la tabla mas abajo',
-        txtB.indexOf('Su resultado está en este panel') > -1 &&
-        txtB.indexOf('más abajo') > -1 &&
-        txtB.indexOf('resultado está en la columna') < 0 &&
-        txtB.indexOf('El resultado está más abajo, en este mismo panel') < 0,
+      /* LOTE 25 - TAREA 1 (1f) - INVERTIDA, y es la CUARTA vez que este texto cambia. El lote 19
+         escribio «en este mismo panel», el 22 lo partio en «Su resultado esta en este panel; la
+         tabla completa, mas abajo», y este lote la manda a la columna: hoy dice «Su tabla esta
+         aca» y agrega «la integrada, mas abajo» SOLO con dos vistas. Sale del mismo dueno que la
+         mudanza, asi que la condicion vale en las dos disposiciones y falla por los dos lados. */
+      ex.push(['(D1) el panel de la AI dice que su tabla esta aca, y manda a la integrada solo con dos vistas',
+        txtB.indexOf('Su tabla est') > -1 &&
+        txtB.indexOf('Su resultado está en este panel') < 0 &&
+        ((txtB.indexOf('s abajo') > -1) ===
+         !((typeof _medResVistaUnica === 'function') && _medResVistaUnica())),
         txtB.slice(0, 180)]);
       /* HUECO QUE EL BARRIDO DESTAPO: el texto del Simpson se captura ARRIBA, con el par
          todavia completo. Aca abajo (A5) ya apreto Empezar de nuevo y descarto un par, asi que
@@ -171694,11 +172008,14 @@ caso('TC-1102', 'Lote 19, REESCRITO por el lote 22: el espejo se retiro -clonaba
          mutacion que devolvia la frase vieja sobrevivia sobre un texto que no estaba. */
       ex.push(['(D2 DENOM) el panel del Simpson dijo algo del par completo: hay texto que medir',
         txtSimpB.indexOf('Par completo') > -1, txtSimpB.slice(0, 180)]);
+      /* LOTE 25 - TAREA 1 (1f) - INVERTIDA por lo mismo que (D1). Lo que NO cambia, y es lo que
+         este caso vino a proteger, es que no mande al panel de medidas de la OTRA vista. */
       ex.push(['(D2) y el del Simpson dice lo mismo, sin mandar al panel de medidas de la otra',
         txtSimpB.indexOf('en el panel de medidas') < 0 &&
-        txtSimpB.indexOf('Su resultado está en este panel') > -1 &&
-        txtSimpB.indexOf('más abajo') > -1 &&
-        txtSimpB.indexOf('El resultado está más abajo, en este mismo panel') < 0,
+        txtSimpB.indexOf('Su tabla est') > -1 &&
+        txtSimpB.indexOf('Su resultado está en este panel') < 0 &&
+        ((txtSimpB.indexOf('s abajo') > -1) ===
+         !((typeof _medResVistaUnica === 'function') && _medResVistaUnica())),
         txtSimpB.slice(0, 180)]);
 
       /* == (E) UNA SOLA VISTA: nada se espeja, que es el control negativo =================== */
@@ -173567,8 +173884,15 @@ caso('TC-1119', 'Lote 22 (TAREA 1): el Simpson LEAN -- una fila por vista en su 
       document.querySelectorAll('#cine-ov div,#cine-ov td,#cine-ov span').forEach(d => {
         if (!vis(d)) return; if (d.children.length) return;
         if (txt(d).indexOf(pat) >= 0) hojas++; });
-      ex.push(['(A1) UNA sola tabla visible y el valor del biplano aparece UNA vez',
-        nt === 1 && hojas === 1, 'tablas=' + nt + ' hojas=' + hojas]);
+      /* LOTE 25 - TAREA 1 - INVERTIDA en su primera mitad, por lo mismo que TC-1102 (A2): con dos
+         vistas hay TRES tablas a proposito. La segunda mitad -el valor del biplano UNA vez- es lo
+         que este caso de verdad protege y NO se toca: solo la integrada publica esa fila, porque
+         las de las columnas salen filtradas por vista. */
+      ex.push(['(A1) tres tablas con dos vistas, y el valor del biplano aparece UNA sola vez',
+        nt === (((typeof _medResVistaUnica === 'function') && _medResVistaUnica()) ? 1 : 3) &&
+        hojas === 1,
+        'tablas=' + nt + ' hojas=' + hojas +
+        ' unica=' + !!((typeof _medResVistaUnica === 'function') && _medResVistaUnica())]);
       ex.push(['(A2) cero espejos del lote 19',
         document.querySelectorAll('[data-med-res-esp]').length === 0,
         'esp=' + document.querySelectorAll('[data-med-res-esp]').length]);
@@ -174082,7 +174406,10 @@ caso('TC-1121', 'Lote 22 (TAREA 3): los pares que el medico declaro -- un circul
       await medCircTocar('tri.thpVt', false);
       await esp(420);
       ex.push(['(D1) tocar el circulo del THP tricuspideo carga SU campo y no toca los otros',
-        __t.val('et_thp') === '210.0' && __t.val('thp') === antes.thp &&
+        /* Lote 25 (TAREA 5): el valor que se escribe es el que la fila MUESTRA. El THP
+           tricuspideo es un TIEMPO en ms y su fila lo publica con CERO decimales, asi que
+           el campo recibe 210 y no 210.0 -- que es lo que deja el circulo en verde. */
+        __t.val('et_thp') === '210' && __t.val('thp') === antes.thp &&
         __t.val('diam_cayado') === antes.cayado && __t.val('ao_fc') === antes.fc,
         'etThp=' + __t.val('et_thp') + ' thp=' + __t.val('thp') + ' cayado=' + __t.val('diam_cayado')]);
       /* (D2) CONTROL NEGATIVO: una fila de clase D sigue SIN circulo y no se le invento campo */
@@ -174178,7 +174505,10 @@ caso('TC-1122', 'Lote 22 (TAREA 3): las cuatro areas en UNA tabla con su circulo
       await medCircTocar('area.ai', false);
       await esp(420);
       ex.push(['(C1) tocar el circulo de la AI carga su campo y deja los otros tres vacios',
-        __t.val('ai_area') === '18.4' && __t.val('ad_area') === '' &&
+        /* Lote 25 (TAREA 5): lo escribe el CIRCULO, y las filas de area se publican con DOS
+           decimales, asi que el campo recibe 18.40. La (A1) de arriba sigue esperando 18.4
+           porque ahi el valor lo puso el propio caso con __t.set y no el circulo. */
+        __t.val('ai_area') === '18.40' && __t.val('ad_area') === '' &&
         __t.val('vd_area_d') === '' && __t.val('vd_area_s') === '',
         'ai=' + __t.val('ai_area') + ' ad=' + __t.val('ad_area') +
         ' vdd=' + __t.val('vd_area_d') + ' vds=' + __t.val('vd_area_s')]);
@@ -175761,6 +176091,417 @@ caso('TC-1134', 'Lote 24 (TAREA 1): el control que ELIMINA una imagen de la bibl
       try { const g = document.getElementById('img-grid'); if (g) g.style.gridTemplateColumns = ''; } catch (e) {}
     }
     return { extra: ex, diag: R };
+  })();
+`);
+
+caso('TC-1137', 'Lote 25 (TAREA 1): las tablas de Simpson y del volumen de la AI viven en la columna de su vista -- con UNA vista a la vista la tabla entera y sus cuatro botones estan EN la columna y no hay integrada abajo, con DOS la integrada queda al medio y cada columna recibe la tabla de SU vista, y una vista con las dos ventanas declaradas muestra las DOS filas y no la primera', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+      const lim = x => { let o = '', sp = false;
+        const t = String(x == null ? '' : x);
+        for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i);
+          if (c === 32 || c === 9 || c === 10 || c === 13 || c === 160) { if (!sp && o) { o += ' '; sp = true; } }
+          else { o += t[i]; sp = false; } }
+        return (o.charAt(o.length - 1) === ' ') ? o.slice(0, -1) : o; };
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      if (typeof window._medResVistaUnica !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae el dueno de donde vive el panel', false, 'no existe _medResVistaUnica']] };
+      const d = await __t.l25Visor();
+      ex.push(['DENOMINADOR: el visor abrio con una vista y la medicion prendida', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const pA = d.pfx, sl = pA + 'cine-der-slot';
+      await __t.l25Simpson(pA);
+      const c = g('cine-simp-uni');
+      ex.push(['(A1) con UNA vista la tabla de Simpson esta EN la columna de su vista',
+        !!(c && c.parentElement && c.parentElement.id === sl),
+        'padre=' + (c && c.parentElement ? c.parentElement.id : 'null')]);
+      ex.push(['(A2) y lleva la clase que le saca su franja centrada de 780 px',
+        !!(c && c.classList.contains('cine-simp-enpanel')), '']);
+      const bs = Array.prototype.slice.call(document.querySelectorAll('#cine-simp-uni [data-simpu]'));
+      ex.push(['(A3) sus botones viajaron con ella: los cuatro dentro de la columna',
+        bs.length >= 4 && bs.every(b => !!b.closest('#' + sl)),
+        'n=' + bs.length + ' fuera=' + bs.filter(b => !b.closest('#' + sl)).length]);
+      ex.push(['(A4) y NO hay una fila suelta al lado: seria el mismo numero dos veces',
+        !g(pA + 'cine-simp-fila'), '']);
+      const t1 = document.querySelector('#cine-simp-uni table');
+      ex.push(['(A5) la tabla entra en la columna sin desplazarse en horizontal',
+        !!t1 && (t1.scrollWidth - t1.clientWidth) <= 0,
+        t1 ? ('desborde=' + (t1.scrollWidth - t1.clientWidth)) : 'sin tabla']);
+      ex.push(['(A6) y ninguna de sus celdas queda recortada',
+        !!t1 && Array.prototype.every.call(t1.querySelectorAll('td,th'), x => (x.scrollWidth - x.clientWidth) <= 1), '']);
+      /* (1c) LA SEGUNDA PUERTA: las dos ventanas declaradas DENTRO de una vista */
+      try { _vCon(_vistaA, () => medSimpsonSegundaVista()); } catch (e) {}
+      await esp(260);
+      await __t.l25Simpson(pA, true);
+      const fl = Array.prototype.map.call(document.querySelectorAll('#cine-simp-uni tbody tr'),
+        tr => lim(tr.textContent));
+      ex.push(['DENOMINADOR: la vista quedo con las DOS ventanas declaradas',
+        !!(_vistaA.simp && _vistaA.simp.nombres && _vistaA.simp.nombres[0] && _vistaA.simp.nombres[1]),
+        JSON.stringify((_vistaA.simp || {}).nombres || null)]);
+      ex.push(['(B1) su columna muestra las DOS filas de esa vista, no solo la primera',
+        fl.filter(x => /A4C|A2C/.test(x)).length === 2, 'filas=' + JSON.stringify(fl)]);
+      ex.push(['(B2) y la del biplano, que es del estudio', fl.some(x => /Biplano/.test(x)), '']);
+      /* (1d) cada tabla con SU herramienta, y los datos se conservan */
+      __t.l25Herr(pA, 'area'); await esp(340);
+      ex.push(['(C1) con la herramienta Area la tabla de Simpson NO se ve',
+        !__t.l25Vis(g('cine-simp-uni')), '']);
+      __t.l25Herr(pA, 'simpson'); await esp(340);
+      const fl2 = document.querySelectorAll('#cine-simp-uni tbody tr').length;
+      ex.push(['(C2) al volver a Simpson reaparece con sus filas intactas',
+        __t.l25Vis(g('cine-simp-uni')) && fl2 === fl.length, 'antes=' + fl.length + ' ahora=' + fl2]);
+      /* (1f) el texto del panel dice lo que pasa AHORA */
+      const gui = lim((g(pA + 'cine-med-barra') || {}).textContent);
+      ex.push(['(D1) con una vista el panel dice que su tabla esta aca y NO manda mas abajo',
+        gui.indexOf('Su tabla est') >= 0, gui.slice(0, 110)]);
+      ex.push(['(D2) y no dice «mas abajo», que seria falso',
+        gui.indexOf('s abajo') < 0, gui.slice(0, 110)]);
+    } catch (e) { ex.push(['sin excepciones', false, String(e && e.message || e).slice(0, 150)]); }
+    finally { window.toast = tOrig; try { cineCerrar(); } catch (e) {} }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1138', 'Lote 25 (TAREA 2): la herramienta Area no muestra una tabla vacia de entrada -- cero filas y cero encabezado sin medir, los cuatro sub-botones de estructura intactos, una fila por area medida con su circulo ROJO, la FAC sola con las dos areas del VD y SIN circulo, y al cambiar de herramienta las areas se conservan sin mostrar filas de otra', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+      const lim = x => { let o = '', sp = false;
+        const t = String(x == null ? '' : x);
+        for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i);
+          if (c === 32 || c === 9 || c === 10 || c === 13 || c === 160) { if (!sp && o) { o += ' '; sp = true; } }
+          else { o += t[i]; sp = false; } }
+        return (o.charAt(o.length - 1) === ' ') ? o.slice(0, -1) : o; };
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      const d = await __t.l25Visor();
+      ex.push(['DENOMINADOR: el visor abrio con la medicion prendida', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const pA = d.pfx;
+      __t.l25Herr(pA, 'area'); await esp(340);
+      const fArea = () => { const o = [];
+        document.querySelectorAll('#cine-ov table.med-tabla').forEach(t => {
+          if (!__t.l25Vis(t)) return;
+          Array.prototype.forEach.call(t.querySelectorAll('tbody tr'), tr => {
+            const s = lim(tr.textContent);
+            if (/rea|FAC/.test(s)) o.push(s); }); });
+        return o; };
+      ex.push(['(A1) sin medir nada no hay ni una fila de area', fArea().length === 0,
+        JSON.stringify(fArea())]);
+      const sub = document.querySelectorAll('[id^="' + pA + 'cine-est-area-"]').length;
+      ex.push(['(A2) y los CUATRO sub-botones de estructura siguen ahi', sub === 4, 'n=' + sub]);
+      ex.push(['(A3) cero circulos de area sin medir',
+        document.querySelectorAll('[data-med-circ^="area."]').length === 0, '']);
+      /* una area */
+      await __t.l25Area(pA, 'ai', 170, 200);
+      const f1 = fArea();
+      ex.push(['(B1) una area medida produce UNA fila', f1.length === 1, JSON.stringify(f1)]);
+      const c1 = document.querySelector('[data-med-circ="area.ai"]');
+      ex.push(['(B2) con su circulo, y nace ROJO porque todavia no esta en el informe',
+        !!c1 && c1.getAttribute('aria-pressed') === 'false',
+        c1 ? c1.getAttribute('aria-pressed') : 'sin circulo']);
+      /* la FAC */
+      await __t.l25Area(pA, 'vdd', 150, 190);
+      ex.push(['(C1) con UNA sola area del VD la FAC no se dibuja',
+        fArea().filter(x => /FAC/.test(x)).length === 0, '']);
+      await __t.l25Area(pA, 'vds', 110, 150);
+      const fac = fArea().filter(x => /FAC/.test(x));
+      ex.push(['(C2) con las dos sale sola', fac.length === 1, JSON.stringify(fac)]);
+      let cf = 0;
+      document.querySelectorAll('#cine-ov table.med-tabla tbody tr').forEach(tr => {
+        if (/FAC/.test(tr.textContent || '') && tr.querySelector('[data-med-circ]')) cf++; });
+      ex.push(['(C3) y SIN circulo: la app la calcula sola', cf === 0, 'circulos=' + cf]);
+      /* al cambiar de herramienta */
+      const n0 = (_medAreas || []).length;
+      __t.l25Herr(pA, 'dist'); await esp(360);
+      ex.push(['(D1) con otra herramienta no se ve ni una fila de area', fArea().length === 0,
+        JSON.stringify(fArea())]);
+      ex.push(['(D2) y las areas medidas se conservan', (_medAreas || []).length === n0,
+        'antes=' + n0 + ' ahora=' + (_medAreas || []).length]);
+      ex.push(['(D3) tampoco se ven los volumenes del A4C, que era lo reportado',
+        !__t.l25Vis(g('cine-simp-uni')), '']);
+      __t.l25Herr(pA, 'area'); await esp(360);
+      /* TRES areas trazadas -AI, VD diast. y VD sist.- mas la fila de la FAC = CUATRO. La
+         primera version decia cinco: no se traza el area de la AD en esta escena. */
+      ex.push(['(D4) al volver a Area reaparecen las tres areas trazadas y la FAC',
+        fArea().length === 4, JSON.stringify(fArea()).slice(0, 170)]);
+    } catch (e) { ex.push(['sin excepciones', false, String(e && e.message || e).slice(0, 150)]); }
+    finally { window.toast = tOrig; try { cineCerrar(); } catch (e) {} }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1139', 'Lote 25 (TAREA 3): el tacho de cada fila del volumen de la AI y el area del mismo trazo -- un tacho por ventana y NINGUNO en el biplano, cancelar no borra nada, aceptar borra el contorno Y lo saca del informe dejando la otra ventana intacta, y el area del trazo de la A4C sale del MISMO dueno del area sin escribir el campo sola', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+      const lim = x => { let o = '', sp = false;
+        const t = String(x == null ? '' : x);
+        for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i);
+          if (c === 32 || c === 9 || c === 10 || c === 13 || c === 160) { if (!sp && o) { o += ' '; sp = true; } }
+          else { o += t[i]; sp = false; } }
+        return (o.charAt(o.length - 1) === ' ') ? o.slice(0, -1) : o; };
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      if (typeof window.medAivBorrarFila !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae el tacho de la fila', false, 'no existe medAivBorrarFila']] };
+      if (typeof window._aivAreaCm2 !== 'function')
+        return { extra: [['DENOMINADOR: y el area del trazo', false, 'no existe _aivAreaCm2']] };
+      /* EL PUENTE DEL ARNES ENVUELVE 'preguntaProp' y le pasa su texto al confirm sustituido, asi
+         que con el armado el cartel propio NO se crea y la respuesta la da el confirm -false-.
+         Este caso maneja el cartel POR GESTO, asi que lo desarma, igual que TC-1021 y TC-980. */
+      __t.propPuenteOff();
+      const d = await __t.l25Visor();
+      ex.push(['DENOMINADOR: el visor abrio con la medicion prendida', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const pA = d.pfx;
+      await __t.l25Aiv(pA, 'a4c', 175, 200);
+      await __t.l25Aiv(pA, 'a2c', 150, 180);
+      ex.push(['DENOMINADOR: quedaron las DOS ventanas de la AI medidas',
+        !!_aivUbicar('a4c') && !!_aivUbicar('a2c'), '']);
+      /* 3b: el area del mismo trazo, por el MISMO dueno */
+      const u4 = _aivUbicar('a4c');
+      const a1 = _aivAreaCm2(u4.t);
+      const mm = u4.t.cmPorPx * 10;
+      const a2 = _medAreaCm2(u4.t.pts, { mmPorPx: mm, mmPorPxY: mm });
+      ex.push(['(A1) el area del trazo sale del UNICO dueno del area de este visor',
+        a1 != null && a2 != null && Math.abs(a1 - a2) < 1e-9, 'aiv=' + a1 + ' medArea=' + a2]);
+      ex.push(['(A2) y la que se aporta es la de la A4C',
+        Math.abs(_aivAreaDeA4C() - a1) < 1e-9, 'aporta=' + _aivAreaDeA4C()]);
+      ex.push(['(A3) el campo del informe sigue VACIO: el area no se escribe sola',
+        String((g('ai_area') || {}).value || '') === '', 'ai_area=' + String((g('ai_area') || {}).value || '')]);
+      __t.l25Herr(pA, 'area'); await esp(360);
+      const cA = document.querySelector('[data-med-circ="area.ai"]');
+      ex.push(['(A4) su fila aparece en la herramienta Area con el circulo ROJO',
+        !!cA && cA.getAttribute('aria-pressed') === 'false',
+        cA ? cA.getAttribute('aria-pressed') : 'sin circulo']);
+      /* 3a: el tacho */
+      __t.l25Herr(pA, 'aivol'); await esp(380);
+      const ts = Array.prototype.slice.call(document.querySelectorAll('[data-aiv-borrar]'));
+      ex.push(['(B1) hay un tacho por ventana medida', ts.length === 2,
+        'n=' + ts.length + ' ' + JSON.stringify(ts.map(b => b.getAttribute('data-aiv-borrar')))]);
+      let tb = 0;
+      document.querySelectorAll('#cine-aiv-uni tbody tr').forEach(tr => {
+        if (/Biplano/.test(tr.textContent || '') && tr.querySelector('[data-aiv-borrar]')) tb++; });
+      ex.push(['(B2) y NINGUNO en la fila del biplano: no hay un contorno suyo que borrar',
+        tb === 0, 'n=' + tb]);
+      ex.push(['(B3) los botones de siempre no se tocaron',
+        !!document.querySelector('[data-aiv-listo]') && !!document.querySelector('[data-aiv-rehacer]') &&
+        document.querySelectorAll('[data-aiv-vent]').length === 2, '']);
+      /* se carga al informe y se intenta borrar: CANCELAR no borra nada */
+      const c4 = document.querySelector('[data-med-circ="aiv.a4c"]');
+      if (c4) { c4.click(); await esp(460); }
+      const vol0 = String((g('ai_vol') || {}).value || '');
+      ex.push(['DENOMINADOR: la A4C quedo cargada en el informe', vol0 !== '', 'ai_vol=' + vol0]);
+      const r1 = await __t.l25Tacho('a4c', false);
+      ex.push(['(C1) el tacho abre un cartel PROPIO y dice que el volumen sale del informe',
+        r1.abrio && /informe/.test(r1.texto), r1.texto.slice(0, 120)]);
+      ex.push(['(C2) cancelar no borra el contorno ni el campo',
+        !!_aivUbicar('a4c') && String((g('ai_vol') || {}).value || '') === vol0,
+        'trazo=' + !!_aivUbicar('a4c') + ' campo=' + String((g('ai_vol') || {}).value || '')]);
+      const r2 = await __t.l25Tacho('a4c', true);
+      ex.push(['DENOMINADOR: el cartel volvio a abrir', r2.abrio, '']);
+      ex.push(['(D1) aceptar borra el contorno de esa ventana', !_aivUbicar('a4c'), '']);
+      ex.push(['(D2) y lo saca del informe', String((g('ai_vol') || {}).value || '') === '',
+        'ai_vol=' + String((g('ai_vol') || {}).value || '')]);
+      ex.push(['(D3) la otra ventana no se toca', !!_aivUbicar('a2c'), '']);
+    } catch (e) { ex.push(['sin excepciones', false, String(e && e.message || e).slice(0, 150)]); }
+    finally { window.toast = tOrig; try { cineCerrar(); } catch (e) {} }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1140', 'Lote 25 (TAREA 4): la PVC del visor se calcula con la VCI y no con un selector -- cero botones de 5/10/15 y dopPVC retirada, los valores son los de pmadEstimar (3/8/15 con el corte en 21 mm), sin insumos no hay PSAP, con la VCI del visor la marca PROVISORIA, el informe manda cuando lo tiene y la PSAP del visor es IGUAL a la del informe', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+      const lim = x => { let o = '', sp = false;
+        const t = String(x == null ? '' : x);
+        for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i);
+          if (c === 32 || c === 9 || c === 10 || c === 13 || c === 160) { if (!sp && o) { o += ' '; sp = true; } }
+          else { o += t[i]; sp = false; } }
+        return (o.charAt(o.length - 1) === ' ') ? o.slice(0, -1) : o; };
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      const d = await __t.l25Visor();
+      ex.push(['DENOMINADOR: el visor abrio con la medicion prendida', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const pA = d.pfx;
+      /* EL CAJON SE DIBUJA SOLO CON VALORES: '_dopVisible' es falso sobre uno vacio, asi que sin
+         sembrar antes los botones del colapso dan CERO y el denominador queda vacio. */
+      try { const E = _dopEstado(); E.tri.vmaxIt = 3.17; } catch (e) {}
+      /* /!\ 'dopModo' ES UN TOGGLE y el modo que deja el caso anterior viaja: llamarlo a
+         secas sobre un cajon que YA esta en ese modo lo APAGA, y entonces el selector que
+         este bloque mide no se dibuja. Lo pago este caso, que pasa 1/1 solo y salia rojo
+         detras de TC-250. Se ASEGURA el modo, que es la leccion que MEDIR-5 dejo escrita
+         para el 'avInc' del arnes y que el lote 22 volvio a pagar. */
+      try { _vCon(_vistaA, () => { if (_dopEstado().modo !== 'tri') dopModo('tri'); }); } catch (e) {}
+      try { _dopRender(); } catch (e) {}
+      await esp(360);
+      ex.push(['DENOMINADOR: el cajon de la tricuspide se dibuja',
+        __t.l25Vis(document.querySelector('#cine-ov table.med-tabla')), '']);
+      ex.push(['(A1) cero botones del selector de PVC',
+        document.querySelectorAll('[data-dop-pvc]').length === 0, '']);
+      ex.push(['(A2) y dopPVC se retiro', typeof window.dopPVC === 'undefined',
+        'typeof=' + (typeof window.dopPVC)]);
+      ex.push(['(A3) el selector de colapso de la VCI QUEDA',
+        document.querySelectorAll('[data-dop-vcicol]').length === 2,
+        'n=' + document.querySelectorAll('[data-dop-vcicol]').length]);
+      /* los valores son los de la app */
+      const T = [[19, '>50', 3], [19, '<50', 8], [21, '>50', 3], [21, '<50', 8], [25, '>50', 8], [25, '<50', 15]];
+      const mal = T.filter(p => { const r = pmadEstimar(p[0], p[1]); return !r || r.pmad !== p[2]; });
+      ex.push(['(B1) los seis pares de pmadEstimar dan 3 / 8 / 15 con el corte en 21 mm',
+        mal.length === 0 && VCI_DIAM_DILATADA_MIN === 21,
+        'mal=' + JSON.stringify(mal) + ' corte=' + VCI_DIAM_DILATADA_MIN]);
+      /* sin insumos: no hay PSAP */
+      try { const E = _dopEstado(); E.tri.vmaxIt = 3.17; E.tri.vciDiam = null; E.tri.vciCol = ''; } catch (e) {}
+      try { _dopRender(); } catch (e) {}
+      await esp(300);
+      const D0 = _dopDerivados();
+      ex.push(['DENOMINADOR: hay gradiente IT para sumar', D0.gradIt != null, 'gradIt=' + D0.gradIt]);
+      ex.push(['(C1) sin VCI en ningun lado no hay PmAD y la PSAP no se publica',
+        D0.padPsap == null && D0.psap == null, 'padPsap=' + D0.padPsap + ' psap=' + D0.psap]);
+      /* con la VCI del visor: provisoria */
+      try { const E = _dopEstado(); E.tri.vciDiam = 19.4; E.tri.vciCol = '>50'; } catch (e) {}
+      try { _dopRender(); } catch (e) {}
+      await esp(320);
+      const D1 = _dopDerivados();
+      ex.push(['(D1) con la VCI del visor la estima con la funcion de la app',
+        D1.padPsap === 3 && D1.padPsapFuente === 'visor',
+        'padPsap=' + D1.padPsap + ' fuente=' + D1.padPsapFuente]);
+      ex.push(['(D2) y la fila la marca PROVISORIA',
+        /provisoria/.test(__t.l25FilaPSAP() || ''), __t.l25FilaPSAP()]);
+      /* con la VCI en el formulario: manda el informe */
+      __t.set('vci_diam', '25');
+      const sc = g('vci_col'); if (sc) { sc.value = '<50'; sc.dispatchEvent(new Event('change', { bubbles: true })); }
+      await esp(460);
+      try { _dopRender(); } catch (e) {}
+      await esp(320);
+      const D2 = _dopDerivados();
+      ex.push(['(E1) con la VCI en el formulario manda el informe, aunque el visor tenga otra',
+        D2.padPsap === 15 && D2.padPsapFuente === 'app',
+        'padPsap=' + D2.padPsap + ' fuente=' + D2.padPsapFuente]);
+      ex.push(['(E2) y la fila deja de decir provisoria',
+        !/provisoria/.test(__t.l25FilaPSAP() || ''), __t.l25FilaPSAP()]);
+      /* UNA sola PmAD en el visor */
+      const ps = [];
+      document.querySelectorAll('#cine-ov table.med-tabla tbody tr').forEach(tr => {
+        const s = lim(tr.textContent);
+        if (/PmAD|PSAP/.test(s)) ps.push(s); });
+      ex.push(['(F1) la fila de la PmAD y la de la PSAP publican el MISMO numero',
+        ps.length >= 2 && ps.every(x => x.indexOf('15') >= 0), JSON.stringify(ps)]);
+      /* LA MITAD QUE IMPORTA: igual a la del informe */
+      __t.set('vmax_it', '3.17');
+      await esp(520);
+      try { if (typeof calcPSAP === 'function') calcPSAP(); } catch (e) {}
+      await esp(420);
+      try { _dopRender(); } catch (e) {}
+      await esp(300);
+      const D3 = _dopDerivados();
+      const campo = String((g('psap_calc') || {}).value || '');
+      const visR = (D3.psap == null) ? null : Number(D3.psap).toFixed(0);
+      ex.push(['DENOMINADOR: el informe publico su PSAP', campo !== '', 'psap_calc=' + campo]);
+      ex.push(['(G1) la PSAP del visor es IGUAL a la del informe',
+        visR != null && campo !== '' && Math.abs(Number(visR) - parseFloat(campo)) < 0.51,
+        'visor=' + visR + ' informe=' + campo]);
+    } catch (e) { ex.push(['sin excepciones', false, String(e && e.message || e).slice(0, 150)]); }
+    finally { window.toast = tOrig; try { cineCerrar(); } catch (e) {} }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1141', 'Lote 25 (TAREA 5): a la app pasa el numero que el visor MUESTRA -- ninguna fila de los dos cajones muestra distinto de lo que su circulo escribe, los decimales salen de un solo dueno derivado de los armadores, tocar un circulo rojo deja el campo con el numero mostrado y el circulo VERDE, y ya no queda ninguna fila de cero decimales', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+      const lim = x => { let o = '', sp = false;
+        const t = String(x == null ? '' : x);
+        for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i);
+          if (c === 32 || c === 9 || c === 10 || c === 13 || c === 160) { if (!sp && o) { o += ' '; sp = true; } }
+          else { o += t[i]; sp = false; } }
+        return (o.charAt(o.length - 1) === ' ') ? o.slice(0, -1) : o; };
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      if (typeof window._medDecDe !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae el dueno de los decimales', false, 'no existe _medDecDe']] };
+      const d = await __t.l25Visor();
+      ex.push(['DENOMINADOR: el visor abrio con la medicion prendida', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const pA = d.pfx;
+      /* valores con DOS decimales, que es donde el defecto se veia */
+      try { const E = _dopEstado();
+        E.tri.vmaxIt = 3.17; E.tri.vciDiam = 19.43; E.tri.vciCol = '>50';
+        E.ao.vmaxAo = 4.26; E.ao.diam = 21.47; E.ao.vtiTsvi = 22.43; E.ao.vtiAo = 94.27;
+        E.mit.ondaE = 86.47; E.mit.ondaA = 54.33; E.mit.vtiVmCw = 134.68;
+        E.pul.vmaxEp = 1.14; E.pul.diamTsvd = 18.63; } catch (e) {}
+      try { const D = _d2Estado();
+        D.vd.tapse = 15.96; D.vd.basal = 38.42; D.vi.ddvi = 49.63; D.ao.diam = 21.47; } catch (e) {}
+      try { _dopRender(); _d2Render(); } catch (e) {}
+      await esp(360);
+      const censo = [], cero = [];
+      const rev = (filas, et) => (filas || []).forEach(f => {
+        const campo = f[3] || f[9] || null;
+        if (!campo || f[1] == null) return;
+        let crudo = null; try { crudo = _medCircValDe(campo); } catch (e) {}
+        const e0 = _medCircEstado(campo, crudo);
+        const dec = _medDecDe(campo);
+        if (dec === 0) cero.push(et + ' ' + String(f[0]).slice(0, 20));
+        const m = Number(f[1]);
+        if (e0 && e0.vis != null && isFinite(m) && Math.abs(m - e0.vis) > 1e-9)
+          censo.push(et + ' ' + String(f[0]).slice(0, 20) + ' muestra=' + f[1] + ' escribe=' + e0.vis);
+      });
+      try { _DOP_VALVULAS.forEach(V => rev(_dopFilas(V.m), 'dop.' + V.m)); } catch (e) {}
+      try { rev(_dopFilasSueltas(), 'dop.sueltas'); } catch (e) {}
+      try { Object.keys(_D2_FILAS_DE).forEach(m => rev(_d2Filas(m), 'd2.' + m)); } catch (e) {}
+      let nFilas = 0;
+      try { _DOP_VALVULAS.forEach(V => { (_dopFilas(V.m) || []).forEach(f => {
+        if ((f[3] || f[9]) && f[1] != null) nFilas++; }); }); } catch (e) {}
+      ex.push(['DENOMINADOR: hay filas con valor que comparar', nFilas >= 6, 'n=' + nFilas]);
+      ex.push(['(A1) ninguna fila muestra distinto de lo que su circulo escribe',
+        censo.length === 0, JSON.stringify(censo).slice(0, 220)]);
+      ex.push(['(A2) y ya no queda ninguna fila de CERO decimales, que es la que podia cruzar un corte',
+        cero.length === 0, JSON.stringify(cero)]);
+      /* el gesto real sobre tres formatos distintos */
+      /* /!\ 'dopModo' ES UN TOGGLE y el modo que deja el caso anterior viaja: llamarlo a
+         secas sobre un cajon que YA esta en ese modo lo APAGA, y entonces el selector que
+         este bloque mide no se dibuja. Lo pago este caso, que pasa 1/1 solo y salia rojo
+         detras de TC-250. Se ASEGURA el modo, que es la leccion que MEDIR-5 dejo escrita
+         para el 'avInc' del arnes y que el lote 22 volvio a pagar. */
+      try { _vCon(_vistaA, () => { if (_dopEstado().modo !== 'ao') dopModo('ao'); }); } catch (e) {}
+      await esp(320);
+      const cd = document.querySelector('[data-med-circ="ao.diam"]');
+      const celda = __t.l25Celda('Diam TSVI');
+      ex.push(['DENOMINADOR: la fila del Diam TSVI esta con su circulo rojo',
+        !!cd && cd.getAttribute('aria-pressed') === 'false', celda]);
+      if (cd) { cd.click(); await esp(540); }
+      ex.push(['(B1) tocar el circulo deja el campo con el numero MOSTRADO',
+        String((g('diam_tsvi') || {}).value || '') === '21.5',
+        'diam_tsvi=' + String((g('diam_tsvi') || {}).value || '')]);
+      const cd2 = document.querySelector('[data-med-circ="ao.diam"]');
+      ex.push(['(B2) y el circulo queda VERDE', !!cd2 && cd2.getAttribute('aria-pressed') === 'true',
+        cd2 ? cd2.getAttribute('aria-pressed') : 'sin circulo']);
+      /* una de DOS decimales: el area */
+      __t.l25Herr(pA, 'area'); await esp(300);
+      await __t.l25Area(pA, 'ai', 170, 200);
+      ex.push(['(C1) el area declara DOS decimales', _medDecDe('area.ai') === 2,
+        'dec=' + _medDecDe('area.ai')]);
+      const ca = document.querySelector('[data-med-circ="area.ai"]');
+      const cel = __t.l25Celda('rea de AI');
+      if (ca) { ca.click(); await esp(540); }
+      const vA = String((g('ai_area') || {}).value || '');
+      ex.push(['(C2) y el campo recibe sus dos decimales, los mismos que la celda muestra',
+        vA !== '' && cel.indexOf(vA) >= 0, 'campo=' + vA + ' celda=' + cel]);
+      const ca2 = document.querySelector('[data-med-circ="area.ai"]');
+      ex.push(['(C3) con el circulo VERDE', !!ca2 && ca2.getAttribute('aria-pressed') === 'true',
+        ca2 ? ca2.getAttribute('aria-pressed') : 'sin circulo']);
+      /* y la onda E, que paso de cero a un decimal por decision clinica */
+      ex.push(['(D1) la onda E declara UN decimal, no cero: un entero podia cruzar el corte del E/A',
+        _medDecDe('mit.ondaE') === 1 && _medDecDe('mit.ondaA') === 1,
+        'E=' + _medDecDe('mit.ondaE') + ' A=' + _medDecDe('mit.ondaA')]);
+    } catch (e) { ex.push(['sin excepciones', false, String(e && e.message || e).slice(0, 150)]); }
+    finally { window.toast = tOrig; try { cineCerrar(); } catch (e) {} }
+    return { extra: ex };
   })();
 `);
 
