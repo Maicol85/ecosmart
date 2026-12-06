@@ -105,6 +105,10 @@ Hasta que eso corra, lo de esta tanda está **medido contra el contrato y no con
 
 ### L21-c · El LARS queda en la columna — decisión tomada, no se volvió a mover
 
+> ✅ **CERRADA POR DECISIÓN DE MAICOL DEL 05/12/2026 (lote 24, TAREA 5).** El texto del LARS
+> queda **EN LA COLUMNA** y el globo ⓘ conserva el método, el aviso de fibrilación auricular y
+> el respaldo de Badano 2018. **No se mueve una cuarta vez.**
+
 Por decisión del médico del **30/11/2026** (lote 20, TAREA 4), los tres pasos del strain auricular
 dicen **en la columna** el momento del ciclo que hay que buscar, y el globo ⓘ conserva el método,
 el aviso de fibrilación auricular y el respaldo de Badano 2018. **Esta tanda no lo tocó.**
@@ -116,6 +120,10 @@ hay que revertir esa tarea y dar vuelta las tres condiciones de TC-204, TC-1077 
 de eso se hizo en el lote 21 y nada hay que hacer: la decisión está tomada.**
 
 ### L21-d · Un desvío del texto que el pedido escribe, declarado: los pesos son los de ESTE archivo
+
+> ✅ **CERRADA POR DECISIÓN DE MAICOL DEL 05/12/2026 (lote 24, TAREA 5).** El cartel dice los
+> números **REALES** del archivo —«de 17,3 MB a unos 60,0 MB»— y no el ejemplo fijo del pedido.
+> El desvío queda aprobado tal como está implementado.
 
 El pedido escribe la oración del caso con arreglo así: «el archivo va a ocupar bastante más
 espacio (**por ejemplo, de 18 MB a unos 60 MB**)». Esos dos números son los **medidos** del cine
@@ -158,6 +166,12 @@ El handoff tiene **cuatro** pedidos y esta tanda cerró **uno** —el 3, el del 
 Ninguno de los tres necesita nada de esta tanda: son aditivos y entre ellos independientes.
 
 ### L21-f · El cine de UN cuadro no tiene su propio aviso, y el handoff lo pide
+
+> ✅ **CERRADA EN PARTE POR EL LOTE 24 (TAREA 3).** El aviso existe para la firma que la
+> aplicación **puede leer sin adivinar** —`tipo: 'video'` con `cuadros: 1`—, con el texto que
+> decidió el médico y sin botón de convertir. **Lo que queda abierto es el otro caso**: si lo que
+> llegó vino con `tipo: 'imagen'`, la aplicación no tiene nada para distinguirlo de una fija
+> normal. Ver **L24-c**.
 
 §Q3 y el handoff dicen que con `cuadros === 1` «el equipo mandó **una sola imagen**, y no hay nada
 que convertir. El aviso tiene que ser **otro** (“el ecógrafo mandó un solo cuadro”)».
@@ -21550,6 +21564,15 @@ guarda con el estudio. Lo que viaja a la biblioteca y al papel sale de `_simpTab
 construcción**.
 
 ### L19-d · DECISIÓN DEL MÉDICO — el eje largo del biplano de la AURÍCULA
+
+> ✅ **CERRADA POR DECISIÓN DE MAICOL DEL 05/12/2026 Y APLICADA EN EL LOTE 24 (TAREA 4).** La
+> aurícula pasa a tomar el eje **más CORTO**, que es lo que la Tabla 11 de Lang 2015 escribe
+> (hoja 27 / folio 27). El ventrículo **no se toca**. Lo que mueve, medido: el biplano de los
+> insumos del lote 19 baja de **30,2613 a 28,5644 mL** (−5,61 %), con la banda **sin cambiar**
+> en las tres superficies corporales probadas; y **todo indexado que con el eje largo cayera
+> entre 34,00 y 36,02 ml/m² pasa de «levemente dilatada» a «de dimensiones normales»**. Los
+> cortes de `AI_VOL_BANDAS` no se movieron. La transcripción está en `docs/fuentes/FUENTES.md`
+> → «El lote 24».
 **El cálculo NO se tocó.** Medido contra Lang 2015 (ver `docs/fuentes/FUENTES.md` → «El lote 19»):
 
 - **Ventrículo izquierdo** — hoja 5 / folio 5: «The use of the **longer** LV length between the
@@ -21789,6 +21812,14 @@ métrica de fuente) · **barrido 29/32** sobre el árbol sellado y nunca sobre e
 
 ### L20-k · TC-249 queda ROJO, el producto está sano y la causa de su escena no se aisló
 
+> ✅ **CERRADA POR EL LOTE 24 (TAREA 6).** La causa se aisló imprimiendo el estado en el bloque
+> 12ter: `_dop.gen.vel` valía **0,6** —el producto escribía la medición suelta— pero el cajón
+> estaba **vacío** porque `_dopHayVisor()` daba falso, `_medOn` falso y el grupo abierto era el
+> 2D. El visor estaba **cerrado de verdad y no oculto**, así que `alaVista()` no reponía nada.
+> El bloque repone ahora las tres precondiciones que el 12bis ya reponía cuatro líneas más
+> abajo, **antes** de las dos mediciones. Ninguna condición se aflojó y el producto no se tocó.
+> **Medido: 1/1 en tres corridas seguidas.**
+
 **Es el único rojo del lote 20 que no se cerró.** Falla en tres condiciones de su bloque 12ter
 —«DENOMINADOR: la suelta se ve en el panel», «DENOMINADOR: sin válvula quedan las sueltas» y «y
 «Guardar» sigue ofreciéndose»— y **pasa en `2e19391`**, así que es consecuencia del lote 20.
@@ -21810,6 +21841,11 @@ desde el 3 hasta el 12ter.
 **No se aflojó ninguna condición y no se tocó el producto.**
 
 ### L20-l · El texto del LARS cambió de lugar por TERCERA vez, y es una decisión del médico
+
+> ✅ **CERRADA POR DECISIÓN DE MAICOL DEL 05/12/2026 (lote 24, TAREA 5).** Queda donde el lote 20
+> lo puso: **en la columna**, con el método, la fibrilación auricular y Badano 2018 en el globo.
+> **No se mueve una cuarta vez.** Las tres condiciones que lo fijan —TC-204, TC-1077 y TC-1088—
+> no se vuelven a invertir.
 
 La TAREA 4 del lote 20 **devuelve a la columna** el momento del ciclo de cada paso del strain
 auricular. Ese mismo texto ya se había movido dos veces: el **GRUPO F6 del lote post-PR13** lo puso
@@ -21954,6 +21990,9 @@ El mapa, en `docs/mapa/l22-simpson-lean-circulos.md`; las fichas, en
 
 ### L22-a · El Simpson monoplano de una sola vista, y qué queda sin decir en el papel
 
+> ✅ **CERRADA POR DECISIÓN DE MAICOL DEL 05/12/2026 (lote 24, TAREA 5).** El informe **NO dice**
+> de qué ventana salió un Simpson monoplano. El visor lo sigue diciendo en su tabla.
+
 La **PARADA del lote 17** se cierra: `fevi_met` gana la opción **«Simpson monoplano»**, así que una
 FEVI de una sola ventana ya no sale rotulada «Simpson biplano» en el informe firmado. Es una
 **opción** de un `select` que ya existía, no un campo: cero campos guardados nuevos y cero columnas
@@ -21965,6 +22004,9 @@ en su tabla. Agregarlo al papel es contenido clínico nuevo y lo decide Maicol.
 
 ### L22-b · Tocar el verde del Simpson deja `fevi_met` como está
 
+> ✅ **CERRADA POR DECISIÓN DE MAICOL DEL 05/12/2026 (lote 24, TAREA 5).** Tras sacar los tres
+> valores del informe, el método **queda como está**. Sin cuarta opción y sin campo nuevo.
+
 Es la orden literal —punto 3 de la TAREA 1: «si el método queda en Simpson monoplano sin valores,
 dejalo como está y reportalo»— y el motivo de fondo es que **ninguna de las tres opciones es
 neutral**: «Simpson biplano» es el valor de fábrica pero afirma un método que ya no tiene número
@@ -21974,6 +22016,9 @@ Así que después de sacar los tres valores del informe, el método **se queda**
 se usó, con los tres campos vacíos. Lo fija **TC-1119 (F2)**.
 
 ### L22-c · Deshacer con Ctrl/Cmd+Z: evaluado y NO implementado
+
+> ✅ **CERRADA POR DECISIÓN DE MAICOL DEL 05/12/2026 (lote 24, TAREA 5).** **Sin** botón
+> «Deshacer» y **sin** atajo de teclado: tocar el círculo otra vez deshace, y con eso alcanza.
 
 La orden pide evaluar su viabilidad sin implementarlo. **Es viable y cuesta más de lo que parece.**
 
@@ -21991,6 +22036,9 @@ decisión de interfaz y la orden no la pide.
 los campos del informe son editables a mano.
 
 ### L22-d · La vena contracta aórtica se enlazó aunque la orden no la nombra en su grupo
+
+> ✅ **CERRADA POR DECISIÓN DE MAICOL DEL 05/12/2026 (lote 24, TAREA 5).** El círculo de la vena
+> contracta aórtica **SE QUEDA**.
 
 La orden nombra «Vena contracta (las que existan)» **una sola vez**, en la línea de la mitral, y en
 la de la aórtica lista «Grad medio, VTI VAo, Diám jet IAo en TSVI». Pero el relevamiento la trae
@@ -22011,6 +22059,12 @@ Así que no se inventó ninguna: lo que la orden describe estaba ya cubierto por
 lista.
 
 ### L22-f · La ✕ de la biblioteca SÍ borra — el defecto era la otra, y hay una segunda lectura
+
+> ✅ **CERRADA POR DECISIÓN DE MAICOL DEL 05/12/2026 Y RESUELTA EN EL LOTE 24 (TAREA 1).** Las dos
+> acciones dejan de verse iguales: la que **elimina** de la biblioteca es un **🗑** y la que sólo
+> **saca del PDF** es una **✕ chica y gris**. Y al medirlo apareció un defecto que este bloque no
+> nombraba: la ✕ de la biblioteca **no preguntaba nada — abría el visor**, porque la barra del
+> selector de calidad la tapaba entera. Ver **L24-a**.
 
 **Medido:** la ✕ roja de la biblioteca elimina la imagen (los slots van de 3 a 2 a 1, el contador
 baja y la celda queda como «➕ Agregar imagen»), también con el modo medición encendido.
@@ -22106,6 +22160,9 @@ círculo de una monoplanar **avise** al cargar, con una oración en su toast —
 nuevos—. **Lo decide él.**
 
 ### L22-m · El lote 21 nunca tuvo su sección en «Estado vigente» de `CLAUDE.md`
+
+> ✅ **CERRADA POR EL LOTE 24 (TAREA 7).** `CLAUDE.md` gana la sección del lote 21 y las de los
+> lotes 22, 23 y 24, y `CEIBO_SESSION.md` queda al día.
 
 Censado al cerrar este lote: `CLAUDE.md` publica el lote 21 **sólo** en el renglón de tamaño —sus
 dos líneas, con el sello, el md5 y el reparto del diff— y la sección «Estado vigente» arranca
@@ -22272,3 +22329,99 @@ sin él se cae al color de siempre.
 **Lo que queda para el médico**, si quiere: los otros usos de `--green` y `--red` de esta misma
 tarjeta —la luz de estado y los chips de equipo— **no se tocaron**, porque están fuera del alcance
 de esta tanda. Si alguno tiene el mismo problema, es la misma línea.
+
+## El LOTE 24 (2026-12-05) — lo declarado
+
+### L24-a · La ✕ de la biblioteca abría el visor, y tenía DOS causas
+
+Reproducido con el gesto real antes de tocar nada (`scripts/_probe_l24_t1.mjs`), a **1190 px** de
+ventana con celdas de **130 px**, que es el ancho del médico:
+
+1. **El piso táctil global** `button, [role="button"], .btn, …, [onclick] { min-height:44px;
+   min-width:44px }` **no tiene media query**, así que le gana a `width:22px`: la ✕ medía **44×44**
+   y no 22×22 (`min-width` computado 44px).
+2. **La barra del selector de calidad** —`left:0;right:0;bottom:0` con `flex-wrap:wrap`— envuelve
+   en una celda angosta y medía **92 px de alto arrancando en y=11** sobre una celda de **104**:
+   tapaba la ✕ **entera**. La ✕ no llevaba `z-index` y la barra viene **después** en el DOM, así
+   que ganaba por orden de pintado.
+
+`elementFromPoint` en el centro de la ✕ devolvía el **DIV de la barra** y la ✕ era alcanzable **0
+de 8**; la cadena medida del clic real era `medFijaClic → medImagenAbrir → _cineAbrir`, con el
+visor quedando **abierto** y el cartel de borrar **sin salir**. A **90 px** de celda se sumaba la
+**pastilla** —80 px de ancho y `z-index:2`— con un solape de 44 px, o sea la ✕ completa, y el toque
+devolvía la pastilla. A **1440 px** (celda 141) la ✕ **sí** era alcanzable, 8 de 8: por eso
+«debería andar» y la lectura no lo encontraba.
+
+**Medido después:** tacho alcanzable **8 de 8** y **cero** solapes a 90, 120 y 180 px de celda;
+área táctil en `pointer:coarse` **45×45** (46×45 en la celda real de 130) con **cero** solape
+contra la de la pastilla; el clic real abre «¿Eliminar 1 imagen de la biblioteca?» y el visor **no**
+se abre.
+
+**Lo que queda para el médico**, si quiere: a **90 px de celda** —un ancho que la grilla **no
+alcanza**, porque declara `minmax(128px,1fr)` y midió 130, 141 y 148 px en los tres anchos
+probados— el área táctil de la **pastilla** mide **43×43** en vez de 44×44, un píxel. No se forzó:
+cerrarlo apretaría las dos áreas hasta tocarse.
+
+### L24-b · «Recargar la página no saca el botón flotante» NO SE REPRODUCE
+
+Medido con un `reload` real (`scripts/_probe_l24_t2.mjs`): tras recargar, `#cine-volver-fijo`
+**no existe** en el documento, `_cineOculto` es **false** y `_vistaA.datos` es **null**. Y no puede
+sobrevivir: `_cineOculto` es un `let` de nivel de script que arranca en `false`, el botón se crea
+**perezosamente** sólo cuando `cineVistasOcultas() > 0`, y **nada** persiste ese estado —ni
+`localStorage`, ni `sessionStorage`, ni IndexedDB—.
+
+**Lo que haría falta para volver a verlo**, si al médico le pasa otra vez: qué pestaña estaba
+activa, si el botón que vio era el **flotante** del borde o el del **renglón** de «Archivos del
+estudio» —desde este lote los dos no pueden estar a la vez— y si la página de verdad se recargó o
+sólo cambió de pestaña. Con eso se puede medir.
+
+### L24-c · El cine de un cuadro: lo que la aplicación NO puede distinguir
+
+El aviso de la TAREA 3 se activa con la firma que la aplicación **puede leer sin adivinar**:
+`tipo: 'video'` con `cuadros: 1`. El puente dice «esto es un cine» y dice «tiene un cuadro», y
+`clnkFmtDe` ya declara que «dentro del DICOM lo que distingue una fija de un cineloop es `tipo`».
+
+⚠️ **Lo que NO se puede:** si lo que llegó vino con `tipo: 'imagen'`, la aplicación **no tiene
+nada** para distinguirlo de una imagen fija normal —mismo `cuadros: 1`, mismo
+`se_puede_reproducir: true`, mismo formato— y este aviso **no se dibuja**. La **clase SOP**
+(0002,0002) sí lo diría —`_dcmImgLeer` ya la lee en `d.sop`, y
+`1.2.840.10008.5.1.4.1.1.3.1` es *Ultrasound Multi-frame Image Storage*— pero recién **después de
+bajar el archivo entero**: llega tarde y en otro lugar que el cartel.
+
+**El médico puede decir cuál de los dos casos tuvo en un solo vistazo**: el icono de la celda es
+**🎬** cuando el puente dijo «video» y **📷** cuando dijo «imagen». Si fue 📷, lo que haría falta
+es un campo de la lista del puente que diga que el archivo es multi-cuadro —la clase SOP, o un
+`multiframe: true`—, y es una decisión del lado de CeiboLink.
+
+### L24-d · TC-190, TC-191 y TC-196 no se pudieron diagnosticar: falta el pendrive
+
+Los tres fallan por **su propio denominador declarado** —«hace falta un cineloop real del pendrive
+· no se encontró: quedó SIN verificar»— porque **`DISK_IMG` no está montado** en esta máquina
+(`/Volumes` sólo trae `Macintosh HD`, y no hay ninguna imagen de disco del pendrive en el equipo).
+Sin el disco esos tres casos **no prueban nada y no son cobertura**, que es lo que `CLAUDE.md`
+declara de la banda TC-181 a TC-197.
+
+⚠️ **Y la premisa de la orden no se reprodujo.** Dice que fallan igual contra `8913fe4` «con el
+pendrive montado»; para bisecar eso hace falta el disco puesto. **Lo que hay que hacer:** enchufar
+el pendrive y correr `node scripts/test_clinico.mjs --solo TC-190,TC-191,TC-196`. Si con el disco
+siguen rojos, ahí sí se puede bisecar en un worktree.
+
+### L24-e · La ✕ de descarte es un HERMANO del botón, no un hijo
+
+Un `<button>` dentro de un `<button>` es marcado inválido y el navegador lo **reparenta**, así que
+`#cine-volver-fijo` dejaría de ser el nodo que los casos miden —TC-1109 (B2) exige que su
+`tagName` sea `BUTTON`—. La ✕ va **pegada a su izquierda**, con la posición derivada de la caja del
+botón, porque el rótulo cambia de ancho con el número de vistas y a 520 px o menos se esconde.
+**Medido: cero px de solape.**
+
+### L24-f · El predicado del descarte es «hay algo medido», no «medido y sin cargar al informe»
+
+`cineDescartarPedir` pregunta cuando `_medHayDibujo()` da verdadero en alguna de las dos vistas.
+Lo segundo —si eso ya está en el informe— lo sabe `_medCircEstado` **campo por campo**, y derivarlo
+desde acá sería una **segunda derivación** del estado que el círculo ya publica: el defecto que
+este archivo persigue cada vez que el mismo estado se escribe en dos lados. **Preguntar de más
+cuesta un cartel; preguntar de menos cuesta las mediciones del médico**, así que falla hacia
+preguntar.
+
+**Lo que queda para el médico**, si le molesta: el día que quiera que no pregunte con todo ya
+cargado, el lugar es ese predicado y el insumo es `_medCircEstado`.
