@@ -34076,6 +34076,24 @@ caso('TC-249', 'Cajon Doppler: acumula entre imagenes, y no reimplementa la AVA 
          solo de la de la valvula, una medicion hecha sin armar campo se veria en pantalla y NO
          viajaria: ni en los pixeles ni en el dato. Paso exactamente eso y lo caza esto. */
       _dopLimpiar(); await esperar(120);
+      /* ⚠️ LOTE 24 (TAREA 6) -- EL DENOMINADOR QUE FALTABA, Y CIERRA L20-k. La causa se aislo
+         imprimiendo el estado en este punto: el valor SI entraba -- _dop.gen.vel = 0.6, o sea que
+         el producto escribia la medicion suelta -- pero el cajon estaba VACIO porque
+         _dopHayVisor() daba false, _medOn false y el grupo abierto era el 2D. El visor estaba
+         CERRADO de verdad y no oculto, asi que alaVista() -- que solo llama a cineVolver si
+         _cineOculto -- no reponia nada, y las tres condiciones median sobre un cajon que no se
+         dibuja. Lo cerro un bloque anterior de este mismo caso.
+         Es EXACTAMENTE el denominador que el bloque 12bis de cuatro lineas mas abajo ya repone,
+         con su propio comentario explicando por que: el cajon solo se dibuja con el visor abierto
+         y el grupo Doppler.
+         ⚠️ Y VA ANTES DE LAS DOS MEDICIONES, no despues: _cineAbrir vacia los dos cajones por
+         tres de sus cuatro puertas, asi que reponer el visor DESPUES de escribir se llevaria
+         puesto el 0.6 que la condicion busca.
+         NINGUNA CONDICION SE AFLOJA: siguen exigiendo lo mismo, sobre el nodo que el medico ve. */
+      if (!_dopHayVisor()) { abrir(); await esperar(450); }
+      if (!_medOn) medToggle(); await esperar(130);
+      if (_medGrupoAbierto() !== 'dop') medGrupoToggle('dop');
+      await esperar(140);
       if (_dop.modo !== 'ao') dopModo('ao');
       window.prompt = () => '1.1'; dopCorregir('ao.vmax'); await esperar(110);
       window.prompt = () => '0.6'; dopCorregir('gen.vel'); await esperar(150);
@@ -34101,6 +34119,22 @@ caso('TC-249', 'Cajon Doppler: acumula entre imagenes, y no reimplementa la AVA 
                    typeof cineVolver === 'function') { cineVolver(); await esperar(320); } } catch (e) {}
       };
       await alaVista();
+      /* LOTE 24 (TAREA 6) -- DIAGNOSTICO, no una condicion: L20-k dejo escrito que la causa de la
+         escena no se habia aislado, y esto es lo que falta para verla. No cambia ninguna
+         afirmacion del caso. */
+      R.k_genVel = (typeof _dop !== 'undefined' && _dop.gen) ? _dop.gen.vel : 'no hay _dop.gen';
+      R.k_modo = (typeof _dop !== 'undefined') ? _dop.modo : 'no hay _dop';
+      R.k_hayVisor = (typeof _dopHayVisor === 'function') ? _dopHayVisor() : 'n/a';
+      R.k_visible = (typeof _dopVisible === 'function') ? _dopVisible() : 'n/a';
+      R.k_oculto = (typeof _cineOculto !== 'undefined') ? _cineOculto : 'n/a';
+      R.k_nodoVive = !!document.getElementById('dop-cajon');
+      R.k_nodoEnDoc = (() => { const n = document.getElementById('dop-cajon');
+        return n ? document.body.contains(n) : false; })();
+      R.k_padre = (() => { const n = document.getElementById('dop-cajon');
+        return n && n.parentElement ? (n.parentElement.id || n.parentElement.tagName) : 'no hay'; })();
+      R.k_txt = cajonVivo().textContent.replace(/\s+/g, ' ').slice(0, 170);
+      R.k_medOn = (typeof _medOn !== 'undefined') ? _medOn : 'n/a';
+      R.k_grupo = (typeof _medGrupoAbierto === 'function') ? _medGrupoAbierto() : 'n/a';
       R.sueltaEnPanel = cajonVivo().textContent.indexOf('sin asignar') > -1;
       const pint2 = [];
       proto.fillText = function (t) { pint2.push(String(t)); return realFT.apply(this, arguments); };
@@ -34296,7 +34330,13 @@ caso('TC-249', 'Cajon Doppler: acumula entre imagenes, y no reimplementa la AVA 
                                                       'pdf=' + R.tarjetaPdf + ' borrar=' + R.tarjetaBorrar],
       ['y el aviso NOMBRA LA TABLA',                  R.avisoGuardado, R.avisoGuardado],
       ['con la tabla vacia no guarda nada',           R.vaciaNoGuarda && R.vaciaAvisa, R.vaciaNoGuarda],
-      ['DENOMINADOR: la suelta se ve en el panel',    R.sueltaEnPanel, R.sueltaEnPanel],
+      /* LOTE 24 (TAREA 6): el diagnostico de esta condicion pasa a imprimir el estado que L20-k
+         dejo sin aislar. La afirmacion no cambia. */
+      ['DENOMINADOR: la suelta se ve en el panel',    R.sueltaEnPanel,
+        'genVel=' + R.k_genVel + ' modo=' + R.k_modo + ' hayVisor=' + R.k_hayVisor +
+        ' visible=' + R.k_visible + ' oculto=' + R.k_oculto + ' nodo=' + R.k_nodoVive +
+        ' enDoc=' + R.k_nodoEnDoc + ' padre=' + R.k_padre + ' medOn=' + R.k_medOn +
+        ' grupo=' + R.k_grupo + ' txt=[' + R.k_txt + ']'],
       ['la IMAGEN lleva tambien las sin asignar',     R.imgLlevaSueltas, R.imgLlevaSueltas],
       ['y la meta tambien',                           R.metaLlevaSueltas, R.metaLlevaSueltas],
       ['con sus descargos como dato',                 R.metaLlevaDescargos, R.metaLlevaDescargos],
