@@ -175390,6 +175390,14 @@ caso('TC-1136', 'Lote 24 (TAREA 3): un cine que llego con UN solo cuadro saca su
         'r=' + r2 + ' tit=' + _l21Tit()]);
     } finally {
       window.toast = tOrig;
+      /* ATENCION: Y SE CIERRA EL CARTEL DE CeiboLink, que es la regla de esta casa y que este
+         caso NO cumplia: clnkPrevAbrir lo ESCONDE mientras el visor esta encima y
+         _clnkPrevDestapar lo vuelve a mostrar al cerrarlo, asi que al salir quedaba un overlay
+         fijo en la capa 700 tapando el documento ENTERO -- y el que seguia en el lote 26 era
+         TC-1134, que mide elementFromPoint sobre el centro de su tacho y recibia el bdi del
+         nombre del equipo --. Es exactamente lo que TC-955 pago con el panel de Evidencia. */
+      try { if (typeof _clnkbVerCerrar === 'function') _clnkbVerCerrar(); } catch (e) {}
+      try { if (typeof clnkAvisoCerrar === 'function') clnkAvisoCerrar(); } catch (e) {}
       try { _l21Limpiar(); } catch (e) {}
       try { await _l21Esc(window.__CLNK_FAKE, { version: '1.4.0', escena: 'vacio' }); } catch (e) {}
     }
@@ -175601,6 +175609,27 @@ caso('TC-1134', 'Lote 24 (TAREA 1): el control que ELIMINA una imagen de la bibl
       : (el.tagName + '|' + (el.getAttribute ? (el.getAttribute('title') || '').slice(0, 18) : ''));
 
     try {
+      /* ATENCION: LA ESCENA SE MONTA Y NO SE SUPONE. Los 1144 casos corren en UNA pagina, asi
+         que un caso anterior puede dejar un overlay fijo encima -- lo pago este mismo caso con
+         el cartel de CeiboLink de TC-1136, que le daba recibe=BDI y alcanzable 0/0 sobre un
+         producto que se porta bien --. Se cierra lo que haya quedado POR SU MARCA PROPIA y no
+         barriendo [role=dialog] a secas, que le arrancaria del documento nodos ajenos. */
+      /* ATENCION: SE APAGA EL MODULO DE CeiboLink, Y NO ALCANZA CON CERRAR SU CARTEL. Medido
+         con la cadena de ancestros y con su estado: cerrandolo a mano, el barrido de anchos de
+         (C) recibia igual #clnkav-ov con _clnkAvisoAbierto en true -- o sea que el SONDEO lo
+         habia vuelto a abrir mientras el caso media --. Parar el temporizador tampoco alcanza:
+         un turno ya en vuelo sigue su curso, que es lo que TC-847 dejo escrito. Lo que lo cierra
+         es apagar el modulo, y el estado se repone en el finally.
+         Y el ORDEN importa: los dos cierres de visor llaman a _clnkPrevDestapar, que REPONE ese
+         overlay, asi que el cartel se cierra DESPUES de cerrar el visor. */
+      R.clnkOnOrig = localStorage.getItem('ett_ceibolink_on');
+      try { localStorage.setItem('ett_ceibolink_on', '0'); } catch (e) {}
+      try { if (typeof clnkSondeoSync === 'function') clnkSondeoSync(); } catch (e) {}
+      try { if (typeof _clnkbVerCerrar === 'function') _clnkbVerCerrar(); } catch (e) {}
+      try { if (typeof indicCerrar === 'function') indicCerrar(); } catch (e) {}
+      cerrarVisor(); await esp(60);
+      try { if (typeof clnkAvisoCerrar === 'function') clnkAvisoCerrar(); } catch (e) {}
+      await esp(120);
       imgVaciar(); await esp(60);
       showTab('imagenes'); await esp(100);
       sembrar(); await esp(160);
@@ -175722,6 +175751,11 @@ caso('TC-1134', 'Lote 24 (TAREA 1): el control que ELIMINA una imagen de la bibl
       cerrarVisor(); await esp(150);
     } finally {
       window.toast = tOrig;
+      /* El modulo de CeiboLink vuelve como estaba: este caso lo apaga para que su sondeo no le
+         reabra el cartel encima del tacho mientras mide, y lo que apaga lo repone. */
+      try { if (R.clnkOnOrig === null) localStorage.removeItem('ett_ceibolink_on');
+            else localStorage.setItem('ett_ceibolink_on', R.clnkOnOrig); } catch (e) {}
+      try { if (typeof clnkSondeoSync === 'function') clnkSondeoSync(); } catch (e) {}
       try { cerrarVisor(); } catch (e) {}
       try { imgVaciar(); } catch (e) {}
       try { const g = document.getElementById('img-grid'); if (g) g.style.gridTemplateColumns = ''; } catch (e) {}
