@@ -165713,7 +165713,8 @@ function _dopNuevo() {
        exige: el VTI del TSVI y el de la válvula aórtica se miden en planos distintos— y con DOS
        vistas abiertas esos dos planos pueden ser dos pantallas. Sin la marca, una AVA sale de
        insumos de dos vistas y el artefacto no dice de cuál vino cada uno. Es el criterio de
-       `AVAi (BSA 2.00)` y `PSAP (PVC 10)`: el documento declara el insumo que no viaja con él. */
+       `AVAi (BSA 2.00)` y `PSAP (PmAD 8)`: el documento declara el insumo que no viaja con él.
+       (El ejemplo decia `PSAP (PVC 10)` hasta el lote 25, que retiro el selector de PVC.) */
     origen: Object.create(null),
     gen: { vel:null, grad:null, tiempo:null, fc:null, vti:null },
     /* ══ MEDIR-5 (B5) — DOS CAMPOS NUEVOS DE LA AORTICA ════════════════════════════════
@@ -165790,6 +165791,10 @@ const _DOP_VALVULAS = [
 /* Las claves de los sub-objetos de medición. `_dopHayValores` y `_dopLimpiar` las recorren, así
    que una válvula nueva entra sola en el aviso de imágenes y en el limpiado — que son justo las
    dos cosas que se olvidan. `pvc` NO está: es una preferencia del médico, no una medición, y
+   /!\ LOTE 25 - TAREA 4: desde que el selector se retiro NADIE ESCRIBE `pvc` y nadie la lee, asi
+   que esta conservacion ya no conserva nada util. Se deja igual, y es una decision: quitarla
+   cambia la FORMA de un sub-objeto que vive en registros ya guardados en la biblioteca y en los
+   estudios del medico, y la ganancia seria cero. Declarado en PENDIENTES.
    contarla haría que el cajón se declare «con valores» recién abierto. */
 const _DOP_GRUPOS_DATO = ['gen', 'ao', 'mit', 'tri', 'pul'];
 /* El rótulo de una válvula SIN su emoji. Sale de `_DOP_VALVULAS` —la misma lista que rotula los
@@ -166285,13 +166290,53 @@ function _dopDerivados() {
 
   /* ── TRICÚSPIDE ───────────────────────────────────────────────────────────────────────── */
   R.gradIt = G(T.vmaxIt);
+  /* ══ LOTE 25 - TAREA 4 - LA PmAD DEL VISOR SALE DEL INFORME, Y SI FALTA LA CALCULA ═════════
+     Decision confirmada por el medico: se retira el selector «PVC estimada 5/10/15» y la presion
+     de la auricula derecha se estima con LA MISMA funcion y los MISMOS valores que la app —
+     `pmadEstimar`, 3 / 8 / 15 mmHg con el corte de la VCI en `VCI_DIAM_DILATADA_MIN` (21 mm,
+     normal `<=`, ASE 2025 folio 160)—.
+     /!\ EL ORDEN ES «EL INFORME PRIMERO» Y DE ESO DEPENDE LO QUE LA ORDEN PIDE: «la PSAP del
+     visor tiene que ser IGUAL a la PSAP del informe». La unica forma de garantizarlo es leer EL
+     MISMO VALOR que el informe lee —`v('pmad')`— y no hacer una segunda cuenta que de lo mismo
+     por casualidad. Con los dos insumos cargados en el formulario, el visor y el informe publican
+     el mismo numero POR CONSTRUCCION.
+     /!\ Y SI EL FORMULARIO NO LA TIENE, SE CALCULA CON LA VCI DEL VISOR. El cajon existe para
+     medir ANTES de que el formulario este cargado -es su razon de ser, y lo dice su propio
+     comentario-, asi que dejarlo sin PSAP hasta que alguien cargue la VCI en otra pestaña le
+     quitaria justo lo que vino a dar. Ese valor se marca como PROVISORIO en el rotulo de la fila,
+     y el circulo de la VCI es el que lo lleva al formulario: desde ahi los dos convergen.
+     /!\ LO QUE ESTO CUESTA, Y SE DECLARA: hasta hoy la PSAP del visor SIEMPRE existia, porque
+     `pvc` nacia en 10. Sin VCI en ninguno de los dos lados `pmadEstimar` devuelve null y la PSAP
+     no se publica — medido: con el selector la PSAP daba 50,2 mmHg con una PmAD elegida a dedo y
+     con la VCI real del mismo estudio (19,4 mm, colapso > 50 %) la app estima 3, o sea 43. Siete
+     mmHg de diferencia sobre el mismo paciente, que es exactamente la discrepancia que esta
+     tarea viene a cerrar. */
+  /* /!\ EL NOMBRE ES `padPsap` Y **NO** `pmad`, Y ESO LO DESTAPO LA MEDICION. `R.pmad` YA EXISTE
+     desde MEDIR-5 y es el OBJETO que devuelve `pmadEstimar` -`{pmad, interp, fila}`-, que la fila
+     «PmAD (VCI)» lee como `D.pmad.pmad`. La primera version de este bloque lo pisaba con un
+     NUMERO y la asignacion de MEDIR-5, 50 lineas mas abajo, lo volvia al objeto: los dos dueños
+     quedaban mal la mitad del tiempo, y la fila de la PSAP publicaba «PSAP (PmAD [object
+     Object])». Es el patron de «dos dueños del mismo valor» que este archivo persigue,
+     introducido al cerrar otra cosa. Un nombre propio, y el de MEDIR-5 no se toca. */
+  R.padPsap = null; R.padPsapFuente = null;
+  try {
+    const dApp = (typeof v === 'function') ? v('pmad') : null;
+    if (dApp != null && isFinite(dApp)) { R.padPsap = Number(dApp); R.padPsapFuente = 'app'; }
+    else if (typeof pmadEstimar === 'function') {
+      const e = pmadEstimar(T.vciDiam, T.vciCol);
+      if (e && e.pmad != null) { R.padPsap = e.pmad; R.padPsapFuente = 'visor'; }
+    }
+  } catch (e) { R.padPsap = null; R.padPsapFuente = null; }
   /* PSAP = gradiente IT + PVC. Es la misma suma que hace `calcPSAP` para el informe, con una
      diferencia que hay que conocer: allá la presión de aurícula derecha se ESTIMA desde la VCI
      (`pmad`) y acá la elige el médico en el selector. O sea que los dos números pueden diferir
      sobre el mismo paciente. Se acepta —el cajón mide antes de que la VCI esté cargada, que es
      su razón de ser— y por eso la FILA LLEVA LA PVC ADENTRO y el descargo lo declara: una PSAP
      sin decir con qué PVC salió no se puede auditar contra la del informe. */
-  R.psap = (R.gradIt != null && T.pvc > 0) ? (R.gradIt + T.pvc) : null;
+  /* LOTE 25 - TAREA 4: la suma es la misma de siempre -gradiente IT + presion auricular derecha,
+     lo que hace `calcPSAP` para el informe- y lo unico que cambia es DE DONDE sale el segundo
+     termino. `T.pvc` ya no participa. */
+  R.psap = (R.gradIt != null && R.padPsap != null && R.padPsap > 0) ? (R.gradIt + R.padPsap) : null;
   R.gradEt = G(T.vmaxEt);
 
   /* ── PULMONAR ─────────────────────────────────────────────────────────────────────────── */
@@ -166434,15 +166479,14 @@ window.dopArmar = dopArmar;
 /* Alterna, igual que `medToggle`: tocar la válvula abierta vuelve al selector (`null`). */
 function dopModo(m) { const E = _dopEstado(); E.modo = (E.modo === m) ? null : m; E.destino = null; _dopRender(); }
 window.dopModo = dopModo;
-/* La PVC sólo admite los tres valores del selector. Un número arbitrario entraría a la suma de
-   la PSAP y saldría impreso dentro del rótulo de la fila —«PSAP (PVC 999)»— como si alguien lo
-   hubiera estimado. */
-function dopPVC(p) {
-  if (p !== 5 && p !== 10 && p !== 15) return;
-  _dopEstado().tri.pvc = p;
-  _dopRender();
-}
-window.dopPVC = dopPVC;
+/* ══ LOTE 25 - TAREA 4 - LAPIDA: `dopPVC` SE RETIRA ════════════════════════════════════════
+   Era el manejador del selector 5 / 10 / 15 y lo unico que escribia `E.tri.pvc`. Con el selector
+   retirado no queda ningun camino para fijar esa presion a mano, que es la decision: la PmAD sale
+   de `v('pmad')` o, si el formulario no la tiene, de `pmadEstimar` sobre la VCI del visor.
+   /!\ EL CAMPO `tri.pvc` SE CONSERVA EN `_dopNuevo` y nadie lo lee, a proposito: esta en los
+   registros que el visor YA guardo en la biblioteca y en los estudios del medico, y quitarlo de
+   la forma haria que `_dopLimpiarGrupo` -que copia el sub-objeto recien hecho- cambiara la forma
+   de un estado persistido. No participa de ningun calculo: verificado, cero lectores. */
 /* `dopToggle` se eliminó con el botón 📊 (2026-09-24): era la compuerta del cajón sin visor y
    ya no hay «sin visor» que gobernar. */
 
@@ -166573,7 +166617,7 @@ const _DOP_ROT = {
    ESC/ERS 2022 sobre estimación de PSAP al pie de una tabla que no la lleva. Lo cazó
    `/sharp-edges`, no la lectura.
    El disparador matchea por PREFIJO del rótulo porque dos filas lo llevan calculado adentro:
-   `PSAP (PVC 10)` y `AVAi (BSA 2.00)`. Un igual exacto los perdería en silencio.
+   `PSAP (PmAD 8)` y `AVAi (BSA 2.00)`. Un igual exacto los perdería en silencio.
    La línea base va SIEMPRE: lo que separa este cajón de un informe es justamente que no escribe
    ningún campo, y la imagen tiene que decirlo cuando se la mire fuera de la app. */
 const _DOP_DISC_BASE =
@@ -166653,8 +166697,11 @@ function _dopDiscDe(secciones) {
   const out = [];
   (secciones || []).forEach(s => (_DOP_DISC[s.m] || []).forEach(d => {
     /* Matchea por PREFIJO, así que la marca de origen —que va al FINAL del rótulo— no lo rompe.
-       El prefijo existe porque dos rótulos llevan su parámetro adentro (`PSAP (PVC 10)`,
-       `AVAi (BSA 2.00)`); verificado que sigue valiendo con el sufijo puesto. */
+       El prefijo existe porque dos rótulos llevan su parámetro adentro (`PSAP (PmAD 8)`,
+       `AVAi (BSA 2.00)`); verificado que sigue valiendo con el sufijo puesto.
+       /!\ LOTE 25 - TAREA 4: el rotulo de la PSAP cambio de `PSAP (PVC 10)` a `PSAP (PmAD N)` y
+       el prefijo declarado es `PSAP` a secas, asi que los dos descargos de esa fila siguen
+       saliendo. Verificado. */
     const hay = (d.si || []).some(r => s.filas.some(f => String(f[0]).indexOf(r) === 0));
     if (hay && out.indexOf(d.txt) < 0) out.push(d.txt);
   }));
@@ -166844,7 +166891,13 @@ function _dopFilas(modo) {
     /* La PVC lleva su valor DENTRO del rótulo y no en una nota al pie: la PSAP de esta tabla
        puede no coincidir con la del informe —allá la presión de aurícula derecha se ESTIMA desde
        la VCI— y sin el número a la vista no hay forma de saber cuál de las dos se está mirando. */
-    if (D.psap != null) L('PSAP (PVC ' + T.pvc + ')', n(D.psap, 0), 'mmHg', null, false, ['tri.vmaxIt']);
+    /* LOTE 25 - TAREA 4: el rotulo publica la PmAD con la que salio -el documento declara el
+       insumo que no viaja con el, que es la regla de este bloque- y dice «provisoria» cuando la
+       estimo el visor porque el formulario todavia no la tiene. Con la del informe no se agrega
+       nada: ahi el numero ES el del informe. */
+    if (D.psap != null)
+      L('PSAP (PmAD ' + D.padPsap + (D.padPsapFuente === 'visor' ? ' provisoria' : '') + ')',
+        n(D.psap, 0), 'mmHg', null, false, ['tri.vmaxIt']);
     L(_DOP_ROT['tri.vtiVt'],       n(T.vtiVt, 1),       'cm',   'tri.vtiVt',       true);
     L(_DOP_ROT['tri.gradMedioVt'], n(T.gradMedioVt, 1), 'mmHg', 'tri.gradMedioVt', false);
     L(_DOP_ROT['tri.thpVt'],       n(T.thpVt, 0),       'ms',   'tri.thpVt',       true);
@@ -166858,7 +166911,17 @@ function _dopFilas(modo) {
        y una fila mas lo haria leer como algo que se midio.
        La fila se dibuja SOLO con los dos insumos cargados, que es lo que hace `pmadEstimar` al
        devolver null: un guion al lado de «mmHg» se lee como «medido y dio cero». */
-    if (D.pmad) R('PmAD (VCI)', String(D.pmad.pmad), 'mmHg', null, false, ['tri.vciDiam']);
+    /* ══ LOTE 25 - TAREA 4 - UNA SOLA PmAD EN EL VISOR ══════════════════════════════════════
+       /!\ ESTA FILA PUBLICABA `pmadEstimar` SOBRE LA VCI **DEL VISOR** mientras la PSAP pasaba a
+       usar la del informe: con las dos cargadas y distintas, la misma tabla habria mostrado «PmAD
+       (VCI) 3» y «PSAP (PmAD 15)» —dos presiones de la misma auricula, en dos filas pegadas—.
+       Hoy las dos salen del MISMO valor, con su procedencia dicha. El rotulo sigue siendo cierto
+       en los dos casos: la del informe tambien se estima de la VCI, sólo que de la del formulario.
+       Si el visor midio otra VCI, eso lo dice la fila «Diam VCI» y su circulo, que es el mecanismo
+       que esta aplicacion ya tiene para una discrepancia entre el visor y el informe. */
+    if (D.padPsap != null)
+      R('PmAD (VCI)' + (D.padPsapFuente === 'visor' ? ' provisoria' : ''),
+        String(D.padPsap), 'mmHg', null, false, ['tri.vciDiam']);
   } else if (md === 'pul') {
     const P = E.pul;
     /* ══ MEDIR-5 (B7) — EL ORDEN DEL PEDIDO ══════════════════════════════════════════════
@@ -167333,15 +167396,16 @@ function _dopRender() {
         escHtml(V.rot) + (con ? ' •' : '') + '</button>';
     }).join('') +
     '</div>';
-  /* El selector de PVC vive ARRIBA de la tabla y sólo en tricúspide: es un insumo de la PSAP,
-     no una medición, así que una fila más lo haría leer como algo que se midió. */
+  /* ══ LOTE 25 - TAREA 4 - LAPIDA: EL SELECTOR «PVC estimada 5 / 10 / 15» SE RETIRA ══════════
+     Aca vivian tres botones con los que el medico elegia a dedo la presion de la auricula
+     derecha, y su valor entraba a la suma de la PSAP. La orden los manda sacar: la PmAD se
+     calcula con la VCI y el colapso, con la MISMA funcion y los mismos valores que la app.
+     /!\ Y LOS TRES VALORES NO ERAN LOS DE LA APP: el selector ofrecia 5 / 10 / 15 y `pmadEstimar`
+     asigna 3 / 8 / 15 (ASE 2025, folio 160). O sea que dos de los tres no existian en ninguna
+     tabla de esta aplicacion, y el 10 que venia por omision tampoco.
+     El selector de COLAPSO de la VCI queda, que es la orden literal: es uno de los dos insumos.
+     Ver el dueño de la PmAD en `_dopDerivados`. */
   if (E.modo === 'tri') {
-    h += '<div style="display:flex;align-items:center;gap:6px;margin-bottom:9px;font-size:11.5px;color:var(--text2);">' +
-      '<span>PVC estimada:</span>' +
-      [5, 10, 15].map(p =>
-        '<button type="button" class="btn ' + (E.tri.pvc === p ? 'btn-primary' : 'btn-ghost') +
-        '" style="padding:2px 9px;font-size:11px;" data-dop-pvc="' + p + '">' + p + '</button>').join('') +
-      '<span>mmHg</span></div>';
     /* ══ MEDIR-5 (B6) — EL COLAPSO DE LA VCI, ARRIBA DE LA TABLA ════════════════════════════
        Va donde el de la PVC y por el mismo motivo: es un INSUMO de la PmAD, no una medicion, y
        una fila mas lo haria leer como algo que se midio.
@@ -167460,12 +167524,13 @@ function _dopObservar() {
   if (!cont || _dopObsNodo === cont) return;
   _dopObsNodo = cont;
   cont.addEventListener('click', ev => {
-    const b = ev.target && ev.target.closest ? ev.target.closest('[data-dop-modo],[data-dop-pvc],[data-dop-vcicol],[data-dop-armar],[data-dop-corr],[data-dop-borrar],[data-dop-acc]') : null;
+    /* LOTE 25 - TAREA 4: `data-dop-pvc` sale de esta lista con su selector. Dejarlo apuntando a
+       `dopPVC` -retirada- seria un `ReferenceError` esperando el dia que alguien reponga un boton
+       con esa marca, que es el patron de «visible, clicable, sin ningun efecto» pero al reves. */
+    const b = ev.target && ev.target.closest ? ev.target.closest('[data-dop-modo],[data-dop-vcicol],[data-dop-armar],[data-dop-corr],[data-dop-borrar],[data-dop-acc]') : null;
     if (!b || !cont.contains(b) || b.disabled) return;
     const m = b.getAttribute('data-dop-modo');
     if (m) { dopModo(m); return; }
-    const pv = b.getAttribute('data-dop-pvc');
-    if (pv) { dopPVC(Number(pv)); return; }
     /* ══ MEDIR-5 (B6) — el colapso de la VCI, insumo de la PmAD. Alterna, igual que la PVC. */
     const vcc = b.getAttribute('data-dop-vcicol');
     if (vcc) { const E2 = _dopEstado();
@@ -167731,7 +167796,16 @@ function _dopMetaGuardado() {
   /* La PVC viaja si la tricúspide ENTRÓ, no si es la abierta: es el insumo de la PSAP que esa
      sección publica, y sin él ese número no se puede auditar contra el del informe —que la estima
      desde la VCI—. Gateado por `modo` se perdía justamente cuando la tricúspide viaja acompañada. */
-  if (_dopValvConDatos('tri')) m.pvc = E.tri.pvc;
+  /* ══ LOTE 25 - TAREA 4 - LA META PUBLICA LA PmAD DE VERDAD ═══════════════════════════════
+     /!\ ESCRIBIA `E.tri.pvc`, QUE DESDE ESTA TANDA NADIE ACTUALIZA: con el selector retirado ese
+     campo se queda en su valor por omision -10- para siempre, asi que el registro guardado habria
+     dicho «PVC 10» mientras la PSAP de la imagen salio con otra presion. Un dato que contradice a
+     la imagen del mismo registro es peor que no tenerlo.
+     Sale del MISMO dueño que la fila, `_dopDerivados`, con su procedencia. */
+  if (_dopValvConDatos('tri')) {
+    const _D = _dopDerivados();
+    if (_D && _D.padPsap != null) { m.pmad = _D.padPsap; m.pmadFuente = _D.padPsapFuente; }
+  }
   return m;
 }
 
