@@ -171142,7 +171142,7 @@ caso('TC-1100', 'Lote 17 (TAREA 3, PARADA): las filas del Simpson NO llevan circ
   })();
 `);
 
-caso('TC-1101', 'Lote 17 (TAREA 4): el boton «Volumen AI» entre «Area» y «Simpson», UN contorno por ventana con su almacen propio indexado por ventana, el biplano con el eje mas largo, el circulo en las TRES filas hacia el mismo campo -invertido por el lote 22-, la clasificacion del dueno que ya existe y el globo sin folio', `
+caso('TC-1101', 'Lote 17 (TAREA 4): el boton «Volumen AI» entre «Area» y «Simpson», UN contorno por ventana con su almacen propio indexado por ventana, el biplano con el eje mas CORTO -invertido por el lote 24-, el circulo en las TRES filas hacia el mismo campo -invertido por el lote 22-, la clasificacion del dueno que ya existe y el globo sin folio', `
   return (async () => {
     const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
     const aOrig = window.alert; window.alert = () => {};
@@ -171265,15 +171265,23 @@ caso('TC-1101', 'Lote 17 (TAREA 4): el boton «Volumen AI» entre «Area» y «S
       ex.push(['(C5a) DENOMINADOR: los ejes largos de las dos ventanas son DISTINTOS',
         !!(a4 && a2) && Math.abs(a4.t.Lcm - a2.t.Lcm) > 0.2 && a2.t.Lcm > a4.t.Lcm,
         'L4=' + (a4 ? a4.t.Lcm.toFixed(3) : '?') + ' L2=' + (a2 ? a2.t.Lcm.toFixed(3) : '?')]);
-      ex.push(['(C5) el biplano usa el eje MAS LARGO de las dos ventanas y los dos diametros',
+      /* ⚠️ (C5) y (C5b) INVERTIDAS POR EL LOTE 24 (TAREA 4). Decision de Maicol del 05/12/2026,
+         que cierra L19-d: la Tabla 11 de Lang 2015 define la longitud de la AURICULA como la mas
+         CORTA de los dos ejes largos -- la del VENTRICULO es la contraria y no se toca --, asi que
+         el biplano pasa a tomar el minimo. Las dos afirmaban el maximo.
+         ⚠️ Y (C5b) HUBO QUE REESCRIBIRLA, NO SOLO DARLA VUELTA: su denominador fija que el eje de
+         la A2C es el MAS LARGO, asi que con el minimo el biplano SI usa el de la primera ventana
+         y la condicion vieja era imposible de cumplir. Lo que discrimina ahora es que NO use el
+         mas largo, que es el mismo contenido por el otro lado. */
+      ex.push(['(C5) el biplano usa el eje MAS CORTO de las dos ventanas y los dos diametros',
         !!(B && a4 && a2) && Math.abs(B.ml -
-          _simpVolumenML(a4.t.diamCm, a2.t.diamCm, Math.max(a4.t.Lcm, a2.t.Lcm))) < 1e-9,
+          _simpVolumenML(a4.t.diamCm, a2.t.diamCm, Math.min(a4.t.Lcm, a2.t.Lcm))) < 1e-9,
         'bi=' + (B ? B.ml.toFixed(4) : '?')]);
-      ex.push(['(C5b) y NO el de la primera ventana, que aca daria otro numero',
+      ex.push(['(C5b) y NO el MAS LARGO, que aca daria otro numero',
         !!(B && a4 && a2) && Math.abs(B.ml -
-          _simpVolumenML(a4.t.diamCm, a2.t.diamCm, a4.t.Lcm)) > 1,
-        'conElPrimero=' + ((B && a4 && a2)
-          ? _simpVolumenML(a4.t.diamCm, a2.t.diamCm, a4.t.Lcm).toFixed(3) : '?')]);
+          _simpVolumenML(a4.t.diamCm, a2.t.diamCm, Math.max(a4.t.Lcm, a2.t.Lcm))) > 1,
+        'conElMasLargo=' + ((B && a4 && a2)
+          ? _simpVolumenML(a4.t.diamCm, a2.t.diamCm, Math.max(a4.t.Lcm, a2.t.Lcm)).toFixed(3) : '?')]);
       ex.push(['(C6) cada contorno guarda su cineloop y su cuadro',
         !!(a4 && a2) && a4.t.cuadro != null && a2.t.cuadro != null && a4.t.loop !== a2.t.loop,
         JSON.stringify([a4 ? [a4.t.loop, a4.t.cuadro] : null, a2 ? [a2.t.loop, a2.t.cuadro] : null])]);
@@ -171947,7 +171955,7 @@ caso('TC-1104', 'Lote 19 (TAREA 3): el color del circulo se refresca al tocar, a
   })();
 `);
 
-caso('TC-1105', 'Lote 19 (TAREA 4): el eje del biplano. El VENTRICULO usa el MAS LARGO de los dos y eso es textual de la guia, asi que la cita se queda; la AURICULA usa el mas largo por criterio de ESTA APLICACION y su globo lo declara, sin nombrar ninguna guia para esa regla y sin decir que dos fuentes no coinciden', `
+caso('TC-1105', 'Lote 19 (TAREA 4) + lote 24 (TAREA 4): el eje del biplano. El VENTRICULO usa el MAS LARGO de los dos y la AURICULA el MAS CORTO -las dos reglas son textuales del mismo documento, en dos tablas distintas-, su globo lo dice sin publicar folio y sin decir que dos fuentes no coinciden', `
   return (async () => {
     const ex = [];
     try {
@@ -171980,20 +171988,42 @@ caso('TC-1105', 'Lote 19 (TAREA 4): el eje del biplano. El VENTRICULO usa el MAS
       ex.push(['(B2) y el calculo del ventriculo toma el eje MAS LARGO de las dos ventanas',
         String(_simpCalcular).indexOf('Math.max(c1.Lcm, c2.Lcm)') > -1,
         'usa max=' + String(String(_simpCalcular).indexOf('Math.max(c1.Lcm, c2.Lcm)') > -1)]);
-      /* La AURICULA: el calculo NO se toca -lo decide el medico- pero su regla se declara como
-         criterio de la aplicacion, porque no sale de la guia que ese mismo globo cita. */
-      ex.push(['(C1) el calculo de la auricula sigue tomando el eje mas largo: no se movio nada',
-        String(_aivVolBi).indexOf('Math.max(a.t.Lcm, b.t.Lcm)') > -1,
-        'usa max=' + String(String(_aivVolBi).indexOf('Math.max(a.t.Lcm, b.t.Lcm)') > -1)]);
+      /* ══ LA AURICULA -- LOTE 24 (TAREA 4): (C1) y (C2) QUEDAN INVERTIDAS ════════════════
+         Decision de Maicol del 05/12/2026, que cierra L19-d: la Tabla 11 de ese mismo documento
+         define la longitud de la AURICULA como la mas CORTA de los dos ejes largos, asi que el
+         calculo pasa a tomar el minimo y la frase vuelve a estar respaldada. Las dos condiciones
+         afirmaban lo contrario, asi que fallan por los dos lados.
+         ⚠️ Y (C1) MIDE LA CONDUCTA Y NO EL TEXTO FUENTE: se siembran dos ventanas con ejes
+         DISTINTOS y se compara el biplano contra los dos candidatos. Leer el fuente de la funcion
+         es lo que esta casa ya pago como tautologico en MEDIR-5. */
+      const VA = _vTodas()[0];
+      let c1ok = false, c1diag = 'no se pudo sembrar';
+      if (VA) {
+        const prev = VA.aiv;
+        const ramp2 = (a,b) => { const v=[]; for (let i=0;i<N;i++) v.push(a+(b-a)*i/(N-1)); return v; };
+        const d4 = ramp2(4.10, 1.05), d2 = ramp2(3.95, 1.00);
+        VA.aiv = { trazos: { a4c: { diamCm: d4, Lcm: 5.05, imagen: 'x4' },
+                             a2c: { diamCm: d2, Lcm: 5.35, imagen: 'x2' } } };
+        const B = (typeof _aivVolBi === 'function') ? _aivVolBi() : null;
+        const conCorto = _simpVolumenML(d4, d2, 5.05);
+        const conLargo = _simpVolumenML(d4, d2, 5.35);
+        c1ok = !!B && Math.abs(B.ml - conCorto) < 1e-9 && Math.abs(B.ml - conLargo) > 1;
+        c1diag = 'biplano=' + (B ? B.ml.toFixed(4) : 'null') +
+                 ' conElCorto=' + conCorto.toFixed(4) + ' conElLargo=' + conLargo.toFixed(4);
+        VA.aiv = prev;
+      }
+      ex.push(['(C1) el calculo de la auricula toma el eje MAS CORTO de las dos ventanas -medido sobre la conducta, no sobre el fuente-',
+        c1ok, c1diag]);
       const notas = _AIV_NOTAS.join(' | ');
-      const laDelEje = _AIV_NOTAS.filter(t => String(t).indexOf('más largo') > -1 ||
-        String(t).indexOf('mas largo') > -1);
-      ex.push(['(C2) la regla del eje de la auricula se declara como criterio de la aplicacion',
-        laDelEje.length === 1 && laDelEje[0].indexOf('Criterio de la aplicaci') === 0,
-        'n=' + laDelEje.length + ' ' + (laDelEje[0] || '').slice(0, 110)]);
-      ex.push(['(C3) y esa frase NO nombra ninguna guia ni ningun autor',
-        laDelEje.length === 1 && laDelEje[0].indexOf('Lang') < 0 &&
-        laDelEje[0].indexOf('ASE') < 0 && laDelEje[0].indexOf('2015') < 0,
+      const laDelEje = _AIV_NOTAS.filter(t => String(t).indexOf('CORTO') > -1 ||
+        String(t).indexOf('más corto') > -1 || String(t).indexOf('mas corto') > -1);
+      const laVieja = _AIV_NOTAS.filter(t => String(t).indexOf('Criterio de la aplicaci') === 0 &&
+        (String(t).indexOf('más largo') > -1 || String(t).indexOf('mas largo') > -1));
+      ex.push(['(C2) la nota del eje de la auricula dice el eje mas CORTO y ya no se declara como criterio propio',
+        laDelEje.length === 1 && laVieja.length === 0,
+        'nuevas=' + laDelEje.length + ' viejas=' + laVieja.length + ' ' + (laDelEje[0] || '').slice(0, 120)]);
+      ex.push(['(C3) y esa frase SI puede citar la tabla, porque la aplicacion hace lo que la guia escribe',
+        laDelEje.length === 1 && laDelEje[0].indexOf('Tabla 11') > -1,
         (laDelEje[0] || '').slice(0, 130)]);
       /* La regla fija de la casa: ningun texto dice que dos fuentes no coinciden ni que algo no
          se encontro. Se mide sobre el globo entero. */

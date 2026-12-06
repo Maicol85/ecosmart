@@ -13350,6 +13350,49 @@ propio folio ya registrados más arriba.
 
 ---
 
+## El lote 24 (2026-12-05) — el eje largo del volumen biplano de la AURÍCULA izquierda
+
+**Lang RM y cols.** «Recommendations for Cardiac Chamber Quantification by Echocardiography in
+Adults.» *J Am Soc Echocardiogr* 2015;28:1-39.
+**Regla de folio: `folio = hoja`**, comprobada en el pie o la cabecera impresos de nueve hojas
+(la dejó medida la tanda PR13 y la reusa el lote 17).
+
+**Hoja 27 / folio 27, Tabla 11 — la AURÍCULA izquierda**, textual:
+
+> «LA length L is defined as the **shortest** of the two long axes measured in the apical two- and
+> four-chamber views»
+
+**Hoja 5 / folio 5 — el VENTRÍCULO izquierdo**, textual, y es la regla CONTRARIA:
+
+> «The use of the **longer** LV length between the apical two- and four-chamber views is
+> recommended»
+
+**Son dos cámaras y dos reglas distintas del MISMO documento**, y unificarlas sería el error. El
+lote 19 (TAREA 4) leyó las dos en imagen y dejó el cálculo de la aurícula tomando el **más largo**
+—o sea lo que la guía NO pide— declarando la frase del globo como criterio propio de la
+aplicación y la decisión abierta en `docs/PENDIENTES.md` → **L19-d**. La decisión de Maicol del
+**05/12/2026** cierra esa entrada: la aurícula pasa a tomar el **más corto**, `_aivVolBi` usa
+`Math.min`, y la frase del globo vuelve a citar la Tabla 11 porque la aplicación hace lo que el
+documento escribe. **El folio no se publica en la aplicación**: vive acá.
+
+**Lo que el cambio mueve, medido** sobre los insumos sembrados del lote 19 (A4C con eje 5,05 cm y
+A2C con 5,35):
+
+| | con el eje más largo (antes) | con el más corto (hoy) |
+|---|---|---|
+| monoplanar A4C | 29,6971 mL | 29,6971 mL (no cambia) |
+| monoplanar A2C | 29,1071 mL | 29,1071 mL (no cambia) |
+| **biplano** | **30,2613 mL** | **28,5644 mL** |
+| indexado con superficie 1,60 / 1,80 / 2,00 m² | 18,91 / 16,81 / 15,13 ml/m² | 17,85 / 15,87 / 14,28 |
+| banda en los tres | normal | **normal** (no cambia) |
+
+⚠️ **EL RIESGO ES EL BORDE DE BANDA, Y ESTÁ CUANTIFICADO.** El volumen escala con el cociente de
+los dos ejes —acá **0,943925**, o sea una caída del **5,61 %**— así que **todo paciente cuyo
+volumen indexado con el eje largo cayera entre 34,00 y 36,02 ml/m² pasa de «levemente dilatada» a
+«de dimensiones normales»**. Con superficie 1,80 m²: un indexado de **35,0** (63,0 mL) pasa a
+**33,04** (59,5 mL) y cruza la banda; uno de **36,5** (65,7 mL) pasa a **34,45** y **no** la cruza.
+Los cortes de `AI_VOL_BANDAS` —34, 41 y 48 ml/m²— **no se movieron**.
+
 ## El lote 23 (2026-12-02) — los tres pedidos que faltaban del contrato 1.5 de CeiboLink
 
 **No hay ninguna fuente clínica en esta tanda**, y queda dicho: lo que mueve es **la pantalla de
