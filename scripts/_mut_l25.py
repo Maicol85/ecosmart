@@ -39,6 +39,8 @@ if not _es_worktree(RAIZ) and '--anclas' not in sys.argv:
         '    cd /ruta/al/worktree && python3 scripts/_mut_l25.py\n\n')
     sys.exit(2)
 
+TOPE = int(os.environ.get('TOPE', '420'))
+
 def md5(p):
     with open(p, 'rb') as f:
         return hashlib.md5(f.read()).hexdigest()
@@ -59,10 +61,15 @@ MUT = [
  ('02 la mudanza no mueve el nodo al slot: queda al nivel del modal', 'TC-1137',
   """        if (n.parentElement !== slot) slot.appendChild(n);""",
   """        if (false) slot.appendChild(n);"""),
- ('03 la tabla del Simpson pierde el filtro por vista: cada columna muestra las DOS', 'TC-1137',
+ # /!\ 03 y 04 REAPUNTADAS: el filtro SOLO corre con DOS vistas -con una, `unica` es verdadero y
+ # la tabla entera va a la columna sin filtrar-, y la ventana del arnes mide 756 px. El caso que
+ # tiene las dos vistas montadas es TC-1102, cuyas (A3) «cada vista tiene su propia fila» y (A4)
+ # «ninguna nombra la ventana de la otra» son exactamente este invariante. Declaradas a TC-1137
+ # sobrevivian sobre cobertura QUE YA EXISTE.
+ ('03 la tabla del Simpson pierde el filtro por vista: cada columna muestra las DOS', 'TC-1102',
   """    try { if (!unica) html = _simpTablaHTML(pfx); } catch (e) { html = ''; }""",
   """    try { if (!unica) html = _simpTablaHTML(null); } catch (e) { html = ''; }"""),
- ('04 la del volumen de la AI toma la PRIMERA fila en vez de filtrar: el defecto 1c', 'TC-1137',
+ ('04 la del volumen de la AI toma la PRIMERA fila en vez de filtrar: el defecto 1c', 'TC-1102',
   """  if (soloPfx != null) filas = filas.filter(function (f) { return f && f.mono && f.pfx === soloPfx; });
   if (!filas.length) return '';""",
   """  if (soloPfx != null) filas = filas.filter(function (f) { return f && f.mono; }).slice(0, 1);
@@ -70,19 +77,27 @@ MUT = [
  ('05 DE MAS: el Area vuelve a mostrar el cuadro de ventana del Simpson', 'TC-257',
   """_SIMP_UNI_HERRS.simpson = 1;""",
   """_SIMP_UNI_HERRS.simpson = 1; _SIMP_UNI_HERRS.area = 1;"""),
- ('06 el respaldo del nivel del modal inserta al FINAL y no antes del pie', 'TC-1137',
+ # /!\ 06 REAPUNTADA por el mismo motivo: esa rama corre cuando NO hay vista unica -con dos
+ # vistas o con la columna escondida-, y TC-1137 usa UNA. TC-1102 monta las dos y ademas esconde
+ # la columna en su bloque (C), que es el otro caso en que el nodo vuelve al nivel del modal.
+ ('06 el respaldo del nivel del modal inserta al FINAL y no antes del pie', 'TC-1102',
   """    if (modal && pie && pie.parentElement === modal && n.parentElement !== modal)""",
   """    if (modal && false && n.parentElement !== modal)"""),
  # == TAREA 2 - el Area sin tabla vacia ======================================================
  ('07 la fila del area se emite sin medir: vuelven las CUATRO vacias', 'TC-1138',
   """      if (v2 == null) return;""",
   """      if (false) return;"""),
- ('08 DE MAS: la fila del FAC gana circulo', 'TC-1138',
+ # /!\ 08 REESCRITA: era EQUIVALENTE. El armador hace `_cir = calc ? (f[9] || null) : f[3]` y
+ # despues `_medCircEstado(_cir, ...)`, que consulta el par en la app: con 'area.fac' -que no
+ # esta en ningun mapa- devuelve null y el circulo NO se dibuja, asi que la mutacion no cambiaba
+ # nada observable. Con 'area.ai', que SI tiene par (ai_area), el FAC gana un circulo que
+ # FUNCIONA, que es justo el defecto que (C3) protege: la app lo calcula sola.
+ ('08 DE MAS: la fila del FAC gana el circulo de un par REAL', 'TC-1138',
   """    if (F) fil.push(['FAC VD (%)', F.fac.toFixed(0), '%', null, false, null, null, 'calculada']);""",
-  """    if (F) fil.push(['FAC VD (%)', F.fac.toFixed(0), '%', null, false, null, null, 'calculada', null, 'area.fac']);"""),
+  """    if (F) fil.push(['FAC VD (%)', F.fac.toFixed(0), '%', null, false, null, null, 'calculada', null, 'area.ai']);"""),
  ('09 los sub-botones de estructura del Area se retiran', 'TC-1138',
   """        f3 += _medSideBtn(_V.pfx + 'cine-est-area-' + S.m, S.rot, _medAreaEst === S.m,""",
-  """        f3 += (0 ? _medSideBtn(_V.pfx + 'cine-est-area-' + S.m, S.rot, _medAreaEst === S.m,"""),
+  """        f3 += ''; if (0) _medSideBtn(_V.pfx + 'cine-est-area-' + S.m, S.rot, _medAreaEst === S.m,"""),
  ('10 la fila del area pierde su clave de circulo', 'TC-1138',
   """                'cm\u00b2', null, false, null, null, 'medida', null, 'area.' + S.m]);""",
   """                'cm\u00b2', null, false, null, null, 'medida']);"""),
@@ -183,9 +198,17 @@ def main():
                 continue
             with open(IDX, 'w', encoding='utf-8') as f:
                 f.write(s2)
-            r = subprocess.run(['node', 'scripts/test_clinico.mjs', '--solo', caso],
-                               cwd=RAIZ, capture_output=True, text=True)
-            sal = (r.stdout or '') + (r.stderr or '')
+            # /!\ TOPE POR MUTACION, la leccion que la tanda EQ pago con hora y media clavada en
+            # su lote 18: un `await` sobre una promesa que solo un clic resuelve NO pone el caso
+            # en rojo, CUELGA la corrida -- y un `node` que no imprime nada es indistinguible de
+            # uno lento. Sin tope, una sola mutacion deja el barrido parado para siempre.
+            try:
+                r = subprocess.run(['node', 'scripts/test_clinico.mjs', '--solo', caso],
+                                   cwd=RAIZ, capture_output=True, text=True, timeout=TOPE)
+                sal = (r.stdout or '') + (r.stderr or '')
+            except subprocess.TimeoutExpired as to:
+                sal = ((to.stdout or b'').decode('utf-8', 'replace') if isinstance(to.stdout, bytes) else (to.stdout or '')) \
+                    + '\n  /!\\ CORTADA POR TIEMPO a los %ds\n' % TOPE
             shutil.copy2(orig, IDX)
             subprocess.run(['pkill', '-f', 'remote-debugging-port'], capture_output=True)
             if 'RESULTADO' not in sal:
