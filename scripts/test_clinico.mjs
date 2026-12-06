@@ -176411,7 +176411,7 @@ caso('TC-1140', 'Lote 25 (TAREA 4): la PVC del visor se calcula con la VCI y no 
   })();
 `);
 
-caso('TC-1141', 'Lote 25 (TAREA 5): a la app pasa el numero que el visor MUESTRA -- ninguna fila de los dos cajones muestra distinto de lo que su circulo escribe, los decimales salen de un solo dueno derivado de los armadores, tocar un circulo rojo deja el campo con el numero mostrado y el circulo VERDE, y ya no queda ninguna fila de cero decimales', `
+caso('TC-1141', 'Lote 25 (TAREA 5): a la app pasa el numero que el visor MUESTRA -- ninguna fila de los dos cajones muestra distinto de lo que su circulo escribe, los decimales salen de un solo dueno derivado de los armadores, tocar un circulo rojo deja el campo con el numero mostrado y el circulo VERDE, y las OCHO filas de cero decimales -siete tiempos en ms y la velocidad de aliasing- escriben el entero que muestran', `
   return (async () => {
     const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
     const g = id => document.getElementById(id);
@@ -176437,6 +176437,15 @@ caso('TC-1141', 'Lote 25 (TAREA 5): a la app pasa el numero que el visor MUESTRA
         E.pul.vmaxEp = 1.14; E.pul.diamTsvd = 18.63; } catch (e) {}
       try { const D = _d2Estado();
         D.vd.tapse = 15.96; D.vd.basal = 38.42; D.vi.ddvi = 49.63; D.ao.diam = 21.47; } catch (e) {}
+      /* /!\ Y LAS OCHO DE CERO DECIMALES, que la escena de arriba NO sembraba: sin ellas el censo
+         medía sobre un denominador incompleto y la condicion (A2) pasaba afirmando que no quedaba
+         ninguna. Son siete TIEMPOS en ms -THP, TRIV, TDE y el TAP, que es el caso del medico- mas
+         la velocidad de aliasing del PISA. Se siembran con decimales a proposito: lo que se exige
+         es que el campo reciba el ENTERO que la celda muestra. */
+      try { const E2 = _dopEstado();
+        E2.ao.pht = 487.4; E2.mit.pht = 123.6; E2.mit.triv = 88.4; E2.mit.tde = 196.7;
+        E2.mit.vmaxAlias = 37.6; E2.tri.trivTdi = 61.3; E2.tri.thpVt = 209.8;
+        E2.pul.tap = 159.6; } catch (e) {}
       try { _dopRender(); _d2Render(); } catch (e) {}
       await esp(360);
       const censo = [], cero = [];
@@ -176446,7 +176455,7 @@ caso('TC-1141', 'Lote 25 (TAREA 5): a la app pasa el numero que el visor MUESTRA
         let crudo = null; try { crudo = _medCircValDe(campo); } catch (e) {}
         const e0 = _medCircEstado(campo, crudo);
         const dec = _medDecDe(campo);
-        if (dec === 0) cero.push(et + ' ' + String(f[0]).slice(0, 20));
+        if (dec === 0) cero.push({ campo: campo, rot: et + ' ' + String(f[0]).slice(0, 20) });
         const m = Number(f[1]);
         if (e0 && e0.vis != null && isFinite(m) && Math.abs(m - e0.vis) > 1e-9)
           censo.push(et + ' ' + String(f[0]).slice(0, 20) + ' muestra=' + f[1] + ' escribe=' + e0.vis);
@@ -176460,8 +176469,26 @@ caso('TC-1141', 'Lote 25 (TAREA 5): a la app pasa el numero que el visor MUESTRA
       ex.push(['DENOMINADOR: hay filas con valor que comparar', nFilas >= 6, 'n=' + nFilas]);
       ex.push(['(A1) ninguna fila muestra distinto de lo que su circulo escribe',
         censo.length === 0, JSON.stringify(censo).slice(0, 220)]);
-      ex.push(['(A2) y ya no queda ninguna fila de CERO decimales, que es la que podia cruzar un corte',
-        cero.length === 0, JSON.stringify(cero)]);
+      /* (A2) ADAPTADA 2026-12-06 -- ANTES AFIRMABA QUE NO QUEDABA NINGUNA, Y ERA FALSO: pasaba
+         porque la escena no sembraba ni uno de esos ocho campos. El censo completo da 57 filas con
+         valor -8 de cero decimales, 42 de uno y 7 de dos- y las ocho SE QUEDAN con su motivo:
+         siete son tiempos en ms, donde el entero es la forma correcta y la que todo ecografo
+         publica -y el TAP es el caso del medico, que pidio que pase 160 y no 159,6-; la octava es
+         la velocidad de aliasing del PISA, cuyo redondeo de medio cm/s mueve el EROA 1,07 a 1,32 %
+         y NO cruza ninguno de los dos cortes de la IM (0,20 y 0,40 cm2), medido en cuatro escenas.
+         Lo que se exige ahora es lo que de verdad protege al medico: que las de cero decimales
+         sean EXACTAMENTE las ocho declaradas -ni una mas, por si una fila pierde su decimal sin
+         que nadie se entere- y que (A1) las cubra, o sea que las ocho escriban el entero que
+         muestran. Asi la condicion puede fallar por los dos lados. */
+      const CERO_DECLARADAS = ['ia_pht', 'thp', 'triv', 'tde', 'pisa_val', 'dt_triv', 'et_thp', 'tvia'];
+      const ceroCampos = cero.map(x => x.campo).sort();
+      const esperadas = CERO_DECLARADAS.slice().sort();
+      ex.push(['(A2) las filas de CERO decimales son EXACTAMENTE las ocho declaradas',
+        ceroCampos.length === esperadas.length &&
+        ceroCampos.every((c, i) => c === esperadas[i]),
+        'hay=' + JSON.stringify(ceroCampos) + ' esperadas=' + JSON.stringify(esperadas)]);
+      ex.push(['(A2b) y el TAP esta entre ellas, que es el caso del medico',
+        ceroCampos.indexOf('tvia') >= 0, JSON.stringify(ceroCampos)]);
       /* el gesto real sobre tres formatos distintos */
       /* /!\ 'dopModo' ES UN TOGGLE y el modo que deja el caso anterior viaja: llamarlo a
          secas sobre un cajon que YA esta en ese modo lo APAGA, y entonces el selector que
