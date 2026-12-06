@@ -172602,15 +172602,25 @@ caso('TC-1109', 'Lote 20 (TAREA 2): los dos accesos a la sesion oculta -el de la
       ex.push(['(B3) y no tapa ningun control de la app',
         !ctrl, 'debajo=' + (deb ? (deb.id || deb.className || deb.tagName) : 'nada') +
         ' control=' + (ctrl ? (ctrl.id || ctrl.tagName) : 'ninguno')]);
-      /* En TODAS las pestañas. */
-      let faltan = [];
+      /* En todas las pestañas DONDE EL RENGLON NO ESTA A LA VISTA.
+         LOTE 24 (TAREA 2) -- CONDICION ADAPTADA, Y NO SE AFLOJA. El medico reporto los DOS
+         botones a la vez y la decision de esta tanda es que con el del renglon a la vista el
+         flotante no sale. Esta condicion afirmaba «en las CINCO pestañas», y hoy eso es cierto
+         SOLO porque en esta escena la tira no se pinto todavia --o sea que pasaba por suerte--.
+         Pasa a exigir las pestañas donde el renglon NO esta a la vista, que es la regla nueva, y
+         ademas que en NINGUNA se vean los dos a la vez. */
+      let faltan = [], sobran = [];
       for (const t of ['informe','imagenes','guardados','config','refs']) {
         try { showTab(t); } catch (e) {}
         await esp(150);
-        if (!vis(g('cine-volver-fijo'))) faltan.push(t);
+        try { cineVolverSync(); } catch (e) {}
+        const reng = (typeof _cineRenglonALaVista === 'function') ? _cineRenglonALaVista() : false;
+        if (!reng && !vis(g('cine-volver-fijo'))) faltan.push(t);
+        if (reng && vis(g('cine-volver-fijo'))) sobran.push(t);
       }
-      ex.push(['(B4) el boton fijo se ve en las cinco pestañas que se probaron',
-        faltan.length === 0, 'faltan en=' + (faltan.join(',') || 'ninguna')]);
+      ex.push(['(B4) el boton fijo se ve en las pestañas donde el renglon NO esta a la vista, y en ninguna se ven los dos',
+        faltan.length === 0 && sobran.length === 0,
+        'faltan en=' + (faltan.join(',') || 'ninguna') + ' dos a la vez en=' + (sobran.join(',') || 'ninguna')]);
       /* Y al imprimir no sale: lo esconde una regla de @media print. */
       const impr = (function () {
         for (const ss of Array.prototype.slice.call(document.styleSheets)) {
@@ -172688,11 +172698,15 @@ caso('TC-1109', 'Lote 20 (TAREA 2): los dos accesos a la sesion oculta -el de la
       ex.push(['(D1) al descartar la sesion los dos accesos desaparecen',
         antesD === true && !vis(g('cine-volver-fijo')) && cineVistasOcultas() === 0,
         'antes=' + antesD + ' desp=' + vis(g('cine-volver-fijo')) + ' ocultas=' + cineVistasOcultas()]);
-      ex.push(['(D2) y el dueño de los dos es uno solo: la tira lo llama en vez de emitir el boton',
+      /* LOTE 24 (TAREA 2): se agrega que la decision de MOSTRAR el flotante tambien tiene un
+         solo dueño -- _cineRenglonALaVista, consultado por cineVolverSync y por nadie mas. */
+      const duenioUnico = (typeof _cineRenglonALaVista === 'function') &&
+        String(cineVolverSync).indexOf('_cineRenglonALaVista') > -1;
+      ex.push(['(D2) y el dueño de los dos es uno solo: la tira lo llama en vez de emitir el boton, y la condicion de cual se ve vive en una sola funcion',
         String(cineStripRender).indexOf('cineVolverSync') > -1 &&
         String(cineOcultar).indexOf('cineVolverSync') > -1 &&
-        String(cineDescartar).indexOf('cineVolverSync') > -1,
-        'tira/ocultar/descartar lo llaman']);
+        String(cineDescartar).indexOf('cineVolverSync') > -1 && duenioUnico,
+        'tira/ocultar/descartar lo llaman · renglonALaVista=' + duenioUnico]);
       return { extra: ex };
     } finally {
       window.alert = aOrig;
@@ -175208,6 +175222,153 @@ caso('TC-1133', 'Lote 23 (pedido 4): los cuatro «?» de ayuda -el ping, el codi
     } finally { window.toast = tOrig; }
   })();
 `);
+
+caso('TC-1135', 'Lote 24 (TAREA 2): los dos botones «Visor abierto» no se ven nunca a la vez -manda el del renglon cuando esta a la vista y el flotante cuando no-, cada uno trae su ✕ «Cerrar visor» que descarta de verdad preguntando con un cartel propio si hay mediciones, y tras descartar no queda ningun boton apuntando a un visor sin sesion', `
+  /* Este caso aprieta un cartel propio POR GESTO, asi que desarma el puente del runner. */
+  __t.propPuenteOff();
+
+  return (async () => {
+    const R = {}; const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const vis = n => { try { if (!n) return false; const cs = getComputedStyle(n);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+      const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0; } catch (e) { return false; } };
+    const tOrig = window.toast; window.toast = () => {};
+    const bcO = window.borrConfirmar;
+    try {
+      if (typeof cineDescartarPedir !== 'function' || typeof _cineRenglonALaVista !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae el descarte accesible', false, 'falta cineDescartarPedir']] };
+      const jpg = new Uint8Array([255, 216, 255, 217]);
+      const REG = [{ ux: 3, uy: 3, dx: 0.05, dy: 0.05, x0: 0, y0: 0, x1: 600, y1: 500, tipo: 1 }];
+      const mk = (n, c) => ({ nombre: n, cuadros: (c || 1),
+        d: { frags: Array.from({ length: (c || 1) }, () => jpg), cols: 600, filas: 500, msCuadro: 40, regiones: REG } });
+      __t.resetVisor(); __t.limpiar(); imgVaciar(); await esp(120);
+
+      /* ══ (A) EL BOTON «Cerrar» DE ADENTRO DEL VISOR OCULTA, NO DESCARTA ══════════════════ */
+      _cineAbrir([mk('L24.dcm', 8)], 'bib'); await esp(340);
+      cineCerrar(); await esp(320);
+      R.aOculto = _cineOculto; R.aDatos = !!_vistaA.datos; R.aOcultas = cineVistasOcultas();
+      ex.push(['(A1) DENOMINADOR: «Cerrar» OCULTA y conserva la sesion -que es por lo que hacia falta un descarte accesible-',
+        R.aOculto === true && R.aDatos === true && R.aOcultas === 1,
+        'oculto=' + R.aOculto + ' datos=' + R.aDatos + ' ocultas=' + R.aOcultas]);
+
+      /* ══ (B) LOS DOS BOTONES NO SE VEN A LA VEZ, Y MANDA EL DEL RENGLON ══════════════════ */
+      showTab('informe'); await esp(200); cineVolverSync(); await esp(140);
+      R.bRengInforme = _cineRenglonALaVista();
+      R.bFijoInforme = vis(g('cine-volver-fijo'));
+      showTab('imagenes'); await esp(220);
+      if (typeof cineStripRender === 'function') await cineStripRender();
+      await esp(320);
+      const sl = g('img-visor-slot');
+      const bt = sl ? sl.querySelector('button') : null;
+      /* La ventana del arnes mide 756 x 469 y el renglon cae BAJO EL PLIEGUE: sin traerlo a la
+         pantalla, la condicion mediria el flotante sincronizado desde un estado en que el
+         renglon no se veia -que es justo lo que la regla nueva permite-. Se lo trae y se
+         sincroniza, que es la situacion del medico. Es la leccion de TC-244. */
+      if (bt) bt.scrollIntoView({ block: 'center' });
+      await esp(180); cineVolverSync(); await esp(140);
+      R.cRengImagenes = _cineRenglonALaVista();
+      R.cRengVis = vis(bt);
+      R.cFijoImagenes = vis(g('cine-volver-fijo'));
+      R.cDosALaVez = R.cFijoImagenes && R.cRengVis;
+      ex.push(['(B1) en la pestaña del informe el renglon no esta a la vista y manda el flotante',
+        R.bRengInforme === false && R.bFijoInforme === true,
+        'renglon=' + R.bRengInforme + ' fijo=' + R.bFijoInforme]);
+      ex.push(['(B2) con el renglon A LA VISTA el flotante NO se muestra: nunca los dos a la vez',
+        R.cRengImagenes === true && R.cRengVis === true && R.cFijoImagenes === false && R.cDosALaVez === false,
+        'renglon=' + R.cRengVis + ' fijo=' + R.cFijoImagenes + ' dosALaVez=' + R.cDosALaVez]);
+
+      /* (B3) y al desplazar la pagina hasta que el renglon se va de la pantalla, el flotante
+         VUELVE: es la otra mitad de la regla -sin esto el medico se quedaria sin ninguna puerta
+         de vuelta- y lo que la sostiene es el oyente de desplazamiento rebotado. */
+      window.scrollTo(0, 0); await esp(400);
+      R.b3Reng = _cineRenglonALaVista(); R.b3Fijo = vis(g('cine-volver-fijo'));
+      ex.push(['(B3) si el renglon se va de la pantalla el flotante VUELVE, por el oyente de desplazamiento',
+        R.b3Reng === false && R.b3Fijo === true,
+        'renglon=' + R.b3Reng + ' fijo=' + R.b3Fijo]);
+
+      /* ══ (C) CADA UNO TIENE SU ✕, CON NOMBRE ACCESIBLE Y SIN TAPAR AL BOTON ═════════════ */
+      const xr = sl ? sl.querySelector('[data-cine-desc]') : null;
+      if (xr) xr.scrollIntoView({ block: 'center' });
+      await esp(160);
+      R.cXRengAria = xr ? (xr.getAttribute('aria-label') || '') : 'NO HAY';
+      ex.push(['(C1) el renglon trae su ✕ con el nombre accesible «Cerrar visor»',
+        !!xr && vis(xr) && R.cXRengAria === 'Cerrar visor',
+        'equis=' + !!xr + ' aria=' + R.cXRengAria]);
+      showTab('informe'); await esp(200); cineVolverSync(); await esp(160);
+      const f = g('cine-volver-fijo'), fx = g('cine-desc-fijo');
+      R.cXFijoAria = fx ? (fx.getAttribute('aria-label') || '') : 'NO HAY';
+      R.cSolape = (f && fx) ? (() => { const a = fx.getBoundingClientRect(), b = f.getBoundingClientRect();
+        return Math.round(Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left))); })() : -1;
+      ex.push(['(C2) el flotante trae la suya, pegada a su izquierda y sin solaparlo ni un pixel',
+        !!fx && vis(fx) && R.cXFijoAria === 'Cerrar visor' && R.cSolape === 0,
+        'equis=' + !!fx && ' aria=' + R.cXFijoAria + ' solape=' + R.cSolape]);
+
+      /* ══ (D) CON MEDICIONES PREGUNTA, Y «CANCELAR» NO DESCARTA NADA ═════════════════════ */
+      cineVolver(); await esp(320);
+      _medLineas.push({ a: { x: 10, y: 10 }, b: { x: 60, y: 60 }, mm: 12.5 });
+      R.dHayDibujo = _medHayDibujo();
+      cineCerrar(); await esp(300);
+      showTab('informe'); await esp(180); cineVolverSync(); await esp(140);
+      let txt = null;
+      window.borrConfirmar = (t, ps) => { txt = String(t) + ' || ' + (ps || []).join(' | ');
+        return Promise.resolve(false); };
+      const fx2 = g('cine-desc-fijo');
+      if (fx2) fx2.click();
+      await esp(400);
+      R.dPregunto = txt; R.dDatos = !!_vistaA.datos; R.dOculto = _cineOculto;
+      ex.push(['(D1) con mediciones hechas, la ✕ PREGUNTA con un cartel propio que dice que se descartan',
+        R.dHayDibujo === true && !!txt && txt.indexOf('descartar lo medido') >= 0 &&
+        txt.indexOf('no se puede deshacer') >= 0,
+        'hayDibujo=' + R.dHayDibujo + ' cartel=' + String(txt).slice(0, 120)]);
+      ex.push(['(D2) y con «cancelar» no descarta nada: la sesion sigue oculta y viva',
+        R.dDatos === true && R.dOculto === true,
+        'datos=' + R.dDatos + ' oculto=' + R.dOculto]);
+
+      /* ══ (E) CON «SI» DESCARTA DE VERDAD Y NO QUEDA NINGUN BOTON ════════════════════════ */
+      window.borrConfirmar = () => Promise.resolve(true);
+      const fx3 = g('cine-desc-fijo');
+      if (fx3) fx3.click();
+      await esp(500);
+      R.eDatos = !!_vistaA.datos; R.eOcultas = cineVistasOcultas();
+      R.eFijo = vis(g('cine-volver-fijo')); R.eXFijo = vis(g('cine-desc-fijo'));
+      const sl2 = g('img-visor-slot');
+      R.eReng = !!(sl2 && sl2.querySelector('button'));
+      ex.push(['(E1) con «si» descarta: se sueltan los pixeles y no queda ningun boton apuntando al visor',
+        R.eDatos === false && R.eOcultas === 0 && R.eFijo === false &&
+        R.eXFijo === false && R.eReng === false,
+        'datos=' + R.eDatos + ' ocultas=' + R.eOcultas + ' fijo=' + R.eFijo +
+        ' equis=' + R.eXFijo + ' renglon=' + R.eReng]);
+
+      /* ══ (F) SIN NADA MEDIDO NO PREGUNTA: DESCARTA DIRECTO ═════════════════════════════ */
+      __t.resetVisor(); await esp(120);
+      _cineAbrir([mk('L24b.dcm', 4)], 'bib'); await esp(320);
+      cineCerrar(); await esp(280);
+      showTab('informe'); await esp(180); cineVolverSync(); await esp(140);
+      R.fHayDibujo = _vTodas().some(V => _vCon(V, () => { try { return !!_medHayDibujo(); } catch (e) { return true; } }));
+      let txt2 = null;
+      window.borrConfirmar = (t) => { txt2 = String(t); return Promise.resolve(false); };
+      const fx4 = g('cine-desc-fijo');
+      R.fHabia = vis(fx4);
+      if (fx4) fx4.click();
+      await esp(420);
+      R.fPregunto = txt2; R.fOcultas = cineVistasOcultas(); R.fDatos = !!_vistaA.datos;
+      ex.push(['(F1) CONTROL NEGATIVO: sin nada medido la ✕ no pregunta nada y descarta directo',
+        R.fHabia === true && R.fHayDibujo === false && txt2 === null &&
+        R.fOcultas === 0 && R.fDatos === false,
+        'habia=' + R.fHabia + ' hayDibujo=' + R.fHayDibujo + ' pregunto=' + txt2 +
+        ' ocultas=' + R.fOcultas + ' datos=' + R.fDatos]);
+    } finally {
+      window.borrConfirmar = bcO;
+      window.toast = tOrig;
+      try { cineDescartar(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+    }
+    return { extra: ex, diag: R };
+  })();
+`);
+
 
 caso('TC-1134', 'Lote 24 (TAREA 1): el control que ELIMINA una imagen de la biblioteca es un TACHO alcanzable -la barra de calidad y la pastilla ya no lo tapan-, tocarlo abre el cartel y NO el visor, la pastilla y el tacho no se solapan a ningun ancho de celda, y la equis de la grilla del PDF es chica, no roja y solo saca del PDF sin preguntar', `
   /* Este caso aprieta un cartel propio POR GESTO, asi que desarma el puente del runner. */

@@ -579,6 +579,44 @@
   }
   #cine-volver-fijo.cine-volver-on { display: inline-flex; }
   #cine-volver-fijo:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  /* == LOTE 24 (TAREA 2) -- LA EQUIS QUE DESCARTA DE VERDAD =====================================
+     Hasta este lote NO HABIA NINGUNA forma visible de descartar la sesion oculta: medido, el boton
+     «Cerrar» de ADENTRO del visor llama a `cineCerrar`, que delega en `cineOcultar`, asi que
+     esconde y conserva --`_cineOculto: true`, `_vistaA.datos` vivo-- y los dos botones «Visor
+     abierto» vuelven a ABRIRLO. El unico descarte estaba en `cineDescartar`, que sale por
+     «Nuevo estudio», por cambiar de estudio y por cerrar sesion: tres gestos que ademas se llevan
+     el estudio entero.
+     /!\ ES UN HERMANO Y NO UN HIJO DEL BOTON, y no es una preferencia: un `<button>` dentro de un
+     `<button>` es marcado invalido y el navegador lo REPARENTA, asi que el boton de volver se
+     partiria en dos nodos y `#cine-volver-fijo` dejaria de ser el que los casos miden. Va PEGADA a
+     su izquierda, con su posicion derivada de la caja del boton en `cineVolverSync` --no de un
+     numero escrito a mano, que el rotulo del boton cambia de ancho con el numero de vistas--.
+     /!\ Y SU AREA TACTIL CRECE SOLO HACIA LA IZQUIERDA, ARRIBA Y ABAJO: hacia la derecha esta el
+     boton de volver, y dos areas de 44 px solapadas ponen el descarte debajo del dedo que iba a
+     volver al visor. Medido: CERO solape. */
+  #cine-desc-fijo {
+    position: fixed; z-index: 391; display: none; align-items: center; justify-content: center;
+    min-width: 0; min-height: 0; width: 26px; height: 26px; padding: 0;
+    border: 1px solid var(--border); border-radius: 50%;
+    background: var(--bg3); color: var(--text2);
+    font-size: 13px; line-height: 1; cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0,0,0,.38);
+  }
+  #cine-desc-fijo.cine-volver-on { display: inline-flex; }
+  #cine-desc-fijo:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* La del renglon de «Archivos del estudio»: el mismo dibujo, en el flujo de su fila. */
+  .cine-desc-reng {
+    min-width: 0; min-height: 0; width: 26px; height: 26px; padding: 0; margin-left: 6px;
+    border: 1px solid var(--border); border-radius: 50%;
+    background: var(--bg3); color: var(--text2);
+    font-size: 13px; line-height: 1; cursor: pointer; flex: 0 0 auto;
+  }
+  @media (pointer: coarse) {
+    #cine-desc-fijo::after, .cine-desc-reng::after { content: ''; position: absolute;
+      top: -9px; bottom: -9px; left: -18px; right: 0; }
+    #cine-desc-fijo, .cine-desc-reng { position: relative; }
+    #cine-desc-fijo { position: fixed; }
+  }
   #cine-volver-fijo .cvf-ico { font-size: 15px; line-height: 1; }
   /* El numero de vistas en pantallas angostas se queda; lo que se va es el rotulo largo, que a
      390 px empujaria el boton a dos lineas. */
@@ -587,7 +625,7 @@
     #cine-volver-fijo { padding: 8px; }
   }
   @media print {
-    #cine-volver-fijo, #img-visor-slot { display: none !important; }
+    #cine-volver-fijo, #cine-desc-fijo, #img-visor-slot { display: none !important; }
   }
   /* ══ LOTE 15 · TAREA 4 — EL BOTON DE ORIENTACION Y SU CAJON ════════════════════════════════
      ⚠️ EL BOTON ES `position:absolute` Y NO OCUPA FLUJO, y de eso depende el punto 4.1: al
@@ -154379,46 +154417,68 @@ function cineVistasOcultas() {
 }
 window.cineVistasOcultas = cineVistasOcultas;
 
+/* == LOTE 24 (TAREA 2) - EL RENGLON MANDA, Y SI ESTA A LA VISTA EL FLOTANTE NO SALE =========
+   El medico reporto DOS botones «Visor abierto · 1 vista» a la vez. Es la conducta que el lote 20
+   declaro como diseño --un acceso en la tarjeta «Archivos del estudio» y otro fijo en el borde-- y
+   la decision de esta tanda la cambia: con el del renglon A LA VISTA, el flotante no se muestra.
+   /!\ LA CONDICION ES «EN PANTALLA» Y NO «EXISTE», y de eso depende que el arreglo sirva: el
+   renglon vive dentro de una tarjeta de la pestaña Imagenes, asi que con la pagina desplazada
+   queda fuera del viewport y el medico se quedaria sin ninguna puerta de vuelta. Se mide la caja
+   contra el viewport, y de ahi sale el oyente de desplazamiento de mas abajo.
+   /!\ UN SOLO DUEÑO: lo consulta `cineVolverSync` y nadie mas. */
+function _cineRenglonALaVista() {
+  const sl = document.getElementById('img-visor-slot');
+  const b = sl ? sl.querySelector('button') : null;
+  if (!b) return false;
+  try {
+    const cs = getComputedStyle(b);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+    const r = b.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return false;
+    const ah = window.innerHeight || 0, an = window.innerWidth || 0;
+    return r.bottom > 0 && r.top < ah && r.right > 0 && r.left < an;
+  } catch (e) { return false; }
+}
+window._cineRenglonALaVista = _cineRenglonALaVista;
+
+/* == LOTE 24 (TAREA 2) - EL DESCARTE QUE PIDE PERMISO ========================================
+   La puerta de pantalla de `cineDescartar`, que hasta hoy solo se alcanzaba por «Nuevo estudio»,
+   por cambiar de estudio y por cerrar sesion.
+   /!\ EL PREDICADO ES «HAY ALGO MEDIDO EN EL VISOR» Y NO «MEDIDO Y SIN CARGAR AL INFORME», y es
+   deliberado: lo segundo lo sabe `_medCircEstado`, campo por campo, y derivarlo aca seria una
+   SEGUNDA derivacion del estado que el circulo ya publica --el defecto que este archivo persigue
+   cada vez que el mismo estado se escribe en dos lados--. Preguntar de mas cuesta un cartel;
+   preguntar de menos cuesta las mediciones del medico, asi que falla hacia PREGUNTAR.
+   /!\ CARTEL PROPIO Y NUNCA UN `confirm` DEL NAVEGADOR: la regla de esta casa, y ademas un
+   dialogo nativo cuelga la bateria entera --lo pago una corrida de 31 casos--. */
+function cineDescartarPedir() {
+  let medido = false;
+  try {
+    medido = _vTodas().some(V => _vCon(V, () => {
+      try { return !!_medHayDibujo(); } catch (e) { return true; }
+    }));
+  } catch (e) { medido = true; }
+  if (!medido) { cineDescartar(); return Promise.resolve(true); }
+  const ps = ['Hay mediciones hechas en el visor.',
+              'Cerrarlo las descarta: lo que no cargaste al informe se pierde.',
+              'Esto no se puede deshacer.'];
+  const pedir = (typeof borrConfirmar === 'function')
+    ? borrConfirmar('¿Cerrar el visor y descartar lo medido?', ps, 'Cerrar el visor')
+    : Promise.resolve(true);
+  return pedir.then(si => { if (si) cineDescartar(); return !!si; });
+}
+window.cineDescartarPedir = cineDescartarPedir;
+
 function cineVolverSync() {
   const n = cineVistasOcultas();
   const rot = n ? ('Visor abierto · ' + n + (n === 1 ? ' vista' : ' vistas')) : '';
-  /* ── (2) EL BOTON FIJO, en TODAS las pestañas mientras haya sesion oculta ── */
-  let f = document.getElementById('cine-volver-fijo');
-  if (n && !f) {
-    f = document.createElement('button');
-    f.type = 'button';
-    f.id = 'cine-volver-fijo';
-    /* Nombre y rol accesibles: es un boton de verdad -asi que el rol ya lo trae- y su nombre lo
-       pone `aria-label`, porque en pantallas angostas el rotulo de texto se esconde. */
-    const ic = document.createElement('span'); ic.className = 'cvf-ico'; ic.textContent = '🎞️';
-    ic.setAttribute('aria-hidden', 'true');
-    const tx = document.createElement('span'); tx.className = 'cvf-txt';
-    f.appendChild(ic); f.appendChild(tx);
-    f.onclick = cineVolver;
-    document.body.appendChild(f);
-  }
-  if (f) {
-    f.classList.toggle('cine-volver-on', !!n);
-    if (n) {
-      const tx = f.querySelector('.cvf-txt'); if (tx) tx.textContent = rot;
-      f.setAttribute('title', 'Volver al visor, donde lo dejaste. ' + rot);
-      f.setAttribute('aria-label', 'Volver al visor. ' + rot);
-      /* /!\ SE APILA SOBRE LA BURBUJA DE CeiboLink SI ESTA A LA VISTA, y se MIDE su caja en vez de
-         suponer el rincon libre: las dos viven abajo a la derecha y la burbuja esta en la capa 690,
-         asi que sin esto ella taparia a este boton justo cuando el medico quiere volver a medir.
-         Sin burbuja vuelve a sus 16 px. */
-      let abajo = 16;
-      try { const b = document.getElementById('clnk-burbuja');
-        if (b) { const r = b.getBoundingClientRect();
-          if (r.width > 0 && r.height > 0) abajo = Math.round(r.height) + 26; } } catch (e) {}
-      f.style.bottom = abajo + 'px';
-    }
-  }
   /* ── (1) EL BOTON DE LA TARJETA «Archivos del estudio» ──
      Vive en un SLOT que el pintor de la tira emite vacio, y el contenido lo escribe esta funcion:
      el estado del visor cambia sin que la tira se repinte -ocultar el visor no toca los archivos
      del estudio- asi que el boton no puede salir del marcado de la tira. Y al reves: la tira se
-     repinta por once caminos, asi que el pintor la llama al final para rellenar el slot. */
+     repinta por once caminos, asi que el pintor la llama al final para rellenar el slot.
+     /!\ VA ANTES QUE EL FLOTANTE DESDE EL LOTE 24, Y EL ORDEN ES PARTE DEL ARREGLO: el flotante
+     se decide preguntando si ESTE boton esta a la vista, asi que tiene que existir ya. */
   const sl = document.getElementById('img-visor-slot');
   if (sl) {
     if (!n) { while (sl.firstChild) sl.removeChild(sl.firstChild); }
@@ -154434,10 +154494,103 @@ function cineVolverSync() {
       b.textContent = '🎞️ ' + rot;
       b.setAttribute('title', 'Volver al visor, donde lo dejaste: lo medido y la calibracion siguen ahi.');
       b.setAttribute('aria-label', 'Volver al visor. ' + rot);
+      /* LOTE 24 (TAREA 2): y su ✕ para cerrarlo de verdad. */
+      let x = sl.querySelector('[data-cine-desc]');
+      if (!x) {
+        x = document.createElement('button');
+        x.type = 'button'; x.className = 'cine-desc-reng';
+        x.setAttribute('data-cine-desc', '1');
+        x.textContent = '✕';
+        x.onclick = function (ev) { try { ev.stopPropagation(); } catch (e) {} cineDescartarPedir(); };
+        sl.appendChild(x);
+      }
+      x.setAttribute('title', 'Cerrar el visor y descartar lo medido.');
+      x.setAttribute('aria-label', 'Cerrar visor');
+    }
+  }
+
+  /* ── (2) EL BOTON FIJO, en las pestañas donde el renglon NO esta a la vista ── */
+  const renglon = _cineRenglonALaVista();
+  let f = document.getElementById('cine-volver-fijo');
+  if (n && !renglon && !f) {
+    f = document.createElement('button');
+    f.type = 'button';
+    f.id = 'cine-volver-fijo';
+    /* Nombre y rol accesibles: es un boton de verdad -asi que el rol ya lo trae- y su nombre lo
+       pone `aria-label`, porque en pantallas angostas el rotulo de texto se esconde. */
+    const ic = document.createElement('span'); ic.className = 'cvf-ico'; ic.textContent = '🎞️';
+    ic.setAttribute('aria-hidden', 'true');
+    const tx = document.createElement('span'); tx.className = 'cvf-txt';
+    f.appendChild(ic); f.appendChild(tx);
+    f.onclick = cineVolver;
+    document.body.appendChild(f);
+  }
+  /* LOTE 24 (TAREA 2): la ✕ del flotante, hermana del boton. Ver la nota de su CSS: un
+     `<button>` dentro de otro es marcado invalido y el navegador lo reparenta. */
+  let fx = document.getElementById('cine-desc-fijo');
+  if (n && !renglon && !fx) {
+    fx = document.createElement('button');
+    fx.type = 'button'; fx.id = 'cine-desc-fijo';
+    fx.setAttribute('data-cine-desc', '1');
+    fx.textContent = '✕';
+    fx.setAttribute('title', 'Cerrar el visor y descartar lo medido.');
+    fx.setAttribute('aria-label', 'Cerrar visor');
+    fx.onclick = function (ev) { try { ev.stopPropagation(); } catch (e) {} cineDescartarPedir(); };
+    document.body.appendChild(fx);
+  }
+  const verFijo = !!n && !renglon;
+  if (f) {
+    f.classList.toggle('cine-volver-on', verFijo);
+    if (verFijo) {
+      const tx = f.querySelector('.cvf-txt'); if (tx) tx.textContent = rot;
+      f.setAttribute('title', 'Volver al visor, donde lo dejaste. ' + rot);
+      f.setAttribute('aria-label', 'Volver al visor. ' + rot);
+      /* /!\ SE APILA SOBRE LA BURBUJA DE CeiboLink SI ESTA A LA VISTA, y se MIDE su caja en vez de
+         suponer el rincon libre: las dos viven abajo a la derecha y la burbuja esta en la capa 690,
+         asi que sin esto ella taparia a este boton justo cuando el medico quiere volver a medir.
+         Sin burbuja vuelve a sus 16 px. */
+      let abajo = 16;
+      try { const b = document.getElementById('clnk-burbuja');
+        if (b) { const r = b.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) abajo = Math.round(r.height) + 26; } } catch (e) {}
+      f.style.bottom = abajo + 'px';
+    }
+  }
+  /* La ✕ se pega a la IZQUIERDA del boton, con su posicion DERIVADA de la caja de el: el rotulo
+     cambia de ancho con el numero de vistas y a 520 px o menos se esconde, asi que un numero
+     escrito a mano la dejaria encimada o flotando. */
+  if (fx) {
+    fx.classList.toggle('cine-volver-on', verFijo);
+    if (verFijo && f) {
+      try {
+        const rf = f.getBoundingClientRect();
+        if (rf.width > 0) {
+          fx.style.right = Math.round(window.innerWidth - rf.left + 6) + 'px';
+          fx.style.bottom = Math.round(window.innerHeight - rf.bottom + (rf.height - 26) / 2) + 'px';
+        }
+      } catch (e) {}
     }
   }
 }
 window.cineVolverSync = cineVolverSync;
+
+/* == LOTE 24 (TAREA 2) - EL DESPLAZAMIENTO VUELVE A DECIDIR QUIEN SE VE ======================
+   Si el renglon se va de la pantalla, el flotante tiene que aparecer, y al revés. Va REBOTADO a
+   140 ms: `cineVolverSync` mide dos cajas y escribe dos clases, y el desplazamiento dispara
+   decenas de veces por segundo.
+   /!\ SALE TEMPRANO SIN SESION OCULTA: `cineVistasOcultas` devuelve 0 y la funcion no toca un
+   solo nodo, asi que esto no cuesta nada en el 99 % del uso de la aplicacion. */
+let _cineVolverReb = null;
+['scroll', 'resize'].forEach(function (ev) {
+  window.addEventListener(ev, function () {
+    try { if (!cineVistasOcultas()) return; } catch (e) { return; }
+    if (_cineVolverReb) clearTimeout(_cineVolverReb);
+    _cineVolverReb = setTimeout(function () {
+      _cineVolverReb = null;
+      try { cineVolverSync(); } catch (e) {}
+    }, 140);
+  }, { passive: true });
+});
 
 /* /!\ EL DESCARTE DE VERDAD, Y ES EL UNICO CAMINO QUE LIBERA LOS PIXELES DE UN PACIENTE =========
    Lo llaman las CUATRO puertas que el pedido nombra, todas a traves de `limpiarCampos`
