@@ -141,3 +141,17 @@ la tilde, y su entrada nacía sin tipo ni nombre.
 Cero cortes clínicos, cero fórmulas, cero umbrales. **Cero `<input>`, `<select>` y `<textarea>`
 nuevos**, así que cero campos guardados nuevos y las **457** columnas del Excel quietas, por
 construcción. Un solo `innerHTML` en el diff y es `g.innerHTML = ''` (la cadena vacía).
+
+---
+
+## LOTE 24 (2026-12-05) — un puntero
+
+Lo de este lote que toca esta zona vive en **`docs/mapa/l24-tacho-visor-cine-auricula.md`**:
+el **tacho** que elimina de la biblioteca y la **✕ chica y gris** que sólo saca del PDF, las dos
+causas medidas de por qué la ✕ roja abría el visor, la pastilla acortada a «✓ PDF» / «＋ PDF» y
+el área táctil asimétrica de `pointer:coarse`.
+
+Las fichas de TC-1134 a TC-1136 están en `docs/mapa/tests-fichas-1134.md`.
+⚠️ `docs/mapa/tests-punteros-tandas.md` **NO se tocó**: pesa 36.353 B y **ya cruzó** el techo de
+~35 KB que la regla de `CLAUDE.md` fija. Agregarle un puntero de tres líneas a un archivo que ya lo
+cruzó es exactamente lo que esa regla viene a evitar.

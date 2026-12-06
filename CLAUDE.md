@@ -163,6 +163,7 @@ grep -nE '^#{1,4} ' docs/historial/CLAUDE_historial_2026-10-01.md > /tmp/idx.txt
 | **Tocar algo que la tanda R2 corrigió** (21/10): las cinco opciones del derrame y la traducción del token viejo, el repintado de la VAB con el gesto de la pastilla, los seis puntos de la probabilidad de HTP, el e′ medial en tres tramos, el espesor relativo y el criterio por eco de la amiloidosis, el SGL y la calculadora de cardio-oncología, el síndrome intersticial difuso por zonas, el índice cardiaco y la RVS, o la orejuela | `docs/mapa/tanda-r2-correcciones.md` |
 | **Tocar algo que la tanda R movió**: la lesión presente sin grado de la VAB, los cortes del TEER, la severidad de la disfunción del VD, el área de la AI, los grados del derrame, el taponamiento que ya no concluye, el VD/VI del TEP o los criterios declarados de Referencias | `docs/mapa/tanda-r-referencias.md` |
 | **Tocar la sección de la VÁLVULA AÓRTICA BICÚSPIDE**: la disposición en tres columnas, las seis tarjetas ⓘ, los factores de riesgo con casilla, el DIBUJO y sus puntos sensibles, **la SIMETRÍA DE LAS CÚSPIDES y el ÁNGULO con que se dibuja**, **los SEIS dibujos por tipo y la ANIMACIÓN de la apertura**, **la FUNCIÓN VALVULAR derivada**, **el RESUMEN esquemático y su texto en Evidencia**, la morfología que sigue al tipo de fusión, la descripción del informe, el PDF o el recordatorio de la coartación | `docs/mapa/vab-bicuspide.md` |
+| **Tocar el TACHO que elimina una imagen de la biblioteca o la ✕ chica que sólo la saca del PDF, el BOTÓN «Visor abierto» —cuál de los dos se ve y la ✕ que descarta la sesión—, el AVISO del cine que llegó con un solo cuadro, o el EJE LARGO del volumen biplano de la AURÍCULA** | `docs/mapa/l24-tacho-visor-cine-auricula.md` · las fichas en `docs/mapa/tests-fichas-1134.md` |
 | **Tocar el VISOR de «Imágenes guardadas» con VIDEO, el PPT con el cuadro fijo y sus dos avisos, el MOTOR DE TERCIOS de las hojas de diagramas del PDF —el registro, el empaquetador, la CIA debajo del texto de congénitas y las capturas al final—, la CÁPSULA de la coartación sin guía, las dos citas que salieron del papel o el PODADOR del PPT de congénitas** | `docs/mapa/img3-visor-tercios.md` |
 | **Visor de cineloop, medición, calibración, IndexedDB** | `docs/mapa/imagenes-visor.md` |
 | **Tocar el TRIV del VD en las referencias de VD/AD o de Doppler tricúspide, el ÍNDICE DE TAMAÑO AÓRTICO del síndrome de Turner, el iDA de la raíz con su decimal, o lo que la AORTOPATÍA HEREDITARIA publica en el informe y en el EN SUMA** | `docs/mapa/noc-b-aorta.md` |
@@ -312,7 +313,33 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,55 MB / 202.300 líneas**, medido con `wc -c` y `wc -l` el 2026-12-02 al cierre del **lote 23** (la tarjeta «Datos para el ecógrafo» en dos bloques, el panel «Comprobar la conexión» y los cuatro «?» de ayuda), sobre el árbol ya sellado: sello **`v20261202-0836`**, md5 **`77180be4`**.
+  sin frameworks. Hoy **14,57 MB / 202.579 líneas**, medido con `wc -c` y `wc -l` el 2026-12-05 al cierre del **lote 24** (el tacho que elimina, un solo botón «Visor abierto», el aviso del cine de un cuadro y el eje más corto de la aurícula), sobre el árbol ya sellado: sello **`v20261205-2328`**, md5 **`d751bfc1`**.
+  El diff del lote 24 son **346 líneas agregadas y 67 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `8dc59fc` **sobre el árbol ya sellado**, de las que **180 son código
+  de verdad**, 157 comentario y 9 en blanco — las 346 cierran exacto, y el filtro lleva el estado
+  del comentario de bloque.
+  Con **CERO** `innerHTML`, `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, claves y
+  contraseñas nuevos —contados sobre las líneas agregadas y no de memoria—, y **CERO** `<input>`,
+  `<select>` y `<textarea>` nuevos, así que **cero campos guardados nuevos** y las **457** columnas
+  quietas **por construcción**. **Semgrep queda en su línea base exacta de 126.**
+  **UN solo id nuevo**, y lo crea el JS: **`cine-desc-fijo`**, la ✕ que descarta la sesión oculta.
+  El único `id="` que el diff muestra en el marcado es `eco-build-sello`, que **ya existía** y
+  reaparece porque el sello cambió. Lo demás que entra son **clases** —`img-bib-pdf`,
+  `img-bib-del`, `img-pdf-x` y `cine-desc-reng`— y **atributos** —`data-cine-desc` y
+  `data-clnk-cine-1cuadro`—.
+  ⚠️ **`cine-desc-fijo` NO CAE EN NINGUNO DE LOS 35 BARRIDOS DESTRUCTIVOS POR SUFIJO O PREFIJO DE
+  ID DEL ARCHIVO** (26 `id$=` y 9 `id^=`), verificado uno por uno.
+  **Y UN SOLO corte clínico movido, el de la TAREA 4**: el eje largo del volumen **biplano de la
+  AURÍCULA** pasa del más largo al **más CORTO**, que es lo que la Tabla 11 de Lang 2015 escribe.
+  El del **ventrículo** no se toca, los cortes de `AI_VOL_BANDAS` tampoco, y lo que mueve está
+  medido: el biplano de los insumos del lote 19 baja de **30,2613 a 28,5644 mL** (−5,61 %). Todo
+  lo demás que este lote toca es **cómo se ven y qué reciben el toque** dos controles de una celda,
+  **cuál de dos botones se muestra**, y **qué dice** un cartel nuevo.
+  ⚠️ **POR OCTOGÉSIMA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó de las
+  dos formas que esta casa manda: `git show 8dc59fc:index.html` da **202.300** líneas,
+  **14.550.251** bytes y el md5 **`77180be4`**, los tres idénticos a lo que el renglón decía, y el
+  sello del pie coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: **14,55 MB / 202.300 líneas**, medido con `wc -c` y `wc -l` el 2026-12-02 al cierre del **lote 23** (la tarjeta «Datos para el ecógrafo» en dos bloques, el panel «Comprobar la conexión» y los cuatro «?» de ayuda), sobre el árbol ya sellado: sello **`v20261202-0836`**, md5 **`77180be4`**.)
   El diff del lote 23 son **684 líneas agregadas y 5 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `8913fe4` **sobre el árbol ya sellado**, de las que **435 son
   código de verdad**, 215 comentario y 34 en blanco — las 684 cierran exacto, y el filtro lleva
@@ -2104,6 +2131,41 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 24: `8dc59fc`**, el cierre del **lote 23**
+—sello `v20261202-0836`, md5 `77180be4`, **202.300** líneas—. **Es lo último que hay en `main`, y a
+la vez `origin/main`**: verificado al abrir y al cerrar, `git rev-parse origin/main` da
+**`8dc59fc`** y `git rev-list --count origin/main..main` daba **CERO** al abrir, o sea que **el lote
+23 ya está publicado**. Los commits del lote 24 quedan en `main` local **sin pushear**.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, que sólo se mueve al hacer `fetch` o `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit 8dc59fc..main && git commit -m "Revertir el lote 24: volver al arbol de 8dc59fc" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout 8dc59fc -- index.html version.json && git commit -m "Volver index.html y version.json a 8dc59fc" && git push origin main
+```
+
+⚠️ **PERO OJO: ESTE REVERT DEVUELVE EL DEFECTO QUE LE ABRÍA EL VISOR AL MÉDICO EN VEZ DE
+PREGUNTARLE SI ELIMINAR.** Volver a `8dc59fc` deja otra vez la ✕ roja de la biblioteca **tapada por
+la barra del selector de calidad** —medido: alcanzable **0 de 8** a 130 px de celda, con el clic
+abriendo el visor y el cartel de borrar sin salir—, los **dos** botones «Visor abierto» a la vez
+**sin ninguna forma visible de cerrar el visor de verdad**, el cine de un cuadro **sin un solo
+aviso**, y el volumen biplano de la aurícula tomando el eje **más largo**, que es lo que la Tabla 11
+de Lang 2015 **no** pide.
+**Las cuatro tareas son independientes**: si hay que revertir una sola, es un `git revert` de su
+commit —cada tarea tiene el suyo—.
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan al
+día. No es un defecto de la app: es el caso haciendo lo suyo.
+
+**El punto de retorno que el lote 23 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 23: `8913fe4`**, el cierre del **lote 22**
 —sello `v20261202-0341`, md5 `ff78b6dd`, **201.621** líneas—. **Es lo último que hay en `main`
 publicado, y a la vez `origin/main`**: verificado al abrir y al cerrar, `git rev-parse origin/main`
@@ -2587,6 +2649,150 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
 
+**El lote 24 (2026-12-05) — el tacho que elimina, un solo botón «Visor abierto», el aviso del
+cine de un cuadro y el eje más corto de la aurícula.** SIETE tareas y OCHO commits. Sello
+**`v20261205-2328`**, md5 **`d751bfc1`**, **202.579** líneas. Línea base **`8dc59fc`**, el cierre
+del lote 23 y a la vez `origin/main`. **Sin push: lo corre Maicol.**
+
+**NADA CLÍNICO SE MOVIÓ SALVO LA TAREA 4, y es medible**: **CERO** `innerHTML`, `eval(`,
+`new Function`, `localStorage`, `fetch(`, `iframe`, claves y contraseñas nuevos; **CERO** `<input>`,
+`<select>` y `<textarea>` nuevos, así que **cero campos guardados nuevos** y las **457** columnas
+quietas **por construcción**; y **UN** solo id nuevo, `cine-desc-fijo`, que **no cae en ninguno de
+los 35 barridos destructivos** por sufijo o prefijo, verificado uno por uno.
+
+**TAREA 1 · LA ✕ DE LA BIBLIOTECA ABRÍA EL VISOR, Y TENÍA DOS CAUSAS.** Reproducido con el gesto
+real **antes de tocar nada** (`scripts/_probe_l24_t1.mjs`), a **1190 px** de ventana con celdas de
+**130**, que es el ancho del médico: (1) **el piso táctil global** —`button, …, [onclick] {
+min-height:44px; min-width:44px }`, **sin media query**— le gana a `width:22px`, así que la ✕ medía
+**44×44** y no 22×22; y (2) **la barra del selector de calidad** —`left:0;right:0;bottom:0` con
+`flex-wrap:wrap`— envuelve en una celda angosta y medía **92 px de alto arrancando en y=11** sobre
+una celda de **104**: la tapaba **entera**. La ✕ no llevaba `z-index` y la barra viene **después** en
+el DOM, así que ganaba por orden de pintado. `elementFromPoint` en el centro de la ✕ devolvía el
+**DIV de la barra** —alcanzable **0 de 8**— y la cadena medida del clic real era
+`medFijaClic → medImagenAbrir → _cineAbrir`, con el **visor quedando abierto** y el cartel de borrar
+**sin salir**. A **90 px** de celda se sumaba la **pastilla**, de 80 px de ancho y `z-index:2`, con
+un solape de **44 px** —o sea la ✕ completa—. A **1440 px** (celda 141) la ✕ **sí** era alcanzable,
+8 de 8: por eso «debería andar» y la lectura no lo encontraba.
+**Decisión de Maicol (L22-f):** las dos acciones dejan de verse iguales. La que **elimina** es un
+**tacho rojo** con `z-index:3` —por encima de la pastilla (2) y de la barra (auto), que son los dos
+que lo tapaban—, con su `title="Eliminar"` y su pregunta intactos; la que sólo **saca del PDF** es
+una **✕ chica y gris**; y la pastilla pasa a **«✓ PDF» / «＋ PDF»**, de **80×44 a 41×17**.
+⚠️ **LA GEOMETRÍA SALE DEL MARCADO EN LÍNEA Y PASA A TRES CLASES CON `min-height:0; min-width:0`**
+—(0,1,0) contra (0,0,1), el mecanismo de `.pac-id-mk`—, que es lo único que deja a los dos controles
+caber lado a lado en la celda más angosta. **El área táctil no se pierde**: la extiende un `::after`
+absoluto **sólo en `pointer:coarse`**, con extensiones **asimétricas** porque la celda es
+`overflow:hidden` —una extensión hacia arriba se **recorta**: medido **44×40**— y porque a 90 px las
+dos áreas de 44 no caben con aire en el medio.
+**Medido después:** tacho alcanzable **8 de 8** y **cero** solapes a 90, 120 y 180 px de celda; área
+táctil **45×45** (46×45 en la celda real) con **cero** solape contra la de la pastilla; el clic real
+abre **«¿Eliminar 1 imagen de la biblioteca?»** y el visor **no** se abre.
+**Los textos se acortaron a la mitad o menos**: los dos renglones de ayuda de la pestaña Imágenes
+pasan de **162 a 69** y de **398 a 198** caracteres. Las cinco guías viejas llevan una **nota de una
+línea**: no se reescribe el registro de esas tandas.
+
+**TAREA 2 · «VISOR ABIERTO»: UN SOLO BOTÓN, Y UNA ✕ QUE DESCARTA DE VERDAD.** Lo reportado tenía
+tres partes y **una no se reproduce**. **(a)** Los dos botones a la vez: reproducido — es la conducta
+que el lote 20 declaró como diseño, y los dos salían con la **misma** condición. **(b)** «No se
+puede sacar»: confirmado, y **peor que lo reportado**: el botón «Cerrar» de **adentro** del visor
+llama a `cineCerrar`, que delega en `cineOcultar` —esconde y **conserva**, medido `_cineOculto: true`
+con `_vistaA.datos` vivo— y los dos botones vuelven a **abrirlo**. El único descarte estaba en
+`cineDescartar`, que sólo sale por «Nuevo estudio», por cambiar de estudio y por cerrar sesión: tres
+gestos que se llevan el estudio entero. **O sea que no había ninguna forma visible de cerrar el visor
+de verdad.** **(c)** «Recargar no saca el botón flotante»: **NO SE REPRODUCE** — medido tras un
+`reload` real, `#cine-volver-fijo` **no existe**, `_cineOculto` es false y `_vistaA.datos` es null, y
+**nada persiste ese estado**. Queda en **L24-b** con lo que haría falta para volver a verlo.
+**Lo que entra:** `_cineRenglonALaVista()` es el **dueño único** de «cuál de los dos se ve».
+⚠️ **LA CONDICIÓN ES «EN PANTALLA» Y NO «EXISTE»**: el renglón vive en una tarjeta de la pestaña
+Imágenes, así que con la página desplazada queda fuera del viewport y el médico se quedaría **sin
+ninguna** puerta de vuelta. De ahí sale el oyente de desplazamiento, rebotado a 140 ms y con salida
+temprana sin sesión oculta. El bloque del renglón pasa **antes** que el del flotante, y el orden es
+parte del arreglo. `cineDescartarPedir()` es la puerta de pantalla del descarte: con algo medido
+pregunta con el **cartel propio** —nunca un `confirm` del navegador— y sin nada medido descarta
+directo.
+⚠️ **LA ✕ ES UN HERMANO Y NO UN HIJO DEL BOTÓN** (**L24-e**): un `<button>` dentro de un `<button>`
+es marcado inválido y el navegador lo **reparenta**, con lo que `#cine-volver-fijo` dejaría de ser el
+nodo que los casos miden. Se pega a su izquierda con la posición **derivada** de su caja, porque el
+rótulo cambia de ancho con el número de vistas. **Medido: cero px de solape.**
+⚠️ **Y EL PREDICADO ES «HAY ALGO MEDIDO» Y NO «MEDIDO Y SIN CARGAR AL INFORME»** (**L24-f**): lo
+segundo lo sabe `_medCircEstado` campo por campo, y derivarlo acá sería una **segunda derivación**
+del estado que el círculo ya publica. **Falla hacia preguntar.**
+
+**TAREA 3 · EL CINE QUE LLEGÓ CON UN SOLO CUADRO, Y LO QUE NO SE PUEDE DISTINGUIR.** Lo primero es
+el reporte que la orden pide: **`cuadros` no alcanza solo** —una fija normal también trae 1—;
+**`tipo` sí distingue**, y no es una suposición: `clnkFmtDe` ya declara que «dentro del DICOM lo que
+distingue una fija de un cineloop es `tipo`, que la lista sí trae»; **`se_puede_reproducir` no
+sirve** —un cine de un cuadro llega `true`—; y **la clase SOP (0002,0002) sí lo diría** —
+`_dcmImgLeer` ya la lee en `d.sop`— pero recién **después de bajar el archivo entero**: llega tarde y
+en otro lugar.
+Así que lo implementado es la firma que la aplicación **puede leer sin adivinar**: `clnkCineUnCuadro`
+mira `tipo === 'video'` con `cuadros === 1`, con comparaciones **estrictas** y compuerta por versión
+—contra un puente 1.4.0 no se dibuja nada nuevo— y con `cuadros` **exactamente** 1, porque con 0 el
+campo no se leyó. El texto es el que decidió el médico, en **un dueño único**, en el mismo lugar y
+estilo que el cartel del cine no reproducible y **sin** botón de convertir: acá no hay nada que
+pedirle al puente, el cuadro llegó y se ve.
+⚠️ **LA CELDA LO DICE Y NO LLEVA `continue`**: ese cuadro **se puede ver**, así que cortar ahí le
+sacaría al médico la vista previa de una imagen que está perfecta.
+⚠️ **LO QUE QUEDA ABIERTO** (**L24-c**): si lo que llegó vino con `tipo: 'imagen'`, la aplicación
+**no tiene nada** para distinguirlo de una fija normal y este aviso **no se dibuja**. El médico puede
+decir cuál de los dos casos tuvo en un vistazo: el icono de la celda es **🎬** cuando el puente dijo
+«video» y **📷** cuando dijo «imagen».
+
+**TAREA 4 · EL VOLUMEN BIPLANO DE LA AURÍCULA TOMA EL EJE MÁS CORTO, y es el único corte clínico que
+este lote mueve.** Decisión de Maicol del 05/12/2026, que cierra **L19-d**. La **Tabla 11** de Lang y
+cols. 2015 define la longitud de la aurícula como «the **shortest** of the two long axes measured in
+the apical two- and four-chamber views» (hoja 27 / **folio 27**, leído en imagen y transcrito en
+`docs/fuentes/FUENTES.md`), y hasta hoy `_aivVolBi` tomaba el **más largo**. El **ventrículo** usa el
+más largo —hoja 5 / folio 5, textual— y **no se toca**: son dos cámaras y dos reglas distintas del
+**mismo** documento, y unificarlas sería el error. **Lo que cambia es una llamada**, `Math.max` →
+`Math.min`; el monoplanar no se toca —ahí hay un solo eje—, ni `_simpCalcular`, ni la clasificación,
+ni los cortes de `AI_VOL_BANDAS`.
+**Medido sobre los insumos sembrados del lote 19** (A4C con eje 5,05 cm y A2C con 5,35): los dos
+monoplanares quedan **idénticos** (29,6971 y 29,1071 mL) y el **biplano baja de 30,2613 a 28,5644
+mL**, un **−5,61 %**; el indexado con superficie 1,60 / 1,80 / 2,00 m² pasa de 18,91 / 16,81 / 15,13
+a **17,85 / 15,87 / 14,28** ml/m², con la banda **normal** en los seis.
+⚠️ **EL RIESGO ES EL BORDE DE BANDA, Y ESTÁ CUANTIFICADO**: el volumen escala con el cociente de los
+dos ejes —**0,943925**—, así que **todo paciente cuyo volumen indexado con el eje largo cayera entre
+34,00 y 36,02 ml/m² pasa de «levemente dilatada» a «de dimensiones normales»**. Con superficie 1,80:
+un indexado de **35,0** (63,0 mL) pasa a **33,04** (59,5) y **cruza**; uno de **36,5** (65,7) pasa a
+**34,45** y **no** cruza.
+**La frase del globo vuelve a estar respaldada** y deja de declararse como criterio propio, **sin
+folio** —lo pedía la condición (C5) de TC-1105 y tiene razón: el folio vive en `FUENTES.md`— y sin
+decir que antes hacía otra cosa ni que dos fuentes no coinciden.
+
+**TAREA 6 · L20-k CERRADO, Y EL PRODUCTO SIN TOCAR.** La causa de TC-249 se aisló imprimiendo el
+estado en su bloque 12ter: `_dop.gen.vel` valía **0,6** —el producto **sí** escribía la medición
+suelta— pero el cajón estaba **vacío**, porque `_dopHayVisor()` daba falso, `_medOn` falso y el grupo
+abierto era el **2D**. El visor estaba **cerrado de verdad y no oculto**, así que `alaVista()` —que
+sólo llama a `cineVolver` si `_cineOculto`— no reponía nada: las tres condiciones medían sobre un
+cajón que no se dibuja, y lo había cerrado un bloque anterior del mismo caso. El bloque repone ahora
+las **tres** precondiciones que el 12bis ya reponía cuatro líneas más abajo, **antes** de las dos
+mediciones —`_cineAbrir` vacía los dos cajones por tres de sus cuatro puertas—. **Ninguna condición
+se aflojó y no se tocó el producto. Medido: 1/1 en tres corridas seguidas.**
+⚠️ **TC-190, TC-191 Y TC-196 NO SE PUDIERON DIAGNOSTICAR, Y LA PREMISA DE LA ORDEN NO SE
+REPRODUJO** (**L24-d**): los tres fallan por **su propio denominador declarado** —«hace falta un
+cineloop real del pendrive · no se encontró: quedó SIN verificar»— porque **`DISK_IMG` no está
+montado** en esta máquina y no hay ninguna imagen de disco del pendrive en el equipo. Sin el disco
+esos tres casos **no prueban nada y no son cobertura**. La orden dice que fallan igual contra la base
+«con el pendrive montado»: para bisecar eso **hace falta el disco puesto**.
+
+**COBERTURA: TRES casos nuevos, TC-1134 a TC-1136**, uno por tarea con código nueva, cada uno con su
+denominador y su control negativo —que la barra de calidad **siga** superponiéndose al tacho, que
+tocar la **imagen** siga abriendo el visor, que sin nada medido la ✕ **no** pregunte, y que ni una
+fija normal ni un cine de varios cuadros ni un puente 1.4.0 activen el aviso—. **OCHO casos
+adaptados**, cinco con su condición **invertida**: TC-978 (E1), TC-980 (A1), TC-992 (C3), TC-1126
+(DENOM C), TC-1109 (B4 y D2), TC-1105 (C1, C2 y C3), TC-1101 (C5 y C5b) y TC-249 (su denominador).
+⚠️ **Y TC-1109 (B4) AFIRMABA ALGO QUE PASABA POR SUERTE**: «el botón fijo se ve en las CINCO
+pestañas» era cierto sólo porque en esa escena la tira no se había pintado todavía. Hoy exige las
+pestañas donde el renglón **no** está a la vista **y** que en ninguna se vean los dos.
+
+**Lo declarado, en `docs/PENDIENTES.md` → L24-a a L24-f**, con **doce** entradas cerradas: L19-d,
+L20-k, L20-l, L21-c, L21-d, L21-f (en parte), L22-a, L22-b, L22-c, L22-d, L22-f y L22-m. El mapa, en
+`docs/mapa/l24-tacho-visor-cine-auricula.md`; las fichas, en `docs/mapa/tests-fichas-1134.md`; la
+fuente con su regla de folio y sus dos frases literales, en `docs/fuentes/FUENTES.md` → «El lote 24»;
+los pasos de prueba, en `docs/GUIA_PRUEBA_L24.md`; las sondas, en `scripts/_probe_l24_t1.mjs` y
+`scripts/_probe_l24_t2.mjs`, cada una con su cuerpo aparte; el barrido, en `scripts/_mut_l24.py`; el
+insertador de casos con su guardián, en `scripts/_casos_l24.py`.
+
 **El lote 23 (2026-12-02) — la tarjeta «Datos para el ecógrafo» en dos bloques, el panel
 «Comprobar la conexión» y los cuatro «?» de ayuda.** CUATRO tareas y CUATRO commits. Sello
 **`v20261202-0836`**, md5 **`77180be4`**, **202.300** líneas. Línea base **`8913fe4`**, el cierre
@@ -3008,12 +3214,73 @@ barrido, en `scripts/_mut_l22.py`; el corredor de la suite completa, en `scripts
 insertador de casos con su guardián, en `scripts/_casos_l22.py`; las sondas, en
 `scripts/_probe_l22_t0.mjs` a `_t7.mjs`, cada una con su cuerpo aparte.
 
-⚠️ **EL LOTE 21 NO TIENE SECCION ACA, y se declara en vez de dejarlo pasar**: `CLAUDE.md` lo
-publica **solo** en el renglon de tamaño —sus dos lineas, con el sello, el md5 y el reparto del
-diff— y esta seccion salta del lote 22 al **lote 20**. El relato de que hizo, que midio y que
-trampa pago **no esta en este archivo**; si esta su bloque en `docs/REGISTRO_TANDAS.md` y lo que
-dejo en `docs/PENDIENTES.md`. **No se reconstruyo**: seria escribir de memoria el relato de una
-tanda que no corri. Queda en **L22-m**.
+**El lote 21 (2026-12-01/02) — el cine que llegó completo y no se puede reproducir.** Sello
+**`v20261202-0021`**, md5 **`7653aa17`**, **200.958** líneas. Línea base `6ccc86f`.
+⚠️ **ESTA SECCIÓN LA ESCRIBIÓ EL LOTE 24 (TAREA 7) Y NO LA TANDA QUE LA CORRIÓ, ASÍ QUE SE DICE DE
+DÓNDE SALE CADA COSA**: del renglón de tamaño de este archivo, de las **diez** entradas **L21-a** a
+**L21-j** de `docs/PENDIENTES.md`, y de las declaraciones del propio código —el bloque de
+`clnkCineNoVa`, `_clnkCineFmtNombre`, `_clnkCinePesos`, `clnkCineTexto`, `clnkCineCartel` y
+`clnkCineConvertir`—. **No se reconstruyó de memoria**, que es lo que **L22-m** prohibía: lo que no
+está en esos documentos no está acá. El relato de su verificación —su suite, su barrido y su celular—
+**no quedó escrito en ninguna parte y sigue sin estar**.
+
+**EL DEFECTO, medido en el hospital el 30/11/2026 con un SonoScape E2:** el cine llegó **entero** y
+se vio como **un cuadro quieto**, sin un solo aviso. El médico apretaba play y no pasaba nada. Hasta
+esa tanda EcoSmart **no miraba ninguno** de los cinco campos que §Q3 del contrato 1.5 agrega
+—medido antes de tocar nada: cero apariciones de `se_puede_reproducir`, `arreglo_disponible`,
+`sintaxis_nombre` y `?reproducible=1` en todo el archivo—, así que lo único que tenía era su propia
+tabla `DCMIMG_TS`, que recién se consulta **después de bajar el archivo entero**.
+
+**LO QUE ENTRÓ.** `clnkCineNoVa` es el **dueño único de la regla** y lo consultan los **tres**
+lugares que lo necesitan —la celda de la tira, el camino de abrir una imagen de la vista previa y el
+cartel—, así que no puede haber dos que decidan distinto sobre la misma fila.
+⚠️ **LA REGLA PREGUNTA POR EL TIPO Y NO POR LA VERDAD**, y de eso depende la compatibilidad:
+`se_puede_reproducir === false` con comparación **estricta**, porque contra un puente 1.4.0 el campo
+no viene y `undefined !== false` — con un `!`, una imagen de una versión anterior se leería como «no
+se puede reproducir» y pondría un cartel de error encima de todo lo que se viene viendo bien.
+⚠️ **Y `arreglo_disponible === true` TAMBIÉN ES ESTRICTO**: un puente que no lo informa **no promete**
+un arreglo, así que el botón no se dibuja — un botón que no hace nada es peor que no tenerlo.
+⚠️ **`cuadros > 1` ES PARTE DE LA REGLA Y NO UN ADORNO**: con `cuadros === 1` el equipo mandó UNA
+imagen y no hay cine que convertir, y con `cuadros === 0` el campo no se leyó.
+**El nombre del formato sale de `_clnkCineFmtNombre`**, que prefiere el del puente —ya viene en
+castellano y lo escribió quien sabe qué midió— y cae a `DCMIMG_TS` cuando `sintaxis_nombre` **es el
+UID**, porque un UID crudo en un cartel no es un nombre en criollo. **El texto sale de un dueño
+único**, `clnkCineTexto`, así que el cartel y la celda de la tira no pueden describir el mismo
+archivo de dos formas; **describe y no indica**.
+**«🔄 Convertir para ver»** pide el cine convertido con el parámetro de §Q4 y **nunca se dispara
+sola**: el único camino es el clic en su botón, y se pide **un** video por vez.
+
+⚠️ **LOS DOS PESOS SON LOS DE ESTE ARCHIVO Y NO EL EJEMPLO DEL PEDIDO** (**L21-d**, cerrada por
+decisión de Maicol del 05/12/2026): el cartel dice «de 17,3 MB a unos 60,0 MB» con el factor **3,47**
+que §Q4 publica (18.121.650 → 62.915.538 bytes), porque decir «de 18 a 60» sobre un cine de 4 MB le
+daría al médico un número que no es el suyo. **Sin `bytes` en la lista sale el ejemplo literal.**
+
+⚠️ **LOS DOS ENCABEZADOS DE §Q4 NO LLEGAN AL JAVASCRIPT, Y ES DEL LADO DEL CONECTOR** (**L21-a**):
+`fetch` sólo expone los siete encabezados seguros salvo que el servidor liste los demás en
+`Access-Control-Expose-Headers`, y el contrato **no lo tiene**. Lo que sostiene todo hoy es la
+**segunda** puerta de `clnkCineConvertir` —lo que el archivo **es**, por `_dcmImgLeer` y su
+`d.rechazo`—: medido, con la conversión fallada el cartel vuelve diciendo que lo que llegó sigue
+comprimido y **no se abre ningún visor con un cuadro quieto**. Un encabezado vacío se trata como
+**«no se sabe»** y nunca como «sí».
+
+**El diff son 241 líneas agregadas y 4 quitadas**, de las que **144 son código de verdad**, 86
+comentario y 11 en blanco, con **cero** `innerHTML`, `eval(`, `new Function`, `insertAdjacentHTML`,
+`document.write`, `localStorage`, claves, contraseñas y `fetch(` directos nuevos, **cero** `<input>`,
+`<select>` y `<textarea>` nuevos y **cero ids nuevos en el marcado**: lo único nuevo es un
+**atributo**, `data-clnk-cine-nova`. **Cero cortes clínicos, cero umbrales y cero fórmulas.**
+
+**Cobertura: TC-1112 a TC-1118.** ⚠️ **Y LO QUE FALTA ES LA PRUEBA CONTRA EL ECÓGRAFO** (**L21-b**):
+todo se midió contra el conector falso con DICOM **sintéticos**, sin un dato de ningún paciente. No
+está probado que un cine real de 80 cuadros llegue con esos cinco campos, que `?reproducible=1`
+devuelva los 62.915.538 bytes —la espera está en **300 s** y no se midió contra 60 MB—, que el
+convertido **se reproduzca** cuadro por cuadro, ni que el factor 3,47 valga para otro equipo.
+
+**Lo declarado, en `docs/PENDIENTES.md` → L21-a a L21-j** —con **L21-c** y **L21-d** cerradas por el
+lote 24, **L21-e** cerrada por el lote 23 y **L21-f** cerrada en parte por el lote 24—.
+
+⚠️ **Y `docs/REGISTRO_TANDAS.md` TAMPOCO TIENE SU BLOQUE**: su índice salta del lote 20 al lote 22,
+verificado. Esta sección es, al cerrar el lote 24, el único relato del lote 21 que existe.
+
 
 **El lote 20 (2026-11-30, cerrado el 2026-12-01) — el visor que se oculta sin perder nada, los
 dos accesos de vuelta, maximizar desde la barra y los textos del strain auricular.** CUATRO tareas

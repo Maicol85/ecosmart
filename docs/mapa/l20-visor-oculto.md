@@ -469,3 +469,17 @@ textos midió «NO HAY BOTÓN» sobre tres paneles con sus globos presentes.
 ⚠️ **Y EL GLOBO DEL PANEL NO SE LEE POR `[data-vinfo]`**: se lee por **`_medPanelInfo`**, que es lo
 que usan los casos de esta batería. Medirlo por el atributo da «NO HAY BOTON» con los tres globos
 puestos.
+
+---
+
+## LOTE 24 (2026-12-05) — un puntero
+
+Lo de este lote que toca esta zona vive en **`docs/mapa/l24-tacho-visor-cine-auricula.md`**:
+que los **dos** botones «Visor abierto» no se vean nunca a la vez —`_cineRenglonALaVista()` es su
+dueño único y la condición es **en pantalla**, no «existe»—, la **✕ «Cerrar visor»** de cada uno
+con su cartel propio, y por qué «Recargar no saca el botón flotante» **no se reproduce**.
+
+Las fichas de TC-1134 a TC-1136 están en `docs/mapa/tests-fichas-1134.md`.
+⚠️ `docs/mapa/tests-punteros-tandas.md` **NO se tocó**: pesa 36.353 B y **ya cruzó** el techo de
+~35 KB que la regla de `CLAUDE.md` fija. Agregarle un puntero de tres líneas a un archivo que ya lo
+cruzó es exactamente lo que esa regla viene a evitar.

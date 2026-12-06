@@ -364,3 +364,17 @@ aparte, que es la lección de MEDIR-4b.
 con un script que **le quita los acentos graves una vez, con su guardia**. Es la lección de
 MEDIR-4b aplicada a los casos: un acento grave en un comentario mío cierra el template del runner,
 y esta casa lo pagó treinta y una tandas seguidas — en ésta, veintidós veces.
+
+---
+
+## LOTE 24 (2026-12-05) — un puntero
+
+Lo de este lote que toca esta zona vive en **`docs/mapa/l24-tacho-visor-cine-auricula.md`**:
+el aviso del **cine que llegó con un solo cuadro**: `clnkCineUnCuadro`, su texto, su cartel sin
+botón de convertir, y qué señal de la lista del contrato distingue un cine de un cuadro de una
+imagen fija normal — y cuál no.
+
+Las fichas de TC-1134 a TC-1136 están en `docs/mapa/tests-fichas-1134.md`.
+⚠️ `docs/mapa/tests-punteros-tandas.md` **NO se tocó**: pesa 36.353 B y **ya cruzó** el techo de
+~35 KB que la regla de `CLAUDE.md` fija. Agregarle un puntero de tres líneas a un archivo que ya lo
+cruzó es exactamente lo que esa regla viene a evitar.

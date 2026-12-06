@@ -364,3 +364,17 @@ tabla dos veces y el valor del biplano cuatro—. Hoy los tres paneles de result
 medio**, al nivel del modal, y cada columna recibe una **fila propia** con la medición de **su**
 vista, que no es un clon de nada. Las tres mudanzas a `cine-der-slot` de `_vSlotSync` salieron con
 él.
+
+---
+
+## LOTE 24 (2026-12-05) — un puntero
+
+Lo de este lote que toca esta zona vive en **`docs/mapa/l24-tacho-visor-cine-auricula.md`**:
+el **eje largo** del volumen **biplano de la aurícula**, que pasa al más **CORTO** —la Tabla 11 de
+Lang 2015— con lo que mueve medido, el borde de banda cuantificado, y por qué el del **ventrículo**
+sigue siendo el más largo.
+
+Las fichas de TC-1134 a TC-1136 están en `docs/mapa/tests-fichas-1134.md`.
+⚠️ `docs/mapa/tests-punteros-tandas.md` **NO se tocó**: pesa 36.353 B y **ya cruzó** el techo de
+~35 KB que la regla de `CLAUDE.md` fija. Agregarle un puntero de tres líneas a un archivo que ya lo
+cruzó es exactamente lo que esa regla viene a evitar.
