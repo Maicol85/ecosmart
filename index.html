@@ -150887,13 +150887,76 @@ window._medAppNum = _medAppNum;
 /* Escribe el campo del informe por el MISMO camino que `medVtiDiametro` usa desde MEDIR-1: el
    `value` y un evento `input`, que es lo que dispara los espejos, los recalculos y el
    autoguardado. Sin el evento el numero queda en la pantalla y ningun derivado se entera. */
-function _medAppEscribir(campo, v) {
+/* ══ LOTE 25 - TAREA 5 - CON CUANTOS DECIMALES SE PUBLICA UN CAMPO: UN SOLO DUEÑO ═══════════
+   /!\ LA CAUSA DEL DEFECTO, MEDIDA: `_medAppEscribir` escribia `toFixed(1)` FIJO mientras cada
+   fila muestra con los decimales que SU definicion declara -`n(x, d)` con d = 0, 1 o 2-. O sea
+   dos redondeos distintos del mismo numero, y de ahi salia la diferencia que el medico reporto
+   -«el TAP mostraba 160, la app recibio 159,6 y el circulo quedo ROJO»-.
+   /!\ Y NO ERA UNA FILA: SON ONCE DE QUINCE. Medido en la TAREA 0 sobre los dos cajones, fila por
+   fila, comparando lo que la celda del valor muestra contra lo que el circulo guarda:
+     Diam TSVI 21.5 / 21.47 · VTI TSVI 22.4 / 22.43 · VTI VAo 94.3 / 94.27 · Onda E 86 / 86.4 ·
+     Onda A 54 / 54.3 · Diam TSVD 18.6 / 18.63 · DDVI 49.6 / 49.63 · TAPSE 16.0 / 15.96 ·
+     VD basal 38.4 / 38.42 · Diam TSVD (2D) 18.6 / 18.63 · Diam TSVI (2D) 21.5 / 21.47
+   Asi que la regla se corrige UNA vez y no fila por fila, que es lo que la orden pide: «Corregi la
+   regla en un solo lugar, para que ninguna fila nueva vuelva a tener la diferencia».
+   /!\ LOS DECIMALES SE **DERIVAN** DE LOS ARMADORES Y NO SE ESCRIBEN EN UNA SEGUNDA LISTA: se
+   busca la fila de ese campo en `_dopFilas` / `_dopFilasSueltas` / `_d2Filas` -los mismos dueños
+   que la dibujan- y se cuentan los decimales de la cadena que publica. Con una lista propia, el
+   dia que una fila cambie de formato el circulo seguiria redondeando con el viejo.
+   /!\ LOS DOS PREFIJOS FIJOS SON LOS QUE **NO** VIVEN EN ESOS ARMADORES, y por eso se declaran
+   aca: las cuatro areas las arma el pintor del panel guia -`toFixed(2)`- y las tres filas del
+   volumen de la AI su propia tabla -`toFixed(1)`-. Los dos pintores CONSULTAN esta funcion, asi
+   que el formato y el redondeo no pueden separarse. */
+const _MED_DEC_FIJOS = Object.freeze({ 'area.': 2, 'aiv.': 1 });
+function _medDecDe(campo) {
+  const c = String(campo == null ? '' : campo);
+  try {
+    const ks = Object.keys(_MED_DEC_FIJOS);
+    for (let i = 0; i < ks.length; i++)
+      if (c.slice(0, ks[i].length) === ks[i]) return _MED_DEC_FIJOS[ks[i]];
+  } catch (e) {}
+  /* En los armadores: la fila declara su campo en `f[3]` -se escribe en este cajon- o en `f[9]`
+     -tiene par en el informe-, que son las dos preguntas que el lote 22 separo. */
+  const _dec = f => {
+    if (!f || f[1] == null) return null;
+    const p = String(f[1]).split('.');
+    return (p.length > 1) ? p[1].length : 0;
+  };
+  const _buscar = filas => {
+    for (let i = 0; i < (filas || []).length; i++) {
+      const f = filas[i];
+      if (f && (f[3] === c || f[9] === c)) { const d = _dec(f); if (d != null) return d; }
+    }
+    return null;
+  };
+  try {
+    if (typeof _dopFilas === 'function' && typeof _DOP_VALVULAS !== 'undefined')
+      for (let i = 0; i < _DOP_VALVULAS.length; i++) {
+        const d = _buscar(_dopFilas(_DOP_VALVULAS[i].m)); if (d != null) return d;
+      }
+  } catch (e) {}
+  try { if (typeof _dopFilasSueltas === 'function') {
+    const d = _buscar(_dopFilasSueltas()); if (d != null) return d; } } catch (e) {}
+  try {
+    if (typeof _d2Filas === 'function' && typeof _D2_FILAS_DE !== 'undefined')
+      { const gs = Object.keys(_D2_FILAS_DE);
+        for (let i = 0; i < gs.length; i++) {
+          const d = _buscar(_d2Filas(gs[i])); if (d != null) return d; } }
+  } catch (e) {}
+  /* Sin fila que consultar se mantiene lo de siempre: un decimal. */
+  return 1;
+}
+window._medDecDe = _medDecDe;
+
+/* LOTE 25 - TAREA 5: `dec` llega del dueño de arriba y por omision es 1, que es lo que esta
+   funcion hacia siempre — asi ningun otro llamador cambia de conducta. */
+function _medAppEscribir(campo, v, dec) {
   const id = _medAppCampo(campo);
   if (!id || v == null || !isFinite(v)) return false;
   try {
     const el = document.getElementById(id);
     if (!el) return false;
-    el.value = Number(v).toFixed(1);
+    el.value = Number(v).toFixed((dec == null) ? 1 : dec);
     try { el.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
     return true;
   } catch (e) { return false; }
@@ -150913,12 +150976,22 @@ window._medAppEscribir = _medAppEscribir;
 window._medAppBorrar = _medAppBorrar;
 
 /* El estado del circulo de una fila. `null` quiere decir «esta fila no lleva circulo».
-   Se compara con UN decimal, que es con el que las dos puntas publican: el campo del informe lo
-   escribe `toFixed(1)` y la fila del visor tambien, asi que comparar en crudo marcaria en rojo
-   dos numeros que el medico ve iguales. */
+   /!\ LOTE 25 - TAREA 5 - SE COMPARA Y SE ESCRIBE **LO QUE EL VISOR MUESTRA**. El renglon
+   anterior decia que se comparaba con UN decimal «que es con el que las dos puntas publican»,
+   y ESO ERA FALSO para once de las quince filas: el campo del informe lo escribia `toFixed(1)`
+   pero la fila del visor publica con los decimales que SU definicion declara -0, 1 o 2-. Ver el
+   censo en la nota de `_medDecDe`.
+   Decision del medico: «a la app pasa el numero que el visor MUESTRA (ya redondeado), y entonces
+   el circulo queda verde». Asi que los decimales salen de `_medDecDe`, y de aca -que es el UNICO
+   dueño del estado- los consumen las DOS puntas: el color del boton, por `_medCircHTML`, y lo que
+   se escribe al tocarlo, por `medCircTocar`. Un solo lugar, que es lo que la orden pide.
+   /!\ Y EL VALOR DE LA APP SE REDONDEA CON LOS **MISMOS** DECIMALES, no con uno: comparar un
+   campo que guarda 21.47 contra una fila que muestra 21.5 con un decimal los daria distintos. */
 function _medCircEstado(campo, visorVal) {
   if (!_medAppCampo(campo)) return null;
-  const r1 = x => (x == null || !isFinite(x)) ? null : Math.round(Number(x) * 10) / 10;
+  const _d = (typeof _medDecDe === 'function') ? _medDecDe(campo) : 1;
+  const r1 = x => { if (x == null || !isFinite(x)) return null;
+    const p = Math.pow(10, _d); return Math.round(Number(x) * p) / p; };
   const app = r1(_medAppNum(campo));
   const vis = r1(visorVal);
   if (app == null) return { ok: false, app: null, vis: vis, caso: vis == null ? 'vacio' : 'cargar' };
@@ -150973,14 +151046,17 @@ function _medCircHTML(campo, visorVal) {
   const e = _medCircEstado(campo, visorVal);
   if (!e) return '';
   const rot = _medCircRot(campo);
+  /* LOTE 25 - TAREA 5: los textos dicen el MISMO numero que se escribe. Con `toFixed(1)` fijo, un
+     area de 42,56 cm² se ofrecia como «cargar 42.6» y despues el campo quedaba en 42.56. */
+  const _dt = (typeof _medDecDe === 'function') ? _medDecDe(campo) : 1;
   const tip = e.ok
-    ? ('En el informe: ' + e.app.toFixed(1) + '. Tocá para BORRARLO del informe (el número queda acá).')
+    ? ('En el informe: ' + e.app.toFixed(_dt) + '. Tocá para BORRARLO del informe (el número queda acá).')
     : (e.caso === 'vacio'
         ? ('El informe no tiene ' + rot + ' cargado. Medí o escribí el número y después tocá acá.')
         : e.caso === 'cargar'
-          ? ('Tocá para cargar ' + e.vis.toFixed(1) + ' en el informe.')
-          : ('El informe tiene ' + _medCircRotApp(campo) + ' = ' + e.app.toFixed(1) +
-             ' y acá hay ' + e.vis.toFixed(1) + '. Tocá para sustituirlo.'));
+          ? ('Tocá para cargar ' + e.vis.toFixed(_dt) + ' en el informe.')
+          : ('El informe tiene ' + _medCircRotApp(campo) + ' = ' + e.app.toFixed(_dt) +
+             ' y acá hay ' + e.vis.toFixed(_dt) + '. Tocá para sustituirlo.'));
   const col = e.ok ? 'var(--green)' : 'var(--red)';
   return '<button type="button" class="btn btn-ghost med-fbot" ' +
     'style="padding:0 2px;background:none;border:none;" ' +
@@ -150998,7 +151074,8 @@ function _medCircNota(campo, visorVal) {
   const e = _medCircEstado(campo, visorVal);
   if (!e || e.ok || e.app == null) return '';
   return '<div style="font-size:9px;color:var(--text2);font-weight:400;white-space:nowrap;">' +
-    'en la app: ' + escHtml(e.app.toFixed(1)) + '</div>';
+    /* LOTE 25 - TAREA 5: con los mismos decimales de la fila, por lo mismo. */
+    'en la app: ' + escHtml(e.app.toFixed((typeof _medDecDe === 'function') ? _medDecDe(campo) : 1)) + '</div>';
 }
 
 /* ══ LOTE 19 - TAREA 3 - EL COLOR SE REFRESCA, Y HAY UN SOLO DUEÑO DE DONDE SE DIBUJA ═══════
@@ -151099,7 +151176,9 @@ async function medCircTocar(campo, pintado) {
   if (e.ok && pintado === false) {
     _medCircRefrescar();
     if (typeof toast === 'function')
-      toast('🟢 ' + rot + ' = ' + e.app.toFixed(1) + ' ya está en el informe.');
+      toast('🟢 ' + rot + ' = ' +
+        e.app.toFixed((typeof _medDecDe === 'function') ? _medDecDe(campo) : 1) +
+        ' ya está en el informe.');
     return;
   }
   if (e.ok) {
@@ -151109,8 +151188,11 @@ async function medCircTocar(campo, pintado) {
     if (_medAppBorrar(campo) && typeof toast === 'function')
       toast('🔴 ' + rot + ' se borró del informe. El número queda acá, en la tabla del visor.');
   } else if (e.caso === 'cargar') {
-    if (_medAppEscribir(campo, e.vis) && typeof toast === 'function')
-      toast('🟢 ' + rot + ' = ' + e.vis.toFixed(1) + ' cargado en el informe.');
+    /* LOTE 25 - TAREA 5: se escribe con los MISMOS decimales con que la fila lo muestra, y el
+       toast dice el mismo numero. `e.vis` ya viene redondeado por `_medCircEstado`. */
+    const _dc = (typeof _medDecDe === 'function') ? _medDecDe(campo) : 1;
+    if (_medAppEscribir(campo, e.vis, _dc) && typeof toast === 'function')
+      toast('🟢 ' + rot + ' = ' + e.vis.toFixed(_dc) + ' cargado en el informe.');
   } else if (e.caso === 'difiere') {
     let ok = true;
     try {
@@ -151118,17 +151200,20 @@ async function medCircTocar(campo, pintado) {
         /* LOTE 22 - TAREA 2: la frase habla del CAMPO -«el informe tiene…»- y el renglon de abajo
            de la FILA que se toco. Ver la nota de `_medCircRotApp`. */
         ok = await preguntaProp('¿Sustituir el valor del informe?',
-          ['El informe tiene ' + _medCircRotApp(campo) + ' = ' + e.app.toFixed(1) + '.',
+          ['El informe tiene ' + _medCircRotApp(campo) + ' = ' +
+             e.app.toFixed((typeof _medDecDe === 'function') ? _medDecDe(campo) : 1) + '.',
            /* El renglon de abajo NO repite el rotulo de la fila: el circulo que el medico acaba
               de tocar esta DENTRO de esa fila, asi que «(Volumen AI (A4C))» era un parentesis
               anidado que no agregaba nada. */
-           'Acá hay ' + e.vis.toFixed(1) + '. Si sustituís, el informe se queda con el nuevo.'],
+           'Acá hay ' + e.vis.toFixed((typeof _medDecDe === 'function') ? _medDecDe(campo) : 1) +
+             '. Si sustituís, el informe se queda con el nuevo.'],
           'Sí, sustituir', 'btn-primary');
       }
     } catch (x) { ok = false; }
     if (!ok) return;
-    if (_medAppEscribir(campo, e.vis) && typeof toast === 'function')
-      toast('🟢 ' + rot + ' = ' + e.vis.toFixed(1) + ' — sustituido en el informe.');
+    const _dc2 = (typeof _medDecDe === 'function') ? _medDecDe(campo) : 1;
+    if (_medAppEscribir(campo, e.vis, _dc2) && typeof toast === 'function')
+      toast('🟢 ' + rot + ' = ' + e.vis.toFixed(_dc2) + ' — sustituido en el informe.');
   } else {
     if (typeof toast === 'function')
       toast('El informe no tiene ' + rot + '. Medilo o escribilo acá y volvé a tocar el círculo.');
@@ -161625,8 +161710,10 @@ function _medEstado() {
     _MED_EST_AREA.forEach(S => {
       const v2 = porEst[S.m];
       if (v2 == null) return;
-      fil.push([S.nom, v2.toFixed(2), 'cm²', null, false, null, null,
-                'medida', null, 'area.' + S.m]);
+      /* LOTE 25 - TAREA 5: los decimales salen del MISMO dueño que el circulo consulta, asi que
+         lo que la celda muestra y lo que se escribe al informe no pueden separarse. */
+      fil.push([S.nom, v2.toFixed((typeof _medDecDe === 'function') ? _medDecDe('area.' + S.m) : 2),
+                'cm²', null, false, null, null, 'medida', null, 'area.' + S.m]);
     });
     /* ⚠️ MEDIR-3 — LA FILA DEL FAC NO SE DIBUJA HASTA TENER LAS DOS AREAS, que es el pedido
        literal: un FAC a partir de una sola area no existe, y un «—» en su lugar invita a leerlo
@@ -166837,8 +166924,20 @@ function _dopFilas(modo) {
        Lo que NO nombra se queda como fila, que es lo conservador: la e' promedio, que es el
        insumo del E/e' y se lee al lado de las dos e', y el «Grad Max IM», que ya vivia al lado
        de su Vmax. */
-    L('Onda E',     n(M.ondaE, 0),        'cm/s', 'mit.ondaE', true);
-    L('Onda A',     n(M.ondaA, 0),        'cm/s', 'mit.ondaA', true);
+    /* ══ LOTE 25 - TAREA 5 - ESTAS DOS PASAN DE CERO A UN DECIMAL, Y ES UNA DECISION CLINICA ══
+       Decision del medico del 06/12/2026 sobre el riesgo que la TAREA 5 destapo y midio. Eran las
+       UNICAS dos filas de cero decimales de los dos cajones, y las dos tienen par en el informe
+       -`onda_e` y `onda_a`-, que alimentan el E/A y el E/e', votos de la funcion diastolica.
+       Con la regla nueva -«a la app pasa el numero que el visor MUESTRA»- habrian escrito un
+       ENTERO, y eso puede cambiar de lado un corte: medido, con A = 50 una onda E de 39,6 da E/A
+       0,792 y redondeada a 40 da 0,80, que CRUZA el corte de 0,8; y una de 100,4 da 2,008 y
+       redondeada da 2,00, que cruza el de 2,0. El impacto tipico es despreciable -con 86,47/54,33
+       el E/A se mueve +0,001 y la conclusion no cambia- pero el borde existe.
+       Mostrar un decimal es la unica salida sin costo clinico: el circulo queda VERDE -la fila y
+       el campo publican el mismo numero- y no se pierde precision. Lo que cambia es lo que el
+       medico ve en estas dos filas: «86.5» en vez de «86». */
+    L('Onda E',     n(M.ondaE, 1),        'cm/s', 'mit.ondaE', true);
+    L('Onda A',     n(M.ondaA, 1),        'cm/s', 'mit.ondaA', true);
     L("e' septal",  n(M.ePrimaSept, 1),   'cm/s', 'mit.ePrimaSept', true);
     L("e' lateral", n(M.ePrimaLat, 1),    'cm/s', 'mit.ePrimaLat',  true);
     /* ⚠️ EL PROMEDIO SE MUESTRA SÓLO CON LAS DOS e' CARGADAS: «e' promedio» sobre un único valor
