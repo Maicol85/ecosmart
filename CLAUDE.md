@@ -2785,6 +2785,69 @@ adaptados**, cinco con su condición **invertida**: TC-978 (E1), TC-980 (A1), TC
 pestañas» era cierto sólo porque en esa escena la tira no se había pintado todavía. Hoy exige las
 pestañas donde el renglón **no** está a la vista **y** que en ninguna se vean los dos.
 
+⚠️ **Y LA SUITE COMPLETA DESTAPO UN NOVENO CASO QUE MI CENSO NO VIO, Y ERA MIO: TC-1134 PASABA
+1/1 AISLADO Y SALIA ROJO EN SU LOTE 26.** El diagnóstico no se parecía a su causa —`recibe=BDI` y
+`alcanzable 0/0` sobre un producto que se porta bien—, así que se midió la **cadena de ancestros**
+de lo que recibía el toque en vez de leerlo, y eran **DOS** overlays, uno detrás del otro:
+`BDI < DIV < DIV#clnkb-ver`, el **visor de la bandeja** de CeiboLink, que **TC-1136 abría y no
+cerraba** —la regla que TC-955 pagó con el panel de Evidencia—; y, **después**, `DIV#clnkav-ov`,
+el cartel de CeiboLink, con `_clnkAvisoAbierto` todavía en `true`.
+⚠️ **CERRARLO A MANO NO ALCANZABA Y EL ORDEN TAMPOCO**: los dos cierres de visor llaman a
+`_clnkPrevDestapar`, que lo **repone**, así que el cartel se cierra **después** del visor y no
+antes; y lo que lo reabría era el **SONDEO** —parar el temporizador tampoco alcanza, porque un
+turno ya en vuelo sigue su curso, que es lo que **TC-847** dejó escrito—. Hoy TC-1136 cierra lo
+que abre y **TC-1134 apaga el módulo mientras mide** y lo repone en su `finally`. **Ninguna
+condición se aflojó**: el caso quedó **más fuerte**, porque ya no depende del estado que le deje
+el de al lado. **Lote 26 rehecho entero con el archivo de casos final: 19/19.**
+
+**28/28 MUTACIONES DIRIGIDAS MUERTAS** con el archivo de casos **FINAL**, en un worktree y
+**nunca** sobre el vivo, con el md5 del vivo **idéntico** antes y después (`d751bfc1`), **cero
+sobrevivientes y cero que no corrieran**, y las **28 anclas verificadas ANTES** de correr. Al
+menos **dos por tarea**, y **ocho no revierten nada: la aplican DE MÁS**, porque las condiciones
+que las matan son **controles negativos**.
+⚠️ **EL PRIMER BARRIDO DEJÓ CUATRO SOBREVIVIENTES Y DIJERON TRES COSAS DISTINTAS.** **Tres huecos
+reales**, cerrados con condiciones nuevas y **sin aflojar una sola mutación**: el rojo de la ✕ del
+PDF se comparaba contra el fondo del **tacho**, que `imgRender` pudo haber sacado del documento
+—y `getComputedStyle` sobre un nodo suelto devuelve cadenas **vacías**, así que daba «distinto»
+siempre—; nada medía que la ✕ de descarte sea **hermana** y no hija del botón, que es la
+invariante de **L24-e**; y la miniatura de la vista previa se contaba sobre el cuerpo **entero**,
+que las otras dos celdas de la escena ya satisfacen. **Y una mal escrita**: colgaba un oyente del
+**propio** botón en fase de burbuja, y el delegado de `_imgPdfCablear` corre en **captura** con
+`stopPropagation()`, así que no podía dispararse nunca — reapuntada al manejador delegado.
+⚠️ **Y UNA QUINTA SOBREVIVIÓ AL SEGUNDO BARRIDO POR ESTAR MAL DECLARADA**: la 16 apuntaba a
+**TC-1109**, que es el caso de la tanda 22 y mide **cuál** de los dos botones se ve, no de quién
+es hija la ✕. Reapuntada a **TC-1135** y vuelta a correr sobre el **mismo** `index.html`: muerta.
+
+**VERIFICACIÓN. Semgrep 126 WARNING / 0 ERROR**, la línea base exacta, sin un aviso nuevo. **Sin
+huérfanos nuevos.** **17 de 17** bloques de JS inline parsean. **CELULAR: 38 ALTA**, la línea base
+exacta, medido con la máquina sola —y ninguno es de este lote: son los `input.ind-chk` de 15×15 px
+de los acordeones de Evidencia, que es el **M5-n** que decide el médico—.
+⚠️ **El único hallazgo de `check_backticks.py` son los CUATRO de `scripts/_probe_aj2.mjs`**,
+preexistente, sin tocar y con sus acentos graves a propósito.
+
+**LAS CAPTURAS QUE LA ORDEN PIDE, EN EL CHROME DEL SISTEMA** (`scripts/_probe_l24_caps.mjs`, a
+1190 px, con ocho celdas sembradas y **sin un dato de ningún paciente**): la grilla de Imágenes a
+**90, 120 y 180 px** de celda —con la pastilla «✓ PDF» / «＋ PDF» arriba a la izquierda, el tacho
+🗑 rojo arriba a la derecha, **cero** solapes y la barra de calidad debajo— y el renglón
+**«🎞️ Visor abierto · 1 vista»** con su ✕ al lado, **hermana** y sin solaparlo.
+⚠️ **Y LA TIRA DE LA BIBLIOTECA HAY QUE PINTARLA**: `#img-visor-slot` lo emite `cineStripRender`,
+así que sin llamarla el botón del renglón **no tiene dónde vivir** y la sonda medía sobre un
+denominador vacío —`renglonVisible:false` sobre un producto que se porta bien—.
+
+**LA SUITE COMPLETA: 1115/1144**, en **VEINTISÉIS** lotes cubriendo los **1144 casos distintos**
+—contados con el patrón completo del id, **cero duplicados**—, en UNA sola pasada sobre el árbol
+ya sellado, con los **1144 ejecutados**, **ningún lote cortado por tiempo** y el md5 de
+`index.html` **idéntico** antes y después (`d751bfc1`).
+⚠️ **EL PENDRIVE `DISK_IMG` NO ESTABA MONTADO**, así que los **DIECIOCHO** casos que dependen de
+él —TC-181 a TC-197 y TC-1004— **NO PRUEBAN NADA** en esta corrida y no son cobertura. Ninguna de
+las siete tareas toca ese camino, así que lo que queda sin verificar es lo que ya estaba cubierto
+antes; y es la misma razón por la que **L24-d** no pudo bisecar TC-190, TC-191 ni TC-196.
+**Los ONCE rojos restantes están TODOS en la línea base que la orden declara**: TC-376, TC-406,
+TC-1000, TC-557, TC-562, TC-706, TC-899, TC-900, TC-957, TC-958 y TC-551. **Ningún rojo nuevo**, y
+**TC-249 salió VERDE**, que es lo que la TAREA 6 cerró.
+**Los tres casos nuevos caen 0/3 contra `8dc59fc`** con el archivo de casos **FINAL** —TC-1134 por
+**siete** condiciones y los otros dos por su denominador declarado— y **ninguno por excepción**.
+
 **Lo declarado, en `docs/PENDIENTES.md` → L24-a a L24-f**, con **doce** entradas cerradas: L19-d,
 L20-k, L20-l, L21-c, L21-d, L21-f (en parte), L22-a, L22-b, L22-c, L22-d, L22-f y L22-m. El mapa, en
 `docs/mapa/l24-tacho-visor-cine-auricula.md`; las fichas, en `docs/mapa/tests-fichas-1134.md`; la

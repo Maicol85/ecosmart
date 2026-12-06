@@ -22406,6 +22406,17 @@ pendrive montado»; para bisecar eso hace falta el disco puesto. **Lo que hay qu
 el pendrive y correr `node scripts/test_clinico.mjs --solo TC-190,TC-191,TC-196`. Si con el disco
 siguen rojos, ahí sí se puede bisecar en un worktree.
 
+### L24-g · El pendrive `DISK_IMG` no estaba montado en la verificacion del lote 24
+
+**ABIERTO — y es lo que deja a L24-d sin cerrar.** La suite completa del lote 24 corrio con el
+disco DESMONTADO, asi que los **dieciocho** casos que dependen de el —TC-181 a TC-197 y
+TC-1004— **no prueban nada** en esa corrida y no son cobertura. Ninguna de las siete tareas toca
+ese camino —ni la importacion del pendrive, ni el lector DICOM, ni la escala del archivo— asi que
+lo que queda sin verificar es lo que ya estaba cubierto antes.
+
+**Qué falta:** montar el disco y rehacer esos dieciocho. Y recien con el disco puesto se puede
+bisecar TC-190, TC-191 y TC-196, que es lo que **L24-d** dejo abierto.
+
 ### L24-e · La ✕ de descarte es un HERMANO del botón, no un hijo
 
 Un `<button>` dentro de un `<button>` es marcado inválido y el navegador lo **reparenta**, así que
