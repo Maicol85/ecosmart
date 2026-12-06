@@ -166746,7 +166746,15 @@ const _DOP_DISC = {
   tri: [
     { txt:'PSAP estimada por gradiente IT. Requiere ausencia de obstrucción pulmonar y PVC estimada. (ESC/ERS 2022)',
       si:['PSAP'] },
-    { txt:'La PVC de esta tabla la elige el médico; la del informe se estima desde la VCI. Pueden no coincidir.',
+    /* ⚠️ LOTE 25 - TAREA 4 - ESTE DESCARGO AFIRMABA LO CONTRARIO DE LO QUE PASA, Y LO DESTAPO
+       TC-250 Y NO LA LECTURA. Decía: «La PVC de esta tabla la elige el médico; la del informe se
+       estima desde la VCI. Pueden no coincidir.» Las dos mitades son falsas desde esta tanda: el
+       selector de PVC se retiró -ya no la elige nadie- y la PmAD sale del campo del informe o, si
+       está vacío, del MISMO pmadEstimar con los mismos insumos, así que no pueden discrepar.
+       Un descargo que avisa de una discrepancia imposible, al pie de la tabla donde los dos
+       números coinciden, le hace desconfiar al médico de un número correcto.
+       El PRIMER descargo NO se toca: cita la ESC/ERS 2022 y «PVC» es el término de esa fuente. */
+    { txt:'La PmAD sale del informe si está cargada; si no, se estima desde el diámetro y el colapso de la VCI con el mismo criterio del informe, y la fila lo dice.',
       si:['PSAP'] }
   ],
   pul: [
@@ -193208,8 +193216,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261206-1042';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796564543124;                 /* eco-build-ms */
+const ECO_BUILD    = '20261206-1107';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796566069806;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -193295,7 +193303,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261206-1042</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261206-1107</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
