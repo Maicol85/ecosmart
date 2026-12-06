@@ -149995,6 +149995,8 @@ const _MED_EST_AREA = [
 ];
 /* Las dos fases del VD, en un solo lugar: de aca salen la tabla del FAC y su cuenta. */
 const _MED_EST_VD_D = 'vdd', _MED_EST_VD_S = 'vds';
+/* LOTE 25 - TAREA 3b: y la de la AI, por lo mismo — la lee el aporte del trazo del volumen. */
+const _MED_EST_AI = 'ai';
 
 /* ⚠️ LA CUENTA ES UNA FUNCION PURA Y EXPUESTA, no una expresion dentro del pintor: asi el caso
    la prueba con valores conocidos —y prueba el borde de la sistolica mayor que la diastolica—
@@ -156121,6 +156123,45 @@ function _aivVolMono(t) {
   const ml = _simpVolumenML(t.diamCm, t.diamCm, t.Lcm);
   return (isFinite(ml) && ml > 0) ? ml : null;
 }
+/* ══ LOTE 25 - TAREA 3b - EL AREA DEL MISMO TRAZO ═══════════════════════════════════════════
+   El contorno del metodo de los discos ES el contorno que se planimetra, verificado en la fuente
+   antes de implementar nada (ver `docs/fuentes/FUENTES.md` -> «El lote 25»):
+     · Lang 2015, original ingles, §9.1, folio 25 -folio = hoja, comprobado en el pie impreso de
+       las hojas 1, 21, 25 y 27-: al trazar el borde de la auricula «the confluences of the
+       pulmonary veins and the LA appendage should be excluded. The atrioventricular interface
+       should be represented by the mitral annulus plane, not by the tip of the mitral leaflets».
+       Esas tres reglas valen para TODA medicion de la AI, asi que el contorno es el mismo.
+     · Lang 2005, folio 1455 -folio = hoja + 1439, comprobado en el pie de las hojas 16 y 17-: en
+       el metodo area-length «A1 and A2 represent the maximal planimetered LA area acquired from
+       the apical 4- and 2-chamber views», o sea el area de ESE mismo contorno.
+   /!\ NO HAY FORMULA NUEVA: se reusa `_medAreaCm2`, el UNICO dueño del area de este visor, que
+   cierra el poligono con `_medShoelacePx` contra la recta del anillo. Con una segunda cuenta, el
+   area del trazo y la de el gesto de Area podrian diferir sobre el mismo contorno.
+   /!\ LA ESCALA SE DERIVA DE `cmPorPx` Y LOS DOS EJES SON IGUALES POR CONSTRUCCION: `_aivAceptar`
+   RECHAZA el trazado si `mmPorPx` y `mmPorPxY` difieren -«pixeles no cuadrados»- asi que acá no
+   hay forma de que la escala vertical sea otra. */
+function _aivAreaCm2(t) {
+  if (!t || !t.pts || !t.cmPorPx) return null;
+  const mm = t.cmPorPx * 10;
+  const a = _medAreaCm2(t.pts, { mmPorPx: mm, mmPorPxY: mm });
+  return (isFinite(a) && a > 0) ? a : null;
+}
+window._aivAreaCm2 = _aivAreaCm2;
+
+/* El area que el trazo del volumen aporta a la fila del AREA de la AI.
+   /!\ LA VENTANA ES LA **A4C**, y es la decision de la orden con respaldo leido: Lang 2005, folio
+   1455, dice que el area-length «can be computed from a single plane, TYPICALLY THE APICAL
+   4-CHAMBER». La A2C se mide igual y no se publica: el campo del informe es UNO.
+   /!\ Y SOLO SI EL MEDICO NO TRAZO UN AREA DE LA AI CON EL GESTO DE AREA: esa es la que el
+   trazo para medir el area, asi que gana. Esto la APORTA, no la pisa. */
+function _aivAreaDeA4C() {
+  try {
+    const u = _aivUbicar('a4c');
+    return u ? _aivAreaCm2(u.t) : null;
+  } catch (e) { return null; }
+}
+window._aivAreaDeA4C = _aivAreaDeA4C;
+
 /* El BIPLANO: b_i sale de la otra ventana y L es el MAS LARGO de los dos, la misma regla que
    `_simpCalcular` aplica.
    ⚠️ LOTE 19 - TAREA 4 - ESTE COMENTARIO DECIA «textual de la guia» Y PARA LA AURICULA ES FALSO,
@@ -156175,6 +156216,62 @@ function _aivFilas() {
   return out;
 }
 window._aivFilas = _aivFilas;
+
+/* ══ LOTE 25 - TAREA 3a - EL TACHO DE UNA FILA DEL VOLUMEN DE LA AI ═════════════════════════
+   Borra ESA medida -el contorno de esa ventana- y, si estaba cargada en el informe, la saca de
+   ahi tambien. Con un cartel PROPIO, el mismo molde que el tacho de la biblioteca del lote 24.
+   /!\ PREGUNTA SIEMPRE, no solo cuando esta en el informe, y es una decision: el tacho vive al
+   lado del circulo, a 22 px, y borrar un contorno es irreversible -hay que volver a trazarlo-.
+   Un toque equivocado cuesta un trazado. Falla hacia PREGUNTAR, que es el criterio con el que el
+   lote 24 puso el tacho de la biblioteca. Lo que cambia con el informe es lo que la pregunta
+   DICE: ahi avisa que el numero tambien sale del informe.
+   /!\ Y NO REIMPLEMENTA EL BORRADO: el contorno lo borra `medAivRehacer`, que es el dueño que ya
+   existe -y que ademas repinta la otra vista-, y el campo lo borra `_medAppBorrar`, el mismo que
+   usa el circulo en verde. Con un borrado propio, el dia que uno de los dos cambie el tacho
+   quedaria haciendo otra cosa.
+   /!\ LOS BOTONES ACTUALES NO SE TOCAN: «Listo» y «Rehacer» quedan como estan, que es la orden
+   literal. «Rehacer» actua sobre la ventana ACTIVA y no saca nada del informe; el tacho actua
+   sobre la fila que se toca y si lo saca. Son dos gestos distintos. */
+async function medAivBorrarFila(k) {
+  try {
+    if (!_aiv || !k) return;
+    const W = _SIMP_VISTAS.filter(x => x.k === k)[0];
+    if (!W) return;
+    const u = _aivUbicar(k);
+    if (!u) return;
+    const ml = _aivVolMono(u.t);
+    const campo = 'aiv.' + k;
+    /* Esta en el informe? Se le pregunta al MISMO dueño que pinta el circulo, para que la
+       pregunta y el color no puedan discrepar sobre la misma fila. */
+    let enInforme = false;
+    try {
+      const e = (typeof _medCircEstado === 'function') ? _medCircEstado(campo, ml) : null;
+      enInforme = !!(e && e.ok && e.app != null);
+    } catch (e) { enInforme = false; }
+    const lineas = ['Se borra el contorno de la ' + W.rot + ' y su volumen. Para tenerlo otra vez ' +
+                    'hay que volver a trazarlo.'];
+    if (enInforme) lineas.push('Ese volumen está cargado en el informe: también sale de ahí.');
+    /* La otra ventana no se toca, y se dice: es lo que distingue este gesto de «Limpiar». */
+    const otra = _SIMP_VISTAS.filter(x => x.k !== k && !!_aivUbicar(x.k))[0];
+    if (otra) lineas.push('La ' + otra.rot + ' no se toca.');
+    let ok = true;
+    try {
+      if (typeof preguntaProp === 'function')
+        ok = await preguntaProp('¿Borrar la medida de la ' + W.rot + '?', lineas,
+                                'Sí, borrar', 'btn-danger');
+    } catch (x) { ok = false; }
+    if (!ok) return;
+    /* El campo PRIMERO: si se borra el contorno antes, `_medCircEstado` ya no tiene con que
+       comparar y el borrado del campo se decidiria sobre un estado que ya no existe. */
+    if (enInforme) {
+      try { if (_medAppBorrar(campo) && typeof toast === 'function')
+        toast('🔴 Volumen AI (' + W.rot + ') se borró del informe.'); } catch (e) {}
+    }
+    try { medAivRehacer(k); } catch (e) {}
+    try { if (typeof _medCircRefrescar === 'function') _medCircRefrescar(); } catch (e) {}
+  } catch (e) {}
+}
+window.medAivBorrarFila = medAivBorrarFila;
 
 /* == EL PANEL GUIA DE CADA VISTA: la ventana y la instruccion ============================== */
 function _aivPanel() {
@@ -156231,7 +156328,18 @@ function _aivPanel() {
       ' title="' + escHtml('Borra el contorno de la ' + W.rot + '. La otra ventana no se toca.') + '"' +
       ' style="min-height:44px;padding:4px 12px;font-size:11.5px;">Rehacer</button>'
     : '';
-  const avisos =
+  /* ══ LOTE 25 - TAREA 3b - EL MISMO TRAZO DA EL AREA, Y SE DICE DONDE ════════════════════
+     Sin esta linea el medico mide el volumen y gana un area sin enterarse. Dice el numero, de
+     que ventana sale y donde esta su fila — y NO promete que este en el informe: eso lo dice el
+     color de su circulo, en la fila. Sale solo con la A4C medida, que es la unica que aporta. */
+  const areaA4 = (function () {
+    try { return (typeof _aivAreaDeA4C === 'function') ? _aivAreaDeA4C() : null; } catch (e) { return null; }
+  })();
+  const lineaArea = (areaA4 == null) ? ''
+    : '<div style="font-size:10px;color:var(--text2);margin-top:4px;line-height:1.45;">' +
+      'El mismo trazo de la A4C da el <b>área de la AI: ' + areaA4.toFixed(2) + ' cm²</b>. ' +
+      'Su fila está en la herramienta «Área», con su círculo.</div>';
+  const avisos = lineaArea +
     (_aiv.avisoCuadro
       ? '<div style="font-size:10px;color:#fbbf24;margin-top:4px;line-height:1.45;">' +
         'Cambiaste de cuadro. Lo confirmado sigue contando; el trazado sin confirmar se descartó.</div>'
@@ -156253,7 +156361,7 @@ function _aivPanel() {
 try {
   document.addEventListener('click', function (ev) {
     const t = ev.target && ev.target.closest
-      ? ev.target.closest('[data-aiv-vent],[data-aiv-listo],[data-aiv-rehacer]') : null;
+      ? ev.target.closest('[data-aiv-vent],[data-aiv-listo],[data-aiv-rehacer],[data-aiv-borrar]') : null;
     if (!t) return;
     ev.preventDefault(); ev.stopPropagation();
     /* La vista es la que tiene ESTE nodo en su panel. `_medEl` no sirve aca -estos controles no
@@ -156271,6 +156379,9 @@ try {
       if (!_aiv) return;
       if (t.hasAttribute('data-aiv-listo')) { medAivConfirmar(); return; }
       if (t.hasAttribute('data-aiv-rehacer')) { medAivRehacer(t.getAttribute('data-aiv-rehacer')); return; }
+      /* LOTE 25 - TAREA 3a: el tacho de una fila. Va por el MISMO oyente delegado que los otros
+         tres controles de la AI, que es el unico que este modulo tiene. */
+      if (t.hasAttribute('data-aiv-borrar')) { medAivBorrarFila(t.getAttribute('data-aiv-borrar')); return; }
       medAivVentana(t.getAttribute('data-aiv-vent'));
     });
   }, true);
@@ -156354,13 +156465,24 @@ function _aivTablaHTML(soloPfx) {
        campos nuevos, asi que lo decide Maicol. */
     const circ = (typeof _medCircHTML === 'function') ? _medCircHTML(ck, f.ml) : '';
     const nota = (typeof _medCircNota === 'function') ? _medCircNota(ck, f.ml) : '';
+    /* LOTE 25 - TAREA 3a: el tacho, SOLO en las filas de una ventana. La del biplano no lleva
+       —no hay un contorno «del biplano» que borrar: sale de los dos— y su celda queda igual.
+       Reusa `med-fbot`, que ya trae el area tactil de 44 px medida con su `::after` absoluto, asi
+       que la fila sigue midiendo lo mismo y dos filas seguidas no se encimAN. El oyente es
+       DELEGADO por `data-aiv-borrar`: esta tabla se repinta entera en cada gesto. */
+    const tacho = f.mono
+      ? '<button type="button" class="med-fbot" data-aiv-borrar="' + escHtml(f.k || '') + '"' +
+        ' title="' + escHtml('Borra la medida de la ' + f.rot + '. Pregunta antes.') + '"' +
+        ' aria-label="' + escHtml('Borrar la medida de la ' + f.rot) + '"' +
+        ' style="color:#f05454;">🗑</button>'
+      : '';
     return '<tr' + (f.mono ? '' : ' style="border-top:1px solid var(--border);"') +
       (it ? ' style="font-style:italic;color:var(--text2);"' : '') + '>' +
       '<td style="padding:2px 6px;' + (f.mono ? '' : 'font-weight:700;') + '">' +
         f.rot + (it ? ' · parcial' : '') + '</td>' +
       cel(num(f.ml), !f.mono, it) +
       (hayBsa ? cel(num(idx), !f.mono, it) : '') +
-      '<td style="padding:2px 6px;white-space:nowrap;">' + circ + nota + '</td>' +
+      '<td style="padding:2px 6px;white-space:nowrap;">' + circ + tacho + nota + '</td>' +
     '</tr>';
   }).join('');
   const B = _aivVolBi();
@@ -161458,6 +161580,23 @@ function _medEstado() {
       if (a && a.cm2 != null && a.est) porEst[a.est] = a.cm2;
       else if (a && a.cm2 != null) sueltas++;
     });
+    /* ══ LOTE 25 - TAREA 3b - EL TRAZO DEL VOLUMEN DE LA AI APORTA SU AREA ═══════════════════
+       /!\ APORTA Y NO PISA: entra SOLO si el medico no trazo un area de la AI con el gesto de
+       Area, que es la que el trazo PARA medir el area. Si la trazó, gana la suya.
+       /!\ Y NO SE ESCRIBE SOLA EN NINGUN CAMPO: lo unico que hace es poblar la FILA, cuyo
+       circulo nace ROJO. El unico camino al informe es que el medico lo toque, igual que las
+       otras treinta y tres filas del visor — decision del medico del 06/12/2026, y la razon esta
+       medida: `ai_area` se llama «Area AI (cm²)», es GENERICO -sin ventana declarada- y lo leen
+       `calcAI`, el PDF, la columna del Excel, el importador XML del ecografo, Referencias y
+       `calcIM_ESC`, que lo usa para el cociente jet/AI, que es un VOTO de `im_grado`. O sea que
+       un area escrita sola ahi no solo saldria mal rotulada: votaria la severidad de una
+       valvulopatia. Es la PARADA del lote 17 y el L22-l otra vez, y por eso va por el circulo. */
+    try {
+      if (porEst[_MED_EST_AI] == null && typeof _aivAreaDeA4C === 'function') {
+        const aA4 = _aivAreaDeA4C();
+        if (aA4 != null) porEst[_MED_EST_AI] = aA4;
+      }
+    } catch (e) {}
     /* ══ LOTE 22 - TAREA 3 - LAS CUATRO AREAS, EN UNA TABLA Y CON SU CIRCULO ══════════════════
        /!\ ERAN DOS LINEAS Y UNA TABLA, Y AHORA ES UNA SOLA TABLA. Las dos auriculas se publicaban
        como dos renglones de texto —«Area de AI … 18,40 cm²»— y el VD en una tabla aparte con su
