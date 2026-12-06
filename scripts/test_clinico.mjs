@@ -175359,11 +175359,17 @@ caso('TC-1136', 'Lote 24 (TAREA 3): un cine que llego con UN solo cuadro saca su
           .map(n => String(n.textContent || ''));
         const conAviso = pies.filter(t2 => t2.indexOf('revisá el ecógrafo') > -1).length;
         const minis = cuerpo.querySelectorAll('[data-clnk-prev-caja] img').length;
+        /* ⚠️ LA MINIATURA DE *ESA* CELDA, Y NO «alguna»: lo destapo el barrido con la mutacion
+           23, que le pone un continue a esta rama y sobrevivia porque las OTRAS dos celdas
+           -- la fija y el cine de tres -- igual dibujan la suya. */
+        const celda1c = cuerpo.querySelector('[data-clnk-cine-1cuadro]');
+        const miniDeEsa = !!(celda1c && celda1c.querySelector('[data-clnk-prev-caja] img'));
         ex.push(['(C1) una sola celda queda marcada y su pie lo dice',
           abrio === true && marcadas === 1 && conAviso === 1,
           'abrio=' + abrio + ' marcadas=' + marcadas + ' conAviso=' + conAviso + ' pies=' + JSON.stringify(pies)]);
-        ex.push(['(C2) y NO bloquea la vista previa: ese cuadro se ve, que es la mitad que no hay que perder',
-          minis >= 1, 'miniaturas=' + minis]);
+        ex.push(['(C2) y NO bloquea la vista previa: ESA celda dibuja su miniatura, que es la mitad que no hay que perder',
+          minis >= 1 && miniDeEsa === true,
+          'miniaturas=' + minis + ' laDeEsaCelda=' + miniDeEsa]);
       } else {
         ex.push(['(C0) DENOMINADOR: este arbol trae la vista previa por filas', false, 'falta clnkVistaPreviaDe']);
       }
@@ -175470,9 +175476,14 @@ caso('TC-1135', 'Lote 24 (TAREA 2): los dos botones «Visor abierto» no se ven 
       R.cXFijoAria = fx ? (fx.getAttribute('aria-label') || '') : 'NO HAY';
       R.cSolape = (f && fx) ? (() => { const a = fx.getBoundingClientRect(), b = f.getBoundingClientRect();
         return Math.round(Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left))); })() : -1;
-      ex.push(['(C2) el flotante trae la suya, pegada a su izquierda y sin solaparlo ni un pixel',
-        !!fx && vis(fx) && R.cXFijoAria === 'Cerrar visor' && R.cSolape === 0,
-        'equis=' + !!fx && ' aria=' + R.cXFijoAria + ' solape=' + R.cSolape]);
+      /* ⚠️ Y QUE NO SEA DESCENDIENTE DEL BOTON, que es la invariante que L24-e declara y que
+         NINGUNA condicion medía: lo destapo el barrido con la mutacion 16. Un button dentro de
+         otro es marcado invalido -- el navegador lo reparenta al parsear -- y por la API del DOM
+         se puede armar igual, asi que hace falta decirlo. */
+      R.cXHija = !!(fx && f && f.contains(fx));
+      ex.push(['(C2) el flotante trae la suya, HERMANA y no hija, pegada a su izquierda y sin solaparlo ni un pixel',
+        !!fx && vis(fx) && R.cXFijoAria === 'Cerrar visor' && R.cSolape === 0 && R.cXHija === false,
+        'equis=' + !!fx + ' aria=' + R.cXFijoAria + ' solape=' + R.cSolape + ' esHija=' + R.cXHija]);
 
       /* ══ (D) CON MEDICIONES PREGUNTA, Y «CANCELAR» NO DESCARTA NADA ═════════════════════ */
       cineVolver(); await esp(320);
@@ -175671,7 +175682,20 @@ caso('TC-1134', 'Lote 24 (TAREA 1): el control que ELIMINA una imagen de la bibl
       R.dClase = bx ? String(bx.className || '') : '';
       R.dTitle = bx ? (bx.getAttribute('title') || '') : '';
       R.dBgX = bx ? getComputedStyle(bx).backgroundColor : '';
-      R.dBgT = tac ? getComputedStyle(tac).backgroundColor : '';
+      /* ⚠️ EL ROJO SE MIDE DE UNA REFERENCIA FRESCA Y NO DEL TACHO, Y LO DESTAPO EL BARRIDO. La
+         mutacion 05 -- que le devuelve el fondo rojo a esta equis -- SOBREVIVIA: el fondo del
+         tacho se leia de un nodo que imgRender pudo haber sacado del documento, y
+         getComputedStyle sobre un nodo suelto devuelve cadenas VACIAS, asi que la comparacion
+         daba distinto siempre. Se arma un elemento al vuelo con el mismo color que el tacho usa
+         y se lo mide: independiente del tema y de si el tacho sigue vivo. */
+      R.dBgT = (() => {
+        const t = document.createElement('div');
+        t.style.cssText = 'position:absolute;left:-9999px;background:var(--red);';
+        document.body.appendChild(t);
+        const c = getComputedStyle(t).backgroundColor;
+        t.parentNode.removeChild(t);
+        return c;
+      })();
       R.dGlifo = bx ? (bx.textContent || '').trim() : '';
       ex.push(['(D1) la de arriba sigue siendo una ✕, es CHICA, su fondo NO es el rojo del tacho y su titulo dice que solo la saca del PDF',
         R.dGlifo === '✕' && R.dClase.indexOf('img-pdf-x') >= 0 && R.dBgX !== R.dBgT &&

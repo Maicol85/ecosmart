@@ -5622,6 +5622,62 @@ nombraba el momento del paso 2 y se corrige; cada paso dice qué cuadro buscar y
 
 ---
 
+## Lote 21 (2026-12-01/02) — el cine que llegó completo y no se puede reproducir
+
+⚠️ **ESTE BLOQUE LO ESCRIBIÓ EL LOTE 24 (TAREA 7) Y NO LA TANDA QUE LO CORRIÓ.** El índice de este
+archivo saltaba del lote 20 al 22 —verificado— y `CLAUDE.md` tampoco lo tenía, que es **L22-m**. Sale
+del renglón de tamaño de `CLAUDE.md`, de las diez entradas **L21-a** a **L21-j** de
+`docs/PENDIENTES.md` y de las declaraciones del propio código; **no de memoria**. El relato de su
+verificación —suite, barrido y celular— **no quedó escrito en ninguna parte y sigue sin estar**.
+
+**Línea base:** `6ccc86f`. **Sello** `v20261202-0021`, md5 `7653aa17`, **200.958** líneas.
+**Qué cierra:** el **pedido 3** del handoff del contrato 1.5 de CeiboLink (§Q3 y §Q4) más la mitad
+del pedido 4 que ese pedido acota.
+
+**De dónde sale:** la prueba del **30/11/2026** en el hospital con un SonoScape E2. El cine llegó
+**entero** y se vio como **un cuadro quieto**, sin un solo aviso: el médico apretaba play y no
+pasaba nada. Medido antes de tocar nada: EcoSmart **no miraba ninguno** de los cinco campos que §Q3
+agrega —cero apariciones de `se_puede_reproducir`, `arreglo_disponible`, `sintaxis_nombre` y
+`?reproducible=1` en todo el archivo—, así que lo único que tenía era su tabla `DCMIMG_TS`, que
+recién se consulta **después de bajar el archivo entero**.
+
+**Lo que entró.** `clnkCineNoVa` es el **dueño único de la regla**, consultado por los tres lugares
+que lo necesitan —la celda de la tira, el camino de abrir una imagen de la vista previa y el
+cartel—. Las tres comparaciones son **estrictas** y es lo que sostiene la compatibilidad:
+`se_puede_reproducir === false` —contra un puente 1.4.0 el campo no viene—, `arreglo_disponible ===
+true` —un puente que no lo informa no promete un arreglo, y un botón que no hace nada es peor que no
+tenerlo— y `cuadros > 1`, porque con un cuadro no hay cine que convertir. `_clnkCineFmtNombre`
+prefiere el nombre del puente y cae a `DCMIMG_TS` cuando `sintaxis_nombre` **es el UID**.
+`clnkCineTexto` es el dueño único del texto: **describe y no indica**. «🔄 Convertir para ver» pide
+el cine convertido con el parámetro de §Q4 y **nunca se dispara sola**.
+
+**Los dos pesos son los de ESTE archivo** y no el ejemplo del pedido (**L21-d**): «de 17,3 MB a unos
+60,0 MB» con el factor **3,47** que §Q4 publica (18.121.650 → 62.915.538 bytes). Sin `bytes` sale el
+ejemplo literal.
+
+⚠️ **Los dos encabezados de §Q4 no llegan al JavaScript, y es del lado del conector** (**L21-a**):
+`fetch` sólo expone los siete encabezados seguros salvo que el servidor liste los demás en
+`Access-Control-Expose-Headers`, y el contrato no lo tiene. Lo que sostiene todo hoy es la **segunda**
+puerta de `clnkCineConvertir` —lo que el archivo **es**, por `_dcmImgLeer`—: con la conversión
+fallada el cartel vuelve diciendo que lo que llegó sigue comprimido y **no se abre ningún visor con
+un cuadro quieto**.
+
+**El diff** son **241 líneas agregadas y 4 quitadas**, de las que **144 son código de verdad**, con
+cero `innerHTML`, `eval(`, `new Function`, `localStorage` y `fetch(` directos nuevos, cero `<input>`,
+`<select>` y `<textarea>` nuevos y **cero ids nuevos**: lo único nuevo es un atributo,
+`data-clnk-cine-nova`. **Cero cortes clínicos, cero umbrales y cero fórmulas.**
+
+**Cobertura:** TC-1112 a TC-1118.
+
+**Lo que falta de verdad** (**L21-b**): todo se midió contra el conector falso con DICOM
+**sintéticos**, sin un dato de ningún paciente. No está probado contra el ecógrafo que un cine real
+de 80 cuadros llegue con esos cinco campos, que `?reproducible=1` devuelva los 62.915.538 bytes —la
+espera está en **300 s** y no se midió contra 60 MB—, que el convertido **se reproduzca**, ni que el
+factor 3,47 valga para otro equipo.
+
+**Lo declarado:** `docs/PENDIENTES.md` → **L21-a** a **L21-j** —con L21-c y L21-d cerradas por el
+lote 24, L21-e por el lote 23 y L21-f en parte por el lote 24—.
+
 ## Lote 22 (2026-12-02) — el Simpson LEAN, el volumen de la AI y los treinta y tres pares declarados
 
 Sello **`v20261202-0229`**, md5 **`d085e9a4`**, **201.611** líneas. Línea base **`d71119c`** (cierre
@@ -5725,3 +5781,53 @@ globos (173 → **177**), los dos cayendo también contra la base.
 `docs/mapa/l23-datos-ecografo-comprobacion.md`; las fichas, en `docs/mapa/tests-fichas-1127.md`;
 los pasos de prueba contra el puente real, en `docs/GUIA_PRUEBA_L23.md`; la sonda, en
 `scripts/_probe_l23.mjs` con su cuerpo aparte; el barrido, en `scripts/_mut_l23.py`.
+
+## Lote 24 (2026-12-05) — el tacho, un solo botón «Visor abierto», el cine de un cuadro y la aurícula
+
+**Línea base:** `8dc59fc`, el cierre del lote 23 y a la vez `origin/main`. **Sello**
+`v20261205-2328`, md5 `d751bfc1`, **202.579** líneas. SIETE tareas y OCHO commits. **Sin push.**
+
+**TAREA 1 — la ✕ de la biblioteca abría el visor, y tenía DOS causas.** Reproducido antes de tocar
+nada a 1190 px con celdas de 130: el **piso táctil global** sin media query le gana a `width:22px`
+—la ✕ medía **44×44**— y la **barra del selector de calidad** la tapaba entera, **92 px de alto
+desde y=11** sobre una celda de 104, ganando por orden de pintado. `elementFromPoint` devolvía el DIV
+de la barra —alcanzable **0 de 8**— y el clic real hacía `medFijaClic → medImagenAbrir → _cineAbrir`.
+Hoy la que **elimina** es un **🗑** con `z-index:3` y la que **saca del PDF** una **✕ chica y gris**,
+con la pastilla en «✓ PDF» / «＋ PDF» (de 80×44 a 41×17). La geometría pasa a tres clases con
+`min-height:0; min-width:0` y el área táctil la extiende un `::after` **sólo en `pointer:coarse`**,
+asimétrico porque la celda es `overflow:hidden` y porque a 90 px las dos áreas de 44 no caben con
+aire. **Medido: 8 de 8 alcanzable, cero solapes a 90, 120 y 180 px, área 45×45, el clic abre el
+cartel y el visor no.** Los dos renglones de ayuda pasan de 162 a 69 y de 398 a 198 caracteres.
+
+**TAREA 2 — un solo botón, y una ✕ que descarta.** «Cerrar» del visor **ocultaba y conservaba**, así
+que **no había ninguna forma visible de cerrarlo de verdad**. `_cineRenglonALaVista()` es el dueño
+único de cuál de los dos se ve, con la condición **en pantalla** y no «existe», más un oyente de
+desplazamiento rebotado a 140 ms. Cada botón trae su **✕ «Cerrar visor»** —**hermana** y no hija, que
+un botón dentro de otro es marcado inválido— y `cineDescartarPedir` pregunta con cartel propio si hay
+algo medido. ⚠️ **«Recargar no saca el botón flotante» NO SE REPRODUCE** (**L24-b**).
+
+**TAREA 3 — el cine de un cuadro.** Se reporta primero qué distingue y qué no: `cuadros` no alcanza
+solo, `tipo` **sí**, `se_puede_reproducir` no sirve y la clase SOP llega tarde. Se implementa la
+firma que la aplicación **puede leer sin adivinar** —`tipo: 'video'` con `cuadros: 1`—, con el texto
+del médico en un dueño único, en el mismo lugar y estilo que el otro cartel y **sin** botón de
+convertir. La celda lo dice y **no bloquea** la vista previa. ⚠️ **Con `tipo: 'imagen'` la aplicación
+no puede distinguirlo de una fija** (**L24-c**).
+
+**TAREA 4 — el único corte clínico que se mueve.** El volumen **biplano de la aurícula** pasa al eje
+**más CORTO** (Tabla 11 de Lang 2015, hoja 27 / folio 27); el **ventrículo** no se toca. El biplano
+baja un **5,61 %** y **todo indexado que con el eje largo cayera entre 34,00 y 36,02 ml/m² pasa de
+«levemente dilatada» a «de dimensiones normales»**. Cierra **L19-d**.
+
+**TAREA 6 — L20-k cerrado.** La causa de TC-249 se aisló: el valor **sí** entraba pero el cajón
+estaba vacío porque el visor estaba **cerrado de verdad y no oculto**. El bloque repone las tres
+precondiciones que el de al lado ya reponía. **El producto no se tocó.** ⚠️ **TC-190, TC-191 y
+TC-196 no se pudieron diagnosticar: falta el pendrive** (**L24-d**).
+
+**Cobertura:** TC-1134 a TC-1136, los tres cayendo 0/3 contra la base; **ocho** casos adaptados,
+cinco con su condición invertida.
+
+**Lo declarado:** `docs/PENDIENTES.md` → **L24-a** a **L24-f**, con **doce** entradas cerradas. El
+mapa, en `docs/mapa/l24-tacho-visor-cine-auricula.md`; las fichas, en
+`docs/mapa/tests-fichas-1134.md`; la fuente, en `docs/fuentes/FUENTES.md` → «El lote 24»; los pasos
+de prueba, en `docs/GUIA_PRUEBA_L24.md`; el barrido, en `scripts/_mut_l24.py`.
+

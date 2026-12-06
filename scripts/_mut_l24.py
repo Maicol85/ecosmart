@@ -75,10 +75,17 @@ MUT = [
  ('06 el titulo de la equis de arriba deja de decir que la imagen queda en la biblioteca', 'TC-1134',
   """    x.title = 'Sólo la saca del PDF. Queda en la biblioteca.';""",
   """    x.title = 'Sacar del PDF';"""),
- ('07 DE MAS: la equis de arriba pasa a preguntar, como si borrara', 'TC-992',
-  """    x.setAttribute('data-pdf-quitar', String(idx));""",
-  """    x.setAttribute('data-pdf-quitar', String(idx));
-    x.addEventListener('click', function () { try { borrConfirmar('x', ['x'], 'x'); } catch (e) {} });"""),
+ # ⚠️ LA 07 ESTABA MAL ESCRITA Y EL BARRIDO LO DIJO: colgaba un oyente del PROPIO boton, en fase
+ # de burbuja, y el oyente DELEGADO de `_imgPdfCablear` corre en CAPTURA y hace
+ # `stopPropagation()`, asi que ese oyente no podia dispararse NUNCA -- una mutacion que no
+ # cambia la conducta no prueba nada --. Hoy ataca el manejador delegado, que es por donde el
+ # clic del medico entra de verdad.
+ ('07 DE MAS: la equis de arriba pasa a preguntar, como si borrara', 'TC-1134',
+  """    const i = parseInt(b.getAttribute('data-pdf-quitar'), 10);
+    if (isFinite(i) && typeof infMinQuitarCaptura === 'function') infMinQuitarCaptura(i);""",
+  """    const i = parseInt(b.getAttribute('data-pdf-quitar'), 10);
+    try { borrConfirmar('x', ['x'], 'x'); } catch (e) {}
+    if (isFinite(i) && typeof infMinQuitarCaptura === 'function') infMinQuitarCaptura(i);"""),
 
  # == TAREA 2 - un solo boton y la equis que descarta ==========================================
  ('08 el flotante vuelve a mostrarse con el renglon a la vista: los dos a la vez', 'TC-1135',
