@@ -22436,3 +22436,95 @@ preguntar.
 
 **Lo que queda para el médico**, si le molesta: el día que quiera que no pregunte con todo ya
 cargado, el lugar es ese predicado y el insumo es `_medCircEstado`.
+
+---
+
+# Lote 25 (2026-12-06) — lo declarado
+
+Sello **`v20261206-1107`**, md5 **`bab67263`**, **203.006** líneas. Línea base **`6e23abc`**.
+
+### L25-a · El área de la AI se APORTA, no se escribe sola — y el motivo es un voto clínico
+
+La TAREA 3b se implementó, con la decisión del médico del 06/12/2026: el área del mismo trazo de la
+A4C **aparece como fila con su círculo ROJO** y **nunca** escribe el campo sola.
+
+**Y el motivo lo encontró el reporte previo, no el pedido**: `ai_area` se llama «Área AI (cm²)», es
+**genérico**, y lo lee **`calcIM_ESC`** para el cociente jet/AI, que es un **voto de `im_grado`**.
+Un área escrita sola ahí **votaría la severidad de una valvulopatía sin que nadie la aprobara** —
+la **PARADA del lote 17** y el **L22-l** otra vez.
+
+**Lo que queda para el médico**: si algún día quiere que se escriba sola, el lugar es
+`_aivAreaDeA4C` y lo que hay que resolver antes es que ese campo no vote `im_grado` sin su
+consentimiento.
+
+### L25-b · TC-1121 (C1) es PREEXISTENTE, y está medido en los dos árboles
+
+Esa condición —«2D aorta: el cayado y la torácica descendente llevan círculo»— falla con
+`circ=gen.fc` **en el árbol vivo y en `6e23abc`**, con el **mismo** archivo de casos y sólo el
+`index.html` distinto. **No es de esta tanda.**
+
+**La causa probable, sin tocar**: el caso llama **`d2Modo('ao')` a secas**, y esa función es un
+**toggle** — sobre un cajón que ya está en `'ao'` lo **apaga**, así que el cajón 2D no se dibuja y
+lo único que queda a la vista es la fila de FC del cajón Doppler. Es el **mismo** defecto que esta
+tanda arregló en sus propios casos (TC-1140 y TC-1141, que pasaban solos y fallaban detrás de
+TC-250).
+
+**No se tocó**, porque la orden no manda arreglar casos ajenos preexistentes y porque hacerlo sin
+necesidad agrega riesgo a una tanda ya larga. **Lo que falta medirle**: si pasa en su **lote**, que
+es lo que lo distinguiría entre «sensibilidad de lote» y «rojo aislado preexistente».
+
+### L25-c · Las OCHO filas de cero decimales se quedan así, con su motivo por fila
+
+⚠️ **Y ESTO CORRIGE LA AFIRMACIÓN DEL COMMIT DE LA TAREA 5 (`7fa499c`), que decía «cero filas de
+cero decimales en los dos cajones»**: eso se midió sobre **quince** filas sembradas. Con **todos**
+los campos de los dos cajones son **57** filas con valor, y **ocho** son de cero decimales.
+
+| fila | par | qué es |
+|---|---|---|
+| `ao.pht` · `mit.pht` · `mit.triv` · `mit.tde` · `tri.trivTdi` · `tri.thpVt` · `pul.tap` | `ia_pht` `thp` `triv` `tde` `dt_triv` `et_thp` **`tvia`** | **tiempos en ms** |
+| `mit.vmaxAlias` | `pisa_val` | **velocidad** (cm/s) |
+
+**Las siete de tiempo**: el entero **es** la forma correcta y la que todo ecógrafo publica, y **el
+TAP es el caso del médico** — él pidió que pase **160**, no 159,6.
+
+**La octava es la única que entra a un cálculo clínico posterior**, el EROA por PISA, y el impacto
+está **medido** en `FUENTES.md` → «El lote 25»: medio cm/s mueve el EROA **1,07 a 1,32 %** y **no
+cruza** ninguno de los dos cortes de la IM (0,20 y 0,40 cm²) en las cuatro escenas probadas.
+
+**Lo que queda para el médico**: si quiere que `pisa_val` reciba el valor sin redondear, la entrada
+es `_MED_DEC_FIJOS` —una línea— y el precio es que la celda y el campo dejen de coincidir, o sea
+que el círculo de esa fila vuelva a quedar rojo con el valor cargado.
+
+### L25-d · El campo `tri.pvc` se conserva en el estado y nadie lo lee
+
+Con el selector retirado, ese campo se queda en su valor por omisión —**10**— para siempre. **Se
+conserva a propósito**: está en los registros que el médico ya tiene guardados, y quitarlo del
+estado haría que un registro viejo se leyera distinto. La ganancia de quitarlo es cero.
+
+**Lo que sí se corrigió**: la **meta del guardado** publicaba ese campo, así que un registro habría
+dicho «PVC 10» mientras la PSAP de la imagen salió con otra presión. Hoy publica `m.pmad` y
+`m.pmadFuente`, del **mismo** dueño que la fila.
+
+### L25-e · A 1190 px la aplicación muestra UNA vista por vez, y el corte es 1369 px
+
+Medido barriendo la ventana: el corte de dos vistas es **1369 px**. A **1190** —el ancho del
+médico— la columna de medidas mide **380 px** y a **390** mide **328**, y **la tabla entra en las
+dos** sin apretar la tipografía ni sacar una columna, que es lo que el punto 1e manda medir antes
+de diseñar.
+
+⚠️ **La primera medición dio 558 px y era FALSA**: forzaba `flex-direction:row !important` para ver
+las dos vistas, y eso reparte el ancho de otra forma.
+
+### L25-f · El tacho pregunta SIEMPRE, también sin el volumen en el informe
+
+Es una decisión y no un descuido: el tacho vive **al lado del círculo, a 22 px**, y borrar un
+contorno es **irreversible**. **Falla hacia preguntar.** Lo que cambia con el informe es **lo que
+la pregunta dice**.
+
+### L25-g · Lo que esta tanda NO pudo verificar
+
+- **El pendrive `DISK_IMG` no estaba montado**, así que los **dieciocho** casos que dependen de él
+  —TC-181 a TC-197 y TC-1004— **no prueban nada** en esta corrida y **no son cobertura**. Ninguna
+  de las cinco tareas toca ese camino.
+- **El gesto a mano en el navegador del médico**: lo verificado es por CDP en el Chrome del
+  sistema. Los pasos están en `docs/GUIA_PRUEBA_L25.md`.

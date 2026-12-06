@@ -13424,3 +13424,104 @@ desde la 1.3, y no se tocó—.
 del panel de Evidencia ni de Referencias. Los cuatro textos nuevos viven en el **registro de globos**
 (`VINFO`, que pasa de **173** a **177** entradas) y **ninguno** de los cuatro tiene entrada en
 Referencias ni publica un folio.
+
+---
+
+# El lote 25 (2026-12-06) — los dos reportes previos, leídos antes de implementar
+
+Sello **`v20261206-1107`**, md5 **`bab67263`**. Las dos tareas con reporte previo —la **3b** y la
+**4**— se leyeron en la fuente **antes** de escribir una línea, y las dos reglas de folio se
+comprobaron en el **pie o el encabezado impreso** de varias hojas, no deducidas de dos.
+
+## El reporte previo de la TAREA 3b — qué área de la AI se reporta, y de qué ventana
+
+**Lo que la orden mandaba verificar**: qué área auricular izquierda corresponde reportar y desde
+qué ventana, y **si el área del contorno del método de los discos es comparable a la planimetrada**.
+
+| fuente | regla de folio | qué dice, textual |
+|---|---|---|
+| **Lang y cols., ASE/EACVI 2015**, original **inglés**, §9.1, **folio 25** | `folio = hoja`, comprobado en el pie impreso de las hojas **1, 21, 25 y 27** | el contorno de la AI **excluye** las venas pulmonares y la orejuela y **cierra en el plano del anillo mitral** |
+| **Lang y cols. 2005**, **folio 1455** | `folio = hoja + 1439`, comprobado en el pie de las hojas **16 y 17** | en el *area-length*: «A1 and A2 represent the **maximal planimetered LA area** acquired from the apical 4- and 2-chamber views», y «can be computed from a single plane, **typically the apical 4-chamber**» |
+
+**Conclusión del reporte, y por eso 3b SÍ se implementó**: las **tres** reglas del contorno de la
+AI —venas pulmonares afuera, orejuela afuera, cierre en el plano mitral— valen para **toda**
+medición de la AI, así que **el contorno del método de los discos ES el que se planimetra**. Y la
+ventana que se publica es la **A4C**, que es la que la fuente de 2005 nombra como la típica para el
+cálculo de un solo plano.
+
+⚠️ **Y LO QUE EL REPORTE PREVIO ENCONTRÓ, QUE NO ESTABA EN EL PEDIDO**: el campo `ai_area` se llama
+«Área AI (cm²)», es **genérico**, y lo lee **`calcIM_ESC`** para el cociente jet/AI, que es un
+**VOTO de `im_grado`**. Un área escrita sola ahí **votaría la severidad de una valvulopatía** — la
+**PARADA del lote 17** y el **L22-l** otra vez. Por eso el área **se APORTA** como fila con su
+círculo **ROJO** y **no se escribe sola**: el único camino es que el médico toque el círculo.
+**Y aporta sólo si no hay un área trazada con el gesto de Área, que gana.**
+
+**Medido**: el área de la A4C da **43,71 cm²**, **idéntica** a `_medAreaCm2` sobre los mismos
+puntos —un solo dueño, cero fórmulas nuevas—; `ai_area` queda **VACÍO**; la fila sale «Área de AI
+43.71 cm² medida» con el círculo en `aria-pressed=false`; y con un área trazada a mano (21,02)
+**gana la trazada** y el aporte no la pisa.
+
+## El reporte previo de la TAREA 4 — la PVC del visor
+
+**(1) Qué hacía el visor hasta esta tanda.** `E.tri.pvc` nacía en **10** y el médico elegía a dedo
+entre **5 / 10 / 15**; `R.psap = gradIt + T.pvc`, y **el comentario del propio código ya declaraba
+que podía diferir del informe**.
+
+**(2) La función de la app y sus valores.** **`pmadEstimar(diam, col)`**, con **3 / 8 / 15 mmHg** y
+el corte en **`VCI_DIAM_DILATADA_MIN` = 21 mm**, normal `<=`. **ASE 2025, folio 160.** `hemo_pvc`
+es de **solo lectura**.
+
+**(3) Qué dependía del selector retirado.** `dopPVC`, su atributo `data-dop-pvc`, la rama del
+oyente delegado y las **tres** excepciones de `pvc` en `_dopLimpiarGrupo`, `_dopValvConDatos` y
+`_dopHayValores`.
+
+⚠️ **Y DOS DE LOS TRES VALORES DEL SELECTOR NO EXISTÍAN EN NINGUNA TABLA DE ESTA APLICACIÓN**:
+ofrecía **5 / 10 / 15** y la app asigna **3 / 8 / 15**. El **10** por omisión tampoco.
+
+⚠️ **LO QUE CUESTA, DECLARADO**: hasta esta tanda la PSAP del visor **siempre** existía. Sin VCI en
+ninguno de los dos lados **ya no se publica** — medido: con el selector daba **50,2 mmHg** con una
+presión elegida a dedo, y con la VCI real del mismo estudio la app estima **3**, o sea **43**.
+**Siete mmHg sobre el mismo paciente.**
+
+**Medido después**: cero botones de PVC y cero texto «PVC estimada»; `dopPVC` **undefined**; los
+**seis** pares de la tabla de `pmadEstimar` exactos (19/>50=3, 19/<50=8, 21/>50=3, 21/<50=8,
+25/>50=8, 25/<50=15); sin insumos **no hay PmAD ni PSAP**; con la VCI del visor «PSAP (PmAD 3
+provisoria) 43», con el 3 **idéntico** al de `pmadEstimar`; con la VCI en el formulario «PSAP (PmAD
+15) 55» y **el informe manda** aunque el visor tenga otra.
+
+**Y LA MITAD QUE IMPORTA**: con la misma VRT (3,17) sembrada en los dos lados, el visor publica
+**55** y `psap_calc` del informe publica **«55»** — **IGUALES**, que es lo que la orden pide con
+esas palabras.
+
+⚠️ **UN DESCARGO AFIRMABA LO CONTRARIO DE LO CONSEGUIDO, Y MI PROPIA VERIFICACIÓN NO LO VIO.** El
+commit de la TAREA 4 declara «los dos descargos siguen saliendo con el rótulo nuevo — verificado»:
+verifiqué que **salieran**, no que **dijeran la verdad**. El segundo decía «La PVC de esta tabla **la
+elige el médico**; la del informe se estima desde la VCI. **Pueden no coincidir**», y las dos
+mitades son falsas desde esta tanda. **Lo destapó TC-250**, un caso maduro, y no la lectura. Hoy
+describe de dónde sale la PmAD. **El primer descargo NO se toca**: cita la **ESC/ERS 2022** y «PVC»
+es el término de esa fuente, así que cambiarle el vocabulario sería tocar una frase citada.
+
+## El impacto del redondeo de la TAREA 5 en el EROA por PISA, medido
+
+De las **ocho** filas que el visor publica con **cero** decimales, **siete son tiempos en
+milisegundos** —THP, TRIV, TDE y el TAP— donde el entero **es** la forma correcta. **La octava es la
+única que entra a un cálculo clínico posterior**: `mit.vmaxAlias` → `pisa_val`, «Valiasing PISA
+(cm/s)», que alimenta `EROA = 2πr²·Valias/Vmax`.
+
+| Valias crudo | entero | EROA crudo | EROA entero | Δ % | cruza 0,20 | cruza 0,40 |
+|---|---|---|---|---|---|---|
+| 37,4 | 37 | 0,1692 | 0,1674 | **−1,07** | no | no |
+| 37,6 | 38 | 0,1701 | 0,1719 | **+1,06** | no | no |
+| 30,4 | 30 | 0,1375 | 0,1357 | **−1,32** | no | no |
+| 40,4 | 40 | 0,1828 | 0,1810 | **−0,99** | no | no |
+
+Con r = 0,60 cm y Vmax = 500 cm/s. **Ninguna cruza** los dos cortes de la insuficiencia mitral
+(0,20 y 0,40 cm²). **Se queda con la regla general** porque la velocidad de Nyquist se lee de la
+escala de color del ecógrafo **como un entero** y el campo lo tipea el médico así.
+
+## Cambios de evidencia — lote 25
+
+**Ninguno.** Esta tanda **no agrega, no quita y no mueve** una sola cita, nota, clase, nivel, tabla
+ni folio del panel de Evidencia ni de Referencias. Lo único que cambia de texto es **un descargo de
+la imagen del cajón Doppler** —el de la PVC, que afirmaba algo falso— y **no lleva ninguna cita**;
+el otro descargo de esa válvula, que **sí** cita la ESC/ERS 2022, queda **palabra por palabra**.

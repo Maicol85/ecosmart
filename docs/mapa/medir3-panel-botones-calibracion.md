@@ -382,3 +382,14 @@ Tres cosas de este mapa cambiaron en la tanda siguiente, y van acá para que no 
 Y los dos cajones **ya no viven siempre en la columna de la vista A**: se mudan a la ranura de la
 vista que se está midiendo (`_vSlotSync`). El mapa de esa tanda es
 `docs/mapa/medir4a-vistas-cierre.md`.
+
+---
+
+## → El lote 25 (2026-12-06) movió esto
+
+Las tablas del **Simpson** y del **volumen de la AI** pasan a vivir **en la columna de su vista**
+cuando hay **una sola** a la vista, cada fila en la columna de la vista donde se midió; la
+herramienta **Área** deja de mostrar una tabla vacía de entrada; cada fila del volumen de la AI
+gana su **tacho**; la **PmAD** del visor sale del dueño del informe (`pmadEstimar`) y el selector
+de **PVC 5/10/15 se retiró**; y lo que se escribe al informe es **el número que la celda muestra**.
+→ **`docs/mapa/l25-tablas-area-pmad-decimales.md`**

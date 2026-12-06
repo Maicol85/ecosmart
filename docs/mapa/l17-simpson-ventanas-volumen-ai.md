@@ -378,3 +378,14 @@ Las fichas de TC-1134 a TC-1136 están en `docs/mapa/tests-fichas-1134.md`.
 ⚠️ `docs/mapa/tests-punteros-tandas.md` **NO se tocó**: pesa 36.353 B y **ya cruzó** el techo de
 ~35 KB que la regla de `CLAUDE.md` fija. Agregarle un puntero de tres líneas a un archivo que ya lo
 cruzó es exactamente lo que esa regla viene a evitar.
+
+---
+
+## → El lote 25 (2026-12-06) movió esto
+
+Las tablas del **Simpson** y del **volumen de la AI** pasan a vivir **en la columna de su vista**
+cuando hay **una sola** a la vista, cada fila en la columna de la vista donde se midió; la
+herramienta **Área** deja de mostrar una tabla vacía de entrada; cada fila del volumen de la AI
+gana su **tacho**; la **PmAD** del visor sale del dueño del informe (`pmadEstimar`) y el selector
+de **PVC 5/10/15 se retiró**; y lo que se escribe al informe es **el número que la celda muestra**.
+→ **`docs/mapa/l25-tablas-area-pmad-decimales.md`**

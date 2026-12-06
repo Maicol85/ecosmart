@@ -347,3 +347,14 @@ Verificado en una fila **nueva** de clase B —«VD medio»— que es lo que la 
   territorio, conducto, contracción—: sin círculo y **sin crear campos**. **TC-1121 (D2)**.
 - **El strain → app**: sin círculo.
 - **`docs/3d`** y la rama `respaldo-pant32`.
+
+---
+
+## → El lote 25 (2026-12-06) movió esto
+
+Las tablas del **Simpson** y del **volumen de la AI** pasan a vivir **en la columna de su vista**
+cuando hay **una sola** a la vista, cada fila en la columna de la vista donde se midió; la
+herramienta **Área** deja de mostrar una tabla vacía de entrada; cada fila del volumen de la AI
+gana su **tacho**; la **PmAD** del visor sale del dueño del informe (`pmadEstimar`) y el selector
+de **PVC 5/10/15 se retiró**; y lo que se escribe al informe es **el número que la celda muestra**.
+→ **`docs/mapa/l25-tablas-area-pmad-decimales.md`**

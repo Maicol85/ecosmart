@@ -5831,3 +5831,64 @@ mapa, en `docs/mapa/l24-tacho-visor-cine-auricula.md`; las fichas, en
 `docs/mapa/tests-fichas-1134.md`; la fuente, en `docs/fuentes/FUENTES.md` → «El lote 24»; los pasos
 de prueba, en `docs/GUIA_PRUEBA_L24.md`; el barrido, en `scripts/_mut_l24.py`.
 
+
+---
+
+## Lote 25 (2026-12-06) — las tablas en la columna de su vista, el Área sin tabla vacía, el tacho del volumen de la AI, la PmAD de la VCI y el número que se muestra
+
+Sello **`v20261206-1107`**, md5 **`bab67263`**, **203.006** líneas. Línea base **`6e23abc`**, el
+cierre del lote 24. **Cinco tareas con código y dos reportes previos.** Sin push: lo corre Maicol.
+
+**El diff son 544 líneas agregadas y 117 quitadas**, de las que **254 son código de verdad**, 284
+comentario y 6 en blanco — las 544 cierran exacto. **Los nueve patrones en CERO**, contados sobre
+las líneas agregadas: `innerHTML`, `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`,
+`<input>`, `<select>` y `<textarea>`. El único `id="` del diff es `eco-build-sello`, que ya
+existía. **Semgrep 126 WARNING / 0 ERROR**, la línea base exacta.
+
+**TAREA 1 — las tablas de Simpson y del volumen de la AI a la columna de SU vista.** Dos dueños
+nuevos: `_medResVistaUnica()` —«¿hay una sola vista a la vista?»— y `_medResMudar(id)`, que mueve
+el nodo a la ranura de esa vista o lo devuelve al nivel del modal. ⚠️ **La pregunta es «se ve», no
+«existe»**: a **1190 px** la app muestra **una vista por vez** y el corte de dos es **1369 px**,
+medido. ⚠️ **Y el defecto 1c tenía una SEGUNDA puerta**: no se reproduce con dos vistas abiertas
+sino por **`medSimpsonSegundaVista()`** —las dos ventanas en **una** vista—, donde el código tomaba
+`filter(...)[0]`, la **primera**, sin mirar cuál ventana era. **Medido**: columna **380 px** a 1190
+y **328** a 390, con la tabla entrando y **desborde 0** — no hubo que apretar la tipografía.
+
+**TAREA 2 — el Área sin tabla vacía de entrada.** Una línea: `if (v2 == null) return;`. **Los
+cuatro sub-botones quedan** —son los que eligen a qué estructura va el próximo contorno— y el
+**FAC** se calcula solo y **sin círculo**. Medido: 0 filas sin medir, 4 sub-botones, 1 fila por
+área con su círculo rojo.
+
+**TAREA 3 — el tacho por fila, y el área del mismo trazo.** `medAivBorrarFila(k)` **pregunta
+siempre** con el cartel **propio**, borra el campo **primero** y el contorno después, y **sólo se
+dibuja en las filas monoplanares**: el biplano no tiene contorno propio. **3b se implementó** con
+el reporte previo en `FUENTES.md` —**Lang 2015 folio 25** y **Lang 2005 folio 1455**, las dos reglas
+de folio comprobadas en el pie impreso—: el contorno de los discos **ES** el que se planimetra, y
+la ventana es la **A4C**. ⚠️ **El área se APORTA y no se escribe sola**, porque `ai_area` lo lee
+`calcIM_ESC` para el cociente jet/AI, que **vota `im_grado`**. Medido: **43,71 cm²**, idéntica al
+dueño único; `ai_area` vacío; círculo rojo.
+
+**TAREA 4 — la PmAD del visor sale del dueño del informe.** El selector **5/10/15** y `dopPVC` se
+retiran. `R.padPsap` sale del campo `pmad` del informe o, si falta, de **`pmadEstimar`** con **3 /
+8 / 15 mmHg** y el corte en **21 mm**. ⚠️ **Sin insumos NO inventa una presión**: la fila no se
+dibuja. **Y la PSAP del visor es IGUAL a la del informe: 55 contra 55**, medido con los mismos
+insumos. ⚠️ **Tres defectos propios que la medición destapó**: `R.pmad` ya existía desde MEDIR-5 como
+el **objeto** de `pmadEstimar` y la fila imprimía `PSAP (PmAD [object Object])`; había **dos PmAD**
+en el mismo visor; y **un descargo afirmaba lo contrario de lo conseguido** —lo destapó TC-250—.
+
+**TAREA 5 — a la app pasa el número que el visor MUESTRA.** La causa: `_medAppEscribir` escribía
+**`toFixed(1)` fijo** mientras cada pintor publica sus propios decimales, así que el **TAP**
+mostraba 160 y el campo recibía **159,6** y el círculo quedaba **rojo**. **`_medDecDe(campo)`** es
+el dueño único y **DERIVA** los decimales de la propia fila. ⚠️ **Mi primer censo dijo «cero filas
+de cero decimales» y era FALSO**: estaba medido sobre quince filas. Con todos los campos sembrados
+son **57** —8 de cero, 42 de uno y 7 de dos— y **las ocho se quedan con su motivo**: siete son
+**tiempos en ms** (el TAP entre ellos) y la octava es la **velocidad de aliasing**, cuyo redondeo
+mueve el EROA **1,07 a 1,32 %** y **no cruza** los cortes de la IM.
+
+**Cobertura:** TC-1137 a TC-1141, los cinco cayendo contra la base; **cinco** casos adaptados
+—TC-250 con siete condiciones invertidas, TC-257, TC-262, TC-1121 y TC-1122—, ninguno aflojado.
+
+**Lo declarado:** `docs/PENDIENTES.md` → **L25-a** a **L25-g**. El mapa, en
+`docs/mapa/l25-tablas-area-pmad-decimales.md`; las fichas, en `docs/mapa/tests-fichas-1137.md`; los
+dos reportes previos, en `docs/fuentes/FUENTES.md` → «El lote 25»; los pasos de prueba, en
+`docs/GUIA_PRUEBA_L25.md`; el barrido, en `scripts/_mut_l25.py`.
