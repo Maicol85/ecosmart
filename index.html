@@ -161473,9 +161473,20 @@ function _medEstado() {
        circulo». No lleva `f[9]`, asi que su celda no cambia en nada. */
     const _aD = porEst[_MED_EST_VD_D], _aS = porEst[_MED_EST_VD_S];
     const fil = [];
+    /* ══ LOTE 25 - TAREA 2 - LA TABLA VACIA DE ENTRADA SE VA ═════════════════════════════════
+       /!\ EMPUJABA LAS CUATRO FILAS SIEMPRE, con un guion por valor. Medido antes de tocar: al
+       elegir la herramienta Area y sin medir nada, la tabla salia con «Area de AI —», «Area de AD
+       —», «Area VD telediastolica —» y «Area VD telesistolica —». La orden lo manda sacar con esas
+       palabras: «Saca la tabla vacia de entrada (no corresponde un placeholder)».
+       /!\ UNA FILA APARECE AL MEDIRSE, y los sub-botones AI / AD / VD diast. / VD sist. QUEDAN:
+       son los que eligen a que estructura va el proximo contorno, asi que sacarlos dejaria el
+       gesto sin destino. Lo que se va es la fila que promete un valor que nadie midio.
+       /!\ EL CIRCULO SIGUE EN LAS CUATRO y por eso el `f[9]` no cambia: una fila que existe es
+       una fila medida, y su circulo nace ROJO porque todavia no esta en el informe. */
     _MED_EST_AREA.forEach(S => {
       const v2 = porEst[S.m];
-      fil.push([S.nom, v2 == null ? null : v2.toFixed(2), 'cm²', null, false, null, null,
+      if (v2 == null) return;
+      fil.push([S.nom, v2.toFixed(2), 'cm²', null, false, null, null,
                 'medida', null, 'area.' + S.m]);
     });
     /* ⚠️ MEDIR-3 — LA FILA DEL FAC NO SE DIBUJA HASTA TENER LAS DOS AREAS, que es el pedido
@@ -161486,7 +161497,9 @@ function _medEstado() {
        lugares que pueden discrepar. */
     const F = _medFacVD(_aD, _aS);
     if (F) fil.push(['FAC VD (%)', F.fac.toFixed(0), '%', null, false, null, null, 'calculada']);
-    const tablaAreas = _medTablaHTML(fil, 'areas', null) +
+    /* LOTE 25 - TAREA 2: sin una sola fila no se dibuja la tabla ni su encabezado. Un encabezado
+       sobre un cuerpo vacio es la misma promesa que las cuatro filas con guion. */
+    const tablaAreas = !fil.length ? '' : _medTablaHTML(fil, 'areas', null) +
       (F && F.invertido
         ? '<div style="font-size:9.5px;color:var(--yellow,#fbbf24);margin-top:3px;">' +
           'El área sistólica salió mayor que la diastólica: revisá que las dos fases no estén invertidas.' +
