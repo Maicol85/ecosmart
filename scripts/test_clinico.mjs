@@ -733,6 +733,21 @@ const PRELUDIO = `
       const ok = !!(typeof _medOn !== 'undefined' && _medOn && document.getElementById(pfx + 'cine-med'));
       return { ok: ok, pfx: pfx, diag: 'medOn=' + (typeof _medOn !== 'undefined' ? _medOn : '?') };
     },
+    /* == LOTE 26 (TAREA 4) - EL COLAPSO DE LA VCI SE SIEMBRA EN EL CAMPO DEL INFORME =========
+       /!\ CINCO CASOS SEMBRABAN _dopEstado().tri.vciCol, QUE ERA EL SEGUNDO DUENO. Desde el
+       lote 26 el colapso vive en el campo vci_col del informe y el selector del visor lo lee y lo
+       escribe: sembrar el estado del visor ya no mueve la PmAD. Lo destapo la SUITE COMPLETA y no
+       la lectura -- TC-250, TC-262, TC-901, TC-908 y TC-1140 --, que es la razon por la que esta
+       casa la corre entera antes de cerrar.
+       /!\ DISPARA EL change DEL PROPIO CAMPO, igual que el gesto del visor: ahi cuelga la cadena
+       de recalculo (calcPmAD, dptSync, cvrSync, vexusRefrescarInforme y calcDiastol). */
+    l26VciCol(col) {
+      const e = document.getElementById('vci_col');
+      if (!e) return 'no existe vci_col';
+      e.value = (col == null) ? '' : String(col);
+      e.dispatchEvent(new Event('change', { bubbles: true }));
+      return (typeof _dopVciCol === 'function') ? _dopVciCol() : e.value;
+    },
     l25Herr(pfx, h) {
       try { _vCon(_vTodas().filter(V => V.pfx === pfx)[0] || _V,
         () => { if (_medHerr !== h) medHerramienta(h); }); } catch (e) {}
@@ -18211,7 +18226,10 @@ caso('TC-262', 'Cajon Doppler en dos columnas: nada se pierde ni se duplica, y e
          cualquier otra forma cae en la rama de 15 mmHg y la medicion sale plausible y falsa. */
       const _psapEsc = (diam, col, pmadApp) => {
         const Et = _dopEstado();
-        Et.tri.vmaxIt = 3.5; Et.tri.vciDiam = diam; Et.tri.vciCol = col;
+        /* LOTE 26: el colapso va al CAMPO del informe, su unico dueno. El diametro sigue en el
+           visor a proposito: es lo que el cajon mide. */
+        Et.tri.vmaxIt = 3.5; Et.tri.vciDiam = diam;
+        __t.l26VciCol(col);
         __t.set('pmad', pmadApp == null ? '' : String(pmadApp));
         const D = _dopDerivados();
         const rots = _dopFilas('tri').map(f => String(f[0]).split(' \u00b7 ')[0]);
@@ -18228,7 +18246,7 @@ caso('TC-262', 'Cajon Doppler en dos columnas: nada se pierde ni se duplica, y e
       const psapDil = _psapEsc(25, '<50', null);
       const psapApp = _psapEsc(25, '<50', 8);
       __t.set('pmad', '');
-      _dopEstado().tri.vciDiam = null; _dopEstado().tri.vciCol = null;
+      _dopEstado().tri.vciDiam = null; __t.l26VciCol(null);
 
       const faltan = [], sobran = [];
       ['ao','mit','tri','pul'].forEach(v => {
@@ -34795,7 +34813,7 @@ caso('TC-250', 'Cajon Doppler: Mitral, Tricuspide y Pulmonar, con sus unidades y
          selector que QUEDA -el del colapso de la VCI-, que es el hueco por el que paso el defecto
          del VTI: el innerHTML se reescribe en cada repintado. */
       R.sinInsumos = (function () {
-        const E0 = _dopEstado(); E0.tri.vciDiam = null; E0.tri.vciCol = null;
+        const E0 = _dopEstado(); E0.tri.vciDiam = null; __t.l26VciCol(null);
         __t.set('pmad', '');
         const d = _dopDerivados();
         const rots = _dopFilas('tri').map(f => String(f[0]).split(' \u00b7 ')[0]);
@@ -34814,7 +34832,11 @@ caso('TC-250', 'Cajon Doppler: Mitral, Tricuspide y Pulmonar, con sus unidades y
       /* y el que QUEDA es el del colapso de la VCI, con el vocabulario que pmadEstimar compara */
       _dopEstado().tri.vciDiam = 15; _dopRender(); await esperar(130);
       R.clicColSi = clkDop('[data-dop-vcicol=">50"]'); await esperar(130);
-      R.colTras = _dop.tri.vciCol;
+      /* /!\ LOTE 26: EL CLIC ESCRIBE EL CAMPO DEL INFORME Y NO UNA COPIA DEL VISOR, asi que se
+         lee de su dueno. Queda MAS FUERTE: antes bastaba con que el visor se acordara. */
+      R.colTras = (typeof _dopVciCol === 'function') ? _dopVciCol() : null;
+      R.colEnElInforme = (function () { const e = document.getElementById('vci_col');
+        return e ? String(e.value || '') : null; })();
       R.psapCol = _dopDerivados().psap;
       R.padCol = _dopDerivados().padPsap;
       _dopEstado().tri.vciDiam = 25; _dopRender(); await esperar(130);
@@ -34852,7 +34874,7 @@ caso('TC-250', 'Cajon Doppler: Mitral, Tricuspide y Pulmonar, con sus unidades y
          caso toma mas abajo -y que restaura antes de sus condiciones- se saca DESPUES de este
          bloque, asi que un diametro de VCI dejado puesto viaja dentro de esa foto y sobrevive al
          caso. Lo pago TC-1140, que pasa 1/1 solo y salia rojo detras de este. */
-      _dopEstado().tri.vciDiam = null; _dopEstado().tri.vciCol = null;
+      _dopEstado().tri.vciDiam = null; __t.l26VciCol(null);
       _dopRender(); await esperar(120);
 
       dopArmar('tri.vmaxEt'); await esperar(110);
@@ -34931,7 +34953,7 @@ caso('TC-250', 'Cajon Doppler: Mitral, Tricuspide y Pulmonar, con sus unidades y
          produce la fila cuyo descargo esta condicion mide. Sembrar solo la Vmax de la IT medía
          sobre una tabla SIN PSAP, que es justo el escenario del control negativo de mas abajo. */
       const dTri = (function () { _dop = _dopNuevo();
-        _dop.tri.vmaxIt = 2.8; _dop.tri.vciDiam = 25; _dop.tri.vciCol = '<50';
+        _dop.tri.vmaxIt = 2.8; _dop.tri.vciDiam = 25; __t.l26VciCol('<50');
         return dibujar(); })(), qTri = dTri.txt;
       const qPul = soloUna('pul.vmaxIp', 1.2).txt;
       const qAo  = soloUna('ao.pht', 480).txt;
@@ -34965,7 +34987,7 @@ caso('TC-250', 'Cajon Doppler: Mitral, Tricuspide y Pulmonar, con sus unidades y
       _dop.ao.vmax = 3.4; _dop.mit.ondaE = 80; _dop.tri.vmaxIt = 2.8; _dop.pul.vmaxIp = 1.2;
       /* LOTE 25 (TAREA 4): los dos insumos de la PmAD, para que la meta tenga una PSAP que
          publicar. No cambian el numero de secciones ni el titulo, que es lo que mide este bloque. */
-      _dop.tri.vciDiam = 25; _dop.tri.vciCol = '<50';
+      _dop.tri.vciDiam = 25; __t.l26VciCol('<50');
       const d4 = dibujar();
       const reglaTxt = document.createElement('canvas').getContext('2d');
       R.tit4 = d4.tit; R.font4 = d4.font;
@@ -147474,7 +147496,8 @@ caso('TC-901', 'MEDIR-5 B4 a B8: los calculados del visor salen de los dueños d
         E.ao.diam = 20; E.ao.vtiTsvi = 22; E.ao.vtiAo = 44;
         E.mit.ondaE = 80; E.mit.ondaA = 50; E.mit.ePrimaSept = 6; E.mit.ePrimaLat = 10;
         E.mit.pht = 220;
-        E.tri.vciDiam = 18; E.tri.vciCol = '>50'; });
+        E.tri.vciDiam = 18; });
+      __t.l26VciCol('>50');
       const D = _vCon(_vistaA, () => _dopDerivados());
       const cerca = (a, b) => (a != null && Math.abs(a - b) < 0.005);
       R.ava = D.ava; R.okAva = cerca(D.ava, Math.PI / 2);
@@ -147555,6 +147578,18 @@ caso('TC-902', 'MEDIR-5: el visor NO escribe nada en el informe -- medir, correg
       await esperar(420);
       _vCon(_vistaA, () => { if (!_vistaA.medOn) medToggle(); });
       await esperar(280);
+      /* /!\ LOTE 26 (TAREA 4) - EL COLAPSO DE LA VCI SE SIEMBRA **ANTES** DEL PRIMER CENSO, y
+         esto lo destapo la suite: desde el lote 26 el selector de colapso del visor escribe
+         vci_col -- el campo del informe, su unico dueno -- asi que sembrarlo DENTRO del tramo
+         medido hacia que este caso detectara su propia siembra y saliera rojo. El caso tiene
+         razon y lo que estaba mal era donde se sembraba.
+         /!\ Y LO QUE EL CASO AFIRMA SIGUE SIENDO CIERTO: lo que mide es que MEDIR, corregir a
+         mano, guardar la tabla y los calculados no escriban nada. El selector de colapso no es
+         ninguna de esas cosas -- es un dato de entrada, y que escriba en el informe es el gesto
+         que el medico pidio. Este caso no lo toca. */
+      __t.l26VciCol('<50');
+      if (typeof _dopRender === 'function') _vCon(_vistaA, () => _dopRender());
+      await esperar(220);
       R.antes = hash(censo());
       R.nCampos = censo().length;
       /* 1) escribir a mano en un campo NUEVO de los que esta tanda agrego. */
@@ -147565,7 +147600,7 @@ caso('TC-902', 'MEDIR-5: el visor NO escribe nada en el informe -- medir, correg
       R.triv = _vCon(_vistaA, () => _dopEstado().mit.triv);
       /* 2) y en uno de la tricuspide. */
       _vCon(_vistaA, () => { const E = _dopEstado();
-        E.tri.vtiVt = 40; E.tri.thpVt = 200; E.tri.vciDiam = 18; E.tri.vciCol = '<50'; });
+        E.tri.vtiVt = 40; E.tri.thpVt = 200; E.tri.vciDiam = 18; });
       if (typeof _dopRender === 'function') _dopRender();
       await esperar(260);
       /* 3) guardar la tabla en la biblioteca. */
@@ -148366,7 +148401,7 @@ caso('TC-908', 'MEDIR-6 A3: el diametro de la VCI medido en el cajon 2D llena la
          pmadEstimar(diam, col) devuelve null sin el colapso, asi que la fila no salia y el rojo
          no era de la app. El colapso se carga aparte -- lo que A3 arregla es que el DIAMETRO
          llegue, que es el insumo que se perdia. */
-      _dopEstado().tri.vciCol = '>50';
+      __t.l26VciCol('>50');
       /* Se escribe por la puerta del cajon 2D, que es la que recorre d2Corregir y la captura. */
       _d2Poner('vci.vci', 18.0);
       _d2Render(); _dopRender();
@@ -176412,7 +176447,8 @@ caso('TC-1140', 'Lote 25 (TAREA 4): la PVC del visor se calcula con la VCI y no 
         mal.length === 0 && VCI_DIAM_DILATADA_MIN === 21,
         'mal=' + JSON.stringify(mal) + ' corte=' + VCI_DIAM_DILATADA_MIN]);
       /* sin insumos: no hay PSAP */
-      try { const E = _dopEstado(); E.tri.vmaxIt = 3.17; E.tri.vciDiam = null; E.tri.vciCol = ''; } catch (e) {}
+      try { const E = _dopEstado(); E.tri.vmaxIt = 3.17; E.tri.vciDiam = null; } catch (e) {}
+      try { __t.l26VciCol(null); } catch (e) {}
       try { _dopRender(); } catch (e) {}
       await esp(300);
       const D0 = _dopDerivados();
@@ -176420,7 +176456,8 @@ caso('TC-1140', 'Lote 25 (TAREA 4): la PVC del visor se calcula con la VCI y no 
       ex.push(['(C1) sin VCI en ningun lado no hay PmAD y la PSAP no se publica',
         D0.padPsap == null && D0.psap == null, 'padPsap=' + D0.padPsap + ' psap=' + D0.psap]);
       /* con la VCI del visor: provisoria */
-      try { const E = _dopEstado(); E.tri.vciDiam = 19.4; E.tri.vciCol = '>50'; } catch (e) {}
+      try { const E = _dopEstado(); E.tri.vciDiam = 19.4; } catch (e) {}
+      try { __t.l26VciCol('>50'); } catch (e) {}
       try { _dopRender(); } catch (e) {}
       await esp(320);
       const D1 = _dopDerivados();
@@ -177272,7 +177309,8 @@ caso('TC-1141', 'Lote 25 (TAREA 5): a la app pasa el numero que el visor MUESTRA
       const pA = d.pfx;
       /* valores con DOS decimales, que es donde el defecto se veia */
       try { const E = _dopEstado();
-        E.tri.vmaxIt = 3.17; E.tri.vciDiam = 19.43; E.tri.vciCol = '>50';
+        E.tri.vmaxIt = 3.17; E.tri.vciDiam = 19.43;
+        __t.l26VciCol('>50');
         E.ao.vmaxAo = 4.26; E.ao.diam = 21.47; E.ao.vtiTsvi = 22.43; E.ao.vtiAo = 94.27;
         E.mit.ondaE = 86.47; E.mit.ondaA = 54.33; E.mit.vtiVmCw = 134.68;
         E.pul.vmaxEp = 1.14; E.pul.diamTsvd = 18.63; } catch (e) {}
