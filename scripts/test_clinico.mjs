@@ -177488,6 +177488,34 @@ caso('TC-1148', 'Lote 27 (TAREA 1): la PmAD y la PSAP del visor se calculan con 
       ex.push(['(D1) sin colapso no hay PmAD y ninguna de las dos filas se dibuja',
         F4.pad === null && F4.rotP === null && F4.rotM === null,
         'pad=' + F4.pad + ' rotP=' + F4.rotP + ' rotM=' + F4.rotM]);
+      /* == EL HUECO QUE EL BARRIDO DESTAPO (mutacion 09) ==================================
+         La escena de arriba usa Vmax IT 3.5 m/s, que da un gradiente ENTERO -49- y una PSAP
+         entera, asi que los dos lados coinciden byte por byte y comparar SIN redondear da el
+         mismo resultado que comparar redondeando. Con 3.17 m/s el gradiente es 40,1956 y la PSAP
+         del visor 55,1956 mientras el informe escribe 55 con toFixed(0): si la comparacion no
+         redondea, la fila avisa «en la app: 55» sobre un numero que la pantalla muestra como 55
+         en los DOS lados. Esta escena es la que lo mide. */
+      /* (!) EL COLAPSO SE REPONE, y lo atrapo el DENOMINADOR: el bloque (D) de mas arriba lo
+         deja en -sin dato- a proposito, y sin colapso pmadEstimar devuelve null, asi que esta
+         escena medía sobre un cajon sin PmAD ni PSAP -- visorCrudo=null. */
+      __t.l26VciCol('<50');
+      __t.set('vmax_it', '3.17');
+      __t.set('vci_diam', '22.0');
+      await __t.l25Esp(420);
+      try { const E = _dopEstado(); E.tri.vmaxIt = 3.17; E.tri.vciDiam = 22; } catch (e) {}
+      try { _vCon(_vistaA, () => _dopRender()); } catch (e) {}
+      await __t.l25Esp(380);
+      const F5 = foto();
+      ex.push(['DENOMINADOR: la PSAP del visor NO es entera y el informe la publica redondeada',
+        F5.psapApp !== '' && (function () { try { const D = _dopDerivados();
+          return D.psap != null && Math.abs(D.psap - Math.round(D.psap)) > 0.01; } catch (e) { return false; } })(),
+        'visorCrudo=' + (function () { try { return _dopDerivados().psap; } catch (e) { return 'ERR'; } })() +
+        ' informe=' + F5.psapApp]);
+      ex.push(['(D2) con la MISMA VCI y una PSAP no entera, la fila NO avisa: los dos muestran lo mismo',
+        F5.notaP === null && F5.notaM === null && F5.rotP === 'PSAP (PmAD 15)' &&
+        F5.psap === parseFloat(F5.psapApp),
+        'notaP=' + F5.notaP + ' notaM=' + F5.notaM + ' rotP=' + F5.rotP +
+        ' visor=' + F5.psap + ' informe=' + F5.psapApp]);
       /* ══ (E) el campo pmad sigue de SOLO LECTURA y nada escribio la VCI sola ══ */
       ex.push(['(E1) el campo pmad del informe sigue de solo lectura',
         (function () { const e = g('pmad'); return !!e && !!e.readOnly; })(),
@@ -177634,8 +177662,18 @@ caso('TC-1150', 'Lote 27 (TAREA 3, cierra L26-g): los DOS cocientes del visor qu
         try { if (typeof calcDiastol === 'function') calcDiastol(); } catch (e) {}
         await __t.l25Esp(360);
         let D = null; try { D = _dopDerivados(); } catch (e) {}
+        /* == EL HUECO QUE EL BARRIDO DESTAPO (mutacion 25) =================================
+           Esto comparaba el DERIVADO -D.ee redondeado por el caso- contra la celda de la app, y
+           asi un cambio en los decimales con que la FILA publica el cociente pasaba sin que nada
+           se pusiera rojo. La fila de _dopFilas es la que alimenta la tabla guardada en la
+           biblioteca y su meta, o sea lo que puede terminar en un PDF firmado: lo que hay que
+           comparar es lo que ELLA publica. */
+        const filaVal = re => { let o = null; try {
+          _dopFilas('mit').forEach(f => { if (re.test(String(f[0]))) o = f[1]; }); } catch (e) {}
+          return o; };
         return { visEA: (D && D.ea != null) ? D.ea.toFixed(2) : null,
           visEE: (D && D.ee != null) ? D.ee.toFixed(1) : null,
+          filaEA: filaVal(/^E[/]A$/), filaEE: filaVal(/^E[/]e/),
           cual: D ? D.epromCual : 'ERR',
           appEA: lim((g('ea-val') || {}).textContent) || null,
           appEE: lim((g('ee-val') || {}).textContent) || null,
@@ -177646,6 +177684,9 @@ caso('TC-1150', 'Lote 27 (TAREA 3, cierra L26-g): los DOS cocientes del visor qu
       ex.push(['(A1) E/A y E/e- del visor COINCIDEN con el campo de la app: 1.59 y 12.3',
         c1.visEA === c1.appEA && c1.visEE === c1.appEE && c1.visEA === '1.59' && c1.visEE === '12.3',
         'visor ' + c1.visEA + '/' + c1.visEE + ' app ' + c1.appEA + '/' + c1.appEE]);
+      ex.push(['(A1b) y lo que PUBLICA cada fila del cajon es ese mismo numero, no solo el derivado',
+        c1.filaEA === c1.appEA && c1.filaEE === c1.appEE,
+        'fila ' + c1.filaEA + '/' + c1.filaEE + ' app ' + c1.appEA + '/' + c1.appEE]);
       const c2 = await caso1(86, 54, 6, null);
       ex.push(['(A2) con UN solo anillo septal coinciden en 14.3 y el visor declara cual uso',
         c2.visEE === c2.appEE && c2.visEE === '14.3' && c2.cual === 'sept',
@@ -177658,6 +177699,9 @@ caso('TC-1150', 'Lote 27 (TAREA 3, cierra L26-g): los DOS cocientes del visor qu
       ex.push(['(A4) y con numeros que no dan redondo tambien: 1.53 y 12.2',
         c4.visEA === c4.appEA && c4.visEE === c4.appEE && c4.visEA === '1.53' && c4.visEE === '12.2',
         'visor ' + c4.visEA + '/' + c4.visEE + ' app ' + c4.appEA + '/' + c4.appEE]);
+      ex.push(['(A4b) y ahi tambien lo que la fila publica es el numero de la app',
+        c4.filaEA === c4.appEA && c4.filaEE === c4.appEE,
+        'fila ' + c4.filaEA + '/' + c4.filaEE + ' app ' + c4.appEA + '/' + c4.appEE]);
       /* CONTROL NEGATIVO: sin onda A no hay E/A en ninguno de los dos lados */
       const c5 = await caso1(86, null, 6, 8);
       ex.push(['(B1) CONTROL: sin onda A ninguno de los dos publica E/A',

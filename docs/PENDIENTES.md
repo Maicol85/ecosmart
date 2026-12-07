@@ -22665,7 +22665,49 @@ que la tricúspide cuente como «con mediciones»** en el visor. Es coherente �
 medición del visor, es un dato de entrada del informe— y es el mismo criterio con que el lote 25
 conservó `tri.pvc`. Se declara para que no se lea como una regresión.
 
-### L26-g · Dos cálculos del visor no se pudieron comparar contra el campo de la app
+### L26-g · [CERRADO 2026-12-07 · lote 27, TAREA 3] Dos cálculos del visor no se pudieron comparar contra el campo de la app
+
+**CERRADO Y MEDIDO.** Los dos —**E/A** y **E/e′**— **coinciden exactamente** con el campo de la
+app con las mismas entradas, en las siete escenas que la sonda recorrió
+(`scripts/_probe_l27_t3_cuerpo.js`), con las tres celdas de la app (`ea-val`, `eprom-val`,
+`ee-val`) **poblándose de verdad** —que es lo que el lote 26 no había logrado—:
+
+| entradas | E/A visor | E/A app | E/e′ visor | E/e′ app | e′ visor | e′ app | rótulo |
+|---|---|---|---|---|---|---|---|
+| E 86 · A 54 · sept 6 · lat 8 | 1,59 | 1,59 | 12,3 | 12,3 | 7 | 7,0 cm/s | E/e′ promedio |
+| E 86 · A 54 · **sólo sept 6** | 1,59 | 1,59 | 14,3 | 14,3 | 6 | 6,0 cm/s | E/e′ septal |
+| E 86 · A 54 · **sólo lat 8** | 1,59 | 1,59 | 10,8 | 10,8 | 8 | 8,0 cm/s | E/e′ lateral |
+| E 93,7 · A 61,3 · 5,9 / 9,4 | 1,53 | 1,53 | 12,2 | 12,2 | 7,65 | 7,7 cm/s | E/e′ promedio |
+| E 86 · **sin A** · 6 / 8 | — | — | 12,3 | 12,3 | 7 | 7,0 cm/s | E/e′ promedio |
+
+**NO SE CAMBIÓ NADA, y el motivo es el mismo que el lote 25 declaró para el DVI**: el visor **sí**
+tiene la cuenta escrita, pero la de la app **no existe como función pura**. Está inline en **tres**
+funciones —`calcDiastolBSE2024`, `diastCeldasBasicas` y `calcDiastolASE2016`— que **leen del DOM** y
+**escriben los tres `<span>`**. Hacer que el visor llame a una obligaría a que leyera los campos del
+formulario de la diastólica, que es exactamente lo contrario de su razón de ser: el cajón existe
+para medir **antes** de que el formulario esté cargado. Extraer un dueño común exige tocar las tres
+copias del formulario, y una de ellas **ya lo declara**: «Unificarlas cambiaría una celda que esta
+tanda no toca».
+
+⚠️ **LO QUE SÍ DESTAPÓ, y se reporta sin tocarlo: `calcDiastolBSE2024` NO tiene respaldo de un
+solo anillo.** Su `eprom` es `(esep && elat) ? ((esep+elat)/2) : null` —sin el `|| esep || elat`
+que las otras dos copias llevan— y **su propio comentario lo declara a propósito**: «acá el e′
+promedio y el E/e′ sólo salen con los DOS anillos». Medido con el algoritmo BSE 2024 activo:
+
+| algoritmo | anillos | E/e′ visor | E/e′ app |
+|---|---|---|---|
+| BSE 2024 | los dos (6 y 8) | 12,3 | **12,3** |
+| BSE 2024 | **sólo septal 6** | 14,3 (septal) | **— (no publica)** |
+
+**No es una discrepancia de valor: es una diferencia de CUÁNDO se publica**, decidida por esa
+función con su motivo escrito. Y el visor **declara cuál anillo usó** en su rótulo, que es lo que
+lo deja auditable. Cambiar cuándo la app publica una celda de la diastólica es contenido clínico
+que decide el médico; y hacer que el visor deje de publicar con un anillo le quitaría un dato que
+ya viene rotulado. **Queda como deuda declarada y sin tocar.** Lo mide **TC-1150 (C2)**.
+
+**El texto original de esta entrada, como registro:**
+
+### L26-g (texto original)
 
 Punto (b) de la TAREA 5: once de trece filas calculadas coinciden **exactamente** con el valor que
 la app da con las mismas entradas. Las dos que faltan —**E/e′ promedio** y **E/A**— no se pudieron
@@ -22734,5 +22776,163 @@ caso que pasa solo puede caer en su lote—: lote 5 **45/45** (era 44/45), lote 
   `docs/GUIA_PRUEBA_L25.md`. Si el equipo manda la región con otro juego de atributos, el predicado
   puede no reconocerla — y en ese caso la herramienta Distancia vuelve a quedar bloqueada ahí, que
   es el lado seguro pero no lo que el médico necesita.
+- **L25-b sigue abierta y no se tocó**: TC-1121 (C1) es preexistente y falla idéntico en los dos
+  árboles.
+
+---
+
+## Lote 27 (2026-12-07) — la PmAD y la PSAP con la VCI del visor, el texto de Área y los dos cocientes
+
+### L27-a · La causa que el médico leyó era exacta, y está reproducida con sus números
+
+La orden traía la causa como «lectura de Claude, verificala midiendo», y **la medición la
+confirma palabra por palabra**. Medido en el Chrome del sistema a 1190 px antes de tocar nada
+(`scripts/_probe_l27_t0_cuerpo.js`): con el informe en **VCI 10 mm** y el visor midiendo **22 mm**
+con «<50 %», el visor mostraba «Diam VCI 22,0 mm» —con su nota «en la app: 10,0», o sea que la
+discrepancia del **diámetro** sí se decía— y debajo **«PmAD 8»** y **«PSAP 57»**, cuando
+`pmadEstimar(22, '<50')` da **15**. El 8 salía de `v('pmad')`, que la app calcula de los 10 mm del
+formulario.
+
+Y el mecanismo del círculo estaba bien: tras el clic real y el «Sí, sustituir», `vci_diam` pasa a
+**22.0**, `pmad` a **15** y `psap_calc` a **64** —el médico midió 15 y 31 porque su Vmax IT era
+otra; la aritmética es la misma—.
+
+### L27-b · Dos trampas de instrumentación de esta casa, pagadas otra vez
+
+1. **El cartel de `preguntaProp` lleva la marca `data-borr-conf`, NO `data-ped-prop`** —esa es la
+   de `pedirProp`—. La primera sonda buscó la marca equivocada y publicó «el cartel no abrió» con
+   el cartel abierto, el clic recibido y la función llamada; y el `await` sobre la promesa que sólo
+   un clic resuelve **colgó la llamada 120 s**. Las dos mitades están documentadas en CLAUDE.md y
+   se pagaron las dos.
+2. **El puente de los carteles propios del arnés traduce `preguntaProp` a `window.confirm`, que
+   por omisión devuelve FALSE.** Con el puente armado, el clic sobre el círculo abre la pregunta y
+   nadie la contesta: medido, las cuatro condiciones del bloque (B) de TC-1148 salían rojas sobre
+   un producto correcto. El caso lo desarma con `propPuenteOff()` y lo rearma en su `finally`,
+   como ya hacen TC-980, TC-990, TC-991 y TC-992.
+3. **El marcador `/!` + barra invertida de los comentarios no sobrevive al cuerpo de un caso**: el
+   guardián de `scripts/_casos_l27.py` **abortó antes de escribir** por eso, que es para lo que
+   existe. En el cuerpo de un caso ese marcador se escribe `(!)`.
+
+### L27-c · «provisoria» cambia de condición, no de palabra — y es el punto (c) de la orden
+
+La orden pedía elegir el rótulo que diga la verdad con el comportamiento nuevo. **Se conserva
+«provisoria» y lo que cambia es CUÁNDO aparece**, que pasa a ser exacto: la palabra sale cuando el
+número que se muestra **no es el que tiene el informe** (`padPsapProv`), en vez de cuando el
+formulario está vacío (`padPsapFuente === 'visor'`).
+
+**El motivo de no inventar vocabulario**: «provisoria» ya tiene significado establecido en esta app
+desde el lote 25 —el valor que sale del visor y que el círculo lleva al formulario— y las dos
+piezas juntas dicen toda la verdad sin una palabra nueva: el rótulo dice **que no es el del
+informe** y la nota dice **cuál es**. Con la condición vieja, el caso del médico habría quedado
+**mudo**: el visor publicando 15, el informe con 8 y ninguna de las dos filas diciendo nada.
+
+### L27-d · La nota de las dos filas lleva el número solo, sin repetir el rótulo
+
+La orden escribe el ejemplo como «en la app: PmAD X». **Se implementó como «en la app: X»**, con el
+número solo, por dos razones medidas: el dueño `_medCircNotaHTML` ya pone el prefijo «en la app: » y
+las **más de veinte** filas del visor que la llevan no repiten su rótulo —el pintor lo declara:
+«El renglón de abajo NO repite el rótulo de la fila»—, y las dos filas están en **columnas
+distintas** (PSAP a la izquierda, PmAD (VCI) a la derecha), cada una con su propio número del
+informe: la de la PSAP dice la PSAP y la de la PmAD dice la PmAD. Las dos juntas dicen todo sin
+decirlo dos veces. **Si el médico prefiere el rótulo adentro, es una línea en `Ln` / `Rn`.**
+
+### L27-e · `R.pmad` del visor quedó sin lector y duplica a `R.padPsap`
+
+`_dopDerivados` publica **dos** cosas que salen de `pmadEstimar` sobre la VCI del visor: `R.pmad`
+—el **objeto** `{pmad, interp, fila}`, de MEDIR-5— y, desde esta tanda, `R.padPsap` cuando el visor
+tiene VCI. **`R.pmad` no tiene un solo lector**: contado sobre el archivo, la única aparición de
+`D.pmad` es un comentario, y la fila «PmAD (VCI)» publica `String(D.padPsap)`. Es un residuo que
+hoy calcula lo mismo que su hermano. **No se retiró porque no está en el alcance de esta tanda** y
+porque la meta del guardado lee `padPsap`; queda declarado para que quien lo toque los encuentre a
+los dos.
+
+### L27-f · Dos emisores nuevos en vez de un argumento más, y el motivo está contado
+
+`L` y `R` se llaman en todo el cajón con sus seis argumentos y empujan un array de **siete**
+elementos. Agregarles un séptimo parámetro obligaría a rellenar `f[7]`, `f[8]` y `f[9]` con `null`
+en las **más de cien** filas que los emiten hoy —o sea cambiar el array de todas para que dos
+puedan llevar una nota—, y eso es justo lo que el inventario exhaustivo de **TC-262** mide. Con
+`Ln` / `Rn` **ninguna otra fila cambia en un solo elemento**, verificado: TC-262 pasa sin tocar su
+lista.
+
+### L27-g · El dueño de «qué ventana declara una vista» deja dos cosas afuera, a propósito
+
+`_medVentDeVista()` pregunta a lo declarado **con evidencia**: las `nombres` de las dos ranuras del
+Simpson y, del volumen de la AI, **sólo** las ventanas que tienen **trazo**. Lo que queda afuera:
+
+- **`_aiv.vent` a secas.** Nace en `'a4c'` por omisión (`_aivIniciar`), así que leerlo haría que
+  cualquier vista con esa herramienta abierta aportara un «a4c» que nadie declaró, y el conjunto
+  **nunca** podría ser sólo A2C. Es el destino del próximo trazo, no una afirmación sobre la imagen.
+- **La etiqueta de la imagen (`_medEtiqueta`).** Es texto libre que el médico escribe; leer «A2C»
+  de ahí sería adivinar la ventana de un nombre de archivo.
+
+Y con las dos ventanas declaradas en una sola vista —un biplano trazado dentro de una vista, que es
+lo que `_simpVentanaLibre` ya describe— devuelve **`null`**: ahí no hay una ventana de la vista que
+se pueda nombrar. **Falla hacia el texto de siempre**, así que una vista sin declarar no cambia en
+una sola palabra.
+
+### L27-h · La oración del pie se OMITE en vez de reescribirse
+
+En una A2C la aurícula derecha no se ve, así que «Las dos aurículas se miden en la misma imagen, en
+A4C» es falso ahí. Se **omite**: decir «la aurícula derecha se mide en A4C» volvería a nombrar la
+ventana en una pantalla donde no se puede medir, y escribir un aviso nuevo sobre trazar la AD sobre
+una A2C es **contenido clínico que decide el médico**. Lo que queda dicho —«Medir no escribe nada
+en el informe: el círculo de cada fila es el que lo carga»— es verdad en las tres situaciones.
+
+⚠️ **Lo que esto NO cubre, y queda para el médico**: con la vista declarada A2C, el médico igual
+puede elegir el sub-botón **AD** y trazar. La aplicación no lo impide ni lo avisa —y no lo hacía
+antes tampoco—. Si quiere un aviso ahí, es una decisión suya.
+
+### L27-i · Los DOS sobrevivientes del barrido eran huecos de MIS casos, y los dos están medidos
+
+El primer barrido dio **24 de 26** y las dos que sobrevivieron no eran código flojo: eran
+**condiciones mías que medían el lugar equivocado**.
+
+- **Mutación 09** (la PSAP comparada **sin redondear**): sobrevivió porque la escena de TC-1148
+  usa **Vmax IT 3,5 m/s**, que da un gradiente **entero** (49) y una PSAP entera, así que ahí
+  comparar sin redondear da el mismo resultado. Con **3,17 m/s** el gradiente es 40,1956 y la PSAP
+  del visor **55,1956** mientras el informe escribe **55** con `toFixed(0)`: sin redondeo la fila
+  avisaría «en la app: 55» sobre un número que la pantalla muestra como 55 en los dos lados. El
+  caso gana esa escena, con su denominador —que la PSAP **no sea entera**— declarado.
+- **Mutación 25** (el E/e′ publicado con un decimal **de más**): sobrevivió porque TC-1150
+  comparaba el **derivado** `D.ee.toFixed(1)` y no lo que la **fila** publica. La fila de
+  `_dopFilas` alimenta la tabla guardada en la biblioteca y su meta, o sea lo que puede terminar en
+  un PDF firmado: lo que hay que comparar es lo que **ella** publica. El caso gana **(A1b)** y
+  **(A4b)**.
+
+**Re-corridas sobre el MISMO `index.html`: las dos MUERTAS. 26/26, cero sobrevivientes.** Ninguna
+mutación se aflojó.
+
+### L27-j · Las notas «en la app: X» desbordan su caja en celular, y se ve completo — la peor es PREEXISTENTE
+
+Medido a **390** y a **1190 px**, con el `overflow` computado de la cadena de ancestros y el ancho
+real del texto por un `Range` (no sólo el `scrollWidth`, que no dice si se ve):
+
+| nota | caja | texto | desborda a 390 | desborda a 1190 | recortada por |
+|---|---|---|---|---|---|
+| «en la app: 57» (PSAP, **nueva**) | 50,39 | 55,22 | **4,83** | 0 | **ninguno** |
+| «en la app: 8» (PmAD, **nueva**) | 50,39 | 49,39 | 0 | 0 | **ninguno** |
+| «en la app: 10.0» (Diam VCI, **lote 26**) | 50,39 | 63,47 | **13,08** | 2,67 | **ninguno** |
+
+**`recortadoPor` es `None` en los nueve casos** —los siete ancestros están en `overflow: visible`—
+y las tres notas quedan **dentro de la pantalla**: el texto desborda su caja pero **se lee
+completo**, no se corta en silencio.
+
+⚠️ **Y LA QUE MÁS DESBORDA NO ES DE ESTA TANDA.** Medido contra `7d560ae` con la misma sonda y sólo
+el `index.html` distinto: la nota de la VCI desborda **13,08 px a 390 px, idénticos**, y el árbol
+viejo tiene **una sola** nota donde el nuevo tiene tres. Es **preexistente del lote 26** —de
+`_medCircNota`, con el `white-space:nowrap` que `_medCircNotaHTML` declara— y **no se tocó**:
+angostar o envolver esa línea cambia cómo se ven **todas** las notas del visor, las veinte de las
+filas con círculo incluidas, y eso es una decisión de pantalla del médico.
+
+### L27-k · Lo que este lote NO pudo verificar
+
+- **El pendrive `DISK_IMG`**: ver el resultado de la suite más abajo. Los dieciocho casos que
+  dependen de él no son cobertura cuando no está montado, igual que en los lotes 24, 25 y 26.
+- **Nada se probó contra un informe guardado viejo.** Un estudio guardado antes de esta tanda
+  trae su `vci_diam` y su `vci_col` en el informe y **ninguna VCI en el visor** —el visor no
+  persiste su sesión—, así que al abrirlo cae en la rama de respaldo y la PmAD sale del informe,
+  exactamente como antes. **No se migró nada** y no hacía falta: lo que esta tanda cambia es de
+  qué insumo se alimenta un cálculo **en pantalla**, no un dato guardado.
 - **L25-b sigue abierta y no se tocó**: TC-1121 (C1) es preexistente y falla idéntico en los dos
   árboles.
