@@ -156498,8 +156498,23 @@ function _aivPanel() {
      Sin esta linea el medico mide el volumen y gana un area sin enterarse. Dice el numero, de
      que ventana sale y donde esta su fila — y NO promete que este en el informe: eso lo dice el
      color de su circulo, en la fila. Sale solo con la A4C medida, que es la unica que aporta. */
+  /* /!\ LOTE 26 - TAREA 3 - Y SOLO EN LA COLUMNA DE LA VISTA DEL TRAZO. Medido antes de tocar:
+     con las dos vistas en «Volumen AI» esta linea salia en las DOS columnas, nombrando un trazo
+     que esta en una sola. Se pregunta al MISMO dueno que la fila -`_medAreaDeEst` con el prefijo
+     de esta vista- en vez de a `_aivAreaDeA4C` pelado, asi que el texto y la fila no pueden
+     decir cosas distintas: si el aporte no es de esta vista, los dos callan. */
   const areaA4 = (function () {
-    try { return (typeof _aivAreaDeA4C === 'function') ? _aivAreaDeA4C() : null; } catch (e) { return null; }
+    try {
+      const pf = (_V && _V.pfx != null) ? _V.pfx : '';
+      if (typeof _medAreaDeEst !== 'function') return null;
+      /* SOLO el aporte: si el medico trazo un area de la AI a mano, la linea no corresponde
+         -ahi la fila publica la trazada y este texto hablaria de otro numero-. */
+      const ap = _medAreaDeEst(_MED_EST_AI, pf);
+      let aMano = null;
+      (_medAreas || []).forEach(function (a) {
+        if (a && a.est === _MED_EST_AI && a.cm2 != null) aMano = a.cm2; });
+      return (aMano != null) ? null : ap;
+    } catch (e) { return null; }
   })();
   const lineaArea = (areaA4 == null) ? ''
     : '<div style="font-size:10px;color:var(--text2);margin-top:4px;line-height:1.45;">' +
@@ -161749,8 +161764,20 @@ function _medEstado() {
     const porEst = {};
     let sueltas = 0;
     (_medAreas || []).forEach(a => { if (a && a.cm2 != null && !a.est) sueltas++; });
+    /* == LOTE 26 - TAREA 3 - CADA FILA VIVE EN LA COLUMNA DE LA VISTA DONDE SE MIDIO =========
+       /!\ MEDIDO ANTES DE TOCAR: con dos vistas, la fila «Area de AI 43.79 cm2» salia IGUAL en
+       la columna de la A4C y en la de la A2C -mismo valor, 43.79 en las dos-. Las areas TRAZADAS
+       con el gesto de Area ya eran por vista por construccion -`_medAreas` es un accesor sobre
+       `_V`-; lo que se duplicaba era el APORTE del trazo del volumen de la AI, porque
+       `_aivUbicar` recorre TODAS las vistas.
+       /!\ POR ESO SE LE PASA EL PREFIJO DE **ESTA** VISTA: `_medAreaDeEst` lo usa para acotar el
+       aporte y nada mas, asi que el valor sigue teniendo UN dueno y lo que cambia es donde se
+       dibuja. El CIRCULO lo llama sin prefijo -no depende de en que columna se toco-.
+       /!\ Y CON UNA SOLA VISTA NO CAMBIA NADA: ahi el trazo es de esa vista, asi que el prefijo
+       empareja y la fila sale igual que antes. */
+    const _pfxV = (_V && _V.pfx != null) ? _V.pfx : '';
     try { _MED_EST_AREA.forEach(function (S0) {
-      const q = _medAreaDeEst(S0.m);
+      const q = _medAreaDeEst(S0.m, _pfxV);
       if (q != null) porEst[S0.m] = q;
     }); } catch (e) {}
     /* ══ LOTE 25 - TAREA 3b - EL TRAZO DEL VOLUMEN DE LA AI APORTA SU AREA ═══════════════════
@@ -193313,8 +193340,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261206-2348';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796611730251;                 /* eco-build-ms */
+const ECO_BUILD    = '20261206-2350';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796611830954;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -193400,7 +193427,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261206-2348</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261206-2350</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
