@@ -151157,13 +151157,28 @@ function _medCircHTML(campo, visorVal) {
 }
 window._medCircHTML = _medCircHTML;
 
+/* ══ LOTE 26 - TAREA 5 - EL TEXTO «en la app: X» TIENE UN SOLO DUEÑO ════════════════════════
+   /!\ MEDIDO ANTES DE TOCAR, sembrando en el informe un valor DISTINTO del que el visor tiene
+   -que es la unica condicion en que esta linea corresponde-: las filas de los dos cajones, las
+   cuatro areas y las del volumen de la AI la traian; las del SIMPSON no. Las demas filas del
+   censo salieron «sin nota» por no tener valor en ninguno de los dos lados, o sea correctamente.
+   /!\ EL TEXTO NO SE COPIA EN OTRO LUGAR, que es la orden literal: esta funcion da el formato y
+   la de arriba de ella el contenido de una fila de un valor. El Simpson -que compara TRES campos
+   a la vez- le pasa su propia lista por `_simpCircNota`, asi que hay un solo lugar donde dice
+   «en la app: » y un solo estilo. */
+function _medCircNotaHTML(txt) {
+  if (!txt) return '';
+  return '<div style="font-size:9px;color:var(--text2);font-weight:400;white-space:nowrap;">' +
+    'en la app: ' + escHtml(txt) + '</div>';
+}
+window._medCircNotaHTML = _medCircNotaHTML;
+
 /* La linea chica que dice que hay cargado en el informe cuando no coincide (punto b). */
 function _medCircNota(campo, visorVal) {
   const e = _medCircEstado(campo, visorVal);
   if (!e || e.ok || e.app == null) return '';
-  return '<div style="font-size:9px;color:var(--text2);font-weight:400;white-space:nowrap;">' +
-    /* LOTE 25 - TAREA 5: con los mismos decimales de la fila, por lo mismo. */
-    'en la app: ' + escHtml(e.app.toFixed((typeof _medDecDe === 'function') ? _medDecDe(campo) : 1)) + '</div>';
+  /* LOTE 25 - TAREA 5: con los mismos decimales de la fila, por lo mismo. */
+  return _medCircNotaHTML(e.app.toFixed((typeof _medDecDe === 'function') ? _medDecDe(campo) : 1));
 }
 
 /* ══ LOTE 19 - TAREA 3 - EL COLOR SE REFRESCA, Y HAY UN SOLO DUEÑO DE DONDE SE DIBUJA ═══════
@@ -156060,6 +156075,24 @@ function _simpCircHTML(clave, m, bi) {
 }
 window._simpCircHTML = _simpCircHTML;
 
+/* ══ LOTE 26 - TAREA 5 - LA FILA DEL SIMPSON TAMBIEN DICE QUE HAY EN LA APP ═════════════════
+   /!\ ERA LA UNICA FAMILIA DE FILAS CON CIRCULO QUE NO LO DECIA, medido: con el visor en
+   VFD 138.6 / VFS 76.2 / FEVI 67 y el informe en 99 / 44 / 61, la fila salia sin una palabra y
+   la unica forma de enterarse era abrir el globo del circulo.
+   /!\ LA LISTA YA ESTABA CALCULADA: `e.difieren` -que el `title` del circulo publica- trae
+   exactamente «VFD 99.0 · VFS 44.0 · FEVI 61», o sea los campos que difieren con su valor del
+   informe y nada mas. No se recalcula nada.
+   /!\ Y EL FORMATO SALE DE `_medCircNotaHTML`, el mismo que usan las otras cuatro familias: con
+   el texto copiado acá, el dia que esa linea cambie de estilo o de palabras quedarian dos. */
+function _simpCircNota(m) {
+  try {
+    const e = _simpCircEstado(m);
+    if (!e || e.ok || !e.difieren || !e.difieren.length) return '';
+    return (typeof _medCircNotaHTML === 'function') ? _medCircNotaHTML(e.difieren.join(' · ')) : '';
+  } catch (e) { return ''; }
+}
+window._simpCircNota = _simpCircNota;
+
 /* La fila que una clave nombra, pedida al UNICO dueño de las filas: `_simpFilasVivas`. Con una
    segunda busqueda, el circulo podria cargar al informe una terna distinta de la que la fila de
    al lado muestra. */
@@ -160718,7 +160751,13 @@ function _simpTablaHTML(soloPfx) {
      no hay sesiones vivas, y esas filas no tienen con que recalcular la terna. */
   const cuerpo = filas.map(f =>
     '<tr' + (f.mono ? '' : ' style="border-top:1px solid var(--border);"') + '>' +
-      '<td style="padding:2px 6px;' + (f.mono ? '' : 'font-weight:700;') + '">' + f.rot + '</td>' +
+      /* LOTE 26 - TAREA 5: la nota va en la celda del ROTULO y no en una de las siete
+         columnas de numeros: esas son `text-align:right` y angostas, y la linea las ensancharia
+         -la tabla es de ancho fijo, asi que el numero se recortaria en silencio, que es la cuenta
+         que el lote 19 ya hizo para `_medTablaHTML`-. Acá va debajo del nombre de la ventana, que
+         es donde el medico lee de que fila se trata. */
+      '<td style="padding:2px 6px;' + (f.mono ? '' : 'font-weight:700;') + '">' + f.rot +
+        (f.guardada ? '' : ((typeof _simpCircNota === 'function') ? _simpCircNota(f.m) : '')) + '</td>' +
       cel(num(f.m.vfd), !f.mono) + (hayBsa ? cel(ix(f.m.vfd), !f.mono) : '') +
       cel(num(f.m.vfs), !f.mono) + (hayBsa ? cel(ix(f.m.vfs), !f.mono) : '') +
       cel(num(f.m.vey), !f.mono) + (hayBsa ? cel(ix(f.m.vey), !f.mono) : '') +
@@ -193418,8 +193457,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261206-2354';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796612066402;                 /* eco-build-ms */
+const ECO_BUILD    = '20261207-0000';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796612438455;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -193505,7 +193544,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261206-2354</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261207-0000</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
