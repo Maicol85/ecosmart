@@ -22581,3 +22581,120 @@ que se porta bien**.
   de las cinco tareas toca ese camino.
 - **El gesto a mano en el navegador del médico**: lo verificado es por CDP en el Chrome del
   sistema. Los pasos están en `docs/GUIA_PRUEBA_L25.md`.
+
+---
+
+## El LOTE 26 (2026-12-07) — lo declarado
+
+Seis tareas con código (1 a 6 y 8), siete commits. Sello **`v20261207-0010`**, md5 **`9696d4b9`**,
+**203.431** líneas. Línea base **`dbc05d3`**, el cierre del lote 25 y a la vez `origin/main`.
+
+**CERRADAS por este lote:** **L25-a** (el área de la AI se aportaba y su círculo no podía cargar
+— ése era el defecto, no la decisión: hoy carga), y la mitad de **L22-f** que quedaba del lado del
+área.
+
+### L26-a · Las premisas de las TAREAS 2 y 3 se reproducen SOLO con dos vistas
+
+El síntoma de la TAREA 2 —«con Área elegida sigue visible la tabla del volumen de la AI»— **no se
+reproduce con una vista**, y la matriz medida lo prueba: con una sola vista los dos paneles
+grandes ya tenían su compuerta (`_simpUniHerrActiva` y el `herrOK` de `_aivUniPintar0`) y la matriz
+sale limpia en las cuatro herramientas 2D. Lo que fallaba eran **las filas por vista**
+—`<pfx>cine-simp-fila` y `<pfx>cine-aiv-fila`—, que **sólo se emiten con dos vistas** (es el
+diseño del lote 25), más la tabla integrada del biplano, que no tenía compuerta ninguna.
+**La lección de método:** una premisa de pantalla se mide en los **dos** anchos antes de buscar la
+causa. A 1190 px —el ancho del médico— la aplicación muestra una vista por vez (**L25-e**), así
+que el defecto que él vio estaba en la sesión donde tenía las dos abiertas.
+
+### L26-b · El tag que la orden cita para el Region Data Type es otro, y el modo M no está ahí
+
+La orden dice «el tipo de dato de la región (Region Data Type, **0018,5012**)». El Region Data Type
+es **(0018,6014)**, que es el que este archivo ya leía. Y lo más importante, verificado en DICOM
+PS3.3 2026e, C.8.5.5.1.2: **sus dieciocho valores enumerados NO incluyen ninguno para modo M**
+—0001H Tissue, 0002H Color Flow, 0003H PW Spectral Doppler, 0004H CW Spectral Doppler y catorce
+trazos—. El modo M vive en **(0018,6012) Region Spatial Format**, C.8.5.5.1.1, valor **0002H
+«M-Mode (tissue or flow)»**, y este archivo **no lo leía**: ahora sí.
+Por eso la firma primaria sigue siendo **las unidades** —X en segundos (0004H) y Y en centímetros
+(0003H)—, que es la regla que `_dcmImgRegionTiempo` ya declaraba con su propia medición sobre el
+pendrive: «de las 157 regiones con eje X en segundos, 19 están declaradas tissue 2D y 6 color
+flow». El equipo **no tiene dónde decirlo** en el atributo que la orden nombra.
+
+### L26-c · Lo que el modo M NO da, y por qué no se creó ningún campo
+
+Relevamiento medido del punto (c) de la TAREA 8: **12 de 17** medidas tienen fila del visor **y**
+campo de la app, así que su valor entra por el círculo de su fila como cualquier otra. Las cinco
+que faltan, con su motivo:
+
+| medida | fila del visor | campo del informe |
+|---|---|---|
+| **MAPSE** | **no existe** | **no existe** |
+| **E-septum (EPSS)** | **no existe** | **no existe** |
+| Septum **sistólico** | existe (`vi.sivs`) | **no existe** (verificado por id) |
+| Pared posterior **sistólica** | existe (`vi.pps`) | **no existe** (verificado por id) |
+| Aorta **abdominal** | existe (`ao.abdominal`) | **no existe** |
+
+**No se creó ninguno**, que es la orden literal. Las tres últimas sí se pueden medir en modo M y su
+número queda en la fila del visor, pero **sin par no llevan círculo**, así que no hay camino al
+informe. Crear esos cinco campos es contenido clínico nuevo y lo decide el médico.
+
+### L26-d · La herramienta Tiempo sobre el modo M YA funciona — nada que implementar
+
+Punto (e) de la TAREA 8, medido con el gesto real sobre la región de modo M sintética: la
+herramienta Tiempo entra y publica **801,081 ms** contra los 800 esperados (200 px × 0,004 s/px).
+No había nada que reportar ni que implementar: la compuerta de esa herramienta ya era la unidad del
+eje X y su propio texto de ayuda ya decía «Doppler espectral o **modo M**».
+
+### L26-e · El círculo de un área resuelve contra la VISTA ACTIVA, y con dos áreas de la misma estructura eso importa
+
+`_medAreas` es un accesor sobre `_V`, y el oyente delegado del círculo llama a `medCircTocar`
+**sin** `_vCon`, así que resuelve con la vista activa al momento del clic. Desde la TAREA 3 la fila
+de un área trazada vive en la columna de su vista, así que el caso normal no se ve; pero si el
+médico traza un área de la **misma** estructura en las **dos** vistas, hay dos filas con dos
+valores y **un solo** campo del informe, y el círculo de cualquiera de las dos escribirá el de la
+vista activa. **Medido**: con la AI trazada en la A (43,79 por aporte) y en la B (21,17 a mano),
+cada columna publica lo suyo correctamente —eso es lo que la TAREA 3 arregló— y lo que queda
+abierto es **qué escribe el círculo** en ese cruce. Es **preexistente** (el defecto no lo introduce
+este lote) y no estaba en el pedido. Lo correcto sería atar el círculo a su vista como ya se hizo
+con la barra de medición; lo decide el médico.
+
+### L26-f · El colapso de la VCI deja de contar como «medición del visor», y es correcto
+
+`tri.vciCol` se conserva en `_dopNuevo` con su lápida y **nadie lo lee** —las tres apariciones que
+quedan en el archivo son comentarios, contado—. La consecuencia: `_dopValvConDatos` y
+`_dopHayValores` preguntan por `!= null`, así que desde esta tanda **elegir un colapso ya no hace
+que la tricúspide cuente como «con mediciones»** en el visor. Es coherente —un colapso no es una
+medición del visor, es un dato de entrada del informe— y es el mismo criterio con que el lote 25
+conservó `tri.pvc`. Se declara para que no se lea como una regresión.
+
+### L26-g · Dos cálculos del visor no se pudieron comparar contra el campo de la app
+
+Punto (b) de la TAREA 5: once de trece filas calculadas coinciden **exactamente** con el valor que
+la app da con las mismas entradas. Las dos que faltan —**E/e′ promedio** y **E/A**— no se pudieron
+leer del lado de la app porque sus `<span>` (`ee-val`, `ea-val`) no se poblaron en la escena de la
+sonda. **No son discrepancias**: la cuenta está comprobada a mano contra la definición que la app
+declara —con E 86, A 54 y e′ septal 6 / lateral 8, E/A = 1,59 y E/e′ = 86/7 = 12,29, que es
+exactamente lo que el visor publica— pero **no están verificadas contra el campo**, y se dice en
+vez de afirmar que coinciden.
+
+### L26-h · El acento grave, por cuadragésima sexta tanda — y la lección es dónde se edita
+
+El guardián de `scripts/_casos_l26.py` **abortó antes de escribir dos veces**, que es para lo que
+existe. La tercera vez entró porque edité `test_clinico.mjs` **a mano**, fuera del guardián, y el
+archivo quedó sin parsear con «missing ) after argument list» apuntando al principio del caso.
+**La regla queda escrita: todo lo que entra al cuerpo de un caso pasa por el guardián**, incluidos
+los parches de una línea.
+
+### L26-i · Lo que este lote NO pudo verificar
+
+- **El pendrive `DISK_IMG` no está montado**, así que los **dieciocho** casos que dependen de él
+  —TC-181 a TC-197 y TC-1004— **no prueban nada** en esta corrida y no son cobertura. Es el mismo
+  estado que el lote 24 declaró en **L24-d** y **L24-g**, y la razón por la que TC-190, TC-191 y
+  TC-196 siguen sin diagnosticar.
+- **Ninguna de las seis tareas se probó contra un archivo DICOM de modo M REAL.** La región de modo
+  M de la verificación es **sintética**, con los atributos que el estándar declara (fmt 2, X en
+  segundos, Y en centímetros). El médico tiene la imagen VINNO con el TAPSE de la máquina impreso
+  (19,02 mm): **ése es el paso que falta**, y está en el apéndice de
+  `docs/GUIA_PRUEBA_L25.md`. Si el equipo manda la región con otro juego de atributos, el predicado
+  puede no reconocerla — y en ese caso la herramienta Distancia vuelve a quedar bloqueada ahí, que
+  es el lado seguro pero no lo que el médico necesita.
+- **L25-b sigue abierta y no se tocó**: TC-1121 (C1) es preexistente y falla idéntico en los dos
+  árboles.

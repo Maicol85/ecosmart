@@ -122,3 +122,81 @@ círculo **VERDE**.
 - Los **sub-botones** de estructura del Área.
 - El **selector de colapso de la VCI**.
 - El primer descargo de la imagen de la tricúspide, que cita la ESC/ERS 2022.
+
+---
+
+# APÉNDICE — Lote 26 (2026-12-07)
+
+Los pasos que el médico corre **con la aplicación real y con sus imágenes**, porque son los que la
+verificación automática no puede cubrir. Van acá por orden del lote: no se crearon guías nuevas.
+
+## A · El círculo del área de la AI (TAREA 1) — el defecto que reportó
+
+1. Abrí un cineloop apical y prendé **Medir**.
+2. Elegí **Volumen AI**, ventana **A4C**, trazá el borde de la aurícula y tocá **Listo**.
+3. En el panel verás **«El mismo trazo de la A4C da el área de la AI: X cm²»**.
+4. Pasá a la herramienta **Área**. Tiene que aparecer la fila **«Área de AI X cm²»** con su
+   círculo **ROJO**.
+5. **Tocá el círculo.** Tiene que quedar **VERDE**, el aviso tiene que decir el número y el campo
+   **«Área AI (cm²)»** de la pestaña AI/VI tiene que quedar con **ese mismo número**.
+6. Si el campo ya tenía otro valor, tiene que **preguntar** antes de pisarlo, y la fila tiene que
+   decir abajo **«en la app: X»**.
+
+## B · Una tabla a la vez (TAREA 2) — hace falta tener DOS vistas abiertas
+
+1. Con el visor abierto, tocá **«+ Vista»** y elegí un segundo cineloop. Hace falta una ventana
+   de **1369 px o más** para ver las dos a la vez.
+2. Medí el **Simpson** en una y el **Volumen AI** en la otra.
+3. Pasá a **Área** en las dos: abajo de cada columna **no tiene que quedar ninguna** de las dos
+   tablas, ni la integrada del biplano.
+4. Volvé a **Simpson**: las tablas tienen que **reaparecer con sus datos**.
+5. Dejá una vista en **Simpson** y la otra en **Distancia**: la fila tiene que verse **sólo** en la
+   columna de la que está en Simpson.
+
+## C · El área de la AI en su columna (TAREA 3)
+
+Con dos vistas y el trazo del volumen hecho **en una sola**, la fila «Área de AI» y el texto «El
+mismo trazo de la A4C…» tienen que verse **únicamente en la columna de esa vista**.
+
+## D · El colapso de la VCI (TAREA 4) — el defecto que reportó
+
+1. Cargá el **diámetro de la VCI** en la pestaña VD/AD (por ejemplo 20 mm) y una **Vmax de IT**.
+2. Abrí el visor, **Medir**, cajón **Doppler**, modo **Tricúspide**.
+3. Tocá **«Colapso VCI: > 50 %»**. Tiene que salir un aviso diciendo que **también cambió en el
+   informe**, y en la pestaña VD/AD el selector de colapso tiene que quedar en **«> 50 %»** con la
+   **PmAD en 3 mmHg**.
+4. Tocá **«< 50 %»**: la PmAD pasa a **8** y la PSAP sube 5 mmHg, en el visor **y** en el informe.
+5. Tocá **«< 50 %»** otra vez: tiene que **quitarlo** de los dos lados, y la fila de PSAP del visor
+   tiene que **desaparecer**.
+6. Comparalo con la **PSAP calculada** del informe: tienen que dar **el mismo número**.
+7. Si el diámetro de la VCI **no** está cargado, el colapso igual se escribe y la fila dice
+   **«provisoria»**.
+8. Con **«(no se visualiza VCI)»** marcada, el gesto **no** tiene que escribir nada y tiene que
+   decir por qué.
+
+## E · El modo M (TAREA 8) — EL PASO QUE FALTA, y es el más importante
+
+⚠️ **Esto NO se pudo verificar con un archivo real: la región de modo M de la prueba automática es
+SINTÉTICA.** Hace falta la imagen VINNO con el TAPSE de la máquina impreso (19,02 mm).
+
+1. Abrí esa imagen en el visor y prendé **Medir**.
+2. Elegí **Distancia** y tocá sobre la **zona del trazo M** (la de abajo, con la regla vertical en
+   cm). **Ya no tiene que salir** el cartel «es un trazo Doppler»: tiene que medir.
+3. El panel tiene que decir **«En modo M, la distancia cuenta sólo la separación vertical
+   (anteroposterior)»** con los mm por píxel del eje vertical.
+4. Marcá el punto más bajo y el más alto del anillo tricuspídeo. La regla tiene que dibujarse
+   **VERTICAL**, con una guía horizontal punteada hasta el segundo punto, y el valor tiene que
+   quedar cerca de los **19,0 mm** que la máquina imprime.
+5. **La prueba que importa:** marcá los **mismos dos altos** pero con el segundo punto bien corrido
+   a la derecha. El valor tiene que ser **EXACTAMENTE el mismo**. Una «tangente» no puede
+   aumentarlo.
+6. Tocá sobre la zona del **Doppler espectral** (si la imagen la tiene): tiene que seguir
+   **bloqueada** con su cartel.
+7. Probá también con **MAPSE**, **E-septum**, el **DDVI**, el **septum**, la **aorta**, la **AI** y
+   la **VCI** en modo M.
+   ⚠️ **MAPSE** y **E-septum** **no tienen fila ni campo** en la aplicación, y el **septum
+   sistólico**, la **pared posterior sistólica** y la **aorta abdominal** tienen fila pero **no
+   tienen campo**, así que su número queda en el visor y **no hay círculo** para llevarlo al
+   informe. Es lo declarado en **L26-c**: crear esos campos lo decidís vos.
+8. Si en tu imagen el trazo M sigue bloqueado, **decilo con el archivo**: significa que el equipo
+   manda la región con otros atributos y hace falta leer cuáles.

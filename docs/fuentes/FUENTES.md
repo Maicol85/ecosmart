@@ -13525,3 +13525,68 @@ escala de color del ecógrafo **como un entero** y el campo lo tipea el médico 
 ni folio del panel de Evidencia ni de Referencias. Lo único que cambia de texto es **un descargo de
 la imagen del cajón Doppler** —el de la PVC, que afirmaba algo falso— y **no lleva ninguna cita**;
 el otro descargo de esa válvula, que **sí** cita la ESC/ERS 2022, queda **palabra por palabra**.
+
+---
+
+## El lote 26 (2026-12-07) — el modo M y el estándar DICOM
+
+### El TAPSE y las medidas lineales en modo M
+
+**Documento:** Mukherjee M, Rudski LG, Addetia K, Afilalo J, D'Alto M, Freed BH, y col.
+«Guidelines for the Echocardiographic Assessment of the Right Heart in Adults and Specific
+Disease Settings», *J Am Soc Echocardiogr* 2025;38(3):141-186.
+**Ruta:** `~/Desktop/EcoSmart_Biblioteca_Fuentes/03_VD_y_corazon_derecho/ASE-Right-Heart-Guidelines-May-2025.pdf`
+**Regla de folio: folio = hoja + 140**, comprobada en el **pie impreso** de las hojas 4, 8, 12, 14
+y 20 —cada una trae «1xx Mukherjee, M et al · Journal of the American Society of
+Echocardiography», con 144, 148, 152, 154 y 160 respectivamente—.
+
+| dato | hoja / folio | frase literal (inglés) |
+|---|---|---|
+| El TAPSE se mide en modo M, con el cursor **paralelo al movimiento anular** | hoja 12 / **folio 152** | «From the RV-focused view, the M-mode cursor is placed along the lateral TV annulus and aligned along the RVFW from base to apex, such that the cursor is **parallel to annular motion**.» |
+| El TAPSE es una **excursión** máxima en sístole, por modo M | Tabla 3, hoja 14 / **folio 154** | «TAPSE measures **maximum apical excursion** of the basal RVFW segment in systole **by M-mode**. To obtain, ensure that the M-mode cursor intersects the lateral tricuspid annulus and RV apex throughout the cardiac cycle, and maintains **parallel alignment** with…» |
+| El espesor de pared del VD se puede obtener por modo M | hoja 4 / folio 144 | «RVWT measurements may be obtained from the 2DE-directed linear measures **and/or M-mode imaging** from the anteromedial aspect of the free wall…» |
+| El diámetro de la VCI y su variación respiratoria, por modo M | hoja 20 / folio 160 | «**M-mode measurements of the IVC** allows for more accurate quantification of the IVC diameter and presence of respiratory variation given its superior temporal resolution.» |
+| El modo M puede estar confundido por el ángulo de insonación | hoja 8 / folio 148 | «However, **M-mode images can be confounded by the angle of insonation**.» |
+
+**Lo que esto respalda, y nada más:** que la medición del TAPSE en modo M es una **excursión** con
+el cursor **paralelo al movimiento del anillo** —o sea en el eje de profundidad— y que las medidas
+lineales del VD y de la VCI se obtienen por modo M. **No se movió ningún corte**: el 1,7 cm del
+TAPSE de la Tabla 1 (folio 145) no se toca.
+
+⚠️ **LO QUE NO SE PUDO VERIFICAR Y NO SE CITA.** La orden pide además «las medidas lineales del VI
+y de las cámaras en modo M, en **Lang 2015**». La extracción de texto de
+`01_VI_y_camaras/Lang_2015_Cuantificacion_Cavidades.pdf` **no devuelve «M-mode» fuera de la lista
+de referencias** —hojas 44, 47 y 48, todas citas bibliográficas—: las tablas y las figuras de ese
+documento son imágenes dentro del PDF, que es una trampa que este archivo ya tiene escrita. Así
+que **no se cita**. Y **la ASE 2010 (Rudski) NO ESTÁ EN LA BIBLIOTECA** —ya censado sobre los 70
+PDF—, así que tampoco.
+
+### El estándar DICOM: qué atributo declara el modo M
+
+**Documento:** DICOM PS3.3 2026e, § **C.8.5.5** «US Region Calibration Module».
+**Fuente:** `https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.8.5.5.html`,
+leída completa el 2026-12-07.
+
+**(0018,6012) Region Spatial Format**, valores enumerados de C.8.5.5.1.1:
+`0000H` None or not applicable · `0001H` 2D (tissue or flow) · **`0002H` M-Mode (tissue or flow)**
+· `0003H` Spectral (CW or PW Doppler) · `0004H` Wave form · `0005H` Graphics.
+
+**(0018,6014) Region Data Type**, C.8.5.5.1.2: `0001H` Tissue · `0002H` Color Flow · `0003H` PW
+Spectral Doppler · `0004H` CW Spectral Doppler · `0005H`–`0012H` catorce trazos (Doppler Mean /
+Mode / Max Trace, Volume, ECG, Pulse, Phonocardiogram, Gray bar, Color bar, Integrated
+Backscatter, Area Trace, d(area)/dt y Other Physiological).
+⚠️ **NO HAY NINGÚN VALOR PARA MODO M EN ESTE ATRIBUTO**, y es por eso que la medición de esta casa
+sobre el pendrive encontraba las tiras de modo M declaradas «tissue» o «color flow».
+
+**(0018,6024) Physical Units X Direction** y **(0018,6026) Physical Units Y Direction**,
+C.8.5.5.1.15: `0000H` None · `0001H` Percent · `0002H` dB · **`0003H` cm** · **`0004H` seconds** ·
+`0005H` hertz · `0006H` dB/seconds · **`0007H` cm/sec** · `0008H` cm2 · `0009H` cm2/sec ·
+`000AH` cm3 · `000BH` cm3/sec · `000CH` degrees.
+**Las tres constantes de este archivo eran correctas** (`DCMIMG_UNI_CM = 3`,
+`DCMIMG_UNI_SEG = 4`, `DCMIMG_UNI_CMS = 7`).
+
+**(0018,602C/602E) Physical Delta X / Y**, C.8.5.5.1.17: «the physical value increment per positive
+X pixel increment, which is left to right» y «per positive Y pixel increment, which is top to
+bottom». La norma añade que **en Doppler se requiere un Physical Delta Y negativo** para que las
+velocidades positivas queden hacia arriba — de ahí que la escala vertical del modo M se tome en
+**valor absoluto**.

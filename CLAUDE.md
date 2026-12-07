@@ -314,7 +314,30 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,60 MB / 203.006 líneas**, medido con `wc -c` y `wc -l` el 2026-12-06 al cierre del **lote 25** (las tablas en la columna de su vista, el Área sin tabla vacía, el tacho del volumen de la AI, la PmAD de la VCI y el número que se muestra), sobre el árbol ya sellado: sello **`v20261206-1107`**, md5 **`bab67263`**.
+  sin frameworks. Hoy **14,63 MB / 203.431 líneas**, medido con `wc -c` y `wc -l` el 2026-12-07 al cierre del **lote 26** (el círculo del área de la AI, una tabla por herramienta, el colapso de la VCI sincronizado y el modo M), sobre el árbol ya sellado: sello **`v20261207-0010`**, md5 **`9696d4b9`**.
+  El diff del lote 26 son **481 líneas agregadas y 56 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `dbc05d3` **sobre el árbol ya sellado**, de las que **196 son código
+  de verdad**, 277 comentario y 8 en blanco — las 481 cierran exacto, y el filtro lleva el estado
+  del comentario de bloque.
+  **OCHO DE LOS NUEVE PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria:
+  `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>` y
+  `<textarea>`. Así que **cero campos guardados nuevos** y las **457** columnas quietas **por
+  construcción**, y **cero claves y contraseñas**. El noveno, `innerHTML`, aparece **UNA** vez y es
+  **`c.innerHTML = ''`** —la cadena vacía con la que el biplano se esconde—, así que **Semgrep
+  queda en su línea base exacta de 126**.
+  **CERO ids nuevos**: el único `id="` que el diff muestra es `eco-build-sello`, que **ya existía**
+  y reaparece porque el sello cambió — así que **ninguno de los 35 barridos destructivos por sufijo
+  o prefijo de id aplica**.
+  **Y UN SOLO CORTE CLÍNICO SE CONSULTÓ SIN MOVERLO**: `pmadEstimar` con sus **3 / 8 / 15 mmHg** y
+  el corte en **21 mm**. Cero umbrales, cero fórmulas de severidad y cero bandas movidas: lo que
+  este lote mueve es **de dónde sale** un valor, **qué tabla se ve** con cada herramienta, **dónde
+  vive** una fila, **quién es el dueño** del colapso de la VCI y **qué componente** de una
+  distancia se mide en modo M.
+  ⚠️ **POR OCTOGÉSIMA SEGUNDA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó
+  de las dos formas que esta casa manda: `git show dbc05d3:index.html` da **203.006** líneas,
+  **14.600.435** bytes y el md5 **`bab67263`**, los tres idénticos a lo que el renglón decía, y el
+  sello del pie coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: **14,60 MB / 203.006 líneas**, medido el 2026-12-06 al cierre del **lote 25** (las tablas en la columna de su vista, el Área sin tabla vacía, el tacho del volumen de la AI, la PmAD de la VCI y el número que se muestra), sobre el árbol ya sellado: sello **`v20261206-1107`**, md5 **`bab67263`**.)
   El diff del lote 25 son **544 líneas agregadas y 117 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `6e23abc` **sobre el árbol ya sellado**, de las que **254 son código
   de verdad**, 284 comentario y 6 en blanco — las 544 cierran exacto, y el filtro lleva el estado
@@ -2152,6 +2175,44 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 26: `dbc05d3`**, el cierre del **lote 25**
+—sello `v20261206-1107`, md5 `bab67263`, **203.006** líneas—. **Es lo último que hay en `main`, y
+a la vez `origin/main`**: verificado al abrir y al cerrar, `git rev-parse origin/main` da
+**`dbc05d3`** y `git rev-list --count origin/main..main` da los commits de este lote, todos **sin
+pushear** — o sea que **el lote 25 ya está publicado**.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, QUE SÓLO SE MUEVE AL HACER `fetch` O `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit dbc05d3..main && git commit -m "Revertir el lote 26: volver al arbol de dbc05d3" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout dbc05d3 -- index.html version.json && git commit -m "Volver index.html y version.json a dbc05d3" && git push origin main
+```
+
+⚠️ **PERO OJO: ESTE REVERT DEVUELVE EL CÍRCULO QUE NO PUEDE CARGAR Y EL SELECTOR DECORATIVO.**
+Volver a `dbc05d3` deja otra vez la fila **«Área de AI»** mostrando su valor con un círculo que al
+tocarlo **no carga nada** —medido: `_medCircValDe` devuelve `null`, el estado es `caso:'vacio'` y
+sale el cartel «El informe no tiene Área de AI»— con el texto de ayuda afirmando lo contrario; la
+tabla del volumen de la AI, la del Simpson y la del biplano **abajo de cada columna con cualquier
+herramienta** elegida; esa misma fila del área **repetida en las dos columnas** con el mismo
+número; el selector **«Colapso VCI»** del visor **decorativo** —cambiarlo no movía la PmAD, ni el
+gradiente, ni la PSAP, ni la palabra «provisoria»—; la fila del **Simpson** sin decir qué hay
+cargado en la app; y **el modo M bloqueado entero**, con el cartel diciendo que es «un trazo
+Doppler» —que es falso— y sin forma de medir el **TAPSE**.
+**Las seis tareas son independientes**: si hay que revertir una sola, es un `git revert` de su
+commit — cada tarea tiene el suyo.
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan
+al día. No es un defecto de la app: es el caso haciendo lo suyo.
+
+**El punto de retorno que el lote 25 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 25: `6e23abc`**, el cierre del **lote 24**
 —sello `v20261205-2328`, md5 `d751bfc1`, **202.579** líneas—. **Es lo último que hay en `main`, y a
 la vez `origin/main`**: verificado al abrir y al cerrar, `git rev-parse origin/main` da
@@ -2708,6 +2769,199 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md`, textuales y en su orden. Se buscan con
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
+
+**El lote 26 (2026-12-07) — el círculo del área de la AI, una tabla por herramienta, el colapso
+de la VCI sincronizado y el modo M.** SEIS tareas con código (1 a 6 y 8) y OCHO commits. Sello
+**`v20261207-0010`**, md5 **`9696d4b9`**, **203.431** líneas. Línea base **`dbc05d3`**, el cierre
+del lote 25 y a la vez `origin/main`. **Sin push: lo corre Maicol.**
+
+**LOS NUEVE PATRONES, contados sobre las 481 líneas agregadas y no de memoria**: `eval(`,
+`new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>` y `<textarea>` en
+**CERO** —así que **cero campos guardados nuevos** y las **457** columnas quietas **por
+construcción**— y **UN** solo `innerHTML`, que es **`c.innerHTML = ''`**, la cadena vacía con la
+que el biplano se esconde: **Semgrep queda en su línea base exacta de 126 WARNING / 0 ERROR**.
+**CERO ids nuevos** —el único `id="` del diff es `eco-build-sello`, que ya existía—, así que
+**ninguno de los 35 barridos destructivos por sufijo o prefijo de id aplica**. **Cero claves y
+contraseñas.** El diff son **481 agregadas y 56 quitadas**, de las que **196 son código de
+verdad**, 277 comentario y 8 en blanco — las 481 cierran exacto, con el filtro llevando el estado
+del comentario de bloque. **Sin huérfanos nuevos.** **17 de 17** bloques de JS inline parsean,
+idéntico a la base.
+**Y UN SOLO CORTE CLÍNICO SE CONSULTÓ SIN MOVERLO**: `pmadEstimar` con sus **3 / 8 / 15 mmHg** y el
+corte en **21 mm**. Cero umbrales, cero fórmulas de severidad y cero bandas movidas.
+
+**TAREA 1 · EL CÍRCULO DEL ÁREA DE LA AI NO PODÍA CARGAR NUNCA, Y LA PREMISA DEL MÉDICO ERA
+EXACTA.** Reproducido con el gesto real antes de tocar nada: la fila mostraba «Área de AI 43,79
+cm²» con su círculo rojo, `_medCircValDe('area.ai')` devolvía **null**, `_medCircEstado` contestaba
+`caso:'vacio'` y el clic caía en el último `else` de `medCircTocar` —el cartel «El informe no tiene
+Área de AI»— con `ai_area` **vacío** y el círculo **rojo**. Había **DOS fuentes del mismo número**:
+el pintor del panel guía completaba el área de la AI con el trazo del volumen (lote 25, TAREA 3b) y
+el círculo la buscaba sólo en `_medAreas`, donde ese trazo no está.
+**`_medAreaDeEst(est, pfxSoloAporte)`** es el dueño **ÚNICO** del valor y lo consultan **el pintor
+y el círculo**. ⚠️ **EL SEGUNDO ARGUMENTO ACOTA SÓLO EL APORTE Y NO EL VALOR** —eso es la TAREA
+3—: el **valor** tiene un dueño y el **lugar** otro, así que el círculo lo llama sin prefijo y
+sigue encontrándolo desde donde lo toquen.
+**Medido**: `valDeCirculo` 43,79 (era null), `caso` «cargar» (era «vacio»), y tras el clic REAL
+`ai_area` = 43,79 con el círculo **VERDE**. Las **cuatro** áreas siguen andando —AI 40,25, AD
+24,33, VD diást. 32,78, VD sist. 20,92, FAC 36 %— los cuatro círculos pasan de rojo a verde con su
+campo exacto, la cuenta de contornos sueltos sigue en 1, y el aporte **NO pisa** la trazada a mano
+(49,62 contra 40,25 publicado). **El voto de la IM no se mueve** al abrir el visor ni al medir el
+volumen, y pasa de 0 a 1 **sólo** al cargar el área por el círculo — que es la PARADA del lote 17
+respetada.
+
+**TAREA 2 · LA PREMISA SE REPRODUCE SÓLO CON DOS VISTAS, Y ESO CAMBIÓ QUÉ HABÍA QUE ARREGLAR.** La
+matriz medida antes de tocar —cuatro herramientas 2D × una y dos vistas, con biplano real— dice que
+con **una** vista los dos paneles grandes **ya cumplían**, cada uno con su compuerta. Con **dos**
+fallaban **TRES**: la tabla integrada del biplano (`cine-biplano`) se veía con las cuatro
+herramientas, y las filas por vista —`<pfx>cine-simp-fila` y `<pfx>cine-aiv-fila`— también. O sea
+que con «Área» elegida quedaban abajo de cada columna la fila del volumen de la AI y la del
+Simpson, que es el síntoma textual. Declarado en **L26-a**.
+**`_medResHerrDeVista(suf, V)`** contesta por la herramienta de **SU** vista y lo consultan las dos
+filas; el biplano pasa a usar **`_simpUniHerrActiva`**, el **MISMO** dueño que su panel hermano
+—con dos compuertas podrían discrepar y dejar uno visible y el otro no—. ⚠️ **LA PREGUNTA ES POR
+SU VISTA EN LAS FILAS Y POR «ALGUNA» EN LOS PANELES GRANDES**, que son compartidos: con la A en
+Simpson y la B en Distancia, la columna de la A publica su fila y la de la B no. El **pendiente**
+cuenta como Simpson, y **esconder NO es limpiar**: ninguno toca `_simp`, `_aiv` ni `_simpUniDocId`.
+**Matriz medida después, dos vistas**: Distancia no muestra **NADA**; Área sólo su tabla; Volumen
+AI el panel de la AI y la fila de la vista que midió; Simpson su panel, el biplano y la fila de
+cada vista. Con **una** vista la matriz queda **IDÉNTICA** a antes.
+
+**TAREA 3 · EL ÁREA DE LA AI SE REPETÍA EN LAS DOS COLUMNAS.** Medido antes de tocar: la fila salía
+igual en la columna de la A4C y en la de la A2C —mismo valor— y el texto «El mismo trazo de la A4C
+da el área de la AI» se repetía en las dos barras. Las áreas **trazadas** ya eran por vista por
+construcción (`_medAreas` es un accesor sobre `_V`); lo que se duplicaba era el **APORTE**, porque
+`_aivUbicar` recorre **todas** las vistas. Hoy el pintor y el texto le pasan a `_medAreaDeEst` el
+prefijo de **SU** vista. **Medido**: el texto sale **una sola vez** (era 2), la fila sale sólo en la
+columna del trazo con 43,79 y en la otra no, hay **UN** solo botón de círculo, y el clic real
+carga. **CONTROL NEGATIVO**: un área de la AI trazada a mano en la vista B **sí** sale en la
+columna de la B (21,17) mientras la de A sigue con su 43,79. ⚠️ Lo que queda abierto es **qué
+escribe el círculo** cuando la misma estructura está trazada en las dos vistas: es **preexistente**
+y está en **L26-e**.
+
+**TAREA 4 · EL SELECTOR DE COLAPSO DEL VISOR ERA DECORATIVO.** `E.tri.vciCol` era una copia
+**propia** del visor que no tocaba `vci_col`, y `R.padPsap` toma el campo `pmad` del informe cuando
+está cargado: con la VCI ya en el informe, cambiar entre «>50 %» y «<50 %» **no movía nada**.
+Decisión del médico del 06/12: «si toco en el visor tiene que cambiar también en el informe».
+**`_dopVciCol()`** y **`_dopVciColPoner(val)`** son el dueño único; el dato vive en `vci_col` y el
+selector lee y escribe ahí, así que al abrir el visor **muestra lo que tiene el informe**. **NO
+lleva círculo** —es un dato de entrada, no una medición— y avisa con un toast. Tocar el mismo valor
+otra vez lo **QUITA**, también del informe. ⚠️ **SE ESCRIBE DISPARANDO EL `change` DEL PROPIO
+CAMPO** y no llamando a una lista de recalculadores: ese `onchange` ya corre `calcPmAD`, `dptSync`,
+`cvrSync`, `vexusRefrescarInforme` y `calcDiastol`, o sea exactamente lo que pasa cuando el médico
+lo toca en el informe. `tri.vciCol` se conserva con su lápida y **nadie lo lee** —las tres
+apariciones que quedan son comentarios, contado— y lo que eso cuesta está en **L26-f**.
+**LA MATRIZ MEDIDA**, con Vmax IT 3,5 m/s (gradiente 49) y VCI 20 mm:
+
+| escena | colapso | PmAD app / visor | PSAP app / visor | fuente |
+|---|---|---|---|---|
+| diámetro en el informe | **>50** | 3 / 3 | **52 / 52** | app · **IGUAL** |
+| diámetro en el informe | **<50** | 8 / 8 | **57 / 57** | app · **IGUAL** |
+| diámetro en el informe | sin dato | — / — | — / — | nada se dibuja |
+| sólo en el visor | **>50** | — / 3 | — / 52 | visor · «provisoria» · `vci_col` **ESCRITO** |
+| sólo en el visor | **<50** | — / 8 | — / 57 | visor · «provisoria» · `vci_col` **ESCRITO** |
+| sólo en el visor | sin dato | — / — | — / — | nada se dibuja |
+
+Los **TRES** gestos reales seguidos: >50 da 3/52, <50 da 8/57 y el mismo otra vez lo **QUITA** de
+los dos lados. **`pmad` sigue de sólo lectura** (punto f). **CONTROL NEGATIVO**: con «(no se
+visualiza VCI)» marcada el campo está desactivado y el gesto deja el colapso **vacío**, no en «<50».
+
+**TAREA 5 · EL CENSO DE «en la app: X», Y EL BARRIDO DE LAS CALCULADAS.** Medido sembrando en el
+informe un valor **distinto** del que el visor tiene, que es la única condición en que esa línea
+corresponde. **ANTES**: 18 filas con círculo visibles; las **seis** que difieren la traían y las
+doce restantes no —once **correctamente**, sin valor en ninguno de los dos lados, y **UNA mal**:
+`simp:a4c`—. Las filas del **SIMPSON** eran la única familia con círculo que no lo decía.
+**`_medCircNotaHTML(txt)`** es el dueño del **FORMATO** —un solo lugar donde dice «en la app: » y
+un solo estilo— y lo usan `_medCircNota` (una fila de un valor) y **`_simpCircNota`** (la terna).
+La lista ya estaba calculada: `e.difieren`, que el `title` del círculo publica. Va en la celda del
+**ROTULO** y no en una de las siete columnas de números, que son de ancho fijo y se recortarían en
+silencio. **DESPUÉS**: 23 filas con círculo, las **nueve** que difieren con su nota y las catorce
+sin nota **todas** sin valor en los dos lados. Cero huecos.
+**EL BARRIDO DE LAS CALCULADAS (punto b)**: **once de trece IGUALES** con las mismas entradas
+—gradiente máximo de IT 49, de ET 10,24 y de IP 23,04; PmAD 3; PSAP 52; volumen sistólico del TSVI
+76,2; gasto cardíaco 5,49; DVI 0,232; AVA por continuidad 0,80; AVM por PHT 1,69; AVA indexada
+0,441— y el FAC del VD 40 contra 40. **NINGUNA fórmula duplicada discrepa**; las dos escritas en
+línea en los dos lados —4V² y el DVI— dan el **mismo** número y ya estaban declaradas. Las dos que
+la sonda no pudo leer del lado de la app están en **L26-g**. **El punto (c) no destapó nada
+grande**: ninguna tarea de trabajo nueva que reportar.
+
+**TAREA 8 · EL MODO M, Y LA NORMA DIO VUELTA DÓNDE VIVE LA FIRMA.** La causa probable de la orden
+es exacta: `_dcmImgRegionMedible` exige que la unidad **horizontal** sea centímetros y la región de
+modo M declara X = segundos, así que la zona entera quedaba bloqueada y el **TAPSE** no se podía
+medir; y el cartel decía algo **FALSO** —«es un trazo Doppler»—.
+**VERIFICADO CONTRA LA NORMA, no asumido** (DICOM PS3.3 2026e, C.8.5.5, leída en dicom.nema.org):
+**(0018,6012) Region Spatial Format** es el **único** atributo que declara el modo M —**0002H
+«M-Mode (tissue or flow)»**, 0003H «Spectral»— y este archivo **no lo leía**: ahora sí.
+**(0018,6014) Region Data Type** —que es lo que sí leía— tiene dieciocho valores y **ninguno para
+modo M**. Y las **Physical Units**: cm = **0003H**, seconds = **0004H**, cm/sec = **0007H**, o sea
+que las tres constantes del archivo eran correctas. ⚠️ **LA ORDEN CITA EL TAG (0018,5012) PARA EL
+REGION DATA TYPE Y ES OTRO**: es el **(0018,6014)**. Todo en **L26-b** y en `FUENTES.md`.
+**`_dcmImgRegionModoM(r)`** es el dueño **ÚNICO** —el predicado ya existía escrito **en línea en
+TRES lugares** y los tres pasan a usarlo—. La firma son las **UNIDADES**, que es la misma regla que
+`_dcmImgRegionTiempo` ya declaraba con su medición sobre el pendrive; y **un Spectral DECLARADO
+nunca es modo M** aunque sus unidades confundan, que es el lado seguro.
+`_medEscalaEn` devuelve `{ok:true, soloVertical:true, mmPorPx:null, mmPorPxY:|dy|*10}`. ⚠️ **EL
+`null` ES A PROPÓSITO**: con un número ahí el área daría centímetros de tiempo por distancia. El
+**ÁREA** y el **STRAIN** quedan bloqueados con una guarda **NUEVA** que hace falta —sin ella
+pasarían de largo y `_medAreaCm2` devolvería **CERO**, que al lado de su unidad se lee como «medida
+y dio cero»—. El **DIBUJO** es una llave **VERTICAL** con sus dos topes y una guía horizontal
+punteada hasta el segundo punto —la misma idea que la llave de la herramienta Tiempo, dicha en el
+otro eje— resuelta dentro del mismo `dibujar`, sin estructuras nuevas.
+**MEDIDO con el gesto real**: la misma altura con **0, 50 y 200 px** de corrimiento horizontal da
+**15,081336 mm en los TRES**, idénticos — **una «tangente» NO aumenta el resultado**. El Doppler
+espectral sigue bloqueado con su cartel, el **cruce** de dos zonas sigue bloqueado con su cartel
+propio, un contorno sobre modo M sigue rechazado, y el texto del panel dice «En modo M, la
+distancia cuenta sólo la separación vertical (anteroposterior)» y **ya no** dice la frase que quedó
+falsa. **La herramienta TIEMPO sobre el modo M ya funciona hoy**: 801,081 ms contra 800 esperados
+—punto (e): nada que reportar, **L26-d**—.
+**RELEVAMIENTO (punto c)**: **12 de 17** medidas tienen fila del visor **y** campo de la app.
+**No se creó ningún campo nuevo**: **MAPSE** y **E-septum (EPSS)** no existen ni como fila ni como
+campo, y el **septum sistólico**, la **pared posterior sistólica** y la **aorta abdominal** tienen
+fila pero su campo no existe. Todo en **L26-c**.
+**FUENTE**, con el folio comprobado en el **pie impreso** (ASE 2025 de corazón derecho,
+Mukherjee/Rudski; regla folio = hoja + 140, verificada en las hojas 4, 8, 12, 14 y 20): hoja 12 /
+**folio 152** —«the M-mode cursor is placed along the lateral TV annulus … such that the cursor is
+**parallel to annular motion**»— y Tabla 3, hoja 14 / **folio 154** —«TAPSE measures **maximum
+apical excursion** … **by M-mode**»—. ⚠️ **De Lang 2015 la extracción de texto no devuelve «M-mode»
+fuera de las referencias, así que NO se cita**, y la ASE 2010 (Rudski) **no está en la biblioteca**.
+
+**TAREA 6 · LOS TEXTOS QUE QUEDARON FALSOS.** Cinco cambiados: el `tip` del botón «Distancia»
+—decía «sobre la imagen 2D»—; la frase «Las zonas de Doppler no se pueden medir» del panel, que
+quedó falsa para el modo M; el descargo visible de la tricúspide, que quedó **incompleto** —el
+colapso ya no es un dato propio del visor—; y **dos comentarios** que afirmaban que la PSAP del
+visor «puede no coincidir» con la del informe y que la presión «la elige el médico en el selector»,
+las dos mitades falsas. **Los que NO quedaron falsos se declaran en vez de tocarlos**: «el círculo
+de cada fila es el que lo carga» pasa a ser **VERDAD** con la TAREA 1, y «Su tabla está acá; la
+integrada, más abajo» sigue siendo cierto porque sale del mismo dueño que muda el nodo y se dibuja
+sólo con su herramienta activa. **No se tocó**, por orden expresa: el valor del biplano que aparece
+dos veces y el texto «VFD 72.9 · VFS 32.0 · FEVI 56.» sin unidades.
+
+**COBERTURA: SEIS casos nuevos, TC-1142 a TC-1147**, uno por tarea con código, y **los seis
+ejercen el GESTO REAL** —clic sobre el círculo, sobre el selector de colapso y sobre la región de
+modo M— comprobando el **campo del informe** o el valor medido y no sólo lo que se ve, que es la
+lección del lote 25. Cada uno con su denominador declarado y su control negativo.
+**EL A/B CONTRA `dbc05d3`, en un worktree y con el archivo de casos FINAL: 6 de 6 CAEN y CERO por
+excepción.** Los **tres principales reproducen el síntoma** que el médico reportó: TC-1142 por
+**seis** condiciones —`_medCircValDe` da **null**, el estado es `caso:'vacio'` y tras el clic real
+`ai_area` queda **vacío** con el círculo **rojo**—; TC-1145 por **siete** —tras el clic real
+`vci_col` y `pmad` quedan vacíos y la PSAP del visor es null—; y TC-1147 por **cinco** —no hay
+escala sobre el modo M y los **tres** gestos **no entran**—. Los otros tres caen por su
+**denominador declarado**, y se declara: miden dueños que el árbol viejo no tiene.
+
+⚠️ **TRES TRAMPAS DE ESTA CASA, PAGADAS OTRA VEZ.** (1) El **acento grave** en mis propios
+comentarios, por **cuadragésima sexta** tanda seguida: el guardián de `_casos_l26.py` **abortó
+antes de escribir dos veces**, y la tercera entró **editando a mano, fuera del guardián**, dejando
+el archivo sin parsear con «missing ) after argument list». **La regla queda escrita en L26-h: todo
+lo que entra al cuerpo de un caso pasa por el guardián**, los parches de una línea incluidos. (2)
+**`l25Visor` llama a `limpiarCampos(true)`**, así que sembrar la insuficiencia mitral antes la
+borraba y una condición salía roja sobre un producto correcto. (3) **`dopModo` y `d2Modo` son
+TOGGLES**: se ASEGURA el modo en vez de llamarlos a secas, que es la lección que MEDIR-5 dejó
+escrita y el lote 25 volvió a pagar.
+
+**Lo declarado, en `docs/PENDIENTES.md` → L26-a a L26-i**, con **L25-a CERRADA**; las fuentes y la
+tabla del estándar DICOM, en `docs/fuentes/FUENTES.md` → «El lote 26»; los pasos de prueba manual,
+en el **apéndice** de `docs/GUIA_PRUEBA_L25.md` —sin guías nuevas, que es la orden—; el barrido, en
+`scripts/_mut_l26.py`; los insertadores con su guardián, en `scripts/_casos_l26.py` y
+`scripts/_casos_l26b.py`; las sondas, en `scripts/_probe_l26.mjs` con sus cuerpos en
+`scripts/_probe_l26_*_cuerpo.js`, cada uno aparte para que los acentos graves sean código llano.
 
 **El lote 25 (2026-12-06) — las tablas en la columna de su vista, el Área sin tabla vacía, el
 tacho del volumen de la AI, la PmAD de la VCI y el número que se muestra.** CINCO tareas con

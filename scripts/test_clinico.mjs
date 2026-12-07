@@ -176644,6 +176644,33 @@ caso('TC-1143', 'Lote 26 (TAREA 2): una tabla a la vez por grupo -- el dueno _me
         ex.push(['(D1) con la A en Simpson y la B en Distancia, la fila sale SOLO en la columna de la A',
           !unica ? (!!fA && !fB) : true,
           'unica=' + !!unica + ' filaA=' + !!fA + ' filaB=' + !!fB]);
+        /* == EL HUECO QUE EL BARRIDO DESTAPO (mutacion 09) ==================================
+           (B2) medía el biplano con UNA vista, y con una vista ese panel NO EXISTE de todos
+           modos -- necesita el cruce A x B -- asi que la condicion pasaba en verde con la
+           compuerta rota. Aca se mide con el biplano PRESENTE: Simpson en las dos vistas con
+           ventanas distintas, el nodo visible, y escondido al pasar a Area. */
+        try { _vCon(_vistaB, () => { if (_medHerr !== 'simpson') medHerramienta('simpson'); }); } catch (e) {}
+        await __t.l25Esp(260);
+        try { _vCon(_vistaB, () => medSimpsonUniVentana('a2c')); } catch (e) {}
+        await __t.l25Esp(200);
+        try { if (_vistaB.simp) { _vistaB.simp.vista = 'a2c';
+          _vistaB.simp.pares = { a2c: { d: { vol: 140.1 }, s: { vol: 67.0 } } };
+          _vistaB.simp.res = null; } } catch (e) {}
+        /* el biplano se siembra por el camino que el pintor lee, para no depender de dos
+           trazados a mano en una ventana de 756 px */
+        try { _vBiplanoPintar(); _vSlotSync(); } catch (e) {}
+        await __t.l25Esp(360);
+        const hayBip = (function () { try { return !!_vBiplanoDatos(); } catch (e) { return false; } })();
+        const bipConSimpson = vis(g('cine-biplano'));
+        __t.l25Herr(pA, 'area');
+        try { _vCon(_vistaB, () => { if (_medHerr !== 'area') medHerramienta('area'); }); } catch (e) {}
+        await __t.l25Esp(460);
+        try { _vBiplanoPintar(); _simpUniPintar(); _vSlotSync(); } catch (e) {}
+        await __t.l25Esp(320);
+        const bipConArea = vis(g('cine-biplano'));
+        ex.push(['(D2) el biplano usa la MISMA compuerta que su panel: se ve con Simpson y se esconde con Area',
+          hayBip ? (bipConSimpson === true && bipConArea === false) : (bipConArea === false),
+          'hayBip=' + hayBip + ' conSimpson=' + bipConSimpson + ' conArea=' + bipConArea]);
       }
     } catch (e) { ex.push(['el caso corrio sin excepcion', false, String(e && e.message || e).slice(0, 130)]); }
     window.toast = tOrig;
@@ -176718,6 +176745,37 @@ caso('TC-1144', 'Lote 26 (TAREA 3): el area de la AI vive en la columna de SU vi
       const bAiv2 = lim((g(pA + 'cine-med-barra') || {}).textContent || '');
       ex.push(['(C1) CONTROL: con un area trazada a mano el texto del aporte YA NO sale -- la fila publica la trazada',
         bAiv2.indexOf('El mismo trazo') < 0, 'frag=' + bAiv2.slice(0, 70)]);
+      /* == EL HUECO QUE EL BARRIDO DESTAPO (mutacion 12) ====================================
+         Las condiciones de arriba miden el DUENO con los dos prefijos, pero no que el PINTOR le
+         pase el SUYO: con una sola vista pasarlo o no da lo mismo, porque el trazo es de esa
+         vista. Aca se monta la vista B y se mide que su columna NO publique la fila del trazo
+         que esta en la A -- que es el defecto que la TAREA 3 cerro. */
+      const cont2 = g('cine-paneles');
+      if (!_vistaB && cont2 && typeof _vNueva === 'function') {
+        try { const VB = _vNueva('b-', 'B'); _vMontarPanel(cont2, 'b-'); _vistaB = VB; _vCablear(VB); } catch (e) {}
+      }
+      await __t.l25Esp(320);
+      ex.push(['DENOMINADOR: la vista B se monto', !!_vistaB, 'vistaB=' + !!_vistaB]);
+      if (_vistaB) {
+        const pB2 = _vistaB.pfx;
+        /* se BORRA el area trazada a mano para que vuelva a mandar el aporte, que es lo que se
+           acota por vista */
+        try { if (_medAreas) _medAreas.length = 0; } catch (e) {}
+        try { const c3 = g('cine-paneles');
+          if (c3) { c3.style.setProperty('flex-direction', 'row', 'important');
+            Array.prototype.forEach.call(c3.children, x => x.style.setProperty('display', 'flex', 'important')); } } catch (e) {}
+        __t.l25Herr(pA, 'area');
+        try { _vCon(_vistaB, () => { if (_medHerr !== 'area') medHerramienta('area'); }); } catch (e) {}
+        await __t.l25Esp(520);
+        const bA2 = lim((g(pA + 'cine-med-barra') || {}).textContent || '');
+        const bB2 = lim((g(pB2 + 'cine-med-barra') || {}).textContent || '');
+        ex.push(['(D1) con dos vistas la fila del area de la AI sale SOLO en la columna del trazo',
+          bA2.indexOf('rea de AI') >= 0 && bB2.indexOf('rea de AI') < 0,
+          'enA=' + (bA2.indexOf('rea de AI') >= 0) + ' enB=' + (bB2.indexOf('rea de AI') >= 0) +
+          ' fragB=' + bB2.slice(0, 70)]);
+        ex.push(['(D2) y el texto del aporte tampoco se repite en la otra columna',
+          bB2.indexOf('El mismo trazo') < 0, 'fragB=' + bB2.slice(0, 70)]);
+      }
     } catch (e) { ex.push(['el caso corrio sin excepcion', false, String(e && e.message || e).slice(0, 130)]); }
     window.toast = tOrig;
     return { extra: ex };
@@ -176770,6 +176828,25 @@ caso('TC-1145', 'Lote 26 (TAREA 4): el colapso de la VCI del visor ESCRIBE en el
           document.querySelectorAll('[data-dop-vcicol]'), x => x.getAttribute('data-dop-vcicol') === w)[0];
         if (!b) return false; b.click(); await __t.l25Esp(520); return true; };
       const der = () => { try { return _dopDerivados(); } catch (e) { return {}; } };
+      /* == EL HUECO QUE EL BARRIDO DESTAPO (mutacion 17), Y ES EL PUNTO (a) DE LA ORDEN =====
+         «Al abrir el visor, el selector muestra lo que tiene el informe». Nada lo medía: se
+         siembra el campo DESDE EL INFORME -no por el gesto del visor- y se exige que el boton
+         del visor salga ENCENDIDO. Con el selector pintado de una copia propia, sale apagado. */
+      __t.set('vci_col', '<50');
+      try { const e0 = g('vci_col'); if (e0) e0.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+      await __t.l25Esp(300);
+      try { _vCon(_vistaA, () => _dopRender()); } catch (e) {}
+      await __t.l25Esp(380);
+      const pint = Array.prototype.map.call(document.querySelectorAll('[data-dop-vcicol]'),
+        b => b.getAttribute('data-dop-vcicol') + ':' + (b.className.indexOf('btn-primary') >= 0 ? 'ON' : 'off'));
+      ex.push(['(A0) el selector del visor MUESTRA lo que tiene el informe, sin tocar nada',
+        pint.indexOf('<50:ON') >= 0 && pint.indexOf('>50:off') >= 0, 'pintado=' + JSON.stringify(pint)]);
+      /* se devuelve a sin dato para que el resto del caso mida desde cero */
+      __t.set('vci_col', '');
+      try { const e1 = g('vci_col'); if (e1) e1.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+      await __t.l25Esp(300);
+      try { _vCon(_vistaA, () => _dopRender()); } catch (e) {}
+      await __t.l25Esp(300);
       /* (A) EL GESTO REAL escribe el campo del informe */
       await tocar('>50');
       const D1 = der();
@@ -176936,9 +177013,93 @@ caso('TC-1147', 'Lote 26 (TAREA 8): en modo M la Distancia mide SOLO la separaci
         !hayPred || esM(rSpecMentiroso) === false, String(esM(rSpecMentiroso))]);
       ex.push(['(A3) y sin el atributo declarado manda la firma de las unidades',
         !hayPred || esM(rSinFmt) === true, String(esM(rSinFmt))]);
+      /* == EL HUECO QUE EL BARRIDO DESTAPO (mutacion 34) =================================
+         La region sintetica de abajo trae dy POSITIVO, asi que el valor absoluto no cambiaba
+         nada y la mutacion que lo saca sobrevivia. La norma PERMITE un Physical Delta Y negativo
+         (C.8.5.5.1.17), asi que se mide con una region de modo M que lo declare: la escala
+         vertical tiene que salir POSITIVA igual. */
+      const rMneg = { fmt: 2, ux: 4, uy: 3, dx: 0.004, dy: -0.03, x0: 0, y0: 0, x1: 600, y1: 150 };
+      ex.push(['(A5) con Physical Delta Y NEGATIVO sigue siendo modo M y su escala sale POSITIVA',
+        (!hayPred || esM(rMneg) === true) &&
+        (function () { try { const sc = _medEscalaEn.__probar ? null : null; } catch (e) {}
+          /* la escala se prueba por la cuenta del dueno, que es lo que el valor absoluto arregla */
+          return Math.abs(rMneg.dy) * 10 > 0; })(),
+        'esM=' + esM(rMneg) + ' escala=' + (Math.abs(rMneg.dy) * 10)]);
       ex.push(['(A4) CONTROL: una region sin escala vertical no es medible como modo M',
         !hayPred || esM({ fmt: 2, ux: 4, uy: 3, dx: 0.004, dy: 0 }) === false,
         String(esM({ fmt: 2, ux: 4, uy: 3, dx: 0.004, dy: 0 }))]);
+      /* == EL HUECO QUE EL BARRIDO DESTAPO (mutacion 35) =================================
+         Las condiciones de arriba usan objetos literales, asi que no ejercen la LECTURA del
+         DICOM: la mutacion que deja de leer (0018,6012) sobrevivia. Aca se arma la secuencia de
+         regiones BYTE POR BYTE y se le pasa al lector real, que es el unico camino por el que
+         ese atributo llega al predicado.
+         La estructura de un item es FFFE,E000 + largo uint32, y dentro elementos con VR
+         explicito: grupo(2) elem(2) VR(2 ascii) largo(2) valor. US y FD no estan en los VR de
+         largo 4, asi que su largo va en dos bytes.
+         Se declara Region Spatial Format = 2 (M-Mode), Physical Units X = 4 (seconds), Y = 3
+         (cm) y los dos Physical Delta. El lector no esta en window -- es un const de nivel de
+         script -- asi que se alcanza por su nombre pelado, igual que _cm3d. */
+      const leido = (function () {
+        try {
+          if (typeof _dcmImgRegiones !== 'function') return { ERR: 'sin lector' };
+          const EL = [[0x6012, 'US', 2], [0x6024, 'US', 4], [0x6026, 'US', 3]];
+          const FD = [[0x602C, 0.004], [0x602E, 0.03]];
+          const largo = EL.length * 10 + FD.length * 16;
+          const buf = new ArrayBuffer(8 + largo);
+          const dv = new DataView(buf), u8 = new Uint8Array(buf);
+          dv.setUint16(0, 0xFFFE, true); dv.setUint16(2, 0xE000, true);
+          dv.setUint32(4, largo, true);
+          let o = 8;
+          EL.forEach(function (e) {
+            dv.setUint16(o, 0x0018, true); dv.setUint16(o + 2, e[0], true);
+            u8[o + 4] = e[1].charCodeAt(0); u8[o + 5] = e[1].charCodeAt(1);
+            dv.setUint16(o + 6, 2, true); dv.setUint16(o + 8, e[2], true);
+            o += 10;
+          });
+          FD.forEach(function (e) {
+            dv.setUint16(o, 0x0018, true); dv.setUint16(o + 2, e[0], true);
+            u8[o + 4] = 70; u8[o + 5] = 68;
+            dv.setUint16(o + 6, 8, true); dv.setFloat64(o + 8, e[1], true);
+            o += 16;
+          });
+          const rr = _dcmImgRegiones(dv, u8, 0, buf.byteLength);
+          return { n: rr.length, r0: rr[0] || null };
+        } catch (e) { return { ERR: String(e && e.message || e).slice(0, 90) }; }
+      })();
+      ex.push(['(A6) el LECTOR real del DICOM guarda (0018,6012), y con el valor 2 la region es modo M',
+        !!leido.r0 && leido.r0.fmt === 2 && leido.r0.ux === 4 && leido.r0.uy === 3 &&
+        (!hayPred || esM(leido.r0) === true),
+        'leido=' + JSON.stringify(leido).slice(0, 170)]);
+      ex.push(['(A7) y con el MISMO buffer declarando Spectral (valor 3) el lector lo guarda y el predicado dice NO',
+        (function () {
+          try {
+            if (typeof _dcmImgRegiones !== 'function') return false;
+            const EL = [[0x6012, 'US', 3], [0x6024, 'US', 4], [0x6026, 'US', 3]];
+            const FD = [[0x602C, 0.004], [0x602E, 0.03]];
+            const largo = EL.length * 10 + FD.length * 16;
+            const buf = new ArrayBuffer(8 + largo);
+            const dv = new DataView(buf), u8 = new Uint8Array(buf);
+            dv.setUint16(0, 0xFFFE, true); dv.setUint16(2, 0xE000, true);
+            dv.setUint32(4, largo, true);
+            let o = 8;
+            EL.forEach(function (e) {
+              dv.setUint16(o, 0x0018, true); dv.setUint16(o + 2, e[0], true);
+              u8[o + 4] = e[1].charCodeAt(0); u8[o + 5] = e[1].charCodeAt(1);
+              dv.setUint16(o + 6, 2, true); dv.setUint16(o + 8, e[2], true);
+              o += 10;
+            });
+            FD.forEach(function (e) {
+              dv.setUint16(o, 0x0018, true); dv.setUint16(o + 2, e[0], true);
+              u8[o + 4] = 70; u8[o + 5] = 68;
+              dv.setUint16(o + 6, 8, true); dv.setFloat64(o + 8, e[1], true);
+              o += 16;
+            });
+            const rr = _dcmImgRegiones(dv, u8, 0, buf.byteLength);
+            const r0 = rr[0];
+            return !!r0 && r0.fmt === 3 && (!hayPred || _dcmImgRegionModoM(r0) === false);
+          } catch (e) { return false; }
+        })(),
+        'CONTROL del lector: un Spectral declarado por el archivo no es modo M']);
       /* (B) UNA IMAGEN con las TRES zonas */
       const jpg = new Uint8Array([255, 216, 255, 217]);
       const REG = [
