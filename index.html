@@ -152123,6 +152123,43 @@ function _medResMudar(id) {
 }
 window._medResMudar = _medResMudar;
 
+/* == LOTE 26 - TAREA 2 - UNA TABLA A LA VEZ POR GRUPO: QUE HERRAMIENTA ABRE CADA PANEL =====
+   Regla del medico del 21/11, ya declarada en el lote 25 (1d): la tabla de cada herramienta se
+   ve SOLO con SU herramienta elegida, los datos se conservan y reaparecen al volver a elegirla.
+   /!\ MEDIDO ANTES DE TOCAR, CON DOS VISTAS Y BIPLANO REAL: los dos paneles grandes
+   -`cine-simp-uni` y `cine-aiv-uni`- YA cumplian, cada uno con su compuerta. Los que NO eran
+   TRES: la tabla integrada del Simpson biplano (`cine-biplano`) se veia con las CUATRO
+   herramientas 2D, y las filas por vista -`<pfx>cine-simp-fila` y `<pfx>cine-aiv-fila`- tambien.
+   O sea que con «Area» elegida seguian abajo de cada columna la fila del volumen de la AI y la
+   del Simpson, que es exactamente lo que el medico reporto. Con UNA vista no se reproduce
+   -ahi esas filas no se emiten- y por eso hacia falta la matriz de los dos anchos.
+   /!\ LA PREGUNTA ES POR **SU** VISTA Y NO POR «ALGUNA», y es la diferencia con los paneles
+   grandes: una fila por vista vive en la columna de esa vista y muestra lo que esa vista midio,
+   asi que con la A en Simpson y la B en Distancia la columna de la A publica su fila y la de la B
+   no. Los paneles grandes son compartidos -integran las dos vistas-, asi que ahi la pregunta
+   sigue siendo «alguna», que es lo que ya hacian.
+   /!\ EL PENDIENTE CUENTA COMO SIMPSON: un trazado sin confirmar es la herramienta en uso, y
+   esconderle la tabla a mitad del gesto es la misma clase de defecto. Sale del mismo predicado
+   que `_simpUniHerrActiva` ya consulta, no de una segunda lista.
+   /!\ Y ESCONDER NO ES LIMPIAR: ninguno de los tres toca el estado -ni `_simp`, ni `_aiv`, ni
+   `_simpUniDocId`-, asi que volver a elegir la herramienta devuelve la tabla con sus datos. Es
+   la misma distincion que `_simpUniPintar0` declara en su propia compuerta. */
+const _MED_RES_HERR = Object.assign(Object.create(null), {
+  'cine-simp-fila': 'simpson',
+  'cine-aiv-fila': 'aivol'
+});
+function _medResHerrDeVista(suf, V) {
+  const h = _MED_RES_HERR[suf];
+  if (!h) return true;
+  try {
+    if (!V) return false;
+    if (V.medHerr === h) return true;
+    if (h === 'simpson' && V.simp && V.simp.pendiente) return true;
+    return false;
+  } catch (e) { return false; }
+}
+window._medResHerrDeVista = _medResHerrDeVista;
+
 /* Los tres paneles de resultado compartido, en un solo lugar. */
 function _medResSync() {
   /* LOTE 25 - TAREA 1: primero DONDE viven y despues que se dibuja en cada columna. El orden
@@ -152189,7 +152226,9 @@ function _simpFilaVistaSync() {
   vistas.forEach(V => {
     const pfx = (V && V.pfx != null) ? V.pfx : '';
     let html = '';
-    try { if (!unica) html = _simpTablaHTML(pfx); } catch (e) { html = ''; }
+    /* LOTE 26 - TAREA 2: y solo con la herramienta Simpson elegida EN ESTA VISTA. */
+    const hOK = (typeof _medResHerrDeVista === 'function') ? _medResHerrDeVista('cine-simp-fila', V) : true;
+    try { if (!unica && hOK) html = _simpTablaHTML(pfx); } catch (e) { html = ''; }
     try { _medFilaVistaPoner(pfx, 'cine-simp-fila', html); } catch (e) {}
   });
 }
@@ -152205,7 +152244,9 @@ function _aivFilaVistaSync() {
   vistas.forEach(V => {
     const pfx = (V && V.pfx != null) ? V.pfx : '';
     let html = '';
-    try { if (!unica) html = _aivTablaHTML(pfx); } catch (e) { html = ''; }
+    /* LOTE 26 - TAREA 2: y solo con la herramienta Volumen AI elegida EN ESTA VISTA. */
+    const hOK = (typeof _medResHerrDeVista === 'function') ? _medResHerrDeVista('cine-aiv-fila', V) : true;
+    try { if (!unica && hOK) html = _aivTablaHTML(pfx); } catch (e) { html = ''; }
     try { _medFilaVistaPoner(pfx, 'cine-aiv-fila', html); } catch (e) {}
   });
 }
@@ -163918,6 +163959,19 @@ function _vBiplanoPintar0() {
   try { if (typeof _simpUniPintar === 'function') _simpUniPintar(); } catch (e) {}
   const c = document.getElementById('cine-biplano');
   if (!c) return;
+  /* == LOTE 26 - TAREA 2 - LA TABLA INTEGRADA DEL BIPLANO, SOLO CON SIMPSON ==================
+     /!\ SE VEIA CON LAS CUATRO HERRAMIENTAS 2D, medido con dos vistas y biplano real: este
+     pintor no tenia compuerta de herramienta mientras su panel hermano -`cine-simp-uni`- si la
+     tenia, asi que midiendo un area quedaba abajo la FEVI biplano.
+     /!\ EL DUENO ES `_simpUniHerrActiva`, EL MISMO QUE EL DEL PANEL HERMANO, y no un predicado
+     escrito al lado: los dos publican el mismo calculo del mismo contorno, asi que con dos
+     compuertas podrian discrepar y dejar uno visible y el otro no. Incluye el pendiente y el
+     `_simpUniDocId`, que es lo que sostiene los botones del archivo recien guardado.
+     /!\ Y ESCONDER NO ES LIMPIAR: no se toca `_simp` ni el calculo, asi que volver a Simpson
+     devuelve la tabla con su biplano. */
+  if (typeof _simpUniHerrActiva === 'function' && !_simpUniHerrActiva()) {
+    c.style.display = 'none'; c.innerHTML = ''; return;
+  }
   const R = _vBiplanoDatos();
   if (!R) {
     /* ══ MEDIR-4b (B3, decisión b) — LA LINEA DE LAS DOS VENTANAS IGUALES ═══════════════════
@@ -193259,8 +193313,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261206-2345';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796611528724;                 /* eco-build-ms */
+const ECO_BUILD    = '20261206-2348';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796611730251;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -193346,7 +193400,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261206-2345</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261206-2348</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
