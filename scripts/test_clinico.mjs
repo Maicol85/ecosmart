@@ -176653,9 +176653,21 @@ caso('TC-1143', 'Lote 26 (TAREA 2): una tabla a la vez por grupo -- el dueno _me
         await __t.l25Esp(260);
         try { _vCon(_vistaB, () => medSimpsonUniVentana('a2c')); } catch (e) {}
         await __t.l25Esp(200);
-        try { if (_vistaB.simp) { _vistaB.simp.vista = 'a2c';
-          _vistaB.simp.pares = { a2c: { d: { vol: 140.1 }, s: { vol: 67.0 } } };
-          _vistaB.simp.res = null; } } catch (e) {}
+        /* /!\ LA FORMA LA DICTA _vBiplanoDatos, y la primera version la invento: lee
+           sa.pares[0].d y .s -- un ARRAY indexado por posicion, no un objeto por ventana --
+           y ademas compara nombres para rechazar dos ventanas iguales. Asi que el par de la
+           vista B se COPIA del de la A y lo unico que cambia es el nombre de la ventana: con un
+           objeto inventado el biplano no se formaba y la condicion caia en su rama de escape. */
+        try {
+          const pa0 = _vistaA.simp && _vistaA.simp.pares && _vistaA.simp.pares[0];
+          if (pa0 && _vistaB.simp) {
+            _vistaB.simp.pares = [pa0];
+            _vistaB.simp.nombres = ['a2c'];
+            if (_vistaA.simp) _vistaA.simp.nombres = ['a4c'];
+            _vistaB.simp.epoca = _vistaA.simp.epoca;
+            _vistaB.epoca = _vistaA.epoca;
+          }
+        } catch (e) {}
         /* el biplano se siembra por el camino que el pintor lee, para no depender de dos
            trazados a mano en una ventana de 756 px */
         try { _vBiplanoPintar(); _vSlotSync(); } catch (e) {}
@@ -176668,8 +176680,14 @@ caso('TC-1143', 'Lote 26 (TAREA 2): una tabla a la vez por grupo -- el dueno _me
         try { _vBiplanoPintar(); _simpUniPintar(); _vSlotSync(); } catch (e) {}
         await __t.l25Esp(320);
         const bipConArea = vis(g('cine-biplano'));
+        /* /!\ SIN RAMA DE ESCAPE: la primera version decia «si no hay biplano, basta con que no se
+           vea con Area», y eso pasaba en verde con la compuerta rota porque el nodo no existia de
+           todos modos. Hoy se EXIGE el denominador -- que el biplano se haya formado -- y las dos
+           mitades. */
+        ex.push(['DENOMINADOR: el biplano se formo con las dos ventanas distintas', hayBip,
+          'hayBip=' + hayBip]);
         ex.push(['(D2) el biplano usa la MISMA compuerta que su panel: se ve con Simpson y se esconde con Area',
-          hayBip ? (bipConSimpson === true && bipConArea === false) : (bipConArea === false),
+          hayBip && bipConSimpson === true && bipConArea === false,
           'hayBip=' + hayBip + ' conSimpson=' + bipConSimpson + ' conArea=' + bipConArea]);
       }
     } catch (e) { ex.push(['el caso corrio sin excepcion', false, String(e && e.message || e).slice(0, 130)]); }
@@ -176767,12 +176785,34 @@ caso('TC-1144', 'Lote 26 (TAREA 3): el area de la AI vive en la columna de SU vi
         __t.l25Herr(pA, 'area');
         try { _vCon(_vistaB, () => { if (_medHerr !== 'area') medHerramienta('area'); }); } catch (e) {}
         await __t.l25Esp(520);
+        /* /!\ LA BARRA DE LA VISTA B HAY QUE REPINTARLA, y lo destapo el barrido: forzar el
+           ancho de escritorio pone la columna a la vista pero NO dispara _medEstado de esa
+           vista, asi que su barra se quedaba con lo de antes -- vacia -- y la condicion pasaba en
+           verde con el filtro roto. Se repintan las DOS, cada una en su vista. */
+        __t.anchoDesktop();
+        /* /!\ Y LA MEDICION DE LA VISTA B HAY QUE PRENDERLA: _medOn es POR VISTA, y una vista
+           montada a mano nace con la medicion apagada -- asi que _medEstado sale temprano y su
+           barra no se pinta nunca, con o sin el filtro. Era el denominador que faltaba. */
+        try { _vistaB.medOn = true; _vistaB.medHerr = 'area'; } catch (e) {}
+        await __t.l25Esp(300);
+        try { _vCon(_vistaA, () => _medEstado()); } catch (e) {}
+        try { _vCon(_vistaB, () => _medEstado()); } catch (e) {}
+        await __t.l25Esp(520);
         const bA2 = lim((g(pA + 'cine-med-barra') || {}).textContent || '');
         const bB2 = lim((g(pB2 + 'cine-med-barra') || {}).textContent || '');
+        /* /!\ EL DENOMINADOR ES QUE LAS DOS COLUMNAS SE VEAN, y lo destapo el barrido: con una
+           sola a la vista bB2 sale VACIO y la condicion pasaba en verde con el filtro roto.
+           anchoDesktop es el recurso que la bateria ya tiene para esto. */
+        __t.anchoDesktop();
+        await __t.l25Esp(420);
+        const panB = g(pB2 + 'cine-panel'), panA = g(pA + 'cine-panel');
+        const dosALaVista = !!(panA && panA.offsetParent !== null && panB && panB.offsetParent !== null);
+        ex.push(['DENOMINADOR: las DOS columnas se ven', dosALaVista,
+          'A=' + !!(panA && panA.offsetParent !== null) + ' B=' + !!(panB && panB.offsetParent !== null)]);
         ex.push(['(D1) con dos vistas la fila del area de la AI sale SOLO en la columna del trazo',
-          bA2.indexOf('rea de AI') >= 0 && bB2.indexOf('rea de AI') < 0,
-          'enA=' + (bA2.indexOf('rea de AI') >= 0) + ' enB=' + (bB2.indexOf('rea de AI') >= 0) +
-          ' fragB=' + bB2.slice(0, 70)]);
+          dosALaVista && bA2.indexOf('rea de AI') >= 0 && bB2.indexOf('rea de AI') < 0,
+          'dos=' + dosALaVista + ' enA=' + (bA2.indexOf('rea de AI') >= 0) +
+          ' enB=' + (bB2.indexOf('rea de AI') >= 0) + ' fragB=' + bB2.slice(0, 70)]);
         ex.push(['(D2) y el texto del aporte tampoco se repite en la otra columna',
           bB2.indexOf('El mismo trazo') < 0, 'fragB=' + bB2.slice(0, 70)]);
       }
@@ -177104,7 +177144,12 @@ caso('TC-1147', 'Lote 26 (TAREA 8): en modo M la Distancia mide SOLO la separaci
       const jpg = new Uint8Array([255, 216, 255, 217]);
       const REG = [
         { fmt: 1, tipo: 1, ux: 3, uy: 3, dx: 0.05, dy: 0.05, x0: 0, y0: 0, x1: 600, y1: 200 },
-        { fmt: 2, tipo: 1, ux: 4, uy: 3, dx: 0.004, dy: 0.03, x0: 0, y0: 210, x1: 600, y1: 360 },
+        /* /!\ EL Physical Delta Y VA **NEGATIVO** A PROPOSITO, y lo destapo el barrido: con el
+           positivo, el valor absoluto del dueno no cambiaba nada y la mutacion que lo saca
+           sobrevivia. La norma lo permite (C.8.5.5.1.17) y el valor absoluto da el MISMO 0.3
+           mm/px, asi que todas las condiciones de abajo siguen midiendo lo mismo -- y ahora
+           TAMBIEN que la escala salga POSITIVA y el mm no sea negativo. */
+        { fmt: 2, tipo: 1, ux: 4, uy: 3, dx: 0.004, dy: -0.03, x0: 0, y0: 210, x1: 600, y1: 360 },
         { fmt: 3, tipo: 3, ux: 4, uy: 7, dx: 0.004, dy: -1.25, x0: 0, y0: 370, x1: 600, y1: 500,
           rx0: 0, ry0: 60 }
       ];
@@ -177163,6 +177208,9 @@ caso('TC-1147', 'Lote 26 (TAREA 8): en modo M la Distancia mide SOLO la separaci
         r0.mm != null && r50.mm != null && r200.mm != null &&
         Math.abs(r0.mm - r50.mm) < 1e-9 && Math.abs(r0.mm - r200.mm) < 1e-9,
         'mm=' + r0.mm + ' / ' + r50.mm + ' / ' + r200.mm]);
+      ex.push(['(D4) y el mm sale POSITIVO aunque el archivo declare el Delta Y negativo',
+        r0.mm != null && r0.mm > 0 && r50.mm != null && r50.mm > 0,
+        'mm=' + r0.mm + ' / ' + r50.mm]);
       ex.push(['(D3) y el valor es la altura por la escala vertical, no la diagonal',
         (function () { const cv = g(pA + 'cine-med'); if (!cv || r0.mm == null) return false;
           /* la diagonal de 200 px de ancho seria MUY mayor que la vertical */
