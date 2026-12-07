@@ -2829,7 +2829,7 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 
 **El lote 27 (2026-12-07) — la PmAD y la PSAP del visor con la VCI del visor, el texto de Área
 por vista y los dos cocientes pendientes.** TRES tareas —dos con código y una de medición— y
-CUATRO commits de trabajo. Sello **`v20261207-0740`**, md5 **`72baf43e`**, **203.562** líneas.
+SEIS commits. Sello **`v20261207-0740`**, md5 **`72baf43e`**, **203.562** líneas.
 Línea base **`7d560ae`**, el cierre del lote 26 y a la vez `origin/main`. **Sin push: lo corre
 Maicol.**
 
@@ -3007,6 +3007,23 @@ mitades están escritas en este archivo y se pagaron las dos. (2) **La barra inv
 `/!` de los comentarios no sobrevive al cuerpo de un caso**: el guardián de `scripts/_casos_l27.py`
 **abortó antes de escribir** por eso, que es para lo que existe (**L26-h** respetada: los **cinco**
 parches de esta tanda pasaron por un guardián, los de una línea incluidos).
+
+**LA SUITE COMPLETA: 1129/1158**, en **26** lotes y **EN SERIE**, cubriendo los **1158 casos
+distintos** —contados con el patrón completo del id, **cero duplicados**—, con los **1158
+ejecutados** (los 1158 imprimieron su línea), **ningún lote cortado por tiempo** —verificado: las
+diez apariciones de «tope» en el log son el encabezado y nueve títulos de casos— y el md5 de
+`index.html` **idéntico** antes y después (`72baf43e`).
+**Los 29 rojos son EXACTAMENTE los 29 conocidos de la línea base que la orden declara**: **18 del
+pendrive** —TC-181 a TC-197 y TC-1004, con `DISK_IMG` **sin montar**, así que **no prueban nada y
+no son cobertura**— y los **11** restantes: TC-376, TC-406, TC-551, TC-557, TC-562, TC-706, TC-899,
+TC-900, TC-957, TC-958 y TC-1000. **CERO ROJOS NUEVOS**, y el total sube de 1126/1155 a
+**1129/1158**: los tres de diferencia son los tres casos nuevos, los tres en verde.
+**Los tres casos nuevos, los tres adaptados y TC-753 salieron VERDES en la pasada completa**, igual
+que los cinco que el lote 26 había tenido que adaptar (TC-901, TC-902, TC-908, TC-1121 y TC-1141).
+⚠️ **UN ERROR DE MÉTODO MÍO, declarado**: corrí **TC-753 aislado mientras la suite completa estaba
+en marcha**, que es exactamente lo que este archivo prohíbe —«no medir en Chrome mientras corre un
+barrido»—. No hubo daño y está verificado: ese caso lee archivos por HTTP y no mide geometría por
+CDP, y en la **pasada completa** salió verde igual, con su lote en 45/45.
 
 **Lo declarado, en `docs/PENDIENTES.md` → L27-a a L27-k**, con **L26-g CERRADA**; los pasos de
 prueba manual, en el apéndice de `docs/GUIA_PRUEBA_L25.md` —sin guías nuevas, que es la orden—; el

@@ -22927,8 +22927,13 @@ filas con círculo incluidas, y eso es una decisión de pantalla del médico.
 
 ### L27-k · Lo que este lote NO pudo verificar
 
-- **El pendrive `DISK_IMG`**: ver el resultado de la suite más abajo. Los dieciocho casos que
-  dependen de él no son cobertura cuando no está montado, igual que en los lotes 24, 25 y 26.
+- **El pendrive `DISK_IMG` no está montado**, así que los **dieciocho** casos que dependen de él
+  —TC-181 a TC-197 y TC-1004— **no prueban nada** en esta corrida y **no son cobertura**, igual que
+  en los lotes 24, 25 y 26. Ninguna de las tres tareas toca ese camino.
+- ⚠️ **Y un error de método mío**: corrí **TC-753 aislado mientras la suite completa estaba en
+  marcha**, que es lo que `CLAUDE.md` prohíbe. No hubo daño —ese caso lee archivos por HTTP y no
+  mide geometría por CDP— y está verificado: en la pasada completa salió verde, con su lote en
+  45/45. Se declara porque la regla es la regla.
 - **Nada se probó contra un informe guardado viejo.** Un estudio guardado antes de esta tanda
   trae su `vci_diam` y su `vci_col` en el informe y **ninguna VCI en el visor** —el visor no
   persiste su sesión—, así que al abrirlo cae en la rama de respaldo y la PmAD sale del informe,
