@@ -295,6 +295,118 @@ las reglas de folio comprobadas en el pie o el encabezado **impreso** de cada ho
 
 ---
 
+## 6-ter · Lo verificado
+
+**26/26 MUTACIONES DIRIGIDAS MUERTAS**, en un **worktree** y **nunca** sobre el vivo, con el md5
+del vivo **idéntico** antes y después (`bab67263`), **cero sobrevivientes y cero que no
+corrieran**, y las **26 anclas verificadas ANTES** de correr. El reparto cubre las cinco tareas con
+**al menos dos cada una**: TC-1140 **5**, TC-1139 **5**, TC-1138 **4**, TC-1141 **3**, TC-1102
+**3**, TC-1137 **2**, y una cada uno TC-257, TC-250, TC-1122 y TC-1121. **Cuatro no revierten nada:
+la aplican DE MÁS**, porque las condiciones que las matan son **controles negativos**.
+
+**SEIS CAPTURAS a 1190 px y las mismas seis a 390 px, con CERO errores de página en las dos** y
+**sin un dato de ningún paciente**: lo único que se carga son números de medición. Los **seis md5
+y los seis tamaños son distintos**, o sea seis momentos y no la misma imagen.
+
+| captura | lo medido |
+|---|---|
+| **(a)** la tabla del Simpson **en** la columna | `tablaEnColumna` **true**, `anchoCol` **380**, `filaSueltaAlLado` **false**, desborde **0** |
+| **(b1)** el Área sin medir | **0** filas, los **4** sub-botones |
+| **(b2)** con tres áreas | **3** filas, la **FAC** presente, **0** círculos en ella |
+| **(c1)** los tachos | **2**, y **ninguno** en el biplano |
+| **(c2)** el cartel propio | abierto, con sus tres líneas y «La A2C no se toca» |
+| **(d1)** la PSAP | `PSAP (PmAD 3 provisoria)` y `PmAD (VCI) provisoria`, con **0** selector de PVC |
+
+**Y la captura (d1) cierra la cuenta a la vista**: `G. Máx AD-VD` **49,0** + PmAD **3** = PSAP
+**52**, con `Vmax IT` 3,50 m/s —o sea 4 × 3,5² = 49— y el selector **«Colapso VCI»** en su lugar.
+
+**EL MÓVIL, MEDIDO a 390 px**: **documento con desborde 0**, `cine-col` en **328 px**, los **nueve**
+nodos **dentro** de la pantalla y la tabla de 302 px **sin desbordar**.
+⚠️ **El «`anchoCol` 427» de una corrida anterior era un momento TRANSITORIO**, medido justo
+después del trazado: el valor estable es **328**, el mismo de la TAREA 0.
+⚠️ **Y LA ÚNICA CELDA RECORTADA —«49.0 mmHg», 60 px con 14 de falta— ES IDÉNTICA EN LOS DOS
+ÁRBOLES**: misma celda, mismo ancho, misma falta contra `6e23abc`. **Preexistente.**
+**Y el control reproduce la premisa**: contra la base, `tablaEnColumna` **false** y
+`filaSueltaAlLado` **true** —justo lo que la TAREA 1 cambió— y `cine-col` mide **328 px en los
+dos**, o sea que la tanda **no movió** el ancho de la columna.
+
+**Semgrep 126 WARNING / 0 ERROR**, la línea base exacta. **Sin huérfanos nuevos.** **17 de 17**
+bloques de JS inline parsean. **CELULAR: 38 hallazgos ALTA**, la línea base exacta —y los que
+muestra son los `input.ind-chk` de los acordeones de Evidencia, que es el **M5-n** que decide el
+médico—.
+
+**UNA SOLA FUENTE DE VERDAD, verificada por conteo**: `pmadEstimar` tiene **una** definición y
+cinco llamadores —la tabla de 3/8/15 existe **una vez**—; `_medAreaCm2` y `_medShoelacePx`, **una**
+cada uno; y en el bloque del círculo y del escritor **no queda un solo `toFixed(1)` fijo** —las tres
+apariciones son **comentarios**—.
+
+---
+
+## 6-quater · Los casos que esta tanda tuvo que ADAPTAR, y por qué
+
+**Cinco casos nuevos** —TC-1137 a TC-1141, uno por tarea— y **TRECE adaptados**, ninguno
+aflojado. ⚠️ **Los trece se contaron sobre el archivo y no de memoria**: TC-250, TC-257,
+TC-262, TC-753, TC-891, TC-894, TC-897, TC-1099, TC-1101, TC-1102, TC-1119, TC-1121 y
+TC-1122 —la primera versión de este renglón decía **nueve** y era falsa—.
+Los cuatro últimos los destapó **la suite completa** y no la lectura, que es la razón por la que
+esta casa la corre entera antes de cerrar.
+
+| caso | qué afirmaba | por qué cambió | cómo quedó |
+|---|---|---|---|
+| **TC-250** | que la PSAP siguiera a una presión **elegida a dedo** | la TAREA 4 retiró el selector | **siete** condiciones invertidas; hoy exige que **sin insumos no se dibuje** |
+| **TC-257** | el cuadro de ventana del Área | la TAREA 2 saca la tabla vacía | invertida y **fortalecida**: la botonera a la vista con sus **cuatro** botones |
+| **TC-262** | el rótulo literal `'PSAP (PVC 10)'` | hoy el rótulo lleva **su presión adentro** | sale de la lista exhaustiva; lo que protegía pasa a **cuatro** condiciones con su control negativo |
+| **TC-1099 / TC-1119** | dónde vivía cada tabla | la TAREA 1 las muda | reapuntadas a la ranura de la columna |
+| **TC-1121 / TC-1122** | los decimales de dos filas | la TAREA 5 los deriva | reapuntadas al dueño único |
+| **TC-1102** | «una fila por vista» para la AI | **no alcanzaba**: con el filtro roto sigue habiendo una por columna, sólo que es **la misma** | gana **(B1b)**, el equivalente de **(A4)** que el Simpson ya tenía |
+| **TC-753** | que las tres últimas tandas de «Estado vigente» fueran **PANT-22/21/20** | la **mudanza** que llevaba diez tandas de atraso (**L22-m**) | hoy exige los **lotes 25/24/23** y, **de más**, que PANT-22 **haya salido** |
+| **TC-891** | que la tabla del Área trajera **las cuatro** áreas más el FAC | la TAREA 2 ya no emite una fila sin medir | **tres** filas, y **de más**: que **no** aparezca una fila de una estructura sin medir |
+| **TC-894** | los dos paneles **al nivel del modal**, con su tope de 780 px | la TAREA 1 los muda con **una** vista | **cuatro** condiciones invertidas; el tope se mide como **el mismo reparto en los dos**, sea el que sea |
+| **TC-897** | el volumen de la AI **en el medio** | la misma | invertida, con `c2_mismaRanura` **sin tocar**, que es lo que protege que vivan juntos |
+
+**EL A/B CON EL ARCHIVO DE CASOS FINAL: 16 de los 18 CAEN** contra `6e23abc`, con **43**
+condiciones rojas y **CERO excepciones** —**tres** por denominador declarado (TC-1137, TC-1139 y
+TC-1141, que anuncian que el árbol viejo no trae `_medResVistaUnica`, `medAivBorrarFila` ni
+`_medDecDe`) y **cuarenta** por condiciones reales—.
+
+⚠️ **LOS DOS QUE NO CAEN —TC-1099 y TC-1101— NO CAEN POR CONSTRUCCIÓN.** Sus condiciones le
+**preguntan al dueño de la mudanza** (`_medResVistaUnica`) en vez de fijar un lugar, así que valen
+en las **dos** disposiciones: con la guarda de `typeof` el árbol viejo devuelve `null`, la
+condición espera `cine-modal`, y eso es justo lo que ese árbol hace. **Es correcto que no caigan**
+—miden la **invariante**, que los dos paneles vivan en el MISMO lugar, y no la disposición— pero
+**no son evidencia de la mudanza**: eso lo prueban **TC-1137** y **TC-1102**, que miden las dos
+disposiciones con su control.
+⚠️ **Y DOS COMENTARIOS MÍOS EN TC-1099 DECÍAN «falla por los dos lados» Y ESTÁ MEDIDO QUE ERA
+FALSO.** Corregidos, con el puntero a los dos casos que sí lo prueban. Es el mismo error de método
+que el renglón de los adaptados: **afirmar un resultado de A/B sin haberlo corrido**.
+
+⚠️ **TC-1121 CAE POR DOS CONDICIONES Y SÓLO UNA VALE**: la **(D1)** es la del lote 25 —tocar el
+círculo del THP tricuspídeo— y la **(C1)** es **preexistente**, falla idéntico en los dos árboles
+(**L25-b**). La evidencia es la primera.
+
+⚠️ **TC-894 ES LA CUARTA VEZ QUE ESOS DOS PANELES CAMBIAN DE LUGAR**: MEDIR-4b los sacó de la
+columna, el lote 17 los devolvió, el lote 22 los dejó en el medio por el defecto del espejo, y el
+lote 25 los muda **sólo cuando hay una vista**. Lo que el caso protege **no cambió ni una vez**:
+que los dos vivan **juntos y con el mismo reparto**, para que un resultado del **estudio** no quede
+colgado dentro de una vista. Esa condición —`a_mismaRanura`— es la única de ese bloque que **no se
+tocó en ninguna de las cuatro**.
+
+⚠️ **Y EL TOPE DE 780 px NO SE PODÍA SOSTENER EN LA COLUMNA**: era el ancho de la **franja
+centrada del medio**, y la columna mide **380 px a 1190 y 328 a 390** —medido en la TAREA 0—, así
+que un tope de 780 no acota nada. Pedirlo igual habría sido pedir que el producto declarara un
+número que no hace nada, así que la condición mide lo que de verdad importa: que los **dos**
+declaren lo mismo.
+
+⚠️ **UNA CONDICIÓN MÍA ERA FALSA Y LA ENCONTRÓ LA SUITE, NO LA LECTURA**: TC-1141 **(A2)**
+comparaba las ocho filas de cero decimales contra los pares del **informe** —`ia_pht`, `thp`—
+cuando el censo guarda la clave del **visor** —`ao.pht`, `mit.pht`—. **Son las mismas ocho,
+nombradas de las dos formas**, y el producto se portaba bien. Hoy la condición compara claves del
+visor **y además** exige que cada una conserve **su** par declarado, con lo que quedó **más
+fuerte** que la primera versión: se rompe tanto si aparece una fila de cero decimales que no
+estaba como si una de estas pierde su par.
+
+---
+
 ## 6-bis · Lo que el barrido de mutaciones destapó
 
 El primer barrido dejó **cuatro sobrevivientes y una que no corrió**, y se repartieron en **tres

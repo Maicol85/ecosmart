@@ -1,6 +1,6 @@
 # Guía de prueba a mano — lote 25 (2026-12-06)
 
-Sello **`v20261206-1107`**, md5 **`bab67263`**. Catorce pasos, uno o más por tarea. **Sin un solo
+Sello **`v20261206-1107`**, md5 **`bab67263`**. **19 pasos**, uno o más por tarea. **Sin un solo
 dato de un paciente**: sembrá los números que quieras, son de prueba.
 
 Abrí `index.html` en Chrome, entrá con tu usuario y abrí un cineloop en el visor con **📏 Medir**

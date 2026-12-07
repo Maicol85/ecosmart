@@ -121,3 +121,30 @@ fallar por los dos lados.
 
 **Los decimales medidos, 57 filas con valor**: **8** de cero, **42** de uno y **7** de dos.
 **`nDifieren` = 0 de 16.**
+
+⚠️ **Y (A2) SE CORRIGIÓ UNA SEGUNDA VEZ, por un rojo que destapó la SUITE COMPLETA.** La lista
+declarada tenía los pares del **informe** —`ia_pht`, `thp`, `tvia`— y el censo guarda la clave del
+**visor** —`ao.pht`, `mit.pht`, `pul.tap`—: **las mismas ocho filas nombradas de las dos formas**,
+así que el caso salía rojo sobre un producto correcto. Hoy la lista es un **mapa**
+`clave del visor -> par del informe` y la condición compara claves del visor **y además** exige que
+cada una conserve **su** par, el **TAP** incluido: se rompe tanto si aparece una fila de cero
+decimales que no estaba como si una de estas pierde su par. Está en `docs/PENDIENTES.md` →
+**L25-i**.
+
+---
+
+## Los cuatro casos maduros que se adaptaron por consecuencia
+
+Los destapó **la pasada completa** y no la lectura. **Ninguna condición se aflojó**; tres quedaron
+más fuertes. El detalle y el motivo de cada uno, en `docs/PENDIENTES.md` → **L25-h**.
+
+| caso | lo que afirmaba | hoy |
+|---|---|---|
+| **TC-753** (D2)(D3) | las tres últimas tandas de «Estado vigente» son **PANT-22/21/20** | los **lotes 25/24/23**, y **de más** que PANT-22 haya salido al archivo |
+| **TC-891** (C) | la tabla del Área trae **las cuatro** áreas más el FAC | **tres** filas, y **de más** que no haya una fila sin medir |
+| **TC-894** (A) ×4 | los dos paneles **al nivel del modal**, con tope de 780 px | en **su columna** con una vista, y el tope medido como **el mismo reparto en los dos** |
+| **TC-897** (C2) | el volumen de la AI **en el medio** | en su columna, con `c2_mismaRanura` **sin tocar** |
+
+⚠️ **TC-894 lleva CUATRO mudanzas** —MEDIR-4b, lote 17, lote 22 y este— y su invariante
+`a_mismaRanura` **no se tocó en ninguna**: los dos paneles viven **juntos y con el mismo reparto**,
+para que un resultado del **estudio** no quede colgado dentro de una vista.

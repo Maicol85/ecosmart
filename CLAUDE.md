@@ -2863,22 +2863,60 @@ con par en el informe, y un decimal es lo que publican los dos campos.
 **Medido**: **`nDifieren` = 0 de 16**. Tocar un círculo rojo deja el campo con **el número
 mostrado** y el círculo **VERDE**.
 
-**COBERTURA: CINCO casos nuevos, TC-1137 a TC-1141**, uno por tarea, y **CINCO adaptados**, ninguno
-aflojado: **TC-250** con **siete** condiciones invertidas —queda **más fuerte**: antes exigía que la
+**COBERTURA: CINCO casos nuevos, TC-1137 a TC-1141**, uno por tarea, y **TRECE adaptados**
+—contados sobre el archivo y no de memoria: TC-250, TC-257, TC-262, TC-753, TC-891, TC-894,
+TC-897, TC-1099, TC-1101, TC-1102, TC-1119, TC-1121 y TC-1122—, **ninguno aflojado**: **TC-250** con **siete** condiciones invertidas —queda **más fuerte**: antes exigía que la
 PSAP siguiera a una presión **inventada**, ahora que sin insumos **no se dibuje**—; **TC-257** con
 su condición del cuadro de ventana **invertida** y **fortalecida** —se exige además que la botonera
 del Área esté a la vista con sus **cuatro** botones, así que no puede pasar en verde dejando al
 Área sin forma de declarar su estructura—; **TC-262**, cuyo rótulo `'PSAP (PVC 10)'` sale de la
 lista exhaustiva —el de hoy lleva **su presión adentro** y cambia con el paciente, así que un
 literal fijo no se puede listar— y lo que esa lista protegía pasa a **cuatro** condiciones nuevas
-con su control negativo; y **TC-1121** y **TC-1122** por los decimales.
-**A/B CONTRA `6e23abc` CON EL ARCHIVO DE CASOS FINAL: 0/10**, con **31** condiciones rojas y **CERO
-excepciones** —tres por denominador declarado y siete por condiciones reales—. **TC-1140 reproduce
-el defecto del pedido textual**: `visor=50 informe=55`.
+con su control negativo; **TC-1099**, **TC-1101**, **TC-1102** y **TC-1119** por dónde vive cada
+tabla y por el filtro por vista; y **TC-1121** y **TC-1122** por los decimales.
+⚠️ **Y LOS CUATRO ÚLTIMOS —TC-753, TC-891, TC-894 y TC-897— LOS DESTAPÓ LA SUITE COMPLETA, NO LA
+LECTURA NI EL A/B**, que es la razón por la que esta casa la corre entera antes de cerrar. Los
+cuatro son **consecuencia autorizada** y **tres quedaron más fuertes**: TC-753 porque la
+**mudanza** de «Estado vigente» bajó las tres últimas tandas a los lotes 25/24/23 —y hoy exige
+**de más** que PANT-22 haya salido al archivo—; TC-891 porque la TAREA 2 dejó de emitir filas sin
+medir —y hoy exige **de más** que no aparezca una—; y TC-894 y TC-897 porque la TAREA 1 muda los
+dos paneles a la columna con **una** vista. **Es la CUARTA vez que esos dos paneles cambian de
+lugar** —MEDIR-4b, lote 17, lote 22 y este— y su invariante `a_mismaRanura` **no se tocó en
+ninguna de las cuatro**: los dos viven **juntos y con el mismo reparto**, que es lo que impide que
+un resultado del **estudio** quede colgado dentro de una vista. El tope de **780 px** sí se soltó,
+y es correcto: era el ancho de la **franja centrada del medio** y la columna mide **380 px a 1190 y
+328 a 390**, así que ahí no acota nada —hoy se mide que los **dos** declaren lo **mismo**—.
+Declarados en **L25-h**.
+**A/B CONTRA `6e23abc` CON EL ARCHIVO DE CASOS FINAL: 16 de 18 CAEN**, con **43** condiciones
+rojas y **CERO excepciones** —**tres** por denominador declarado (TC-1137, TC-1139 y TC-1141, que
+anuncian que el árbol viejo no trae `_medResVistaUnica`, `medAivBorrarFila` ni `_medDecDe`) y
+**cuarenta** por condiciones reales—. **TC-1140 reproduce el defecto del pedido textual**:
+`visor=50 informe=55`.
+⚠️ **Y LOS DOS QUE NO CAEN —TC-1099 y TC-1101— NO CAEN POR CONSTRUCCIÓN, y se declara**: sus
+condiciones le **preguntan al dueño de la mudanza** (`_medResVistaUnica`) en vez de fijar un lugar,
+así que valen en las **dos** disposiciones —con la guarda de `typeof` el árbol viejo devuelve
+`null`, la condición espera `cine-modal` y eso es justo lo que ese árbol hace—. Es **correcto** que
+no caigan: miden la **invariante** —que los dos paneles vivan en el MISMO lugar— y no la
+disposición. Lo que prueba la mudanza son **TC-1137** y **TC-1102**, que miden las dos disposiciones
+con su control.
+⚠️ **Y DOS COMENTARIOS MÍOS EN TC-1099 AFIRMABAN QUE «FALLA POR LOS DOS LADOS», QUE ESTA MEDIDO
+QUE ERA FALSO**: quedaron corregidos en el archivo de casos, con el motivo y el puntero a los dos
+casos que sí lo prueban. Es el mismo error de método que el renglón de los adaptados: afirmar un
+resultado de A/B sin haberlo corrido.
+⚠️ **TC-1121 CAE POR DOS CONDICIONES Y SÓLO UNA VALE**: la **(D1)**, que es la del lote 25 —tocar
+el círculo del THP tricuspídeo—, y la **(C1)**, que es **preexistente** y falla idéntico en los dos
+árboles (**L25-b**). La evidencia es la primera.
 ⚠️ **Y TC-1141 (A2) ESTABA MAL ESCRITA Y SE CORRIGIÓ EN LA MISMA TANDA**: afirmaba «ya no queda
 **ninguna** fila de cero decimales» y **pasaba en verde porque su escena no sembraba ni uno de esos
 ocho campos**. Hoy la escena **siembra las ocho** y la condición exige que sean **exactamente** las
 declaradas, con (A1) cubriendo que las ocho escriban el entero que muestran.
+⚠️ **Y SE CORRIGIÓ UNA SEGUNDA VEZ, por un rojo que destapó la suite**: la lista declarada tenía
+los pares del **informe** —`ia_pht`, `thp`, `tvia`— y el censo guarda la clave del **visor**
+—`ao.pht`, `mit.pht`, `pul.tap`—. **Son las mismas ocho filas nombradas de las dos formas**, así
+que el caso salía **rojo sobre un producto correcto**. Hoy la lista es un **mapa**
+`clave del visor -> par del informe` y la condición exige **además** que cada una conserve **su**
+par, el TAP incluido. Declarado en **L25-i**: una lista literal al lado de un censo derivado son
+**dos vocabularios**, y nada los obliga a coincidir.
 ⚠️ **TC-1121 (C1) FALLA IDÉNTICO EN LOS DOS ÁRBOLES** —`circ=gen.fc`, con el mismo archivo de casos
 y sólo el `index.html` distinto—, así que es **PREEXISTENTE**. Su causa probable es el mismo
 `d2Modo` usado como **toggle** que esta tanda arregló en sus propios casos; **no se toca**, se
@@ -2906,6 +2944,62 @@ cerró **no usando ninguna expresión regular**, con un normalizador por `charCo
 publicó «el cartel no abrió» con el cartel **abierto**, el clic recibido y la función llamada; y el
 cajón **necesita valores** para dibujarse, así que sin sembrar daba **0** botones de colapso —un
 denominador vacío que se lee igual que «el selector no está»—.
+
+**26/26 MUTACIONES DIRIGIDAS MUERTAS**, en un worktree y **nunca** sobre el vivo, con el md5 del
+vivo **idéntico** antes y después (`bab67263`), **cero sobrevivientes y cero que no corrieran**, y
+las **26 anclas verificadas ANTES** de correr. Cubren las cinco tareas con **al menos dos cada
+una**, y **cuatro no revierten nada: la aplican DE MÁS**, porque las condiciones que las matan son
+**controles negativos**.
+⚠️ **EL PRIMER BARRIDO DEJÓ CUATRO SOBREVIVIENTES Y UNA QUE NO CORRIÓ, EN TRES CLASES.** **Un
+hueco real**: TC-1102 **(B1)** exigía «una fila por vista» para la AI y eso **no alcanza** —con el
+filtro roto sigue habiendo una por columna, sólo que es **la misma**—, así que nace **(B1b)**, el
+equivalente de **(A4)** que el Simpson ya tenía. **Tres mal declaradas**, las tres por lo mismo: el
+filtro **sólo corre con DOS vistas** y la ventana del arnés mide 756 px, así que declaradas a
+TC-1137 —que usa **una**— sobrevivían **sobre cobertura que ya existía**; reapuntadas a TC-1102,
+mueren. **Y una EQUIVALENTE**, que al medirla enseñó cómo decide el armador: `'area.fac'` **no
+tiene par en la app**, así que `_medCircEstado` devuelve `null` y **el círculo no se dibuja**;
+reescrita con `'area.ai'`, que sí lo tiene, **muere**.
+
+**SEIS CAPTURAS a 1190 px y las mismas seis a 390 px, con CERO errores de página**, sin un dato de
+ningún paciente y con los **seis md5 y los seis tamaños distintos** —seis momentos, no la misma
+imagen—: la tabla del Simpson **en** la columna (`anchoCol` **380**, `filaSueltaAlLado` **false**,
+desborde **0**), el Área **sin** filas y con **tres**, los **dos** tachos sin el del biplano, el
+cartel propio abierto, y `PSAP (PmAD 3 provisoria)` con `PmAD (VCI) provisoria`. **Y la última
+cierra la cuenta a la vista**: `G. Máx AD-VD` **49,0** + PmAD **3** = PSAP **52**.
+⚠️ **LA PRIMERA VERSIÓN DEL SCRIPT CAPTURABA AL FINAL Y LAS TRES DEL MISMO NODO SALIERON
+IDÉNTICAS** —147.183 bytes las tres— porque mostraban el estado final, con el cartel ya cerrado.
+Hoy el cuerpo expone **un paso por función** y el motor captura **entre medio**.
+
+**EL MÓVIL, MEDIDO a 390 px**: **documento con desborde 0**, `cine-col` en **328 px**, los nueve
+nodos **dentro** de la pantalla y la tabla de 302 px sin desbordar. ⚠️ **La única celda recortada
+—«49.0 mmHg», 60 px con 14 de falta— es IDÉNTICA en los dos árboles: PREEXISTENTE.** Y el control
+reproduce la premisa: contra la base, `tablaEnColumna` **false** y `filaSueltaAlLado` **true**, con
+`cine-col` en **328 px a los dos lados**.
+
+**UNA SOLA FUENTE DE VERDAD, verificada por conteo**: `pmadEstimar` tiene **una** definición y
+cinco llamadores —la tabla de 3/8/15 existe **una vez**—; `_medAreaCm2` y `_medShoelacePx`, **una**
+cada uno; y en el bloque del círculo y del escritor **no queda un solo `toFixed(1)` fijo**: las tres
+apariciones son **comentarios**.
+
+**VERIFICACIÓN. Semgrep 126 WARNING / 0 ERROR**, la línea base exacta, sin un aviso nuevo. **Sin
+huérfanos nuevos.** **17 de 17** bloques de JS inline parsean. **CELULAR: 38 ALTA**, la línea base
+exacta —y ninguno es de este lote: son los `input.ind-chk` de 15×15 px de los acordeones de
+Evidencia, que es el **M5-n** que decide el médico—.
+
+**LA SUITE COMPLETA: 1120/1149**, en **VEINTISÉIS** lotes cubriendo los **1149 casos distintos**
+—contados con el patrón completo del id, **cero duplicados**—, con los **1149 ejecutados** y el md5
+de `index.html` **idéntico** antes y después (`bab67263`).
+⚠️ **EL LOTE 4 SE CORTÓ POR TIEMPO EN LA PRIMERA PASADA Y HUBO QUE REHACERLO**: con el tope de 900 s
+quedó cortado y sus **45** casos no se ejecutaron, así que el total de esa pasada era **1075/1104**
+sobre un denominador **incompleto** —que es exactamente lo que esta casa no acepta como número de
+cierre—. Rehecho aparte: **45/45**, cero rojos, con el md5 del vivo intacto.
+⚠️ **Y EL PENDRIVE `DISK_IMG` NO ESTABA MONTADO**, así que los **DIECIOCHO** casos que dependen de
+él —TC-181 a TC-197 y TC-1004— **NO PRUEBAN NADA** en esta corrida y **no son cobertura**. Ninguna
+de las cinco tareas toca ese camino.
+**Los ONCE rojos restantes están TODOS en la línea base que la orden declara**: TC-376, TC-406,
+TC-1000, TC-551, TC-557, TC-562, TC-706, TC-899, TC-900, TC-957 y TC-958. **Ningún rojo nuevo**, y
+los cinco casos nuevos y los trece adaptados **en verde** —TC-753, TC-891, TC-894, TC-897 y TC-1141
+incluidos, que son los cinco que la primera pasada había puesto en rojo—.
 
 **LA MUDANZA DE «ESTADO VIGENTE» SE HIZO, después de DIEZ tandas de atraso (L22-m).** `CLAUDE.md`
 pasó de **1.088.518 a 305.620 B** —de unos 300k a unos 84k tokens— mudando **9.081 líneas**

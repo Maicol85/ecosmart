@@ -22521,6 +22521,59 @@ Es una decisión y no un descuido: el tacho vive **al lado del círculo, a 22 px
 contorno es **irreversible**. **Falla hacia preguntar.** Lo que cambia con el informe es **lo que
 la pregunta dice**.
 
+### L25-h · Cuatro casos maduros se adaptaron por consecuencia, y los destapó la SUITE
+
+**Estado: cerrado. Ninguna condición se aflojó; tres de las cuatro quedaron más fuertes.**
+
+La lectura no los vio y el A/B tampoco: salieron en la **pasada completa**, que es la razón por la
+que esta casa la corre entera antes de cerrar.
+
+- **TC-753 (D2) y (D3)** — afirmaban que las tres últimas secciones de tanda de «Estado vigente»
+  son **PANT-22/21/20**. La **mudanza** de este lote (**L22-m**, diez tandas de atraso) las bajó a
+  los **lotes 25/24/23**. Hoy el caso exige esos tres y, **de más**, que **PANT-22 haya salido** a
+  `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —la tanda que para la versión anterior era «la
+  última»—.
+- **TC-891 (C)** — afirmaba que la tabla del Área trae **las cuatro** áreas más el FAC. La
+  **TAREA 2** dejó de emitir una fila por estructura **sin medir**, así que en la escena de ese
+  caso —que mide sólo las dos fases del VD— la tabla trae **tres** filas. Hoy se exige el número
+  exacto **y además** que **no** aparezca una fila de una estructura sin medir, que es justo lo que
+  la tarea vino a sacar.
+- **TC-894 (A)** y **TC-897 (C2)** — afirmaban que los dos paneles de resultado viven **al nivel
+  del modal**. La **TAREA 1** los muda a la columna **cuando hay una sola vista**. Con **dos**
+  vuelven al medio, y eso lo fija **TC-1137**.
+
+⚠️ **TC-894 ES LA CUARTA VEZ QUE ESOS DOS PANELES CAMBIAN DE LUGAR** —MEDIR-4b los sacó de la
+columna, el lote 17 los devolvió, el lote 22 los dejó en el medio por el defecto del espejo, y
+este lote los muda sólo con una vista— y **lo que el caso protege no cambió ni una vez**: que los
+dos vivan **juntos y con el mismo reparto**, para que un resultado del **estudio** no quede colgado
+dentro de una vista. Esa condición —`a_mismaRanura`— es la **única de ese bloque que no se tocó
+en ninguna de las cuatro**. Un caso que cambia de lado cuatro veces sin perder su invariante es la
+señal de que la invariante está bien elegida.
+
+⚠️ **Y EL TOPE DE 780 px NO SE PUDO SOSTENER**: era el ancho de la **franja centrada del medio**,
+y la columna mide **380 px a 1190 y 328 a 390**, así que ahí no acota nada. Pedirlo igual habría
+sido pedirle al producto un número que no hace nada. La condición mide ahora que los **dos**
+declaren lo **mismo**, sea lo que sea —que es lo que de verdad protege el reparto parejo—.
+
+### L25-i · Una condición MÍA era falsa: TC-1141 (A2) comparó claves de dos vocabularios
+
+**Estado: cerrado, y la condición quedó más fuerte.**
+
+El censo de decimales guarda `f[3] || f[9]`, que es la clave del **visor** —`ao.pht`, `mit.pht`,
+`pul.tap`—, y mi lista declarada tenía los pares del **informe** —`ia_pht`, `thp`, `tvia`—. **Son
+las mismas ocho filas nombradas de las dos formas**, así que el caso salía **rojo sobre un producto
+que se porta bien**.
+
+- **Qué puede causar**: un rojo que parece una regresión del producto y manda a buscar un defecto
+  que no existe —o, peor, a «arreglar» un cálculo correcto—.
+- **Cómo se corrigió**: la lista pasa a ser un **mapa** `clave del visor -> par del informe`, y la
+  condición compara claves del visor **y además** exige que cada una conserve **su** par
+  declarado, el **TAP** incluido. Se rompe tanto si aparece una fila de cero decimales que no
+  estaba como si una de estas pierde su par: es **más** de lo que la primera versión medía.
+- **La lección, que es la de siempre en esta casa**: una lista literal escrita a mano al lado de un
+  censo derivado son **dos vocabularios**, y nada los obliga a coincidir. Donde el caso pueda
+  **derivar** la clave del mismo lugar que el producto, que la derive.
+
 ### L25-g · Lo que esta tanda NO pudo verificar
 
 - **El pendrive `DISK_IMG` no estaba montado**, así que los **dieciocho** casos que dependen de él

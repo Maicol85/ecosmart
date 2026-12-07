@@ -126278,14 +126278,24 @@ caso('TC-753', 'LIMPIEZA-1: el indice de CLAUDE.md nombra solo archivos que exis
      salio de PENDIENTES.md.  Es el denominador de que el movimiento ocurrio de verdad. */
   const hist = await bajar(AR[0]);
   const cerr = await bajar(AR[1]);
+  /* /!\ ADAPTADO 2026-12-06 (lote 25): la SEGUNDA mudanza. El lote 25 hizo la que llevaba DIEZ
+     tandas de atraso -L22-m- y saco del archivo todo lo anterior al lote 22, asi que las tres
+     ultimas secciones de tanda de «Estado vigente» ya no son PANT-22/21/20 sino los lotes 25/24/23.
+     Lo que este bloque protege NO cambia -que lo mudado este en el archivo, que CLAUDE.md ya no lo
+     tenga, y que queden exactamente las tres ultimas- y queda MAS FUERTE: ahora tambien se exige
+     que PANT-22, que era «la ultima» para la version anterior de esta condicion, haya salido. */
   q('(D2) el historial archivado trae las tandas que salieron de CLAUDE.md',
     hist !== null && hist.indexOf('PANT-19') > -1 && hist.indexOf('VAL-PPT') > -1
-      && hist.indexOf('CONG-2A') > -1,
-    'PANT-19=' + (hist !== null && hist.indexOf('PANT-19') > -1));
+      && hist.indexOf('CONG-2A') > -1 && hist.indexOf('PANT-22') > -1,
+    'PANT-19=' + (hist !== null && hist.indexOf('PANT-19') > -1) +
+    ' PANT-22=' + (hist !== null && hist.indexOf('PANT-22') > -1));
   q('(D3) y CLAUDE.md ya NO las tiene, con las tres ultimas en su lugar',
     cl.indexOf('«PANT-19»') === -1 && cl.indexOf('«VAL-PPT»') === -1
-      && cl.indexOf('«PANT-22»') > -1 && cl.indexOf('«PANT-20»') > -1,
-    'PANT19enCLAUDE=' + (cl.indexOf('«PANT-19»') > -1));
+      && cl.indexOf('«PANT-22»') === -1
+      && cl.indexOf('El lote 25') > -1 && cl.indexOf('El lote 24') > -1
+      && cl.indexOf('El lote 23') > -1,
+    'PANT19=' + (cl.indexOf('«PANT-19»') > -1) + ' PANT22=' + (cl.indexOf('«PANT-22»') > -1) +
+    ' l25=' + (cl.indexOf('El lote 25') > -1) + ' l23=' + (cl.indexOf('El lote 23') > -1));
   q('(D4) el archivo de cerrados trae un id cerrado y PENDIENTES.md ya no lo tiene',
     cerr !== null && cerr.indexOf('W1-2 ·') > -1, 'W1-2enArchivo=' + (cerr !== null && cerr.indexOf('W1-2 ·') > -1));
 
@@ -145521,10 +145531,19 @@ caso('TC-891', 'MEDIR-3 bloque D: el VD entra al gesto de Area en sus dos fases 
          FAC. Lo que esta condicion protege -que las dos fases del VD y el FAC esten, con sus
          rotulos y sus valores- no se afloja: se exige el numero exacto de filas y que las dos
          auriculas sean las que se agregaron. */
-      R.c_tres = filas.length === 5 &&
-        filas.filter(f => f.t.indexOf('Área de AI') === 0 || f.t.indexOf('Área AI') === 0).length === 1 &&
-        filas.filter(f => f.t.indexOf('Área de AD') === 0 || f.t.indexOf('AD área') === 0 ||
-                          f.t.indexOf('Área AD') === 0).length === 1;
+      /* /!\ Y SE INVIERTE CON EL LOTE 25 (TAREA 2), por decision del medico: la tabla ya NO emite
+         una fila por estructura con un guion adentro -cuatro filas prometiendo un valor que nadie
+         midio- sino UNA FILA POR AREA MEDIDA. Esta escena mide las dos fases del VD y ninguna
+         auricula, asi que la tabla trae TRES filas: las dos del VD y el FAC. Lo que la condicion
+         protege no se afloja -las dos fases del VD y el FAC, con sus rotulos y sus valores- y queda
+         MAS FUERTE: se exige ADEMAS que no aparezca una fila de una estructura sin medir, que es
+         justamente lo que la TAREA 2 vino a sacar. */
+      const auricSinMedir = filas.filter(f =>
+        f.t.indexOf('Área de AI') === 0 || f.t.indexOf('Área AI') === 0 ||
+        f.t.indexOf('Área de AD') === 0 || f.t.indexOf('AD área') === 0 ||
+        f.t.indexOf('Área AD') === 0);
+      R.c_auricSinMedir = auricSinMedir.length;
+      R.c_tres = filas.length === 3 && auricSinMedir.length === 0;
       const fd = filas.filter(f => f.t.indexOf('Área VD telediast') === 0)[0];
       const fs = filas.filter(f => f.t.indexOf('Área VD telesist') === 0)[0];
       const ff = filas.filter(f => f.t.indexOf('FAC') === 0)[0];
@@ -146149,17 +146168,32 @@ caso('TC-894', 'MEDIR-4a bloques A1, A5 y B: el resultado integrado vuelve ABAJO
          biplano cuatro. Lo que este caso protege no cambia -que los dos vivan JUNTOS y con el MISMO
          reparto, para que un resultado del ESTUDIO no quede colgado dentro de una vista- y hoy lo
          sostiene que los dos esten al nivel del modal con su mismo tope. Falla por los dos lados. */
-      ['(A) el biplano vive EN EL MEDIO, al nivel del modal',  R.a_bipEnColumna === false &&
-                                                               R.a_ranuraBip === 'cine-modal',
+      /* /!\ Y VUELVE A INVERTIRSE CON EL LOTE 25 (TAREA 1), por pedido del medico: con UNA SOLA
+         vista a la vista las dos tablas se MUDAN a la columna de esa vista -el nodo se mueve, no se
+         clona, asi que el defecto del lote 19 no puede volver- y la integrada del medio no se
+         dibuja porque no hay dos vistas que integrar. Con DOS vistas vuelven al medio, y eso lo
+         fija TC-1137. Lo que este bloque protege sigue siendo lo mismo -que los dos paneles vivan
+         JUNTOS y con el MISMO reparto- y hoy lo sostiene (A) los dos en la MISMA ranura, que no se
+         toco. Falla por los dos lados. */
+      ['(A) con UNA vista el biplano vive EN SU COLUMNA',       R.a_bipEnColumna === true &&
+                                                               R.a_ranuraBip === 'cine-der-slot',
                                                                R.a_bipEnColumna + '/' + R.a_ranuraBip],
-      ['(A) el panel de Simpson tambien',                      R.a_uniEnColumna === false &&
-                                                               R.a_ranuraUni === 'cine-modal',
+      ['(A) el panel de Simpson tambien',                      R.a_uniEnColumna === true &&
+                                                               R.a_ranuraUni === 'cine-der-slot',
                                                                R.a_uniEnColumna + '/' + R.a_ranuraUni],
       ['(A) los dos en la MISMA ranura, uno al lado del otro', R.a_mismaRanura === true, R.a_ranuraBip + ' vs ' + R.a_ranuraUni],
-      ['(A) y los dos CONSERVAN su tope de 780 px',          R.a_bipMaxW === '780px' && R.a_uniMaxW === '780px',
+      /* /!\ EL TOPE DE 780 px ERA DE LA FRANJA DEL MEDIO Y EN LA COLUMNA NO CORRESPONDE: la
+         columna mide 380 px a 1190 y 328 a 390 -medido en la TAREA 1 del lote 25- asi que un tope
+         de 780 no acota nada y el panel toma el ancho de su ranura. Lo que la condicion protege
+         -que los DOS tengan el MISMO reparto, que es lo que impide que uno quede mas angosto que
+         su vecino- se mide ahora exigiendo que los dos declaren lo MISMO, sea lo que sea. */
+      ['(A) y los dos sueltan el tope de la franja del medio, con el MISMO reparto',
+                                                             R.a_bipMaxW === 'none' && R.a_uniMaxW === 'none' &&
+                                                             R.a_bipMaxW === R.a_uniMaxW,
                                                              R.a_bipMaxW + ' vs ' + R.a_uniMaxW],
-      ['(A) y NINGUNO lleva la clase que los mudaba a la columna',
-                                                             R.a_claseBip === false && R.a_claseUni === false,
+      ['(A) y los DOS llevan la clase que los muda a la columna',
+                                                             R.a_claseBip === true && R.a_claseUni === true &&
+                                                             R.a_claseBip === R.a_claseUni,
                                                              R.a_claseBip + '/' + R.a_claseUni],
       ['(B) DENOMINADOR: el resultado se ve',                R.b_resVisible === true, R.b_resVisible],
       ['(B) y no empuja ni tapa el panel',                   R.b_noEmpuja === true, R.b_sinRes + ' -> ' + R.b_conRes],
@@ -146948,9 +146982,14 @@ caso('TC-897', 'MEDIR-4b bloques B y C: los trazados de las dos vistas conviven 
          volvieron AL MEDIO. Lo que el bloque protege sigue siendo lo mismo -que el resultado del
          ESTUDIO no quede colgado dentro de una vista- y hoy lo sostiene que viva al nivel del modal,
          junto a su vecino. */
-      ['(C2) en el medio, al nivel del modal y pegado a la tabla del Simpson',
-                                                                  R.c2_enColumna === false &&
-                                                                  R.c2_ranura === 'cine-modal' &&
+      /* /!\ Y VUELVE A INVERTIRSE CON EL LOTE 25 (TAREA 1), por el mismo motivo que TC-894 (A):
+         con UNA sola vista las dos tablas se MUDAN a la columna de esa vista. Lo que el bloque
+         protege sigue siendo lo mismo -que el panel del volumen de la AI viva PEGADO al del
+         Simpson y no colgado de otro lugar- y hoy lo sostiene que los dos compartan la ranura de
+         la columna, que es la condicion que NO se toca. */
+      ['(C2) con UNA vista, en su columna y pegado a la tabla del Simpson',
+                                                                  R.c2_enColumna === true &&
+                                                                  R.c2_ranura === 'cine-der-slot' &&
                                                                   R.c2_mismaRanura === true,
                                                                   R.c2_enColumna + '/' + R.c2_ranura + ' vs ' + R.c2_ranuraUni],
       ['(C2) la tabla trae A4C, A2C y Biplano',                  R.c2_tresFilas === true, R.c2_filas],
@@ -171268,8 +171307,14 @@ caso('TC-1099', 'Lote 17 (TAREA 2): el Simpson vive en el panel de la DERECHA --
       /* LOTE 25 - TAREA 1 - INVERTIDAS. Afirmaban que los dos viven al nivel del modal, que es
          donde el lote 22 los dejo. Este lote los muda a la ranura de la vista cuando hay UNA sola
          a la vista -puntos 1a y 1b- y los devuelve al medio con dos. Se le pregunta al dueno de la
-         mudanza, asi que las dos condiciones valen en las dos disposiciones y fallan por los dos
-         lados. Lo que este caso protege sigue intacto: que los dos vivan en el MISMO lugar. */
+         mudanza, asi que las dos condiciones valen en las dos disposiciones. Lo que este caso
+         protege sigue intacto: que los dos vivan en el MISMO lugar.
+         /!\ Y POR ESO ESTE CASO *NO* CAE CONTRA EL ARBOL ANTERIOR, medido: la guarda de typeof
+         deja el dueno en null alla, la condicion espera 'cine-modal' y eso es justo lo que el arbol
+         viejo hace. Es correcto que no caiga -mide la invariante, no la disposicion- pero no es
+         evidencia de la mudanza: la mudanza la prueban TC-1137 y TC-1102, que miden las DOS
+         disposiciones con su control. Un comentario anterior de esta misma condicion decia que
+         fallaba por los dos lados y era FALSO. */
       const _l25u = () => ((typeof _medResVistaUnica === 'function') ? _medResVistaUnica() : null);
       const _l25esp = () => { const u = _l25u();
         return u ? ((u.pfx != null ? u.pfx : '') + 'cine-der-slot') : 'cine-modal'; };
@@ -171283,7 +171328,8 @@ caso('TC-1099', 'Lote 17 (TAREA 2): el Simpson vive en el panel de la DERECHA --
       /* LOTE 25 - TAREA 1 - INVERTIDA. Afirmaba que el panel NO lleva la clase que lo muda a la
          columna, porque el lote 22 lo habia dejado al medio. El lote 25 lo vuelve a mudar con UNA
          vista a la vista, asi que hoy SI la lleva — y con DOS no, que es lo que sigue. La
-         condicion sale del MISMO dueno que decide la mudanza, asi que falla por los dos lados. */
+         condicion sale del MISMO dueno que decide la mudanza, asi que vale en las dos
+         disposiciones y, por lo mismo, NO cae contra el arbol anterior. Medido. */
       ex.push(['(A3) lleva la clase que le saca su franja de 780 px si y solo si vive en la columna',
         !!uni && (uni.classList.contains('cine-simp-enpanel') ===
                   !!(typeof _medResVistaUnica === 'function' && _medResVistaUnica())),
@@ -176491,15 +176537,28 @@ caso('TC-1141', 'Lote 25 (TAREA 5): a la app pasa el numero que el visor MUESTRA
          sean EXACTAMENTE las ocho declaradas -ni una mas, por si una fila pierde su decimal sin
          que nadie se entere- y que (A1) las cubra, o sea que las ocho escriban el entero que
          muestran. Asi la condicion puede fallar por los dos lados. */
-      const CERO_DECLARADAS = ['ia_pht', 'thp', 'triv', 'tde', 'pisa_val', 'dt_triv', 'et_thp', 'tvia'];
+      /* /!\ LA LISTA ES DE CLAVES DEL VISOR Y NO DE PARES DEL INFORME, y la primera version las
+         confundia: el censo guarda la clave del VISOR -- ao.pht y no ia_pht -- asi que comparaba
+         manzanas con naranjas y daba rojo sobre un producto que se porta bien. Las ocho SON las
+         mismas, nombradas de las dos formas. Y se exige ADEMAS que cada una conserve SU par
+         declarado en el informe, con lo que la condicion queda MAS FUERTE que la primera version:
+         se rompe tanto si aparece una fila de cero decimales que no estaba como si una de estas
+         pierde su par. */
+      const CERO_DECLARADAS = {
+        'ao.pht': 'ia_pht', 'mit.pht': 'thp', 'mit.triv': 'triv', 'mit.tde': 'tde',
+        'mit.vmaxAlias': 'pisa_val', 'tri.trivTdi': 'dt_triv', 'tri.thpVt': 'et_thp',
+        'pul.tap': 'tvia' };
       const ceroCampos = cero.map(x => x.campo).sort();
-      const esperadas = CERO_DECLARADAS.slice().sort();
+      const esperadas = Object.keys(CERO_DECLARADAS).sort();
       ex.push(['(A2) las filas de CERO decimales son EXACTAMENTE las ocho declaradas',
         ceroCampos.length === esperadas.length &&
         ceroCampos.every((c, i) => c === esperadas[i]),
         'hay=' + JSON.stringify(ceroCampos) + ' esperadas=' + JSON.stringify(esperadas)]);
-      ex.push(['(A2b) y el TAP esta entre ellas, que es el caso del medico',
-        ceroCampos.indexOf('tvia') >= 0, JSON.stringify(ceroCampos)]);
+      const paresMal = esperadas.filter(k => _medAppCampo(k) !== CERO_DECLARADAS[k]);
+      ex.push(['(A2b) y cada una conserva SU par en el informe, el TAP incluido',
+        paresMal.length === 0 && _medAppCampo('pul.tap') === 'tvia',
+        'mal=' + JSON.stringify(paresMal.map(k => k + '->' + String(_medAppCampo(k)))) +
+        ' tap=' + String(_medAppCampo('pul.tap'))]);
       /* el gesto real sobre tres formatos distintos */
       /* /!\ 'dopModo' ES UN TOGGLE y el modo que deja el caso anterior viaja: llamarlo a
          secas sobre un cajon que YA esta en ese modo lo APAGA, y entonces el selector que
