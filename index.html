@@ -155576,6 +155576,43 @@ function _simpVentanaBloqueada() {
 window._simpVentanaLibre = _simpVentanaLibre;
 window._simpVentanaBloqueada = _simpVentanaBloqueada;
 
+/* ══ LOTE 27 - TAREA 2 - QUE VENTANA DECLARA UNA VISTA, Y SU UNICO DUEÑO ═════════════════════
+   /!\ EL DEFECTO QUE EL MEDICO REPORTO: el pie de la herramienta Area decia «Las dos auriculas
+   se miden en la misma imagen, en A4C» en la columna de una vista declarada A2C. En una A2C la
+   auricula DERECHA no se ve, asi que esa oracion es falsa ahi — y es la unica de las tres del
+   pie que nombra una ventana.
+   Devuelve `'a4c'`, `'a2c'` o `null`. `null` significa «no se puede afirmar», y de eso depende
+   que esto no cambie el comportamiento de nadie: el pie solo deja de decir la oracion cuando la
+   vista declara A2C y NADA declara A4C.
+   /!\ SE PREGUNTA A LO DECLARADO CON EVIDENCIA, y no a cualquier valor por omision:
+     · del Simpson, las `nombres` de las dos ranuras —`_simpIniciar` resuelve la ventana al abrir
+       la herramienta y `_simpVentanaBloqueada` la congela con el primer contorno, asi que ese
+       valor ES lo que el selector [A4C] [A2C] de esa vista muestra—;
+     · del volumen de la AI, SOLO las ventanas que tienen TRAZO. `_aiv.vent` nace en `a4c` por
+       omision (`_aivIniciar`), asi que leerlo a secas haria que cualquier vista con esa
+       herramienta abierta aportara un «a4c» que nadie declaro — y el conjunto nunca podria ser
+       solo A2C. Es el destino del PROXIMO trazo, no una afirmacion sobre la imagen.
+   /!\ CON LAS DOS DECLARADAS Y DISTINTAS DEVUELVE `null`: un biplano trazado DENTRO de una sola
+   vista declara las dos ventanas en sus dos ranuras —lo dice `_simpVentanaLibre`— y ahi no hay
+   una ventana de la vista que se pueda nombrar.
+   /!\ LA ETIQUETA DE LA IMAGEN NO ENTRA: `_medEtiqueta` es texto libre que el medico escribe, y
+   leer «A2C» de ahi seria adivinar la ventana de un nombre de archivo.
+   Corre en el contexto de la vista activa: `_simp` y `_aiv` son accesores sobre `_V`. */
+function _medVentDeVista() {
+  const us = Object.create(null);
+  try {
+    const S = _simp;
+    if (S && S.nombres) S.nombres.forEach(k => { if (k) us[k] = 1; });
+  } catch (e) {}
+  try {
+    const A = _aiv;
+    if (A && A.trazos) _SIMP_VISTAS.forEach(x => { if (A.trazos[x.k]) us[x.k] = 1; });
+  } catch (e) {}
+  const ks = Object.keys(us);
+  return (ks.length === 1) ? ks[0] : null;
+}
+window._medVentDeVista = _medVentDeVista;
+
 /* == LOTE 17 - TAREA 1 - UN SOLO DUEÑO DE «IR A LA RANURA i» ================================
    /!\ ESTE ERA EL DEFECTO S1(b), Y ESTA REPRODUCIDO CON SUS NUMEROS EN LA TAREA 0. `fase`,
    `pendiente` y `vista` son de la SESION y no de la ranura, asi que mover el puntero sin
@@ -162090,8 +162127,20 @@ function _medEstado() {
        pie tiene que decir— es que MEDIR no escribe nada: el unico camino al informe es el
        circulo, con su pregunta, igual que en los dos cajones. */
     txt += '<div style="margin-top:5px;padding-top:5px;border-top:1px solid var(--border);font-size:10.5px;">' +
+      /* ══ LOTE 27 - TAREA 2 - LA ORACION QUE NOMBRA LA VENTANA SALE DONDE ES FALSA ═════════
+         /!\ EN UNA A2C LA AURICULA DERECHA NO SE VE, asi que «Las dos auriculas se miden en la
+         misma imagen, en A4C» es falso en la columna de esa vista — es el defecto que el medico
+         reporto. Las otras dos oraciones del pie son ciertas en cualquier ventana y no se tocan.
+         /!\ SE OMITE EN VEZ DE REESCRIBIRSE, y es una decision: decir «la auricula derecha se
+         mide en A4C» volveria a nombrar la ventana en una pantalla donde no se puede medir, y
+         escribir un aviso nuevo sobre trazar la AD en una A2C es contenido clinico que decide el
+         medico. Lo que queda dicho sigue siendo verdad en las tres situaciones.
+         /!\ FALLA HACIA EL TEXTO DE SIEMPRE: con la ventana sin declarar, o declarada A4C,
+         `_medVentDeVista` no devuelve `'a2c'` y el pie sale byte por byte como hasta hoy. */
       tablaAreas + '<div style="font-size:9.5px;color:var(--text2);margin-top:3px;">' +
-      'Las dos aurículas se miden en la misma imagen, en A4C. Medir no escribe nada en el ' +
+      (((typeof _medVentDeVista === 'function') ? _medVentDeVista() : null) === 'a2c'
+        ? '' : 'Las dos aurículas se miden en la misma imagen, en A4C. ') +
+      'Medir no escribe nada en el ' +
       'informe: el círculo de cada fila es el que lo carga.' +
       (sueltas ? ' Hay ' + sueltas + ' contorno(s) sin estructura elegida.' : '') +
       '</div></div>';
@@ -193723,8 +193772,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261207-0736';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796639792059;                 /* eco-build-ms */
+const ECO_BUILD    = '20261207-0740';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796640027991;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -193810,7 +193859,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261207-0736</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261207-0740</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
