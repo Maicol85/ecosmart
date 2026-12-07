@@ -147647,7 +147647,18 @@ function _dcmImgRegiones(dv, u8, ini, fin) {
                      : (vr === 'SS') ? dv.getInt16(val, true)
                      : dv.getUint16(val, true);
       if (g === 0x0018) {
-        if (e === 0x6014) r.tipo = num();
+        /* /!\ LOTE 26 - TAREA 8 - (0018,6012) Region Spatial Format SE EMPIEZA A LEER, y es el
+           UNICO atributo de la norma que declara el modo M. Verificado en DICOM PS3.3, C.8.5.5.1.1:
+           0000H «None or not applicable», 0001H «2D (tissue or flow)», **0002H «M-Mode (tissue or
+           flow)»**, 0003H «Spectral (CW or PW Doppler)», 0004H «Wave form», 0005H «Graphics».
+           /!\ Y **NO** ESTA EN `tipo` (0018,6014), que es lo que este archivo ya leia: sus valores
+           enumerados -C.8.5.5.1.2- son 0001H «Tissue», 0002H «Color Flow», 0003H «PW Spectral
+           Doppler», 0004H «CW Spectral Doppler» y catorce trazos mas, y **no hay ninguno para modo
+           M**. Por eso la medicion de esta casa sobre el pendrive encontraba las tiras de modo M
+           declaradas «tissue» o «color flow» -ver la nota de `_dcmImgRegionTiempo`-: el equipo no
+           tiene donde decirlo en ese atributo. */
+        if (e === 0x6012) r.fmt = num();
+        else if (e === 0x6014) r.tipo = num();
         else if (e === 0x6018) r.x0 = num();
         else if (e === 0x601A) r.y0 = num();
         else if (e === 0x601C) r.x1 = num();
@@ -147693,6 +147704,34 @@ function _dcmImgRegionMedible(r) {
      o sea que arriba de la línea es positivo. Eso NO se asume — sale del archivo. */
 const DCMIMG_UNI_CMS = 7;           // (0018,6024/6026) Physical Units: 7 = cm/s
 const DCMIMG_UNI_SEG = 4;           // 4 = segundos
+
+/* ══ LOTE 26 - TAREA 8 - ¿ESTA REGION ES UN MODO M? UN SOLO DUEÑO ═══════════════════════════
+   /!\ ESTE PREDICADO YA EXISTIA, ESCRITO EN LINEA EN TRES LUGARES: la compuerta del VTI
+   (`tiempoOK && r0.uy === DCMIMG_UNI_CM`), `_medVelBloqueadaM` y el conteo del texto de la barra
+   de Velocidad. Desde aca sale de UNA funcion: con tres copias, el dia que una se corrija las
+   otras dos siguen diciendo otra cosa sobre la misma region.
+   /!\ LA FIRMA SON LAS UNIDADES Y NO EL TIPO, y es la misma regla que `_dcmImgRegionTiempo`
+   declara con su medicion: un modo M tiene el eje X en SEGUNDOS y el eje Y en CENTIMETROS -
+   distancia contra tiempo-, mientras un Doppler espectral tiene el eje Y en cm/s. Los valores
+   estan verificados contra DICOM PS3.3 C.8.5.5.1.15: cm = 0003H, seconds = 0004H, cm/sec = 0007H.
+   /!\ Y UN SPECTRAL DECLARADO NUNCA ES MODO M, aunque sus unidades confundan: si el archivo
+   declara Region Spatial Format = 0003H, la norma dice que esa region es un trazo espectral y se
+   descarta. Es el lado seguro — mejor perder una medicion que medir una velocidad como si fuera
+   una profundidad. Un archivo que NO declare el atributo cae en la firma de las unidades, que es
+   lo que los equipos del medico mandan.
+   /!\ `dy` SE EXIGE DISTINTO DE CERO Y SE USA EN VALOR ABSOLUTO: en Doppler la norma pide un
+   Physical Delta Y negativo para que las velocidades positivas queden hacia arriba (C.8.5.5.1.17),
+   asi que el signo no es una propiedad de la que se pueda depender para una distancia. */
+const DCMIMG_FMT_MODOM = 2;         // (0018,6012) Region Spatial Format: 2 = M-Mode
+const DCMIMG_FMT_SPECTRAL = 3;      // 3 = Spectral (CW o PW Doppler)
+
+function _dcmImgRegionModoM(r) {
+  if (!r) return false;
+  if (r.fmt === DCMIMG_FMT_SPECTRAL) return false;
+  return r.ux === DCMIMG_UNI_SEG && r.uy === DCMIMG_UNI_CM &&
+         r.dy != null && isFinite(r.dy) && r.dy !== 0;
+}
+window._dcmImgRegionModoM = _dcmImgRegionModoM;
 
 function _dcmImgRegionVelocidad(r) {
   return !!(r && r.uy === DCMIMG_UNI_CMS && r.dy && isFinite(r.dy) && r.dy !== 0 &&
@@ -147925,7 +147964,8 @@ function _vtiDe(pts) {
      ningún significado, que es la clase de número plausible y equivocado que este archivo
      persigue. La herramienta Velocidad sí lo permitiría, y es una asimetría DECLARADA: ahí el
      médico ve un número suelto, acá lo integra y el resultado alimenta el Qp/Qs y el informe. */
-  if (tiempoOK && r0.uy === DCMIMG_UNI_CM) {
+  /* LOTE 26 - TAREA 8: el predicado sale del dueño único. Decia `tiempoOK && r0.uy === CM`. */
+  if (tiempoOK && _dcmImgRegionModoM(r0)) {
     return { ok:false, motivo:'Este trazo tiene el eje vertical en CENTÍMETROS: es un modo M —distancia contra tiempo—, no un Doppler espectral.\n\nEl área bajo esa curva no sería un VTI.' };
   }
 
@@ -148066,7 +148106,8 @@ function _medVelBloqueadaM() {
        sonda de dos motores: `dopTablas` paso de 2 a CERO en los ocho cruces. En una imagen 2D la
        herramienta sigue ofreciendose y el mensaje de siempre explica que es para Doppler, que es
        la conducta que ya habia; lo que esta tanda agrega es SOLO el caso del modo M. */
-    return cand.every(r => r.uy === DCMIMG_UNI_CM && r.ux !== DCMIMG_UNI_CM);
+    /* LOTE 26 - TAREA 8: el mismo dueño único. Decia `r.uy === CM && r.ux !== CM`. */
+    return cand.every(_dcmImgRegionModoM);
   } catch (e) { return false; }
 }
 window._medVelBloqueadaM = _medVelBloqueadaM;
@@ -155037,9 +155078,32 @@ function _medEscalaEn(p) {
   const regs = _medRegs();
   const r = _dcmImgRegionEn(regs, p.x, p.y);
   if (r) {
+    /* ══ LOTE 26 - TAREA 8 - EL MODO M SE MIDE, Y SOLO EN LA VERTICAL ══════════════════════
+       /!\ ACA VIVIA EL DEFECTO QUE EL MEDICO REPORTO, y eran DOS. `_dcmImgRegionMedible` exige
+       que la unidad HORIZONTAL sea centimetros, y la region de modo M declara X = segundos: asi
+       que la zona entera quedaba bloqueada y el TAPSE no se podia medir. Y el cartel que salia
+       decia algo FALSO para el modo M -«es un trazo Doppler»-: no lo es, y su eje vertical SI es
+       distancia.
+       /!\ SOLO LA VERTICAL, Y LA RAZON ES FISICA: el eje horizontal es TIEMPO, asi que una linea
+       oblicua mezcla milisegundos con milimetros y su largo no significa nada. Todo diametro,
+       espesor o excursion del modo M se mide perpendicular al eje del tiempo. Es la misma razon
+       por la que la herramienta Tiempo dibuja una llave HORIZONTAL y no una recta entre los dos
+       clics, dicha en el otro eje.
+       /!\ `mmPorPx` SE DEVUELVE EN `null` A PROPOSITO Y NO IGUAL AL VERTICAL. Con un numero ahi,
+       el area -que multiplica los dos- devolveria centimetros cuadrados de tiempo por distancia,
+       prolijos y sin significado. Los consumidores que necesitan las dos escalas preguntan por
+       `soloVertical` y se niegan; el unico que mide es la Distancia.
+       /!\ Y EL VALOR ABSOLUTO DE `dy`: la norma permite un Physical Delta Y negativo (C.8.5.5.1.17)
+       y una escala negativa daria una distancia negativa. */
+    if (_dcmImgRegionModoM(r) && r.dy !== 0) {
+      return { ok:true, soloVertical:true, mmPorPx:null, mmPorPxY: Math.abs(r.dy) * 10,
+               region: r, fuente:'del archivo (modo M)' };
+    }
     if (!_dcmImgRegionMedible(r)) {
       /* El caso que importa nombrar: Doppler espectral. Decir «no se puede» sin el motivo
-         deja pensando que la herramienta falló. */
+         deja pensando que la herramienta falló.
+         /!\ LOTE 26 - TAREA 8: el modo M ya salio arriba, asi que esta frase -que lo llamaba
+         «un trazo Doppler»- hoy solo alcanza a lo que de verdad lo es. */
       const esTiempo = r.ux !== DCMIMG_UNI_CM;
       return { ok:false, motivo: esTiempo
         ? 'Acá el eje horizontal es TIEMPO, no distancia: es un trazo Doppler. Una medición en mm sobre esta zona no significaría nada.'
@@ -155084,6 +155148,17 @@ function _medAreaValidar(pts) {
   if (pts.length < 3) return { ok:false, motivo:'El contorno necesita al menos tres puntos. Mantené el botón apretado y recorré el borde.' };
   const e0 = _medEscalaEn(pts[0]);
   if (!e0.ok) return { ok:false, motivo:e0.motivo };
+  /* ══ LOTE 26 - TAREA 8 - UN CONTORNO NO SE MIDE SOBRE UN MODO M ════════════════════════════
+     /!\ ESTA GUARDA ES NUEVA Y HACE FALTA: desde esta tanda `_medEscalaEn` devuelve `ok:true`
+     sobre un modo M -para que la Distancia pueda medir la vertical-, asi que SIN esto el area, el
+     Simpson, el volumen de la AI y los tres strain -que entran todos por aca- empezarian a
+     aceptar contornos ahi. Y el numero saldria: `mmPorPx` viene en `null`, asi que la comparacion
+     de escalas de abajo daria `NaN > 1e-12` -o sea falso- y pasaria de largo, y
+     `_medAreaCm2` multiplicaria por `null` dando CERO. Un area de cero cm2 al lado de su unidad
+     se lee como «medida y dio cero».
+     /!\ Y NO ES UN LIMITE TECNICO SINO FISICO: el eje horizontal es tiempo, asi que un area ahi
+     seria centimetros por segundos. */
+  if (e0.soloVertical) return { ok:false, motivo:'Acá el eje horizontal es TIEMPO: es un modo M. Un contorno sobre esta zona no encierra un área en cm², así que no se puede medir. En modo M se miden distancias verticales.' };
   for (let i = 1; i < pts.length; i++) {
     const e = _medEscalaEn(pts[i]);
     if (!e.ok) return { ok:false, motivo:'Parte del contorno sale de la zona que se puede medir.\n\n' + e.motivo };
@@ -157994,6 +158069,10 @@ function _strain3Clic(ev) {
      decirlo ahí es mejor que dejar marcar tres y rechazar al final. */
   const e = _medEscalaEn(p);
   if (!e.ok) { avisoProp('No se pudo marcar el punto', e.motivo); return; }
+  /* LOTE 26 - TAREA 8: y tampoco sobre un modo M, por lo mismo que `_medAreaValidar`: el strain
+     necesita un contorno con area, y acá el eje horizontal es tiempo. */
+  if (e.soloVertical) { avisoProp('No se pudo marcar el punto',
+    'Acá el eje horizontal es TIEMPO: es un modo M. El strain se traza sobre una imagen 2D.'); return; }
   _strain.pts3.push({ x:p.x, y:p.y });
   if (_strain.pts3.length === 3) _strain.ctrl = _strCtrlIniciales(_strain.pts3);
   _medPintar(); _medEstado();
@@ -159778,6 +159857,39 @@ function _medPintar() {
   cx.textBaseline = 'bottom';
   const dibujar = (l, color) => {
     cx.strokeStyle = color; cx.fillStyle = color;
+    /* ══ LOTE 26 - TAREA 8 - LA REGLA DEL MODO M SE DIBUJA VERTICAL ════════════════════════════
+       /!\ PARA QUE EL MEDICO VEA QUE SE MIDE. Una oblicua entre los dos clics sobre un modo M
+       parece medir la diagonal, y lo que el numero dice es la separacion vertical: el dibujo tiene
+       que decir lo mismo que el numero.
+       Es la MISMA idea que la llave de la herramienta Tiempo —que sólo cuenta la distancia
+       horizontal y por eso dibuja una llave horizontal— dicha en el otro eje, y se resuelve con
+       este mismo dibujo: una llave vertical en la x del primer punto, con sus dos topes, mas una
+       GUIA horizontal fina hasta el segundo punto para que se vea de donde salio la altura. */
+    if (l.soloVertical) {
+      const w2 = 6 * esc;
+      cx.beginPath();
+      cx.moveTo(l.ax - w2, l.ay); cx.lineTo(l.ax + w2, l.ay);
+      cx.moveTo(l.ax, l.ay); cx.lineTo(l.ax, l.by);
+      cx.moveTo(l.ax - w2, l.by); cx.lineTo(l.ax + w2, l.by);
+      cx.stroke();
+      /* la guia hasta el segundo punto, fina y punteada: dice de donde se tomo la altura sin
+         competir con la regla. */
+      if (Math.abs(l.bx - l.ax) > 1) {
+        cx.save();
+        cx.setLineDash([3 * esc, 3 * esc]);
+        cx.beginPath(); cx.moveTo(l.ax, l.by); cx.lineTo(l.bx, l.by); cx.stroke();
+        cx.restore();
+      }
+      [[l.ax,l.ay],[l.bx,l.by]].forEach(([x,y]) => { cx.beginPath(); cx.arc(x, y, 3.5*esc, 0, 6.2832); cx.fill(); });
+      if (l.mm == null) return;
+      const txtM = l.mm.toFixed(1) + ' mm';
+      const wM = cx.measureText(txtM).width, myM = (l.ay + l.by) / 2;
+      cx.fillStyle = 'rgba(0,0,0,.65)';
+      cx.fillRect(l.ax + 9*esc, myM - 15*esc, wM + 8*esc, 18*esc);
+      cx.fillStyle = color;
+      cx.fillText(txtM, l.ax + 13*esc, myM);
+      return;
+    }
     cx.beginPath(); cx.moveTo(l.ax, l.ay); cx.lineTo(l.bx, l.by); cx.stroke();
     [[l.ax,l.ay],[l.bx,l.by]].forEach(([x,y]) => { cx.beginPath(); cx.arc(x, y, 3.5*esc, 0, 6.2832); cx.fill(); });
     if (l.mm == null) return;
@@ -161712,6 +161824,11 @@ window.medVtiDiametro = medVtiDiametro;
 function _medEstado() {
   const regs = _medRegs();
   const medibles = regs.filter(_dcmImgRegionMedible);
+  /* LOTE 26 - TAREA 8: las zonas de modo M se cuentan APARTE de las medibles en los dos ejes.
+     Sale del dueño único `_dcmImgRegionModoM`, el mismo que decide si la Distancia mide ahí. */
+  const _mMs = regs.filter(function (r) {
+    try { return (typeof _dcmImgRegionModoM === 'function') && _dcmImgRegionModoM(r); }
+    catch (e) { return false; } });
   /* El selector de herramienta va en la barra y no al lado del boton del modal: ahi el
      estado esta junto a lo que explica como usarlo, y el modal no se toca. */
   /* Los botones de HERRAMIENTA los emite `_medSideRender` en la barra lateral, y los FIJOS
@@ -161741,12 +161858,28 @@ function _medEstado() {
     const _frCal = _medCalFrase();
     txt = (_frCal ? '<b>' + _frCal + '</b>. ' : '') +
           'Escala <b>calibrada a mano</b>: ' + (_medCalib.mmPorPx).toFixed(4) + ' mm por píxel. ' + _medComo();
-  } else if (medibles.length) {
+  } else if (medibles.length || _mMs.length) {
+    /* ══ LOTE 26 - TAREA 8 (a) + TAREA 6 - EL TEXTO DEL MODO M, Y EL QUE QUEDO FALSO ══════════
+       /!\ LA FRASE DE ABAJO DECIA «Las zonas de Doppler no se pueden medir: ahí el eje horizontal
+       es tiempo», Y DESDE ESTA TANDA ES FALSA PARA EL MODO M: ahi el eje horizontal tambien es
+       tiempo y SI se mide, en la vertical. Hoy se cuentan aparte y cada una dice lo suyo.
+       /!\ Y ESTA RAMA SE ENTRA TAMBIEN SIN NINGUNA ZONA 2D MEDIBLE: una imagen que trae solo un
+       trazo de modo M caia en el `else` de abajo —«no trae la escala, calibrá a mano»— que desde
+       esta tanda seria falso: la escala vertical la declara el archivo. */
     const e = medibles.map(r => (r.dx * 10).toFixed(4)).filter((v, i, a) => a.indexOf(v) === i);
-    txt = 'Escala <b>tomada del archivo</b>: ' + e.join(' y ') + ' mm por píxel' +
-          (medibles.length > 1 ? ' (' + medibles.length + ' zonas con escalas propias)' : '') +
-          '. ' + _medComo() +
-          (regs.length > medibles.length ? ' Las zonas de Doppler no se pueden medir: ahí el eje horizontal es tiempo.' : '');
+    const eM = _mMs.map(r => (Math.abs(r.dy) * 10).toFixed(4)).filter((v, i, a) => a.indexOf(v) === i);
+    /* cuantas zonas con eje X en tiempo NO son modo M: esas son las de Doppler espectral */
+    const _dop2 = regs.length - medibles.length - _mMs.length;
+    txt = (medibles.length
+            ? 'Escala <b>tomada del archivo</b>: ' + e.join(' y ') + ' mm por píxel' +
+              (medibles.length > 1 ? ' (' + medibles.length + ' zonas con escalas propias)' : '') + '. '
+            : '') +
+          _medComo() +
+          (_mMs.length
+            ? ' <b>En modo M, la distancia cuenta sólo la separación vertical (anteroposterior):</b> ' +
+              eM.join(' y ') + ' mm por píxel en el eje vertical.'
+            : '') +
+          (_dop2 > 0 ? ' Las zonas de Doppler espectral no se pueden medir: ahí el eje vertical es velocidad.' : '');
   } else {
     /* ⚠️ SIN ESCALA, LA INSTRUCCIÓN VA PRIMERA Y SOLA. Antes esta rama describía el archivo
        —«no trae la escala»— y recién después decía qué hacer; el médico leía un diagnóstico
@@ -161773,7 +161906,8 @@ function _medEstado() {
       : 'Esta imagen <b>no tiene ningún trazo con el eje horizontal en tiempo</b>. Se mide sobre un Doppler espectral o un modo M.';
   } else if (_medHerr === 'vel') {
     const vr = regs.filter(_dcmImgRegionVelocidad);
-    const mm = regs.filter(r => !_dcmImgRegionVelocidad(r) && r.uy === DCMIMG_UNI_CM && r.ux !== DCMIMG_UNI_CM).length;
+    /* LOTE 26 - TAREA 8: el mismo dueño único que las otras dos puertas. */
+    const mm = regs.filter(r => !_dcmImgRegionVelocidad(r) && _dcmImgRegionModoM(r)).length;
     /* Qué escala manda y por qué, dicho siempre. Un número de velocidad sin saber de dónde
        salió la escala no se puede auditar, y acá conviven dos fuentes. */
     /* ══ MEDIR-3 — UNA LINEA DE INSTRUCCION, Y EL RESTO AL GLOBO (puntos A4 y C) ═══════════════
@@ -162810,6 +162944,40 @@ async function _medClic(ev) {
      medibles con escalas distintas—, así que medir «del 2D al color» es perfectamente válido
      y quedaba rechazado. Lo que hay que impedir es que los milímetros de una punta valgan
      distinto que los de la otra. */
+  /* ══ LOTE 26 - TAREA 8 - EN MODO M SOLO CUENTA LA SEPARACION VERTICAL ══════════════════════
+     Decision del medico del 06/12/2026, para TODAS las medidas que el modo M le da: TAPSE, MAPSE,
+     distancia E-septum, espesores y diametros del VI, aorta, AI y VCI.
+     /!\ CON LOS MISMOS DOS PUNTOS A DISTINTA SEPARACION HORIZONTAL EL VALOR ES EL MISMO, y eso es
+     lo que la orden pide con esas palabras: una «tangente» NO puede aumentar el resultado. El eje
+     horizontal es TIEMPO, asi que el componente horizontal no es una distancia y no entra en
+     ninguna raiz cuadrada.
+     /!\ VA ANTES DE LA COMPARACION DE ESCALAS HORIZONTALES, que con `mmPorPx` en `null` daria
+     `NaN` y pasaria de largo sin comparar nada. Lo que se compara acá es la escala VERTICAL, que
+     es la unica que participa.
+     /!\ Y LOS DOS EXTREMOS TIENEN QUE SER MODO M: una linea del 2D al modo M mezcla dos sistemas
+     de coordenadas. Con uno solo de los dos se cae en la rama de abajo, que ya rechaza por escala
+     distinta -`null` contra un numero da NaN, asi que se exige explicitamente-. */
+  if (ea.soloVertical || eb.soloVertical) {
+    if (!(ea.soloVertical && eb.soloVertical) || ea.region !== eb.region) {
+      avisoProp('Los dos extremos no comparten la escala',
+        'Un extremo cae en el trazo de modo M y el otro no. En modo M el eje horizontal es tiempo, ' +
+        'así que una medición entre las dos zonas no significaría nada: marcá los dos puntos dentro ' +
+        'del mismo trazo.');
+      _medPintar(); return;
+    }
+    if (Math.abs(ea.mmPorPxY - eb.mmPorPxY) > 1e-12) {
+      avisoProp('Los dos extremos no comparten la escala',
+        'Los dos extremos caen en zonas con escalas verticales distintas, así que la medición no sería válida.');
+      _medPintar(); return;
+    }
+    /* SOLO el componente vertical. `soloVertical` viaja con la linea para que el DIBUJO sepa que
+       tiene que pintarse como llave vertical y no como una oblicua que parezca medir la diagonal. */
+    const mmV = Math.abs(p.y - a.y) * ea.mmPorPxY;
+    _medLineas.push(_medSello({ ax:a.x, ay:a.y, bx:p.x, by:p.y, mm:mmV, soloVertical:true }));
+    try { if (typeof _d2Capturar === 'function') _d2Capturar(mmV); } catch (e) {}
+    _medPintar(); _medEstado();
+    return;
+  }
   if (Math.abs(ea.mmPorPx - eb.mmPorPx) > 1e-12) {
     avisoProp('Los dos extremos no comparten la escala', 'Los dos extremos caen en zonas con escalas distintas (' +
           ea.mmPorPx.toFixed(4) + ' y ' + eb.mmPorPx.toFixed(4) + ' mm por píxel). ' +
@@ -193457,8 +193625,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261207-0000';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796612438455;                 /* eco-build-ms */
+const ECO_BUILD    = '20261207-0008';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796612915703;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -193544,7 +193712,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261207-0000</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261207-0008</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
