@@ -177428,6 +177428,38 @@ caso('TC-1148', 'Lote 27 (TAREA 1): la PmAD y la PSAP del visor se calculan con 
         typeof window._medCircNotaHTML === 'function' &&
         String(_medCircNotaHTML('9')).indexOf('en la app: 9') > 0,
         'hay=' + (typeof window._medCircNotaHTML)]);
+      /* == DECISION DEL MEDICO (07/12/2026, punto 1) ======================================
+         «La nota de la fila dice SOLO el numero, igual que las otras veinte filas del visor:
+         en la app: 8 bajo la PmAD y en la app: 57 bajo la PSAP. Sin el nombre de la medida
+         adentro, porque la fila ya lo dice.»
+         Se mide como INVARIANTE y sobre TODAS las notas del visor, no solo sobre las dos de
+         esta tanda: con una condicion por fila, la proxima nota que naciera con su rotulo
+         adentro no pondria nada en rojo. Lo que se acepta despues del prefijo son digitos,
+         punto, coma, signo menos, espacio y el separador medio que el Simpson usa para su
+         lista de tres campos. */
+      const notasTodas = [];
+      document.querySelectorAll('#cine-ov table.med-tabla tbody tr').forEach(tr => {
+        const td0 = tr.querySelector('td');
+        const rot0 = td0 ? __t.l25Lim(td0.textContent) : '';
+        tr.querySelectorAll('div').forEach(x => {
+          const t0 = __t.l25Lim(x.textContent);
+          if (t0.indexOf('en la app:') !== 0) return;
+          const resto = t0.slice(10).trim();
+          let soloNum = resto.length > 0;
+          for (let i = 0; i < resto.length; i++) {
+            const c = resto.charCodeAt(i);
+            if (!((c >= 48 && c <= 57) || c === 46 || c === 44 || c === 45 ||
+                  c === 32 || c === 183)) { soloNum = false; break; }
+          }
+          notasTodas.push({ fila: rot0.slice(0, 34), nota: t0, ok: soloNum });
+        });
+      });
+      const conRotulo = notasTodas.filter(n => !n.ok);
+      ex.push(['DENOMINADOR: hay notas que contar en la tabla del visor', notasTodas.length >= 2,
+        'n=' + notasTodas.length + ' ' + JSON.stringify(notasTodas.map(n => n.nota))]);
+      ex.push(['(A6) NINGUNA nota del visor lleva el nombre de su medida adentro: solo el numero',
+        notasTodas.length >= 2 && conRotulo.length === 0,
+        'con rotulo adentro: ' + JSON.stringify(conRotulo.map(n => n.fila + ' -> ' + n.nota))]);
       /* ══ (B) EL GESTO REAL: el circulo de la VCI ══ el caso -difiere- PREGUNTA ══ */
       const cir = () => Array.prototype.filter.call(
         document.querySelectorAll('#cine-ov [data-med-circ]'),

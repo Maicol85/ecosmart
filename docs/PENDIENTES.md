@@ -22826,7 +22826,33 @@ piezas juntas dicen toda la verdad sin una palabra nueva: el rótulo dice **que 
 informe** y la nota dice **cuál es**. Con la condición vieja, el caso del médico habría quedado
 **mudo**: el visor publicando 15, el informe con 8 y ninguna de las dos filas diciendo nada.
 
-### L27-d · La nota de las dos filas lleva el número solo, sin repetir el rótulo
+### L27-d · [DECIDIDO 2026-12-07] La nota de las dos filas lleva el número solo, sin repetir el rótulo
+
+**DECISIÓN DEL MÉDICO (07/12/2026), textual**: «La nota de la fila dice SOLO el número, igual que
+las otras veinte filas del visor: "en la app: 8" bajo la PmAD y "en la app: 57" bajo la PSAP. Sin
+el nombre de la medida adentro, porque la fila ya lo dice.»
+
+**Ya estaba así y se verificó en vez de suponerlo** (`scripts/_probe_l27_nota_cuerpo.js`, Chrome a
+1190 px, con la escena del 7/12): las **tres** notas del visor dicen sólo el número —«en la app:
+57», «en la app: 8» y «en la app: 10.0»—, el barrido de **todas** las notas devuelve **cero** con
+el nombre de su medida adentro, el dueño del formato emite exactamente
+`en la app: <número>`, y con la misma VCI en los dos lados **no sale ninguna nota**. **`index.html`
+no cambió**: su md5 sigue en `72baf43e`, que es la confirmación más fuerte de que no hacía falta
+tocar nada.
+
+**Lo que SÍ se agregó es la red que la decisión necesita para no deshacerse**: TC-1148 gana la
+condición **(A6)**, que barre **TODAS** las notas de la tabla del visor —no sólo las dos de esta
+tanda— y exige que después del prefijo no haya más que dígitos, punto, coma, signo menos, espacio y
+el separador medio de la lista del Simpson. **Con una condición por fila, la próxima nota que
+naciera con su rótulo adentro no pondría nada en rojo.** La protegen **tres** mutaciones nuevas
+—el rótulo adentro en la fila de la PmAD, en la de la PSAP, y una unidad agregada en el dueño del
+formato, que ensucia las notas de **todo** el visor—: **las tres MUERTAS**.
+
+**Las otras dos decisiones del 07/12, también confirmadas y sin cambio**: «provisoria» se conserva
+con la condición nueva (**L27-c**), y la diferencia de **BSE 2024 con un solo anillo no se toca**
+(**L26-g**).
+
+### L27-d (el razonamiento original, como registro)
 
 La orden escribe el ejemplo como «en la app: PmAD X». **Se implementó como «en la app: X»**, con el
 número solo, por dos razones medidas: el dueño `_medCircNotaHTML` ya pone el prefijo «en la app: » y

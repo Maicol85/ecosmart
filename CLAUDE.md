@@ -2829,7 +2829,7 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 
 **El lote 27 (2026-12-07) — la PmAD y la PSAP del visor con la VCI del visor, el texto de Área
 por vista y los dos cocientes pendientes.** TRES tareas —dos con código y una de medición— y
-SEIS commits. Sello **`v20261207-0740`**, md5 **`72baf43e`**, **203.562** líneas.
+SIETE commits —el séptimo cierra las tres decisiones del médico del 07/12—. Sello **`v20261207-0740`**, md5 **`72baf43e`**, **203.562** líneas.
 Línea base **`7d560ae`**, el cierre del lote 26 y a la vez `origin/main`. **Sin push: lo corre
 Maicol.**
 
@@ -2900,7 +2900,19 @@ informe coinciden. **CONTROL NEGATIVO**: volver a poner 10 en el informe hace vo
 ⚠️ **LA NOTA LLEVA EL NÚMERO SOLO Y NO REPITE EL RÓTULO** —«en la app: 8», no «en la app: PmAD 8»—,
 que es cómo lo hacen las **más de veinte** filas del visor que ya la traen y lo que el pintor
 declara. Y las dos filas están en **columnas distintas**, cada una con su propio número del
-informe. Está en **L27-d**: si el médico prefiere el rótulo adentro, es una línea.
+informe.
+**DECISIÓN DEL MÉDICO DEL 07/12, textual: «la nota de la fila dice SOLO el número… sin el nombre de
+la medida adentro, porque la fila ya lo dice».** Ya estaba así y **se verificó en vez de
+suponerlo**: las **tres** notas del visor dicen sólo el número, el barrido de **todas** devuelve
+**cero** con rótulo adentro, y con la misma VCI en los dos lados **no sale ninguna**. **`index.html`
+no cambió** —su md5 sigue en `72baf43e`—, que es la confirmación más fuerte de que no hacía falta
+tocar nada.
+⚠️ **LO QUE SÍ SE AGREGÓ ES LA RED PARA QUE LA DECISIÓN NO SE DESHAGA**: TC-1148 gana **(A6)**, que
+barre **TODAS** las notas de la tabla —no sólo las dos de esta tanda, porque con una condición por
+fila la próxima nota que naciera con su rótulo adentro no pondría nada en rojo— y la protegen
+**tres mutaciones nuevas**, las tres **muertas**. Las otras dos decisiones del 07/12 también quedan
+confirmadas **sin cambio**: «provisoria» con su condición nueva, y **BSE 2024 con un solo anillo no
+se toca**.
 
 **TAREA 2 · EL PIE DE LA HERRAMIENTA ÁREA NO NOMBRA LA A4C DONDE LA VISTA ES A2C.**
 `_medVentDeVista()` es el dueño **ÚNICO** de «qué ventana declara esta vista» y devuelve `'a4c'`,
@@ -2965,7 +2977,8 @@ de lo que mide cambió.
 26), en serie y con la máquina sola: **lote 5 45/45, lote 7 45/45, lote 26 33/33**, cero rojos, con
 el md5 de `index.html` idéntico antes y después.
 
-**26/26 MUTACIONES DIRIGIDAS MUERTAS**, al menos cuatro por tarea, con las **26 anclas verificadas
+**29/29 MUTACIONES DIRIGIDAS MUERTAS** —las 26 del cierre más las **tres** que protegen la decisión
+del médico del 07/12 sobre la nota—, al menos cuatro por tarea, con las **29 anclas verificadas
 ANTES** de correr, en un worktree y **nunca** sobre el vivo, con el md5 del vivo **idéntico** antes
 y después (`72baf43e`), **cero sobrevivientes y cero que no corrieran**. **Cuatro no revierten
 nada: la aplican DE MÁS**, porque lo que las mata son controles negativos.
@@ -3008,8 +3021,9 @@ mitades están escritas en este archivo y se pagaron las dos. (2) **La barra inv
 **abortó antes de escribir** por eso, que es para lo que existe (**L26-h** respetada: los **cinco**
 parches de esta tanda pasaron por un guardián, los de una línea incluidos).
 
-**LA SUITE COMPLETA: 1129/1158**, en **26** lotes y **EN SERIE**, cubriendo los **1158 casos
-distintos** —contados con el patrón completo del id, **cero duplicados**—, con los **1158
+**LA SUITE COMPLETA: 1129/1158**, **corrida DOS veces** —al cerrar y otra vez tras la decisión del
+médico del 07/12, con el mismo resultado celda por celda—, en **26** lotes y **EN SERIE**,
+cubriendo los **1158 casos distintos** —contados con el patrón completo del id, **cero duplicados**—, con los **1158
 ejecutados** (los 1158 imprimieron su línea), **ningún lote cortado por tiempo** —verificado: las
 diez apariciones de «tope» en el log son el encabezado y nueve títulos de casos— y el md5 de
 `index.html` **idéntico** antes y después (`72baf43e`).

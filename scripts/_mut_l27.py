@@ -114,6 +114,19 @@ MUT = [
   """  R.psap = (R.gradIt != null && R.padPsap != null && R.padPsap > 0) ? (R.gradIt + R.padPsap) : null;""",
   """  R.psap = (R.gradIt != null && R.padPsapApp != null && R.padPsapApp > 0) ? (R.gradIt + R.padPsapApp) : null;"""),
 
+ # == DECISION DEL MEDICO (07/12/2026, punto 1): LA NOTA DICE SOLO EL NUMERO =================
+ ('27 la nota de la PmAD lleva el nombre de su medida adentro, que es lo que el medico descarto', 'TC-1148',
+  """        (D.padPsapDifiere && D.padPsapApp != null) ? String(D.padPsapApp) : null);""",
+  """        (D.padPsapDifiere && D.padPsapApp != null) ? ('PmAD ' + String(D.padPsapApp)) : null);"""),
+ ('28 la nota de la PSAP lleva su rotulo adentro', 'TC-1148',
+  """        (D.psapDifiere && D.psapApp != null) ? String(Math.round(D.psapApp)) : null);""",
+  """        (D.psapDifiere && D.psapApp != null) ? ('PSAP ' + String(Math.round(D.psapApp))) : null);"""),
+ ('29 el dueno del formato le agrega una unidad: TODAS las notas del visor dejan de ser un numero', 'TC-1148',
+  """  return '<div style="font-size:9px;color:var(--text2);font-weight:400;white-space:nowrap;">' +
+    'en la app: ' + escHtml(txt) + '</div>';""",
+  """  return '<div style="font-size:9px;color:var(--text2);font-weight:400;white-space:nowrap;">' +
+    'en la app: ' + escHtml(txt) + ' mmHg</div>';"""),
+
  # == TAREA 2 - EL PIE DE LA HERRAMIENTA AREA ================================================
  ('16 el dueno de la ventana contesta siempre null: la oracion vuelve a salir en una A2C', 'TC-1149',
   """  const ks = Object.keys(us);
