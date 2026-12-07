@@ -151662,7 +151662,26 @@ function _medTablaHTML(filas, pfx, destino, sueltas) {
          no puede caer debajo del numero y ensancha la celda, que es `table-layout:fixed` — o sea
          que el numero se recorta en silencio. Sin nota se queda como estaba. */
       (function () {
-        const nota = (_cir && (f[3] != null || f[1] != null)) ? _medCircNota(_cir, f[1]) : '';
+        /* ══ LOTE 27 - TAREA 1 (punto b) - UNA FILA PUEDE DECLARAR SU PROPIA NOTA EN `f[10]` ═══
+           /!\ EL TEXTO «en la app: » SIGUE TENIENDO UN SOLO DUEÑO Y NO SE COPIA, que es la orden
+           literal: lo que la fila pasa es el CONTENIDO -un numero ya formateado- y el formato lo
+           pone `_medCircNotaHTML`, el mismo que usan las filas con circulo y el Simpson. Es el
+           tercer llamador de ese dueño, con el patron que `_simpCircNota` ya dejo escrito.
+           /!\ HACE FALTA UN CANAL PROPIO PORQUE ESTAS DOS FILAS NO PUEDEN LLEVAR CIRCULO: la
+           nota de una fila con circulo sale de `_medCircNota`, que la deriva del par declarado en
+           `f[9]` -y `f[9]` dibuja ADEMAS el circulo-. «PSAP» y «PmAD (VCI)» son CALCULADAS y sus
+           campos del informe (`psap_calc`, `pmad`) son de SOLO LECTURA: un circulo ahi ofreceria
+           cargar al informe un numero que el informe calcula solo, y tocarlo no podria hacer
+           nada. Lo que las lleva al informe es el circulo de la VCI, que es su insumo.
+           /!\ VA EN EL DECIMO ELEMENTO, como `f[7]`, `f[8]` y `f[9]`: `_dopFilasSueltas`,
+           `_dopMetaGuardado`, `_medDecDe`, el marcado de origen y los casos consumen el array
+           plano por indice, asi que un campo mas al final los deja intactos.
+           /!\ Y LA NOTA EXPLICITA GANA: una fila que declara la suya es una fila sin `f[9]`, asi
+           que las dos ramas no pueden pisarse -verificado: ninguna fila del archivo pasa las
+           dos-. */
+        const nota = (f[10] != null && f[10] !== '')
+          ? ((typeof _medCircNotaHTML === 'function') ? _medCircNotaHTML(f[10]) : '')
+          : ((_cir && (f[3] != null || f[1] != null)) ? _medCircNota(_cir, f[1]) : '');
         /* LOTE 19 - TAREA 5: con un valor de TEXTO las dos celdas de la derecha son UNA, para
            que el texto entre completo. Con un numero quedan las dos de siempre, intactas. */
         if (!_esNum) {
@@ -166792,18 +166811,48 @@ function _dopDerivados() {
      quedaban mal la mitad del tiempo, y la fila de la PSAP publicaba «PSAP (PmAD [object
      Object])». Es el patron de «dos dueños del mismo valor» que este archivo persigue,
      introducido al cerrar otra cosa. Un nombre propio, y el de MEDIR-5 no se toca. */
+  /* ══ LOTE 27 - TAREA 1 - LA PmAD DEL VISOR SE CALCULA CON LA VCI QUE SE VE EN EL VISOR ═════
+     /!\ LA CAUSA DEL DEFECTO, MEDIDA ANTES DE TOCAR (sonda `_probe_l27_t0_cuerpo.js`): con el
+     informe en VCI 10 mm y el visor midiendo 22 mm con «<50 %», el visor publicaba «Diam VCI
+     22,0 mm» -con su nota «en la app: 10,0»- y debajo «PmAD 8» y «PSAP 57». Con 22 mm y <50 % la
+     regla da 15, no 8: el 8 salia de los 10 mm DEL INFORME, que en esa pantalla no se ven. El
+     orden era «el informe primero» -`v('pmad')` cuando existe- y el diametro del visor se usaba
+     solo si el formulario no tenia PmAD.
+     DECISION DEL MEDICO (07/12/2026): «la PmAD tiene que calcular con la VCI del visor». Igual
+     que el resto de las filas del visor: lo que se ve es lo que se mide; si el informe tiene otro
+     valor, la fila lo dice abajo; y el informe cambia SOLO cuando el medico toca el circulo.
+     /!\ EL ORDEN SE DA VUELTA Y EL RESPALDO SE CONSERVA: con una VCI medida aca manda ESA; sin
+     ninguna, se sigue leyendo `v('pmad')` -o sea la del informe-, que es lo que impide que el
+     cajon se quede sin PSAP cuando todavia no se midio la cava. Las dos ramas llaman al MISMO
+     `pmadEstimar` / al MISMO campo: no hay una segunda tabla de 3 / 8 / 15.
+     /!\ Y EL COLAPSO SIGUE TENIENDO UN SOLO DUEÑO, el campo `vci_col` del informe (lote 26,
+     TAREA 4): lo que esta tarea cambia es de que DIAMETRO se alimenta la cuenta, no de donde
+     sale el colapso.
+     /!\ `padPsapApp` NO ES UN SEGUNDO DUEÑO: es lo que el informe tiene AHORA, y existe para
+     dos cosas que antes no se podian decir -la nota «en la app: X» de la fila y si el numero que
+     se muestra es o no el del informe-. Se lee del campo en cada derivacion, igual que todo lo
+     demas en este bloque. */
   R.padPsap = null; R.padPsapFuente = null;
+  R.padPsapApp = null; R.padPsapProv = false; R.padPsapDifiere = false;
   try {
     const dApp = (typeof v === 'function') ? v('pmad') : null;
-    if (dApp != null && isFinite(dApp)) { R.padPsap = Number(dApp); R.padPsapFuente = 'app'; }
-    else if (typeof pmadEstimar === 'function') {
-      /* LOTE 26 - TAREA 4: el colapso sale del CAMPO de la app -un solo dueño- y el diámetro
-         del visor, que es el que todavía puede no estar cargado. Por eso este camino sigue
-         existiendo y sigue marcándose «provisoria»: es el punto (d) de la orden. */
-      const e = pmadEstimar(T.vciDiam, (typeof _dopVciCol === 'function') ? _dopVciCol() : null);
-      if (e && e.pmad != null) { R.padPsap = e.pmad; R.padPsapFuente = 'visor'; }
-    }
-  } catch (e) { R.padPsap = null; R.padPsapFuente = null; }
+    R.padPsapApp = (dApp != null && isFinite(dApp)) ? Number(dApp) : null;
+    const eVis = (typeof pmadEstimar === 'function')
+      ? pmadEstimar(T.vciDiam, (typeof _dopVciCol === 'function') ? _dopVciCol() : null) : null;
+    if (eVis && eVis.pmad != null) { R.padPsap = eVis.pmad; R.padPsapFuente = 'visor'; }
+    else if (R.padPsapApp != null) { R.padPsap = R.padPsapApp; R.padPsapFuente = 'app'; }
+    /* ⚠️ «provisoria» PASA A SIGNIFICAR EXACTAMENTE LO QUE DICE: el numero que se muestra no es
+       el que tiene el informe. Hasta el lote 26 aparecia solo cuando el formulario estaba VACIO,
+       y con el orden nuevo eso dejaria de ser cierto en el caso del medico -el visor publica 15,
+       el informe tiene 8 y las dos filas no dirian nada-. Asi que la condicion es la comparacion
+       y no la fuente: con la misma VCI en los dos lados el numero ES el del informe y la palabra
+       no sale. Es el punto (c) de la orden.
+       `difiere` es mas estricto que `prov`: pide que el informe TENGA un valor, porque es lo que
+       dispara la nota «en la app: X» y con el campo vacio no hay nada que poner ahi. */
+    R.padPsapProv = (R.padPsapFuente === 'visor' && R.padPsapApp !== R.padPsap);
+    R.padPsapDifiere = (R.padPsapApp != null && R.padPsap != null && R.padPsapApp !== R.padPsap);
+  } catch (e) { R.padPsap = null; R.padPsapFuente = null;
+                R.padPsapApp = null; R.padPsapProv = false; R.padPsapDifiere = false; }
   /* PSAP = gradiente IT + presion auricular derecha. Es la MISMA suma que hace `calcPSAP` para
      el informe.
      /!\ LOTE 26 - TAREA 6 - ESTE COMENTARIO DECIA QUE «acá la elige el médico en el selector» Y
@@ -166816,6 +166865,18 @@ function _dopDerivados() {
      lo que hace `calcPSAP` para el informe- y lo unico que cambia es DE DONDE sale el segundo
      termino. `T.pvc` ya no participa. */
   R.psap = (R.gradIt != null && R.padPsap != null && R.padPsap > 0) ? (R.gradIt + R.padPsap) : null;
+  /* ══ LOTE 27 - TAREA 1 (punto b) - LA PSAP QUE EL INFORME TIENE AHORA ══════════════════════
+     Es el campo `psap_calc`, el MISMO que el narrativo y el PDF leen, y se compara REDONDEADO
+     porque es con lo que la fila lo publica -`n(D.psap, 0)`- y con lo que `calcPSAP` lo escribe
+     -`toFixed(0)`-: comparar el flotante contra el entero marcaria una diferencia que no existe
+     en ninguna de las dos pantallas. No se recalcula nada aca: se LEE. */
+  R.psapApp = null; R.psapDifiere = false;
+  try {
+    const pA = (typeof v === 'function') ? v('psap_calc') : null;
+    R.psapApp = (pA != null && isFinite(pA)) ? Number(pA) : null;
+    R.psapDifiere = (R.psapApp != null && R.psap != null &&
+                     Math.round(R.psapApp) !== Math.round(R.psap));
+  } catch (e) { R.psapApp = null; R.psapDifiere = false; }
   R.gradEt = G(T.vmaxEt);
 
   /* ── PULMONAR ─────────────────────────────────────────────────────────────────────────── */
@@ -167285,6 +167346,15 @@ function _dopFilas(modo) {
      Va en el OCTAVO elemento porque `f[7]` ya es la etiqueta de la celda de acciones. */
   const Lc = (rot, val, uni, campo, armable, src) => { F.push([rot, val, uni, campo, armable, src || null, 0, null, 'calc']); };
   const Rc = (rot, val, uni, campo, armable, src) => { F.push([rot, val, uni, campo, armable, src || null, 1, null, 'calc']); };
+  /* ══ LOTE 27 - TAREA 1 (punto b) - DOS EMISORES CON NOTA, Y SON DOS Y NO UN ARGUMENTO MAS ═══
+     `L` y `R` se llaman en todo el archivo con sus seis argumentos y empujan un array de SIETE
+     elementos. Agregarles un septimo parametro obligaria a rellenar `f[7]`, `f[8]` y `f[9]` con
+     `null` en las CIENTO VEINTE filas que los emiten hoy, o sea cambiar el array de todas para
+     que dos puedan llevar una nota. Con dos emisores propios ninguna otra fila cambia en un solo
+     elemento, que es lo que mide TC-262 con su inventario exhaustivo.
+     `f[10]` es el CONTENIDO de la nota, ya formateado; el formato lo pone `_medCircNotaHTML`. */
+  const Ln = (rot, val, uni, campo, armable, src, nota) => { F.push([rot, val, uni, campo, armable, src || null, 0, null, null, null, nota || null]); };
+  const Rn = (rot, val, uni, campo, armable, src, nota) => { F.push([rot, val, uni, campo, armable, src || null, 1, null, null, null, nota || null]); };
   if (md === 'ao') {
     /* ══ MEDIR-5 (B5) — EL ORDEN ES EL DEL PEDIDO, EN UNA SOLA COLUMNA ════════════════════
        Las dos columnas que B5 pedia NO ENTRAN, y esta medido (M5-l): con dos tablas la celda de
@@ -167406,9 +167476,17 @@ function _dopFilas(modo) {
        insumo que no viaja con el, que es la regla de este bloque- y dice «provisoria» cuando la
        estimo el visor porque el formulario todavia no la tiene. Con la del informe no se agrega
        nada: ahi el numero ES el del informe. */
+    /* ══ LOTE 27 - TAREA 1 (puntos b y c) ══════════════════════════════════════════════════
+       El rotulo sigue publicando la PmAD con la que salio -el documento declara el insumo que no
+       viaja con el- y la palabra «provisoria» pasa a depender de `padPsapProv`, o sea de que el
+       numero que se muestra NO sea el que tiene el informe. Antes dependia de la fuente, y con el
+       orden nuevo eso habria dejado al caso del medico sin decir nada: el visor publicando 15 y
+       el informe con 8, las dos filas mudas.
+       Y la nota de abajo dice la PSAP que el informe tiene AHORA, sólo cuando difiere. */
     if (D.psap != null)
-      L('PSAP (PmAD ' + D.padPsap + (D.padPsapFuente === 'visor' ? ' provisoria' : '') + ')',
-        n(D.psap, 0), 'mmHg', null, false, ['tri.vmaxIt']);
+      Ln('PSAP (PmAD ' + D.padPsap + (D.padPsapProv ? ' provisoria' : '') + ')',
+        n(D.psap, 0), 'mmHg', null, false, ['tri.vmaxIt'],
+        (D.psapDifiere && D.psapApp != null) ? String(Math.round(D.psapApp)) : null);
     L(_DOP_ROT['tri.vtiVt'],       n(T.vtiVt, 1),       'cm',   'tri.vtiVt',       true);
     L(_DOP_ROT['tri.gradMedioVt'], n(T.gradMedioVt, 1), 'mmHg', 'tri.gradMedioVt', false);
     L(_DOP_ROT['tri.thpVt'],       n(T.thpVt, 0),       'ms',   'tri.thpVt',       true);
@@ -167430,9 +167508,13 @@ function _dopFilas(modo) {
        en los dos casos: la del informe tambien se estima de la VCI, sólo que de la del formulario.
        Si el visor midio otra VCI, eso lo dice la fila «Diam VCI» y su circulo, que es el mecanismo
        que esta aplicacion ya tiene para una discrepancia entre el visor y el informe. */
+    /* LOTE 27 - TAREA 1: la misma regla que la fila de arriba, y por el MISMO dato -las dos
+       salen de `padPsap`, asi que no pueden discrepar-. La nota dice la PmAD del informe cuando
+       difiere; y no repite el rotulo, igual que las otras veinte filas que la llevan. */
     if (D.padPsap != null)
-      R('PmAD (VCI)' + (D.padPsapFuente === 'visor' ? ' provisoria' : ''),
-        String(D.padPsap), 'mmHg', null, false, ['tri.vciDiam']);
+      Rn('PmAD (VCI)' + (D.padPsapProv ? ' provisoria' : ''),
+        String(D.padPsap), 'mmHg', null, false, ['tri.vciDiam'],
+        (D.padPsapDifiere && D.padPsapApp != null) ? String(D.padPsapApp) : null);
   } else if (md === 'pul') {
     const P = E.pul;
     /* ══ MEDIR-5 (B7) — EL ORDEN DEL PEDIDO ══════════════════════════════════════════════
@@ -193641,8 +193723,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261207-0010';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796613014390;                 /* eco-build-ms */
+const ECO_BUILD    = '20261207-0736';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796639792059;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -193728,7 +193810,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261207-0010</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261207-0736</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
