@@ -161372,6 +161372,8 @@ const _MED_COMO = {
   strain: 'Mantené apretado y recorré el borde del VI, del anillo mitral septal al lateral pasando por el ápex. Se traza en diástole y en sístole.' + MED_RETRO_AYUDA,
   lars:   'Mantené apretado y recorré el contorno interno de la aurícula izquierda. Se traza en tres momentos del ciclo.' + MED_RETRO_AYUDA,
   vd:     'Mantené apretado y recorré SÓLO la pared libre del VD, del anillo tricuspídeo lateral hasta el ápex. El septo no entra. Se traza en diástole y en sístole.' + MED_RETRO_AYUDA,
+  /* LOTE 26 - TAREA 6: la frase sigue valiendo para el 2D y el panel agrega la del modo M
+     cuando la imagen trae un trazo asi -ver `_medEstado`-, que es donde el medico la necesita. */
   dist:   'Hacé clic en dos puntos para medir.'
 };
 const _medComo = () => _MED_COMO[_medHerr] || _MED_COMO.dist;
@@ -161395,7 +161397,9 @@ const _medComo = () => _MED_COMO[_medHerr] || _MED_COMO.dist;
    segundos, sin un solo solapamiento. Decisión de Maicol (2026-09-20). */
 const _MED_HERRS = [
   { h:'dist',    g:'2d',  id:'cine-med-dist', rot:'Distancia',
-    tip:'Dos clics sobre la imagen 2D y sale la distancia en mm, con la escala del archivo.' },
+    /* LOTE 26 - TAREA 6: decia «sobre la imagen 2D» y desde la TAREA 8 tambien mide en modo M,
+       asi que el rotulo del boton nombraba la mitad de lo que la herramienta hace. */
+    tip:'Dos clics y sale la distancia en mm, con la escala del archivo. Sobre 2D mide la recta entre los dos puntos; sobre un trazo de modo M, sólo la separación vertical.' },
   { h:'area',    g:'2d',  id:'cine-med-area', rot:'Área',
     tip:'Mantené apretado y recorré el borde: al soltar se cierra solo y sale el área en cm².' },
   /* LOTE 17 - TAREA 4: entre «Area» y «Simpson», que es donde la orden la pide. El id lo emite
@@ -166800,12 +166804,14 @@ function _dopDerivados() {
       if (e && e.pmad != null) { R.padPsap = e.pmad; R.padPsapFuente = 'visor'; }
     }
   } catch (e) { R.padPsap = null; R.padPsapFuente = null; }
-  /* PSAP = gradiente IT + PVC. Es la misma suma que hace `calcPSAP` para el informe, con una
-     diferencia que hay que conocer: allá la presión de aurícula derecha se ESTIMA desde la VCI
-     (`pmad`) y acá la elige el médico en el selector. O sea que los dos números pueden diferir
-     sobre el mismo paciente. Se acepta —el cajón mide antes de que la VCI esté cargada, que es
-     su razón de ser— y por eso la FILA LLEVA LA PVC ADENTRO y el descargo lo declara: una PSAP
-     sin decir con qué PVC salió no se puede auditar contra la del informe. */
+  /* PSAP = gradiente IT + presion auricular derecha. Es la MISMA suma que hace `calcPSAP` para
+     el informe.
+     /!\ LOTE 26 - TAREA 6 - ESTE COMENTARIO DECIA QUE «acá la elige el médico en el selector» Y
+     QUE «los dos números pueden diferir sobre el mismo paciente», Y LAS DOS MITADES SON FALSAS:
+     el selector de PVC se retiro en el lote 25 y el de COLAPSO escribe el campo de la app desde
+     la TAREA 4 de esta tanda. Hoy el segundo termino sale del campo `pmad` del informe o, si
+     esta vacio, del MISMO `pmadEstimar` con el colapso del informe y el diametro del visor —y
+     en ese caso el rotulo dice «provisoria», que es lo que permite auditarlo—. */
   /* LOTE 25 - TAREA 4: la suma es la misma de siempre -gradiente IT + presion auricular derecha,
      lo que hace `calcPSAP` para el informe- y lo unico que cambia es DE DONDE sale el segundo
      termino. `T.pvc` ya no participa. */
@@ -167142,7 +167148,12 @@ const _DOP_DISC = {
        Un descargo que avisa de una discrepancia imposible, al pie de la tabla donde los dos
        números coinciden, le hace desconfiar al médico de un número correcto.
        El PRIMER descargo NO se toca: cita la ESC/ERS 2022 y «PVC» es el término de esa fuente. */
-    { txt:'La PmAD sale del informe si está cargada; si no, se estima desde el diámetro y el colapso de la VCI con el mismo criterio del informe, y la fila lo dice.',
+    /* /!\ LOTE 26 - TAREA 6 - ESTE DESCARGO QUEDO INCOMPLETO CON LA TAREA 4, y la mitad que
+       faltaba es la que el medico pidio: el COLAPSO ya no es un dato propio del visor -el
+       selector escribe `vci_col`, el campo de la app-, asi que los dos insumos salen del
+       informe. Decir «se estima desde el diametro y el colapso» sin decir de donde salen dejaba
+       creer que el visor tiene los suyos. */
+    { txt:'La PmAD sale del informe si está cargada; si no, se estima con el mismo criterio del informe desde el diámetro y el colapso de la VCI, que son los del informe —el selector de colapso de acá arriba escribe en el informe—, y la fila lo dice.',
       si:['PSAP'] }
   ],
   pul: [
@@ -167383,9 +167394,14 @@ function _dopFilas(modo) {
     L(_DOP_ROT['tri.trivTdi'], n(T.trivTdi, 0), 'ms',   'tri.trivTdi', true);
     L('Vmax IT',    n(T.vmaxIt, 2),       'm/s',  'tri.vmaxIt', true);
     if (D.gradIt != null) L('G. Máx AD-VD', n(D.gradIt, 1), 'mmHg', null, false, ['tri.vmaxIt']);
-    /* La PVC lleva su valor DENTRO del rótulo y no en una nota al pie: la PSAP de esta tabla
-       puede no coincidir con la del informe —allá la presión de aurícula derecha se ESTIMA desde
-       la VCI— y sin el número a la vista no hay forma de saber cuál de las dos se está mirando. */
+    /* La PmAD lleva su valor DENTRO del rótulo y no en una nota al pie: sin el número a la vista
+       no hay forma de auditar la PSAP contra el papel.
+       /!\ LOTE 26 - TAREA 6 - ESTE COMENTARIO DECIA «la PSAP de esta tabla PUEDE NO COINCIDIR con
+       la del informe» Y HOY ES FALSO: desde el lote 25 la PmAD sale del campo del informe o del
+       MISMO `pmadEstimar`, y desde la TAREA 4 de esta tanda el COLAPSO tambien vive en el campo
+       de la app. Medido en la matriz de la TAREA 4: con el diametro en el informe las dos PSAP
+       dan 52 y 57 en las dos celdas, identicas. Lo unico que puede faltar es el diametro, y para
+       ese caso el rotulo dice «provisoria». */
     /* LOTE 25 - TAREA 4: el rotulo publica la PmAD con la que salio -el documento declara el
        insumo que no viaja con el, que es la regla de este bloque- y dice «provisoria» cuando la
        estimo el visor porque el formulario todavia no la tiene. Con la del informe no se agrega
@@ -193625,8 +193641,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261207-0008';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796612915703;                 /* eco-build-ms */
+const ECO_BUILD    = '20261207-0010';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796613014390;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -193712,7 +193728,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261207-0008</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261207-0010</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
