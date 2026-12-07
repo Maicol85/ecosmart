@@ -176468,6 +176468,581 @@ caso('TC-1140', 'Lote 25 (TAREA 4): la PVC del visor se calcula con la VCI y no 
   })();
 `);
 
+caso('TC-1142', 'Lote 26 (TAREA 1): el circulo del area de la AI CARGA el valor al informe -- con el volumen de la AI medido y sin area trazada a mano, la fila muestra el area del trazo de la A4C y el CLIC REAL sobre su circulo deja el campo ai_area con el numero mostrado y el circulo VERDE; el valor sale del MISMO dueno que dibuja la fila; abrir el visor NO mueve el grado de la IM y el area trazada a mano GANA sobre el aporte', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const vv = id => { const e = g(id); return e ? String(e.value == null ? '' : e.value) : null; };
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      /* /!\ EL DENOMINADOR NO CORTA, Y ES A PROPOSITO: asi este caso REPRODUCE el defecto
+         contra el arbol viejo en vez de anunciar que le falta una funcion. Todo lo que mide de
+         aca abajo pasa por _medCircValDe y por el CLIC REAL, que existen en los dos arboles. */
+      const hayDueno = (typeof window._medAreaDeEst === 'function');
+      ex.push(['DENOMINADOR: este arbol trae el dueno unico del area por estructura', hayDueno,
+        hayDueno ? 'si' : 'no existe _medAreaDeEst']);
+      const d = await __t.l25Visor();
+      ex.push(['DENOMINADOR: el visor abrio con la medicion prendida', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const pA = d.pfx;
+      /* /!\ LA IM SE SIEMBRA DESPUES DE ABRIR EL VISOR, y lo destapo la primera corrida:
+         l25Visor llama a limpiarCampos(true) -- sembrarla antes la borraba y el grado se
+         quedaba en 0, con (C4) rojo sobre un producto que se porta bien. Es el denominador del
+         voto jet/AI: sin una insuficiencia mitral cargada el area no vota nada. */
+      __t.set('im_jet_area', '7.5');
+      await __t.l25Esp(260);
+      const imAntes = vv('im_grado');
+      ex.push(['DENOMINADOR: hay una insuficiencia mitral cargada y ai_area esta VACIO',
+        String(vv('im_jet_area') || '') !== '' && String(vv('ai_area') || '') === '',
+        'jet=' + vv('im_jet_area') + ' ai_area=' + vv('ai_area') + ' grado=' + imAntes]);
+      /* el volumen de la AI, ventana A4C */
+      __t.l25Herr(pA, 'aivol'); await __t.l25Esp(300);
+      try { _vCon(_vistaA, () => medAivVentana('a4c')); } catch (e) {}
+      await __t.l25Esp(180);
+      await __t.l25Trazar(pA, __t.l25Tri(175, 200));
+      try { _vCon(_vistaA, () => medAivConfirmar()); } catch (e) {}
+      await __t.l25Esp(320);
+      const aporte = (typeof _aivAreaDeA4C === 'function') ? _aivAreaDeA4C() : null;
+      ex.push(['DENOMINADOR: el trazo de la A4C quedo y aporta un area',
+        aporte != null && aporte > 0, 'aporte=' + aporte]);
+      /* (A) MEDIR EL VOLUMEN NO ESCRIBE EL AREA NI MUEVE EL VOTO DE LA IM */
+      ex.push(['(A1) medir el volumen de la AI no escribe ai_area ni mueve el grado de la IM',
+        String(vv('ai_area') || '') === '' && vv('im_grado') === imAntes,
+        'ai_area=' + vv('ai_area') + ' grado ' + imAntes + ' -> ' + vv('im_grado')]);
+      if (aporte == null) { window.toast = tOrig; return { extra: ex }; }
+      /* (B) UN SOLO DUENO: lo que la fila muestra y lo que el circulo lee son el MISMO numero */
+      __t.l25Herr(pA, 'area'); await __t.l25Esp(380);
+      const delDueno = hayDueno ? _medAreaDeEst('ai') : aporte;
+      const delCirculo = (typeof _medCircValDe === 'function') ? _medCircValDe('area.ai') : null;
+      ex.push(['(B1) el circulo lee el MISMO valor que el dueno de la fila',
+        delCirculo != null && delDueno != null && Math.abs(delCirculo - delDueno) < 1e-9,
+        'dueno=' + delDueno + ' circulo=' + delCirculo]);
+      const est = (typeof _medCircEstado === 'function') ? _medCircEstado('area.ai', delCirculo) : null;
+      ex.push(['(B2) el estado del circulo es «cargar» y no «vacio»',
+        !!est && est.caso === 'cargar', 'caso=' + (est ? est.caso : 'null')]);
+      /* (C) EL GESTO REAL */
+      const b = document.querySelector('[data-med-circ="area.ai"]');
+      ex.push(['DENOMINADOR: la fila del area de la AI tiene su circulo', !!b,
+        b ? 'aria=' + b.getAttribute('aria-pressed') : 'sin boton']);
+      if (!b) { window.toast = tOrig; return { extra: ex }; }
+      ex.push(['(C1) el circulo nace ROJO', b.getAttribute('aria-pressed') === 'false',
+        'aria=' + b.getAttribute('aria-pressed')]);
+      b.click(); await __t.l25Esp(520);
+      const campo = vv('ai_area');
+      const b2 = document.querySelector('[data-med-circ="area.ai"]');
+      ex.push(['(C2) el CLIC REAL carga el area al campo ai_area del informe',
+        campo != null && campo !== '' && Math.abs(parseFloat(campo) - delDueno) < 0.02,
+        'ai_area=' + campo + ' esperado~' + (delDueno != null ? delDueno.toFixed(2) : '?')]);
+      ex.push(['(C3) y el circulo queda VERDE',
+        !!b2 && b2.getAttribute('aria-pressed') === 'true',
+        'aria=' + (b2 ? b2.getAttribute('aria-pressed') : 'sin boton')]);
+      ex.push(['(C4) el grado de la IM cambia SOLO al cargar el area, no antes',
+        vv('im_grado') !== imAntes, 'grado ' + imAntes + ' -> ' + vv('im_grado')]);
+      /* (D) CONTROL NEGATIVO: un area TRAZADA a mano gana sobre el aporte */
+      try { _vCon(_vistaA, () => medAreaEstructura('ai')); } catch (e) {}
+      await __t.l25Esp(200);
+      await __t.l25Trazar(pA, __t.l25Tri(120, 140));
+      await __t.l25Esp(360);
+      const trazada = (function () { let v = null;
+        (_medAreas || []).forEach(a => { if (a && a.est === 'ai' && a.cm2 != null) v = a.cm2; });
+        return v; })();
+      /* /!\ CON GUARDA: en el arbol viejo esta funcion no existe y un ReferenceError aca haria
+         que el caso cayera por EXCEPCION en vez de por condicion, que es lo que esta casa no
+         acepta como evidencia de un A/B. */
+      const publicado = hayDueno ? _medAreaDeEst('ai') : (function () { let v2 = null;
+        (_medAreas || []).forEach(a => { if (a && a.est === 'ai' && a.cm2 != null) v2 = a.cm2; });
+        return v2; })();
+      ex.push(['(D1) CONTROL: el area trazada a mano GANA sobre el aporte del trazo del volumen',
+        trazada != null && publicado != null && Math.abs(publicado - trazada) < 1e-9 &&
+        Math.abs(publicado - aporte) > 0.01,
+        'trazada=' + trazada + ' publicado=' + publicado + ' aporte=' + aporte]);
+    } catch (e) { ex.push(['el caso corrio sin excepcion', false, String(e && e.message || e).slice(0, 130)]); }
+    window.toast = tOrig;
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1143', 'Lote 26 (TAREA 2): una tabla a la vez por grupo -- el dueno _medResHerrDeVista contesta por la herramienta de SU vista, el biplano usa el MISMO dueno que su panel hermano, y con dos vistas montadas la fila del Simpson sale en la columna de la vista que esta en Simpson y NO en la que esta en Distancia; los datos se conservan al cambiar de herramienta y volver', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const vis = n => { if (!n) return false; if (n.offsetParent === null) return false;
+      const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      if (typeof window._medResHerrDeVista !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae el dueno de la compuerta por vista', false, 'no existe _medResHerrDeVista']] };
+      /* (A) EL DUENO, con vistas construidas: contesta por la herramienta de SU vista */
+      const VS = { medHerr: 'simpson', simp: null }, VA = { medHerr: 'area', simp: null };
+      const VD2 = { medHerr: 'dist', simp: null }, VP = { medHerr: 'dist', simp: { pendiente: 1 } };
+      ex.push(['(A1) la fila del Simpson sale con Simpson en SU vista y no con otra herramienta',
+        _medResHerrDeVista('cine-simp-fila', VS) === true &&
+        _medResHerrDeVista('cine-simp-fila', VA) === false &&
+        _medResHerrDeVista('cine-simp-fila', VD2) === false,
+        'simpson=' + _medResHerrDeVista('cine-simp-fila', VS) + ' area=' +
+        _medResHerrDeVista('cine-simp-fila', VA) + ' dist=' + _medResHerrDeVista('cine-simp-fila', VD2)]);
+      ex.push(['(A2) un trazado PENDIENTE cuenta como Simpson',
+        _medResHerrDeVista('cine-simp-fila', VP) === true, String(_medResHerrDeVista('cine-simp-fila', VP))]);
+      ex.push(['(A3) la fila del volumen de la AI, lo mismo con su propia herramienta',
+        _medResHerrDeVista('cine-aiv-fila', { medHerr: 'aivol' }) === true &&
+        _medResHerrDeVista('cine-aiv-fila', VS) === false,
+        'aivol=' + _medResHerrDeVista('cine-aiv-fila', { medHerr: 'aivol' })]);
+      ex.push(['(A4) CONTROL: un nodo que no esta en el registro NO se bloquea',
+        _medResHerrDeVista('cine-cualquier-otro', VD2) === true, 'otro=' +
+        _medResHerrDeVista('cine-cualquier-otro', VD2)]);
+      ex.push(['(A5) y sin vista la respuesta es NO -- falla cerrado',
+        _medResHerrDeVista('cine-simp-fila', null) === false, String(_medResHerrDeVista('cine-simp-fila', null))]);
+      /* (B) EL BIPLANO usa el MISMO dueno que su panel hermano */
+      const d = await __t.l25Visor();
+      ex.push(['DENOMINADOR: el visor abrio con la medicion prendida', d.ok, d.diag]);
+      if (!d.ok) { window.toast = tOrig; return { extra: ex }; }
+      const pA = d.pfx;
+      try { _vCon(_vistaA, () => medSimpsonUniVentana('a4c')); } catch (e) {}
+      await __t.l25Esp(200);
+      await __t.l25Simpson(pA);
+      const hayS = (function () { try { return (_simpFilasVivas() || []).length > 0; } catch (e) { return false; } })();
+      ex.push(['DENOMINADOR: el Simpson quedo medido en la vista A', hayS,
+        'filas=' + (function () { try { return (_simpFilasVivas() || []).length; } catch (e) { return 'ERR'; } })()]);
+      __t.l25Herr(pA, 'simpson'); await __t.l25Esp(420);
+      try { _simpUniPintar(); _vBiplanoPintar(); _vSlotSync(); } catch (e) {}
+      await __t.l25Esp(320);
+      const panelConSimpson = vis(g('cine-simp-uni'));
+      const filasConSimpson = (g('cine-simp-uni') || {}).textContent || '';
+      ex.push(['(B1) con Simpson elegido su panel se ve', panelConSimpson, 'vis=' + panelConSimpson]);
+      /* se cambia a Area: el panel del Simpson se esconde */
+      __t.l25Herr(pA, 'area'); await __t.l25Esp(420);
+      try { _simpUniPintar(); _vBiplanoPintar(); _aivUniPintar(); _vSlotSync(); } catch (e) {}
+      await __t.l25Esp(320);
+      ex.push(['(B2) con Area elegida NO se ve el panel del Simpson ni el biplano ni el de la AI',
+        !vis(g('cine-simp-uni')) && !vis(g('cine-biplano')) && !vis(g('cine-aiv-uni')),
+        'simp=' + vis(g('cine-simp-uni')) + ' bip=' + vis(g('cine-biplano')) +
+        ' aiv=' + vis(g('cine-aiv-uni'))]);
+      /* (C) LOS DATOS SE CONSERVAN: se vuelve a Simpson y la tabla reaparece IGUAL */
+      __t.l25Herr(pA, 'simpson'); await __t.l25Esp(420);
+      try { _simpUniPintar(); _vBiplanoPintar(); _vSlotSync(); } catch (e) {}
+      await __t.l25Esp(320);
+      const filasVuelta = (g('cine-simp-uni') || {}).textContent || '';
+      ex.push(['(C1) al volver a Simpson la tabla reaparece con los MISMOS datos',
+        vis(g('cine-simp-uni')) && filasVuelta === filasConSimpson && filasVuelta.length > 10,
+        'largo=' + filasVuelta.length + ' iguales=' + (filasVuelta === filasConSimpson)]);
+      /* (D) DOS VISTAS montadas a mano: cada columna segun SU herramienta */
+      const cont = g('cine-paneles');
+      if (!_vistaB && cont && typeof _vNueva === 'function') {
+        try { const VB = _vNueva('b-', 'B'); _vMontarPanel(cont, 'b-'); _vistaB = VB; _vCablear(VB); } catch (e) {}
+      }
+      await __t.l25Esp(300);
+      ex.push(['DENOMINADOR: la vista B se monto', !!_vistaB, 'vistaB=' + !!_vistaB]);
+      if (_vistaB) {
+        const pB = _vistaB.pfx;
+        try { const c = g('cine-paneles');
+          if (c) { c.style.setProperty('flex-direction', 'row', 'important');
+            Array.prototype.forEach.call(c.children, x => x.style.setProperty('display', 'flex', 'important')); } } catch (e) {}
+        __t.l25Herr(pA, 'simpson'); __t.l25Herr(pB, 'dist');
+        await __t.l25Esp(460);
+        try { _simpUniPintar(); _vBiplanoPintar(); _vSlotSync(); } catch (e) {}
+        await __t.l25Esp(360);
+        const unica = (typeof _medResVistaUnica === 'function') ? _medResVistaUnica() : null;
+        const fA = g(pA + 'cine-simp-fila'), fB = g(pB + 'cine-simp-fila');
+        ex.push(['(D1) con la A en Simpson y la B en Distancia, la fila sale SOLO en la columna de la A',
+          !unica ? (!!fA && !fB) : true,
+          'unica=' + !!unica + ' filaA=' + !!fA + ' filaB=' + !!fB]);
+      }
+    } catch (e) { ex.push(['el caso corrio sin excepcion', false, String(e && e.message || e).slice(0, 130)]); }
+    window.toast = tOrig;
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1144', 'Lote 26 (TAREA 3): el area de la AI vive en la columna de SU vista -- el dueno del valor acota el APORTE con el prefijo de la vista y devuelve null para la otra, mientras el CIRCULO -que lo llama sin prefijo- sigue encontrandolo; con una sola vista la fila y el texto salen igual que antes, y un area trazada a mano en otra vista NO se mezcla', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const lim = x => { let o = '', sp = false; const t = String(x == null ? '' : x);
+      for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i);
+        if (c === 32 || c === 9 || c === 10 || c === 13 || c === 160) { if (!sp && o) { o += ' '; sp = true; } }
+        else { o += t[i]; sp = false; } }
+      return o; };
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      if (typeof window._medAreaDeEst !== 'function' || _medAreaDeEst.length < 2)
+        return { extra: [['DENOMINADOR: el dueno del area acepta el prefijo de la vista', false,
+          'aridad=' + (typeof _medAreaDeEst === 'function' ? _medAreaDeEst.length : 'sin funcion')]] };
+      const d = await __t.l25Visor();
+      ex.push(['DENOMINADOR: el visor abrio con la medicion prendida', d.ok, d.diag]);
+      if (!d.ok) { window.toast = tOrig; return { extra: ex }; }
+      const pA = d.pfx;
+      __t.l25Herr(pA, 'aivol'); await __t.l25Esp(300);
+      try { _vCon(_vistaA, () => medAivVentana('a4c')); } catch (e) {}
+      await __t.l25Esp(180);
+      await __t.l25Trazar(pA, __t.l25Tri(175, 200));
+      try { _vCon(_vistaA, () => medAivConfirmar()); } catch (e) {}
+      await __t.l25Esp(340);
+      const u = (typeof _aivUbicar === 'function') ? _aivUbicar('a4c') : null;
+      ex.push(['DENOMINADOR: el trazo de la A4C quedo, y en la vista A',
+        !!u && !!u.V && (u.V.pfx === pA), 'vista=' + (u && u.V ? u.V.pfx : 'sin trazo')]);
+      if (!u) { window.toast = tOrig; return { extra: ex }; }
+      /* (A) EL APORTE SE ACOTA POR PREFIJO */
+      const conA = _medAreaDeEst('ai', pA);
+      const conOtro = _medAreaDeEst('ai', 'z-');
+      const sinPfx = _medAreaDeEst('ai');
+      ex.push(['(A1) con el prefijo de la vista del trazo el dueno publica el aporte',
+        conA != null && conA > 0, 'conA=' + conA]);
+      ex.push(['(A2) con el prefijo de OTRA vista devuelve null -- la fila no sale ahi',
+        conOtro === null, 'conOtro=' + conOtro]);
+      ex.push(['(A3) y SIN prefijo lo sigue encontrando: el circulo no depende de la columna',
+        sinPfx != null && conA != null && Math.abs(sinPfx - conA) < 1e-9,
+        'sinPfx=' + sinPfx]);
+      ex.push(['(A4) el CIRCULO lo lee por ese camino',
+        (function () { const v = _medCircValDe('area.ai');
+          return v != null && Math.abs(v - sinPfx) < 1e-9; })(),
+        'circulo=' + _medCircValDe('area.ai')]);
+      /* (B) CON UNA SOLA VISTA la fila y el texto salen IGUAL que antes */
+      const bAiv = lim((g(pA + 'cine-med-barra') || {}).textContent || '');
+      ex.push(['(B1) el texto «El mismo trazo de la A4C» sale en la columna de su vista',
+        bAiv.indexOf('El mismo trazo') >= 0, 'frag=' + bAiv.slice(0, 60)]);
+      ex.push(['(B2) y sale UNA sola vez en todo el visor',
+        (function () { let n = 0;
+          document.querySelectorAll('[id$="cine-med-barra"]').forEach(x => {
+            if (lim(x.textContent || '').indexOf('El mismo trazo') >= 0) n++; });
+          return n === 1; })(),
+        'cuantas=' + (function () { let n = 0;
+          document.querySelectorAll('[id$="cine-med-barra"]').forEach(x => {
+            if (lim(x.textContent || '').indexOf('El mismo trazo') >= 0) n++; }); return n; })()]);
+      __t.l25Herr(pA, 'area'); await __t.l25Esp(400);
+      const bArea = lim((g(pA + 'cine-med-barra') || {}).textContent || '');
+      ex.push(['(B3) la fila «Area de AI» sale en la columna de su vista',
+        bArea.indexOf('rea de AI') >= 0, 'frag=' + bArea.slice(0, 80)]);
+      /* (C) CONTROL NEGATIVO: con un area TRAZADA a mano el texto del aporte NO sale */
+      try { _vCon(_vistaA, () => medAreaEstructura('ai')); } catch (e) {}
+      await __t.l25Esp(200);
+      await __t.l25Trazar(pA, __t.l25Tri(120, 140));
+      await __t.l25Esp(320);
+      __t.l25Herr(pA, 'aivol'); await __t.l25Esp(420);
+      const bAiv2 = lim((g(pA + 'cine-med-barra') || {}).textContent || '');
+      ex.push(['(C1) CONTROL: con un area trazada a mano el texto del aporte YA NO sale -- la fila publica la trazada',
+        bAiv2.indexOf('El mismo trazo') < 0, 'frag=' + bAiv2.slice(0, 70)]);
+    } catch (e) { ex.push(['el caso corrio sin excepcion', false, String(e && e.message || e).slice(0, 130)]); }
+    window.toast = tOrig;
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1145', 'Lote 26 (TAREA 4): el colapso de la VCI del visor ESCRIBE en el informe -- el CLIC REAL sobre el selector pone vci_col, la PmAD y la PSAP se recalculan en el acto y la PSAP del visor es IGUAL a la del informe; tocar el mismo valor otra vez lo QUITA de los dos lados; sin diametro en el informe el colapso igual se escribe y la fila dice provisoria; el campo pmad sigue de solo lectura y con -no se visualiza VCI- el gesto no escribe', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const vv = id => { const e = g(id); return e ? String(e.value == null ? '' : e.value) : null; };
+    const lim = x => { let o = '', sp = false; const t = String(x == null ? '' : x);
+      for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i);
+        if (c === 32 || c === 9 || c === 10 || c === 13 || c === 160) { if (!sp && o) { o += ' '; sp = true; } }
+        else { o += t[i]; sp = false; } }
+      return o; };
+    const filaQue = re => { let o = null;
+      document.querySelectorAll('#cine-ov table tbody tr').forEach(tr => {
+        const t = lim(tr.textContent || ''); if (re.test(t)) o = t.slice(0, 56); });
+      return o; };
+    const tOrig = window.toast; let ult = null; window.toast = m => { ult = String(m || ''); };
+    try {
+      /* /!\ EL DENOMINADOR NO CORTA: el selector de colapso existe en los dos arboles, asi que
+         el CLIC REAL se puede dar igual y este caso REPRODUCE el defecto -- contra el arbol
+         viejo el gesto no escribe vci_col y la PmAD no se mueve. El lector del campo es propio
+         para no depender de una funcion que el arbol viejo no tiene. */
+      const hayDueno = (typeof window._dopVciColPoner === 'function' && typeof window._dopVciCol === 'function');
+      ex.push(['DENOMINADOR: este arbol trae el dueno unico del colapso de la VCI', hayDueno,
+        hayDueno ? 'si' : 'no existen _dopVciCol / _dopVciColPoner']);
+      const colDe = () => { const e = g('vci_col');
+        const x = e ? String(e.value == null ? '' : e.value) : ''; return x === '' ? null : x; };
+      const d = await __t.l25Visor();
+      ex.push(['DENOMINADOR: el visor abrio con la medicion prendida', d.ok, d.diag]);
+      if (!d.ok) { window.toast = tOrig; return { extra: ex }; }
+      /* el cajon Doppler en modo tricuspide. dopModo es un TOGGLE: se ASEGURA el modo. */
+      try { _vCon(_vistaA, () => { if (_medGrupo !== 'dop') medGrupoToggle('dop'); }); } catch (e) {}
+      await __t.l25Esp(240);
+      try { _vCon(_vistaA, () => { const E = _dopEstado(); if (E.modo !== 'tri') dopModo('tri'); }); } catch (e) {}
+      await __t.l25Esp(320);
+      /* Vmax IT 3,5 m/s en los DOS lados: gradiente 49 mmHg exacto */
+      try { const E = _dopEstado(); E.tri.vmaxIt = 3.5; } catch (e) {}
+      __t.set('vmax_it', '3.5');
+      __t.set('vci_diam', '20');
+      try { _vCon(_vistaA, () => _dopRender()); } catch (e) {}
+      await __t.l25Esp(420);
+      const bots = document.querySelectorAll('[data-dop-vcicol]');
+      ex.push(['DENOMINADOR: el selector de colapso esta a la vista con sus DOS opciones',
+        bots.length === 2, 'botones=' + bots.length]);
+      if (bots.length !== 2) { window.toast = tOrig; return { extra: ex }; }
+      const tocar = async w => { const b = Array.prototype.filter.call(
+          document.querySelectorAll('[data-dop-vcicol]'), x => x.getAttribute('data-dop-vcicol') === w)[0];
+        if (!b) return false; b.click(); await __t.l25Esp(520); return true; };
+      const der = () => { try { return _dopDerivados(); } catch (e) { return {}; } };
+      /* (A) EL GESTO REAL escribe el campo del informe */
+      await tocar('>50');
+      const D1 = der();
+      ex.push(['(A1) el CLIC REAL pone el colapso en el campo vci_col del informe',
+        vv('vci_col') === '>50', 'vci_col=' + vv('vci_col')]);
+      ex.push(['(A2) y la PmAD del informe se recalcula en el acto: VCI 20 mm con >50 da 3 mmHg',
+        vv('pmad') === '3', 'pmad=' + vv('pmad')]);
+      ex.push(['(A3) la PSAP del visor es IGUAL a la del informe',
+        D1.psap != null && vv('psap_calc') !== '' &&
+        Math.abs(D1.psap - parseFloat(vv('psap_calc'))) < 0.5,
+        'visor=' + D1.psap + ' informe=' + vv('psap_calc')]);
+      ex.push(['(A4) con la PmAD del informe la fila NO dice provisoria',
+        D1.padPsapFuente === 'app' && String(filaQue(/^PSAP/) || '').indexOf('provisoria') < 0,
+        'fuente=' + D1.padPsapFuente + ' fila=' + filaQue(/^PSAP/)]);
+      ex.push(['(A5) y el gesto avisa que tambien cambio el informe',
+        ult != null && ult.indexOf('informe') >= 0, 'toast=' + ult]);
+      /* (B) EL OTRO VALOR */
+      await tocar('<50');
+      const D2 = der();
+      ex.push(['(B1) el otro valor da 8 mmHg y las dos PSAP siguen iguales',
+        vv('vci_col') === '<50' && vv('pmad') === '8' &&
+        D2.psap != null && Math.abs(D2.psap - parseFloat(vv('psap_calc'))) < 0.5,
+        'col=' + vv('vci_col') + ' pmad=' + vv('pmad') + ' visor=' + D2.psap + ' informe=' + vv('psap_calc')]);
+      /* (C) TOCAR EL MISMO VALOR OTRA VEZ LO QUITA, de los DOS lados */
+      await tocar('<50');
+      const D3 = der();
+      ex.push(['(C1) tocar el mismo valor otra vez lo QUITA del informe y la PmAD se vacia',
+        String(vv('vci_col') || '') === '' && String(vv('pmad') || '') === '',
+        'col=' + vv('vci_col') + ' pmad=' + vv('pmad')]);
+      ex.push(['(C2) y sin PmAD la fila de PSAP del visor NO se dibuja',
+        D3.padPsap === null && filaQue(/^PSAP/) === null,
+        'padPsap=' + D3.padPsap + ' fila=' + filaQue(/^PSAP/)]);
+      /* (D) SIN DIAMETRO EN EL INFORME: el colapso IGUAL se escribe y la fila dice provisoria */
+      __t.set('vci_diam', '');
+      try { const E = _dopEstado(); E.tri.vciDiam = 20; } catch (e) {}
+      await __t.l25Esp(260);
+      await tocar('>50');
+      const D4 = der();
+      ex.push(['(D1) sin diametro en el informe el colapso IGUAL se escribe en vci_col',
+        vv('vci_col') === '>50', 'vci_col=' + vv('vci_col')]);
+      ex.push(['(D2) y la PmAD la calcula el visor con el MISMO criterio, marcada provisoria',
+        D4.padPsapFuente === 'visor' && D4.padPsap === 3 &&
+        String(filaQue(/^PSAP/) || '').indexOf('provisoria') >= 0,
+        'fuente=' + D4.padPsapFuente + ' pmad=' + D4.padPsap + ' fila=' + filaQue(/^PSAP/)]);
+      /* (E) EL CAMPO pmad SIGUE DE SOLO LECTURA */
+      ex.push(['(E1) el campo pmad del informe sigue de solo lectura',
+        (function () { const e = g('pmad'); return !!e && !!e.readOnly; })(),
+        'readOnly=' + (function () { const e = g('pmad'); return e ? e.readOnly : 'sin campo'; })()]);
+      /* (F) CONTROL NEGATIVO: con -no se visualiza VCI- el gesto NO escribe */
+      __t.set('vci_diam', '20');
+      await __t.l25Esp(220);
+      if (colDe() !== '>50') await tocar('>50');
+      try { vciNoVisGesto(); } catch (e) {}
+      await __t.l25Esp(420);
+      try { _vCon(_vistaA, () => _dopRender()); } catch (e) {}
+      await __t.l25Esp(300);
+      const desact = (function () { const e = g('vci_col'); return e ? !!e.disabled : null; })();
+      ult = null;
+      await tocar('<50');
+      ex.push(['(F1) CONTROL: con -no se visualiza VCI- el campo esta desactivado y el gesto NO lo pone en <50',
+        desact === true && vv('vci_col') !== '<50',
+        'disabled=' + desact + ' vci_col=' + vv('vci_col') + ' toast=' + ult]);
+      try { vciNoVisGesto(); } catch (e) {}
+      await __t.l25Esp(300);
+    } catch (e) { ex.push(['el caso corrio sin excepcion', false, String(e && e.message || e).slice(0, 130)]); }
+    window.toast = tOrig;
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1146', 'Lote 26 (TAREA 5): la fila del Simpson tambien dice que hay en la app -- con el informe en otro valor la fila publica -en la app: VFD X - VFS Y - FEVI Z- con los campos que difieren y nada mas, el formato sale del MISMO dueno que usan las otras cuatro familias, y con los campos VACIOS o IGUALES no dice nada', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const lim = x => { let o = '', sp = false; const t = String(x == null ? '' : x);
+      for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i);
+        if (c === 32 || c === 9 || c === 10 || c === 13 || c === 160) { if (!sp && o) { o += ' '; sp = true; } }
+        else { o += t[i]; sp = false; } }
+      return o; };
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      if (typeof window._simpCircNota !== 'function' || typeof window._medCircNotaHTML !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae el dueno del formato y la nota del Simpson', false,
+          'faltan _simpCircNota / _medCircNotaHTML']] };
+      /* (A) EL DUENO DEL FORMATO es UNO: el texto y el estilo salen de ahi */
+      const h1 = _medCircNotaHTML('VFD 99.0');
+      ex.push(['(A1) el dueno del formato emite la linea con el texto que recibe',
+        h1.indexOf('en la app:') >= 0 && h1.indexOf('VFD 99.0') >= 0, 'html=' + h1.slice(0, 80)]);
+      ex.push(['(A2) y con texto vacio NO emite nada', _medCircNotaHTML('') === '' &&
+        _medCircNotaHTML(null) === '', 'vacio=' + JSON.stringify(_medCircNotaHTML(''))]);
+      const d = await __t.l25Visor();
+      ex.push(['DENOMINADOR: el visor abrio con la medicion prendida', d.ok, d.diag]);
+      if (!d.ok) { window.toast = tOrig; return { extra: ex }; }
+      const pA = d.pfx;
+      try { _vCon(_vistaA, () => medSimpsonUniVentana('a4c')); } catch (e) {}
+      await __t.l25Esp(200);
+      await __t.l25Simpson(pA);
+      const F = (function () { try { return _simpFilasVivas() || []; } catch (e) { return []; } })();
+      ex.push(['DENOMINADOR: hay al menos una fila de Simpson con su terna medida',
+        F.length > 0 && !!F[0].m, 'filas=' + F.length]);
+      if (!F.length || !F[0].m) { window.toast = tOrig; return { extra: ex }; }
+      /* (B) CON LOS CAMPOS VACIOS la nota NO sale: no hay nada que reemplazar */
+      ex.push(['(B1) con los campos del informe VACIOS la nota no sale',
+        _simpCircNota(F[0].m) === '', 'nota=' + JSON.stringify(_simpCircNota(F[0].m)).slice(0, 50)]);
+      /* (C) CON OTRO VALOR CARGADO la nota sale y nombra los campos que difieren */
+      __t.set('vdfvi', '99'); __t.set('vsfvi', '44'); __t.set('fevi', '61');
+      await __t.l25Esp(320);
+      try { _simpUniPintar(); _vBiplanoPintar(); _vSlotSync(); } catch (e) {}
+      await __t.l25Esp(360);
+      const n2 = _simpCircNota(F[0].m);
+      ex.push(['(C1) con otro valor cargado la nota sale y nombra los TRES campos con su valor del informe',
+        n2.indexOf('en la app:') >= 0 && n2.indexOf('VFD 99.0') >= 0 &&
+        n2.indexOf('VFS 44.0') >= 0 && n2.indexOf('FEVI 61') >= 0, 'nota=' + n2.slice(0, 130)]);
+      const tabla = lim((g('cine-simp-uni') || {}).textContent || '');
+      ex.push(['(C2) y la tabla del Simpson la publica a la vista',
+        tabla.indexOf('en la app:') >= 0, 'frag=' + tabla.slice(0, 110)]);
+      /* (D) CONTROL NEGATIVO: con los campos IGUALES a lo medido la nota NO sale */
+      const m0 = F[0].m;
+      __t.set('vdfvi', m0.vfd.toFixed(1)); __t.set('vsfvi', m0.vfs.toFixed(1));
+      __t.set('fevi', m0.fevi.toFixed(0));
+      await __t.l25Esp(340);
+      try { _simpUniPintar(); _vSlotSync(); } catch (e) {}
+      await __t.l25Esp(320);
+      ex.push(['(D1) CONTROL: con los campos IGUALES a lo medido la nota no sale',
+        _simpCircNota(m0) === '', 'nota=' + JSON.stringify(_simpCircNota(m0)).slice(0, 60)]);
+      const tabla2 = lim((g('cine-simp-uni') || {}).textContent || '');
+      ex.push(['(D2) CONTROL: y la tabla tampoco la muestra',
+        tabla2.indexOf('en la app:') < 0, 'frag=' + tabla2.slice(0, 90)]);
+    } catch (e) { ex.push(['el caso corrio sin excepcion', false, String(e && e.message || e).slice(0, 130)]); }
+    window.toast = tOrig;
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1147', 'Lote 26 (TAREA 8): en modo M la Distancia mide SOLO la separacion vertical -- con una region de modo M (eje X en segundos, eje Y en cm) los MISMOS dos altos con 0, 50 y 200 px de corrimiento horizontal dan EXACTAMENTE el mismo valor en mm; un Spectral declarado nunca es modo M; el Doppler espectral y el cruce de dos zonas siguen bloqueados con su cartel; un contorno sobre modo M sigue rechazado; y el texto del panel dice la verdad', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const lim = x => { let o = '', sp = false; const t = String(x == null ? '' : x);
+      for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i);
+        if (c === 32 || c === 9 || c === 10 || c === 13 || c === 160) { if (!sp && o) { o += ' '; sp = true; } }
+        else { o += t[i]; sp = false; } }
+      return o; };
+    const tOrig = window.toast; window.toast = () => {};
+    const avOrig = window.avisoProp; let cartel = null;
+    try {
+      /* /!\ EL DENOMINADOR NO CORTA: el GESTO REAL sobre la region de modo M se puede dar en
+         los dos arboles, asi que este caso REPRODUCE el defecto -- contra el viejo la medicion
+         no entra y sale el cartel que dice «es un trazo Doppler». El predicado se consulta con
+         una guarda, y sus cuatro condiciones se saltean donde no existe. */
+      const hayPred = (typeof window._dcmImgRegionModoM === 'function');
+      ex.push(['DENOMINADOR: este arbol trae el dueno unico del predicado de modo M', hayPred,
+        hayPred ? 'si' : 'no existe _dcmImgRegionModoM']);
+      const esM = r => hayPred ? _dcmImgRegionModoM(r) : null;
+      /* (A) EL PREDICADO, contra los valores de DICOM PS3.3 C.8.5.5: cm=3, seconds=4, cm/s=7,
+         y Region Spatial Format 2 = M-Mode, 3 = Spectral */
+      const r2D = { fmt: 1, ux: 3, uy: 3, dx: 0.05, dy: 0.05 };
+      const rM = { fmt: 2, ux: 4, uy: 3, dx: 0.004, dy: 0.03 };
+      const rDop = { fmt: 3, ux: 4, uy: 7, dx: 0.004, dy: -1.25 };
+      const rSpecMentiroso = { fmt: 3, ux: 4, uy: 3, dx: 0.004, dy: 0.03 };
+      const rSinFmt = { ux: 4, uy: 3, dx: 0.004, dy: 0.03 };
+      ex.push(['(A1) la region de modo M lo es, y la 2D y la espectral NO',
+        !hayPred || (esM(rM) === true && esM(r2D) === false && esM(rDop) === false),
+        'hayPred=' + hayPred + ' M=' + esM(rM) + ' 2D=' + esM(r2D) + ' dop=' + esM(rDop)]);
+      ex.push(['(A2) un Spectral DECLARADO nunca es modo M, aunque sus unidades confundan',
+        !hayPred || esM(rSpecMentiroso) === false, String(esM(rSpecMentiroso))]);
+      ex.push(['(A3) y sin el atributo declarado manda la firma de las unidades',
+        !hayPred || esM(rSinFmt) === true, String(esM(rSinFmt))]);
+      ex.push(['(A4) CONTROL: una region sin escala vertical no es medible como modo M',
+        !hayPred || esM({ fmt: 2, ux: 4, uy: 3, dx: 0.004, dy: 0 }) === false,
+        String(esM({ fmt: 2, ux: 4, uy: 3, dx: 0.004, dy: 0 }))]);
+      /* (B) UNA IMAGEN con las TRES zonas */
+      const jpg = new Uint8Array([255, 216, 255, 217]);
+      const REG = [
+        { fmt: 1, tipo: 1, ux: 3, uy: 3, dx: 0.05, dy: 0.05, x0: 0, y0: 0, x1: 600, y1: 200 },
+        { fmt: 2, tipo: 1, ux: 4, uy: 3, dx: 0.004, dy: 0.03, x0: 0, y0: 210, x1: 600, y1: 360 },
+        { fmt: 3, tipo: 3, ux: 4, uy: 7, dx: 0.004, dy: -1.25, x0: 0, y0: 370, x1: 600, y1: 500,
+          rx0: 0, ry0: 60 }
+      ];
+      try { limpiarCampos(true); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+      try { cineCerrar(); } catch (e) {}
+      await __t.l25Esp(260);
+      try { const o = g('cine-ov');
+        if (o) { o.classList.remove('cine-max'); o.classList.remove('cine-sinpanel'); } } catch (e) {}
+      __t.set('peso', '70'); __t.set('talla', '170');
+      await __t.l25Esp(140);
+      _cineAbrir([{ nombre: 'MODOM-fix', cuadros: 1,
+        d: { frags: [jpg], cols: 600, filas: 500, msCuadro: 40, regiones: REG } }]);
+      await __t.l25Esp(460);
+      const pA = (typeof _vistaA !== 'undefined' && _vistaA && _vistaA.pfx) ? _vistaA.pfx : '';
+      try { if (!_medOn) g(pA + 'cine-medir').click(); } catch (e) {}
+      await __t.l25Esp(340);
+      ex.push(['DENOMINADOR: el visor abrio con la medicion prendida y el canvas puesto',
+        !!(_medOn && g(pA + 'cine-med')), 'medOn=' + _medOn]);
+      if (!(_medOn && g(pA + 'cine-med'))) { window.toast = tOrig; return { extra: ex }; }
+      /* (C) LA ESCALA en cada zona */
+      const esc = (x, y) => { try { return _medEscalaEn({ x: x, y: y }); } catch (e) { return { ok: false }; } };
+      const eM = esc(300, 285), e2D = esc(300, 100), eD = esc(300, 440);
+      ex.push(['(C1) sobre el modo M hay escala y es SOLO vertical, sin escala horizontal',
+        eM.ok === true && eM.soloVertical === true && eM.mmPorPx === null &&
+        Math.abs(eM.mmPorPxY - 0.3) < 1e-9,
+        'ok=' + eM.ok + ' soloVert=' + eM.soloVertical + ' mmPorPx=' + eM.mmPorPx + ' Y=' + eM.mmPorPxY]);
+      ex.push(['(C2) CONTROL: sobre el 2D sigue habiendo las DOS escalas y NO es soloVertical',
+        e2D.ok === true && !e2D.soloVertical && e2D.mmPorPx != null,
+        'ok=' + e2D.ok + ' soloVert=' + e2D.soloVertical + ' mmPorPx=' + e2D.mmPorPx]);
+      ex.push(['(C3) CONTROL: sobre el Doppler espectral sigue sin poder medirse',
+        eD.ok === false, 'ok=' + eD.ok + ' motivo=' + String(eD.motivo || '').slice(0, 60)]);
+      /* (D) EL GESTO REAL: los MISMOS altos con tres corrimientos horizontales */
+      __t.l25Herr(pA, 'dist');
+      await __t.l25Esp(340);
+      const clicEn = (x, y) => { const cv = g(pA + 'cine-med'); if (!cv) return false;
+        const rc = cv.getBoundingClientRect();
+        cv.dispatchEvent(new MouseEvent('click', { bubbles: true,
+          clientX: rc.left + x * (rc.width / cv.width), clientY: rc.top + y * (rc.height / cv.height) }));
+        return true; };
+      const medir = async (x1, y1, x2, y2) => {
+        try { if (_medLineas) _medLineas.length = 0; } catch (e) {}
+        try { _medPuntos.length = 0; } catch (e) {}
+        clicEn(x1, y1); await __t.l25Esp(240); clicEn(x2, y2); await __t.l25Esp(440);
+        const L = _medLineas || []; const l = L[L.length - 1];
+        return { entro: L.length > 0, mm: (l && l.mm != null) ? Number(l.mm.toFixed(6)) : null,
+                 soloVertical: !!(l && l.soloVertical) };
+      };
+      const r0 = await medir(200, 240, 200, 290);
+      const r50 = await medir(200, 240, 250, 290);
+      const r200 = await medir(200, 240, 400, 290);
+      ex.push(['(D1) los tres gestos entraron y los tres quedaron marcados como soloVertical',
+        r0.entro && r50.entro && r200.entro && r0.soloVertical && r50.soloVertical && r200.soloVertical,
+        'dx0=' + JSON.stringify(r0) + ' dx50=' + JSON.stringify(r50) + ' dx200=' + JSON.stringify(r200)]);
+      ex.push(['(D2) con 0, 50 y 200 px de corrimiento horizontal el valor es EXACTAMENTE el mismo -- una tangente no lo aumenta',
+        r0.mm != null && r50.mm != null && r200.mm != null &&
+        Math.abs(r0.mm - r50.mm) < 1e-9 && Math.abs(r0.mm - r200.mm) < 1e-9,
+        'mm=' + r0.mm + ' / ' + r50.mm + ' / ' + r200.mm]);
+      ex.push(['(D3) y el valor es la altura por la escala vertical, no la diagonal',
+        (function () { const cv = g(pA + 'cine-med'); if (!cv || r0.mm == null) return false;
+          /* la diagonal de 200 px de ancho seria MUY mayor que la vertical */
+          return r0.mm > 10 && r0.mm < 20; })(),
+        'mm=' + r0.mm + ' esperado ~15 (50 px x 0.3 mm/px)']);
+      /* (E) EL DOPPLER y el CRUCE siguen bloqueados, con su cartel */
+      window.avisoProp = function (t, m) { cartel = { tit: String(t), msg: String(m).slice(0, 150) }; };
+      cartel = null;
+      const rDop2 = await medir(200, 420, 300, 460);
+      ex.push(['(E1) CONTROL: sobre el Doppler espectral sigue bloqueado y sale su cartel',
+        !rDop2.entro && !!cartel && cartel.tit.indexOf('No se pudo medir') >= 0,
+        'entro=' + rDop2.entro + ' cartel=' + JSON.stringify(cartel)]);
+      cartel = null;
+      const rCru = await medir(200, 100, 200, 285);
+      ex.push(['(E2) CONTROL: el cruce de dos zonas sigue bloqueado y el cartel lo nombra',
+        !rCru.entro && !!cartel && cartel.msg.indexOf('modo M') >= 0,
+        'entro=' + rCru.entro + ' cartel=' + JSON.stringify(cartel)]);
+      window.avisoProp = avOrig;
+      /* (F) UN CONTORNO sobre modo M sigue rechazado */
+      const pts = [];
+      for (let k = 0; k < 14; k++)
+        pts.push({ x: 250 + 20 * Math.cos(k / 14 * 6.2832), y: 285 + 20 * Math.sin(k / 14 * 6.2832) });
+      const va = (function () { try { return _medAreaValidar(pts); } catch (e) { return { ok: null }; } })();
+      ex.push(['(F1) CONTROL: un contorno sobre modo M sigue rechazado y el motivo lo nombra',
+        va.ok === false && String(va.motivo || '').indexOf('modo M') >= 0,
+        'ok=' + va.ok + ' motivo=' + String(va.motivo || '').slice(0, 90)]);
+      /* (G) EL TEXTO DEL PANEL dice la verdad */
+      __t.l25Herr(pA, 'dist');
+      await __t.l25Esp(400);
+      const b = lim((g(pA + 'cine-med-barra') || {}).textContent || '');
+      ex.push(['(G1) el panel dice que en modo M la distancia cuenta solo la separacion vertical',
+        b.indexOf('En modo M, la distancia cuenta') >= 0, 'frag=' + b.slice(0, 150)]);
+      ex.push(['(G2) y YA NO dice la frase que quedo falsa -- las zonas de Doppler no se pueden medir',
+        b.indexOf('Las zonas de Doppler no se pueden medir') < 0 &&
+        b.indexOf('Doppler espectral no se pueden medir') >= 0, 'frag=' + b.slice(0, 220)]);
+    } catch (e) { ex.push(['el caso corrio sin excepcion', false, String(e && e.message || e).slice(0, 130)]); }
+    window.toast = tOrig; window.avisoProp = avOrig;
+    return { extra: ex };
+  })();
+`);
+
 caso('TC-1141', 'Lote 25 (TAREA 5): a la app pasa el numero que el visor MUESTRA -- ninguna fila de los dos cajones muestra distinto de lo que su circulo escribe, los decimales salen de un solo dueno derivado de los armadores, tocar un circulo rojo deja el campo con el numero mostrado y el circulo VERDE, y las OCHO filas de cero decimales -siete tiempos en ms y la velocidad de aliasing- escriben el entero que muestran', `
   return (async () => {
     const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
