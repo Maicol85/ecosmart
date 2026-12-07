@@ -2956,7 +2956,24 @@ borraba y una condición salía roja sobre un producto correcto. (3) **`dopModo`
 TOGGLES**: se ASEGURA el modo en vez de llamarlos a secas, que es la lección que MEDIR-5 dejó
 escrita y el lote 25 volvió a pagar.
 
-**Lo declarado, en `docs/PENDIENTES.md` → L26-a a L26-i**, con **L25-a CERRADA**; las fuentes y la
+**LA SUITE COMPLETA: 1126/1155**, en **26** lotes y EN SERIE, cubriendo los **1155 casos
+distintos** —contados con el patrón completo del id, **cero duplicados**—, con los **1155
+ejecutados**, **ningún lote cortado por tiempo** y el md5 de `index.html` **idéntico** antes y
+después (`9696d4b9`). **Los 29 rojos son 18 del pendrive** —TC-181 a TC-197 y TC-1004, con
+`DISK_IMG` sin montar, así que **no prueban nada y no son cobertura**— **y los 11 de la línea
+base**, y **ninguno de los 29 quedó en verde por casualidad**. **CERO ROJOS NUEVOS.**
+⚠️ **LA PRIMERA PASADA DIO 34, Y LOS CINCO DE DIFERENCIA ERAN MÍOS**: TC-250, TC-262, TC-901,
+TC-908 y TC-1140 sembraban o leían `tri.vciCol`, el segundo dueño que la TAREA 4 retiró. **Los
+cinco pasan AISLADOS** —no los vio la lectura ni el A/B— y quedaron **más fuertes**, exigiendo que
+el valor llegue al **campo del informe**. Y **uno parecía mi defecto y no lo era**: TC-250 hace el
+clic real y daba `col=null`; el clic sí escribe, el caso leía el lugar viejo.
+⚠️ **Y UN SEXTO SÍ ERA MI ERROR, destapado al re-correr el lote: TC-902.** Mi parche cayó DENTRO de
+su tramo medido, y ese caso afirma que «el visor NO escribe nada en el informe» comparando el censo
+de los campos: detectaba **su propia siembra**. **El caso tenía razón** y hoy el colapso se siembra
+antes del primer censo — y **lo que afirma sigue intacto**, o sea que la TAREA 4 no abrió ninguna
+escritura por los caminos que cubre. Los dos en **L26-j** y **L26-k**.
+
+**Lo declarado, en `docs/PENDIENTES.md` → L26-a a L26-k**, con **L25-a CERRADA**; las fuentes y la
 tabla del estándar DICOM, en `docs/fuentes/FUENTES.md` → «El lote 26»; los pasos de prueba manual,
 en el **apéndice** de `docs/GUIA_PRUEBA_L25.md` —sin guías nuevas, que es la orden—; el barrido, en
 `scripts/_mut_l26.py`; los insertadores con su guardián, en `scripts/_casos_l26.py` y

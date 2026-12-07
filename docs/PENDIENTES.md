@@ -22683,6 +22683,44 @@ archivo quedó sin parsear con «missing ) after argument list» apuntando al pr
 **La regla queda escrita: todo lo que entra al cuerpo de un caso pasa por el guardián**, incluidos
 los parches de una línea.
 
+### L26-j · SEIS casos se adaptaron por consecuencia, y los destapó la SUITE COMPLETA
+
+La pasada completa dio **1121/1155 con 34 rojos** contra los **29** de la línea base. Los cinco de
+diferencia —**TC-250, TC-262, TC-901, TC-908 y TC-1140**— tenían **una sola causa**: sembraban o
+leían `_dopEstado().tri.vciCol`, el **segundo dueño** que la TAREA 4 retiró. Es consecuencia
+autorizada de la decisión del médico del 06/12, y **los cinco pasan AISLADOS**: no los vio la
+lectura ni el A/B, los vio la suite entera, que es la razón por la que esta casa la corre antes de
+cerrar.
+
+⚠️ **UNO PARECÍA MI DEFECTO Y NO LO ERA.** TC-250 hace el **clic real** sobre el selector y daba
+`col=null`. El clic **sí** escribe —el campo del informe, medido por TC-1145—; el caso leía el
+lugar viejo. Antes de tocar el producto hay que preguntarse **dónde mira el caso**.
+
+Se adaptaron con un ayudante único, **`l26VciCol(col)`**, que siembra `vci_col` disparando su
+propio `change` —la misma cadena de recálculo que el gesto del visor—. **Quedan más fuertes**:
+antes bastaba con que el visor se acordara del colapso, hoy exigen que el valor llegue al **campo
+del informe**. En la batería **no queda un solo lector de `tri.vciCol`**: la única aparición que
+resta es un comentario.
+
+### L26-k · El sexto caso SÍ era mi error, y el caso tenía razón: TC-902
+
+**No estaba rojo en la pasada completa** y apareció al re-correr el lote 21 después de adaptar: mi
+parche cayó **dentro de su tramo medido**. TC-902 afirma que **«el visor NO escribe nada en el
+informe»** y compara el censo de los campos del formulario antes y después, así que detectaba **su
+propia siembra** —16.372 contra 16.496 caracteres—. Hoy el colapso se siembra **antes** del primer
+censo.
+
+**Y lo que el caso afirma sigue intacto, que es la parte que importa**: lo que mide es que
+**medir**, **corregir a mano**, **guardar la tabla en la biblioteca** y **los calculados** no
+escriban nada en el informe. El selector de colapso no es ninguna de esas cosas —es un dato de
+entrada, y que escriba en el informe es el gesto que el médico pidió—, y ese caso **no lo toca**.
+O sea que la TAREA 4 **no abrió ninguna escritura** por los caminos que TC-902 cubre.
+
+**EL TOTAL CORREGIDO, con los cuatro lotes afectados re-corridos ENTEROS** —no aislados, porque un
+caso que pasa solo puede caer en su lote—: lote 5 **45/45** (era 44/45), lote 7 **45/45** (era
+44/45), lote 21 **43/45** (era 41/45, hoy sólo TC-899 y TC-900) y lote 26 **30/30**.
+**1126/1155 con 29 rojos = 18 del pendrive + 11 de la línea base. CERO rojos nuevos.**
+
 ### L26-i · Lo que este lote NO pudo verificar
 
 - **El pendrive `DISK_IMG` no está montado**, así que los **dieciocho** casos que dependen de él
