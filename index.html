@@ -149998,6 +149998,47 @@ const _MED_EST_VD_D = 'vdd', _MED_EST_VD_S = 'vds';
 /* LOTE 25 - TAREA 3b: y la de la AI, por lo mismo — la lee el aporte del trazo del volumen. */
 const _MED_EST_AI = 'ai';
 
+/* == LOTE 26 - TAREA 1 - EL VALOR DE UN AREA POR ESTRUCTURA: UN SOLO DUENO ==================
+   /!\ LA CAUSA DEL DEFECTO, MEDIDA ANTES DE TOCAR: habia DOS fuentes para el mismo numero. La
+   FILA del panel guia tomaba el area de la AI del trazo del volumen -`_aivAreaDeA4C()`, lote 25
+   TAREA 3b- cuando el medico no habia trazado una con el gesto de Area; pero el CIRCULO la
+   buscaba solo en `_medAreas`, donde ese trazo no esta. Medido con el gesto real: la fila decia
+   «Area de AI 43.79 cm2» con su circulo rojo, `_medCircValDe('area.ai')` devolvia **null**,
+   `_medCircEstado` contestaba `caso:'vacio'` y el clic caia en el ultimo `else` de `medCircTocar`
+   -«El informe no tiene Area de AI. Medilo o escribilo aca y volve a tocar el circulo»- con el
+   campo `ai_area` quedando VACIO y el circulo ROJO. O sea un circulo que no podia cargar nunca.
+   Desde aca el valor sale de UNA funcion y la consultan el PINTOR y el CIRCULO: con dos cuentas,
+   lo que la celda muestra y lo que el circulo escribe pueden separarse otra vez.
+   /!\ EL SEGUNDO ARGUMENTO ACOTA SOLO EL APORTE, Y NO EL VALOR -esto es la TAREA 3-. Las areas
+   TRAZADAS ya son por vista por construccion (`_medAreas` es un accesor sobre `_V`), pero el
+   aporte del trazo de la AI es GLOBAL: `_aivUbicar` recorre todas las vistas, asi que con dos
+   vistas la misma fila salia en las dos columnas con el mismo numero. Con `pfxSoloAporte` el
+   PINTOR pregunta «este aporte es de MI vista?» y el CIRCULO -que lo llama sin el- sigue
+   encontrando el valor desde donde lo toquen. El valor tiene un dueno; el lugar, otro.
+   /!\ Y NO SE ESCRIBE SOLA EN NINGUN CAMPO: lo unico que hace es poblar la fila. El unico
+   camino al informe sigue siendo el circulo, con su pregunta -`ai_area` vota el grado de la
+   insuficiencia mitral por el cociente jet/AI, que es la PARADA del lote 17-. */
+function _medAreaDeEst(est, pfxSoloAporte) {
+  let v = null;
+  /* LA ULTIMA de esa estructura: volver a trazar es como el medico corrige un contorno, y es el
+     mismo criterio que el panel guia y el circulo ya usaban cada uno por su lado. */
+  try { (_medAreas || []).forEach(function (a) {
+    if (a && a.est === est && a.cm2 != null) v = a.cm2; }); } catch (e) {}
+  if (v != null) return v;
+  /* El aporte del trazo del volumen de la AI: SOLO para la AI y solo si no hay una trazada. */
+  if (est !== _MED_EST_AI) return null;
+  try {
+    const u = (typeof _aivUbicar === 'function') ? _aivUbicar('a4c') : null;
+    if (!u || !u.t) return null;
+    if (pfxSoloAporte != null) {
+      const p = (u.V && u.V.pfx != null) ? u.V.pfx : '';
+      if (p !== pfxSoloAporte) return null;
+    }
+    return (typeof _aivAreaCm2 === 'function') ? _aivAreaCm2(u.t) : null;
+  } catch (e) { return null; }
+}
+window._medAreaDeEst = _medAreaDeEst;
+
 /* ⚠️ LA CUENTA ES UNA FUNCION PURA Y EXPUESTA, no una expresion dentro del pintor: asi el caso
    la prueba con valores conocidos —y prueba el borde de la sistolica mayor que la diastolica—
    sin tener que trazar dos contornos con el mouse. Devuelve `null` cuando falta un area, que es
@@ -151246,16 +151287,15 @@ function _medCircValDe(campo) {
       return f ? f.ml : null;
     } catch (e) { return null; }
   }
-  /* LOTE 22 - TAREA 3: el area trazada de esa estructura. Sale de `_medAreas`, que es donde
-     `_medAreaUp` la guarda con su `est`, y se toma LA ULTIMA: volver a trazar es como el medico
-     corrige un contorno, y es el mismo criterio que el panel guia ya usa para publicarla. */
+  /* LOTE 22 - TAREA 3: el area de esa estructura.
+     /!\ LOTE 26 - TAREA 1 - ESTE BLOQUE RECORRIA `_medAreas` A MANO Y ERA LA SEGUNDA FUENTE.
+     El pintor del panel guia completaba el area de la AI con el trazo del volumen y aca eso no
+     existia, asi que el circulo de esa fila no podia cargar nunca -ver la nota de
+     `_medAreaDeEst`-. Hoy los dos preguntan a la MISMA funcion. Se la llama SIN prefijo a
+     proposito: el valor no depende de en que columna se toco el circulo. */
   if (String(campo).slice(0, 5) === 'area.') {
-    try {
-      const k = String(campo).slice(5);
-      let v = null;
-      (_medAreas || []).forEach(a2 => { if (a2 && a2.est === k && a2.cm2 != null) v = a2.cm2; });
-      return v;
-    } catch (e) { return null; }
+    try { return (typeof _medAreaDeEst === 'function') ? _medAreaDeEst(String(campo).slice(5)) : null; }
+    catch (e) { return null; }
   }
   try { if (typeof _d2Valor === 'function' && _medAppCampo(campo)) {
     const v = _d2Valor(campo); if (v != null) return v; } } catch (e) {}
@@ -161659,12 +161699,19 @@ function _medEstado() {
      y la descartada se vieran igual. Las que se trazaron SIN estructura elegida se cuentan
      aparte, para que no desaparezcan sin decirlo. */
   if (_medHerr === 'area') {
+    /* /!\ LOTE 26 - TAREA 1 - EL VALOR DE CADA FILA SALE DE `_medAreaDeEst`, QUE ES EL MISMO
+       DUENO QUE CONSULTA EL CIRCULO. Hasta hoy este bloque recorria `_medAreas` por su cuenta y
+       le sumaba el aporte del trazo del volumen; el circulo recorria `_medAreas` por la suya y
+       no conocia ese aporte, asi que la fila del area de la AI mostraba un numero que su circulo
+       no podia cargar. Lo que queda aca es contar las SUELTAS -las que se trazaron sin estructura
+       elegida-, que es lo unico que el dueno no publica porque no pertenece a ninguna fila. */
     const porEst = {};
     let sueltas = 0;
-    (_medAreas || []).forEach(a => {
-      if (a && a.cm2 != null && a.est) porEst[a.est] = a.cm2;
-      else if (a && a.cm2 != null) sueltas++;
-    });
+    (_medAreas || []).forEach(a => { if (a && a.cm2 != null && !a.est) sueltas++; });
+    try { _MED_EST_AREA.forEach(function (S0) {
+      const q = _medAreaDeEst(S0.m);
+      if (q != null) porEst[S0.m] = q;
+    }); } catch (e) {}
     /* ══ LOTE 25 - TAREA 3b - EL TRAZO DEL VOLUMEN DE LA AI APORTA SU AREA ═══════════════════
        /!\ APORTA Y NO PISA: entra SOLO si el medico no trazo un area de la AI con el gesto de
        Area, que es la que el trazo PARA medir el area. Si la trazó, gana la suya.
@@ -161676,12 +161723,8 @@ function _medEstado() {
        `calcIM_ESC`, que lo usa para el cociente jet/AI, que es un VOTO de `im_grado`. O sea que
        un area escrita sola ahi no solo saldria mal rotulada: votaria la severidad de una
        valvulopatia. Es la PARADA del lote 17 y el L22-l otra vez, y por eso va por el circulo. */
-    try {
-      if (porEst[_MED_EST_AI] == null && typeof _aivAreaDeA4C === 'function') {
-        const aA4 = _aivAreaDeA4C();
-        if (aA4 != null) porEst[_MED_EST_AI] = aA4;
-      }
-    } catch (e) {}
+    /* /!\ LOTE 26 - TAREA 1 - ACA VIVIA EL APORTE Y SE MUDO A `_medAreaDeEst`. Sumarlo aca lo
+       dejaba fuera del alcance del circulo, que es el defecto que esta tarea cierra. */
     /* ══ LOTE 22 - TAREA 3 - LAS CUATRO AREAS, EN UNA TABLA Y CON SU CIRCULO ══════════════════
        /!\ ERAN DOS LINEAS Y UNA TABLA, Y AHORA ES UNA SOLA TABLA. Las dos auriculas se publicaban
        como dos renglones de texto —«Area de AI … 18,40 cm²»— y el VD en una tabla aparte con su
@@ -193216,8 +193259,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261206-1107';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796566069806;                 /* eco-build-ms */
+const ECO_BUILD    = '20261206-2345';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796611528724;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -193303,7 +193346,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261206-1107</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261206-2345</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
