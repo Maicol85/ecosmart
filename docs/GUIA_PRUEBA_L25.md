@@ -200,3 +200,64 @@ SINTÉTICA.** Hace falta la imagen VINNO con el TAPSE de la máquina impreso (19
    informe. Es lo declarado en **L26-c**: crear esos campos lo decidís vos.
 8. Si en tu imagen el trazo M sigue bloqueado, **decilo con el archivo**: significa que el equipo
    manda la región con otros atributos y hace falta leer cuáles.
+
+---
+
+# Apéndice del lote 27 (2026-12-07) — la PmAD y la PSAP con la VCI del visor, y el texto de Área
+
+Tres pasos. **No hay guía nueva**: esto va acá por orden expresa.
+
+## Paso A — la PmAD y la PSAP del visor salen de la VCI que ves en el visor
+
+Es el defecto que reportaste el 7/12 y lo que esta tanda cerró.
+
+1. En el informe, cargá **VCI 10 mm**, el colapso en **«<50 %»** y una **Vmax IT** cualquiera
+   (con 3,5 m/s los números de abajo salen clavados).
+2. Abrí una imagen en el visor, prendé **Medir** y abrí el cajón **Doppler → Tricúspide**.
+3. Medí la **VCI** sobre la imagen hasta que la fila «Diam VCI» diga **22 mm**. **No toques el
+   círculo todavía.**
+4. **Lo que tiene que pasar ahora:**
+   - «**PmAD (VCI) provisoria 15 mmHg**», con «**en la app: 8**» debajo del número.
+   - «**PSAP (PmAD 15 provisoria) 64 mmHg**», con «**en la app: 57**» debajo.
+   - La fila «Diam VCI» sigue diciendo «en la app: 10.0», como antes.
+   - **Antes de esta tanda** decía «PmAD 8» y «PSAP 57»: la presión de los 10 mm del informe, que
+     en esa pantalla no se ven.
+5. Tocá el **círculo rojo** de la fila «Diam VCI» y confirmá «**Sí, sustituir**».
+6. **Lo que tiene que pasar:** el informe queda con **VCI 22,0**, **PmAD 15** y **PSAP 64**; los
+   dos rótulos del visor **pierden** la palabra «provisoria», **las dos notas desaparecen** y el
+   círculo queda **verde**. Visor e informe dicen lo mismo.
+7. **La prueba de que el respaldo sigue**: borrá la VCI **del visor** (la ✕ de su fila) dejando la
+   del informe. La fila tiene que volver a decir «**PSAP (PmAD 8)**» —el valor del informe—
+   **sin** «provisoria» y **sin** nota.
+8. **Y la de que no inventa nada**: borrá el **colapso** en el informe. Las dos filas **no se
+   dibujan**: no hay PmAD sin sus dos insumos.
+
+⚠️ **El campo «PmAD» del informe sigue de sólo lectura** y **nada escribe la VCI sola**: el único
+camino al informe es el círculo, con su pregunta.
+
+## Paso B — el texto de la herramienta Área según la vista
+
+1. En el visor, declarará la ventana de una vista en **A2C** (el selector `[A4C] [A2C]` del
+   Simpson o del volumen de la AI).
+2. Elegí la herramienta **Área** y trazá un área cualquiera, para que la tabla aparezca.
+3. **Lo que tiene que pasar**: el pie dice sólo «**Medir no escribe nada en el informe: el círculo
+   de cada fila es el que lo carga.**» y **ya no** dice «Las dos aurículas se miden en la misma
+   imagen, en A4C» —que en una A2C es falso, porque la aurícula derecha no se ve—.
+4. Volvé la ventana a **A4C**: la oración tiene que **volver**.
+5. Con **dos vistas** y una en cada ventana, cada columna tiene que decir lo suyo.
+
+⚠️ **Lo que esto NO hace, y lo decidís vos**: con la vista en A2C igual podés elegir el sub-botón
+**AD** y trazar. La aplicación no lo impide ni lo avisa —y antes tampoco—. Si querés un aviso ahí,
+decilo (**L27-h**).
+
+## Paso C — los dos cocientes de la mitral (sólo si querés confirmarlo a mano)
+
+Cargá en el informe **onda E 86**, **onda A 54**, **e′ septal 6** y **e′ lateral 8**, y medí los
+mismos cuatro en el cajón **Doppler → Mitral** del visor. Las dos pantallas tienen que decir
+**E/A 1,59** y **E/e′ 12,3**. Con un solo anillo: **14,3** con el septal y **10,8** con el lateral,
+y el visor **dice cuál usó** en el rótulo.
+
+⚠️ **Una diferencia conocida y a propósito**: con el algoritmo **BSE 2024** y **un solo anillo**,
+la aplicación **no publica** la celda de E/e′ del cuadro de la diastólica —esa función lo decide
+así desde antes— y el visor **sí** la publica, con su anillo dicho. No es un error de cuenta: los
+dos dan 14,3 cuando los dos la publican. Está en **L26-g**.
