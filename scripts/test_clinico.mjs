@@ -178186,6 +178186,87 @@ caso('TC-1153', 'Lote 28 (TAREA 4): las filas de Area siguen el formato de todas
   })();
 `);
 
+caso('TC-1154', 'Lote 28 (TAREA 5): un boton con una sola medida posible queda ARMADO al tocarlo -- Distancia VCI y Distancia AI (DAP) arman su unica fila sin tocar Medir y el aviso -Midiendo para- lo dice, los grupos de varias filas NO se arman solos, la herramienta Area tambien avisa, y la lista sale del dueno de las filas y no de una lista escrita a mano', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const lim = x => __t.l25Lim(x);
+    const tOrig = window.toast, pOrig = window.prompt, cOrig = window.confirm;
+    window.toast = () => {};
+    try {
+      const d = await __t.l25Visor();
+      ex.push(['DENOMINADOR: el visor abrio con la medicion prendida', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const P = d.pfx;
+      const toc = async (id) => { const b = g(P + id); if (b) b.click();
+        await __t.l25Esp(300); return !!b; };
+      const barra = () => g(P + 'cine-med-barra');
+      const filaDe = (nom) => { const b = barra(); if (!b) return null; let o = null;
+        b.querySelectorAll('table.med-tabla tbody tr').forEach(tr => {
+          if (String(tr.textContent || '').indexOf(nom) >= 0) o = tr; });
+        return o; };
+      const leerFila = (nom) => { const tr = filaDe(nom); if (!tr) return null;
+        return { txt: lim(tr.textContent),
+          circ: tr.querySelectorAll('[data-med-circ]').length,
+          corr: tr.querySelectorAll('[data-areas-corr]').length,
+          borrar: tr.querySelectorAll('[data-areas-borrar]').length,
+          medir: Array.prototype.filter.call(tr.querySelectorAll('button'),
+            x => /Medir/.test(x.textContent || '')).length }; };
+      const pie = () => { const b = barra(); if (!b) return null; let o = null;
+        b.querySelectorAll('div').forEach(x => { const t = lim(x.textContent);
+          if (t.indexOf('Medir no escribe nada') >= 0) o = t; });
+        return o; };
+
+      await toc('cine-med-dist');
+      const dest = async (m) => { for (let i = 0; i < 3; i++) {
+          let a = null; try { a = _d2Estado().modo; } catch (e) {}
+          if (a === m) break; await toc('cine-est-' + m); }
+        let x = null; try { x = _d2Estado().destino; } catch (e) {}
+        return x; };
+      const dVci = await dest('vci');
+      const avisoD2 = () => { const c = g('d2-cajon'); if (!c) return null; let o = null;
+        c.querySelectorAll('div').forEach(x => { const t = lim(x.textContent);
+          if (t.indexOf('Midiendo para') === 0) o = t; }); return o; };
+      const av1 = avisoD2();
+      const dAi = await dest('ai');
+      const dAo = await dest('ao');
+      const dVi = await dest('vi');
+      ex.push(['(A1) Distancia->VCI queda armada en su unica fila sin tocar Medir',
+        dVci === 'vci.vci', 'destino=' + dVci]);
+      ex.push(['(A2) y el aviso -Midiendo para- lo dice', String(av1 || '').indexOf('VCI') > 0,
+        'aviso=' + av1]);
+      ex.push(['(A3) Distancia->AI (DAP) tambien, que es la otra de una sola fila',
+        dAi === 'ai.dap', 'destino=' + dAi]);
+      ex.push(['(B1) CONTROL: Aorta y VI NO se arman solas -- tienen varias filas y piden Medir',
+        dAo === null && dVi === null, 'ao=' + dAo + ' vi=' + dVi]);
+      ex.push(['(B2) y la lista sale del dueno de las filas, no de una lista a mano',
+        typeof window._d2UnicaFilaDe === 'function' &&
+        _d2UnicaFilaDe('vci') === 'vci.vci' && _d2UnicaFilaDe('ai') === 'ai.dap' &&
+        _d2UnicaFilaDe('ao') === null && _d2UnicaFilaDe('vd') === null,
+        'vci=' + _d2UnicaFilaDe('vci') + ' ao=' + _d2UnicaFilaDe('ao')]);
+      /* el gesto de Area tambien avisa que esta armado */
+      await toc('cine-med-area');
+      await toc('cine-est-area-ad');
+      const avA = (function () { const b = barra(); if (!b) return null; let o = null;
+        b.querySelectorAll('div').forEach(x => { const t = lim(x.textContent);
+          if (t.indexOf('Midiendo para') === 0) o = t; }); return o; })();
+      ex.push(['(C1) la herramienta Area tambien avisa para que estructura esta midiendo',
+        String(avA || '').indexOf('Área de AD') > 0, 'aviso=' + avA]);
+      /* y cerrar el grupo suelta el destino */
+      await toc('cine-med-dist');
+      await dest('vci');
+      await toc('cine-est-vci');
+      let dCerrado = 'ERR'; try { dCerrado = _d2Estado().destino; } catch (e) {}
+      ex.push(['(C2) CONTROL: cerrar el grupo suelta el destino, no lo deja armado a ciegas',
+        dCerrado === null, 'destino=' + dCerrado]);
+
+    } finally {
+      window.toast = tOrig; window.prompt = pOrig; window.confirm = cOrig;
+      try { cineDescartar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
 caso('TC-1141', 'Lote 25 (TAREA 5): a la app pasa el numero que el visor MUESTRA -- ninguna fila de los dos cajones muestra distinto de lo que su circulo escribe, los decimales salen de un solo dueno derivado de los armadores, tocar un circulo rojo deja el campo con el numero mostrado y el circulo VERDE, y las OCHO filas de cero decimales -siete tiempos en ms y la velocidad de aliasing- escriben el entero que muestran', `
   return (async () => {
     const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));

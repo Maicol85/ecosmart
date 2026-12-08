@@ -162290,7 +162290,17 @@ function _medEstado() {
          medico. Lo que queda dicho sigue siendo verdad en las tres situaciones.
          /!\ FALLA HACIA EL TEXTO DE SIEMPRE: con la ventana sin declarar, o declarada A4C,
          `_medVentDeVista` no devuelve `'a2c'` y el pie sale byte por byte como hasta hoy. */
-      tablaAreas + '<div style="font-size:9.5px;color:var(--text2);margin-top:3px;">' +
+      tablaAreas +
+      /* ══ LOTE 28 - TAREA 5 — EL AVISO DE QUE EL GESTO YA ESTA ARMADO ═══════════════════════
+         El pedido manda conservarlo, y en la herramienta Area no existia: el unico signo de que
+         el proximo contorno iba a la AI era el boton encendido en la barra lateral. Se escribe con
+         las MISMAS palabras que el de los dos cajones -- «Midiendo para X -- la proxima ... cae
+         ahi» -- para que no haya dos formas de decir lo mismo. */
+      (_medAreaEst
+        ? '<div style="margin-top:6px;font-size:11px;color:var(--accent2);">Midiendo para <b>' +
+          escHtml(_medAreaNom(_medAreaEst)) + '</b> — el próximo contorno cae ahí.</div>'
+        : '') +
+      '<div style="font-size:9.5px;color:var(--text2);margin-top:3px;">' +
       (((typeof _medVentDeVista === 'function') ? _medVentDeVista() : null) === 'a2c'
         ? '' : 'Las dos aurículas se miden en la misma imagen, en A4C. ') +
       'Medir no escribe nada en el ' +
@@ -168951,7 +168961,32 @@ window.d2Armar = d2Armar;
    abiertos a la vez son imposibles por construcción — no hay un «ocultar el anterior» que
    alguien pueda olvidarse de escribir, que es el defecto que este mismo commit corrige en el
    cuadro de ventana de Simpson. */
-function d2Modo(m) { const E = _d2Estado(); E.modo = (E.modo === m) ? null : m; E.destino = null; _d2Render(); }
+/* ══ LOTE 28 - TAREA 5 — UN GRUPO CON UNA SOLA FILA QUEDA ARMADO AL ELEGIRLO ═════════════════
+   El pedido: «Al tocar un boton con una unica medida posible (Distancia AI-DAP, Distancia VCI...)
+   su unica fila queda armada sin tener que tocar Medir». Hoy son esos dos, y la lista NO se
+   escribe a mano: sale de `_D2_FILAS_DE`, el mismo dueño que arma las filas, asi que el dia que
+   un grupo gane una segunda fila deja de auto-armarse solo -- y el dia que uno pierda las suyas
+   hasta quedar en una, se auto-arma sin que nadie se acuerde de agregarlo a una lista.
+   /!\ SE ESCRIBE `E.destino` DIRECTO Y NO SE LLAMA A `d2Armar`, y es deliberado: esa funcion
+   lleva la guia de calibracion (`_medArmarEnCajon`), y abrir ese cartel cada vez que el medico
+   toca una estructura seria un dialogo en medio de un gesto de seleccion. El «Medir» de los
+   grupos de varias filas lo conserva, que es donde el medico pide medir de verdad.
+   /!\ LA FILA SIGUE AVISANDO: el renglon «Midiendo para ...» de `_d2Render` sale igual, porque
+   depende de `E.destino` y no de por donde se armo. */
+function _d2UnicaFilaDe(m) {
+  try {
+    const L = _D2_FILAS_DE[m];
+    return (L && L.length === 1) ? L[0] : null;
+  } catch (e) { return null; }
+}
+window._d2UnicaFilaDe = _d2UnicaFilaDe;
+
+function d2Modo(m) {
+  const E = _d2Estado();
+  E.modo = (E.modo === m) ? null : m;
+  E.destino = (E.modo == null) ? null : _d2UnicaFilaDe(E.modo);
+  _d2Render();
+}
 window.d2Modo = d2Modo;
 
 function d2Corregir(campo) {
@@ -193962,7 +193997,7 @@ raf(loop);
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
 const ECO_BUILD    = '20261208-1914';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796768065127;                 /* eco-build-ms */
+const ECO_BUILD_MS = 1796768085506;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
