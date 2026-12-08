@@ -156992,16 +156992,26 @@ function _aivTablaHTML(soloPfx) {
        campos nuevos, asi que lo decide Maicol. */
     const circ = (typeof _medCircHTML === 'function') ? _medCircHTML(ck, f.ml) : '';
     const nota = (typeof _medCircNota === 'function') ? _medCircNota(ck, f.ml) : '';
-    /* LOTE 25 - TAREA 3a: el tacho, SOLO en las filas de una ventana. La del biplano no lleva
-       —no hay un contorno «del biplano» que borrar: sale de los dos— y su celda queda igual.
+    /* LOTE 25 - TAREA 3a: el borrado de una fila, SOLO en las filas de una ventana. La del
+       biplano no lleva —no hay un contorno «del biplano» que borrar: sale de los dos— y su celda
+       queda igual.
        Reusa `med-fbot`, que ya trae el area tactil de 44 px medida con su `::after` absoluto, asi
        que la fila sigue midiendo lo mismo y dos filas seguidas no se encimAN. El oyente es
-       DELEGADO por `data-aiv-borrar`: esta tabla se repinta entera en cada gesto. */
+       DELEGADO por `data-aiv-borrar`: esta tabla se repinta entera en cada gesto.
+       /!\ LOTE 28 - TAREA 6 — ERA UN TACHO 🗑 ROJO Y HOY ES UNA ✕, con la MISMA clase, el mismo
+       relleno y el mismo cuerpo de letra que la ✕ de las filas de los dos cajones y de las de
+       Area. El pedido: «Volumen AI usa un icono de tacho de basura: reemplazarlo por ✕. Revisa
+       que no quede ningun otro icono de borrado distinto». Era el UNICO de todo el visor que
+       borraba una fila con otro glifo -- barrido hecho: los demas 🗑️ del archivo son botones
+       ROTULADOS de otra accion («🗑️ Limpiar» borra todo lo medido, «🗑️ Eliminar» saca un
+       archivo guardado del estudio), no el borrado de una fila, y quedan como estan.
+       /!\ Y SIGUE PREGUNTANDO: lo que se va es un CONTORNO, que es irreversible. Lo que cambia
+       es el glifo, no la conducta. */
     const tacho = f.mono
-      ? '<button type="button" class="med-fbot" data-aiv-borrar="' + escHtml(f.k || '') + '"' +
+      ? '<button type="button" class="btn btn-ghost med-fbot" data-aiv-borrar="' + escHtml(f.k || '') + '"' +
         ' title="' + escHtml('Borra la medida de la ' + f.rot + '. Pregunta antes.') + '"' +
         ' aria-label="' + escHtml('Borrar la medida de la ' + f.rot) + '"' +
-        ' style="color:#f05454;">🗑</button>'
+        ' style="padding:0 5px;font-size:10px;">✕</button>'
       : '';
     return '<tr' + (f.mono ? '' : ' style="border-top:1px solid var(--border);"') +
       (it ? ' style="font-style:italic;color:var(--text2);"' : '') + '>' +
@@ -193996,8 +194006,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261208-1914';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796768085506;                 /* eco-build-ms */
+const ECO_BUILD    = '20261208-1915';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796768106331;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -194083,7 +194093,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261208-1914</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261208-1915</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

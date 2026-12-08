@@ -178267,6 +178267,84 @@ caso('TC-1154', 'Lote 28 (TAREA 5): un boton con una sola medida posible queda A
   })();
 `);
 
+caso('TC-1155', 'Lote 28 (TAREA 6): un solo icono de borrado por fila en todo el visor y es la ✕ -- la del volumen de la AI dejo de ser un tacho y conserva su pregunta, las filas de Area tienen la suya, y no queda ningun otro glifo de borrado en una fila del visor', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const lim = x => __t.l25Lim(x);
+    const tOrig = window.toast, pOrig = window.prompt, cOrig = window.confirm;
+    window.toast = () => {};
+    try {
+      const d = await __t.l25Visor();
+      ex.push(['DENOMINADOR: el visor abrio con la medicion prendida', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const P = d.pfx;
+      const toc = async (id) => { const b = g(P + id); if (b) b.click();
+        await __t.l25Esp(300); return !!b; };
+      const barra = () => g(P + 'cine-med-barra');
+      const filaDe = (nom) => { const b = barra(); if (!b) return null; let o = null;
+        b.querySelectorAll('table.med-tabla tbody tr').forEach(tr => {
+          if (String(tr.textContent || '').indexOf(nom) >= 0) o = tr; });
+        return o; };
+      const leerFila = (nom) => { const tr = filaDe(nom); if (!tr) return null;
+        return { txt: lim(tr.textContent),
+          circ: tr.querySelectorAll('[data-med-circ]').length,
+          corr: tr.querySelectorAll('[data-areas-corr]').length,
+          borrar: tr.querySelectorAll('[data-areas-borrar]').length,
+          medir: Array.prototype.filter.call(tr.querySelectorAll('button'),
+            x => /Medir/.test(x.textContent || '')).length }; };
+      const pie = () => { const b = barra(); if (!b) return null; let o = null;
+        b.querySelectorAll('div').forEach(x => { const t = lim(x.textContent);
+          if (t.indexOf('Medir no escribe nada') >= 0) o = t; });
+        return o; };
+
+      /* las dos ventanas del volumen de la AI, con el gesto real */
+      await __t.l25Aiv(P, 'a4c', 175, 200);
+      await __t.l25Aiv(P, 'a2c', 150, 180);
+      const tachos = Array.prototype.slice.call(
+        document.querySelectorAll('#cine-ov [data-aiv-borrar]'));
+      ex.push(['DENOMINADOR: hay un control de borrado por ventana medida', tachos.length === 2,
+        'n=' + tachos.length]);
+      ex.push(['(A1) el control del volumen de la AI es una ✕ y ya no un tacho',
+        tachos.length === 2 && tachos.every(b => String(b.textContent || '').trim() === '✕'),
+        JSON.stringify(tachos.map(b => String(b.textContent || '').trim()))]);
+      ex.push(['(A2) y se ve igual que la ✕ de las otras tablas: misma clase',
+        tachos.every(b => b.className.indexOf('med-fbot') >= 0 &&
+          b.className.indexOf('btn-ghost') >= 0),
+        JSON.stringify(tachos.map(b => b.className))]);
+      /* sigue preguntando: lo que se va es un contorno */
+      let preg = null;
+      window.confirm = m => { preg = String(m || ''); return false; };
+      tachos[0].click(); await __t.l25Esp(480);
+      ex.push(['(A3) y sigue PREGUNTANDO antes de borrar el contorno',
+        String(preg || '').length > 0 && !!_aivUbicar('a4c'),
+        'pregunta=' + String(preg || '').slice(0, 70)]);
+      window.confirm = () => true;
+      /* la ✕ de una fila de Area */
+      await toc('cine-med-area');
+      await toc('cine-est-area-ai');
+      await __t.l25Trazar(P, __t.l25Tri(150, 190));
+      await __t.l25Esp(360);
+      const fa = filaDe('Área de AI');
+      const bxa = fa ? fa.querySelector('[data-areas-borrar]') : null;
+      ex.push(['(B1) la fila de Area tiene su ✕, con el mismo glifo',
+        !!bxa && String(bxa.textContent || '').trim() === '✕',
+        bxa ? String(bxa.textContent || '').trim() : 'SIN BOTON']);
+      /* el barrido: ningun otro glifo de borrado en una fila del visor */
+      const otros = [];
+      document.querySelectorAll('#cine-ov table tbody tr button').forEach(b => {
+        const t = String(b.textContent || '').trim();
+        if (t === '🗑' || t === '🗑️') otros.push(t); });
+      ex.push(['(B2) CONTROL: ningun tacho quedo en una fila de ninguna tabla del visor',
+        otros.length === 0, JSON.stringify(otros)]);
+
+    } finally {
+      window.toast = tOrig; window.prompt = pOrig; window.confirm = cOrig;
+      try { cineDescartar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
 caso('TC-1141', 'Lote 25 (TAREA 5): a la app pasa el numero que el visor MUESTRA -- ninguna fila de los dos cajones muestra distinto de lo que su circulo escribe, los decimales salen de un solo dueno derivado de los armadores, tocar un circulo rojo deja el campo con el numero mostrado y el circulo VERDE, y las OCHO filas de cero decimales -siete tiempos en ms y la velocidad de aliasing- escriben el entero que muestran', `
   return (async () => {
     const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
