@@ -178417,6 +178417,96 @@ caso('TC-1156', 'Lote 28 (TAREA 7): el FAC del VD es una fila CALCULADA que apar
   })();
 `);
 
+caso('TC-1157', 'Lote 28 (TAREAS 9 y 12, cierra L27-h): la letra chica de las auriculas sale solo en Area AI y Area AD -- no en las dos fases del VD -- mientras la frase de que Medir no escribe nada vale para todas; y elegir la AD en una vista declarada A2C AVISA, con la AI no y en A4C tampoco', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const lim = x => __t.l25Lim(x);
+    const tOrig = window.toast, pOrig = window.prompt, cOrig = window.confirm;
+    window.toast = () => {};
+    try {
+      const d = await __t.l25Visor();
+      ex.push(['DENOMINADOR: el visor abrio con la medicion prendida', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const P = d.pfx;
+      const toc = async (id) => { const b = g(P + id); if (b) b.click();
+        await __t.l25Esp(300); return !!b; };
+      const barra = () => g(P + 'cine-med-barra');
+      const filaDe = (nom) => { const b = barra(); if (!b) return null; let o = null;
+        b.querySelectorAll('table.med-tabla tbody tr').forEach(tr => {
+          if (String(tr.textContent || '').indexOf(nom) >= 0) o = tr; });
+        return o; };
+      const leerFila = (nom) => { const tr = filaDe(nom); if (!tr) return null;
+        return { txt: lim(tr.textContent),
+          circ: tr.querySelectorAll('[data-med-circ]').length,
+          corr: tr.querySelectorAll('[data-areas-corr]').length,
+          borrar: tr.querySelectorAll('[data-areas-borrar]').length,
+          medir: Array.prototype.filter.call(tr.querySelectorAll('button'),
+            x => /Medir/.test(x.textContent || '')).length }; };
+      const pie = () => { const b = barra(); if (!b) return null; let o = null;
+        b.querySelectorAll('div').forEach(x => { const t = lim(x.textContent);
+          if (t.indexOf('Medir no escribe nada') >= 0) o = t; });
+        return o; };
+
+      await toc('cine-med-area');
+      const avisoAD = () => { const b = barra(); if (!b) return null; let o = null;
+        b.querySelectorAll('div').forEach(x => { const t = lim(x.textContent);
+          if (t.indexOf('no se ve en una apical de dos') >= 0) o = t; });
+        return o; };
+      const AUR = 'Las dos aurículas se miden en la misma imagen';
+      const MED = 'Medir no escribe nada en el informe';
+      await toc('cine-est-area-ai');
+      const pAi = pie();
+      await toc('cine-est-area-ad');
+      const pAd = pie();
+      await toc('cine-est-area-vdd');
+      const pVdd = pie();
+      await toc('cine-est-area-vds');
+      const pVds = pie();
+      ex.push(['(A1) con Area AI y con Area AD la oracion de las auriculas SALE',
+        String(pAi || '').indexOf(AUR) >= 0 && String(pAd || '').indexOf(AUR) >= 0,
+        'ai=' + pAi + ' | ad=' + pAd]);
+      ex.push(['(A2) y en las dos fases del VD NO sale',
+        String(pVdd || '').indexOf(AUR) < 0 && String(pVds || '').indexOf(AUR) < 0,
+        'vdd=' + pVdd + ' | vds=' + pVds]);
+      ex.push(['(A3) la frase de que Medir no escribe nada vale para las CUATRO',
+        [pAi, pAd, pVdd, pVds].every(t => String(t || '').indexOf(MED) >= 0),
+        JSON.stringify([pAi, pAd, pVdd, pVds].map(t => String(t || '').indexOf(MED) >= 0))]);
+      /* (B) la ventana declarada A2C */
+      try { _vCon(_vistaA, () => { _simpIniciar(); _simp.nombres[0] = 'a2c'; }); } catch (e) {}
+      await toc('cine-med-area');
+      let avisado = null;
+      window.toast = m => { avisado = String(m || ''); };
+      await toc('cine-est-area-ad');
+      const vA2 = (function () { try { return _medVentDeVista(); } catch (e) { return 'ERR'; } })();
+      ex.push(['DENOMINADOR: la vista quedo declarada A2C', vA2 === 'a2c', 'vent=' + vA2]);
+      ex.push(['(B1) elegir la AD en una A2C AVISA en el momento y lo repite en el pie',
+        String(avisado || '').indexOf('A2C') > 0 && (avisoAD() || '').indexOf('A2C') > 0,
+        'toast=' + avisado + ' | pie=' + avisoAD()]);
+      ex.push(['(B2) y ahi la oracion de las auriculas NO sale, porque seria falsa',
+        String(pie() || '').indexOf(AUR) < 0, 'pie=' + pie()]);
+      avisado = null;
+      await toc('cine-est-area-ai');
+      ex.push(['(C1) CONTROL: con la AI en la misma A2C no avisa: la AI si se ve ahi',
+        !avisado && !avisoAD(), 'toast=' + avisado + ' pie=' + avisoAD()]);
+      window.toast = () => {};
+      try { _vCon(_vistaA, () => { _simp.nombres[0] = 'a4c'; }); } catch (e) {}
+      await toc('cine-med-area');
+      avisado = null;
+      window.toast = m => { avisado = String(m || ''); };
+      await toc('cine-est-area-ad');
+      ex.push(['(C2) CONTROL: con la vista declarada A4C la AD no avisa y la oracion vuelve',
+        !avisado && !avisoAD() && String(pie() || '').indexOf(AUR) >= 0,
+        'toast=' + avisado + ' pie=' + pie()]);
+      window.toast = () => {};
+
+    } finally {
+      window.toast = tOrig; window.prompt = pOrig; window.confirm = cOrig;
+      try { cineDescartar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
 caso('TC-1141', 'Lote 25 (TAREA 5): a la app pasa el numero que el visor MUESTRA -- ninguna fila de los dos cajones muestra distinto de lo que su circulo escribe, los decimales salen de un solo dueno derivado de los armadores, tocar un circulo rojo deja el campo con el numero mostrado y el circulo VERDE, y las OCHO filas de cero decimales -siete tiempos en ms y la velocidad de aliasing- escriben el entero que muestran', `
   return (async () => {
     const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));

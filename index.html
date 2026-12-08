@@ -150197,6 +150197,15 @@ window._medFacVD = _medFacVD;
 var _medAreaEst = null;
 function medAreaEstructura(m) {
   _medAreaEst = (_medAreaEst === m) ? null : m;   // alterna, igual que `d2Modo` y `dopModo`
+  /* ══ LOTE 28 - TAREA 12 — EL AVISO SALE EN EL MOMENTO DE ELEGIR, no solo en el pie ═════════
+     El pie lo repite mientras la estructura esta elegida -- ahi vive el texto completo -- y el
+     toast es el que llega cuando el medico hace el gesto, que es lo que el pedido pide con la
+     palabra «avisar». Sale solo con la AD en una ventana declarada A2C. */
+  try {
+    if (_medAreaEst === 'ad' && typeof _medVentDeVista === 'function' &&
+        _medVentDeVista() === 'a2c' && typeof toast === 'function')
+      toast('Esta vista está declarada A2C: la aurícula derecha no se ve ahí.');
+  } catch (e) {}
   try { if (typeof _medEstado === 'function') _medEstado(); } catch (e) {}
   try { if (typeof _medPintar === 'function') _medPintar(); } catch (e) {}
 }
@@ -162310,9 +162319,35 @@ function _medEstado() {
         ? '<div style="margin-top:6px;font-size:11px;color:var(--accent2);">Midiendo para <b>' +
           escHtml(_medAreaNom(_medAreaEst)) + '</b> — el próximo contorno cae ahí.</div>'
         : '') +
+      /* ══ LOTE 28 - TAREA 12 — EL AVISO DE LA AD EN UNA VISTA A2C (cierra L27-h) ════════════
+         El lote 27 dejo declarado que el sub-boton de AD se puede elegir y trazar en una A2C sin
+         ningun aviso, y que escribir uno era contenido clinico que decidia el medico. El pedido
+         del 08/12 lo decide: «Debe avisar igual que lo hace A4C cuando se elige la auricula en una
+         vista que no le corresponde».
+         Sale SOLO con la AD elegida y la ventana declarada A2C: la AI si se ve en una apical de
+         dos camaras, asi que avisar ahi seria falso. Y FALLA HACIA EL SILENCIO -- con la ventana
+         sin declarar, `_medVentDeVista` no devuelve 'a2c' y no se dibuja nada. */
+      ((_medAreaEst === 'ad' &&
+        ((typeof _medVentDeVista === 'function') ? _medVentDeVista() : null) === 'a2c')
+        ? '<div style="margin-top:6px;padding:5px 7px;border-radius:6px;' +
+          'border-left:3px solid var(--orange,#f59e0b);background:var(--bg3);' +
+          'font-size:10px;line-height:1.4;">Esta vista está declarada <b>A2C</b>: ' +
+          'la aurícula derecha no se ve en una apical de dos cámaras.</div>'
+        : '') +
       '<div style="font-size:9.5px;color:var(--text2);margin-top:3px;">' +
-      (((typeof _medVentDeVista === 'function') ? _medVentDeVista() : null) === 'a2c'
-        ? '' : 'Las dos aurículas se miden en la misma imagen, en A4C. ') +
+      /* ══ LOTE 28 - TAREA 9 — LA ORACION DE LAS DOS AURICULAS VA SOLO EN SUS DOS FILAS ═══════
+         El pedido: «La nota "Las dos auriculas se miden en la misma imagen, en A4C..." va solo en
+         Area AI y Area AD. En VD diastole y VD sistole no». Hasta hoy salia con cualquier
+         estructura elegida, asi que el medico midiendo el area del VD leia una instruccion sobre
+         las auriculas.
+         /!\ LA EXCLUSION DE LA A2C DEL LOTE 27 SE CONSERVA Y SE SUMA: en esa ventana la frase es
+         falsa -- la AD no se ve -- asi que no sale ni con la AI ni con la AD elegidas. Las dos
+         condiciones son independientes y las dos tienen que valer.
+         /!\ Y LA OTRA ORACION VALE PARA TODAS LAS FILAS DE AREA, que es el pedido literal: no se
+         toca y sigue saliendo siempre. */
+      (((_medAreaEst === 'ai' || _medAreaEst === 'ad') &&
+        ((typeof _medVentDeVista === 'function') ? _medVentDeVista() : null) !== 'a2c')
+        ? 'Las dos aurículas se miden en la misma imagen, en A4C. ' : '') +
       'Medir no escribe nada en el ' +
       'informe: el círculo de cada fila es el que lo carga.' +
       (sueltas ? ' Hay ' + sueltas + ' contorno(s) sin estructura elegida.' : '') +
@@ -194007,7 +194042,7 @@ raf(loop);
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
 const ECO_BUILD    = '20261208-1915';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796768106331;                 /* eco-build-ms */
+const ECO_BUILD_MS = 1796768134893;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
