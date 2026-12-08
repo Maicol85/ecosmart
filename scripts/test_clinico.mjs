@@ -178507,6 +178507,90 @@ caso('TC-1157', 'Lote 28 (TAREAS 9 y 12, cierra L27-h): la letra chica de las au
   })();
 `);
 
+caso('TC-1158', 'Lote 28 (TAREA 11): la velocidad de aliasing no se mide -- su fila no ofrece Medir, queda como el Radio de PISA y la Vena contracta (el numero se toca y tiene su ✕) y su destino SALIO del mapa de herramientas, asi que no se puede armar desde ningun camino', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const lim = x => __t.l25Lim(x);
+    const tOrig = window.toast, pOrig = window.prompt, cOrig = window.confirm;
+    window.toast = () => {};
+    try {
+      const d = await __t.l25Visor();
+      ex.push(['DENOMINADOR: el visor abrio con la medicion prendida', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const P = d.pfx;
+      const toc = async (id) => { const b = g(P + id); if (b) b.click();
+        await __t.l25Esp(300); return !!b; };
+      const barra = () => g(P + 'cine-med-barra');
+      const filaDe = (nom) => { const b = barra(); if (!b) return null; let o = null;
+        b.querySelectorAll('table.med-tabla tbody tr').forEach(tr => {
+          if (String(tr.textContent || '').indexOf(nom) >= 0) o = tr; });
+        return o; };
+      const leerFila = (nom) => { const tr = filaDe(nom); if (!tr) return null;
+        return { txt: lim(tr.textContent),
+          circ: tr.querySelectorAll('[data-med-circ]').length,
+          corr: tr.querySelectorAll('[data-areas-corr]').length,
+          borrar: tr.querySelectorAll('[data-areas-borrar]').length,
+          medir: Array.prototype.filter.call(tr.querySelectorAll('button'),
+            x => /Medir/.test(x.textContent || '')).length }; };
+      const pie = () => { const b = barra(); if (!b) return null; let o = null;
+        b.querySelectorAll('div').forEach(x => { const t = lim(x.textContent);
+          if (t.indexOf('Medir no escribe nada') >= 0) o = t; });
+        return o; };
+
+      __t.l25Herr(P, 'vel');
+      await __t.l25Esp(300);
+      try { _vCon(_vistaA, () => { if (_dopEstado().modo !== 'mit') dopModo('mit'); }); } catch (e) {}
+      try { _dopRender(); } catch (e) {}
+      await __t.l25Esp(380);
+      const fila = k => (_dopFilas('mit') || []).filter(f => String(f[3]) === k)[0] || null;
+      const fA = fila('mit.vmaxAlias'), fP = fila('mit.pisa'), fV = fila('mit.vc');
+      ex.push(['DENOMINADOR: las tres filas existen en la tabla mitral',
+        !!fA && !!fP && !!fV, 'alias=' + !!fA + ' pisa=' + !!fP + ' vc=' + !!fV]);
+      ex.push(['(A1) la fila de Vmax aliasing NO es armable: no ofrece Medir',
+        !!fA && fA[4] === false, 'armable=' + (fA ? fA[4] : 'SIN FILA')]);
+      ex.push(['(A2) y queda igual que el Radio de PISA y la Vena contracta, que es el modelo',
+        !!fP && !!fV && fP[4] === false && fV[4] === false,
+        'pisa=' + (fP ? fP[4] : '?') + ' vc=' + (fV ? fV[4] : '?')]);
+      ex.push(['(A3) su destino SALIO del mapa de herramientas: no se puede armar desde ningun camino',
+        (typeof _DOP_HERR === 'object') && !_DOP_HERR['mit.vmaxAlias'],
+        'herr=' + ((typeof _DOP_HERR === 'object') ? String(_DOP_HERR['mit.vmaxAlias']) : 'ERR')]);
+      /* el boton no esta en la pantalla, y el numero SI se toca */
+      const tr = (function () { let o = null;
+        document.querySelectorAll('#dop-cajon table.med-tabla tbody tr').forEach(x => {
+          if (String(x.textContent || '').indexOf('Vmax aliasing') >= 0) o = x; });
+        return o; })();
+      ex.push(['DENOMINADOR: su fila se dibuja en la tabla', !!tr, 'hay=' + !!tr]);
+      ex.push(['(B1) en la pantalla su celda no tiene Medir y el numero es un boton',
+        !!tr && Array.prototype.filter.call(tr.querySelectorAll('button'),
+          x => /Medir/.test(x.textContent || '')).length === 0 &&
+        tr.querySelectorAll('[data-dop-corr]').length === 1,
+        tr ? lim(tr.textContent) : 'SIN FILA']);
+      /* con valor aparece su ✕, igual que las otras dos */
+      try { const E = _dopEstado(); E.mit.vmaxAlias = 38; } catch (e) {}
+      try { _dopRender(); } catch (e) {}
+      await __t.l25Esp(340);
+      const tr2 = (function () { let o = null;
+        document.querySelectorAll('#dop-cajon table.med-tabla tbody tr').forEach(x => {
+          if (String(x.textContent || '').indexOf('Vmax aliasing') >= 0) o = x; });
+        return o; })();
+      ex.push(['(B2) con valor aparece su ✕ y sigue sin Medir',
+        !!tr2 && tr2.querySelectorAll('[data-dop-borrar]').length === 1 &&
+        Array.prototype.filter.call(tr2.querySelectorAll('button'),
+          x => /Medir/.test(x.textContent || '')).length === 0,
+        tr2 ? lim(tr2.textContent) : 'SIN FILA']);
+      /* CONTROL: una fila que SI se mide sigue ofreciendo Medir */
+      const fE = fila('mit.ondaE');
+      ex.push(['(C1) CONTROL: la onda E, que SI se mide, sigue siendo armable',
+        !!fE && fE[4] === true, 'ondaE=' + (fE ? fE[4] : 'SIN FILA')]);
+
+    } finally {
+      window.toast = tOrig; window.prompt = pOrig; window.confirm = cOrig;
+      try { cineDescartar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
 caso('TC-1141', 'Lote 25 (TAREA 5): a la app pasa el numero que el visor MUESTRA -- ninguna fila de los dos cajones muestra distinto de lo que su circulo escribe, los decimales salen de un solo dueno derivado de los armadores, tocar un circulo rojo deja el campo con el numero mostrado y el circulo VERDE, y las OCHO filas de cero decimales -siete tiempos en ms y la velocidad de aliasing- escriben el entero que muestran', `
   return (async () => {
     const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));

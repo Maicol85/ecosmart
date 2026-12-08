@@ -167246,7 +167246,14 @@ const _DOP_HERR = {
      DISTANCIAS sobre la imagen 2D, y esa herramienta no alimenta este cajon. Se escriben
      tocando su numero, que es lo que ya hace `ao.diam`. Tampoco `tri.gradMedioVt`, que se carga
      a mano igual que su hermano mitral, ni `tri.vciDiam`, que es otra distancia. */
-  'mit.triv':'tiempo', 'mit.tde':'tiempo', 'mit.vmaxAlias':'vel',
+  /* ⚠️ LAPIDA — `mit.vmaxAlias` (LOTE 28, TAREA 11). Estaba cableada a la herramienta
+     Velocidad. La velocidad de aliasing la publica el ecografo en su escala de color y se escribe
+     a mano tocando el numero, igual que el Radio de PISA y la Vena contracta; con la entrada aca,
+     `dopArmar` seguia aceptando armar ese destino desde cualquier llamador aunque la fila ya no
+     ofrezca «Medir» -- y lo que habria caido ahi es el pico de un trazo espectral, que es otra
+     cosa con las mismas unidades. Es el mismo criterio con que las cuatro distancias sobre 2D
+     nunca entraron a este mapa. */
+  'mit.triv':'tiempo', 'mit.tde':'tiempo',
   'tri.ondaS':'vel', 'tri.trivTdi':'tiempo', 'tri.vtiVt':'vti', 'tri.thpVt':'tiempo'
 };
 function dopArmar(campo) {
@@ -167700,7 +167707,18 @@ function _dopFilas(modo) {
     R('Vmax IM',    n(M.vmaxIm, 2),       'm/s',  'mit.vmaxIm', true);
     if (D.gradMaxIm != null) R('Grad Máx IM', n(D.gradMaxIm, 1), 'mmHg', null, false, ['mit.vmaxIm']);
     R('VTI IM',     n(M.vtiIm, 1),        'cm',   'mit.vtiIm', true);
-    R(_DOP_ROT['mit.vmaxAlias'], n(M.vmaxAlias, 0), 'cm/s', 'mit.vmaxAlias', true);
+    /* ══ LOTE 28 - TAREA 11 — LA VELOCIDAD DE ALIASING NO SE MIDE: LA DA EL EQUIPO ══════════
+       El pedido: «La velocidad de aliasing la da el equipo, no se mide. Quitar Medir de esa fila».
+       Es la velocidad de Nyquist que el ecografo publica en la escala de color, un entero que se
+       LEE de la pantalla del equipo -- no una envolvente que se traza ni un pico que se marca. Lo
+       que quedaba antes era un «Medir» que armaba la herramienta Velocidad: marcar un pico del
+       trazo espectral habria dado un numero plausible y de otra cosa.
+       Queda como el Radio de PISA y la Vena contracta: el numero se toca y se escribe a mano, con
+       su ✕. Y SALE TAMBIEN DE `_DOP_HERR` -- ver su lapida -- porque un destino armable sin boton
+       que lo arme es un camino que nadie puede recorrer pero que sigue existiendo.
+       /!\ NO SE TOCA SU BANDA NI SU DESTINO EN EL INFORME: sigue siendo `pisa_val`, con cero
+       decimales, que es como la publica la escala de color del equipo. */
+    R(_DOP_ROT['mit.vmaxAlias'], n(M.vmaxAlias, 0), 'cm/s', 'mit.vmaxAlias', false);
     /* El radio de PISA y la vena contracta son DISTANCIAS sobre 2D: sin «Medir», se escriben
        tocando su numero. El rotulo dice «Radio» porque es lo que se mide — «PISA» a secas se
        confunde con el area. */
@@ -194042,7 +194060,7 @@ raf(loop);
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
 const ECO_BUILD    = '20261208-1915';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796768134893;                 /* eco-build-ms */
+const ECO_BUILD_MS = 1796768136055;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
