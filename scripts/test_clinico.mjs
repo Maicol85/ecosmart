@@ -178084,6 +178084,108 @@ caso('TC-1152', 'Lote 28 (TAREA 3): el colapso de la VCI vive en la tabla de la 
   })();
 `);
 
+caso('TC-1153', 'Lote 28 (TAREA 4): las filas de Area siguen el formato de todas -- la fila aparece al TOCAR su boton sin esperar a medir y SIN circulo mientras este vacia, tocar el guion abre la escritura a mano con el cartel propio y la banda de la app, tras medir aparecen el circulo y la ✕, y la ✕ pregunta antes de borrar el contorno', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const lim = x => __t.l25Lim(x);
+    const tOrig = window.toast, pOrig = window.prompt, cOrig = window.confirm;
+    window.toast = () => {};
+    try {
+      const d = await __t.l25Visor();
+      ex.push(['DENOMINADOR: el visor abrio con la medicion prendida', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const P = d.pfx;
+      const toc = async (id) => { const b = g(P + id); if (b) b.click();
+        await __t.l25Esp(300); return !!b; };
+      const barra = () => g(P + 'cine-med-barra');
+      const filaDe = (nom) => { const b = barra(); if (!b) return null; let o = null;
+        b.querySelectorAll('table.med-tabla tbody tr').forEach(tr => {
+          if (String(tr.textContent || '').indexOf(nom) >= 0) o = tr; });
+        return o; };
+      const leerFila = (nom) => { const tr = filaDe(nom); if (!tr) return null;
+        return { txt: lim(tr.textContent),
+          circ: tr.querySelectorAll('[data-med-circ]').length,
+          corr: tr.querySelectorAll('[data-areas-corr]').length,
+          borrar: tr.querySelectorAll('[data-areas-borrar]').length,
+          medir: Array.prototype.filter.call(tr.querySelectorAll('button'),
+            x => /Medir/.test(x.textContent || '')).length }; };
+      const pie = () => { const b = barra(); if (!b) return null; let o = null;
+        b.querySelectorAll('div').forEach(x => { const t = lim(x.textContent);
+          if (t.indexOf('Medir no escribe nada') >= 0) o = t; });
+        return o; };
+
+      await toc('cine-med-area');
+      ex.push(['DENOMINADOR: sin estructura elegida no hay ninguna fila (la tabla vacia del lote 25 no volvio)',
+        !filaDe('Área de AI') && !filaDe('Área de AD'), 'ai=' + !!filaDe('Área de AI')]);
+      /* (A) la fila aparece al tocar el boton */
+      await toc('cine-est-area-ai');
+      const f1 = leerFila('Área de AI');
+      ex.push(['(A1) la fila de Area de AI aparece al tocar su boton, con el guion',
+        !!f1 && f1.txt.indexOf('Área de AI') === 0 && f1.txt.indexOf('—') > 0,
+        f1 ? f1.txt : 'SIN FILA']);
+      ex.push(['(A2) y SIN circulo mientras este vacia: un verde al lado de un guion borraria el campo',
+        !!f1 && f1.circ === 0, f1 ? ('circ=' + f1.circ) : 'SIN FILA']);
+      ex.push(['(A3) sin Medir y sin ✕, y el guion SI se puede tocar para escribir a mano',
+        !!f1 && f1.medir === 0 && f1.borrar === 0 && f1.corr === 1,
+        f1 ? ('medir=' + f1.medir + ' x=' + f1.borrar + ' corr=' + f1.corr) : 'SIN FILA']);
+      ex.push(['(A4) CONTROL: la de AD no aparece sola, solo la elegida',
+        !filaDe('Área de AD'), 'ad=' + !!filaDe('Área de AD')]);
+      /* (B) EL GESTO REAL de escribir a mano: se toca el guion */
+      let pedido = null;
+      window.prompt = (m, ini) => { pedido = String(m || '') + ' | ini=' + String(ini); return '18,40'; };
+      const bc = filaDe('Área de AI').querySelector('[data-areas-corr]');
+      ex.push(['DENOMINADOR: el guion es un boton', !!bc, 'hay=' + !!bc]);
+      if (bc) { bc.click(); await __t.l25Esp(520); }
+      const f2 = leerFila('Área de AI');
+      ex.push(['(B1) el cuadro que se abre nombra la fila y publica la banda de la app (3-60 cm2)',
+        String(pedido || '').indexOf('Área de AI') > 0 &&
+        String(pedido || '').indexOf('3') > 0 && String(pedido || '').indexOf('60') > 0,
+        'pedido=' + pedido]);
+      ex.push(['(B2) el valor queda en la fila -- con la coma aceptada -- y aparecen el circulo y la ✕',
+        !!f2 && f2.txt.indexOf('18.40') > 0 && f2.circ === 1 && f2.borrar === 1,
+        f2 ? (f2.txt + ' circ=' + f2.circ + ' x=' + f2.borrar) : 'SIN FILA']);
+      ex.push(['(B3) y NO escribio el campo del informe: el unico camino sigue siendo el circulo',
+        String((g('ai_area') || {}).value || '') === '',
+        'ai_area=' + String((g('ai_area') || {}).value || '')]);
+      /* (C) fuera de banda: no se guarda y lo dice */
+      let avisado = null;
+      window.toast = m => { avisado = String(m || ''); };
+      window.prompt = () => '999';
+      const bc2 = filaDe('Área de AI').querySelector('[data-areas-corr]');
+      if (bc2) { bc2.click(); await __t.l25Esp(520); }
+      const f3 = leerFila('Área de AI');
+      ex.push(['(C1) CONTROL: un valor fuera de banda NO se guarda y la pantalla dice por que',
+        !!f3 && f3.txt.indexOf('18.40') > 0 && String(avisado || '').indexOf('999') >= 0 &&
+        String(avisado || '').indexOf('60') > 0,
+        'fila=' + (f3 ? f3.txt : 'SIN') + ' aviso=' + avisado]);
+      window.toast = () => {};
+      /* (D) la ✕ PREGUNTA y borra */
+      let preguntado = null;
+      window.confirm = m => { preguntado = String(m || ''); return false; };
+      const bx = filaDe('Área de AI').querySelector('[data-areas-borrar]');
+      ex.push(['DENOMINADOR: la fila tiene su ✕', !!bx, 'hay=' + !!bx]);
+      if (bx) { bx.click(); await __t.l25Esp(520); }
+      const f4 = leerFila('Área de AI');
+      ex.push(['(D1) la ✕ PREGUNTA nombrando la estructura y su valor, y con NO no borra nada',
+        String(preguntado || '').indexOf('Área de AI') > 0 &&
+        String(preguntado || '').indexOf('18.40') > 0 && !!f4 && f4.txt.indexOf('18.40') > 0,
+        'pregunta=' + preguntado + ' fila=' + (f4 ? f4.txt : 'SIN')]);
+      window.confirm = () => true;
+      const bx2 = filaDe('Área de AI').querySelector('[data-areas-borrar]');
+      if (bx2) { bx2.click(); await __t.l25Esp(560); }
+      const f5 = leerFila('Área de AI');
+      ex.push(['(D2) con SI borra el valor y la fila vuelve al guion, sin circulo',
+        !!f5 && f5.txt.indexOf('—') > 0 && f5.circ === 0 && f5.borrar === 0,
+        f5 ? (f5.txt + ' circ=' + f5.circ) : 'SIN FILA']);
+
+    } finally {
+      window.toast = tOrig; window.prompt = pOrig; window.confirm = cOrig;
+      try { cineDescartar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
 caso('TC-1141', 'Lote 25 (TAREA 5): a la app pasa el numero que el visor MUESTRA -- ninguna fila de los dos cajones muestra distinto de lo que su circulo escribe, los decimales salen de un solo dueno derivado de los armadores, tocar un circulo rojo deja el campo con el numero mostrado y el circulo VERDE, y las OCHO filas de cero decimales -siete tiempos en ms y la velocidad de aliasing- escriben el entero que muestran', `
   return (async () => {
     const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));

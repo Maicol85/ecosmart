@@ -150206,6 +150206,88 @@ function _medAreaNom(m) {
   return E ? E.nom : '';
 }
 
+/* ══ LOTE 28 - TAREA 4 — ESCRIBIR A MANO EL AREA DE UNA ESTRUCTURA ════════════════════════════
+   El pedido: «Tocar el guion permite escribir el valor a mano (copia como lo hacen hoy las otras
+   tablas)». Se copia el camino de `d2Corregir`: se PIDE con el cuadro propio de la app -- nunca
+   un `prompt` nativo -- y se APLICA aparte, porque `pedirProp` devuelve una promesa.
+   /!\ LA BANDA NO ES NUEVA: sale de `_labRango`, el dueño que la app ya usa para estos cuatro
+   campos (`ai_area` y `ad_area` 3-60 cm², `vd_area_d` 3-60, `vd_area_s` 1-50). Inventar una
+   segunda banda aca seria el patron de «dos dueños del mismo corte» que este archivo persigue.
+   /!\ Y NO ESCRIBE NINGUN CAMPO DEL INFORME: entra en `_medAreas`, la misma lista donde vive un
+   contorno trazado, asi que la fila se puebla y su CIRCULO nace rojo. El unico camino al informe
+   sigue siendo el circulo, con su pregunta -- que es la PARADA del lote 17 y el L22-l. */
+function medAreaCorregir(campo) {
+  const m = String(campo || '').slice(5);
+  if (!_MED_EST_AREA.filter(x => x.m === m).length) return;
+  const id = (typeof _medAppCampo === 'function') ? _medAppCampo(campo) : null;
+  let b = null;
+  try { b = (id && typeof _labRango === 'function') ? _labRango(id) : null; } catch (e) { b = null; }
+  let act = null;
+  try { act = _medAreaDeEst(m); } catch (e) {}
+  pedirProp('Valor en cm² para ' + _medAreaNom(m),
+            (b ? 'Entre ' + b[0] + ' y ' + b[1] + ' cm².' : ''),
+            act == null ? '' : String(act))
+    .then(txt => _medAreaCorregirAplicar(m, txt, b));
+}
+window.medAreaCorregir = medAreaCorregir;
+
+function _medAreaCorregirAplicar(m, txt, b) {
+  if (txt === null) return;
+  const t = String(txt).trim().replace(',', '.');
+  if (t === '') { _medAreaBorrarEst(m); return; }
+  const v = Number(t);
+  if (!isFinite(v) || v <= 0 || (b && (v < b[0] || v > b[1]))) {
+    if (typeof toast === 'function') {
+      toast(b ? ('«' + t + '» está fuera de lo posible para ' + _medAreaNom(m) +
+                 ' (' + b[0] + '–' + b[1] + ' cm²). No se guardó.')
+              : 'Ese valor no es un número. No se guardó.');
+    }
+    return;
+  }
+  /* /!\ `pts` VA COMO LISTA VACIA Y NO COMO `null`: el pintor hace `if (!a.pts.length) return;`,
+     asi que con `null` tiraria un TypeError en medio del dibujo de la imagen. Con la lista vacia
+     no se dibuja ningun contorno, que es lo correcto -- este numero no tiene uno. */
+  _medAreaBorrarEst(m, true);
+  _medAreas.push(_medSello({ pts: [], cm2: v, est: m, manual: true,
+                             loop: null, cuadro: null }));
+  try { _medPintar(); } catch (e) {}
+  try { _medEstado(); } catch (e) {}
+}
+
+/* La ✕ de una fila de Area. Borra los contornos de ESA estructura y nada mas.
+   /!\ PREGUNTA, y es la misma decision que el lote 25 tomo para el tacho del volumen de la AI:
+   lo que se va puede ser un CONTORNO trazado a mano, que es irreversible y cuesta mucho mas que
+   un numero tipeado. Las ✕ de los dos cajones no preguntan porque ahi lo que se borra es un
+   numero. Falla hacia preguntar. */
+function medAreaBorrarFila(campo) {
+  const m = String(campo || '').slice(5);
+  if (!_MED_EST_AREA.filter(x => x.m === m).length) return;
+  let v = null;
+  try { v = _medAreaDeEst(m); } catch (e) {}
+  if (v == null) return;
+  const nom = _medAreaNom(m);
+  return preguntaProp('¿Borrar ' + nom + '?',
+    ['Se borra el contorno de esta estructura y su valor de ' + Number(v).toFixed(2) + ' cm².',
+     'El campo del informe NO se toca.'], 'Borrar')
+    .then(function (si) {
+      if (!si) return;
+      _medAreaBorrarEst(m);
+    });
+}
+window.medAreaBorrarFila = medAreaBorrarFila;
+
+/* El borrado en si, sin preguntar: lo usan la ✕ -- despues de su pregunta -- y la escritura a
+   mano, que reemplaza lo que haya. Un solo lugar que sabe QUE se va. */
+function _medAreaBorrarEst(m, callado) {
+  try {
+    _medAreas = (_medAreas || []).filter(function (a) { return !(a && a.est === m); });
+  } catch (e) {}
+  if (!callado) {
+    try { _medPintar(); } catch (e) {}
+    try { _medEstado(); } catch (e) {}
+  }
+}
+
 /* El rotulo de la segunda fila cambia con el modo: en 2D se elige QUE se mide y en Doppler se
    elige CON QUE se mide. Decirle «Que medir» a una fila de herramientas de trazado seria
    mentirle al medico sobre lo que esta eligiendo. */
@@ -151703,8 +151785,14 @@ function _medTablaHTML(filas, pfx, destino, sueltas) {
            asi que con el campo del informe cargado y la fila vacia caerian en `solo-app`, que es
            VERDE y cuyo toque BORRA el campo: el medico abriria el visor, veria un verde al lado
            de un guion y el primer toque le sacaria el area del informe. Las filas de los dos
-           cajones si se ceban, asi que no pasan por aca. */
-        ((_cir && (f[3] != null || f[1] != null)) ? _medCircHTML(_cir, f[1]) : '') + esc(f[0]) + '</td>' +
+           cajones si se ceban, asi que no pasan por aca.
+           /!\ LOTE 28 - TAREA 4 - Y `f[11]` ES ESA MISMA GUARDA PARA UNA FILA QUE **SI** TIENE
+           `f[3]`. Las cuatro areas pasan a tener campo propio -- de ahi salen el numero que se
+           toca para escribirlo a mano y la ✕ -- asi que la condicion de arriba las dejaria con
+           circulo estando VACIAS, que es exactamente el defecto que esa nota describe. Lo que
+           decide no es «tiene campo» sino «se puede cebar desde la app», y un area no se puede:
+           reconstruirla sin su contorno es inventarla. */
+        ((_cir && (f[1] != null || (f[3] != null && !f[11]))) ? _medCircHTML(_cir, f[1]) : '') + esc(f[0]) + '</td>' +
       /* ⚠️ `white-space` PASA A `normal` CUANDO HAY NOTA: con `nowrap` la linea «en la app: 20»
          no puede caer debajo del numero y ensancha la celda, que es `table-layout:fixed` — o sea
          que el numero se recorta en silencio. Sin nota se queda como estaba. */
@@ -151728,7 +151816,7 @@ function _medTablaHTML(filas, pfx, destino, sueltas) {
            dos-. */
         const nota = (f[10] != null && f[10] !== '')
           ? ((typeof _medCircNotaHTML === 'function') ? _medCircNotaHTML(f[10]) : '')
-          : ((_cir && (f[3] != null || f[1] != null)) ? _medCircNota(_cir, f[1]) : '');
+          : ((_cir && (f[1] != null || (f[3] != null && !f[11]))) ? _medCircNota(_cir, f[1]) : '');
         /* LOTE 19 - TAREA 5: con un valor de TEXTO las dos celdas de la derecha son UNA, para
            que el texto entre completo. Con un numero quedan las dos de siempre, intactas. */
         if (!_esNum) {
@@ -162147,11 +162235,29 @@ function _medEstado() {
        una fila medida, y su circulo nace ROJO porque todavia no esta en el informe. */
     _MED_EST_AREA.forEach(S => {
       const v2 = porEst[S.m];
-      if (v2 == null) return;
+      /* ══ LOTE 28 - TAREA 4 — LA FILA APARECE AL TOCAR SU BOTON, SIN ESPERAR A MEDIR ════════
+         /!\ ESTO NO REPONE LA TABLA VACIA QUE EL LOTE 25 SACO, y la diferencia es el denominador:
+         ese lote quitaba las CUATRO filas con un guion cada una -- una tabla que promete cuatro
+         valores que nadie midio -- y lo que entra hoy es UNA sola, la de la estructura que el
+         medico acaba de elegir, que es donde va a caer su proximo contorno. Es el pedido literal:
+         «Area AI, Area AD, VD diastole y VD sistole deben mostrar su fila inmediatamente al tocar
+         el boton, sin esperar a medir».
+         Las que YA tienen valor siguen saliendo siempre, elegidas o no. */
+      if (v2 == null && _medAreaEst !== S.m) return;
       /* LOTE 25 - TAREA 5: los decimales salen del MISMO dueño que el circulo consulta, asi que
          lo que la celda muestra y lo que se escribe al informe no pueden separarse. */
-      fil.push([S.nom, v2.toFixed((typeof _medDecDe === 'function') ? _medDecDe('area.' + S.m) : 2),
-                'cm²', null, false, null, null, 'medida', null, 'area.' + S.m]);
+      /* ══ LOTE 28 - TAREA 4 — CAMPO PROPIO, PARA QUE LA FILA SEA COMO TODAS LAS DEMAS ═══════
+         `f[3]` pasa de `null` a `'area.<m>'`, y eso le da las dos cosas que el pedido pide: el
+         NUMERO se toca y abre la escritura a mano -- el mismo camino `-corr` que usan las otras
+         treinta y tres filas del visor -- y aparece la ✕, que es la TAREA 6.
+         /!\ `f[4]` SIGUE EN FALSO: estas filas no llevan «Medir» porque el gesto de Area ya queda
+         armado al tocar la estructura (TAREA 5), asi que un «Medir» ahi seria un boton que repite
+         una decision ya tomada. La etiqueta «medida» de la celda de acciones se conserva.
+         /!\ `f[11]` EN VERDADERO: sin valor medido no se dibuja el circulo. Ver la nota de
+         `_medTablaHTML` -- un verde al lado de un guion, cuyo toque BORRA el campo del informe. */
+      fil.push([S.nom, v2 == null ? null
+                  : v2.toFixed((typeof _medDecDe === 'function') ? _medDecDe('area.' + S.m) : 2),
+                'cm²', 'area.' + S.m, false, null, 0, 'medida', null, 'area.' + S.m, null, true]);
     });
     /* ⚠️ MEDIR-3 — LA FILA DEL FAC NO SE DIBUJA HASTA TENER LAS DOS AREAS, que es el pedido
        literal: un FAC a partir de una sola area no existe, y un «—» en su lugar invita a leerlo
@@ -162258,6 +162364,16 @@ function _medEstado() {
       medVtiAsignar(parseInt(b2.getAttribute('data-vti-i'), 10), b2.getAttribute('data-vti-rol'))));
     _bp.querySelectorAll('[data-vti-diam]').forEach(b2 => _on(b2, () =>
       medVtiDiametro(b2.getAttribute('data-vti-diam'))));
+    /* ══ LOTE 28 - TAREA 4 — EL NUMERO Y LA ✕ DE LAS FILAS DE AREA ═══════════════════════════
+       Van por el MISMO camino que los controles del VTI: `data-*` y un oyente puesto en cada
+       repintado, atado a SU vista con `_on`. La tabla de areas vive en el panel guia, que se
+       reescribe entero en cada `_medEstado`, asi que un oyente puesto sobre el boton se va con
+       el nodo viejo y no hay fuga posible.
+       El prefijo de la tabla es `areas`, que es el que `_medTablaHTML` recibe ahi. */
+    _bp.querySelectorAll('[data-areas-corr]').forEach(b2 => _on(b2, () =>
+      medAreaCorregir(b2.getAttribute('data-areas-corr'))));
+    _bp.querySelectorAll('[data-areas-borrar]').forEach(b2 => _on(b2, () =>
+      medAreaBorrarFila(b2.getAttribute('data-areas-borrar'))));
   }
   _on(_medEl('cine-vti-cargar'), medVtiCargar);
   /* Miniaturas y botones de vista: por `data-*` y listener delegado, NUNCA con el valor
@@ -168853,6 +168969,12 @@ function _d2CorregirAplicar(campo, txt) {
   if (txt === null) return;
   const r = _d2Ref(campo);
   if (!r) return;
+  /* /!\ LOTE 28 - TAREA 4 - ESTA LINEA FALTABA Y EL MENSAJE DE ERROR NUNCA SALIA. El `toast` de
+     abajo lee `b` -- la banda -- y `b` se declaraba en `d2Corregir`, no aca: con un valor fuera
+     de banda la funcion tiraba un ReferenceError en vez de decir por que no se guardo, asi que
+     el medico tipeaba un numero imposible y la pantalla se quedaba muda. Encontrado al copiar
+     este camino para las filas de Area. El valor NO se guardaba ni antes ni ahora. */
+  const b = _d2Banda(campo);
   const t = String(txt).trim().replace(',', '.');
   if (t === '') { _d2Poner(campo, null); _d2BorrarOrigen(campo); _d2Render(); return; }
   const v = _d2Normalizar(campo, t);
@@ -193839,8 +193961,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261208-1902';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796767358647;                 /* eco-build-ms */
+const ECO_BUILD    = '20261208-1914';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796768065127;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -193926,7 +194048,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261208-1902</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261208-1914</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
