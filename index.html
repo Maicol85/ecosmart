@@ -167700,12 +167700,32 @@ function _dopGrupoAbiertoEnAlguna() {
     return typeof _medGrupoAbierto === 'function' && _medGrupoAbierto() === 'dop';
   } catch (e) { return false; }
 }
-/* P13 (1g) — y lo mismo para el cajon Doppler, por el mismo motivo y con el mismo criterio: un
-   cajon con valores no desaparece porque el medico cambie de herramienta. Ver `_d2Visible`. */
+/* == LOTE 28 - TAREA 2 - CADA TABLA VIVE SOLO EN SU BOTON =====================================
+   /!\ LAPIDA DE P13 (1g) PARA ESTE CAJON. Decia: «un cajon con valores no desaparece porque el
+   medico cambie de herramienta», y el respaldo era `_dopHayValores()`. Es lo que el medico
+   reporto como cuatro defectos distintos, y la causa era UNA: la visibilidad dependia de que
+   algun CAMPO tuviera un valor, no del boton activo.
+   Medido antes de tocar (`scripts/_probe_l28_t2_cuerpo.js`, Chrome del sistema a 1190 px) con una
+   distancia de VCI sembrada y la tricuspide abierta:
+     · Distancia -> VCI ....... el cajon Doppler seguia a la vista con las OCHO filas de la
+       tricuspide, porque `tri.vciDiam` es un ALIAS de `vci_diam` y medir el diametro de la cava
+       ponia `_dopHayValores()` en verdadero.
+     · Area / Volumen AI / Simpson ... el cajon 2D seguia a la vista con la tabla de Aorta
+       (siete filas) o la de VCI pegada debajo.
+     · Velocidad -> Pulmonar ...... abajo salia la fila «VCI» del cajon 2D.
+   Hoy la pregunta es UNA y es la del boton: el cajon Doppler se ve con el grupo «Doppler / M»
+   abierto en alguna vista, y nada mas. ESCONDER NO ES LIMPIAR: `_dop` es estado de modulo, asi
+   que al volver al boton la tabla reaparece con sus datos -- lo que el pedido pide con esas
+   palabras.
+   /!\ Y LA FILA UNICA DE ACCIONES VIAJA CON LOS CAJONES, que es la consecuencia declarada
+   (L28-b): «Guardar en biblioteca» y «Limpiar» viven DENTRO de uno de los dos cajones y actuan
+   sobre lo medido en ellos -- `medGuardarMedidas` llama a `dopGuardarBiblioteca` y a
+   `d2GuardarBiblioteca`, y a nada mas -- asi que con Area, Volumen AI, Simpson o Deformacion
+   activos ya no se ven. No se pierde nada: con cualquier herramienta de un cajon vuelven, y lo
+   que guardan no incluye las areas ni el Simpson, que tienen su propio camino. */
 function _dopVisible() {
   if (!_dopHayVisor()) return false;
-  if (_dopGrupoAbiertoEnAlguna()) return true;
-  try { return (typeof _dopHayValores === 'function') ? _dopHayValores() : false; } catch (e) { return false; }
+  return _dopGrupoAbiertoEnAlguna();
 }
 
 /* ══ MEDIR-3 — LOS TEXTOS DEL GLOBO ⓘ DEL CAJON DOPPLER (punto A4) ═══════════════════════════
@@ -169012,21 +169032,22 @@ function _d2HerrEnAlguna() {
     return typeof _medHerr !== 'undefined' && _medHerr === 'dist';
   } catch (e) { return false; }
 }
-/* ══ P13 (1g) — LA TABLA NO SE ESCONDE MIENTRAS SE MIDE ══════════════════════════════════════
-   Orden del medico: «la tabla de medidas queda fija junto a su visor: no se esconde mientras se
-   mide (solo marca la fila que se esta midiendo)». Hasta P12 este cajon aparecia unicamente con
-   la herramienta Distancia activa en alguna vista, asi que pasar a Velocidad para medir un VTI
-   se llevaba de pantalla el TAPSE recien medido: el numero seguia guardado y el medico no tenia
-   forma de verlo sin volver a Distancia.
-   Desde esta tanda, un cajon CON VALORES se queda a la vista con cualquier herramienta. La fila
-   que se esta midiendo se distingue por su marca, que `_medTablaHTML` ya pinta con el `destino`.
+/* ══ LOTE 28 - TAREA 2 — LA TABLA DE DISTANCIAS VUELVE A VIVIR SOLO EN SU BOTON ══════════════
+   /!\ LAPIDA DE P13 (1g). Decia: «un cajon CON VALORES se queda a la vista con cualquier
+   herramienta», y era la orden del medico del 22/11. La del 08/12 es la contraria y la dio
+   despues de usar el visor: «cada tabla existe solo en el boton/estructura que le corresponde.
+   Al cambiar de boton, la tabla anterior se oculta pero sus datos se conservan». Lo que ese
+   respaldo producia esta medido en la nota de `_dopVisible`: la tabla de Aorta quedaba pegada
+   debajo de Area, de Volumen AI y de Simpson, y la fila «VCI» debajo de la Velocidad pulmonar.
+   El motivo que P13 daba -- «pasar a Velocidad se llevaba de pantalla el TAPSE recien medido» --
+   sigue siendo cierto y hoy es el precio aceptado: el dato NO se pierde, porque esconder no es
+   limpiar, y vuelve a la vista apretando Distancia.
    ⚠️ EL MODO MINIMO SIGUE MANDANDO: la regla `#cine-ov.cine-min #d2-cajon` de la hoja lo esconde
    con la medicion apagada, asi que el visor sigue abriendo limpio. Esto decide que pasa DENTRO
    del modo de medicion, que es lo que la orden acota. */
 function _d2Visible() {
   if (typeof _dopHayVisor !== 'function' || !_dopHayVisor()) return false;
-  if (_d2HerrEnAlguna()) return true;
-  try { return _d2HayValores(); } catch (e) { return false; }
+  return _d2HerrEnAlguna();
 }
 window._d2Visible = _d2Visible;
 
@@ -193772,8 +193793,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261207-0740';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796640027991;                 /* eco-build-ms */
+const ECO_BUILD    = '20261208-1851';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796766718871;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -193859,7 +193880,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261207-0740</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261208-1851</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
