@@ -178345,6 +178345,78 @@ caso('TC-1155', 'Lote 28 (TAREA 6): un solo icono de borrado por fila en todo el
   })();
 `);
 
+caso('TC-1156', 'Lote 28 (TAREA 7): el FAC del VD es una fila CALCULADA que aparece solo con las dos areas -- con una sola no se dibuja, con las dos sale sin Medir, sin ✕ y sin circulo, y el numero es el de la cuenta que la app ya tiene (_medFacVD), no una formula nueva', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const lim = x => __t.l25Lim(x);
+    const tOrig = window.toast, pOrig = window.prompt, cOrig = window.confirm;
+    window.toast = () => {};
+    try {
+      const d = await __t.l25Visor();
+      ex.push(['DENOMINADOR: el visor abrio con la medicion prendida', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const P = d.pfx;
+      const toc = async (id) => { const b = g(P + id); if (b) b.click();
+        await __t.l25Esp(300); return !!b; };
+      const barra = () => g(P + 'cine-med-barra');
+      const filaDe = (nom) => { const b = barra(); if (!b) return null; let o = null;
+        b.querySelectorAll('table.med-tabla tbody tr').forEach(tr => {
+          if (String(tr.textContent || '').indexOf(nom) >= 0) o = tr; });
+        return o; };
+      const leerFila = (nom) => { const tr = filaDe(nom); if (!tr) return null;
+        return { txt: lim(tr.textContent),
+          circ: tr.querySelectorAll('[data-med-circ]').length,
+          corr: tr.querySelectorAll('[data-areas-corr]').length,
+          borrar: tr.querySelectorAll('[data-areas-borrar]').length,
+          medir: Array.prototype.filter.call(tr.querySelectorAll('button'),
+            x => /Medir/.test(x.textContent || '')).length }; };
+      const pie = () => { const b = barra(); if (!b) return null; let o = null;
+        b.querySelectorAll('div').forEach(x => { const t = lim(x.textContent);
+          if (t.indexOf('Medir no escribe nada') >= 0) o = t; });
+        return o; };
+
+      await toc('cine-med-area');
+      await toc('cine-est-area-vdd');
+      await __t.l25Trazar(P, __t.l25Tri(160, 200));
+      await __t.l25Esp(360);
+      const aD = (function () { try { return _medAreaDeEst('vdd'); } catch (e) { return null; } })();
+      ex.push(['DENOMINADOR: el area telediastolica quedo medida', aD != null, 'vdd=' + aD]);
+      ex.push(['(A1) con UNA sola area el FAC no se dibuja: un FAC de una area no existe',
+        !filaDe('FAC VD'), 'fila=' + !!filaDe('FAC VD')]);
+      await toc('cine-est-area-vds');
+      await __t.l25Trazar(P, __t.l25Tri(120, 150));
+      await __t.l25Esp(380);
+      const aS = (function () { try { return _medAreaDeEst('vds'); } catch (e) { return null; } })();
+      const fF = leerFila('FAC VD');
+      ex.push(['DENOMINADOR: la telesistolica tambien, y es MENOR que la diastolica',
+        aS != null && aD != null && aS < aD, 'vdd=' + aD + ' vds=' + aS]);
+      ex.push(['(A2) con las DOS aparece la fila del FAC',
+        !!fF && fF.txt.indexOf('FAC VD') === 0, fF ? fF.txt : 'SIN FILA']);
+      ex.push(['(A3) y es CALCULADA: sin Medir, sin ✕ y sin circulo',
+        !!fF && fF.medir === 0 && fF.borrar === 0 && fF.circ === 0 &&
+        fF.txt.indexOf('calculada') > 0,
+        fF ? ('medir=' + fF.medir + ' x=' + fF.borrar + ' circ=' + fF.circ) : 'SIN FILA']);
+      const esp0 = (function () { try { const f = _medFacVD(aD, aS);
+        return f ? f.fac.toFixed(0) : null; } catch (e) { return 'ERR'; } })();
+      ex.push(['(A4) el numero es el de la cuenta que la app ya tiene, sin formula nueva',
+        esp0 != null && !!fF && fF.txt.indexOf(esp0) > 0, 'esperado=' + esp0 +
+        ' fila=' + (fF ? fF.txt : 'SIN')]);
+      /* CONTROL: borrando una de las dos el FAC se va */
+      window.confirm = () => true;
+      const fv = filaDe('Área VD telesistólica');
+      const bxv = fv ? fv.querySelector('[data-areas-borrar]') : null;
+      if (bxv) { bxv.click(); await __t.l25Esp(560); }
+      ex.push(['(B1) CONTROL: al borrar una de las dos areas el FAC desaparece',
+        !filaDe('FAC VD'), 'fila=' + !!filaDe('FAC VD')]);
+
+    } finally {
+      window.toast = tOrig; window.prompt = pOrig; window.confirm = cOrig;
+      try { cineDescartar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
 caso('TC-1141', 'Lote 25 (TAREA 5): a la app pasa el numero que el visor MUESTRA -- ninguna fila de los dos cajones muestra distinto de lo que su circulo escribe, los decimales salen de un solo dueno derivado de los armadores, tocar un circulo rojo deja el campo con el numero mostrado y el circulo VERDE, y las OCHO filas de cero decimales -siete tiempos en ms y la velocidad de aliasing- escriben el entero que muestran', `
   return (async () => {
     const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
