@@ -150174,6 +150174,34 @@ function _medAreaDeEst(est, pfxSoloAporte) {
 }
 window._medAreaDeEst = _medAreaDeEst;
 
+/* == LOTE 28 - TAREA 4 (ajuste del medico, 08/12) - HAY VALOR DE ESTA ESTRUCTURA EN ALGUNA VISTA?
+   Decision del medico, textual: «mientras no haya valor, que salga en las dos vistas. En cuanto
+   haya un valor en una vista, la fila vacia de la otra vista desaparece (es un solo dato y no debe
+   invitar a pisarlo)».
+   /!\ LEE `V.medAreas` DIRECTO Y NO ENTRA POR `_vCon`, que es el patron que `_simpDestino` ya
+   dejo escrito: esta funcion la llama el PINTOR, que a su vez corre dentro de un `_vCon`, y
+   reentrar ahi para leer un array seria cambiar `_V` en medio de un repintado. `_medAreas` es un
+   accesor sobre `_V`, asi que el array de cada vista es `V.medAreas`.
+   /!\ Y EL APORTE DEL TRAZO DEL VOLUMEN DE LA AI CUENTA, porque es GLOBAL -- `_aivUbicar` recorre
+   todas las vistas-: sin esta mitad, con el volumen trazado en una vista la otra seguiria
+   ofreciendo una fila vacia de la AI sobre un dato que ya existe.
+   /!\ FALLA HACIA MOSTRAR: si algo lanza devuelve falso, o sea la conducta de la TAREA 4 sin el
+   ajuste -- la fila vacia sale-. Esconder una fila por un error seria peor. */
+function _medAreaEnAlgunaVista(est) {
+  try {
+    if (typeof _vTodas === 'function' && _vTodas().some(function (V) {
+      return V && (V.medAreas || []).some(function (a) {
+        return a && a.est === est && a.cm2 != null; });
+    })) return true;
+  } catch (e) {}
+  if (est !== _MED_EST_AI) return false;
+  try {
+    const u = (typeof _aivUbicar === 'function') ? _aivUbicar('a4c') : null;
+    return !!(u && u.t);
+  } catch (e) { return false; }
+}
+window._medAreaEnAlgunaVista = _medAreaEnAlgunaVista;
+
 /* ⚠️ LA CUENTA ES UNA FUNCION PURA Y EXPUESTA, no una expresion dentro del pintor: asi el caso
    la prueba con valores conocidos —y prueba el borde de la sistolica mayor que la diastolica—
    sin tener que trazar dos contornos con el mouse. Devuelve `null` cuando falta un area, que es
@@ -162256,6 +162284,12 @@ function _medEstado() {
        circulo». No lleva `f[9]`, asi que su celda no cambia en nada. */
     const _aD = porEst[_MED_EST_VD_D], _aS = porEst[_MED_EST_VD_S];
     const fil = [];
+    /* ══ LOTE 28 - TAREA 5 (ajuste del medico, 08/12) ══════════════════════════════════════
+       `_medAreaEst` es GLOBAL, asi que el aviso «Midiendo para ...» aparecia en las DOS columnas
+       -- lo destapo TC-1144 (D1), que lo encontro en el texto de la barra de la vista B-. Sigue
+       la MISMA regla que la fila: se dibuja donde la fila de la estructura elegida existe, y
+       nada mas. Asi el aviso no puede prometer un destino en una columna donde la fila no esta. */
+    let _areaElegidaAqui = false;
     /* ══ LOTE 25 - TAREA 2 - LA TABLA VACIA DE ENTRADA SE VA ═════════════════════════════════
        /!\ EMPUJABA LAS CUATRO FILAS SIEMPRE, con un guion por valor. Medido antes de tocar: al
        elegir la herramienta Area y sin medir nada, la tabla salia con «Area de AI —», «Area de AD
@@ -162276,7 +162310,17 @@ function _medEstado() {
          «Area AI, Area AD, VD diastole y VD sistole deben mostrar su fila inmediatamente al tocar
          el boton, sin esperar a medir».
          Las que YA tienen valor siguen saliendo siempre, elegidas o no. */
-      if (v2 == null && _medAreaEst !== S.m) return;
+      /* ══ LOTE 28 - TAREA 4 (ajuste del medico, 08/12) ══════════════════════════════════════
+         La fila VACIA sale solo si su estructura esta elegida Y NINGUNA vista tiene ya su valor.
+         Con una sola vista no cambia nada -- ahi, si hay valor, `v2` no es nulo y la fila sale con
+         el numero-; lo que cierra es el caso de DOS vistas, donde `_medAreaEst` es GLOBAL y la
+         fila vacia aparecia tambien en la columna de la vista que no midio, invitando a escribir
+         a mano sobre un dato que ya existe en la otra. Restituye el invariante del lote 26
+         (TAREA 3) y es lo que TC-1144 (D1) mide. */
+      if (v2 == null && (_medAreaEst !== S.m ||
+          ((typeof _medAreaEnAlgunaVista === 'function') && _medAreaEnAlgunaVista(S.m)))) return;
+      /* La estructura ELEGIDA tiene fila en ESTA vista: de eso cuelga el aviso de abajo. */
+      if (_medAreaEst === S.m) _areaElegidaAqui = true;
       /* LOTE 25 - TAREA 5: los decimales salen del MISMO dueño que el circulo consulta, asi que
          lo que la celda muestra y lo que se escribe al informe no pueden separarse. */
       /* ══ LOTE 28 - TAREA 4 — CAMPO PROPIO, PARA QUE LA FILA SEA COMO TODAS LAS DEMAS ═══════
@@ -162329,7 +162373,7 @@ function _medEstado() {
          el proximo contorno iba a la AI era el boton encendido en la barra lateral. Se escribe con
          las MISMAS palabras que el de los dos cajones -- «Midiendo para X -- la proxima ... cae
          ahi» -- para que no haya dos formas de decir lo mismo. */
-      (_medAreaEst
+      ((_medAreaEst && _areaElegidaAqui)
         ? '<div style="margin-top:6px;font-size:11px;color:var(--accent2);">Midiendo para <b>' +
           escHtml(_medAreaNom(_medAreaEst)) + '</b> — el próximo contorno cae ahí.</div>'
         : '') +
@@ -194073,8 +194117,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261208-1920';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796768400566;                 /* eco-build-ms */
+const ECO_BUILD    = '20261208-2020';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796772041946;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -194160,7 +194204,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261208-1920</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261208-2020</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

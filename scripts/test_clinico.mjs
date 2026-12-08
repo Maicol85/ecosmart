@@ -758,6 +758,28 @@ const PRELUDIO = `
        DEVUELVEN la herramienta que habia, para que el caso siga leyendo el cajon que estaba
        leyendo. Sin eso, la TAREA 2 de este mismo lote esconde el cajon Doppler en cuanto la
        herramienta pasa a Distancia. */
+    /* == LOTE 28 - ABRIR UNA ESTRUCTURA DE VERDAD, NO «ASEGURARLA» ==========================
+       d2Modo y dopModo ALTERNAN, y el modo que deja el caso anterior VIAJA: _d2Limpiar conserva
+       modo a proposito. Un bucle que corta cuando el modo YA es el pedido no aprieta nada -- y
+       entonces d2Modo no corre, que es de donde sale el auto-armado de la TAREA 5.
+       Estos dos CIERRAN lo que haya abierto y abren el pedido, asi que la funcion corre siempre.
+       Lo pagaron TC-1151 y TC-1154, los dos pasando 1/1 aislados y rojos en su lote. */
+    async l28AbrirD2(pfx, m) {
+      const cl = async (k) => { const b = document.getElementById(pfx + 'cine-est-' + k);
+        if (b) b.click(); await this.l25Esp(280); };
+      let a = null; try { a = _d2Estado().modo; } catch (e) {}
+      if (a) await cl(a);
+      await cl(m);
+      try { return _d2Estado().modo; } catch (e) { return null; }
+    },
+    async l28AbrirDop(pfx, m) {
+      const cl = async (k) => { const b = document.getElementById(pfx + 'cine-est-' + k);
+        if (b) b.click(); await this.l25Esp(280); };
+      let a = null; try { a = _dopEstado().modo; } catch (e) {}
+      if (a) await cl(a);
+      await cl(m);
+      try { return _dopEstado().modo; } catch (e) { return null; }
+    },
     async l28ColapsoIr() {
       let herr0 = null;
       try { herr0 = _vCon(_vistaA, () => _medHerr); } catch (e) {}
@@ -145007,13 +145029,15 @@ caso('TC-887', 'MEDIR-3 bloques A1 y A2: la imagen gana ancho y alto y el negro 
       ['(A7) DENOMINADOR: el VI muestra su DDVI en 52',     R.c_vi52 === true, R.c_vi52],
       ['(A7) al cambiar de estructura, la anterior se va',  R.c_anteriorDesaparece === true, R.c_rotsVci],
       ['(A7) y al volver REAPARECE con su valor',           R.c_restaura === true, R.c_valVuelta],
-      /* ⚠️ INVERTIDO EN P13 (1g): por orden del medico, «la tabla de medidas queda fija junto a
-         su visor: no se esconde mientras se mide». Un cajon CON VALORES se queda a la vista con
-         cualquier herramienta — antes pasar a Velocidad para medir un VTI se llevaba de pantalla
-         el TAPSE recien medido. La condicion exigia que se ocultara; hoy exige lo contrario, asi
-         que falla por los dos lados. */
-      ['(A7) P13 1g: pasando a Doppler el cajon 2D SIGUE a la vista con su valor',
-                                                           R.c_ocultoEnDop === false, R.c_ocultoEnDop],
+      /* ⚠️ INVERTIDA DOS VECES, Y LA SEGUNDA LA DEVUELVE A SU FORMA ORIGINAL. P13 (1g) la habia
+         dado vuelta por orden del medico —«la tabla de medidas queda fija junto a su visor: no se
+         esconde mientras se mide»— y la orden del 08/12 (lote 28, TAREA 2) revierte esa decision
+         con estas palabras: «cada tabla existe solo en el boton que le corresponde. Al cambiar de
+         boton, la tabla anterior se oculta pero sus datos se conservan».
+         Lo que P13 protegia -- que el TAPSE recien medido no se pierda -- sigue valiendo y se
+         mide en la condicion de abajo, que no se toco: el dato vuelve puesto. */
+      ['(A7) pasando a Doppler el cajon 2D se OCULTA (lote 28, TAREA 2)',
+                                                           R.c_ocultoEnDop === true, R.c_ocultoEnDop],
       ['(A7) y al volver trae el valor puesto',             R.c_vuelveConValor === true, R.c_vuelveConValor]
     ] };
   })();
@@ -145657,7 +145681,15 @@ caso('TC-891', 'MEDIR-3 bloque D: el VD entra al gesto de Area en sus dos fases 
       R.c_fac40 = !!ff && ff.v.indexOf('40') >= 0 && ff.v.indexOf('%') >= 0;
       R.c_facSinBotones = !!ff && ff.nbot === 0 && ff.it === true && ff.acc === 'calculada';
       /* Las dos areas NO son «calculada»: las midio el medico. */
-      R.c_areasSonMedidas = !!fd && !!fs && fd.acc === 'medida' && fs.acc === 'medida' && fd.nbot === 0;
+      /* ADAPTADO EN EL LOTE 28 (TAREA 4). La etiqueta de la celda de acciones -- f[7] -- SOLO se
+         dibuja en la rama CALCULADA, y desde esa tarea estas filas tienen campo propio, asi que
+         ya no son calculadas y la palabra «medida» no se emite. DECISION DEL MEDICO del 08/12:
+         «la palabra medida no se repone; las filas de Area quedan con el mismo formato que todas
+         las demas». Lo que esta condicion protegia sigue valiendo y es lo que se mide: que NO
+         digan «calculada» -- afirmar que la app las deriva de otra cosa cuando el medico las
+         trazo a mano -- y que ninguna ofrezca «Medir». */
+      R.c_areasSonMedidas = !!fd && !!fs && fd.acc !== 'calculada' && fs.acc !== 'calculada' &&
+                            fd.acc.indexOf('Medir') < 0 && fs.acc.indexOf('Medir') < 0;
       /* NO ESCRIBE NADA: el censo entero, idéntico. */
       R.c_censoIgual = censo() === antes;
       R.c_facCampoVacio = ((document.getElementById('vd_fac') || {}).value || '') === '';
@@ -148474,7 +148506,11 @@ caso('TC-908', 'MEDIR-6 A3: el diametro de la VCI medido en el cajon 2D llena la
          condiciones de abajo pasan sobre un cajon vacio. */
       R.tablaDibujada = cj0 ? (cj0.innerHTML.indexOf('Diam VCI') >= 0) : null;
       R.antesFilaGuion = cj0 ? (filaDe(cj0.innerHTML, 'Diam VCI').indexOf('18.0') < 0) : null;
-      R.antesSinPmAD = cj0 ? (cj0.innerHTML.indexOf('PmAD') < 0) : null;
+      /* ADAPTADO EN EL LOTE 28 (TAREA 3): buscaba la CADENA 'PmAD' en todo el cajon, y la NOTA
+         que esa tarea agrega -- «Falta el colapso de la VCI para estimar la PmAD» / «PmAD
+         estimada con colapso ...» -- la contiene siempre. Lo que el denominador quiere decir es
+         que no hay FILA de PmAD todavia, asi que busca la fila por su rotulo. Queda mas preciso. */
+      R.antesSinPmAD = cj0 ? (cj0.innerHTML.indexOf('PmAD (VCI') < 0) : null;
 
       /* ⚠️ LA PmAD PIDE LOS DOS INSUMOS, Y LA PRIMERA VERSION DE ESTE CASO SOLO DABA UNO:
          pmadEstimar(diam, col) devuelve null sin el colapso, asi que la fila no salia y el rojo
@@ -162241,7 +162277,20 @@ caso('TC-1023', 'P13 (1a a 1i): el visor arranca con «+ Vista» y «Cerrar» ar
       ['(1g) DENOMINADOR: la tabla tiene un valor medido',      R.g_habiaValor === true, _d2Valor('vd.tapse')],
       ['(1g) la tabla NO salta de columna al medir en la otra', R.g_noSalto === true,
                                                                R.g_padreTrasMedirEnA + ' -> ' + R.g_padreTrasMedirEnB],
-      ['(1g) y con valores no se esconde al pasar a Doppler',   R.g_sigueConValores === true, R.g_sigueConValores],
+      /* ADAPTADA EN EL LOTE 28 (TAREA 2) Y VUELVE A SU FORMA ORIGINAL: la orden del 08/12
+         revierte P13 (1g) -- «cada tabla existe solo en el boton que le corresponde. Al cambiar
+         de boton, la tabla anterior se oculta pero sus datos se conservan». Asi que con las dos
+         vistas en Velocidad el cajon 2D se ESCONDE, y lo que hay que exigir es ademas que el dato
+         NO se haya perdido, que es la mitad que P13 protegia y que sigue valiendo. */
+      /* /!\ EL DATO SE LEE DE LA FOTO QUE EL CASO YA TOMA -- R.g_habiaValor -- Y NO EN EL MOMENTO
+         DE REPORTAR: este bloque corre al final, cuando el caso ya cerro vistas y el visor, asi
+         que releer el valor ahi daba null sobre un producto correcto. La foto se toma en el MISMO
+         instante que R.g_sigueConValores, que es el instante que la condicion describe. */
+      ['(1g) al pasar a Doppler el cajon 2D se esconde Y el dato se conserva',
+                                                               R.g_sigueConValores === false &&
+                                                               R.g_habiaValor === true,
+                                                               'visible=' + R.g_sigueConValores +
+                                                               ' habiaValor=' + R.g_habiaValor],
       ['(1c) cerrando la IZQUIERDA, la que queda pasa a ser A', R.c_trasCerrarLaIzquierda === 'Vista A',
                                                                R.c_trasCerrarLaIzquierda],
       ['(1c) DENOMINADOR: quedo una sola vista',                R.c_quedaUna === true, R.c_quedaUna],
@@ -174565,9 +174614,16 @@ caso('TC-1121', 'Lote 22 (TAREA 3): los pares que el medico declaro -- un circul
       const cPul = circs();
       ex.push(['(C6) pulmonar: TAP y las dos velocidades de la insuficiencia',
         ['pul.tap','pul.vmaxIp','pul.vmaxIpTd'].every(k => cPul.indexOf(k) >= 0), 'circ=' + cPul.join(',')]);
-      ex.push(['(C7) y la FC lleva circulo en cualquiera de las tablas',
-        cPul.indexOf('gen.fc') >= 0 && cMit.indexOf('gen.fc') >= 0 && cAo.indexOf('gen.fc') >= 0,
-        'pul=' + String(cPul.indexOf('gen.fc') >= 0) + ' mit=' + String(cMit.indexOf('gen.fc') >= 0)]);
+      /* CORREGIDA EN EL LOTE 28 (TAREA 2): leia cAo -- los circulos del cajon 2D, grupo Aorta --
+         donde queria cAoD, la tabla AORTICA del Doppler. Pasaba por casualidad: mientras el caso
+         miraba el grupo 2D, el cajon Doppler estaba TAMBIEN visible por el respaldo por valores,
+         asi que el circulo de la FC estaba en el DOM igual. Con la regla del boton activo esa
+         casualidad se termino y el defecto del caso quedo a la vista. La FC es una fila SUELTA
+         del cajon Doppler: las tablas que la llevan son las de ese cajon. */
+      ex.push(['(C7) y la FC lleva circulo en cualquiera de las tablas del cajon Doppler',
+        cPul.indexOf('gen.fc') >= 0 && cMit.indexOf('gen.fc') >= 0 && cAoD.indexOf('gen.fc') >= 0,
+        'pul=' + String(cPul.indexOf('gen.fc') >= 0) + ' mit=' + String(cMit.indexOf('gen.fc') >= 0) +
+        ' ao=' + String(cAoD.indexOf('gen.fc') >= 0)]);
 
       /* (D) UN CIRCULO NUEVO ESCRIBE SU CAMPO Y NO TOCA NINGUN OTRO */
       __t.set('et_thp','');
@@ -174664,9 +174720,18 @@ caso('TC-1122', 'Lote 22 (TAREA 3): las cuatro areas en UNA tabla con su circulo
       ex.push(['(B3) el FAC NO lleva circulo: lo calcula la app',
         cs.indexOf('area.fac') < 0 && _medAppCampo('area.fac') === null,
         'facCirc=' + String(cs.indexOf('area.fac') >= 0) + ' par=' + String(_medAppCampo('area.fac'))]);
-      ex.push(['(B4) y esas filas NO ganan botones de medir, borrar ni editar',
-        document.querySelectorAll('#cine-ov [data-areas-armar],#cine-ov [data-areas-borrar],#cine-ov [data-areas-corr]').length === 0,
-        'botones=' + document.querySelectorAll('#cine-ov [data-areas-armar],#cine-ov [data-areas-borrar],#cine-ov [data-areas-corr]').length]);
+      /* INVERTIDA EN EL LOTE 28 (TAREA 4), por orden del medico: «toda fila de medicion de 2D y
+         Doppler sigue el mismo formato ... Tocar el guion permite escribir el valor a mano» y
+         «ninguna fila queda sin ✕». Lo que NO cambia -- y es la mitad que esta condicion sigue
+         protegiendo -- es que esas filas no llevan «Medir»: el gesto queda armado al tocar la
+         estructura, asi que data-areas-armar tiene que seguir en CERO. */
+      ex.push(['(B4) esas filas ganan el numero que se toca y su ✕, y NINGUNA lleva «Medir»',
+        document.querySelectorAll('#cine-ov [data-areas-armar]').length === 0 &&
+        document.querySelectorAll('#cine-ov [data-areas-corr]').length === 4 &&
+        document.querySelectorAll('#cine-ov [data-areas-borrar]').length === 4,
+        'armar=' + document.querySelectorAll('#cine-ov [data-areas-armar]').length +
+        ' corr=' + document.querySelectorAll('#cine-ov [data-areas-corr]').length +
+        ' x=' + document.querySelectorAll('#cine-ov [data-areas-borrar]').length]);
       ex.push(['(B5) el valor de cada circulo sale del area trazada de SU estructura',
         _medCircValDe('area.ai') === 18.4 && _medCircValDe('area.ad') === 15.2 &&
         _medCircValDe('area.vdd') === 22 && _medCircValDe('area.vds') === 13.2,
@@ -177868,10 +177933,13 @@ caso('TC-1151', 'Lote 28 (TAREA 2): cada tabla del visor vive SOLO en su boton -
         t.indexOf('Vmax IT') >= 0).length;
 
       /* == GESTO REAL 1: Distancia -> estructura VCI -> Medir -> dos clics ================== */
+      /* /!\ d2Modo ES UN TOGGLE Y EL MODO QUE DEJA EL CASO ANTERIOR VIAJA, asi que no se
+         aprieta a ciegas: l28AbrirD2 cierra lo que haya abierto y abre el pedido. Este caso
+         pasaba 1/1 aislado y salia rojo en su lote por esto -- el clic CERRABA la estructura. */
       const b1 = await toc('cine-med-dist');
-      const b2 = await toc('cine-est-vci');
-      ex.push(['DENOMINADOR: los botones de Distancia y de la estructura VCI existen',
-        b1 && b2, 'dist=' + b1 + ' vci=' + b2]);
+      const mVci = await __t.l28AbrirD2(P, 'vci');
+      ex.push(['DENOMINADOR: los botones de Distancia y de la estructura VCI existen, y la VCI quedo ABIERTA',
+        b1 && mVci === 'vci', 'dist=' + b1 + ' modo=' + mVci]);
       const arm = document.querySelector('[data-d2-armar="vci.vci"]');
       ex.push(['DENOMINADOR: la fila de la VCI ofrece Medir', !!arm, 'armar=' + !!arm]);
       if (arm) { arm.click(); await __t.l25Esp(280); }
@@ -177891,7 +177959,7 @@ caso('TC-1151', 'Lote 28 (TAREA 2): cada tabla del visor vive SOLO en su boton -
 
       /* == y la tricuspide queda ABIERTA como estructura del cajon Doppler ================= */
       await toc('cine-med-vel');
-      await toc('cine-est-tri');
+      await __t.l28AbrirDop(P, 'tri');
       const Ftri = foto();
       ex.push(['(B1) CONTROL: Velocidad->Tricuspide SI muestra su tabla, con sus filas',
         Ftri.dop && hayTri(Ftri) > 0 && !Ftri.d2,
@@ -177899,7 +177967,7 @@ caso('TC-1151', 'Lote 28 (TAREA 2): cada tabla del visor vive SOLO en su boton -
 
       /* == (A1) Distancia -> VCI: UNA fila y ninguna de la tricuspide ====================== */
       await toc('cine-med-dist');
-      await toc('cine-est-vci');
+      await __t.l28AbrirD2(P, 'vci');
       const Fvci = foto();
       ex.push(['(A1) Distancia->VCI: el cajon 2D con UNA fila y el Doppler ESCONDIDO',
         Fvci.d2 && Fvci.f2.length === 1 && Fvci.f2[0].indexOf('VCI') >= 0 &&
@@ -177928,7 +177996,7 @@ caso('TC-1151', 'Lote 28 (TAREA 2): cada tabla del visor vive SOLO en su boton -
 
       /* == (A5) Velocidad -> Pulmonar: ninguna fila VCI abajo ============================= */
       await toc('cine-med-vel');
-      await toc('cine-est-pul');
+      await __t.l28AbrirDop(P, 'pul');
       const Fpu = foto();
       ex.push(['(A5) Velocidad->Pulmonar: el Doppler a la vista y CERO filas VCI del cajon 2D',
         Fpu.dop && !Fpu.d2 && hayVci(Fpu) === 0 && Fpu.fd.length > 0,
@@ -177936,14 +178004,14 @@ caso('TC-1151', 'Lote 28 (TAREA 2): cada tabla del visor vive SOLO en su boton -
 
       /* == (B2) CONTROL: Distancia -> Aorta muestra LO SUYO y nada de la VCI ============== */
       await toc('cine-med-dist');
-      await toc('cine-est-ao');
+      await __t.l28AbrirD2(P, 'ao');
       const Fao = foto();
       ex.push(['(B2) CONTROL: Distancia->Aorta muestra sus filas y ninguna VCI',
         Fao.d2 && Fao.f2.length >= 6 && hayVci(Fao) === 0 && !Fao.dop,
         'f2=' + Fao.f2.length + ' vci=' + hayVci(Fao) + ' dop=' + Fao.dop]);
 
       /* == (C1) ESCONDER NO ES LIMPIAR: al volver al boton el dato sigue ahi =============== */
-      await toc('cine-est-vci');
+      await __t.l28AbrirD2(P, 'vci');
       const Fv2 = foto();
       let vVci2 = null; try { vVci2 = _d2Valor('vci.vci'); } catch (e) {}
       ex.push(['(C1) al volver a Distancia->VCI el dato medido sigue ahi, intacto',
@@ -177968,7 +178036,22 @@ caso('TC-1151', 'Lote 28 (TAREA 2): cada tabla del visor vive SOLO en su boton -
         ex.push(['(D1) con la A en Distancia y la B en Area el cajon 2D se ve: la regla es ALGUNA vista',
           Fdv.d2, 'd2=' + Fdv.d2 + ' herrA=' + (_vistaA ? _vistaA.medHerr : '?') +
           ' herrB=' + (_vistaB ? _vistaB.medHerr : '?')]);
+        /* == EL HUECO QUE DESTAPO LA MUTACION 04 ==========================================
+           La condicion de arriba tiene la A en Distancia, y en el arnes _V es SIEMPRE la vista
+           A -- la ventana mide 756 px-: preguntarle a _medHerr en vez de a todas las vistas
+           contesta lo MISMO en esa escena, asi que la mutacion sobrevivia sobre cobertura que
+           parecia existir. La escena INVERSA es la que la distingue: la A en Area y la B en
+           Distancia, donde «alguna vista» da verdadero y «la activa» da falso. */
         __t.l25Herr(P, 'area');
+        __t.l25Herr('b-', 'dist');
+        try { _vCon(_vistaA, () => _medEstado()); } catch (e) {}
+        await __t.l25Esp(460);
+        const Fdv3 = foto();
+        ex.push(['(D1b) y al revés tambien: con la A en Area y la B en Distancia el cajon 2D se ve',
+          Fdv3.d2, 'd2=' + Fdv3.d2 + ' herrA=' + (_vistaA ? _vistaA.medHerr : '?') +
+          ' herrB=' + (_vistaB ? _vistaB.medHerr : '?')]);
+        __t.l25Herr(P, 'area');
+        __t.l25Herr('b-', 'area');
         try { _vCon(_vistaA, () => _medEstado()); } catch (e) {}
         await __t.l25Esp(460);
         const Fdv2 = foto();
@@ -178223,9 +178306,11 @@ caso('TC-1154', 'Lote 28 (TAREA 5): un boton con una sola medida posible queda A
         return o; };
 
       await toc('cine-med-dist');
-      const dest = async (m) => { for (let i = 0; i < 3; i++) {
-          let a = null; try { a = _d2Estado().modo; } catch (e) {}
-          if (a === m) break; await toc('cine-est-' + m); }
+      /* /!\ NO ALCANZA CON «ASEGURAR» EL MODO: si el caso anterior lo dejo abierto, un bucle que
+         corta al encontrarlo no aprieta nada -- y entonces d2Modo no corre, que es de donde
+         sale el auto-armado que este caso mide. l28AbrirD2 FUERZA el ciclo. Este caso pasaba
+         1/1 aislado y salia rojo en su lote por esto. */
+      const dest = async (m) => { await __t.l28AbrirD2(P, m);
         let x = null; try { x = _d2Estado().destino; } catch (e) {}
         return x; };
       const dVci = await dest('vci');
@@ -178260,10 +178345,11 @@ caso('TC-1154', 'Lote 28 (TAREA 5): un boton con una sola medida posible queda A
           if (t.indexOf('Midiendo para') === 0) o = t; }); return o; })();
       ex.push(['(C1) la herramienta Area tambien avisa para que estructura esta midiendo',
         String(avA || '').indexOf('Área de AD') > 0, 'aviso=' + avA]);
-      /* y cerrar el grupo suelta el destino */
+      /* y cerrar el grupo suelta el destino: el MISMO boton otra vez, que es como se cierra */
       await toc('cine-med-dist');
       await dest('vci');
       await toc('cine-est-vci');
+      await __t.l25Esp(260);
       let dCerrado = 'ERR'; try { dCerrado = _d2Estado().destino; } catch (e) {}
       ex.push(['(C2) CONTROL: cerrar el grupo suelta el destino, no lo deja armado a ciegas',
         dCerrado === null, 'destino=' + dCerrado]);
@@ -178410,6 +178496,22 @@ caso('TC-1156', 'Lote 28 (TAREA 7): el FAC del VD es una fila CALCULADA que apar
       ex.push(['(A4) el numero es el de la cuenta que la app ya tiene, sin formula nueva',
         esp0 != null && !!fF && fF.txt.indexOf(esp0) > 0, 'esperado=' + esp0 +
         ' fila=' + (fF ? fF.txt : 'SIN')]);
+      /* == EL HUECO QUE DESTAPO LA MUTACION 21 ===========================================
+         La condicion (A1) mide el PINTOR, que le pasa undefined cuando el area no se midio --
+         y Number(undefined) es NaN, que isFinite ya rechaza. O sea que sacarle a
+         _medFacVD la guarda del area sistolica no cambiaba nada por ese camino y la mutacion
+         sobrevivia. La guarda existe para null y para la cadena VACIA, que es por donde entran
+         los OTROS llamadores: ahi Number da 0 y el FAC saldria (20 - 0) / 20 = 100 %, un numero
+         perfectamente plausible sobre un dato que no existe. Se la llama directo. */
+      const facDe = (d0, s0) => { try { const f = _medFacVD(d0, s0);
+        return f ? f.fac : null; } catch (e) { return 'ERR'; } };
+      ex.push(['(A5) la cuenta rechaza el area sistolica ausente por sus TRES formas, sin inventar un 100 %',
+        facDe(aD, null) === null && facDe(aD, undefined) === null && facDe(aD, '') === null &&
+        facDe(null, aS) === null && facDe('', aS) === null,
+        'null=' + facDe(aD, null) + ' undef=' + facDe(aD, undefined) +
+        ' vacia=' + facDe(aD, '') + ' sinD=' + facDe(null, aS)]);
+      ex.push(['(A5b) DENOMINADOR: y con las dos SI devuelve un numero',
+        typeof facDe(aD, aS) === 'number', 'fac=' + facDe(aD, aS)]);
       /* CONTROL: borrando una de las dos el FAC se va */
       window.confirm = () => true;
       const fv = filaDe('Área VD telesistólica');
@@ -178776,6 +178878,12 @@ caso('TC-1141', 'Lote 25 (TAREA 5): a la app pasa el numero que el visor MUESTRA
          este bloque mide no se dibuja. Lo pago este caso, que pasa 1/1 solo y salia rojo
          detras de TC-250. Se ASEGURA el modo, que es la leccion que MEDIR-5 dejo escrita
          para el 'avInc' del arnes y que el lote 22 volvio a pagar. */
+      /* ADAPTADO EN EL LOTE 28 (TAREA 2): se asegura tambien la HERRAMIENTA. Este bloque venia
+         de otra y hasta el lote 27 el cajon Doppler se dibujaba igual porque lo sostenia el
+         respaldo por VALORES; desde la TAREA 2 cada tabla vive solo en su boton, asi que sin este
+         gesto la fila del Diam TSVI no esta en pantalla y el denominador tiene razon en caer. */
+      try { _vCon(_vistaA, () => { if (_medGrupo !== 'dop') medGrupoToggle('dop'); }); } catch (e) {}
+      await esp(260);
       try { _vCon(_vistaA, () => { if (_dopEstado().modo !== 'ao') dopModo('ao'); }); } catch (e) {}
       await esp(320);
       const cd = document.querySelector('[data-med-circ="ao.diam"]');
