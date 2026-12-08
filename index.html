@@ -37954,6 +37954,53 @@ function _dopVciColPoner(val) {
 }
 window._dopVciColPoner = _dopVciColPoner;
 
+/* == LOTE 28 - TAREA 3 - EL SELECTOR DE COLAPSO, UN SOLO DUENO Y UN SOLO LUGAR ===============
+   El marcado vive al lado del dueno del VALOR -y no dentro del pintor de un cajon- porque desde
+   esta tanda lo pinta la tabla de la VCI, que esta en el OTRO cajon: con el marcado escrito en
+   el pintor, mudarlo habria sido copiarlo.
+   /!\ LAS DOS OPCIONES SON LAS LITERALES DE LA APP -'>50' y '<50'- y no dos etiquetas nuevas:
+   son los valores que `pmadEstimar` compara, asi que inventar una tercera forma de escribirlo
+   haria que la PmAD del visor y la del informe salieran distintas sobre el mismo paciente.
+   /!\ LA MARCA SIGUE SIENDO `data-dop-vcicol` AUNQUE HOY VIVA EN EL CAJON 2D, y es una decision
+   de alcance: los dueños del dato se llaman `_dopVciCol` / `_dopVciColPoner`, y renombrar la
+   marca obligaria a adaptar tres casos maduros que la aprietan por ese selector para cero
+   ganancia. Lo que cambia es DONDE se pinta y QUIEN la escucha, que es lo que el pedido pone en
+   juego.
+   Tocar la opcion elegida la apaga, que es como se vuelve a «sin dato». */
+function _dopVciColHTML() {
+  const act = (typeof _dopVciCol === 'function') ? _dopVciCol() : null;
+  return '<div style="display:flex;align-items:center;gap:6px;margin-bottom:9px;' +
+    'font-size:11.5px;color:var(--text2);flex-wrap:wrap;">' +
+    '<span>Colapso VCI:</span>' +
+    [['>50', '> 50 %'], ['<50', '< 50 %']].map(o =>
+      '<button type="button" class="btn ' + (act === o[0] ? 'btn-primary' : 'btn-ghost') +
+      '" style="padding:2px 9px;font-size:11px;" data-dop-vcicol="' + o[0] + '">' +
+      escHtml(o[1]) + '</button>').join('') +
+    '</div>';
+}
+window._dopVciColHTML = _dopVciColHTML;
+
+/* El GESTO, tambien con un solo dueno: lo llama el oyente delegado del cajon 2D, que es el unico
+   que hoy pinta el selector. Repinta los DOS cajones porque el dato se ve en los dos -- aca el
+   boton elegido, alla la PmAD, la PSAP y su nota.
+   /!\ Y AVISA SIEMPRE: con un dato que viaja al informe firmado, un gesto silencioso deja al
+   medico sin saber que acaba de cambiar el papel. */
+function _dopVciColClic(vcc) {
+  const act = (typeof _dopVciCol === 'function') ? _dopVciCol() : null;
+  const nuevo = (act === vcc) ? null : vcc;
+  const r = (typeof _dopVciColPoner === 'function') ? _dopVciColPoner(nuevo) : { ok: false, motivo: 'error' };
+  if (typeof toast === 'function') {
+    if (!r.ok && r.motivo === 'novisualiza')
+      toast('La casilla «(no se visualiza VCI)» está marcada: el colapso no se cambia desde acá.');
+    else if (!r.ok) toast('No se pudo cambiar el colapso de la VCI.');
+    else if (nuevo == null) toast('Colapso de la VCI: sin dato. También en el informe.');
+    else toast('Colapso de la VCI: ' + (nuevo === '>50' ? '> 50 %' : '< 50 %') + '. También en el informe.');
+  }
+  try { if (typeof _d2Render === 'function') _d2Render(); } catch (e) {}
+  try { if (typeof _dopRender === 'function') _dopRender(); } catch (e) {}
+}
+window._dopVciColClic = _dopVciColClic;
+
 /* ══ «NO SE VISUALIZA VCI» — PANT-11, commit 3 ═══════════════════════════════════════════════
    DECISION DE DISENO, y es la que hace que el resto del archivo no haya que tocarlo: con la
    casilla marcada el diametro y el colapso quedan VACIOS en el DOM y su valor anterior se
@@ -168068,22 +168115,25 @@ function _dopRender() {
      El selector de COLAPSO de la VCI queda, que es la orden literal: es uno de los dos insumos.
      Ver el dueño de la PmAD en `_dopDerivados`. */
   if (E.modo === 'tri') {
-    /* ══ MEDIR-5 (B6) — EL COLAPSO DE LA VCI, ARRIBA DE LA TABLA ════════════════════════════
-       Va donde el de la PVC y por el mismo motivo: es un INSUMO de la PmAD, no una medicion, y
-       una fila mas lo haria leer como algo que se midio.
-       ⚠️ LAS DOS OPCIONES SON LAS LITERALES DE LA APP —'>50' y '<50'— y no dos etiquetas nuevas:
-       son los valores que `pmadEstimar` compara, asi que inventar una tercera forma de escribirlo
-       haria que la PmAD del visor y la del informe salieran distintas sobre el mismo paciente.
-       Tocar la opcion elegida la apaga, que es como se vuelve a «sin dato». */
-    h += '<div style="display:flex;align-items:center;gap:6px;margin-bottom:9px;font-size:11.5px;color:var(--text2);flex-wrap:wrap;">' +
-      '<span>Colapso VCI:</span>' +
-      [['>50', '> 50 %'], ['<50', '< 50 %']].map(o =>
-        /* LOTE 26 - TAREA 4: el estado sale del CAMPO de la app, no de una copia del visor.
-           Asi, al abrir el visor el selector muestra lo que tiene el informe. */
-        '<button type="button" class="btn ' + (_dopVciCol() === o[0] ? 'btn-primary' : 'btn-ghost') +
-        '" style="padding:2px 9px;font-size:11px;" data-dop-vcicol="' + o[0] + '">' +
-        escHtml(o[1]) + '</button>').join('') +
-      '</div>';
+    /* ══ LOTE 28 - TAREA 3 — LAPIDA: EL SELECTOR DE COLAPSO SE MUDO A LA TABLA DE LA VCI ═════
+       Aca vivian los dos botones «> 50 % / < 50 %». MEDIR-5 (B6) los habia puesto arriba de esta
+       tabla porque el colapso es un INSUMO de la PmAD; el pedido del 08/12 los manda a la tabla
+       de la VCI, al lado del diametro, con una sola razon escrita: «un solo campo de verdad».
+       El efecto medido de tenerlos aca era que salian con CUALQUIER herramienta del grupo Doppler
+       -Velocidad, VTI, Tiempo y FC- porque el cajon se dibuja por grupo y no por herramienta, o
+       sea dos accesos al mismo dato en pantallas donde la cava no se esta mirando.
+       Lo que QUEDA es el resultado -PmAD y PSAP- y una NOTA que dice con que colapso salio y
+       donde se elige: sin ella el medico busca los botones donde estaban y no los encuentra.
+       /!\ LA NOTA NO VA EN EL ROTULO DE LA FILA, y es una decision: el rotulo de «PmAD (VCI)» lo
+       leen tres casos maduros por su texto exacto, y la celda del nombre es el 46 % de una tabla
+       de 380 px -- un rotulo de dos renglones mas duplica el alto de la fila. Va debajo de la
+       tabla, que es donde el pedido la pide («con una nota de que colapso se uso»). */
+    const _vcCol = (typeof _dopVciCol === 'function') ? _dopVciCol() : null;
+    h += '<div style="margin-bottom:9px;font-size:10.5px;color:var(--text2);line-height:1.4;">' +
+      (_vcCol
+        ? 'PmAD estimada con colapso de la VCI <b>' + (_vcCol === '>50' ? '&gt; 50 %' : '&lt; 50 %') + '</b>.'
+        : 'Falta el colapso de la VCI para estimar la PmAD.') +
+      ' Se elige en <b>Distancia &rarr; VCI</b>, junto al diámetro.</div>';
   }
 
   /* El aviso va ARRIBA de la tabla y no al pie: lo que se lee primero son los números, y un
@@ -168191,34 +168241,15 @@ function _dopObservar() {
     /* LOTE 25 - TAREA 4: `data-dop-pvc` sale de esta lista con su selector. Dejarlo apuntando a
        `dopPVC` -retirada- seria un `ReferenceError` esperando el dia que alguien reponga un boton
        con esa marca, que es el patron de «visible, clicable, sin ningun efecto» pero al reves. */
-    const b = ev.target && ev.target.closest ? ev.target.closest('[data-dop-modo],[data-dop-vcicol],[data-dop-armar],[data-dop-corr],[data-dop-borrar],[data-dop-acc]') : null;
+    /* ══ LOTE 28 - TAREA 3 — LAPIDA: `data-dop-vcicol` SALE DE ESTA LISTA CON SU SELECTOR ════
+       El colapso de la VCI se pinta hoy en la tabla de la VCI, o sea en el OTRO cajon, y lo
+       escucha `_d2Observar`. Dejar la rama aca seria un manejador para un boton que este
+       contenedor ya no contiene -- exactamente lo que `data-dop-pvc` dejo declarado al retirarse
+       en el lote 25. El GESTO no se copio: vive en `_dopVciColClic`, que es su dueño unico. */
+    const b = ev.target && ev.target.closest ? ev.target.closest('[data-dop-modo],[data-dop-armar],[data-dop-corr],[data-dop-borrar],[data-dop-acc]') : null;
     if (!b || !cont.contains(b) || b.disabled) return;
     const m = b.getAttribute('data-dop-modo');
     if (m) { dopModo(m); return; }
-    /* ══ MEDIR-5 (B6) — el colapso de la VCI, insumo de la PmAD. Alterna, igual que la PVC. */
-    const vcc = b.getAttribute('data-dop-vcicol');
-    /* ══ LOTE 26 - TAREA 4 - ESCRIBE EL CAMPO DE LA APP, NO UNA COPIA DEL VISOR ═══════════
-       /!\ ACA VIVIA `E2.tri.vciCol = ...`, QUE ERA EL SEGUNDO DUEÑO. Con la VCI cargada en el
-       informe el selector no movia nada, porque `R.padPsap` toma el campo `pmad`. Hoy escribe
-       `vci_col` y el `change` del propio campo corre la misma cadena de recalculo que corre
-       cuando el medico lo toca en el informe.
-       /!\ TOCAR EL MISMO VALOR OTRA VEZ LO QUITA, que es lo que ya hacia en el visor y ahora
-       tambien en el informe: es la unica forma de volver a «sin dato» sin ir a buscar el campo.
-       /!\ Y AVISA SIEMPRE: con un dato que viaja al informe firmado, un gesto silencioso deja
-       al medico sin saber que acaba de cambiar el papel. */
-    if (vcc) {
-      const act = (typeof _dopVciCol === 'function') ? _dopVciCol() : null;
-      const nuevo = (act === vcc) ? null : vcc;
-      const r = (typeof _dopVciColPoner === 'function') ? _dopVciColPoner(nuevo) : { ok: false, motivo: 'error' };
-      if (typeof toast === 'function') {
-        if (!r.ok && r.motivo === 'novisualiza')
-          toast('La casilla «(no se visualiza VCI)» está marcada: el colapso no se cambia desde acá.');
-        else if (!r.ok) toast('No se pudo cambiar el colapso de la VCI.');
-        else if (nuevo == null) toast('Colapso de la VCI: sin dato. También en el informe.');
-        else toast('Colapso de la VCI: ' + (nuevo === '>50' ? '> 50 %' : '< 50 %') + '. También en el informe.');
-      }
-      _dopRender(); return;
-    }
     const a = b.getAttribute('data-dop-armar');
     if (a) { dopArmar(a); return; }
     const c = b.getAttribute('data-dop-corr');
@@ -169215,6 +169246,16 @@ function _d2Render() {
          'data-d2-acc="avisook">Conservar</button></div>';
   }
 
+  /* ══ LOTE 28 - TAREA 3 — EL COLAPSO DE LA VCI VIVE ACA, JUNTO A SU DIAMETRO ════════════════
+     Es el pedido literal: «los botones de colapso pasan de la tabla de tricuspide a la tabla de
+     VCI, junto al diametro. Un solo campo de verdad (vci_col)». Sale de `_dopVciColHTML`, el
+     dueño unico del marcado, asi que no hay una segunda copia que pueda pintar distinto.
+     /!\ SOLO CON EL GRUPO VCI ABIERTO: es la misma regla que la TAREA 2 fija para las tablas, y
+     por el mismo motivo -- un insumo de la cava no tiene nada que hacer en la pantalla de la
+     aorta. */
+  if (E.modo === 'vci' && typeof _dopVciColHTML === 'function') {
+    try { h += _dopVciColHTML(); } catch (e) {}
+  }
   const F = _d2Filas();
   if (F.length) {
     /* MEDIR-2: las cinco columnas del punto 5, con el armador único que comparte con el cajón
@@ -169360,10 +169401,15 @@ function _d2Observar() {
   if (!cont || _d2ObsNodo === cont) return;
   _d2ObsNodo = cont;
   cont.addEventListener('click', ev => {
-    const b = ev.target && ev.target.closest ? ev.target.closest('[data-d2-modo],[data-d2-armar],[data-d2-corr],[data-d2-borrar],[data-d2-acc]') : null;
+    const b = ev.target && ev.target.closest ? ev.target.closest('[data-d2-modo],[data-dop-vcicol],[data-d2-armar],[data-d2-corr],[data-d2-borrar],[data-d2-acc]') : null;
     if (!b || !cont.contains(b) || b.disabled) return;
     const m = b.getAttribute('data-d2-modo');
     if (m) { d2Modo(m); return; }
+    /* ══ LOTE 28 - TAREA 3 — EL COLAPSO DE LA VCI, QUE AHORA SE PINTA EN ESTA TABLA ══════════
+       El gesto NO se copia del cajon Doppler: los dos llamarian a `_dopVciColPoner` por su
+       cuenta y el dia que uno gane un aviso el otro se queda viejo. Vive en `_dopVciColClic`. */
+    const vcc = b.getAttribute('data-dop-vcicol');
+    if (vcc) { if (typeof _dopVciColClic === 'function') _dopVciColClic(vcc); return; }
     const a = b.getAttribute('data-d2-armar');
     if (a) { d2Armar(a); return; }
     const c = b.getAttribute('data-d2-corr');
@@ -193793,8 +193839,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261208-1851';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796766718871;                 /* eco-build-ms */
+const ECO_BUILD    = '20261208-1902';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796767358647;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -193880,7 +193926,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261208-1851</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261208-1902</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

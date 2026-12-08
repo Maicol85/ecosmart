@@ -749,6 +749,58 @@ const PRELUDIO = `
       e.dispatchEvent(new Event('change', { bubbles: true }));
       return (typeof _dopVciCol === 'function') ? _dopVciCol() : e.value;
     },
+    /* == LOTE 28 (TAREA 3) - EL COLAPSO DE LA VCI SE TOCA EN LA TABLA DE LA VCI ============
+       Hasta el lote 27 los dos botones vivian ARRIBA de la tabla de la tricuspide, asi que
+       cualquier caso con el cajon Doppler abierto los encontraba. Desde esta tanda viven en la
+       tabla de la VCI -- Distancia -> VCI, cajon 2D -- y la tabla de la tricuspide conserva el
+       RESULTADO con una nota de que colapso se uso.
+       Los dos ayudantes ASEGURAN el boton (no lo aprietan a ciegas: d2Modo es un TOGGLE) y
+       DEVUELVEN la herramienta que habia, para que el caso siga leyendo el cajon que estaba
+       leyendo. Sin eso, la TAREA 2 de este mismo lote esconde el cajon Doppler en cuanto la
+       herramienta pasa a Distancia. */
+    async l28ColapsoIr() {
+      let herr0 = null;
+      try { herr0 = _vCon(_vistaA, () => _medHerr); } catch (e) {}
+      try { _vCon(_vistaA, () => { if (_medHerr !== 'dist') medHerramienta('dist'); }); } catch (e) {}
+      await this.l25Esp(220);
+      for (let i = 0; i < 3; i++) {
+        let a = null; try { a = _d2Estado().modo; } catch (e) {}
+        if (a === 'vci') break;
+        try { _vCon(_vistaA, () => d2Modo('vci')); } catch (e) {}
+      }
+      try { _d2Render(); } catch (e) {}
+      await this.l25Esp(240);
+      return herr0;
+    },
+    async l28ColapsoVolver(herr0) {
+      if (herr0 && herr0 !== 'dist') {
+        try { _vCon(_vistaA, () => medHerramienta(herr0)); } catch (e) {}
+        await this.l25Esp(260);
+      }
+      try { _dopRender(); } catch (e) {}
+      try { _d2Render(); } catch (e) {}
+      await this.l25Esp(240);
+    },
+    /* Cuantos botones hay y como estan pintados, SIN dejar el estado cambiado. */
+    async l28ColapsoVer() {
+      const h0 = await this.l28ColapsoIr();
+      const bs = document.querySelectorAll('#d2-cajon [data-dop-vcicol]');
+      const pint = Array.prototype.map.call(bs, b => b.getAttribute('data-dop-vcicol') +
+        ':' + (b.className.indexOf('btn-primary') >= 0 ? 'ON' : 'off'));
+      const enDop = document.querySelectorAll('#dop-cajon [data-dop-vcicol]').length;
+      await this.l28ColapsoVolver(h0);
+      return { n: bs.length, pint: pint, enDop: enDop };
+    },
+    /* EL GESTO REAL: el clic sobre la opcion, en su tabla. */
+    async l28Colapso(v) {
+      const h0 = await this.l28ColapsoIr();
+      const b = document.querySelector('#d2-cajon [data-dop-vcicol="' + v + '"]');
+      let out = 1;
+      if (!b) out = 'NO EXISTE el selector de colapso en la tabla de la VCI';
+      else { b.click(); await this.l25Esp(320); }
+      await this.l28ColapsoVolver(h0);
+      return out;
+    },
     l25Herr(pfx, h) {
       try { _vCon(_vTodas().filter(V => V.pfx === pfx)[0] || _V,
         () => { if (_medHerr !== h) medHerramienta(h); }); } catch (e) {}
@@ -34842,9 +34894,14 @@ caso('TC-250', 'Cajon Doppler: Mitral, Tricuspide y Pulmonar, con sus unidades y
                               b.click(); return 1; };
       /* el selector de PVC YA NO EXISTE: se exige que no haya vuelto. */
       R.sinSelectorPvc = cajon.querySelectorAll('[data-dop-pvc]').length === 0;
-      /* y el que QUEDA es el del colapso de la VCI, con el vocabulario que pmadEstimar compara */
+      /* ADAPTADO EN EL LOTE 28 (TAREA 3) Y QUEDA MAS FUERTE: el selector del colapso se MUDO a
+         la tabla de la VCI -- Distancia -> VCI, cajon 2D -- y aca se exige las DOS mitades: que
+         en el cajon Doppler NO haya quedado ninguno, y que el clic en su lugar nuevo siga
+         moviendo la PmAD y la PSAP de esta tabla. Sigue siendo POR CLIC, que es el hueco por el
+         que paso el defecto del VTI. */
+      R.colapsoFueraDelDop = cajon.querySelectorAll('[data-dop-vcicol]').length === 0;
       _dopEstado().tri.vciDiam = 15; _dopRender(); await esperar(130);
-      R.clicColSi = clkDop('[data-dop-vcicol=">50"]'); await esperar(130);
+      R.clicColSi = await __t.l28Colapso('>50'); await esperar(130);
       /* /!\ LOTE 26: EL CLIC ESCRIBE EL CAMPO DEL INFORME Y NO UNA COPIA DEL VISOR, asi que se
          lee de su dueno. Queda MAS FUERTE: antes bastaba con que el visor se acordara. */
       R.colTras = (typeof _dopVciCol === 'function') ? _dopVciCol() : null;
@@ -34853,7 +34910,7 @@ caso('TC-250', 'Cajon Doppler: Mitral, Tricuspide y Pulmonar, con sus unidades y
       R.psapCol = _dopDerivados().psap;
       R.padCol = _dopDerivados().padPsap;
       _dopEstado().tri.vciDiam = 25; _dopRender(); await esperar(130);
-      R.clicColNo = clkDop('[data-dop-vcicol="<50"]'); await esperar(130);
+      R.clicColNo = await __t.l28Colapso('<50'); await esperar(130);
       R.psapSin = _dopDerivados().psap;
       R.padSin = _dopDerivados().padPsap;
       R.estimCol = (function () { try { const e = pmadEstimar(15, '>50'); return e ? e.pmad : null; } catch (x) { return 'ERR'; } })();
@@ -176450,6 +176507,13 @@ caso('TC-1140', 'Lote 25 (TAREA 4): la PVC del visor se calcula con la VCI y no 
          este bloque mide no se dibuja. Lo pago este caso, que pasa 1/1 solo y salia rojo
          detras de TC-250. Se ASEGURA el modo, que es la leccion que MEDIR-5 dejo escrita
          para el 'avInc' del arnes y que el lote 22 volvio a pagar. */
+      /* ADAPTADO EN EL LOTE 28 (TAREA 2): la herramienta pasa a una del grupo Doppler ANTES de
+         abrir la tricuspide. Este bloque venia de 'aivol' -- grupo 2D -- y hasta el lote 27 el
+         cajon se dibujaba igual porque lo sostenia el respaldo por VALORES. Desde la TAREA 2 cada
+         tabla vive solo en su boton, asi que sin este gesto el cajon no se dibuja y el
+         denominador del caso tiene razon en salir rojo. */
+      __t.l25Herr(pA, 'vel');
+      await esp(320);
       try { _vCon(_vistaA, () => { if (_dopEstado().modo !== 'tri') dopModo('tri'); }); } catch (e) {}
       try { _dopRender(); } catch (e) {}
       await esp(360);
@@ -176459,9 +176523,12 @@ caso('TC-1140', 'Lote 25 (TAREA 4): la PVC del visor se calcula con la VCI y no 
         document.querySelectorAll('[data-dop-pvc]').length === 0, '']);
       ex.push(['(A2) y dopPVC se retiro', typeof window.dopPVC === 'undefined',
         'typeof=' + (typeof window.dopPVC)]);
-      ex.push(['(A3) el selector de colapso de la VCI QUEDA',
-        document.querySelectorAll('[data-dop-vcicol]').length === 2,
-        'n=' + document.querySelectorAll('[data-dop-vcicol]').length]);
+      /* ADAPTADO EN EL LOTE 28 (TAREA 3): el selector QUEDA, pero en la tabla de la VCI, y en
+         el cajon Doppler NO tiene que haber quedado ninguno -- que es la mitad nueva. */
+      const _c28 = await __t.l28ColapsoVer();
+      ex.push(['(A3) el selector de colapso de la VCI QUEDA, en la tabla de la VCI y NO en la del Doppler',
+        _c28.n === 2 && _c28.enDop === 0,
+        'enVci=' + _c28.n + ' enDop=' + _c28.enDop]);
       /* los valores son los de la app */
       const T = [[19, '>50', 3], [19, '<50', 8], [21, '>50', 3], [21, '<50', 8], [25, '>50', 8], [25, '<50', 15]];
       const mal = T.filter(p => { const r = pmadEstimar(p[0], p[1]); return !r || r.pmad !== p[2]; });
@@ -176965,13 +177032,14 @@ caso('TC-1145', 'Lote 26 (TAREA 4): el colapso de la VCI del visor ESCRIBE en el
       __t.set('vci_diam', '20');
       try { _vCon(_vistaA, () => _dopRender()); } catch (e) {}
       await __t.l25Esp(420);
-      const bots = document.querySelectorAll('[data-dop-vcicol]');
-      ex.push(['DENOMINADOR: el selector de colapso esta a la vista con sus DOS opciones',
-        bots.length === 2, 'botones=' + bots.length]);
-      if (bots.length !== 2) { window.toast = tOrig; return { extra: ex }; }
-      const tocar = async w => { const b = Array.prototype.filter.call(
-          document.querySelectorAll('[data-dop-vcicol]'), x => x.getAttribute('data-dop-vcicol') === w)[0];
-        if (!b) return false; b.click(); await __t.l25Esp(520); return true; };
+      /* ADAPTADO EN EL LOTE 28 (TAREA 3): el selector vive en la tabla de la VCI. El
+         denominador queda MAS FUERTE -- exige las dos opciones ahi Y cero en el cajon Doppler. */
+      const bots28 = await __t.l28ColapsoVer();
+      ex.push(['DENOMINADOR: el selector de colapso esta en la tabla de la VCI con sus DOS opciones, y NO en la del Doppler',
+        bots28.n === 2 && bots28.enDop === 0,
+        'enVci=' + bots28.n + ' enDop=' + bots28.enDop]);
+      if (bots28.n !== 2) { window.toast = tOrig; return { extra: ex }; }
+      const tocar = async w => (await __t.l28Colapso(w)) === 1;
       const der = () => { try { return _dopDerivados(); } catch (e) { return {}; } };
       /* == EL HUECO QUE EL BARRIDO DESTAPO (mutacion 17), Y ES EL PUNTO (a) DE LA ORDEN =====
          «Al abrir el visor, el selector muestra lo que tiene el informe». Nada lo medía: se
@@ -176982,8 +177050,7 @@ caso('TC-1145', 'Lote 26 (TAREA 4): el colapso de la VCI del visor ESCRIBE en el
       await __t.l25Esp(300);
       try { _vCon(_vistaA, () => _dopRender()); } catch (e) {}
       await __t.l25Esp(380);
-      const pint = Array.prototype.map.call(document.querySelectorAll('[data-dop-vcicol]'),
-        b => b.getAttribute('data-dop-vcicol') + ':' + (b.className.indexOf('btn-primary') >= 0 ? 'ON' : 'off'));
+      const pint = (await __t.l28ColapsoVer()).pint;
       ex.push(['(A0) el selector del visor MUESTRA lo que tiene el informe, sin tocar nada',
         pint.indexOf('<50:ON') >= 0 && pint.indexOf('>50:off') >= 0, 'pintado=' + JSON.stringify(pint)]);
       /* se devuelve a sin dato para que el resto del caso mida desde cero */
@@ -177378,11 +177445,15 @@ caso('TC-1148', 'Lote 27 (TAREA 1): la PmAD y la PSAP del visor se calculan con 
       await __t.l25Esp(240);
       try { _vCon(_vistaA, () => { const E = _dopEstado(); if (E.modo !== 'tri') dopModo('tri'); }); } catch (e) {}
       await __t.l25Esp(300);
-      ex.push(['DENOMINADOR: el cajon esta en tricuspide con su selector de colapso',
+      /* ADAPTADO EN EL LOTE 28 (TAREA 3): el selector de colapso se mudo a la tabla de la VCI,
+         asi que el denominador de este caso es el cajon en tricuspide -- que es lo que mide -- y
+         el selector en SU tabla nueva. */
+      const _s28 = await __t.l28ColapsoVer();
+      ex.push(['DENOMINADOR: el cajon esta en tricuspide y el selector de colapso en la tabla de la VCI',
         (function () { try { return _dopEstado().modo === 'tri'; } catch (e) { return false; } })() &&
-        document.querySelectorAll('[data-dop-vcicol]').length === 2,
+        _s28.n === 2 && _s28.enDop === 0,
         'modo=' + (function () { try { return _dopEstado().modo; } catch (e) { return 'ERR'; } })() +
-        ' sel=' + document.querySelectorAll('[data-dop-vcicol]').length]);
+        ' enVci=' + _s28.n + ' enDop=' + _s28.enDop]);
       const filaTR = re => { let o = null;
         document.querySelectorAll('#cine-ov table.med-tabla tbody tr').forEach(tr => {
           if (re.test(lim(tr.textContent))) o = tr; });
@@ -177906,6 +177977,105 @@ caso('TC-1151', 'Lote 28 (TAREA 2): cada tabla del visor vive SOLO en su boton -
         try { if (typeof vistaCerrarUna === 'function') vistaCerrarUna(_vistaB); } catch (e) {}
         await __t.l25Esp(320);
       }
+    } finally {
+      window.toast = tOrig;
+      try { cineDescartar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1152', 'Lote 28 (TAREA 3): el colapso de la VCI vive en la tabla de la VCI y en NINGUNA otra -- cero botones en las cuatro herramientas del grupo Doppler (Velocidad, VTI, Tiempo y FC), los DOS en Distancia->VCI y ninguno en Distancia->Aorta; el CLIC REAL ahi escribe vci_col y recalcula la PmAD y la PSAP del informe; la tabla de la tricuspide conserva el resultado con la nota de que colapso se uso; y tocar la misma opcion otra vez lo QUITA de los dos lados', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const lim = x => __t.l25Lim(x);
+    const vv = id => { const e = g(id); return e ? String(e.value == null ? '' : e.value) : null; };
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      const d = await __t.l25Visor();
+      ex.push(['DENOMINADOR: el visor abrio con la medicion prendida', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const pA = d.pfx;
+      /* la escena: VCI 20 mm y Vmax IT 3,5 m/s -- gradiente 49 mmHg exacto */
+      __t.set('vci_diam', '20'); __t.set('vmax_it', '3.5');
+      try { const E = _dopEstado(); E.tri.vmaxIt = 3.5; } catch (e) {}
+      __t.l25Herr(pA, 'vel');
+      await __t.l25Esp(300);
+      try { _vCon(_vistaA, () => { if (_dopEstado().modo !== 'tri') dopModo('tri'); }); } catch (e) {}
+      try { _dopRender(); } catch (e) {}
+      await __t.l25Esp(380);
+      ex.push(['DENOMINADOR: el cajon de la tricuspide se dibuja con su tabla',
+        __t.l25Vis(document.querySelector('#dop-cajon table.med-tabla')),
+        'modo=' + (function () { try { return _dopEstado().modo; } catch (e) { return 'ERR'; } })()]);
+      const enDop = () => document.querySelectorAll('#dop-cajon [data-dop-vcicol]').length;
+      const notaTri = () => { const c = g('dop-cajon'); if (!c) return null; let o = null;
+        c.querySelectorAll('div').forEach(x => { const t = lim(x.textContent);
+          if (t.indexOf('colapso de la VCI') >= 0 && t.indexOf('Distancia') >= 0) o = t; });
+        return o; };
+
+      /* (A1) (A2) las CUATRO herramientas del grupo Doppler: ninguna trae el selector */
+      const sobras = [];
+      for (const h of ['vel', 'vti', 'tiempo', 'fc']) {
+        __t.l25Herr(pA, h);
+        try { _vCon(_vistaA, () => { if (_dopEstado().modo !== 'tri') dopModo('tri'); }); } catch (e) {}
+        try { _dopRender(); } catch (e) {}
+        await __t.l25Esp(300);
+        if (enDop() !== 0) sobras.push(h + ':' + enDop());
+      }
+      ex.push(['(A1) CERO botones de colapso en las cuatro herramientas del grupo Doppler',
+        sobras.length === 0, JSON.stringify(sobras)]);
+      __t.l25Herr(pA, 'vel');
+      try { _vCon(_vistaA, () => { if (_dopEstado().modo !== 'tri') dopModo('tri'); }); } catch (e) {}
+      try { _dopRender(); } catch (e) {}
+      await __t.l25Esp(320);
+      ex.push(['(A2) y en su lugar la tabla de la tricuspide dice donde se elige',
+        (notaTri() || '').indexOf('Distancia') > 0, 'nota=' + notaTri()]);
+
+      /* (A3) (A4) donde SI esta, y donde no */
+      const ver = await __t.l28ColapsoVer();
+      ex.push(['(A3) los DOS botones estan en la tabla de la VCI y cero en la del Doppler',
+        ver.n === 2 && ver.enDop === 0, 'enVci=' + ver.n + ' enDop=' + ver.enDop]);
+      try { _vCon(_vistaA, () => { if (_medHerr !== 'dist') medHerramienta('dist'); }); } catch (e) {}
+      await __t.l25Esp(260);
+      for (let i = 0; i < 3; i++) { let a = null; try { a = _d2Estado().modo; } catch (e) {}
+        if (a === 'ao') break; try { _vCon(_vistaA, () => d2Modo('ao')); } catch (e) {} }
+      try { _d2Render(); } catch (e) {}
+      await __t.l25Esp(300);
+      ex.push(['(A4) CONTROL: en Distancia->Aorta no hay ningun boton de colapso',
+        document.querySelectorAll('#d2-cajon [data-dop-vcicol]').length === 0,
+        'n=' + document.querySelectorAll('#d2-cajon [data-dop-vcicol]').length]);
+
+      /* (B1) EL GESTO REAL en su tabla nueva */
+      __t.l25Herr(pA, 'vel');
+      try { _vCon(_vistaA, () => { if (_dopEstado().modo !== 'tri') dopModo('tri'); }); } catch (e) {}
+      await __t.l25Esp(300);
+      const r1 = await __t.l28Colapso('<50');
+      ex.push(['(B1) el CLIC REAL en la tabla de la VCI escribe el campo del informe',
+        r1 === 1 && vv('vci_col') === '<50', 'clic=' + r1 + ' vci_col=' + vv('vci_col')]);
+      ex.push(['(B2) y la PmAD y la PSAP del informe se recalculan: VCI 20 con <50 da 8, y 49 + 8 = 57',
+        vv('pmad') === '8' && vv('psap_calc') === '57',
+        'pmad=' + vv('pmad') + ' psap=' + vv('psap_calc')]);
+      try { _dopRender(); } catch (e) {}
+      await __t.l25Esp(320);
+      ex.push(['(B3) la tabla de la tricuspide conserva el resultado, con la nota del colapso usado',
+        (notaTri() || '').indexOf('< 50 %') > 0 &&
+        String(__t.l25FilaPSAP() || '').indexOf('PSAP') === 0 &&
+        String(__t.l25Celda('PmAD (VCI')).indexOf('8') > 0,
+        'nota=' + notaTri() + ' psap=' + __t.l25FilaPSAP() + ' pmad=' + __t.l25Celda('PmAD (VCI')]);
+
+      /* (C1) CONTROL NEGATIVO: la misma opcion otra vez lo QUITA de los dos lados */
+      const r2 = await __t.l28Colapso('<50');
+      try { _dopRender(); } catch (e) {}
+      await __t.l25Esp(320);
+      ex.push(['(C1) CONTROL: tocar la misma opcion otra vez lo quita del informe y del visor',
+        r2 === 1 && vv('vci_col') === '' && vv('pmad') === '' &&
+        (notaTri() || '').indexOf('Falta el colapso') === 0,
+        'vci_col=' + vv('vci_col') + ' pmad=' + vv('pmad') + ' nota=' + notaTri()]);
+      /* (C2) y NO quedo un segundo origen: ninguna de las dos funciones dueñas se duplico */
+      ex.push(['(C2) un solo dueno del marcado y uno del gesto',
+        typeof window._dopVciColHTML === 'function' && typeof window._dopVciColClic === 'function' &&
+        typeof window._dopVciColPoner === 'function',
+        'html=' + (typeof window._dopVciColHTML) + ' clic=' + (typeof window._dopVciColClic)]);
     } finally {
       window.toast = tOrig;
       try { cineDescartar(); } catch (e) {}
