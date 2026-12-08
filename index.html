@@ -161127,7 +161127,21 @@ function _simpTablaHTML(soloPfx) {
       /* LOTE 25 - TAREA 1: con la tabla acotada a una vista el pie se acorta -el titular de la
          tabla guardada y la linea de la superficie corporal son del ESTUDIO, y la tabla integrada
          de abajo ya los dice-. Sin filtro no cambia nada. */
-      (guardada && soloPfx == null ? '<b>Tabla guardada con el estudio.</b> ' : '') +
+      /* ══ LOTE 28 - TAREA 10 — SE DICE QUE ESTA TABLA SOBREVIVE AL CIERRE DEL VISOR ═════════
+         El pedido: «deja claro en pantalla, con una frase corta, que esa tabla queda guardada con
+         el estudio y que Limpiar la borra». El titular ya decia DE DONDE sale; lo que faltaba es
+         lo que el medico pregunto -- por que esta tabla sigue ahi despues de cerrar el visor
+         cuando las demas medidas no --, y la respuesta es que no es estado del visor: vive en el
+         campo `simpson_manual` del ESTUDIO, que `_simpPersistir` escribe y `_simpGuardado` lee, y
+         se guarda y se reabre con el. Los dos cajones, las areas y los contornos son estado de
+         modulo atado a la IMAGEN.
+         /!\ NO SE TOCA EL MECANISMO, que es la orden literal, ni «Limpiar», que ya funciona: lo
+         que entra es una oracion. Y nombra «Limpiar» con el mismo rotulo que el boton, para que
+         la frase y el control no puedan decirse distinto. */
+      (guardada && soloPfx == null
+        ? '<b>Tabla guardada con el estudio:</b> queda al cerrar el visor y se reabre con el ' +
+          'estudio. «Limpiar» la borra. '
+        : '') +
       /* ══ MEDIR-5 (M5-a) — QUE ES UN PARCIAL, DICHO DONDE SE LO VE ═══════════════════════
          Sale SOLO si hay alguno: una nota permanente sobre un estado que casi nunca esta en
          pantalla se vuelve ruido y se deja de leer. Dice las tres cosas que la decision exige
@@ -194059,8 +194073,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261208-1915';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796768136055;                 /* eco-build-ms */
+const ECO_BUILD    = '20261208-1920';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796768400566;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -194146,7 +194160,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261208-1915</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261208-1920</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

@@ -178133,8 +178133,11 @@ caso('TC-1153', 'Lote 28 (TAREA 4): las filas de Area siguen el formato de todas
       /* (B) EL GESTO REAL de escribir a mano: se toca el guion */
       let pedido = null;
       window.prompt = (m, ini) => { pedido = String(m || '') + ' | ini=' + String(ini); return '18,40'; };
-      const bc = filaDe('Área de AI').querySelector('[data-areas-corr]');
-      ex.push(['DENOMINADOR: el guion es un boton', !!bc, 'hay=' + !!bc]);
+      /* /!\ GUARDADO: sin fila no se puede buscar el boton. Contra un arbol que no dibuja la fila
+         vacia esto tiraba un TypeError, y una excepcion no dice QUE fallo. */
+      const trAI = filaDe('Área de AI');
+      const bc = trAI ? trAI.querySelector('[data-areas-corr]') : null;
+      ex.push(['DENOMINADOR: el guion es un boton', !!bc, 'fila=' + !!trAI + ' boton=' + !!bc]);
       if (bc) { bc.click(); await __t.l25Esp(520); }
       const f2 = leerFila('Área de AI');
       ex.push(['(B1) el cuadro que se abre nombra la fila y publica la banda de la app (3-60 cm2)',
@@ -178151,7 +178154,8 @@ caso('TC-1153', 'Lote 28 (TAREA 4): las filas de Area siguen el formato de todas
       let avisado = null;
       window.toast = m => { avisado = String(m || ''); };
       window.prompt = () => '999';
-      const bc2 = filaDe('Área de AI').querySelector('[data-areas-corr]');
+      const trAI2 = filaDe('Área de AI');
+      const bc2 = trAI2 ? trAI2.querySelector('[data-areas-corr]') : null;
       if (bc2) { bc2.click(); await __t.l25Esp(520); }
       const f3 = leerFila('Área de AI');
       ex.push(['(C1) CONTROL: un valor fuera de banda NO se guarda y la pantalla dice por que',
@@ -178162,8 +178166,9 @@ caso('TC-1153', 'Lote 28 (TAREA 4): las filas de Area siguen el formato de todas
       /* (D) la ✕ PREGUNTA y borra */
       let preguntado = null;
       window.confirm = m => { preguntado = String(m || ''); return false; };
-      const bx = filaDe('Área de AI').querySelector('[data-areas-borrar]');
-      ex.push(['DENOMINADOR: la fila tiene su ✕', !!bx, 'hay=' + !!bx]);
+      const trAI3 = filaDe('Área de AI');
+      const bx = trAI3 ? trAI3.querySelector('[data-areas-borrar]') : null;
+      ex.push(['DENOMINADOR: la fila tiene su ✕', !!bx, 'fila=' + !!trAI3 + ' boton=' + !!bx]);
       if (bx) { bx.click(); await __t.l25Esp(520); }
       const f4 = leerFila('Área de AI');
       ex.push(['(D1) la ✕ PREGUNTA nombrando la estructura y su valor, y con NO no borra nada',
@@ -178171,7 +178176,8 @@ caso('TC-1153', 'Lote 28 (TAREA 4): las filas de Area siguen el formato de todas
         String(preguntado || '').indexOf('18.40') > 0 && !!f4 && f4.txt.indexOf('18.40') > 0,
         'pregunta=' + preguntado + ' fila=' + (f4 ? f4.txt : 'SIN')]);
       window.confirm = () => true;
-      const bx2 = filaDe('Área de AI').querySelector('[data-areas-borrar]');
+      const trAI4 = filaDe('Área de AI');
+      const bx2 = trAI4 ? trAI4.querySelector('[data-areas-borrar]') : null;
       if (bx2) { bx2.click(); await __t.l25Esp(560); }
       const f5 = leerFila('Área de AI');
       ex.push(['(D2) con SI borra el valor y la fila vuelve al guion, sin circulo',
@@ -178238,11 +178244,14 @@ caso('TC-1154', 'Lote 28 (TAREA 5): un boton con una sola medida posible queda A
         dAi === 'ai.dap', 'destino=' + dAi]);
       ex.push(['(B1) CONTROL: Aorta y VI NO se arman solas -- tienen varias filas y piden Medir',
         dAo === null && dVi === null, 'ao=' + dAo + ' vi=' + dVi]);
+      /* /!\ GUARDADO: contra un arbol que no tiene el dueno, llamarlo tira un ReferenceError y
+         una excepcion no dice QUE fallo. */
+      const _u = (m) => { try { return _d2UnicaFilaDe(m); } catch (e) { return 'NO EXISTE'; } };
       ex.push(['(B2) y la lista sale del dueno de las filas, no de una lista a mano',
         typeof window._d2UnicaFilaDe === 'function' &&
-        _d2UnicaFilaDe('vci') === 'vci.vci' && _d2UnicaFilaDe('ai') === 'ai.dap' &&
-        _d2UnicaFilaDe('ao') === null && _d2UnicaFilaDe('vd') === null,
-        'vci=' + _d2UnicaFilaDe('vci') + ' ao=' + _d2UnicaFilaDe('ao')]);
+        _u('vci') === 'vci.vci' && _u('ai') === 'ai.dap' &&
+        _u('ao') === null && _u('vd') === null,
+        'vci=' + _u('vci') + ' ao=' + _u('ao')]);
       /* el gesto de Area tambien avisa que esta armado */
       await toc('cine-med-area');
       await toc('cine-est-area-ad');
@@ -178585,6 +178594,84 @@ caso('TC-1158', 'Lote 28 (TAREA 11): la velocidad de aliasing no se mide -- su f
 
     } finally {
       window.toast = tOrig; window.prompt = pOrig; window.confirm = cOrig;
+      try { cineDescartar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1159', 'Lote 28 (TAREA 10): la tabla del Simpson DICE que vive con el estudio -- la frase nombra el cierre del visor y el boton Limpiar; y la razon se mide: esa tabla vuelve despues de descartar el visor porque es un campo del estudio, mientras lo medido en los dos cajones NO vuelve, porque es estado del visor atado a la imagen', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const lim = x => __t.l25Lim(x);
+    const tOrig = window.toast, cOrig = window.confirm;
+    window.toast = () => {}; window.confirm = () => true;
+    try {
+      const d = await __t.l25Visor();
+      ex.push(['DENOMINADOR: el visor abrio con la medicion prendida', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const P = d.pfx;
+      /* el Simpson con el gesto real: los dos contornos y sus dos confirmaciones */
+      await __t.l25Simpson(P);
+      const guardado1 = (function () { try { const r = _simpGuardado();
+        return r && r.vistas ? r.vistas.length : 0; } catch (e) { return 'ERR'; } })();
+      ex.push(['DENOMINADOR: el Simpson quedo medido y persistido en el campo del estudio',
+        guardado1 > 0 && String((g('simpson_manual') || {}).value || '').length > 10,
+        'vistas=' + guardado1]);
+      /* /!\ SE BUSCA EN TODO EL VISOR Y NO DENTRO DE -cine-simp-uni-: desde el lote 25 ese panel
+         se MUDA a la columna de la vista cuando hay una sola, asi que fijar el contenedor media
+         sobre un nodo que ahi no existe -- un denominador vacio que se lee igual que -la frase no
+         esta-. */
+      const pieSimp = () => { let o = null;
+        document.querySelectorAll('#cine-ov div').forEach(x => { const t = lim(x.textContent);
+          if (t.indexOf('Tabla guardada con el estudio') >= 0 && t.length < 400) o = t; });
+        return o; };
+      /* /!\ EL TITULAR SALE SOLO CUANDO LA TABLA QUE SE VE ES LA GUARDADA, y eso es correcto:
+         _simpFilasTabla cae a la persistida cuando NO hay sesiones vivas. Con la sesion recien
+         medida lo que se ve es la de la sesion, asi que la frase se mide DESPUES de descartar el
+         visor y volver a abrirlo -- que es exactamente la escena que el medico describio. */
+      ex.push(['DENOMINADOR: con la sesion viva el titular no sale, porque la tabla es la de la sesion',
+        pieSimp() === null, 'pie=' + pieSimp()]);
+      /* y una medida de los dos cajones, para comparar que sobrevive y que no */
+      try { _d2Poner('vci.vci', 12); } catch (e) {}
+      await __t.l25Esp(220);
+      const vci1 = (function () { try { return _d2Valor('vci.vci'); } catch (e) { return 'ERR'; } })();
+      ex.push(['DENOMINADOR: y hay una medida en el cajon 2D para comparar', vci1 === 12,
+        'vci=' + vci1]);
+      /* EL GESTO: descartar el visor -- la ✕ que cierra la sesion de verdad */
+      try { cineDescartar(); } catch (e) {}
+      await __t.l25Esp(520);
+      const vci2 = (function () { try { return _d2Valor('vci.vci'); } catch (e) { return 'ERR'; } })();
+      const guardado2 = (function () { try { const r = _simpGuardado();
+        return r && r.vistas ? r.vistas.length : 0; } catch (e) { return 'ERR'; } })();
+      ex.push(['(B1) tras descartar el visor la tabla del Simpson SIGUE en el campo del estudio',
+        guardado2 === guardado1 && guardado2 > 0, 'antes=' + guardado1 + ' despues=' + guardado2]);
+      ex.push(['(B2) y lo medido en el cajon 2D NO sobrevive: es estado del visor, no del estudio',
+        vci2 == null, 'vci=' + vci2]);
+      /* y al reabrir, la tabla vuelve a verse Y DICE por que esta ahi */
+      const jpg2 = new Uint8Array([255,216,255,217]);
+      const REG2 = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
+      try { _cineAbrir([{ nombre:'A4C-fix2', cuadros:8,
+        d:{ frags:Array(8).fill(jpg2), cols:600, filas:500, msCuadro:40, regiones:REG2 } }]); } catch (e) {}
+      await __t.l25Esp(520);
+      const P2 = (typeof _vistaA !== 'undefined' && _vistaA && _vistaA.pfx) ? _vistaA.pfx : '';
+      try { if (!_medOn) g(P2 + 'cine-medir').click(); } catch (e) {}
+      await __t.l25Esp(380);
+      __t.l25Herr(P2, 'simpson');
+      await __t.l25Esp(420);
+      try { _simpUniPintar(); _vSlotSync(); } catch (e) {}
+      await __t.l25Esp(420);
+      const ps2 = pieSimp();
+      ex.push(['(A1) al reabrir, la tabla guardada se ve y la frase dice que queda al cerrar el visor y que Limpiar la borra',
+        String(ps2 || '').indexOf('Tabla guardada con el estudio') >= 0 &&
+        String(ps2 || '').indexOf('cerrar el visor') > 0 &&
+        String(ps2 || '').indexOf('Limpiar') > 0,
+        'pie=' + ps2]);
+      ex.push(['(A2) y el boton Limpiar de ese panel sigue existiendo, con ese rotulo',
+        !!document.querySelector('[id$="cine-simp-limpiar-u"]'),
+        'hay=' + !!document.querySelector('[id$="cine-simp-limpiar-u"]')]);
+    } finally {
+      window.toast = tOrig; window.confirm = cOrig;
       try { cineDescartar(); } catch (e) {}
     }
     return { extra: ex };
