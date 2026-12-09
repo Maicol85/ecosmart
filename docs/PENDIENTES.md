@@ -22967,3 +22967,281 @@ filas con círculo incluidas, y eso es una decisión de pantalla del médico.
   qué insumo se alimenta un cálculo **en pantalla**, no un dato guardado.
 - **L25-b sigue abierta y no se tocó**: TC-1121 (C1) es preexistente y falla idéntico en los dos
   árboles.
+
+---
+
+## Lote 28 (2026-12-08) — las tablas del visor, parejas entre herramientas
+
+### L28-a · TAREA 1 · QUÉ MIDE HOY EL VISOR EN EL THP (investigación, NO se tocó nada)
+
+**(a) Qué mide.** El THP del visor —en sus tres filas: `ao.pht` («THP IAo»), `mit.pht` («THP VM»)
+y `tri.thpVt` («THP tricuspídeo»)— es **la distancia horizontal en milisegundos entre los dos
+puntos que el médico marca**, y nada más. Las tres están cableadas a la herramienta genérica
+**Tiempo** en `_DOP_HERR` (`index.html:167249`), cuyo manejador es `_medTiempoClic`
+(`index.html:162414`): toma dos clics, exige que los dos caigan en la **misma** zona con eje X en
+segundos, y devuelve `_dcmImgMsEntre(r, a.x, p.x)` — **sólo el eje X**, con el propio comentario
+de la función declarando que «SÓLO CUENTA LA DISTANCIA HORIZONTAL» y que por eso se dibuja como
+una llave horizontal.
+
+O sea que **no es ninguna de las dos cosas que la orden pregunta, automáticamente**: no es el
+tiempo de desaceleración ni el tiempo hasta Vmax/√2 — es **el intervalo que el médico encierra**.
+No hay detección de pico, no hay lectura de la velocidad en ninguno de los dos puntos y no hay
+ninguna conversión. **Medido sobre el archivo entero: CERO apariciones de `Math.sqrt(2)`, de
+`1.414`, de `0,707` o de cualquier otra forma de la raíz de dos ligada al THP** (el único `0.7071`
+del archivo, `index.html:84728`, es la geometría de un dibujo de otra pantalla). La misma
+herramienta mide el TRIV, el TDE y el TAP, y su propio `tip` nombra «TDE, TRIV» como ejemplos —
+el THP no se nombra, y **no hay un solo texto en la app que le diga al médico qué dos puntos
+marcar**.
+
+**(b) Qué consume ese valor.** Archivo, función y línea, medido:
+
+| consumidor | dónde | qué hace con el THP |
+|---|---|---|
+| `_avmPorPHT(phtMs)` | `index.html:49737` | **dueño único** de la constante 220: `220/THP`. Devuelve `null` con un THP no usable, para que `toFixed` no imprima «Infinity» en una celda de área valvular |
+| `calcTHP()` | `index.html:44933` | el campo «AVm por THP (auto)» del informe y su pastilla; es el canónico y ya reusa `_avmPorPHT` |
+| `calcEM` / `avm_thp_val` | `index.html:45910` | el THP entra al grado de **estenosis mitral** convertido en ÁREA, no como medida aparte (la nota de `_avmPorPHT` explica que contarlo dos veces fue un defecto corregido) |
+| `_dopSevPHT(pht)` | `index.html:166992` | la fila **«Severidad IAo (orientativo)»** del visor: `> 500` Leve · `200-500` Moderada · `< 200` Severa, con la banda de plausibilidad de `ao.pht` como segunda capa |
+| `calcIA_ESC` | `index.html:50451` y `59665` (`vPlaus('ia_pht')`) | el grado integrado de **insuficiencia aórtica** del informe, con los **mismos** cortes `>500 / 200-500 / <200` |
+| `ET_THP_SIGNIF` = **190 ms** | `index.html:62280` (de `ET_CRIT.thp.signif`) | criterio de **estenosis tricuspídea** (EAE/ASE 2009, Tabla 10, folio 19); lo leen `calcET` (`62309`) y la Evidencia (`109245`) |
+| prótesis mitral | `VM_PROT_OBSTR_VOTAN` / `VM_PROT_GMED_THP_TXT`, `index.html:77720` y `78169` | el THP **vota** en la obstrucción de prótesis mitral, y con el THP normal retira el gradiente medio |
+| prótesis tricúspide y pulmonar | Tablas 19 y 15 de la ASE 2024, por `et_thp` | ídem, con su propio voto |
+| fila calculada del visor | `_dopFilas` 'mit' → `D.avmPht` | publica «AVM por THP» dentro de la tabla que se guarda en la biblioteca |
+| PDF y Excel | `81707`, `82587`, `172920`, `174592` | `ia_pht` viaja al papel y a la columna «THP IAo (ms)» |
+
+**Lo que NO vota:** el «THP por debajo de 100 ms = insuficiencia pulmonar severa» que Referencias
+publica (`index.html:25185`, ASE 2019 Zoghbi folio 463) **no tiene campo en la app**: es texto de
+referencia y no entra a ningún cálculo.
+
+**(c) El caso de la orden, con sus números.** Vmax 4 m/s → gradiente máximo **64 mmHg**; mitad de
+presión **32 mmHg**; velocidad correspondiente **2,8284 m/s**, que es exactamente `4/√2`
+(cociente 0,707107). **Qué haría el visor: lo que el médico le diga.** No mira la Vmax, así que
+el número que publica depende sólo de dónde caigan los dos clics:
+
+- pico → punto donde la envolvente vale **2,83 m/s**: devuelve el **THP verdadero**;
+- pico → **final de la curva** trazada: devuelve el **tiempo de desaceleración completo (DT)**.
+
+Con una caída lineal de la velocidad, `V(t) = Vmax·(1 − t/DT)`, el cruce por `Vmax/√2` cae en
+`t = (1 − 1/√2)·DT = 0,2929·DT`, o sea **DT = 3,4142 × THP**. Lo que eso cuesta, calculado:
+
+| THP verdadero | DT equivalente | AVm de Hatle con el THP | …con el DT | IAo con el THP | …con el DT |
+|---|---|---|---|---|---|
+| 150 ms | 512,1 ms | **1,47 cm²** | 0,43 cm² | Severa | **Leve** |
+| 180 ms | 614,6 ms | 1,22 cm² | 0,36 cm² | Severa | **Leve** |
+| 250 ms | 853,6 ms | 0,88 cm² | 0,26 cm² | Moderada | **Leve** |
+| 500 ms | 1707,1 ms | 0,44 cm² | 0,13 cm² | Leve | Leve |
+
+⚠️ **Y EL ERROR VA EN DIRECCIONES CONTRARIAS SEGÚN LA VÁLVULA.** En la mitral, medir el DT en
+lugar del THP **sobreestima la severidad** (el área de Hatle se achica ×3,41). En la aórtica,
+**la subestima**: un THP de 150 ms —severa— medido como DT de 512 ms publica «Leve». Y en la
+tricúspide, con el corte en 190 ms, un THP real de **100 ms** (que no alcanza el criterio) medido
+como DT da **341 ms** y **lo cumple**.
+
+**(d) Qué cambiaría, en criollo.** El motor de medición no está mal: mide lo que se le pide. Lo
+que falta es que la aplicación sepa **cuál** es el segundo punto. Dos caminos:
+
+1. **Una guía sobre la herramienta Tiempo**: el médico marca el pico, la app lee la velocidad ahí
+   —tiene la escala vertical cuando el archivo la declara, que es lo que usa la herramienta
+   Velocidad—, calcula `Vmax/√2` y dibuja la línea de esa velocidad para que el segundo clic
+   caiga donde corresponde. Barato, pero sigue dependiendo del pulso.
+2. **Una herramienta THP propia**, derivada de una envolvente trazada como el VTI: la app
+   encuentra el pico y el cruce por `Vmax/√2` **sola**. Es lo correcto y es lo que todo ecógrafo
+   hace.
+
+**A qué afecta:** a los tres campos (`ia_pht`, `thp`, `et_thp`) y, por ellos, a todo lo de la
+tabla de (b) — el AVm de Hatle, el grado de estenosis mitral, el grado de IAo en el informe y en
+el visor, el criterio tricuspídeo de 190 ms y los tres votos protésicos. **No hay que mover ni un
+corte ni una fórmula**: lo que cambia es de dónde sale el número.
+
+**Cuántos tests:** los que miden el THP hoy son **TC-250** y **TC-262** (el inventario exhaustivo
+de filas del cajón), más los que cubren el AVm por THP y la severidad de IAo del visor; con una
+herramienta nueva habría que agregar los suyos —el pico, el cruce, la banda, el control de una
+envolvente sin pico claro— y adaptar los que arman `tiempo` sobre esas tres filas. Estimado:
+**entre seis y diez casos**, de los cuales **dos a cuatro adaptados** y el resto nuevos.
+
+⚠️ **NO SE ARREGLÓ EN ESTE LOTE, por orden expresa.** Lo decide el médico: el cambio mueve el
+número con el que se gradúan cuatro válvulas y tres prótesis.
+
+### L28-b · La fila única de acciones viaja con los cajones (consecuencia de la TAREA 2)
+
+«Guardar en biblioteca» y «Limpiar» viven **dentro** de uno de los dos cajones (`_dopRender` lo
+emite si el Doppler se ve; si no, `_d2Render`) y actúan **sólo** sobre lo medido en ellos:
+`medGuardarMedidas` llama a `dopGuardarBiblioteca` y a `d2GuardarBiblioteca`, y a nada más.
+Con la regla de la TAREA 2, con **Área, Volumen AI, Simpson o Deformación** activos ya no se ven.
+
+**No se pierde nada** —vuelven con cualquier herramienta de un cajón, y lo que guardan no incluye
+las áreas ni el Simpson, que tienen su propio camino— pero **es un clic más** que antes. Si el
+médico quiere los dos botones a la vista con cualquier herramienta, hay que emitirlos **fuera** de
+los dos cajones, y eso es una tercera superficie que hoy no existe. **Queda declarado, no
+corregido.**
+
+### L28-c · Un defecto latente en `_d2CorregirAplicar`, encontrado al copiar su camino
+
+El `toast` del valor fuera de banda leía `b` —la banda— y `b` se declaraba en `d2Corregir`, **no**
+en esa función: con un valor fuera de banda tiraba un `ReferenceError` en vez de decir por qué no
+se guardó, así que el médico tipeaba un número imposible y la pantalla se quedaba **muda**. El
+valor no se guardaba ni antes ni ahora. **Corregido en la TAREA 4** con una línea (`const b =
+_d2Banda(campo);`), porque el camino se copió para las filas de Área y había que copiarlo sano.
+
+### L28-d · El barrido de iconos de borrado: los `🗑️` que QUEDAN y por qué
+
+La TAREA 6 pide que no quede ningún otro icono de borrado distinto. Barrido sobre todo el visor:
+el único que borraba **una fila** con otro glifo era el del volumen de la AI, y pasó a ✕. Los
+demás `🗑️` del archivo son **botones rotulados de otra acción** y quedan como están:
+
+- «🗑️ Limpiar» de la fila única de acciones (`index.html:168036`) — borra **todo** lo medido en la
+  imagen, en los dos cajones, y pregunta enumerando lo que se va;
+- «🗑️ Limpiar» de los dos avisos de valores viejos (`168275`, `169401`) — acotado a su cajón;
+- «🗑️ Eliminar» del panel del Simpson (`161373`) y «🗑️ Limpiar» (`161412`, `157619`) — sacan del
+  estudio un archivo ya guardado o reinician una sesión de trazado;
+- los `toast` de confirmación (`155915`, `158840`, `169742`, `169775`, `169785`).
+
+Renombrarlos sería cambiar el rótulo de acciones que no son «borrar esta fila», y **no está
+pedido**.
+
+### L28-e · Las dos preguntas de la TAREA 2, contestadas
+
+**(i) ¿Una medida persiste al cerrar y reabrir el visor?** La VCI de 12 mm que desapareció al
+reabrir es **por diseño, y está declarado en P13-b**. Los dos cajones se vacían en estas puertas y
+sólo en estas: abrir un video elegido **a mano** desde Vista previa, la biblioteca o «Imágenes
+guardadas» (`_cineSoltarAlAbrir` con `puerta === 'bib'`), **descartar** el visor con su ✕
+(`cineDescartar`), «Nuevo estudio» (`limpiarCampos`) y cerrar sesión. **La importación del pendrive
+NO está en la lista, a propósito**: ahí la acumulación es necesaria —el VTI del TSVI y el de la
+válvula aórtica se miden en imágenes distintas del mismo lote, y de eso sale la AVA por
+continuidad— y hay tres casos que la fijan (TC-249, TC-251, TC-256). Y `cineCerrar` / el botón
+«Visor abierto» **conservan todo**: eso esconde, no limpia.
+
+**(ii) ¿Por qué la «Tabla guardada con el estudio» del Simpson persiste y las demás no?** Porque
+**no es estado del visor**: vive en el campo `simpson_manual` del ESTUDIO, que `_simpPersistir`
+escribe y `_simpGuardado` lee, y se guarda y se reabre con el estudio. `_simpFilasTabla` cae a esa
+tabla persistida **sólo** cuando no hay sesiones vivas, que es por lo que el titular aparece al
+reabrir y no mientras se mide. Todo lo demás —`_dop`, `_d2`, `_medAreas`, los contornos y las dos
+calibraciones— es estado de **módulo** atado a la **imagen**. Medido en **TC-1159**: tras
+descartar el visor, la tabla del Simpson sigue en el campo y la medida del cajón 2D no. **La
+TAREA 10 lo dice ahora en pantalla.**
+
+### L28-f · La «tabla extra de DAP» del defecto 3 no se reprodujo como tercera tabla
+
+El defecto 3 de la TAREA 2 decía «Estructura → VCI muestra toda la tabla de tricúspide **y una
+tabla extra de DAP**». La matriz medida (`scripts/_probe_l28_t2_cuerpo.js`) reproduce la primera
+mitad exacta —las ocho filas de la tricúspide— pero **no** una tercera tabla: cada cajón pinta
+**un solo** `modo` por vez, y con Distancia → VCI el cajón 2D publicaba su única fila «VCI». La
+explicación más probable es que el grupo `ai` —cuya única fila es «DAP»— hubiera quedado elegido
+de un gesto anterior, y lo que el médico vio fueran dos pantallas sucesivas. **Con la regla de la
+TAREA 2 no puede volver a pasar**: la única tabla que se dibuja es la del botón activo.
+
+### L28-g · Lo que la TAREA 7 encontró ya hecho
+
+La fila del FAC del VD ya cumplía las tres cosas que la orden pide —calculada, sin «Medir» ni ✕,
+visible sólo con las dos áreas— así que esa TAREA **no cambió una línea de `index.html`**. Lo que
+entró es la cobertura que lo fija (TC-1156). Su A/B contra la base cae **sólo** por el control
+negativo que depende de la ✕ de la TAREA 4, y eso está dicho en su commit: es correcto que las
+otras condiciones pasen a los dos lados.
+
+### L28-h · El acento grave, por cuadragésima octava tanda seguida
+
+Dos veces en este lote, y la segunda **se escapó del guardián**: el parche entró por un `python3 -`
+suelto en vez del insertador, y lo que quedó fue un `test_clinico.mjs` que no parseaba con
+«missing ) after argument list». Es exactamente la regla que **L26-h** dejó escrita —*todo* lo que
+entra al cuerpo de un caso pasa por el guardián, los parches de una línea incluidos— y la pagué
+igual. Los parches de este lote que sí pasaron por `scripts/_casos_l28*.py` abortaron limpio.
+
+### L28-i · Dos trampas del visor, pagadas otra vez en las sondas de este lote
+
+- **`d2Modo` y `dopModo` son TOGGLES**: tocar la estructura abierta la cierra. La primera sonda de
+  la TAREA 3 apretaba el botón a ciegas y midió sobre un cajón **sin tabla**, publicando
+  «nota=null» sobre un producto correcto. Se asegura el modo con un bucle, que es lo que los
+  ayudantes `l28ColapsoIr` / `asegDop` hacen hoy.
+- **Un denominador vacío se lee igual que un producto sano**: el `tachos: 0` de la primera medición
+  de la TAREA 6 no probaba nada —la tabla del volumen de la AI no estaba pintada porque la sonda no
+  había medido ninguna ventana—. TC-1155 mide las dos con el gesto real **antes** de contar.
+
+### L28-j · TAREA 8 — el volumen de la AI en dos filas: QUEDA PARA UN LOTE APARTE
+
+**Decisión del médico del 08/12/2026, textual: «Dejemos la TAREA 8 para un lote aparte. Cerrá con
+las once».** La orden original ya la marcaba como la riesgosa y pedía avisar antes de tocarla.
+
+**Lo que pide**, para que el lote que la tome no tenga que releer la orden: reemplazar los dos
+botones de ventana **A4C / A2C** por dos filas en la tabla —«A4C · Vol AI ___ Medir ✕» y «A2C ·
+Vol AI ___ Medir ✕»—, con el **biplano** como fila calculada (sin Medir ni ✕), **conservando el
+paso «Listo»**, que hace falta para confirmar el cambio de cuadro. Hay que conservar **todos** los
+tests de volumen actuales y agregar después uno de regresión con **Área AI + Volumen con dos
+vistas distintas**, para ver que no se pisan.
+
+**Por qué es la riesgosa, medido antes de parar:**
+
+- `medAivVentana(k)` es el dueño de **cuatro** cosas a la vez: qué ventana recibe el próximo
+  contorno, el contorno **pendiente**, el paso «Listo» (`medAivConfirmar`) y el aviso de cambio de
+  cuadro (`_aiv.avisoCuadro`). Los dos botones de ventana no son sólo un selector: son el estado
+  que ese flujo lee.
+- Los **tres** círculos de la tabla —`aiv.a4c`, `aiv.a2c` y `aiv.bi`— resuelven al **MISMO** campo
+  `ai_vol` por `_AIV_APP_DE`, así que la exclusividad entre ellos es automática hoy y hay que
+  dejarla automática; y sigue abierta la deuda **L22-l**: `ai_vol` no tiene campo de método, así
+  que un volumen monoplano cargado ahí es indistinguible de un biplano en el informe firmado.
+- `_aivUbicar(vent)` recorre **todas** las vistas, que es lo que el lote 26 (TAREA 3) tuvo que
+  acotar con un prefijo para el aporte del área de la AI. Una fila por ventana **dentro** de la
+  tabla de una vista vuelve a cruzar esos dos ejes —ventana y vista— y ahí está el riesgo real.
+- **Ocho casos maduros** aprietan los botones de ventana o leen esa tabla: TC-1101, TC-1102,
+  TC-1105, TC-1119, TC-1137, TC-1140, TC-1144 y TC-1155, más el ayudante `__t.l25Aiv`, que llama a
+  `medAivVentana` directamente.
+
+**El plan que se propuso y que el médico no rechazó** (queda como punto de partida, no como
+decisión tomada): **conservar `medAivVentana` como dueño** y que el «Medir» de cada fila lo llame,
+así el paso «Listo», el contorno pendiente y el ayudante de los casos siguen valiendo, y lo único
+que cambia es **dónde** se toca.
+
+**Lo que este lote SÍ dejó listo para esa tanda:** la tabla del volumen de la AI ya tiene su ✕ con
+el glifo y la clase de todas las demás (TAREA 6), y `_medTablaHTML` ya sabe emitir una fila con
+campo propio, sin «Medir» y sin círculo mientras esté vacía (`f[11]`, TAREA 4), que es la forma que
+esas dos filas nuevas van a necesitar.
+
+### L28-k · Lo que destapó la SUITE COMPLETA, y por qué el A/B no podía verlo
+
+La primera pasada completa dio **1128/1167 con DIEZ rojos nuevos**, y **ninguno apareció ni en el
+A/B contra la base ni corriendo los casos aislados**. Es la razón por la que esta casa corre la
+suite entera antes de cerrar, y vale anotar **por qué** cada clase se le escapa a las otras dos
+redes:
+
+- **Seis eran casos maduros que afirmaban lo contrario de lo que la orden pide** —dos de ellos la
+  propia **P13 (1g)**, que esta orden revierte—. Un A/B no los ve porque **pasan en los dos
+  árboles hasta que el cambio llega**: lo que falla es la expectativa, no el producto.
+- **Dos eran defectos DE LOS CASOS que el cambio destapó.** **TC-1121** (C7) leía la variable
+  `cAo` —los círculos del cajón 2D— donde quería `cAoD`, la tabla aórtica del Doppler: pasaba
+  porque el OTRO cajón estaba visible al mismo tiempo y el círculo de la FC estaba en el DOM
+  igual. **TC-908** buscaba la cadena `'PmAD'` en todo el cajón, y la nota de la TAREA 3 la
+  contiene siempre. Los dos pasaban **por casualidad**.
+- **Uno era el ajuste del médico** (TC-1144): la fila vacía de Área en las dos columnas.
+- **Y DOS ERAN MÍOS, por la trampa del TOGGLE.** TC-1151 y TC-1154 pasaban **1/1 aislados** y
+  caían en su lote: `d2Modo` y `dopModo` **alternan** y el modo que deja el caso anterior
+  **viaja** —`_d2Limpiar` conserva `modo` a propósito—, así que mi clic **cerraba** la estructura
+  en vez de abrirla. Un caso aislado arranca con el modo en `null` y nunca lo ve.
+
+⚠️ **Y «ASEGURAR EL MODO» NO ALCANZA**, que es el matiz que esta tanda agrega a la trampa ya
+escrita: un bucle que corta cuando el modo YA es el pedido **no aprieta nada**, y entonces
+`d2Modo` no corre — y de él sale el auto-armado de la TAREA 5. Los ayudantes `l28AbrirD2` y
+`l28AbrirDop` **cierran lo que haya abierto y abren el pedido**, así que la función corre siempre.
+
+Y una trampa de instrumentación más, de TC-1023: la condición nueva leía el valor **al reportar**,
+cuando el caso ya había cerrado las vistas y el visor, así que daba `null` sobre un producto
+correcto. Se lee de la **foto** que el caso ya toma en el mismo instante que mide la visibilidad.
+
+### L28-l · Los dos huecos de cobertura que destaparon las mutaciones, y por qué sobrevivieron
+
+El primer barrido dejó **dos sobrevivientes, y las dos eran huecos de mis propios casos**, no
+código flojo. Las dos son **equivalentes en la escena** que el caso monta, que es la forma más
+difícil de ver un hueco:
+
+- **Mutación 04** —la visibilidad del cajón 2D preguntando por la vista **ACTIVA** en vez de por
+  **ALGUNA**—. Sobrevivió porque la ventana del arnés mide **756 px** y `_V` es siempre `_vistaA`
+  fuera de un manejador envuelto en `_vBind`: en la escena de TC-1151 (D1) la A es justo la que
+  tiene Distancia, así que el predicado mutado **contesta lo mismo**. Lo cierra la escena
+  **inversa** —la A en Área y la B en Distancia—, donde «alguna vista» da verdadero y «la activa»
+  da falso: **TC-1151 (D1b)**.
+- **Mutación 21** —`_medFacVD` sin la guarda del área sistólica—. Sobrevivió porque el pintor le
+  pasa `undefined`, y `Number(undefined)` es `NaN`, que `isFinite` ya rechaza. La guarda existe
+  para `null` y para la **cadena vacía**, donde `Number` da **0** y el FAC saldría
+  `(20 − 0) / 20 = 100 %` — un número perfectamente plausible sobre un dato que no existe, que es
+  lo que su propio comentario declara. O sea que el camino del pintor **no la ejercita**: hay que
+  llamarla directo, que es lo que hace **TC-1156 (A5)** con las tres formas por los dos lados.
+
+**Las dos re-corridas sobre el MISMO árbol: MUERTAS.** Barrido final: **33 de 33**, cero
+sobrevivientes, cero que no corrieran.
