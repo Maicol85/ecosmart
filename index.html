@@ -167836,21 +167836,41 @@ window._thpTdeDe = _thpTdeDe;
    ningún campo, y la imagen tiene que decirlo cuando se la mire fuera de la app. */
 const _DOP_DISC_BASE =
   'Anotador del visor: mediciones manuales, NO escribe ningún campo del informe. Verificar antes de usar.';
+/* ══ LOTE 29 - TAREA 4 — LAS TRES FRASES, UN DUEÑO CADA UNA ═══════════════════════════════
+   Cada una se dice en DOS o TRES secciones de este mismo registro: escritas a mano en cada una,
+   el día que una se corrija las otras siguen diciendo otra cosa sobre la misma medición.
+   ⚠️ SON DESCRIPTIVAS: dicen qué se marca y qué se calcula. No nombran guía ni sociedad, no
+   publican clase ni nivel y no recomiendan conducta — la regla fija del papel. */
+const DOP_FRASE_THP = 'THP: se marcan el pico y un punto de la pendiente; la app calcula el ' +
+  'tiempo hasta que la velocidad cae a Vmax/\u221a2.';
+const DOP_FRASE_TDE = 'TDE: del pico hasta donde la pendiente llega a la línea de base.';
+const DOP_FRASE_CONV = 'Con una de las dos cargada, la otra se publica calculada ' +
+  '(THP = 0,29 \u00d7 TDE) y lleva «calculada» en su nombre. Una fila calculada no se mide y ' +
+  'entra al informe sólo si se toca su círculo.';
+
 const _DOP_DISC = {
   /* La sección «sin asignar» puede publicar un gradiente, y es el MISMO número que la pulmonar
      rotula con su reparo: sin esta línea, la misma magnitud lleva su cita en una sección y no en
      otra dentro del mismo archivo. Es texto ya existente aplicado donde faltaba, no una
      afirmación clínica nueva. */
   gen: [
-    { txt:'Gradientes por Bernoulli simplificada.', si:['Gradiente'] }
+    { txt:'Gradientes por Bernoulli simplificada.', si:['Gradiente'] },
+    { txt:DOP_FRASE_THP, si:['THP'] }
   ],
   ao: [
+    /* LOTE 29 - TAREA 4: la aortica lleva SOLO la frase del THP -- no tiene fila de TDE, asi que
+       ni la del TDE ni la de la conversion corresponden aca. */
+    { txt:DOP_FRASE_THP, si:['THP IAo'] },
     { txt:'THP para severidad de IAo: orientativo. Requiere correlación clínica. No usar como único criterio. (ASE/EACVI 2017)',
       si:['Severidad IAo'] },
     { txt:'AVA por ecuación de continuidad: requiere TSVI correctamente medido.',
       si:['AVA', 'AVAi'] }
   ],
   mit: [
+    /* LOTE 29 - TAREA 4: las tres frases de la mitral. Las dos filas existen y se convierten. */
+    { txt:DOP_FRASE_THP, si:['THP VM'] },
+    { txt:DOP_FRASE_TDE, si:['TDE'] },
+    { txt:DOP_FRASE_CONV, si:['THP VM', 'TDE'] },
     { txt:'THP puede subestimar AVM en IAo severa o post-valvuloplastia. En esos casos preferir AVM por continuidad. (ASE/EACVI 2021)',
       si:['AVM por THP'] },
     /* ⚠️ LA ADVERTENCIA DE VALIDEZ DEL AVM POR CONTINUIDAD, LEIDA DEL DUEÑO DEL INFORME
@@ -167871,6 +167891,10 @@ const _DOP_DISC = {
       si:['AVM por continuidad'] }
   ],
   tri: [
+    /* LOTE 29 - TAREA 4: las tres frases, igual que en la mitral. */
+    { txt:DOP_FRASE_THP, si:['THP tricuspídeo'] },
+    { txt:DOP_FRASE_TDE, si:['TDE'] },
+    { txt:DOP_FRASE_CONV, si:['THP tricuspídeo', 'TDE'] },
     { txt:'PSAP estimada por gradiente IT. Requiere ausencia de obstrucción pulmonar y PVC estimada. (ESC/ERS 2022)',
       si:['PSAP'] },
     /* ⚠️ LOTE 25 - TAREA 4 - ESTE DESCARGO AFIRMABA LO CONTRARIO DE LO QUE PASA, Y LO DESTAPO
