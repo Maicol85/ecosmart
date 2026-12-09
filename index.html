@@ -7322,9 +7322,30 @@ window.cerrarSesionReal = cerrarSesionReal;
      sistema de coordenadas que mantener.
      NI `width`, NI `top`, NI `left` en este `style`: la geometria la pone SOLO `_vInfoColocar`, y
      lo que el marcado no declara no puede ganarle. Es la leccion de las tres declaraciones muertas
-     del boton del panel. El `overflow:auto` es el scroll interno. -->
+     del boton del panel. El `overflow:auto` es el scroll interno.
+
+     ⚠️ EL `z-index` ES 325 Y ERA 320, Y LA LAPIDA DEL 320 VA ACA PORQUE EL 320 ERA UN EMPATE.
+        `[data-ori-cajon]` —el panel «Orientacion segun hallazgos»— tambien declara 320, y el panel
+        se crea con `appendChild(document.body)` al abrirlo, o sea DESPUES de este nodo en el DOM:
+        con el mismo `z-index` gana el que viene despues, asi que la nota de una fila de ese panel
+        quedaba DETRAS del propio panel. Medido en Chrome con el gesto real: a 1440 px la nota
+        caia con el 61,1 % de su area encima del panel y recibia el toque en 3 de 9 puntos (solo
+        la franja que asomaba a la izquierda), y a 756 y a 390 px el solape era del 97,9 % y del
+        95,7 % con 0 DE 9 PUNTOS — o sea tapada por completo, sin una letra legible.
+
+        SUBE LA NOTA Y NO BAJA EL PANEL, y es una medicion y no un gusto: entre 321 y 329 no hay
+        un solo `z-index` en este archivo, asi que el unico par de apilado que cambia es (nota,
+        panel de orientacion), que es justo el defecto. Bajar el panel lo habria metido por debajo
+        de `#ig-nota-ov` (319), que es un velo de PANTALLA COMPLETA. Y la nota sigue por debajo de
+        `#vmod-card` (330) y de los modales con velo (390 y arriba): esas relaciones no se mueven.
+
+        Y la regla que deja escrita es la correcta: la tarjeta de notas va POR ENCIMA de los
+        paneles flotantes de contenido de la app. Censado en Chrome con todas las pestañas y los
+        dos paneles abiertos: de los 141 globos que existen, 138 no viven dentro de ningun
+        contenedor flotante y los otros 3 estan en el panel de orientacion (320, el defecto) y en
+        `#indic-overlay` (300), que con 20 de ventaja nunca tapo nada —verificado, no supuesto—. -->
 <div id="vinfo-card" role="dialog" aria-labelledby="vinfo-tit" tabindex="-1"
-     style="display:none;position:fixed;z-index:320;box-sizing:border-box;overflow:auto;background:var(--bg2);border:1px solid var(--border);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.45);padding:10px 12px;font-size:11px;line-height:1.45;color:var(--text);"></div>
+     style="display:none;position:fixed;z-index:325;box-sizing:border-box;overflow:auto;background:var(--bg2);border:1px solid var(--border);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.45);padding:10px 12px;font-size:11px;line-height:1.45;color:var(--text);"></div>
 
 <div id="firma-panel" style="display:none;position:fixed;top:64px;left:16px;z-index:250;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,0.5);width:330px;max-width:calc(100vw - 32px);">
   <div style="font-weight:700;font-size:13px;margin-bottom:12px;color:var(--text);">🖊️ Firma del centro</div>
