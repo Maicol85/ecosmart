@@ -111,9 +111,13 @@ MUT = [
   "                     y0: _medCalibVel ? _medCalibVel.y0 : _dcmImgBaseY(r),",
   "                     y0: null,"),
  # == TAREA 3 - LA CONVERSION ================================================================
- ('14 la constante de la conversion pasa a 0,2929', 'TC-1163',
-  "const THP_TDE_K = 0.29;",
-  "const THP_TDE_K = 0.2929;"),
+ # /!\ LA 14 SE REAPUNTO: la decision del medico del 09/12 retiro `THP_TDE_K`, asi que su ancla
+ # ya no existe. Hoy la mutacion es la que de verdad importa: REINTRODUCIR el factor redondeado
+ # en la conversion, o sea volver a las DOS constantes -- que es exactamente el estado que esa
+ # decision vino a cerrar, y lo que hacia que la app tuviera dos THP para la misma recta.
+ ('14 vuelven las DOS constantes: la conversion usa 0,29 y la herramienta el exacto', 'TC-1169',
+  "  const v = _THP_TDE_ESTHP[campo] ? (THP_FACTOR * otro) : (otro / THP_FACTOR);",
+  "  const v = _THP_TDE_ESTHP[campo] ? (0.29 * otro) : (otro / 0.29);"),
  ('15 la direccion de la conversion se da vuelta', 'TC-1163',
   "const _THP_TDE_ESTHP = Object.freeze({ 'mit.pht':true, 'tri.thpVt':true });",
   "const _THP_TDE_ESTHP = Object.freeze({ 'mit.tde':true, 'tri.tde':true });"),
@@ -198,6 +202,19 @@ MUT = [
  ('38 el corte de 190 ms de la estenosis tricuspidea pasa a 150', 'TC-1167',
   "  thp:    Object.freeze({ signif: 190,",
   "  thp:    Object.freeze({ signif: 150,"),
+ # == LA DECISION DEL MEDICO DEL 09/12: UNA SOLA CONSTANTE, EL FACTOR EXACTO ==================
+ ('39 el UNICO dueno pasa a ser el factor REDONDEADO', 'TC-1160',
+  "const THP_FACTOR = 1 - 1 / Math.SQRT2;      // 0,29289322… — exacto, no redondeado",
+  "const THP_FACTOR = 0.29;                    // MUTACION"),
+ ('40 la conversion usa 0,29 SOLO en un sentido: la ida y vuelta deja de cerrar', 'TC-1169',
+  "  const v = _THP_TDE_ESTHP[campo] ? (THP_FACTOR * otro) : (otro / THP_FACTOR);",
+  "  const v = _THP_TDE_ESTHP[campo] ? (THP_FACTOR * otro) : (otro / 0.29);"),
+ ('41 y al reves: 0,29 solo en el otro sentido', 'TC-1169',
+  "  const v = _THP_TDE_ESTHP[campo] ? (THP_FACTOR * otro) : (otro / THP_FACTOR);",
+  "  const v = _THP_TDE_ESTHP[campo] ? (0.29 * otro) : (otro / THP_FACTOR);"),
+ ('42 la frase dice «= 0,29» en vez de «aprox 0,29»: afirma que la cuenta usa el redondeado', 'TC-1166',
+  "  '(THP \\u2248 0,29 \\u00d7 TDE) y lleva «calculada» en su nombre. Una fila calculada no se mide ' +",
+  "  '(THP = 0,29 \\u00d7 TDE) y lleva «calculada» en su nombre. Una fila calculada no se mide ' +"),
 ]
 
 def main():

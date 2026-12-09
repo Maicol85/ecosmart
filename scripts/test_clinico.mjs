@@ -179219,7 +179219,7 @@ caso('TC-1162', 'Lote 29 (TAREA 3): la aortica lleva UNA sola fila de THP y NING
   })();
 `);
 
-caso('TC-1163', 'Lote 29 (TAREA 3): el THP y el TDE mitrales se completan entre si -- medir el THP publica el TDE calculado (THP/0,29), medir el TDE publica el THP calculado (0,29xTDE), escribir a mano cualquiera de las dos hace lo mismo, con las DOS cargadas ninguna se pisa y cada una queda como se cargo, y un derivado NO alimenta el AVM por THP ni escribe ningun campo del informe', `
+caso('TC-1163', 'Lote 29 (TAREA 3): el THP y el TDE mitrales se completan entre si con la MISMA constante -- medir el THP publica el TDE calculado (THP / FACTOR), medir el TDE publica el THP calculado (FACTOR x TDE), escribir a mano cualquiera de las dos hace lo mismo, con las DOS cargadas ninguna se pisa y cada una queda como se cargo, y un derivado NO alimenta el AVM por THP ni escribe ningun campo del informe', `
   return (async () => {
     const ex = []; const g = id => document.getElementById(id);
     const lim = x => __t.l25Lim(x);
@@ -179230,9 +179230,15 @@ caso('TC-1163', 'Lote 29 (TAREA 3): el THP y el TDE mitrales se completan entre 
       ex.push(['DENOMINADOR: este arbol trae el dueno unico de la conversion', hay,
         hay ? 'si' : 'no existe _thpTdeDe']);
       if (!hay) return { extra: ex };
-      const K = window.THP_TDE_K;
-      ex.push(['DENOMINADOR: la constante de la conversion es 0,29 y tiene un solo dueno',
-        K === 0.29, 'THP_TDE_K=' + K]);
+      /* /!\ DECISION DEL MEDICO DEL 09/12/2026, QUE REVIERTE LA DEL 08/12: la conversion usa el
+         factor EXACTO y es la MISMA constante que la herramienta de pendiente -- un solo dueno.
+         El denominario queda MAS FUERTE que el anterior: ademas de que el dueno exista, se exige
+         que el SEGUNDO -THP_TDE_K, el 0,29 de la orden vieja- YA NO EXISTA, que es lo que hace
+         imposible por construccion que la app tenga dos THP para la misma recta. */
+      const K = window.THP_FACTOR;
+      ex.push(['DENOMINADOR: la conversion usa el factor EXACTO, el MISMO de la herramienta, y el segundo dueno ya no existe',
+        Math.abs(K - 0.2928932188134524) < 1e-12 && typeof window.THP_TDE_K === 'undefined',
+        'THP_FACTOR=' + K + ' THP_TDE_K=' + String(window.THP_TDE_K)]);
 
       const d = await __t.l29Visor();
       ex.push(['DENOMINADOR: el visor abrio sobre un trazo espectral sintetico', d.ok, d.diag]);
@@ -179290,8 +179296,8 @@ caso('TC-1163', 'Lote 29 (TAREA 3): el THP y el TDE mitrales se completan entre 
       /* /!\ EL ESPERADO SE CALCULA DEL VALOR MEDIDO Y NO SE ESCRIBE A MANO: las coordenadas de un
          MouseEvent son enteras -ver la nota de TC-1161- asi que el THP medido no cae en 87,868
          exactos. Lo que esta tarea fija es la RELACION, y es eso lo que se mide. */
-      const tdeEsp = String(Math.round(Number(E1.pht) / 0.29));
-      ex.push(['(A2) y la fila del TDE publica el THP dividido 0,29, CALCULADO, con su marca y sin Medir ni ✕',
+      const tdeEsp = String(Math.round(Number(E1.pht) / K));
+      ex.push(['(A2) y la fila del TDE publica el THP dividido el FACTOR, CALCULADO, con su marca y sin Medir ni ✕',
         !!fD1 && fD1.rot.indexOf('calculada') > 0 && fD1.txt.indexOf(tdeEsp) > 0 &&
         fD1.medir === 0 && fD1.borrar === 0 && fD1.circ === 1 && fD1.corr === 1 && fD1.cur === true,
         fD1 ? (fD1.rot + ' | ' + fD1.txt.slice(0, 50) + ' buscado=' + tdeEsp +
@@ -179330,8 +179336,8 @@ caso('TC-1163', 'Lote 29 (TAREA 3): el THP y el TDE mitrales se completan entre 
       const fT2 = filaDe('THP VM'), fD2 = filaDe('TDE');
       ex.push(['(B1) medir el TDE con la herramienta Tiempo deja unos 300 ms en su campo y el THP VACIO en el estado',
         cerca(Number(E2.tde), 300, 10) && E2.pht == null, 'tde=' + E2.tde + ' pht=' + E2.pht]);
-      const thpEsp = String(Math.round(0.29 * Number(E2.tde)));
-      ex.push(['(B2) y la fila del THP publica 0,29 por el TDE, CALCULADO, con su marca y sin Medir',
+      const thpEsp = String(Math.round(K * Number(E2.tde)));
+      ex.push(['(B2) y la fila del THP publica el FACTOR por el TDE, CALCULADO, con su marca y sin Medir',
         !!fT2 && fT2.rot.indexOf('calculada') > 0 && fT2.txt.indexOf(thpEsp) > 0 &&
         fT2.medir === 0 && fT2.borrar === 0 && fT2.circ === 1,
         fT2 ? (fT2.rot + ' | ' + fT2.txt.slice(0, 50) + ' buscado=' + thpEsp +
@@ -179356,7 +179362,8 @@ caso('TC-1163', 'Lote 29 (TAREA 3): el THP y el TDE mitrales se completan entre 
       const E3 = est(), fT3 = filaDe('THP VM');
       ex.push(['(C1) escribir el TDE a mano publica el THP calculado: 240 -> 70 ms',
         cerca(Number(E3.tde), 240, 1e-9) && E3.pht == null &&
-        !!fT3 && fT3.rot.indexOf('calculada') > 0 && fT3.txt.indexOf('70') > 0,
+        !!fT3 && fT3.rot.indexOf('calculada') > 0 &&
+        fT3.txt.indexOf(String(Math.round(K * 240))) > 0,
         'tde=' + E3.tde + ' pht=' + E3.pht + ' filaTHP=' + (fT3 ? fT3.txt.slice(0, 40) : 'SIN')]);
       limpiar();
       window.prompt = () => '87';
@@ -179367,9 +179374,15 @@ caso('TC-1163', 'Lote 29 (TAREA 3): el THP y el TDE mitrales se completan entre 
       const bcorr2 = tr ? tr.querySelector('[data-dop-corr]') : null;
       if (bcorr2) { bcorr2.click(); await __t.l25Esp(520); }
       const E4 = est(), fD4 = filaDe('TDE');
-      ex.push(['(C2) y escribir el THP a mano publica el TDE calculado: 87 -> 300 ms',
+      /* /!\ CON EL FACTOR EXACTO ESTE NUMERO CAMBIA, Y ES EL UNICO DE LOS DOS QUE CAMBIA: con el
+         0,29 de la orden vieja, 87 daba 300 ms; con el exacto da 297. El esperado sale del dueno
+         y no de un literal, asi que la condicion mide la RELACION. El del paso (C1) no se mueve:
+         240 da 70 con los dos factores, que es justo por que el borde importa y el promedio no. */
+      ex.push(['(C2) y escribir el THP a mano publica el TDE calculado: 87 -> 297 ms con el factor exacto',
         cerca(Number(E4.pht), 87, 1e-9) && E4.tde == null &&
-        !!fD4 && fD4.rot.indexOf('calculada') > 0 && fD4.txt.indexOf('300') > 0,
+        !!fD4 && fD4.rot.indexOf('calculada') > 0 &&
+        fD4.txt.indexOf(String(Math.round(87 / K))) > 0 &&
+        String(Math.round(87 / K)) === '297',
         'pht=' + E4.pht + ' tde=' + E4.tde + ' filaTDE=' + (fD4 ? fD4.txt.slice(0, 40) : 'SIN')]);
 
       /* ══ (D) LAS DOS CARGADAS: NINGUNA SE PISA ═════════════════════════════════════════ */
@@ -179388,9 +179401,9 @@ caso('TC-1163', 'Lote 29 (TAREA 3): el THP y el TDE mitrales se completan entre 
         'pht=' + E5.pht + ' tde=' + E5.tde +
         ' marcaTHP=' + (fT5 ? (fT5.rot.indexOf('calculada') > 0) : 'SIN FILA') +
         ' marcaTDE=' + (fD5 ? (fD5.rot.indexOf('calculada') > 0) : 'SIN FILA')]);
-      ex.push(['(D2) y 95 no es 0,29 x 250 ni 250 es 95/0,29: o sea que NO se convirtieron',
-        Math.abs(95 - 0.29 * 250) > 15 && Math.abs(250 - 95 / 0.29) > 60,
-        '0,29x250=' + (0.29 * 250) + ' 95/0,29=' + (95 / 0.29)]);
+      ex.push(['(D2) y 95 no es el FACTOR por 250 ni 250 es 95 sobre el FACTOR: o sea que NO se convirtieron',
+        Math.abs(95 - K * 250) > 15 && Math.abs(250 - 95 / K) > 60,
+        'Fx250=' + (K * 250) + ' 95/F=' + (95 / K)]);
 
       /* (E1) CONTROL: con las dos VACIAS ninguna fila dice calculada */
       limpiar();
@@ -179491,10 +179504,10 @@ caso('TC-1164', 'Lote 29 (TAREA 3): la tricuspide gana su fila de TDE, que antes
       ex.push(['(B1) los dos clics reales dejan unos 300 ms en el TDE tricuspideo',
         cerca(Number(E1.tde), 300, 10), 'tde=' + E1.tde]);
       /* el esperado sale del valor MEDIDO: las coordenadas de un MouseEvent son enteras */
-      const thpTEsp = String(Math.round(0.29 * Number(E1.tde)));
+      const thpTEsp = String(Math.round(window.THP_FACTOR * Number(E1.tde)));
       const tdeTRed = String(Math.round(Number(E1.tde)));
       const fThp = filaDe('THP tricusp');
-      ex.push(['(B2) y el THP tricuspideo sale CALCULADO -0,29 por el TDE-, sin Medir y con su marca',
+      ex.push(['(B2) y el THP tricuspideo sale CALCULADO -el FACTOR por el TDE-, sin Medir y con su marca',
         !!fThp && fThp.rot.indexOf('calculada') > 0 && fThp.txt.indexOf(thpTEsp) > 0 &&
         fThp.medir === 0 && fThp.circ === 1,
         fThp ? (fThp.rot + ' | ' + fThp.txt.slice(0, 50) + ' buscado=' + thpTEsp) : 'SIN FILA']);
@@ -179525,7 +179538,7 @@ caso('TC-1164', 'Lote 29 (TAREA 3): la tricuspide gana su fila de TDE, que antes
       await __t.l25Esp(320);
       let E2 = {}; try { E2 = _dopEstado().tri; } catch (e) {}
       const fTde2 = filaDe('TDE');
-      const tdeC1 = (E2.thpVt == null) ? 'x' : String(Math.round(Number(E2.thpVt) / 0.29));
+      const tdeC1 = (E2.thpVt == null) ? 'x' : String(Math.round(Number(E2.thpVt) / window.THP_FACTOR));
       ex.push(['(C1) CONTROL: al reves tambien -- medir el THP por pendiente publica el TDE calculado',
         cerca(Number(E2.thpVt), 87.8679656, 10) && E2.tde == null &&
         !!fTde2 && fTde2.rot.indexOf('calculada') > 0 && fTde2.txt.indexOf(tdeC1) > 0,
@@ -179560,7 +179573,8 @@ caso('TC-1165', 'Lote 29 (TAREAS 3 y 4): una fila derivada se distingue de una m
       ex.push(['DENOMINADOR: la mitral quedo abierta', m0 === 'mit', 'modo=' + m0]);
       if (m0 !== 'mit') return { extra: ex };
       /* se siembra SOLO el THP: el TDE queda derivado */
-      /* el THP se SIEMBRA en 88 -- sin medir-- asi que aca el derivado SI es exacto: 88/0,29 = 303 */
+      /* el THP se SIEMBRA en 88 -- sin medir-- asi que aca el derivado SI es exacto: con el factor
+         EXACTO, 88 / (1 - 1/raiz(2)) = 300,45 -> 300. Con el 0,29 de la orden vieja daba 303. */
       try { const E = _dopEstado(); E.mit.pht = 88; E.mit.tde = null;
         E.origen['mit.pht'] = 'mano'; delete E.origen['mit.tde']; _dopRender(); } catch (e) {}
       await __t.l25Esp(280);
@@ -179607,15 +179621,18 @@ caso('TC-1165', 'Lote 29 (TAREAS 3 y 4): una fila derivada se distingue de una m
       const vals = (function () { try {
         const s = (meta.secciones || []).filter(x => x.valvula === 'mit')[0];
         return s ? s.valores : {}; } catch (e) { return {}; } })();
+      const tdeEsp165 = String(Math.round(88 / window.THP_FACTOR));
       ex.push(['(B3) y el dato adjunto publica el TDE con su valor en ms',
-        String(vals['TDE'] || '').indexOf('303') === 0, 'TDE=' + vals['TDE']]);
+        String(vals['TDE'] || '').indexOf(tdeEsp165) === 0 && tdeEsp165 === '300',
+        'TDE=' + vals['TDE'] + ' buscado=' + tdeEsp165]);
       /* (C1) EL CIRCULO: nada va al informe solo */
       ex.push(['(C1) con la fila derivada a la vista el campo del informe sigue VACIO: nada va solo',
         String((g('tde') || {}).value || '') === '', 'tde=' + String((g('tde') || {}).value || '')]);
       const bc = trDe('TDE') ? trDe('TDE').querySelector('[data-med-circ]') : null;
       if (bc) { bc.click(); await __t.l25Esp(420); }
-      ex.push(['(C2) y solo al tocarlo carga los 303 ms',
-        String((g('tde') || {}).value || '') === '303', 'tde=' + String((g('tde') || {}).value || '')]);
+      ex.push(['(C2) y solo al tocarlo carga ese numero en el campo',
+        String((g('tde') || {}).value || '') === tdeEsp165,
+        'tde=' + String((g('tde') || {}).value || '') + ' buscado=' + tdeEsp165]);
       try { g('tde').value = ''; g('tde').dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
       /* (D1) CONTROL: con su propio valor la fila vuelve a ser una fila comun */
       try { const E = _dopEstado(); E.mit.tde = 250; _dopRender(); } catch (e) {}
@@ -179659,9 +179676,15 @@ caso('TC-1166', 'Lote 29 (TAREA 4): las dos frases y la de la conversion salen p
         hay(TT, 'del pico hasta donde la pendiente llega a la línea de base') === 1,
         'mit=' + hay(TM, 'del pico hasta donde la pendiente llega a la línea de base') +
         ' tri=' + hay(TT, 'del pico hasta donde la pendiente llega a la línea de base')]);
-      ex.push(['(A3) y la de la conversion, que nombra la constante y dice que no va al informe solo',
-        hay(TM, '0,29') === 1 && hay(TM, 'círculo') === 1 && hay(TT, '0,29') === 1,
-        'mit029=' + hay(TM, '0,29') + ' triC=' + hay(TT, '0,29')]);
+      /* /!\ EL FACTOR SE NOMBRA CON EL SIGNO DE APROXIMADO, y es la orden del medico del 09/12:
+         la app calcula con el factor EXACTO, asi que un «= 0,29» a secas afirmaria que la cuenta
+         usa el redondeado. La condicion exige el signo, no solo el numero. */
+      ex.push(['(A3) y la de la conversion, que nombra la constante con el signo de APROXIMADO y dice que no va al informe solo',
+        hay(TM, '0,29') === 1 && hay(TM, 'círculo') === 1 && hay(TT, '0,29') === 1 &&
+        hay(TM, '\u2248 0,29') === 1 && hay(TT, '\u2248 0,29') === 1 &&
+        hay(TM, '= 0,29') === 0 && hay(TT, '= 0,29') === 0,
+        'mit029=' + hay(TM, '0,29') + ' triC=' + hay(TT, '0,29') +
+        ' aprox=' + hay(TM, '\u2248 0,29') + ' igual=' + hay(TM, '= 0,29')]);
       /* (B1) CONTROL: la aortica NO lleva la del TDE ni la de la conversion -- no tiene TDE */
       ex.push(['(B1) CONTROL: la aortica NO lleva la frase del TDE ni la de la conversion',
         hay(TA, 'llega a la línea de base') === 0 && hay(TA, '0,29') === 0,
@@ -179827,11 +179850,16 @@ caso('TC-1167', 'Lote 29 (TAREA 5): con el MISMO valor de THP todo lo que lo con
         nXls === 381 && xlsThp.et === true && xlsThp.iaPht === true && xlsThp.dtde === false,
         'claves=' + nXls + ' ' + JSON.stringify(xlsThp)]);
       /* (B1) CONTROL: la constante de la conversion NO es la del factor exacto, y son dos duenos */
-      ex.push(['(B1) CONTROL: la constante de la conversion (0,29) y el factor de la pendiente (0,2929) son DOS, cada uno con su dueno',
-        window.THP_TDE_K === 0.29 &&
+      /* /!\ CONDICION INVERTIDA POR LA DECISION DEL MEDICO DEL 09/12/2026, que revierte la del
+         08/12. Decia que la constante de la conversion (0,29) y el factor de la pendiente eran DOS
+         numeros con dos duenos; hoy es UNO solo, en los dos sentidos. Y queda MAS FUERTE: no
+         alcanza con que el factor valga lo que tiene que valer, se exige que el segundo dueno
+         HAYA DESAPARECIDO -- con el vivo, la app volveria a tener dos THP para la misma recta. */
+      ex.push(['(B1) CONTROL: la constante es UNA SOLA -el factor exacto- y el segundo dueno ya no existe',
         Math.abs(window.THP_FACTOR - 0.2928932188134524) < 1e-12 &&
-        window.THP_TDE_K !== window.THP_FACTOR,
-        'K=' + window.THP_TDE_K + ' FACTOR=' + window.THP_FACTOR]);
+        typeof window.THP_TDE_K === 'undefined' &&
+        window.THP_FACTOR !== 0.29,
+        'FACTOR=' + window.THP_FACTOR + ' K=' + String(window.THP_TDE_K)]);
     } finally {
       window.toast = tOrig;
     }
@@ -179961,6 +179989,138 @@ caso('TC-1168', 'Lote 29 (TAREA 2, dimension vista): el THP por pendiente se mid
         oT === 'A', 'tri=' + oT]);
       try { if (typeof vistaCerrarUna === 'function') vistaCerrarUna(_vistaB); } catch (e) {}
       await __t.l25Esp(320);
+    } finally {
+      window.toast = tOrig;
+      try { cineDescartar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1169', 'Lote 29 (decision del 09/12): la MISMA recta da el MISMO THP por las DOS rutas -- la herramienta por pendiente y la conversion usan la MISMA constante, asi que el TDE medido de una recta derivado de vuelta devuelve EXACTAMENTE el THP medido de esa recta, y la ida y vuelta cierra en los dos sentidos; con el factor redondeado NO cerraria, y eso tambien se mide', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      const F = window.THP_FACTOR;
+      const cerca = (a, b, t) => (a != null && isFinite(a) && Math.abs(a - b) <= t);
+      /* DENOMINADOR: una sola constante, y el segundo dueno retirado. Sin esto, todo lo de abajo
+         mediria sobre dos numeros y la invariante no podria cumplirse. */
+      ex.push(['DENOMINADOR: la constante es UNA SOLA -el factor exacto- y el segundo dueno ya no existe',
+        Math.abs(F - 0.2928932188134524) < 1e-12 && typeof window.THP_TDE_K === 'undefined' &&
+        typeof window._thpPorPendiente === 'function' && typeof window._thpTdeDe === 'function',
+        'FACTOR=' + F + ' K=' + String(window.THP_TDE_K)]);
+      if (!(Math.abs(F - 0.2928932188134524) < 1e-12)) return { extra: ex };
+
+      /* ══ (A) LA CUENTA PURA: el THP y el TDE que la herramienta publica de UNA recta son la
+         misma recta leida de dos formas, sin redondeo en el medio ═══════════════════════════ */
+      const r1 = _thpPorPendiente(400, 0, 200, 150);
+      ex.push(['(A1) de una recta la cuenta publica un THP y un TDE que cumplen THP = FACTOR x TDE, exacto',
+        r1.ok === true && cerca(r1.thp, F * r1.tde, 1e-12),
+        'thp=' + r1.thp + ' tde=' + r1.tde + ' Fxtde=' + (F * r1.tde)]);
+
+      const d = await __t.l29Visor();
+      ex.push(['DENOMINADOR: el visor abrio sobre un trazo espectral sintetico', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const P = d.pfx, cv = g(P + 'cine-med');
+      if (!cv) { ex.push(['DENOMINADOR: el lienzo existe', false, 'no']); return { extra: ex }; }
+      /* clientX es un ENTERO en la norma del DOM: ver la nota de TC-1161 */
+      const efec = (x, y) => { const r = cv.getBoundingClientRect();
+        const cx = Math.round(r.left + x * (r.width / cv.width));
+        const cy = Math.round(r.top + y * (r.height / cv.height));
+        return { cx: cx, cy: cy }; };
+      const clicE = async (e) => { cv.dispatchEvent(new MouseEvent('click',
+        { bubbles: true, clientX: e.cx, clientY: e.cy })); await __t.l25Esp(200); };
+      const pt = (v, t) => [100 + t / 3, 250 - v / 2];
+      const herr = h => { try { _vCon(_vistaA, () => medHerramienta(h)); } catch (e) {} };
+      const limpiar = () => { try { const E = _dopEstado();
+        E.mit.pht = null; E.mit.tde = null;
+        delete E.origen['mit.pht']; delete E.origen['mit.tde'];
+        _vCon(_vistaA, () => { _medTiempos.length = 0; _medPuntos = []; });
+        _dopRender(); } catch (e) {} };
+
+      herr('vel'); await __t.l25Esp(240);
+      const m0 = await __t.l28AbrirDop(P, 'mit');
+      ex.push(['DENOMINADOR: la mitral quedo abierta en el cajon Doppler', m0 === 'mit', 'modo=' + m0]);
+      if (m0 !== 'mit') return { extra: ex };
+
+      /* ══ (B) EL GESTO REAL: se mide UNA recta con la herramienta por pendiente ══════════ */
+      limpiar();
+      herr('thp'); await __t.l25Esp(240);
+      const arm = document.querySelector('[data-dop-armar="mit.pht"]');
+      ex.push(['DENOMINADOR: la fila del THP ofrece Medir', !!arm, 'armar=' + !!arm]);
+      if (arm) { arm.click(); await __t.l25Esp(280); }
+      const zA = pt(400, 0), zB = pt(200, 150);
+      await clicE(efec(zA[0], zA[1])); await clicE(efec(zB[0], zB[1]));
+      await __t.l25Esp(340);
+      let med = null;
+      try { const A = _vCon(_vistaA, () => _medTiempos); med = (A && A.length) ? A[A.length - 1] : null; } catch (e) {}
+      ex.push(['DENOMINADOR: el gesto real midio la recta y guardo su THP y su TDE',
+        !!med && med.thp != null && med.tde != null && med.thp > 0 && med.tde > 0,
+        'thp=' + (med ? med.thp : null) + ' tde=' + (med ? med.tde : null)]);
+      if (!med) return { extra: ex };
+      let phtEst = null; try { phtEst = _dopEstado().mit.pht; } catch (e) {}
+      ex.push(['DENOMINADOR: ese THP quedo en el campo de la fila',
+        cerca(Number(phtEst), med.thp, 1e-9), 'campo=' + phtEst + ' medido=' + med.thp]);
+
+      /* ══ (C) RUTA 1 -> RUTA 2: el TDE que la fila derivada publica, derivado de vuelta,
+         devuelve EXACTAMENTE el THP medido. Es la invariante que la decision compra. ══════ */
+      let derTde = null;
+      try { const q = _thpTdeDe('mit.tde'); derTde = q ? q.val : null; } catch (e) {}
+      ex.push(['(C1) con el THP medido, la fila del TDE publica el TDE de ESA MISMA recta: el que la herramienta calculo',
+        derTde != null && cerca(derTde, med.tde, 1e-9),
+        'derivado=' + derTde + ' medido por la herramienta=' + med.tde +
+        ' diferencia=' + (derTde == null ? 'x' : Math.abs(derTde - med.tde))]);
+      /* y ahora al reves: ese TDE como valor MEDIDO, y el THP derivado de el */
+      limpiar();
+      try { _dopEstado().mit.tde = med.tde; _dopRender(); } catch (e) {}
+      await __t.l25Esp(260);
+      let derThp = null;
+      try { const q = _thpTdeDe('mit.pht'); derThp = q ? q.val : null; } catch (e) {}
+      ex.push(['(C2) y con ese TDE cargado, el THP derivado es EXACTAMENTE el que la herramienta midio de la misma recta',
+        derThp != null && cerca(derThp, med.thp, 1e-9),
+        'derivado=' + derThp + ' medido=' + med.thp +
+        ' diferencia=' + (derThp == null ? 'x' : Math.abs(derThp - med.thp))]);
+      /* (C3) la IDA Y VUELTA cierra: THP -> TDE -> THP sobre el mismo numero */
+      const ida = med.thp / F, vuelta = F * ida;
+      ex.push(['(C3) la ida y vuelta cierra: THP -> TDE -> THP devuelve el mismo numero',
+        cerca(vuelta, med.thp, 1e-9), 'ida=' + ida + ' vuelta=' + vuelta + ' original=' + med.thp]);
+
+      /* ══ (D) CONTROL: con el factor REDONDEADO la invariante NO se cumpliria ════════════
+         Sin esto, (C1) y (C2) pasarian en verde con CUALQUIER constante unica y no estarian
+         midiendo la decision, sino una tautologia. Lo que la decision compra es que la constante
+         de la conversion sea LA MISMA que la de la herramienta, y eso se ve comparando contra la
+         que NO lo era. Se usa un TDE exacto de 300 ms para que el numero sea deterministico. */
+      const conK = 0.29 * 300, conF = F * 300;
+      ex.push(['(D1) CONTROL: con el factor redondeado 0,29 la conversion de la MISMA recta daria otro THP',
+        Math.abs(conK - conF) > 0.5 &&
+        String(Math.round(conK)) === '87' && String(Math.round(conF)) === '88' &&
+        Math.round(conK) !== Math.round(conF),
+        '0,29x300=' + conK + ' Fx300=' + conF + ' diferencia=' + Math.abs(conK - conF) +
+        ' redondeados=' + Math.round(conK) + '/' + Math.round(conF)]);
+      ex.push(['(D2) CONTROL: y sobre la recta MEDIDA, el redondeado se aparta del THP de la herramienta mas de medio milisegundo',
+        Math.abs(0.29 * med.tde - med.thp) > 0.5 &&
+        Math.abs(F * med.tde - med.thp) < 1e-9,
+        'con 0,29=' + (0.29 * med.tde) + ' con F=' + (F * med.tde) + ' medido=' + med.thp]);
+
+      /* ══ (E) Y LO QUE EL MEDICO VE: las dos filas publican numeros coherentes ═══════════ */
+      limpiar();
+      try { _dopEstado().mit.pht = med.thp; _dopRender(); } catch (e) {}
+      await __t.l25Esp(280);
+      const filas = () => { const o = []; const c = g('dop-cajon');
+        if (c) c.querySelectorAll('table.med-tabla tbody tr').forEach(tr => {
+          const td = tr.querySelector('td:first-child');
+          o.push({ rot: __t.l25Lim(td ? td.textContent : ''), txt: __t.l25Lim(tr.textContent) }); });
+        return o; };
+      const fTde = filas().filter(f => f.rot.indexOf('TDE') === 0)[0] || null;
+      const fThp = filas().filter(f => f.rot.indexOf('THP VM') === 0)[0] || null;
+      ex.push(['(E1) en pantalla la fila del THP publica el medido y la del TDE el de la MISMA recta, marcada como calculada',
+        !!fThp && !!fTde && fThp.rot.indexOf('calculada') < 0 &&
+        fTde.rot.indexOf('calculada') > 0 &&
+        fThp.txt.indexOf(String(Math.round(med.thp))) > 0 &&
+        fTde.txt.indexOf(String(Math.round(med.tde))) > 0,
+        'thp=' + (fThp ? fThp.txt.slice(0, 40) : 'SIN') + ' buscado=' + Math.round(med.thp) +
+        ' | tde=' + (fTde ? fTde.txt.slice(0, 44) : 'SIN') + ' buscado=' + Math.round(med.tde)]);
     } finally {
       window.toast = tOrig;
       try { cineDescartar(); } catch (e) {}

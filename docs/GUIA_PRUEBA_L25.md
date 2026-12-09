@@ -312,11 +312,20 @@ Con el **mismo** THP cargado, mirá que sigan dando lo de siempre: el **AVM por 
 tricuspídea y lo que el **PDF** imprime. Esto está verificado en la batería, pero si ves algo
 distinto es un hallazgo y vale avisar.
 
-## Paso E — la decisión que te queda (y por qué está acá)
+## Paso E — la constante, que ya está decidida (09/12)
 
-La conversión entre las dos filas usa **0,29**, que es el valor que pediste. El factor **exacto** de
-la geometría es **0,2929**. Con un TDE de 300 ms uno da **87** ms y el otro **88**, y hay tres
-ventanas estrechas de TDE donde los dos caen en **bandas opuestas** —el AVM de 1,5 cm², el corte de
-190 ms de la estenosis tricuspídea y el de 200 ms de la IAo—. Está todo medido en
-`docs/PENDIENTES.md` → **L29-b**. **Decidís vos** si se queda en 0,29 o pasa al exacto; cambiarlo es
-una línea.
+La conversión entre las dos filas usa ahora el **factor exacto** —el mismo que la herramienta por
+pendiente—, que es lo que pediste el 09/12. **Una sola constante, en los dos sentidos.**
+
+**Lo que eso compra, y lo podés comprobar vos:** medí una recta con la herramienta **THP** y anotá
+los dos números que el dibujo publica —«THP … ms · TDE … ms»—. Después borrá el THP con su **✕**,
+escribí a mano en la fila del **TDE** ese mismo número, y mirá la fila del THP: tiene que volver a
+dar **el mismo THP** que la herramienta había medido. **La ida y vuelta cierra.** Antes no cerraba:
+la herramienta usaba un factor y la conversión otro, así que sobre la misma recta la app tenía dos
+THP según por dónde entraras.
+
+**Lo que cambió de número**, si tenías algo anotado de antes: un TDE de 300 ms da **88** ms de THP y
+no 87; un THP de 87 da **297** ms de TDE y no 300. Un TDE de 240 sigue dando **70** con los dos.
+
+**En pantalla** el texto dice «THP **≈** 0,29 × TDE»: el número que reconocés, con el signo de
+aproximado, porque la cuenta usa el exacto.

@@ -23036,7 +23036,62 @@ formulario declara que **no entra en ningún cálculo**, en ninguna superficie f
 Excel: su `oninput` sólo repinta su fila del cuadro de referencias. Verificado: **no** está entre
 los destinos de `LAB_XLS_MAP`.
 
-### L29-b · ⚠️ DECISIÓN QUE QUEDA PARA EL MÉDICO · son DOS constantes y no una
+### L29-b · ✅ RESUELTO el 2026-12-09 · UNA sola constante: el factor exacto
+
+**DECISIÓN DEL MÉDICO DEL 09/12/2026, que revierte la suya del 08/12**, textual: «Pasá al factor
+exacto 1 − 1/√2 (≈ 0,2929) como **ÚNICA** constante, en los dos sentidos (TDE → THP y THP → TDE),
+para que la herramienta por pendiente y la conversión den el mismo THP para la misma recta. **Un
+solo dueño de la constante.**»
+
+**Hecho.** `THP_TDE_K` **se retiró** —queda su lápida— y el dueño es **`THP_FACTOR`**, el mismo que
+usa la cuenta de la pendiente: **una** definición y **tres** usos, los dos sentidos de la conversión
+incluidos.
+
+**Y lo que se gana no es prolijidad, es una invariante que antes NO se cumplía.** Con dos números,
+la herramienta medía una recta y publicaba `THP = THP_FACTOR × TDE`, pero la fila de al lado
+derivaba con `0,29`: o sea que **sobre la misma recta la app tenía dos THP distintos según por
+dónde se entrara**, y el círculo de la fila derivada podía cargar al informe un número que la
+herramienta **no había medido**. Con un dueño eso es **imposible por construcción**, y lo mide
+**TC-1169** con el gesto real: se mide una recta con la herramienta, el TDE que la fila derivada
+publica es **exactamente** el que la herramienta calculó, y ese TDE derivado de vuelta devuelve
+**exactamente** el THP medido.
+
+**Lo que cambió de número, medido:**
+
+| | con 0,29 (antes) | con el factor exacto (hoy) |
+|---|---|---|
+| TDE 300 ms → THP | **87** ms | **88** ms |
+| THP 87 ms → TDE | **300** ms | **297** ms |
+| THP 88 ms → TDE | 303 ms | **300** ms |
+| TDE 240 ms → THP | 70 ms | **70** ms — *no se mueve* |
+
+⚠️ **Y LAS TRES VENTANAS DE CRUCE DE CORTE QUE ESTA ENTRADA DECLARABA DEJAN DE EXISTIR**, porque
+ya no hay dos factores que puedan caer en bandas opuestas: la conversión y la herramienta usan el
+mismo. Lo que queda es el redondeo a entero de la fila, que es el de siempre y vale para cualquier
+medición.
+
+**En pantalla el factor se nombra «≈ 0,29»**, que es lo que la orden pide: el médico lee el número
+que reconoce y la app calcula con el exacto. Escribir «0,29» a secas afirmaría que la cuenta usa
+ese valor, y no lo usa. Lo exige **TC-1166 (A3)** —que además verifica que **no** diga «= 0,29»— y
+lo protege la **mutación 42**.
+
+**Hatle 1979 sigue sin citarse**, porque sigue sin estar en la biblioteca. Lo que queda escrito es
+la **relación geométrica**, con su derivación, en el comentario del dueño y en
+`docs/fuentes/FUENTES.md` → «El lote 29»:
+
+```
+THP / TDE = (v0 − v0/√2) / v0 = 1 − 1/√2 = 0,2928932…
+```
+
+**Lo que se tocó:** `index.html` (el dueño, los dos sentidos y la frase), los **seis** casos que
+dependían del 0,29 —TC-1163, TC-1164, TC-1165, TC-1166, TC-1167 y el título de TC-1163— y el caso
+**nuevo TC-1169**. **Ninguna condición se aflojó**, y **tres quedaron más fuertes**: el denominador
+de TC-1163 y el control (B1) de TC-1167 exigen que el segundo dueño **ya no exista**, y TC-1166
+exige el signo de aproximado. Los esperados dejaron de escribir `0,29` a mano y le preguntan al
+dueño, así que miden la **relación** y no un número copiado; el **valor** lo fijan TC-1160 (A1) y
+TC-1169, los dos contra `0.2928932188134524` con 1e-12 de tolerancia.
+
+### L29-b (texto original, como registro de lo que el lote 29 decidió el 08/12)
 
 El lote tiene **dos** números, cada uno con su dueño, **porque la orden nombra los dos**:
 
@@ -23143,6 +23198,48 @@ que **pasó**. No es un rojo nuevo ni uno que falte: es uno menos.
 final, dio **1148/1176 con los MISMOS 28**, uno por uno — **cero rojos nuevos y cero que
 desaparecieran**. La diferencia de total (1139 → 1148) son los nueve casos nuevos, los nueve en
 verde.
+
+### L29-j · ⚠️ `TC-551` ES INTERMITENTE, y es un defecto DEL CASO y no del producto
+
+**La evidencia, en cinco mediciones sobre el mismo árbol:**
+
+| medición | TC-551 |
+|---|---|
+| suite completa de apertura (1167 casos, árbol `b25bc9b`) | **verde** |
+| suite completa del primer cierre (1176 casos, sello `v20261208-2259`) | **verde** |
+| suite completa del segundo cierre (1177 casos, sello `v20261209-0045`) | **ROJO** |
+| aislado, `--solo TC-551`, sobre el árbol del segundo cierre | **verde, 1/1** |
+| su **lote 13 entero** re-corrido sobre el árbol del segundo cierre | **verde** (43/45, con los dos rojos siendo TC-557 y TC-562, los dos conocidos) |
+
+**El mecanismo, leído en el caso.** Su condición **(C1)** —«las valvas y el chorro se mueven
+solos»— toma **dos fotos del dibujo separadas 420 ms** y exige que **las dos** hayan cambiado:
+
+```js
+const f1 = foto(); await esperar(420); const f2 = foto();
+… f1.lf1 !== f2.lf1 && f1.mrTr !== f2.mrTr
+```
+
+Eso es una condición **dependiente del tiempo**: si la fase de la animación devuelve el chorro al
+**mismo** `transform` en ese intervalo —o si `requestAnimationFrame` se atrasa con la máquina
+cargada— las dos muestras coinciden y la condición cae **sobre un producto que se porta bien**. El
+diagnóstico lo dice con todas las letras: `valvas true · chorro false`, o sea que las valvas sí se
+movieron y el chorro no. **(C3)** cae detrás porque vuelve a muestrear el chorro.
+
+**NO ES CONSECUENCIA DE ESTE LOTE**, y hay dos razones además de las cinco mediciones: nada de lo
+que el lote 29 toca entra en el camino del chorro de la orejuela —que lee el grado por
+`_emRegurgGrado`— y el **predecesor de TC-551 en su lote es el mismo TC-550** en las tres pasadas
+completas, así que tampoco es un corrimiento del reparto en lotes.
+
+**Y EXPLICA POR QUÉ LA ORDEN DEL LOTE LO LISTABA ENTRE LOS 29 ROJOS CONOCIDOS** mientras la
+medición de apertura lo encontró **verde** (lo que esta casa declaró en **L29-h**): no es que uno de
+los dos se equivocara — es que el caso **cae a veces**.
+
+⚠️ **NO SE TOCÓ, A PROPÓSITO.** Arreglarlo es cambiar la condición de un caso maduro, y la regla de
+este lote es que ninguna condición se afloja: aflojar ésta es justamente lo que haría pasar un
+chorro que de verdad dejara de animarse. **La corrección que sirve sin aflojar nada** es muestrear
+**varios cuadros** en vez de dos —por ejemplo seis fotos cada 120 ms, y exigir que **alguna** difiera
+de la primera—, que distingue «no se mueve» de «lo muestreé en la misma fase». Eso toca un caso de
+otra tanda y lo decide el médico.
 
 ### L29-i · las cuatro trampas que mis propios casos pagaron, para la próxima
 

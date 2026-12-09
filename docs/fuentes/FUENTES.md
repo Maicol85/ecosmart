@@ -13619,17 +13619,25 @@ velocidad baja de `v0` a `v0/√2` en una fracción **fija** del tiempo que tard
 THP / TDE = (v0 − v0/√2) / v0 = 1 − 1/√2 = 0,2928932…
 ```
 
-De ahí salen las **dos** constantes del lote, y de ahí sale que son dos:
+De ahí sale **la** constante del lote, y de ahí sale que es **una sola**:
 
 | constante | valor | para qué |
 |---|---|---|
-| `THP_FACTOR` | `1 − 1/Math.SQRT2` = 0,2928932… | la **herramienta** de pendiente, donde el factor exacto es el que corresponde |
-| `THP_TDE_K` | **0,29** | la **conversión entre las dos filas**, que es el valor que la orden fija |
+| `THP_FACTOR` | `1 − 1/Math.SQRT2` = 0,2928932… | la **herramienta** de pendiente **y los dos sentidos de la conversión entre filas** |
 
-⚠️ **EL 0,29 ES ESE MISMO FACTOR REDONDEADO, y no una fuente distinta.** Se declara así en el
-código —como relación geométrica y como el valor que el médico ordenó— y **no** como una cita.
-La diferencia entre los dos está medida y la decisión que queda para el médico está en
-`docs/PENDIENTES.md` → **L29-b**.
+⚠️ **EL LOTE NACIÓ CON DOS Y TERMINÓ CON UNA, y es una decisión del médico del 09/12/2026 que
+revierte la suya del 08/12.** El 08/12 la orden fijaba `THP_TDE_K = 0,29` —el factor **redondeado**,
+que es el que la literatura usa— para la conversión entre filas, y el exacto para la herramienta. El
+09/12 dice lo contrario: el exacto como **única** constante, en los dos sentidos, «para que la
+herramienta por pendiente y la conversión den el mismo THP para la misma recta».
+
+**Y el motivo es el que esta sección sostiene:** el 0,29 **no es una fuente distinta**, es ese mismo
+factor **redondeado**. Con dos números, la app tenía **dos THP para la misma recta** según por dónde
+se entrara. Con uno, la relación de arriba vale en los dos sentidos por construcción.
+
+⚠️ **EN PANTALLA EL FACTOR SE NOMBRA «≈ 0,29»**, con el signo de aproximado: el médico lee el número
+que reconoce y la app calcula con el exacto. Escribir «0,29» a secas afirmaría que la cuenta usa el
+redondeado. **L29-b** queda **resuelto**.
 
 **Y lo que esta tanda SÍ verificó contra el estándar** —porque de eso depende que el método
 funcione— ya estaba verificado por P10 y se re-leyó: **DICOM PS3.3 C.8.5.5**, aclarado por el

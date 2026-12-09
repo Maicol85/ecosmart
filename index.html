@@ -167761,8 +167761,8 @@ const _DOP_ROT = {
 
 /* ══ LOTE 29 - TAREA 3 — LA CONVERSION ENTRE EL THP Y EL TDE: UN SOLO DUEÑO ═══════════════════
 
-   LAS DOS REGLAS SON LAS DEL PEDIDO: con el TDE cargado y el THP vacío, THP = 0,29 × TDE; con
-   el THP cargado y el TDE vacío, TDE = THP / 0,29. Y si la otra fila YA tiene un valor, no se
+   LAS DOS REGLAS: con el TDE cargado y el THP vacío, THP = `THP_FACTOR` × TDE; con el THP
+   cargado y el TDE vacío, TDE = THP / `THP_FACTOR`. Y si la otra fila YA tiene un valor, no se
    pisa: cada una queda como se cargó.
 
    ⚠️ SE DERIVA AL PINTAR Y NO SE GUARDA, y es la regla que `_dopDerivados` ya declara con todas
@@ -167779,19 +167779,38 @@ const _DOP_ROT = {
    un THP no se carga solo en la función diastólica, que es lo que el pedido pide con esas
    palabras.
 
-   ⚠️ LA CONSTANTE ES 0,29 Y ES LA QUE EL MEDICO ORDENO, y NO es el factor exacto de la
-   herramienta de pendiente —que es `THP_FACTOR`, 1 − 1/√2 = 0,2929…—. Son DOS números con dos
-   dueños a propósito y no un descuido: la relación es geométrica (la velocidad de media presión
-   es Vmax/√2, así que sobre una pendiente lineal el THP es una fracción fija del TDE) y 0,29 es
-   ese factor redondeado, que es el que la literatura usa y el que el pedido fija. Unificarlos
-   movería un número clínico sin que nadie lo haya decidido. La diferencia está medida y
-   declarada en L29-c: con TDE 300 ms, 0,29 da 87 ms y 0,2929 da 88.
+   ⚠️ LA CONSTANTE ES `THP_FACTOR` Y ES LA MISMA QUE LA DE LA HERRAMIENTA: UN SOLO DUEÑO, Y ESO
+   ES UNA DECISION DEL MEDICO DEL 09/12/2026 QUE REVIERTE LA SUYA DEL 08/12. Acá vivió
+   `THP_TDE_K = 0.29`, el factor **redondeado**, porque la orden del lote lo fijaba con todas las
+   letras; y la de hoy dice lo contrario: «pasá al factor exacto 1 − 1/√2 como ÚNICA constante, en
+   los dos sentidos, para que la herramienta por pendiente y la conversión den el mismo THP para
+   la misma recta. Un solo dueño de la constante.»
+
+   ⚠️ Y LO QUE SE GANA NO ES PROLIJIDAD, ES UNA INVARIANTE QUE ANTES NO SE CUMPLIA. Con dos
+   números, la herramienta medía una recta y publicaba `THP = THP_FACTOR × TDE`, pero la fila de
+   al lado derivaba con `0,29`: o sea que sobre la MISMA recta la app tenía dos THP distintos
+   según por dónde se entrara, y el círculo de la fila derivada podía cargar al informe un número
+   que la herramienta no había medido. Con un dueño eso es **imposible por construcción**:
+   `THP = THP_FACTOR × TDE` y `TDE = THP / THP_FACTOR` son la misma recta leída en los dos
+   sentidos, y lo mide TC-1169.
+
+   LA RELACION, que es lo que sostiene la constante y lo único que se cita: el tiempo de media
+   presión es, por definición, el tiempo que la presión tarda en caer a la mitad; y como
+   `ΔP = 4·V²`, la presión cae a la mitad cuando la velocidad cae a **Vmax/√2**. Con la
+   desaceleración **lineal** —que es la hipótesis que el método de la pendiente hace explícita— la
+   velocidad baja de `v0` a `v0/√2` en una fracción FIJA del tiempo que tardaría en llegar al cero:
+       THP / TDE = (v0 − v0/√2) / v0 = 1 − 1/√2 = 0,2928932…
    ⚠️ HATLE 1979 NO ESTA EN LA BIBLIOTECA de esta casa —verificado archivo por archivo sobre los
    265 PDF de `EcoSmart_Biblioteca_Fuentes`— así que NO SE CITA: lo que no se leyó en texto
-   completo no se cita, que es la regla fija de este repositorio. Lo que queda escrito es la
-   relación geométrica, que se sostiene sola. */
-const THP_TDE_K = 0.29;
-window.THP_TDE_K = THP_TDE_K;
+   completo no se cita, que es la regla fija de este repositorio. La relación de arriba se sostiene
+   sola y es la que queda escrita.
+   ⚠️ EN PANTALLA EL FACTOR SE NOMBRA «≈ 0,29», que es lo que la orden pide: el médico lee el
+   número redondeado y la app calcula con el exacto. Escribir «0,29» a secas afirmaría que la
+   cuenta usa ese valor, y no lo usa.
+   ⚠️ LAPIDA — `THP_TDE_K`. Era el 0,29 de la orden del 08/12 y queda retirado: el dueño de la
+   constante es `THP_FACTOR`, que vive con la cuenta de la pendiente. Con dos, el día que una se
+   corrija la otra seguiría diciendo otra cosa sobre la misma recta — que es exactamente lo que
+   pasaba. */
 
 /* Las cuatro filas que se convierten entre sí, y de cuál sale cada una. La aórtica NO está: su
    THP no tiene fila de TDE al lado, que es el pedido literal. */
@@ -167816,7 +167835,8 @@ function _thpTdeDe(campo) {
   } catch (e) { return null; }
   if (propio != null && isFinite(propio)) return { val: propio, der: false, de: null };
   if (otro == null || !isFinite(otro) || !(otro > 0)) return { val: null, der: false, de: null };
-  const v = _THP_TDE_ESTHP[campo] ? (THP_TDE_K * otro) : (otro / THP_TDE_K);
+  /* LOS DOS SENTIDOS, CON LA MISMA CONSTANTE: THP = FACTOR x TDE y TDE = THP / FACTOR. */
+  const v = _THP_TDE_ESTHP[campo] ? (THP_FACTOR * otro) : (otro / THP_FACTOR);
   if (!isFinite(v) || !(v > 0)) return { val: null, der: false, de: null };
   return { val: v, der: true, de: _DOP_ROT[par] };
 }
@@ -167844,9 +167864,13 @@ const _DOP_DISC_BASE =
 const DOP_FRASE_THP = 'THP: se marcan el pico y un punto de la pendiente; la app calcula el ' +
   'tiempo hasta que la velocidad cae a Vmax/\u221a2.';
 const DOP_FRASE_TDE = 'TDE: del pico hasta donde la pendiente llega a la línea de base.';
+/* /!\ EL FACTOR SE NOMBRA «aproximadamente 0,29» Y NO «0,29» A SECAS, y es la orden del medico
+   del 09/12: la app calcula con el factor EXACTO -1 - 1/raiz(2)-, asi que escribir el redondeado
+   sin el signo afirmaria que la cuenta usa ese valor. El medico lee el numero que reconoce y el
+   texto no miente sobre la cuenta. */
 const DOP_FRASE_CONV = 'Con una de las dos cargada, la otra se publica calculada ' +
-  '(THP = 0,29 \u00d7 TDE) y lleva «calculada» en su nombre. Una fila calculada no se mide y ' +
-  'entra al informe sólo si se toca su círculo.';
+  '(THP \u2248 0,29 \u00d7 TDE) y lleva «calculada» en su nombre. Una fila calculada no se mide ' +
+  'y entra al informe sólo si se toca su círculo.';
 
 const _DOP_DISC = {
   /* La sección «sin asignar» puede publicar un gradiente, y es el MISMO número que la pulmonar
@@ -194525,8 +194549,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261208-2259';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796781569590;                 /* eco-build-ms */
+const ECO_BUILD    = '20261209-0045';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796787957930;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -194612,7 +194636,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261208-2259</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261209-0045</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

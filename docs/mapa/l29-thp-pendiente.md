@@ -33,9 +33,8 @@ Vmax 4 m/s, **DT = 3,4142 × THP**. Un THP de 150 ms —severo— medido como DT
 
 | pieza | quién | qué hace |
 |---|---|---|
-| **`THP_FACTOR`** | constante | `1 − 1/Math.SQRT2` = 0,2928932… — el factor **exacto** de la pendiente |
+| **`THP_FACTOR`** | **la única constante** | `1 − 1/Math.SQRT2` = 0,2928932… — el factor **exacto**, y el de los **dos** sentidos de la conversión |
 | **`_thpPorPendiente(v0, t0, v1, t1)`** | función **pura** y expuesta | la única cuenta. Devuelve `{ ok, thp, tde, m }` o `{ ok:false, motivo }` |
-| **`THP_TDE_K`** | constante | **0,29** — el factor **redondeado** de la conversión entre las dos filas |
 | **`_thpTdeDe(campo)`** | dueño único | «qué valor publica esta fila y si salió de la conversión» |
 
 ```
@@ -44,10 +43,16 @@ TDE = v0 / m                            lo que esa recta tarda en llegar al cero
 THP = (v0 − v0/√2) / m = FACTOR × TDE   con FACTOR = 1 − 1/√2
 ```
 
-⚠️ **SON DOS CONSTANTES Y NO UNA, a propósito.** La orden nombra las dos y unificarlas movería un
-número clínico sin que nadie lo haya decidido. La diferencia está medida y la decisión que queda
-para el médico está en **L29-b**: con un TDE de 300 ms, 0,29 da **87** ms y 0,2929 da **88**, y hay
-tres cortes que un TDE en una ventana estrecha cruza con un factor y no con el otro.
+⚠️ **ES UNA SOLA CONSTANTE, Y ES UNA DECISIÓN DEL MÉDICO DEL 09/12/2026 QUE REVIERTE LA SUYA DEL
+08/12.** Acá vivió `THP_TDE_K = 0,29`, el factor **redondeado**, porque la orden del lote lo fijaba
+con todas las letras; la de hoy dice lo contrario: el factor **exacto** como **única** constante, en
+los **dos** sentidos. **Y lo que se gana no es prolijidad, es una invariante que antes no se
+cumplía**: con dos números, la herramienta medía una recta y publicaba `THP = THP_FACTOR × TDE`
+mientras la fila de al lado derivaba con `0,29`, así que **sobre la misma recta la app tenía dos THP
+distintos según por dónde se entrara** — y el círculo de la fila derivada podía cargar al informe un
+número que la herramienta no había medido. Con un dueño eso es **imposible por construcción**, y lo
+mide **TC-1169** con el gesto real. Lo que cambió de número está en **L29-b**, que queda
+**resuelto**.
 
 ⚠️ **Hatle 1979 NO está en la biblioteca de esta casa** —buscado archivo por archivo sobre los 265
 PDF de `EcoSmart_Biblioteca_Fuentes`— así que **no se cita**. Lo que el código declara es la
@@ -134,8 +139,16 @@ indistinguible de un intervalo en la tabla que se guarda en la biblioteca.
 
 ## 5 · La conversión entre las dos filas
 
-Las dos reglas: con el **TDE** cargado y el THP vacío, `THP = 0,29 × TDE`; con el **THP** cargado y
-el TDE vacío, `TDE = THP / 0,29`. Si la otra fila **ya** tiene un valor, **no se pisa**.
+Las dos reglas, **con la misma constante que la herramienta**: con el **TDE** cargado y el THP
+vacío, `THP = THP_FACTOR × TDE`; con el **THP** cargado y el TDE vacío, `TDE = THP / THP_FACTOR`.
+Si la otra fila **ya** tiene un valor, **no se pisa**.
+
+⚠️ **LA INVARIANTE QUE ESO COMPRA, y que antes no se cumplía**: el TDE que la fila derivada publica
+de una recta medida es **exactamente** el que la herramienta calculó, y ese TDE derivado de vuelta
+devuelve **exactamente** el THP medido. **La ida y vuelta cierra.** Lo mide **TC-1169** con el gesto
+real, y su **control** compara contra el factor redondeado para que la condición no sea una
+tautología: con `0,29`, sobre la misma recta, el THP se aparta más de medio milisegundo y el
+redondeo de la fila cambia de entero (87 contra 88).
 
 ⚠️ **SE DERIVA AL PINTAR Y NO SE GUARDA**, que es la regla que `_dopDerivados` ya declara con todas
 las letras. Acá no es teórico: con el valor escrito en el estado, borrar el THP dejaría un TDE
@@ -193,7 +206,12 @@ Tres frases, **un dueño cada una**, porque cada una se dice en dos o tres secci
 |---|---|
 | `DOP_FRASE_THP` | «THP: se marcan el pico y un punto de la pendiente; la app calcula el tiempo hasta que la velocidad cae a Vmax/√2.» |
 | `DOP_FRASE_TDE` | «TDE: del pico hasta donde la pendiente llega a la línea de base.» |
-| `DOP_FRASE_CONV` | «Con una de las dos cargada, la otra se publica calculada (THP = 0,29 × TDE) y lleva «calculada» en su nombre. Una fila calculada no se mide y entra al informe sólo si se toca su círculo.» |
+| `DOP_FRASE_CONV` | «Con una de las dos cargada, la otra se publica calculada (THP **≈** 0,29 × TDE) y lleva «calculada» en su nombre. Una fila calculada no se mide y entra al informe sólo si se toca su círculo.» |
+
+⚠️ **EL FACTOR SE NOMBRA «≈ 0,29» Y NO «0,29» A SECAS**, que es la orden del médico del 09/12: la
+app calcula con el factor **exacto**, así que un «= 0,29» afirmaría que la cuenta usa el
+redondeado. El médico lee el número que reconoce y el texto no miente sobre la cuenta. Lo exige
+**TC-1166 (A3)**, que además verifica que **no** diga «= 0,29», y lo protege la **mutación 42**.
 
 **Van por `_DOP_DISC`**, que es el canal que ya existe y el único que llega a las **tres**
 superficies: la nota al pie de la tabla de pantalla, los píxeles de la imagen que se guarda, y
@@ -235,6 +253,23 @@ constantes nuevas existen—, o sea que todo lo demás da **exactamente lo mismo
 ⚠️ **Lo que sigue SIN banda de plausibilidad es el THP mitral y el tricuspídeo en el VISOR**, y es
 **preexistente**: `_dopBanda` sale de `_DOP_BANDA_DE` y ahí sólo está `ao.pht`. Declarado en
 **L29-f**; agregar una es un corte clínico y lo decide el médico.
+
+---
+
+## 9 · La ficha del caso que la decisión del 09/12 agregó
+
+### TC-1169 · la misma recta da el mismo THP por las dos rutas
+El **denominador** exige que la constante sea **una** y que el segundo dueño **ya no exista** — sin
+eso, todo lo demás mediría sobre dos números. **(A1)** la cuenta pura: de una recta, el THP y el TDE
+que publica cumplen `THP = FACTOR × TDE` exacto. **(B)** el gesto real: se mide una recta con la
+herramienta, y su THP queda en el campo de la fila. **(C1)** el TDE que la fila derivada publica es
+**exactamente** el que la herramienta calculó; **(C2)** ese TDE como valor medido deriva
+**exactamente** el THP medido; **(C3)** la ida y vuelta cierra. **(E1)** y en pantalla las dos filas
+publican números coherentes, con la derivada marcada.
+**Controles**: **(D1)** con el factor redondeado la conversión de la misma recta daría **otro** THP
+—87 contra 88 al redondear— y **(D2)** sobre la recta **medida** el redondeado se aparta más de
+medio milisegundo mientras el exacto cierra a 1e-9. Sin ellos, (C1) y (C2) pasarían en verde con
+**cualquier** constante única y no estarían midiendo la decisión, sino una tautología.
 
 ---
 

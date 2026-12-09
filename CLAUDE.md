@@ -316,7 +316,27 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,70 MB / 204.315 líneas**, medido con `wc -c` y `wc -l` el 2026-12-09 al cierre del **lote 29** (el THP por pendiente y el TDE por intervalo: la herramienta nueva, las filas por válvula y la conversión entre las dos), sobre el árbol ya sellado: sello **`v20261208-2259`**, md5 **`4f392526`**.
+  sin frameworks. Hoy **14,70 MB / 204.339 líneas**, medido con `wc -c` y `wc -l` el 2026-12-09 al cierre del **lote 29** (el THP por pendiente y el TDE por intervalo, con la conversión en el factor EXACTO y una sola constante), sobre el árbol ya sellado: sello **`v20261209-0045`**, md5 **`13d20f54`**.
+  ⚠️ **ES EL SEGUNDO SELLO DEL LOTE Y EL PRIMERO NO VALE COMO LÍNEA BASE**: el primero,
+  `v20261208-2259` con md5 `4f392526` y 204.315 líneas, es el del árbol con el que corrió la
+  primera pasada de la suite completa. Después entró la **decisión del médico del 09/12** —la
+  conversión al factor **exacto**, como única constante y en los dos sentidos— que revierte la suya
+  del 08/12. Todo lo que se mide se mide sobre ESTE.
+  **El cierre del lote son 454 líneas agregadas y 22 quitadas** contra `b25bc9b` sobre el árbol ya
+  sellado, de las que **210 son código de verdad**, 222 comentario y 22 en blanco — las 454 cierran
+  exacto. **Lo que la decisión del 09/12 agregó son 43 y 19**, de las que **6 son código de verdad**
+  —los dos sentidos con el mismo dueño, la frase con el signo de aproximado y el sello—, 35
+  comentario y 2 en blanco.
+  ⚠️ **Y EL FILTRO LLEVA EL ESTADO DEL COMENTARIO DE BLOQUE DEL ARCHIVO Y NO DEL DIFF SUELTO**, que
+  es la diferencia que esta tanda tuvo que medir dos veces: contado sobre el diff aislado, el
+  bloque de comentario que esta decisión amplía **ya estaba abierto** antes de la primera línea
+  agregada, así que sus renglones de continuación —los que no arrancan con asterisco— se contaban
+  como **código** y daban 36 en vez de 6.
+  **LOS DIEZ PATRONES SIGUEN EN CERO** y **CERO ids nuevos en el marcado** —el único `id="` del
+  diff es `eco-build-sello`—, así que **cero campos guardados nuevos** y las **457** columnas
+  quietas. **Semgrep 126 WARNING / 0 ERROR** y **celular 38 ALTA**, las dos la línea base exacta.
+  **Y LA CONSTANTE CLÍNICA PASA A SER UNA**: `THP_TDE_K` se retiró —queda su lápida— y el dueño es
+  `THP_FACTOR`, el mismo de la cuenta de la pendiente, con **una** definición y **tres** usos.
   El diff del lote 29 son **430 líneas agregadas y 22 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `b25bc9b` **sobre el árbol ya sellado**, de las que **212 son código
   de verdad**, 198 comentario y 20 en blanco — las 430 cierran exacto, y el filtro lleva el estado
@@ -3047,30 +3067,55 @@ corte de **190 ms** con su operador y su banda [50, 400], el THP tercero de los 
 obstrucción protésica, el PDF (`vPdf('thp')` y `vPdf('tde')`) y las **381** columnas de
 `LAB_XLS_MAP` dan **exactamente lo mismo** en los dos árboles. **L28-a queda CERRADO.**
 
-⚠️ **LA ÚNICA DECISIÓN CLÍNICA QUE EL LOTE AGREGA SON DOS CONSTANTES Y NO UNA, y queda para el
-médico (L29-b).** `THP_FACTOR` es el factor **exacto** (0,2928932…) de la herramienta de pendiente y
-`THP_TDE_K` es el **0,29** redondeado de la conversión entre filas, que es el que la orden fija con
-todas las letras. **No se unificaron**: hacerlo movería un número clínico sin que nadie lo haya
-decidido. **La diferencia está medida**: con un TDE de 300 ms, 0,29 da **87** ms y 0,2929 da **88**;
-y hay tres ventanas estrechas de TDE —**500,7 a 505,7 ms** para el AVM de 1,5 cm², **648,7 a
-655,2** para el corte de 190 ms y **682,9 a 689,7** para el de 200 ms— donde los dos factores caen
-en bandas **opuestas**. ⚠️ **Y Hatle 1979 NO SE CITA**: se buscó archivo por archivo sobre los 265
-PDF de `EcoSmart_Biblioteca_Fuentes` y **no está**; lo que el código declara es la relación
-**geométrica**, que se sostiene sola.
+⚠️ **LA CONSTANTE CLÍNICA ES UNA SOLA, Y ESO ES LA DECISIÓN DEL MÉDICO DEL 09/12 QUE REVIERTE LA
+SUYA DEL 08/12 — L29-b queda RESUELTO.** El lote nació con **dos** números: `THP_FACTOR`, el factor
+**exacto** (0,2928932…) de la herramienta de pendiente, y `THP_TDE_K`, el **0,29** redondeado de la
+conversión entre filas, que es el que la orden del 08/12 fijaba con todas las letras. La del 09/12
+dice lo contrario: el factor exacto como **única** constante, en los **dos** sentidos. `THP_TDE_K`
+se retiró —queda su lápida— y el dueño es `THP_FACTOR`, con **una** definición y **tres** usos.
+⚠️ **Y LO QUE SE GANA NO ES PROLIJIDAD, ES UNA INVARIANTE QUE ANTES NO SE CUMPLÍA**: con dos
+números, la herramienta medía una recta y publicaba `THP = THP_FACTOR × TDE` mientras la fila de al
+lado derivaba con `0,29`, así que **sobre la misma recta la app tenía dos THP distintos según por
+dónde se entrara** — y el círculo de la fila derivada podía cargar al informe un número que la
+herramienta **no había medido**. Con un dueño es **imposible por construcción**, y lo mide
+**TC-1169** con el gesto real: el TDE que la fila derivada publica es **exactamente** el que la
+herramienta calculó, y ese TDE derivado de vuelta devuelve **exactamente** el THP medido.
+**Lo que cambió de número, medido**: un TDE de 300 ms da **88** ms de THP y no 87; un THP de 87 da
+**297** ms de TDE y no 300; y un TDE de 240 da **70** con los dos factores, o sea que no se mueve.
+**Y las tres ventanas de cruce de corte que el lote había declarado dejan de existir**, porque ya no
+hay dos factores que puedan caer en bandas opuestas.
+⚠️ **EN PANTALLA EL FACTOR SE NOMBRA «≈ 0,29»**: el médico lee el número que reconoce y la app
+calcula con el exacto. Escribir «0,29» a secas afirmaría que la cuenta usa ese valor, y no lo usa.
+⚠️ **Y Hatle 1979 SIGUE SIN CITARSE**, porque sigue sin estar en la biblioteca: se buscó archivo por
+archivo sobre los 265 PDF de `EcoSmart_Biblioteca_Fuentes`. Lo que el código declara es la relación
+**geométrica**, con su derivación: `THP / TDE = (v0 − v0/√2) / v0 = 1 − 1/√2`.
 
-**COBERTURA: NUEVE casos nuevos, TC-1160 a TC-1168**, con el **gesto real** —la herramienta
+**COBERTURA: DIEZ casos nuevos, TC-1160 a TC-1169**, con el **gesto real** —la herramienta
 elegida, «Medir» apretado y los dos clics sobre una imagen calibrada— cada uno con su denominador
 declarado y **al menos un control negativo**. La matriz que la orden pide está completa: las tres
-válvulas × las cinco formas de cargar × la dimensión vista. **A/B contra `b25bc9b` con el archivo
-de casos FINAL: los NUEVE CAEN, por condición y CERO por excepción.**
+válvulas × las cinco formas de cargar × la dimensión vista, y **TC-1169** mide la invariante de la
+decisión del 09/12 —la misma recta por las **dos** rutas—. **A/B contra `b25bc9b` con el archivo
+de casos FINAL: los NUEVE primeros CAEN, por condición y CERO por excepción** (TC-1169 nació con la
+decisión del 09/12 y su denominador declara que el árbol base no trae el dueño).
+**SEIS casos adaptados por la decisión del 09/12** —TC-1163 con su título, TC-1164, TC-1165,
+TC-1166 y TC-1167—, **ninguna condición aflojada** y **tres más fuertes**: el denominador de TC-1163
+y el control (B1) de TC-1167 exigen que el segundo dueño **ya no exista**, y TC-1166 exige el signo
+de aproximado. Los esperados dejaron de escribir `0,29` a mano y le preguntan al dueño, así que
+miden la **relación** y no un número copiado; el **valor** lo fijan TC-1160 (A1) y TC-1169, los dos
+contra `0.2928932188134524` con 1e-12.
 ⚠️ **TC-1162 CAÍA POR EXCEPCIÓN Y HUBO QUE GUARDARLO**: llamaba a la cuenta sin guarda, así que
 contra un árbol que no la trae tiraba un `ReferenceError` — y el arnés publica la excepción y
 **descarta** las condiciones ya empujadas. Hoy cae por **ocho** condiciones y se lee el motivo.
 
-**38/38 MUTACIONES DIRIGIDAS MUERTAS**, con las **38 anclas verificadas ANTES** de correr, en un
+**42/42 MUTACIONES DIRIGIDAS MUERTAS**, con las **42 anclas verificadas ANTES** de correr, en un
 worktree y **nunca** sobre el vivo, con el md5 del vivo idéntico antes y después, **cero
 sobrevivientes y cero que no corrieran**. Al menos **dos por TAREA**, y **nueve no revierten nada:
 la aplican DE MÁS**.
+**Las SEIS de la constante** —la 14, la 15 y las cuatro nuevas (39 a 42)— se re-corrieron además
+**sobre el árbol ya sellado** (md5 `13d20f54`, idéntico antes y después): las seis **MUERTAS**. Y la
+**14 hubo que reapuntarla**, porque su ancla —`const THP_TDE_K = 0.29;`— **ya no existe**: hoy ataca
+lo que de verdad importa, reintroducir el factor redondeado en la conversión, o sea volver a las dos
+constantes.
 ⚠️ **EL PRIMER BARRIDO DEJÓ CUATRO SOBREVIVIENTES Y DIJERON TRES COSAS DISTINTAS.** **Dos eran
 EQUIVALENTES EN EL RESULTADO Y NO EN EL MENSAJE**: las guardas de «más abajo que el pico» y «más
 tarde en el tiempo» son matemáticamente **redundantes** con la de la pendiente —con `t1 > t0`,
@@ -3102,10 +3147,22 @@ herramienta Doppler **antes** de abrir la válvula: cuatro casos pedían `mit` y
 THP ni para el TDE **mitrales**. Y **una fila VACÍA de los dos cajones SÍ lleva círculo**, que es la
 conducta de siempre.
 
-**LA SUITE COMPLETA: 1148/1176**, en **27** lotes y **EN SERIE**, cubriendo los **1176 casos
+**LA SUITE COMPLETA: 1148/1177**, en **27** lotes y **EN SERIE**, cubriendo los **1177 casos
 distintos**, con **ningún lote cortado por tiempo** y el md5 de `index.html` **idéntico** antes y
-después (`4f392526`). **Los 28 rojos son EXACTAMENTE los 28 de la línea base, uno por uno: CERO
-rojos nuevos y cero que desaparecieran.** De ellos, **18 son del pendrive** —TC-181 a TC-197 y
+después (`13d20f54`). **Los 29 rojos son los 28 de la línea base más `TC-551`, que es
+INTERMITENTE**, y eso está medido de cinco formas: pasó en la suite de apertura, pasó en la del
+primer cierre, falló en esta, pasó **1/1 aislado** y pasó en la re-corrida de **su lote 13 entero**.
+⚠️ **ES UN DEFECTO DEL CASO Y NO DEL PRODUCTO**, leído en su condición: **(C1)** toma **dos fotos
+del dibujo separadas 420 ms** y exige que las dos hayan cambiado, así que si la fase de la animación
+devuelve el chorro al mismo `transform` —o `requestAnimationFrame` se atrasa con la máquina
+cargada— cae sobre un producto que se porta bien. El diagnóstico lo dice: `valvas true · chorro
+false`. **Nada de lo que este lote toca entra en el camino del chorro de la orejuela**, y su
+predecesor en el lote es el mismo TC-550 en las tres pasadas, así que tampoco es un corrimiento del
+reparto. **Y explica por qué la orden lo listaba entre los 29 conocidos mientras la apertura lo
+encontró verde** (L29-h): el caso cae a veces. Declarado en **L29-j**, y **no se tocó**: aflojar esa
+condición es lo que haría pasar un chorro que de verdad dejara de animarse.
+**Así que el conteo estable sigue siendo 28, uno por uno el de la línea base: CERO rojos nuevos.**
+La diferencia de total (1139 → 1148) son los diez casos nuevos menos el intermitente. De ellos, **18 son del pendrive** —TC-181 a TC-197 y
 TC-1004, con `DISK_IMG` **sin montar**, así que **no prueban nada y no son cobertura**— y los 10
 restantes son TC-376, TC-406, TC-557, TC-562, TC-706, TC-899, TC-900, TC-957, TC-958 y TC-1000.
 ⚠️ **LA PRIMERA PASADA DIO 32 Y LOS CUATRO DE DIFERENCIA ERAN CONSECUENCIA AUTORIZADA, ninguno un

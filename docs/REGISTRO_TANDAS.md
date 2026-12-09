@@ -5959,17 +5959,33 @@ de mi condición**— re-corridas sobre el mismo árbol.
 exacta, sin un control de este lote entre los hallazgos—, sin huérfanos nuevos, **17 de 17** bloques
 de JS inline parsean.
 
-**La suite completa: 1148/1176**, en 27 lotes y en serie, con el md5 de `index.html` idéntico antes
-y después y ningún lote cortado por tiempo. **Los 28 rojos son EXACTAMENTE los 28 de la línea base,
-uno por uno: cero rojos nuevos.** De ellos, 18 son del pendrive —`DISK_IMG` sin montar, así que no
-prueban nada y no son cobertura—.
+**La suite completa: 1148/1177**, en 27 lotes y en serie, sobre el árbol del segundo sello, con el
+md5 de `index.html` idéntico antes y después y ningún lote cortado por tiempo. **Los 29 rojos son
+los 28 de la línea base más `TC-551`, que es INTERMITENTE** —pasó en la suite de apertura, pasó en la
+del primer cierre, falló en ésta, pasó 1/1 aislado y pasó en la re-corrida de su lote 13 entero—.
+Es un defecto **del caso**: su (C1) compara dos fotos de una animación tomadas a 420 ms y exige que
+hayan cambiado. Declarado en **L29-j** y **no tocado**. **El conteo estable sigue siendo 28, uno por
+uno el de la línea base: cero rojos nuevos.** De ellos, 18 son del pendrive —`DISK_IMG` sin montar,
+así que no prueban nada y no son cobertura—.
 ⚠️ **La primera pasada dio 32**, y los cuatro de diferencia eran los cuatro casos maduros que este
 lote adaptó: consecuencia autorizada, ninguno un defecto del producto.
 ⚠️ **Y la línea base tenía 28 y no los 29 que la orden declara**: **TC-551** pasó. Declarado en
 **L29-h**.
 
-**Lo que queda para el médico:** la decisión de **L29-b** —¿la conversión entre filas se queda en
-**0,29** o pasa al factor exacto **0,2929**?—, con las tres ventanas estrechas de TDE donde los dos
-factores caen en bandas **opuestas** ya medidas; y la de **L29-f**, si el THP mitral y el
-tricuspídeo del visor necesitan **banda de plausibilidad**, que es preexistente y es un corte
-clínico.
+**La decisión del médico del 09/12, que cierra L29-b y revierte la suya del 08/12:** la conversión
+pasa al **factor exacto** `1 − 1/√2` como **ÚNICA** constante, en los **dos** sentidos. `THP_TDE_K`
+se retiró —queda su lápida— y el dueño es `THP_FACTOR`, el mismo de la cuenta de la pendiente: una
+definición y tres usos. **Lo que eso compra es una invariante que antes no se cumplía**: con dos
+números, la app tenía **dos THP para la misma recta** según por dónde se entrara, y el círculo de la
+fila derivada podía cargar al informe un número que la herramienta no había medido. Lo mide el caso
+**nuevo TC-1169** con el gesto real, con su control contra el factor redondeado para que la
+condición no sea una tautología. **En pantalla el factor se nombra «≈ 0,29».** Y se adaptaron los
+**seis** casos que dependían del 0,29, sin aflojar una condición y con tres más fuertes.
+Segundo sello del lote: **`v20261209-0045`**, md5 `13d20f54`, **204.339** líneas. **El primero no
+vale como línea base.** El diff acumulado contra `b25bc9b` son **454 agregadas y 22 quitadas** —210
+código, 222 comentario, 22 en blanco—, de las que la decisión del 09/12 aporta **43 y 19**, con
+**6 de código**. Barrido **42/42**, con las seis de la constante re-corridas **sobre el árbol
+sellado**.
+
+**Lo que queda para el médico:** la decisión de **L29-f** —si el THP mitral y el tricuspídeo del
+visor necesitan **banda de plausibilidad**—, que es preexistente y es un corte clínico.
