@@ -18331,7 +18331,16 @@ caso('TC-262', 'Cajon Doppler en dos columnas: nada se pierde ni se duplica, y e
            esa fila desaparece como si aparece otra que nadie declaro. El rotulo es «TDE», el
            MISMO que el de la mitral: la app los llama igual en las dos valvulas y lo que los
            distingue es la tabla en la que esta la fila, igual que «Vena contracta». */
-        tri: ["Onda S' tricuspídeo",'TRIV (TDI)','Vmax IT','G. Máx AD-VD',
+        /* ADAPTADO 2026-12-09 (LOTE 30, TAREA 2): SIETE filas nuevas, y el orden de la lista
+           es el de EMISION -- las tres del llenado arriba, como en la mitral, y las cuatro de la
+           cuantificacion de la IT junto a las otras filas de IT, despues de la PSAP. La tabla no
+           pierde ni duplica nada: las once que ya estaban siguen, con su mismo rotulo.
+           Los rotulos de las tres primeras CONSERVAN la palabra que los distingue porque la app
+           los distingue en su propio label -- «Onda E (cm/s)» contra «Onda E tricuspidea (cm/s)»
+           --, que es lo contrario del TDE, donde la app llama igual a las dos filas. */
+        tri: ['Onda E tricuspídea','Onda A tricuspídea',"e' anular lateral tricuspídeo",
+              "Onda S' tricuspídeo",'TRIV (TDI)','Vmax IT','G. Máx AD-VD',
+              'VTI IT','Valiasing IT','Radio PISA IT','Vena contracta',
               'VTI diastólico tricuspídeo','Gradiente medio ET','THP tricuspídeo','TDE',
               'Vmax ET','Grad Máx ET','Diam VCI'],
         /* ADAPTADO 2026-11-13 (MEDIR-2): «VP» y «Vmax EP» median LO MISMO -velocidad pico de la
@@ -174607,11 +174616,28 @@ caso('TC-1121', 'Lote 22 (TAREA 3): los pares que el medico declaro -- un circul
          nombre, no solo el conteo, asi que tambien se rompe si el par se pierde o cambia de
          campo. La unidad del par se verifico leyendo la etiqueta del campo -- «TDE tricuspideo
          (ms)» -- que es la condicion de P13-e, y lo mide TC-1164 (A1). */
-      ex.push(['(A1) los campos de los 34 pares declarados EXISTEN en el formulario, el TDE tricuspideo incluido',
-        Object.keys(_MED_APP_DECL).length === 34 && faltan.length === 0 &&
-        _MED_APP_DECL['tri.tde'] === 'dt_tde',
+      /* ADAPTADO 2026-12-09 (LOTE 30, TAREA 2): los pares pasan de 34 a 41 con las SIETE filas
+         nuevas de la tricuspide, cuyos campos del informe ya existian todos. Es consecuencia
+         autorizada, y la condicion queda MAS FUERTE que antes: se exigen los siete pares nuevos
+         POR NOMBRE y con su campo, no solo el conteo, asi que tambien se rompe si uno se pierde
+         o cambia de campo. La unidad de cada uno se verifico leyendo la etiqueta de su campo
+         -- la condicion de P13-e -- y lo mide TC-1170 (B1).
+         /!\ tri.vmaxAlias TIENE QUE APUNTAR A it_pisa_val Y NO A pisa_val: ese ultimo es el de
+         la MITRAL, al que ya apunta mit.vmaxAlias. Son dos velocidades de aliasing distintas,
+         una por valvula, y cruzarlas mandaria el numero de un jet al campo del otro -- asi que
+         el par se exige por su VALOR y no solo por su existencia. */
+      const _l30Pares = { 'tri.ondaE':'dt_onda_e', 'tri.ondaA':'dt_onda_a',
+        'tri.ePrimaLat':'dt_eprime_lat', 'tri.vtiIt':'it_vti', 'tri.vc':'it_vc',
+        'tri.pisa':'it_pisa_r', 'tri.vmaxAlias':'it_pisa_val' };
+      const _l30Mal = Object.keys(_l30Pares).filter(k => _MED_APP_DECL[k] !== _l30Pares[k]);
+      ex.push(['(A1) los campos de los 41 pares declarados EXISTEN en el formulario, el TDE tricuspideo y las siete filas nuevas de la tricuspide incluidos',
+        Object.keys(_MED_APP_DECL).length === 41 && faltan.length === 0 &&
+        _MED_APP_DECL['tri.tde'] === 'dt_tde' && _l30Mal.length === 0 &&
+        _MED_APP_DECL['mit.vmaxAlias'] === 'pisa_val',
         'n=' + Object.keys(_MED_APP_DECL).length + ' faltan=' + (faltan.join(',') || 'ninguno') +
-        ' triTde=' + String(_MED_APP_DECL['tri.tde'])]);
+        ' triTde=' + String(_MED_APP_DECL['tri.tde']) +
+        ' l30mal=' + (_l30Mal.join(',') || 'ninguno') +
+        ' mitAlias=' + String(_MED_APP_DECL['mit.vmaxAlias'])]);
       ex.push(['(A2) los 34 resuelven por el dueno unico _medAppCampo',
         noResuelven.length === 0, 'noResuelven=' + (noResuelven.join(',') || 'ninguno')]);
       /* (A3) NINGUNA de las tres fuentes viejas cambio de campo */
