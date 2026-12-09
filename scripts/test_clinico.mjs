@@ -179041,6 +179041,21 @@ caso('TC-1170', 'Lote 30 (TAREA 2): las SIETE filas nuevas de la tricuspide con 
   ex.push(['(A2) cada rotulo es el del campo del informe, palabra por palabra',
     malRot.length === 0, 'mal: ' + (malRot.join(', ') || 'ninguno') + ' · ' +
       NUEVAS.map(k => (filaDe(k) || {}).rot).join(' | ')]);
+  /* (!) LA UNIDAD SE COMPARA, Y ESTE HUECO LO ENCONTRO EL BARRIDO: la mutacion que cambia la
+     unidad de la vena contracta tricuspidea de mm a cm SOBREVIVIO, porque este caso tenia la
+     unidad esperada escrita en su tabla y no la miraba. La unidad es lo que le dice al medico que
+     esta escribiendo en un campo clinico: con cm en la fila y mm en el campo, el circulo manda un
+     numero diez veces mas chico y nada lo declara. */
+  /* (!) LA UNIDAD SE LEE DEL DUEÑO Y NO DE LA CELDA: la celda del valor la dibuja junto al
+     numero, asi que con la fila vacia dice solo el guion y la comparacion no tendria con que.
+     En el array de la fila la unidad es f[2] y esta SIEMPRE, con valor o sin el. */
+  const uniDe = (k) => { const F = _dopFilas('tri').filter(f => f[3] === k)[0];
+    return F ? String(F[2]) : null; };
+  const malUni = NUEVAS.filter(k => uniDe(k) !== ESPERA[k].uni);
+  ex.push(['(A2b) cada fila publica SU unidad, la del campo del informe con el que se empareja',
+    malUni.length === 0,
+    'mal: ' + (malUni.join(', ') || 'ninguno') + ' · ' +
+      NUEVAS.map(k => k + '=' + String(uniDe(k)) + ' esperaba ' + ESPERA[k].uni).join(' | ')]);
   const malCampo = NUEVAS.filter(k => _medAppCampo(k) !== ESPERA[k].campo || !EL(ESPERA[k].campo));
   ex.push(['(A3) las siete se emparejan con un campo del informe que EXISTE, por el dueño unico _medAppCampo',
     malCampo.length === 0,
@@ -179233,6 +179248,13 @@ caso('TC-1171', 'Lote 30 (TAREA 3): la fila del diametro del anillo mitral -- la
   ex.push(['(A1) la fila existe, con el rotulo del campo del informe',
     !!fa() && fa().rot.indexOf('anillo mitral') >= 0,
     fa() ? fa().rot : 'SIN FILA']);
+  /* (!) QUE APAREZCA UNA SOLA VEZ, Y ESTE HUECO LO ENCONTRO EL BARRIDO: la mutacion que emite
+     la fila ANTES del Radio PISA sin quitar la del final SOBREVIVIO, porque «es la ultima» seguia
+     siendo cierto -- la copia nueva iba arriba y la original se quedaba abajo. Una fila duplicada
+     es dos numeros tocables del mismo campo en la misma tabla, con dos circulos que se pisan. */
+  ex.push(['(A1b) y aparece UNA sola vez en la tabla',
+    filas().filter(f => f.rot.indexOf('anillo mitral') >= 0).length === 1,
+    'veces=' + filas().filter(f => f.rot.indexOf('anillo mitral') >= 0).length]);
   ex.push(['(A2) y es LA ULTIMA de la tabla de la mitral -- las cuatro calculadas que la siguen en la emision las filtra _dopFilasPantalla',
     rots.length > 0 && rots[rots.length - 1].indexOf('anillo mitral') >= 0,
     'ultima=' + (rots[rots.length - 1] || 'NINGUNA') + ' · de ' + rots.length + ' filas']);
