@@ -22970,9 +22970,207 @@ filas con círculo incluidas, y eso es una decisión de pantalla del médico.
 
 ---
 
+## Lote 29 (2026-12-09) — el THP por pendiente y el TDE por intervalo
+
+### L29-a · TAREA 1 · LA RESPUESTA: el visor SÍ conoce la línea de cero, y por dos caminos
+
+**La compuerta se abre.** No hace falta ningún clic de referencia extra.
+
+**(a) La escala vertical de velocidad** tiene **un solo dueño** con precedencia declarada:
+`_vtiVelCmsEn(r, y)` — manda la **calibración a mano** (`_medCalibVel`) cuando existe, y si no sale
+del archivo por `_dcmImgVelocidadEn`. Del archivo: `(0018,6026)` Physical Units Y tiene que valer
+**7** (cm/s) y `(0018,602E)` PhysicalDeltaY distinto de cero da los cm/s por píxel **con su
+signo**, que no se asume.
+
+**(b) La fila de píxeles de la línea cero existe y también tiene un solo dueño**:
+
+```
+_dcmImgBaseY(r) = RegionLocationMinY0 (0018,601A)  +  ReferencePixelY0 (0018,6022)
+```
+
+Se lee **RELATIVA** al borde de arriba del recuadro, no como fila absoluta — PS3.3 C.8.5.5,
+aclarado por el Supplement 84. Leerla absoluta era el defecto del VTI de 136,7 cm del VINNO que
+corrigió la tanda **P10**. `_dcmImgRegionVelocidad` exige **las dos piezas** —sin
+`RegionLocationMinY0` no hay fila que calcular— y `rvy (0018,602A)` se **usa** en vez de suponerlo
+cero. Hay además chequeo de coherencia: `_dcmImgEscalaVelDudosa` avisa cuando el cero cae fuera
+del recuadro del trazo.
+
+**El segundo camino, cuando el archivo no la trae**: «Calibrar vel.» →
+`_medCalVelDos(yA, v0, yB, v1)` devuelve **`{ y0, cmsPorPx }`**, o sea la escala **Y** la posición
+del cero, calculada de dos marcas cualesquiera del eje. Así que el THP por pendiente se puede
+medir también ahí.
+
+**(c) Confiabilidad en las imágenes de prueba — y acá hay una asimetría que hay que decir:**
+
+| equipo | estado |
+|---|---|
+| **GE Vivid iq** | **medido y confiable.** Las 484 regiones del pendrive son todas de ese equipo (P10-a). Sobre las **138** con el eje Y en cm/s, leída **relativa** el cero cae **dentro** del recuadro en **138 de 138**; leída **absoluta**, en **71**. De 301 archivos, **132** regiones declaran la escala de velocidad, **todas** con `rvy = 0` y PhysicalDeltaY negativo. |
+| **VINNO 5** | **nunca se midió.** P10-a lo dice textual: las regiones medidas en esta casa son de **GE y Sonoscape**, y no hay ningún `.dcm` del VINNO ni en el pendrive ni en el repositorio. |
+
+⚠️ **NO SE PUDO RE-MEDIR EN ESTA TANDA: el pendrive `DISK_IMG` no estaba montado.** Las cifras de
+arriba son las de P10 registradas en el archivo, **no una medición de esta sesión**.
+
+**Por qué eso NO cierra la compuerta.** El THP por pendiente **no agrega ninguna dependencia
+nueva**: las herramientas **Velocidad** y **VTI** ya dependen exactamente de la misma línea cero y
+el médico las usa todos los días. Si un VINNO no declarara su región —o la declarara con otra
+convención— queda el camino manual, que da las dos cosas, y el aviso de escala dudosa sale cuando
+el cero cae fuera del recuadro.
+
+**(d) Dónde vive el cálculo de la herramienta Tiempo y qué guarda.** El manejador es
+`_medTiempoClic`; el ms sale de `_dcmImgMsEntre(r, x1, x2) = |x2 − x1| · dx · 1000`. Guarda por
+medida `{ax, ay, bx, ms, lpm}` en `_medTiempos` —**no guarda la `y` del segundo punto**, porque la
+altura no participa— y captura por `_dopCapturar('tiempo' | 'fc', { ms, lpm })`.
+
+**(e) Los campos del informe que alimentan cada fila:**
+
+| fila | campo | rótulo en el formulario |
+|---|---|---|
+| THP VM (mitral) | `thp` | «THP mitral (ms) — EM» |
+| THP IAo | `ia_pht` | «THP (ms)» |
+| THP tricuspídeo | `et_thp` | «THP» |
+| TDE mitral | `tde` | «TDE (ms)» |
+| TDE tricuspídea | **`dt_tde`** | «TDE tricuspídeo (ms)» |
+
+⚠️ **`dt_tde` existía y NO tenía fila en el visor hasta este lote**, y su propio comentario en el
+formulario declara que **no entra en ningún cálculo**, en ninguna superficie firmada ni en el
+Excel: su `oninput` sólo repinta su fila del cuadro de referencias. Verificado: **no** está entre
+los destinos de `LAB_XLS_MAP`.
+
+### L29-b · ⚠️ DECISIÓN QUE QUEDA PARA EL MÉDICO · son DOS constantes y no una
+
+El lote tiene **dos** números, cada uno con su dueño, **porque la orden nombra los dos**:
+
+- **`THP_FACTOR` = 1 − 1/√2 = 0,2928932…** — el factor **exacto** de la herramienta de pendiente.
+- **`THP_TDE_K` = 0,29** — el factor **redondeado** de la conversión entre las dos filas, que es el
+  que la orden fija con todas las letras («THP = 0,29 × TDE», «TDE = THP / 0,29», «Constante 0,29
+  con un único dueño»).
+
+**No se unificaron, y es a propósito**: unificarlos movería un número clínico sin que nadie lo
+haya decidido. **La diferencia está medida:**
+
+| magnitud | con 0,29 | con 0,2929 |
+|---|---|---|
+| THP derivado de un TDE de 300 ms | **87** ms | **88** ms |
+| AVM por THP de ese THP | 2,53 cm² | 2,50 cm² |
+
+**Y SÍ puede cruzar un corte, acotado:**
+
+- el **AVM de 1,5 cm²** (estenosis mitral): con un **TDE entre 500,7 y 655,2 ms**… más preciso,
+  entre **500,7 y 505,7 ms** los dos factores ponen el AVM en lados **opuestos** de 1,5 cm²
+  (TDE 503 → 0,29 da AVM **1,508** y 0,2929 da **1,493**);
+- el **corte de 190 ms** de la estenosis tricuspídea: un **TDE entre 648,7 y 655,2 ms** lo cumple
+  con un factor y no con el otro;
+- el **corte de 200 ms** de la severidad de IAo: un **TDE entre 682,9 y 689,7 ms** cambia de banda.
+
+**La pregunta para el médico:** ¿la conversión entre filas se queda en **0,29**, o pasa al factor
+exacto **0,2929** de la herramienta? Lo que esta tanda hizo es lo que la orden dice; cambiarlo es
+una línea y un caso.
+
+**Y Hatle 1979 NO se cita.** Se buscó archivo por archivo sobre los **265 PDF** de
+`~/Desktop/EcoSmart_Biblioteca_Fuentes` y **no está**. Lo que queda escrito en el código es la
+**relación geométrica** —la velocidad de media presión es Vmax/√2, así que sobre una pendiente
+lineal el THP es una fracción fija del TDE—, que se sostiene sola. Es la regla fija de esta casa:
+lo que no se leyó en texto completo no se cita.
+
+### L29-c · lo que la marca «calculada» NO lleva al dato adjunto
+
+Una fila derivada se distingue en **tres** superficies: en pantalla por su rótulo, su cursiva y la
+frase de su celda de acciones; en la **imagen** que se guarda en la biblioteca porque la marca va
+en el **rótulo**, que es lo único que `_medSecCanvas` dibuja; y en el `meta` por el descargo de la
+conversión, que viaja en `descargos`.
+
+⚠️ **Pero la CLAVE del `meta` queda canónica y pierde la marca**: `_dopMetaGuardado` hace
+`String(f[0]).split(' · ')[0]`, así que `TDE · calculada` entra como `TDE`. Es **correcto** que la
+clave sea canónica —si no, la misma medición tendría dos claves distintas en dos registros del
+mismo paciente—, y lo que sostiene el reparo en el dato es el descargo. Se declara porque alguien
+que lea sólo `valores` no ve de dónde salió ese número.
+
+### L29-d · ⚠️ UN DEFECTO MÍO QUE CASI ENTRÓ AL ÁRBOL VIVO, y `check_js_inline.py` no lo ve
+
+La primera versión del parche de la TAREA 4 escribía las tres frases como **variables de Python**
+dentro del texto de reemplazo, así que a `index.html` llegaban los identificadores `_FRASE_THP`,
+`_FRASE_TDE` y `_FRASE_CONV` **sin declarar** — y `_DOP_DISC` es un `const` de nivel superior, así
+que evaluarlo habría tirado un **ReferenceError** y **matado el bloque de JS entero**.
+
+⚠️ **`check_js_inline.py` dijo «todos parsean», porque PARSEAR NO ES EVALUAR**: un identificador
+que no existe es sintaxis perfectamente válida. Lo cazó la escritura del barrido de mutaciones, no
+el chequeo. **La lección: el único chequeo de runtime de esta casa es la batería**, y por eso se
+corre antes de dar nada por bueno. Hoy las tres frases son constantes de **JavaScript** con un
+dueño cada una, que además es lo correcto: cada una se dice en dos o tres secciones.
+
+### L29-e · ⚠️ UN SEGUNDO DEFECTO MÍO: `_dopCapturar` sin rama para el THP
+
+`_medThpClic` llamaba a `_dopCapturar('thp', { ms })` y **`_dopCapturar` no tenía rama para ese
+tipo**, así que la medición de la herramienta nueva **caía en el vacío**: la herramienta andaba, el
+dibujo salía, y **ningún campo recibía nada**. Lo encontró la **verificación de anclas** del
+barrido —la mutación que ataca esa rama no emparejaba— y no la lectura. Es exactamente por esto que
+esta casa verifica las anclas **antes** de correr el barrido.
+
+### L29-f · el THP mitral y el tricuspídeo siguen SIN banda de plausibilidad (preexistente)
+
+`_dopBanda` sale de `_DOP_BANDA_DE`, y ahí sólo está **`ao.pht` → `ia_pht` [50, 1500] ms**.
+`mit.pht`, `tri.thpVt`, `mit.tde` y `tri.tde` viven en `_MED_APP_DECL`, que es el mapa de **pares**
+y **no** presta bandas: ese reparto es el que el lote 22 declaró y **no se tocó**.
+
+Lo que eso cuesta con la herramienta nueva: un THP medido en la mitral o en la tricúspide entra sin
+filtro, y su TDE derivado también. El informe **sí** tiene sus bandas propias —`thp` en
+[20, 600] ms por `EM_BANDA_PLAUS` y `et_thp` en [50, 400] por `ET_CRIT`—, así que el valor se
+filtra al **cargarlo** por el círculo, no al medirlo. **Agregar una banda a una fila del visor es un
+corte clínico y lo decide el médico.**
+
+### L29-g · lo que el A/B de la dimensión vista NO puede ejercer en este arnés
+
+El lienzo de la **vista B no tiene caja** en la batería: la ventana mide **756 px** y por debajo de
+1024 la app muestra **una vista por vez**, así que esa columna queda sin alto ni ancho — medido:
+la A da **371×310** y la B da **0×0**, incluso forzando `flex-direction` en `cine-paneles`. Y
+`_medPunto` devuelve `null` con una caja de cero, así que **un clic sobre la B no entra**: lo que se
+midiera ahí sería el arnés, no el producto. Es la **misma** restricción que TC-1151 declara, y por
+eso ese caso mide el **estado** de la B y no su geometría.
+
+**TC-1168 ejerce entonces el gesto real sobre el lienzo que sí tiene caja** —el de la A— y prueba
+lo que de la dimensión vista importa: que la herramienta es **estado de su vista** y no se filtra a
+la otra, que cada vista mide en **su** colección, y que el destino del cajón es **compartido** a
+propósito. **Lo que queda sin ejercer es el clic sobre la B**, y se declara.
+
+### L29-h · ⚠️ LA LÍNEA BASE DE LA SUITE TIENE 28 ROJOS, NO 29: `TC-551` salió VERDE
+
+La orden declara **29** rojos conocidos. La medición de apertura —26 lotes, en serie, con el md5 de
+`index.html` idéntico antes y después y ningún lote cortado por tiempo— dio **1139/1167 con 28**.
+Los 28 están **todos** dentro del conjunto que la orden nombra; el que no coincide es **`TC-551`**,
+que **pasó**. No es un rojo nuevo ni uno que falte: es uno menos.
+
+### L29-i · las cuatro trampas que mis propios casos pagaron, para la próxima
+
+1. **`MouseEvent.clientX` es un `long`**, así que un punto de la **imagen** no sobrevive el viaje de
+   ida y vuelta: a la escala del arnés —un lienzo de 600 px dibujado en unos 390— un redondeo de
+   **un** píxel de pantalla son **1,54 px de imagen**, o sea **3 cm/s y 4,6 ms**. Medido: el pico
+   salió en 403,08 cm/s y el THP en 88,54 donde el escenario pedía 400 y 87,87. **Comparar contra
+   el número exacto del escenario con una tolerancia apretada no puede pasar nunca.** La salida: el
+   caso calcula el punto **efectivo** que el gesto va a entregar, le pide a la cuenta pura el
+   resultado de **esos** puntos, y exige que el producto dé **exactamente** eso — la prueba sigue
+   siendo del gesto entero y vuelve a ser exacta.
+2. **Los dos cajones comparten el id `cine-est-ao`.** Con la TAREA 2 del lote 28 cada cajón vive
+   sólo en su botón, así que **hay que elegir una herramienta Doppler ANTES** de abrir la válvula:
+   con Distancia activa el botón que resuelve es el del cajón **2D**. Medido: cuatro casos pedían
+   `mit` y recibían `ao`.
+3. **`LAB_XLS_MAP` es un ARRAY de `[columna, destino, tipo, alias]`**, no un objeto indexado por
+   campo: `Object.keys()` devuelve los **índices**. Y no tiene columna para el THP **mitral** ni
+   para el TDE **mitral** — las dos de THP que tiene son `'THP IAo (ms)' → ia_pht` y
+   `'ET THP (ms)' → et_thp`, más `'TAVI RPV THP (ms)'`.
+4. **Una fila VACÍA de los dos cajones SÍ lleva círculo**, y es la conducta de siempre: esas filas
+   **se pueden cebar** desde la app, así que no pasan por la guarda de `f[9]` ni por la de `f[11]`,
+   que existen para las áreas.
+
 ## Lote 28 (2026-12-08) — las tablas del visor, parejas entre herramientas
 
-### L28-a · TAREA 1 · QUÉ MIDE HOY EL VISOR EN EL THP (investigación, NO se tocó nada)
+### L28-a · ✅ RESUELTO por el lote 29 (2026-12-09) · TAREA 1 · QUÉ MIDE HOY EL VISOR EN EL THP
+
+> **CERRADO.** El lote 29 implementó lo que esta investigación dejó planteado: el THP pasa a
+> medirse **por pendiente** con su propia herramienta y el TDE sigue siendo el intervalo, con
+> una fila para cada uno y la conversión entre las dos. Ver **L29-a** a **L29-i** y el mapa
+> `docs/mapa/l29-thp-pendiente.md`. Lo de abajo queda **textual**, como registro de lo que el
+> lote 28 midió.
+
 
 **(a) Qué mide.** El THP del visor —en sus tres filas: `ao.pht` («THP IAo»), `mit.pht` («THP VM»)
 y `tri.thpVt` («THP tricuspídeo»)— es **la distancia horizontal en milisegundos entre los dos

@@ -13590,3 +13590,49 @@ X pixel increment, which is left to right» y «per positive Y pixel increment, 
 bottom». La norma añade que **en Doppler se requiere un Physical Delta Y negativo** para que las
 velocidades positivas queden hacia arriba — de ahí que la escala vertical del modo M se tome en
 **valor absoluto**.
+
+---
+
+## El lote 29 (2026-12-09) — el THP por pendiente: lo que NO se pudo citar, y lo que se sostiene solo
+
+**LO QUE LA ORDEN PEDÍA CITAR, Y NO ESTÁ.** El pedido dice, textual: «Constante 0,29 con un único
+dueño. Comentá la fuente: Hatle L, Angelsen B, Tromsdal A. *Circulation* 1979;60:1096-1104
+(verificala en la biblioteca EcoSmart_Biblioteca_Fuentes si está; si no está, dejá escrito que la
+relación es geométrica, Vmax/√2 con pendiente lineal).»
+
+**NO ESTÁ.** Buscado archivo por archivo sobre los **265 PDF** de
+`~/Desktop/EcoSmart_Biblioteca_Fuentes`, por nombre de autor, por año y por revista: cero
+coincidencias con Hatle 1979. Los dos únicos archivos que traen «Circulation» en el nombre son el
+*scientific statement* de Fontan (Rychik 2019) y el Amulet-IDE (Lakkireddy 2021), que son otra cosa.
+
+**ASÍ QUE NO SE CITA.** Es la regla fija de este repositorio: **lo que no se leyó en texto completo
+no se cita**, aunque el dato sea de conocimiento corriente. Un corchete sobre una fuente que no se
+abrió respalda lo que esa fuente podría no decir.
+
+**LO QUE SÍ QUEDA ESCRITO, porque se sostiene solo: la relación es GEOMÉTRICA.** El tiempo de media
+presión es, por definición, el tiempo que la presión tarda en caer a la mitad; y como el gradiente
+es `ΔP = 4·V²`, la presión cae a la mitad cuando la velocidad cae a **Vmax/√2**. Si la
+desaceleración es **lineal** —que es la hipótesis que el método de la pendiente hace explícita— la
+velocidad baja de `v0` a `v0/√2` en una fracción **fija** del tiempo que tardaría en llegar al cero:
+
+```
+THP / TDE = (v0 − v0/√2) / v0 = 1 − 1/√2 = 0,2928932…
+```
+
+De ahí salen las **dos** constantes del lote, y de ahí sale que son dos:
+
+| constante | valor | para qué |
+|---|---|---|
+| `THP_FACTOR` | `1 − 1/Math.SQRT2` = 0,2928932… | la **herramienta** de pendiente, donde el factor exacto es el que corresponde |
+| `THP_TDE_K` | **0,29** | la **conversión entre las dos filas**, que es el valor que la orden fija |
+
+⚠️ **EL 0,29 ES ESE MISMO FACTOR REDONDEADO, y no una fuente distinta.** Se declara así en el
+código —como relación geométrica y como el valor que el médico ordenó— y **no** como una cita.
+La diferencia entre los dos está medida y la decisión que queda para el médico está en
+`docs/PENDIENTES.md` → **L29-b**.
+
+**Y lo que esta tanda SÍ verificó contra el estándar** —porque de eso depende que el método
+funcione— ya estaba verificado por P10 y se re-leyó: **DICOM PS3.3 C.8.5.5**, aclarado por el
+**Supplement 84**, donde `ReferencePixelY0 (0018,6022)` es un **desplazamiento** desde
+`RegionLocationMinY0 (0018,601A)` y, en una región Doppler, ese píxel es la **línea de velocidad
+cero**. Las unidades, verificadas en C.8.5.5.1.15: **cm = 0003H, seconds = 0004H, cm/sec = 0007H**.

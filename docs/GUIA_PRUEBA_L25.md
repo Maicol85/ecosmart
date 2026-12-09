@@ -261,3 +261,62 @@ y el visor **dice cuál usó** en el rótulo.
 la aplicación **no publica** la celda de E/e′ del cuadro de la diastólica —esa función lo decide
 así desde antes— y el visor **sí** la publica, con su anillo dicho. No es un error de cuenta: los
 dos dan 14,3 cuando los dos la publican. Está en **L26-g**.
+
+---
+
+# Apéndice del lote 29 (2026-12-09) — el THP por pendiente y el TDE por intervalo
+
+**Lo que cambió, en una línea:** el THP ya **no** se mide como el intervalo entre dos clics. Ahora
+tiene su propio botón —**«THP»**, en el grupo Doppler / M— y se marca el **pico** y un **punto de la
+bajada**; la app calcula el tiempo en que la velocidad cae a Vmax/√2. El **TDE** sigue siendo el
+intervalo, con la herramienta **Tiempo**. Y cada uno **completa al otro**.
+
+## Paso A — medir un THP de verdad
+
+1. Abrí un **Doppler espectral** del ecógrafo en el visor y prendé la medición.
+2. Abrí el grupo **Doppler / M** y elegí **«THP»**. En la columna de abajo tiene que decir
+   *«Se marcan **el pico y un punto de la pendiente**; la app calcula el tiempo hasta que la
+   velocidad cae a Vmax/√2»*, con **las dos escalas** —la de velocidad y la de tiempo— y de dónde
+   salió cada una.
+3. Abrí la válvula —**Aórtica**, **Mitral** o **Tricúspide**— y tocá **«Medir»** en la fila del THP.
+4. Primer clic en el **pico** de la curva. Segundo clic en **cualquier punto de la bajada**.
+5. Mirá el dibujo: tiene que ser **la recta entre los dos puntos**, prolongada de puntos hasta la
+   línea de base, con el rótulo *«THP … ms · TDE … ms»*. **No** una llave horizontal: ésa es la de
+   la herramienta Tiempo, y ahí la altura no participa.
+6. **La prueba que importa:** volvé a medir con **otro** segundo punto sobre **la misma recta**. El
+   THP tiene que salir **igual**. Si cambia mucho, el segundo punto no estaba sobre la recta.
+
+## Paso B — el TDE, y cómo se completan
+
+1. Con el THP medido, mirá la fila del **TDE** de esa misma válvula: tiene que mostrar un número
+   con **« · calculada»** en el nombre, en **cursiva**, diciendo *«calculada del THP …»* en la
+   columna de acciones, y **sin** «Medir» ni **✕**.
+2. Ese número **no está en el informe**: mirá el campo y tiene que seguir vacío. **Sólo entra si
+   tocás su círculo.** Tocalo y confirmá que el campo recibe el **mismo** número que la fila muestra.
+3. Ahora al revés: borrá el THP con su **✕**, elegí **Tiempo** y medí el **TDE** —del pico hasta
+   donde la pendiente llega a la línea de base—. Ahora la fila **calculada** tiene que ser la del
+   **THP**.
+4. **El control:** cargá **las dos** —una medida y la otra escrita a mano tocando su número—.
+   **Ninguna** tiene que decir «calculada» y **ninguna** tiene que pisar a la otra.
+
+## Paso C — la tricúspide, que ganó una fila
+
+La tabla de la **tricúspide** tiene ahora una fila **«TDE»** que antes no estaba en el visor. Su
+círculo carga el campo **«TDE tricuspídeo (ms)»** del informe, que ya existía. Confirmá que el
+número que llega es el que la fila muestra.
+
+## Paso D — lo que NO tiene que haber cambiado
+
+Con el **mismo** THP cargado, mirá que sigan dando lo de siempre: el **AVM por THP**, la
+**severidad de IAo** (>500 leve · 200-500 moderada · <200 severa), el **gradiente** de la estenosis
+tricuspídea y lo que el **PDF** imprime. Esto está verificado en la batería, pero si ves algo
+distinto es un hallazgo y vale avisar.
+
+## Paso E — la decisión que te queda (y por qué está acá)
+
+La conversión entre las dos filas usa **0,29**, que es el valor que pediste. El factor **exacto** de
+la geometría es **0,2929**. Con un TDE de 300 ms uno da **87** ms y el otro **88**, y hay tres
+ventanas estrechas de TDE donde los dos caen en **bandas opuestas** —el AVM de 1,5 cm², el corte de
+190 ms de la estenosis tricuspídea y el de 200 ms de la IAo—. Está todo medido en
+`docs/PENDIENTES.md` → **L29-b**. **Decidís vos** si se queda en 0,29 o pasa al exacto; cambiarlo es
+una línea.

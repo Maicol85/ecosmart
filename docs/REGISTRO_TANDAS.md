@@ -5892,3 +5892,67 @@ mueve el EROA **1,07 a 1,32 %** y **no cruza** los cortes de la IM.
 `docs/mapa/l25-tablas-area-pmad-decimales.md`; las fichas, en `docs/mapa/tests-fichas-1137.md`; los
 dos reportes previos, en `docs/fuentes/FUENTES.md` → «El lote 25»; los pasos de prueba, en
 `docs/GUIA_PRUEBA_L25.md`; el barrido, en `scripts/_mut_l25.py`.
+
+---
+
+## Lote 29 (2026-12-09) — el THP por pendiente y el TDE por intervalo
+
+⚠️ **LOS LOTES 26, 27 Y 28 NO ESCRIBIERON SU ENTRADA ACÁ**, así que este registro estaba tres
+lotes atrás: su relato completo vive en `CLAUDE.md` → «Estado vigente» —el 28 y el 27— y en
+`docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —el 26—, más `docs/PENDIENTES.md` → L26-a a L26-k,
+L27-a a L27-k y L28-a a L28-i.
+
+**Sello** `v20261208-2259` · **md5** `4f392526` · **204.315** líneas · línea base `b25bc9b`
+(sello `v20261208-2020`, md5 `be25877c`, 203.907 líneas), que es a la vez `origin/main`.
+**SEIS commits** —contados con `git rev-list --count b25bc9b..HEAD`, y el commit que escribe este
+número entra en su propia cuenta—: uno por cada TAREA con código (2, 3 y 4), el de la cobertura, el
+del barrido, y el del sello y la documentación. **Sin push: lo corre Maicol.**
+
+**Cinco tareas**: la **1** de investigación con **compuerta** (solo lectura), las **2, 3 y 4** con
+código y la **5** de verificación.
+
+**El diff** son **430 líneas agregadas y 22 quitadas**, medido con `git diff --numstat` contra
+`b25bc9b` **sobre el árbol ya sellado**, de las que **212 son código de verdad**, 198 comentario y
+20 en blanco — las 430 cierran exacto, con el filtro llevando el estado del comentario de bloque.
+**LOS DIEZ PATRONES EN CERO** sobre las líneas agregadas: `innerHTML`, `eval(`, `new Function`,
+`localStorage`, `fetch(`, `iframe`, `<input>`, `<select>`, `<textarea>` y claves/contraseñas. Así
+que **cero campos guardados nuevos** y las **457** columnas quietas **por construcción**. **CERO
+ids nuevos en el marcado**; el único del lote lo emite el JS —`cine-med-thp`— y **no cae en ninguno
+de los 35 barridos destructivos**, verificado uno por uno y también con el prefijo de la vista B.
+
+**TAREA 1 — la compuerta se abre.** El visor **sí** conoce la línea de velocidad cero, y por dos
+caminos: del archivo, `_dcmImgBaseY = (0018,601A) + (0018,6022)` leída **relativa** al recuadro
+(PS3.3 C.8.5.5 + Supplement 84); y a mano, `_medCalVelDos`, que da la escala **y** el cero.
+⚠️ **El GE Vivid iq está medido (138/138) y el VINNO 5 nunca se midió**, y **el pendrive `DISK_IMG`
+no estaba montado**, así que las cifras son las de P10. No cierra la compuerta: el THP por pendiente
+**no agrega ninguna dependencia nueva**. Todo en **L29-a**.
+
+**TAREAS 2 a 4 — lo que entra.** Una herramienta **«THP»** propia del grupo Doppler, con
+`_thpPorPendiente` como única cuenta, el factor exacto `1 − 1/√2`, las velocidades en **módulo**
+—para las dos orientaciones del trazo— y los tres casos inválidos con su **motivo**. Las filas por
+válvula: **una** en la aórtica, **dos** en la mitral y **dos** en la tricúspide, con el **TDE
+tricuspídeo nuevo en el visor**. Y la conversión **0,29**, **derivada al pintar y no guardada**, así
+que «no se pisa» sale solo y **un derivado no alimenta ningún cálculo ni escribe ningún campo**: el
+único camino al informe es el **círculo**. Los textos van por `_DOP_DISC`, el canal que llega a las
+tres superficies, con un dueño por frase y su disparador por fila.
+
+**TAREA 5 — ningún corte clínico se movió, y la prueba es el A/B**: **TC-1167 cae contra el árbol
+base únicamente por (B1)**, la condición que mide que las dos constantes nuevas existen. **L28-a
+queda CERRADO.**
+
+**Cobertura:** TC-1160 a TC-1168, los nueve con el **gesto real**; **9 de 9 caen** contra `b25bc9b`,
+por condición y **cero** por excepción. **CUATRO casos maduros adaptados** —TC-262, TC-1121, TC-1141
+y TC-753— los cuatro **consecuencia autorizada** y **tres más fuertes**, y los cuatro destapados por
+la **suite completa**. **38/38 mutaciones muertas**, con cuatro sobrevivientes en el primer barrido
+—dos equivalentes en el resultado y no en el mensaje, una equivalente de verdad y **una hueco real
+de mi condición**— re-corridas sobre el mismo árbol.
+
+**Verificación:** Semgrep **126 WARNING / 0 ERROR**, celular **38 ALTA** —los dos la línea base
+exacta, sin un control de este lote entre los hallazgos—, sin huérfanos nuevos, **17 de 17** bloques
+de JS inline parsean.
+
+**Lo que queda para el médico:** la decisión de **L29-b** —¿la conversión entre filas se queda en
+**0,29** o pasa al factor exacto **0,2929**?—, con las tres ventanas estrechas de TDE donde los dos
+factores caen en bandas **opuestas** ya medidas; y la de **L29-f**, si el THP mitral y el
+tricuspídeo del visor necesitan **banda de plausibilidad**, que es preexistente y es un corte
+clínico.
