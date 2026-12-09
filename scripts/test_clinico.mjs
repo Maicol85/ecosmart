@@ -18261,8 +18261,15 @@ caso('TC-262', 'Cajon Doppler en dos columnas: nada se pierde ni se duplica, y e
          faltantes sobre una tabla a medio llenar. */
       Object.assign(E.mit, { ondaE:80, ondaA:60, ePrimaSept:6, ePrimaLat:8, vmaxIm:5, vtiVm:15,
                              vtiVmCw:19, vtiIm:60, gradMedioVm:6, pht:150 });
-      Object.assign(E.tri, { vmaxIt:3, vmaxEt:1.5 });
-      Object.assign(E.pul, { vmaxIp:2, vmaxEp:1.5, tap:100, vp:1.2, diamTsvd:25, vtiPul:18 });
+      /* ADAPTADO 2026-12-09 (LOTE 30, TAREA 4): la siembra gana las TRES ondas del llenado
+         tricuspideo y la Vmax TELEDIASTOLICA de la IP, porque los cuatro calculados nuevos son
+         DERIVADOS y sus filas solo se emiten con sus insumos cargados. Sin esto el inventario no
+         los ve, y una perdida futura pasaria en verde -- que es lo contrario de lo que este caso
+         existe para hacer. Los numeros dan cocientes que no son redondos a proposito:
+         80/50 = 1,6 y 80/10 = 8,0. */
+      Object.assign(E.tri, { vmaxIt:3, vmaxEt:1.5, ondaE:80, ondaA:50, ePrimaLat:10 });
+      Object.assign(E.pul, { vmaxIp:2, vmaxIpTd:1.5, vmaxEp:1.5, tap:100, vp:1.2,
+                             diamTsvd:25, vtiPul:18 });
 
       const porValv = {};
       ['ao','mit','tri','pul'].forEach(v => {
@@ -18347,7 +18354,13 @@ caso('TC-262', 'Cajon Doppler en dos columnas: nada se pierde ni se duplica, y e
               "Onda S' tricuspídeo",'TRIV (TDI)','Vmax IT','G. Máx AD-VD',
               'VTI IT','Valiasing IT','Radio PISA IT','Vena contracta',
               'VTI diastólico tricuspídeo','Gradiente medio ET','THP tricuspídeo','TDE',
-              'Vmax ET','Grad Máx ET','Diam VCI'],
+              'Vmax ET','Grad Máx ET','Diam VCI',
+              /* LOTE 30 - TAREA 4: los dos cocientes, que se emiten marcados calc -- o sea que
+                 NO se dibujan en la tabla de pantalla pero SI viajan en la imagen que se guarda
+                 en la biblioteca y en su meta, que es la leccion de MEDIR-5. El E/e' declara su
+                 anillo en el rotulo aunque la tricuspide tenga uno solo: el artefacto que circula
+                 solo no sabe cual es. */
+              'E/A tricuspídeo',"E/e' tricuspídeo (lateral)"],
         /* ADAPTADO 2026-11-13 (MEDIR-2): «VP» y «Vmax EP» median LO MISMO -velocidad pico de la
            valvula pulmonar en m/s- y se fundieron en «Vmax pulmonar», conservando la clave que
            estaba conectada al gradiente; «Vmax IP» se abrio en las DOS de la insuficiencia, con
@@ -18355,8 +18368,15 @@ caso('TC-262', 'Cajon Doppler en dos columnas: nada se pierde ni se duplica, y e
            UNA vez y en su columna- no cambia: cambia como se llaman tres de ellas y que hay una
            mas. La lista es exhaustiva por los dos lados (faltan y sobran), asi que se pone roja
            tanto si vuelve «VP» como si desaparece la telediastolica. */
+        /* LOTE 30 - TAREA 4: las dos presiones pulmonares por la insuficiencia pulmonar, que
+           tambien se emiten marcadas calc.
+           /!\ EL ROTULO DICE «(sin PmAD)» PORQUE ESTA ESCENA NO TIENE VCI, igual que la PSAP de
+           la tricuspide, que por ese mismo motivo no esta en su lista. Es la forma del rotulo que
+           corresponde a este estado, no un descuido: con la VCI cargada diria «(PmAD X)» y las
+           cuatro escenas de _psapEsc, mas abajo, son las que ejercitan ese otro camino. */
         pul: ['Vmax proto-diast. IP','Grad Máx IP','Vmax telediastólica IP','Vmax pulmonar',
-              'Grad Máx pulmonar','TAP','Diam TSVD','VTI Pulmonar (TSVD)','Vol Eyectivo VD']
+              'Grad Máx pulmonar','TAP','Diam TSVD','VTI Pulmonar (TSVD)','Vol Eyectivo VD',
+              'PAPm (sin PmAD)','PAPd (sin PmAD)']
       };
       /* LOTE 25 (TAREA 4): las CUATRO escenas de la PmAD, medidas sobre el MISMO dueno que el
          informe. El vocabulario del colapso es '>50' / '<50' -lo que pmadEstimar compara-: con
