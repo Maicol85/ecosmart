@@ -181216,6 +181216,573 @@ caso('TC-1141', 'Lote 25 (TAREA 5): a la app pasa el numero que el visor MUESTRA
     return { extra: ex };
   })();
 `);
+caso('TC-1175', 'Lote 31 (TAREA 2): la nota ⓘ de una fila del panel «Orientacion segun hallazgos» se ve POR ENCIMA del panel y completa -- con el gesto real de tocar el ⓘ gana el toque en los NUEVE puntos de su propia caja, entra entera en la ventana sin desbordar ningun borde, trae el nombre de la fuente, y lo mismo en las DOS secciones y en los DOS tamanos del panel; la nota del panel de Evidencia, que no empata z-index, sigue intacta', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; window.alert = () => {};
+    try {
+      if (typeof oriFilas !== 'function' || typeof oriAbrir !== 'function') {
+        window.alert = aOrig;
+        return { extra: [['DENOMINADOR: este arbol trae la orientacion por hallazgos', false,
+          'sin oriFilas o sin oriAbrir']] };
+      }
+      const sel = (id, v) => { const e = document.getElementById(id); if (!e) return;
+        e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); };
+      const clic = n => { if (!n) return false;
+        ['mousedown', 'mouseup', 'click'].forEach(t => {
+          try { n.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true })); } catch (e) {} });
+        return true; };
+      const cj = () => document.querySelector('[data-ori-cajon]');
+      const tarj = () => document.getElementById('vinfo-card');
+      const notaViva = () => { const c = tarj();
+        return !!(c && getComputedStyle(c).display !== 'none'); };
+      const rc = n => { const r = n.getBoundingClientRect();
+        return { l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width),
+                 h: Math.round(r.height), r: Math.round(r.right), b: Math.round(r.bottom) }; };
+      /* los NUEVE puntos de la caja de la nota, y quien recibe el toque en cada uno. El centro
+         es el que la orden nombra; los otros ocho son los que distinguen "se ve un pedazo" de
+         "se ve entera" -- en el arbol anterior el centro lo ganaba el PANEL y solo tocaban la
+         nota los tres puntos de la franja que asomaba a la izquierda. */
+      const FR = [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9],
+                  [0.5, 0.08], [0.5, 0.92], [0.06, 0.5], [0.94, 0.5]];
+      const quienGana = (c) => { const r = rc(c); const q = [];
+        FR.forEach(([fx, fy]) => { const e = document.elementFromPoint(
+          Math.round(r.l + r.w * fx), Math.round(r.t + r.h * fy));
+          q.push(e && e.closest && e.closest('#vinfo-card') ? 1 : 0); });
+        return q; };
+      window.__l31dx = (c) => { const r = rc(c); const q = [];
+        FR.forEach(([fx, fy]) => { const e = document.elementFromPoint(
+          Math.round(r.l + r.w * fx), Math.round(r.t + r.h * fy));
+          q.push(e ? (e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + '[z=' +
+            getComputedStyle(e).zIndex + ']') : 'null'); });
+        return q.join(' , '); };
+
+      /* /!\ EL OVERLAY DE LOGIN SE ESCONDE ANTES DE CONTAR UN SOLO PUNTO, y no es ceremonia: es
+         position:fixed con inset:0 y z-index 2147483000, asi que mientras este visible
+         elementFromPoint devuelve EL OVERLAY en los nueve puntos y este caso sale rojo sobre un
+         mecanismo sano -- con el CONTROL NEGATIVO cayendo tambien, que es la firma de que el
+         problema es del caso. Lo pague: la primera corrida dio 0/9 en todo, la segunda 9/9, con
+         el MISMO arbol. Es la misma linea que las sondas de esta casa ponen al arrancar. */
+      try { const lo = document.getElementById('login-overlay'); if (lo) lo.style.display = 'none'; } catch (e) {}
+      /* y si quedara OTRA capa de pantalla completa encima, el caso lo DICE en vez de dar un rojo
+         sin motivo: una capa ganando los nueve puntos y "la nota esta tapada" se leen igual. */
+      const capaEncima = () => {
+        const hs = Array.prototype.slice.call(document.body.children);
+        for (const n of hs) {
+          if (!n || n.nodeType !== 1) continue;
+          if (n.id === 'vinfo-card' || n.getAttribute('data-ori-cajon')) continue;
+          if (n.contains && n.contains(document.getElementById('vinfo-card'))) continue;
+          const cs = getComputedStyle(n);
+          if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') continue;
+          if (cs.pointerEvents === 'none') continue;
+          const z = parseInt(cs.zIndex, 10);
+          if (!isFinite(z) || z <= 325) continue;
+          const r = n.getBoundingClientRect();
+          if (r.width >= innerWidth * 0.9 && r.height >= innerHeight * 0.9)
+            return (n.id || n.className || n.tagName) + ' z=' + z;
+        }
+        return 'ninguna';
+      };
+      try { showTab('informe'); } catch (e) {}
+      await esp(200);
+      /* el resultado de la diastolica se siembra ANTES de limpiar y se repone DESPUES: ese global
+         sobrevive a limpiarCampos pero el embudo de recalculo lo puede volver a escribir, y es la
+         fila que pone la seccion «Cavidades y funcion» en la escena. */
+      try { window._diastResult = { clave: 'g2', algoritmo: 'ase2025', ritmo: 'sinusal',
+        texto: 'siembra', textoSuma: null, badge: '' }; } catch (e) {}
+      try { limpiarCampos(true); } catch (e) {}
+      await esp(260);
+      try { window._diastResult = { clave: 'g2', algoritmo: 'ase2025', ritmo: 'sinusal',
+        texto: 'siembra', textoSuma: null, badge: '' }; } catch (e) {}
+      sel('im_grado', '2');
+      try { oriSync(); } catch (e) {}
+      await esp(260);
+
+      const filas = oriFilas();
+      const grupos = filas.map(f => f.e.grupo).filter((g, i, a) => a.indexOf(g) === i);
+      ex.push(['(DENOM 1) la escena tiene filas de LAS DOS secciones, que es lo que la matriz pide',
+        grupos.length === 2 && grupos.some(g => /Cavidades/.test(g)) && grupos.some(g => /lvulas/.test(g)),
+        'filas=' + JSON.stringify(filas.map(f => f.e.clave)) + ' grupos=' + JSON.stringify(grupos)]);
+
+      clic(document.getElementById('ori-btn'));
+      await esp(300);
+      ex.push(['(DENOM 2) el gesto real sobre el cuadradito abrio el panel', !!cj(),
+        'sin cajon']);
+      if (!cj()) { window.alert = aOrig; return { extra: ex }; }
+      const gl = cj().querySelectorAll('[data-vinfo]');
+      ex.push(['(DENOM 3) y el panel pinto un ⓘ por fila, o sea hay algo que contar',
+        gl.length === filas.length && gl.length >= 2,
+        'globos=' + gl.length + ' filas=' + filas.length]);
+      ex.push(['(DENOM 0) no hay NINGUNA capa de pantalla completa por encima de la nota, asi que los nueve puntos miden el apilado del panel y no una capa ajena',
+        capaEncima() === 'ninguna', 'culpable=' + capaEncima()]);
+
+      /* ── la matriz: las DOS secciones x los DOS tamanos del panel ──
+         El ancho no se recorre aca -el arnes no expone el viewport y vale ~756 px-: los tres
+         anchos que la orden pide los mide scripts/_probe_l31.mjs, que si lo emula. */
+      const medir = async (i) => {
+        const g = gl[i]; if (!g) return null;
+        clic(g); await esp(320);
+        if (!notaViva()) return { abrio: false };
+        const c = tarj(), r = rc(c);
+        const env = c.closest('.ori-tabla-env');
+        let gr = g.closest('.ori-tabla-env');
+        gr = gr && gr.previousElementSibling;
+        const q = quienGana(c);
+        const o = { abrio: true, clave: g.getAttribute('data-vinfo'),
+          grupo: (gr && gr.classList.contains('ori-grupo')) ? gr.textContent : '?',
+          gana: q.reduce((a, b) => a + b, 0), caja: r,
+          dentro: r.l >= 0 && r.t >= 0 && r.r <= innerWidth && r.b <= innerHeight,
+          scroll: c.scrollHeight > c.clientHeight + 1,
+          chars: (c.textContent || '').length,
+          fuente: /Zoghbi|Lang|Pieske|Japp|Arbelo|Thomas|Mukherjee|Baumgartner/.test(c.textContent || ''),
+          /* la nota NO puede colgar del panel: si colgara, el overflow:hidden del cajon la
+             recortaria y ningun z-index la salvaria */
+          cuelgaDelPanel: !!(c.closest('[data-ori-cajon]')), dentroDeEnv: !!env,
+          dx: window.__l31dx(c) };
+        try { vInfoCerrar(true); } catch (e) {}
+        await esp(140);
+        return o;
+      };
+      const normal = [];
+      for (let i = 0; i < gl.length; i++) { const m = await medir(i); if (m) normal.push(m); }
+      ex.push(['(A1) en tamano normal la nota de CADA fila gana el toque en los NUEVE puntos',
+        normal.length >= 2 && normal.every(m => m.abrio && m.gana === 9),
+        JSON.stringify(normal.map(m => m.clave + ':' + (m.abrio ? m.gana + '/9' : 'no abrio')))]);
+      ex.push(['(A2) y el PUNTO DEL CENTRO lo recibe la nota, que es lo que la orden nombra',
+        normal.every(m => m.abrio && m.gana === 9), 'gana=' + JSON.stringify(normal.map(m => m.gana))
+        + ' DX=' + (normal[0] ? JSON.stringify(normal[0].dx) : '-')]);
+      ex.push(['(A3) cada nota entra ENTERA en la ventana, sin desbordar ningun borde',
+        normal.every(m => m.dentro), JSON.stringify(normal.map(m => m.caja))]);
+      ex.push(['(A4) y completa: sin scroll interno y con el nombre de la fuente adentro',
+        normal.every(m => !m.scroll && m.fuente && m.chars > 200),
+        JSON.stringify(normal.map(m => [m.chars, m.scroll, m.fuente]))]);
+      ex.push(['(A5) la nota cuelga del BODY y no del panel, asi que su overflow:hidden no la recorta',
+        normal.every(m => !m.cuelgaDelPanel && !m.dentroDeEnv),
+        JSON.stringify(normal.map(m => [m.cuelgaDelPanel, m.dentroDeEnv]))]);
+      ex.push(['(A6) y la matriz cubrio LAS DOS secciones',
+        normal.map(m => m.grupo).filter((g, i, a) => a.indexOf(g) === i).length === 2,
+        JSON.stringify(normal.map(m => m.grupo))]);
+
+      /* ── el MISMO barrido con el panel AGRANDADO: es donde el defecto seria peor, porque el
+         panel ocupa casi toda la ventana y la nota cae encima de el en casi toda su area ── */
+      let agrando = false;
+      if (typeof oriMaxPoner === 'function') {
+        const bAg = cj().querySelector('.ori-agrandar');
+        if (bAg && getComputedStyle(bAg).display !== 'none') { clic(bAg); } else { oriMaxPoner(true); }
+        await esp(320);
+        agrando = (typeof oriMaxEstado === 'function') && oriMaxEstado();
+      }
+      ex.push(['(DENOM 4) el panel quedo AGRANDADO, que es el otro estado de la matriz',
+        agrando === true, 'agrandado=' + agrando]);
+      const grande = [];
+      if (agrando) { for (let i = 0; i < gl.length; i++) { const m = await medir(i); if (m) grande.push(m); } }
+      ex.push(['(B1) agrandado, la nota de cada fila sigue ganando los NUEVE puntos',
+        grande.length >= 2 && grande.every(m => m.abrio && m.gana === 9),
+        JSON.stringify(grande.map(m => m.clave + ':' + (m.abrio ? m.gana + '/9' : 'no abrio')))]);
+      ex.push(['(B2) y sigue entrando entera en la ventana, completa y con su fuente',
+        grande.every(m => m.dentro && !m.scroll && m.fuente),
+        JSON.stringify(grande.map(m => [m.dentro, m.scroll, m.fuente]))]);
+
+      /* ── el apilado, dicho como numero: la nota por encima del panel ── */
+      const zN = parseInt(getComputedStyle(tarj()).zIndex, 10);
+      const zP = parseInt(getComputedStyle(cj()).zIndex, 10);
+      ex.push(['(C1) y el motivo esta en el apilado: la nota declara MAS z-index que el panel',
+        isFinite(zN) && isFinite(zP) && zN > zP, 'nota=' + zN + ' panel=' + zP]);
+
+      try { vInfoCerrar(true); } catch (e) {}
+      try { oriCerrar(); } catch (e) {}
+      await esp(200);
+
+      /* ── CONTROL NEGATIVO: el ⓘ del panel de Evidencia usa EL MISMO motor de nota y su
+         contenedor NO empata el z-index de la tarjeta, asi que nunca tuvo el defecto. Si esta
+         condicion tambien dependiera del cambio, el caso estaria diciendo si a todo. ── */
+      let ctrl = null;
+      if (typeof indicAbrir === 'function') {
+        try { indicAbrir(); } catch (e) {}
+        await esp(420);
+        const ov = document.getElementById('indic-overlay');
+        const g2 = ov && ov.querySelector('[data-vinfo]');
+        if (g2) { clic(g2); await esp(340);
+          if (notaViva()) { const c = tarj();
+            ctrl = { gana: quienGana(c).reduce((a, b) => a + b, 0), caja: rc(c),
+              zCont: parseInt(getComputedStyle(ov).zIndex, 10) }; }
+          try { vInfoCerrar(true); } catch (e) {}
+        }
+        try { indicCerrar(); } catch (e) {}
+        await esp(200);
+      }
+      ex.push(['(CONTROL NEGATIVO) la nota del panel de Evidencia gana sus nueve puntos y su panel NO empata z-index -- esa nota nunca estuvo tapada',
+        !!ctrl && ctrl.gana === 9 && ctrl.zCont < zN,
+        ctrl ? ('gana=' + ctrl.gana + '/9 zCont=' + ctrl.zCont + ' zNota=' + zN) : 'no se pudo medir']);
+
+      ex.push(['(D1) y al terminar no queda ni panel ni nota abiertos',
+        !cj() && !notaViva(), 'panel=' + !!cj() + ' nota=' + notaViva()]);
+    } catch (e) {
+      ex.push(['EXCEPCION', false, String(e && e.message || e).slice(0, 170)]);
+    }
+    window.alert = aOrig;
+    try { vInfoCerrar(true); } catch (e) {}
+    try { oriCerrar(); } catch (e) {}
+    try { indicCerrar(); } catch (e) {}
+    /* barrido de Escape, por la trampa que este archivo ya declara: un oyente de captura que no
+       se retire se come el PRIMER Escape de todo lo que corra despues. */
+    for (let _i = 0; _i < 4; _i++) {
+      try { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); } catch (e) {}
+      await esp(40);
+    }
+    return { extra: ex };
+  })();
+`);
+caso('TC-1176', 'Lote 31 (TAREA 3): el panel de orientacion gana un boton para agrandarse -- esta junto a la cruz y sin id, el gesto real lo lleva a las cuatro puntas de la ventana y el MISMO boton lo restaura EXACTO, el glifo y la etiqueta accesible cambian con el estado junto al aria-pressed, el cuerpo conserva su desplazamiento propio y el documento no gana scroll, y el estado NO se guarda: cerrar y reabrir devuelve el tamano normal', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; window.alert = () => {};
+    try {
+      if (typeof oriAbrir !== 'function' || typeof oriMaxEstado !== 'function'
+          || typeof oriMaxPoner !== 'function' || typeof oriMaxTog !== 'function') {
+        window.alert = aOrig;
+        return { extra: [['DENOMINADOR: este arbol trae el boton de agrandar del panel de orientacion', false,
+          'oriAbrir=' + (typeof oriAbrir) + ' oriMaxEstado=' + (typeof oriMaxEstado)
+          + ' oriMaxPoner=' + (typeof oriMaxPoner) + ' oriMaxTog=' + (typeof oriMaxTog)]] };
+      }
+      const sel = (id, v) => { const e = document.getElementById(id); if (!e) return;
+        e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); };
+      const clic = n => { if (!n) return false;
+        ['mousedown', 'mouseup', 'click'].forEach(t => {
+          try { n.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true })); } catch (e) {} });
+        return true; };
+      const cj = () => document.querySelector('[data-ori-cajon]');
+      const bAg = () => { const c = cj(); return c && c.querySelector('.ori-agrandar'); };
+      const tarj = () => document.getElementById('vinfo-card');
+      const notaViva = () => { const c = tarj();
+        return !!(c && getComputedStyle(c).display !== 'none'); };
+      const rc = n => { const r = n.getBoundingClientRect();
+        return { l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width),
+                 h: Math.round(r.height) }; };
+      const esc = () => { try { document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); } catch (e) {} };
+      /* la escena: una fila de cada seccion y el panel abierto con el gesto real */
+      const abrirEscena = async () => {
+        try { const lo = document.getElementById('login-overlay'); if (lo) lo.style.display = 'none'; } catch (e) {}
+        try { showTab('informe'); } catch (e) {}
+        await esp(200);
+        try { window._diastResult = { clave: 'g2', algoritmo: 'ase2025', ritmo: 'sinusal',
+          texto: 'siembra', textoSuma: null, badge: '' }; } catch (e) {}
+        try { limpiarCampos(true); } catch (e) {}
+        await esp(260);
+        try { window._diastResult = { clave: 'g2', algoritmo: 'ase2025', ritmo: 'sinusal',
+          texto: 'siembra', textoSuma: null, badge: '' }; } catch (e) {}
+        sel('im_grado', '2');
+        try { oriSync(); } catch (e) {}
+        await esp(240);
+        clic(document.getElementById('ori-btn'));
+        await esp(300);
+        return !!cj();
+      };
+      ex.push(['(DENOM 1) el gesto real sobre el cuadradito abrio el panel', await abrirEscena(),
+        'sin cajon']);
+      if (!cj()) { window.alert = aOrig; return { extra: ex }; }
+
+      const b = bAg();
+      ex.push(['(A1) el panel trae el boton de agrandar', !!b, 'sin .ori-agrandar']);
+      if (!b) { try { oriCerrar(); } catch (e) {} window.alert = aOrig; return { extra: ex }; }
+      const cruz = cj().querySelector('.ori-cab button:last-child');
+      ex.push(['(A2) y esta en el encabezado, junto a la cruz y ANTES que ella',
+        !!cruz && cruz !== b && b.compareDocumentPosition(cruz) & Node.DOCUMENT_POSITION_FOLLOWING
+          && !!b.closest('.ori-cab'),
+        'cruz=' + (cruz ? cruz.textContent : 'sin cruz') + ' enCab=' + !!b.closest('.ori-cab')]);
+      ex.push(['(A3) SIN id: el cajon se crea y se destruye en cada apertura, asi que un id suelto entraria al censo de controles por existir',
+        !b.id && cj().querySelectorAll('[id]').length === 0,
+        'id=' + JSON.stringify(b.id) + ' idsEnElCajon=' + cj().querySelectorAll('[id]').length]);
+      ex.push(['(A4) y no es un control de formulario: no hay input, select ni textarea en el cajon',
+        cj().querySelectorAll('input,select,textarea').length === 0,
+        'controles=' + cj().querySelectorAll('input,select,textarea').length]);
+      /* el area tactil: el pedido fija 44 px para el ⓘ; para este boton alcanza con que sea
+         clickeable y no tape nada, y se mide que el toque en su centro le llega A EL */
+      const rb0 = rc(b);
+      const enCentro = document.elementFromPoint(Math.round(rb0.l + rb0.w / 2),
+                                                 Math.round(rb0.t + rb0.h / 2));
+      ex.push(['(A5) el toque en su centro le llega AL BOTON y no a otra cosa',
+        !!enCentro && (enCentro === b || b.contains(enCentro)),
+        'gana=' + (enCentro ? (enCentro.tagName.toLowerCase() + (enCentro.id ? '#' + enCentro.id : '')) : 'null')]);
+
+      /* ── el estado de arranque, escrito por el dueno unico ── */
+      ex.push(['(B1) arranca en tamano normal, con el atributo AUSENTE y los cuatro valores juntos',
+        oriMaxEstado() === false && cj().getAttribute('data-ori-max') === null
+          && b.getAttribute('aria-pressed') === 'false'
+          && !!b.getAttribute('aria-label') && !!b.title && !!b.textContent.trim(),
+        'estado=' + oriMaxEstado() + ' attr=' + cj().getAttribute('data-ori-max')
+        + ' pressed=' + b.getAttribute('aria-pressed') + ' label=' + JSON.stringify(b.getAttribute('aria-label'))
+        + ' glifo=' + JSON.stringify(b.textContent)]);
+      ex.push(['(B2) y la etiqueta accesible describe la accion, sin nombrar una guia ni dar conducta',
+        /[Aa]grandar/.test(b.getAttribute('aria-label') || '')
+          && b.getAttribute('aria-label') === b.title
+          && !/ESC|AHA|ASE|EACVI|recomien|indicad/i.test(b.getAttribute('aria-label') || ''),
+        'label=' + JSON.stringify(b.getAttribute('aria-label')) + ' title=' + JSON.stringify(b.title)]);
+
+      const normal = rc(cj());
+      const cu = () => cj().querySelector('.ori-cuerpo');
+      const ovNormal = getComputedStyle(cu()).overflow;
+      const scrollDocNormal = document.documentElement.scrollWidth - innerWidth;
+
+      /* ── AGRANDAR, con el gesto real ── */
+      clic(b); await esp(340);
+      const grande = rc(cj());
+      ex.push(['(C1) el gesto real lo agranda y el dueno unico lo anota',
+        oriMaxEstado() === true && cj().getAttribute('data-ori-max') === '1',
+        'estado=' + oriMaxEstado() + ' attr=' + cj().getAttribute('data-ori-max')]);
+      ex.push(['(C2) el panel ocupa casi toda la ventana, con un margen chico en las cuatro puntas',
+        grande.l <= 16 && grande.t <= 16
+          && grande.w >= innerWidth - 32 && grande.h >= innerHeight - 32,
+        'grande=' + JSON.stringify(grande) + ' ventana=' + innerWidth + 'x' + innerHeight]);
+      ex.push(['(C3) y de verdad CRECIO respecto del tamano normal',
+        grande.w > normal.w && grande.h > normal.h,
+        'normal=' + JSON.stringify(normal) + ' grande=' + JSON.stringify(grande)]);
+      ex.push(['(C4) el glifo, la etiqueta y el aria-pressed cambiaron LOS TRES a la vez',
+        b.getAttribute('aria-pressed') === 'true'
+          && b.textContent !== '' && b.getAttribute('aria-label') !== null
+          && /normal|[Rr]estaur|[Vv]olver/.test(b.getAttribute('aria-label'))
+          && b.getAttribute('aria-label') === b.title,
+        'pressed=' + b.getAttribute('aria-pressed') + ' glifo=' + JSON.stringify(b.textContent)
+        + ' label=' + JSON.stringify(b.getAttribute('aria-label'))]);
+      ex.push(['(C5) el contenido se desplaza ADENTRO y el documento no gana un pixel de scroll',
+        getComputedStyle(cu()).overflow === ovNormal
+          && (document.documentElement.scrollWidth - innerWidth) === scrollDocNormal,
+        'overflow=' + getComputedStyle(cu()).overflow + ' (antes ' + ovNormal + ')'
+        + ' scrollDoc=' + (document.documentElement.scrollWidth - innerWidth)
+        + ' (antes ' + scrollDocNormal + ')']);
+      ex.push(['(C6) y el foco se queda en el boton que acaba de cambiar de estado, dentro del panel',
+        document.activeElement === b, 'foco=' + (document.activeElement
+          ? (document.activeElement.tagName.toLowerCase() + '.' + document.activeElement.className) : 'null')]);
+
+      /* ── RESTAURAR con el MISMO boton, al tamano EXACTO ── */
+      const glifoGrande = b.textContent, labelGrande = b.getAttribute('aria-label');
+      clic(b); await esp(340);
+      const vuelta = rc(cj());
+      ex.push(['(D1) el MISMO boton restaura, y al tamano EXACTO de antes',
+        oriMaxEstado() === false && cj().getAttribute('data-ori-max') === null
+          && JSON.stringify(vuelta) === JSON.stringify(normal),
+        'normal=' + JSON.stringify(normal) + ' vuelta=' + JSON.stringify(vuelta)
+        + ' estado=' + oriMaxEstado()]);
+      ex.push(['(D2) con el glifo y la etiqueta de vuelta, distintos de los de agrandado',
+        b.textContent !== glifoGrande && b.getAttribute('aria-label') !== labelGrande
+          && b.getAttribute('aria-pressed') === 'false',
+        'glifo=' + JSON.stringify(b.textContent) + ' (grande ' + JSON.stringify(glifoGrande) + ')'
+        + ' label=' + JSON.stringify(b.getAttribute('aria-label'))]);
+
+      /* ── EL ESTADO NO SE GUARDA ── */
+      clic(b); await esp(300);
+      const antesDeCerrar = oriMaxEstado();
+      try { oriCerrar(); } catch (e) {}
+      await esp(220);
+      ex.push(['(E0 DENOM) se agrando antes de cerrar, o sea hay un estado que podria sobrevivir',
+        antesDeCerrar === true, 'agrandado=' + antesDeCerrar]);
+      ex.push(['(E1) y al cerrar el cajon se DESTRUYE, asi que no queda nodo con el estado puesto',
+        !cj() && document.querySelectorAll('[data-ori-max]').length === 0,
+        'cajon=' + !!cj() + ' nodosConEstado=' + document.querySelectorAll('[data-ori-max]').length]);
+      clic(document.getElementById('ori-btn'));
+      await esp(320);
+      const b2 = bAg();
+      ex.push(['(E2) al reabrir vuelve al tamano normal, con el atributo ausente y el boton al dia',
+        !!cj() && oriMaxEstado() === false && cj().getAttribute('data-ori-max') === null
+          && !!b2 && b2.getAttribute('aria-pressed') === 'false'
+          && JSON.stringify(rc(cj())) === JSON.stringify(normal),
+        'estado=' + oriMaxEstado() + ' attr=' + (cj() ? cj().getAttribute('data-ori-max') : 'sin cajon')
+        + ' pressed=' + (b2 ? b2.getAttribute('aria-pressed') : '-')
+        + ' caja=' + (cj() ? JSON.stringify(rc(cj())) : '-')]);
+
+      /* ── CONTROL NEGATIVO: con el panel cerrado el estado no existe en ninguna parte, y los
+         tres duenos contestan sin explotar. Si esta condicion dependiera del cambio, el caso
+         estaria afirmando algo sobre un panel que no esta. ── */
+      try { oriCerrar(); } catch (e) {}
+      await esp(200);
+      let sinPanel = null;
+      try { sinPanel = { estado: oriMaxEstado(), poner: (oriMaxPoner(true), oriMaxEstado()),
+        nodos: document.querySelectorAll('[data-ori-max]').length,
+        botones: document.querySelectorAll('.ori-agrandar').length }; } catch (e) {
+        sinPanel = { ERROR: String(e && e.message || e).slice(0, 80) }; }
+      ex.push(['(CONTROL NEGATIVO) con el panel cerrado no hay boton ni estado en ninguna parte, y los duenos contestan false sin explotar',
+        !!sinPanel && !sinPanel.ERROR && sinPanel.estado === false && sinPanel.poner === false
+          && sinPanel.nodos === 0 && sinPanel.botones === 0,
+        JSON.stringify(sinPanel)]);
+    } catch (e) {
+      ex.push(['EXCEPCION', false, String(e && e.message || e).slice(0, 170)]);
+    }
+    window.alert = aOrig;
+    try { vInfoCerrar(true); } catch (e) {}
+    try { oriCerrar(); } catch (e) {}
+    for (let _i = 0; _i < 4; _i++) {
+      try { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); } catch (e) {}
+      await esp(40);
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1177', 'Lote 31 (TAREA 3): UN Escape, UN paso -- con una nota ⓘ abierta el Escape cierra LA NOTA y deja el panel; sin nota y con el panel agrandado lo devuelve a su tamano; sin nota y en tamano normal lo cierra; y el oyente de captura que lo decide no corta nada ni sobrevive al cierre del panel', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; window.alert = () => {};
+    try {
+      if (typeof oriAbrir !== 'function' || typeof oriMaxEstado !== 'function') {
+        window.alert = aOrig;
+        return { extra: [['DENOMINADOR: este arbol trae el boton de agrandar del panel de orientacion', false,
+          'oriAbrir=' + (typeof oriAbrir) + ' oriMaxEstado=' + (typeof oriMaxEstado)]] };
+      }
+      const sel = (id, v) => { const e = document.getElementById(id); if (!e) return;
+        e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); };
+      const clic = n => { if (!n) return false;
+        ['mousedown', 'mouseup', 'click'].forEach(t => {
+          try { n.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true })); } catch (e) {} });
+        return true; };
+      const cj = () => document.querySelector('[data-ori-cajon]');
+      const bAg = () => { const c = cj(); return c && c.querySelector('.ori-agrandar'); };
+      const tarj = () => document.getElementById('vinfo-card');
+      const notaViva = () => { const c = tarj();
+        return !!(c && getComputedStyle(c).display !== 'none'); };
+      const rc = n => { const r = n.getBoundingClientRect();
+        return { l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width),
+                 h: Math.round(r.height) }; };
+      const esc = () => { try { document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); } catch (e) {} };
+      /* la escena: una fila de cada seccion y el panel abierto con el gesto real */
+      const abrirEscena = async () => {
+        try { const lo = document.getElementById('login-overlay'); if (lo) lo.style.display = 'none'; } catch (e) {}
+        try { showTab('informe'); } catch (e) {}
+        await esp(200);
+        try { window._diastResult = { clave: 'g2', algoritmo: 'ase2025', ritmo: 'sinusal',
+          texto: 'siembra', textoSuma: null, badge: '' }; } catch (e) {}
+        try { limpiarCampos(true); } catch (e) {}
+        await esp(260);
+        try { window._diastResult = { clave: 'g2', algoritmo: 'ase2025', ritmo: 'sinusal',
+          texto: 'siembra', textoSuma: null, badge: '' }; } catch (e) {}
+        sel('im_grado', '2');
+        try { oriSync(); } catch (e) {}
+        await esp(240);
+        clic(document.getElementById('ori-btn'));
+        await esp(300);
+        return !!cj();
+      };
+      ex.push(['(DENOM 1) el gesto real abrio el panel', await abrirEscena(), 'sin cajon']);
+      if (!cj()) { window.alert = aOrig; return { extra: ex }; }
+      const b = bAg();
+      if (!b) { try { oriCerrar(); } catch (e) {} window.alert = aOrig;
+        ex.push(['(DENOM 2) el panel trae el boton de agrandar', false, 'sin .ori-agrandar']);
+        return { extra: ex }; }
+
+      /* ── LA ESCALERA COMPLETA, de arriba abajo, un Escape por paso ── */
+      clic(b); await esp(320);
+      const g = cj().querySelector('[data-vinfo]');
+      ex.push(['(DENOM 2) la escena arranca con el panel AGRANDADO y una nota abierta, que es el escalon mas alto',
+        oriMaxEstado() === true && !!g, 'agrandado=' + oriMaxEstado() + ' globo=' + !!g]);
+      clic(g); await esp(340);
+      const p0 = { nota: notaViva(), grande: oriMaxEstado(), panel: !!cj() };
+      ex.push(['(DENOM 3) y la nota de verdad se abrio',
+        p0.nota === true && p0.grande === true && p0.panel === true, JSON.stringify(p0)]);
+
+      esc(); await esp(280);
+      const p1 = { nota: notaViva(), grande: oriMaxEstado(), panel: !!cj() };
+      ex.push(['(A1) el PRIMER Escape cierra SOLO la nota: el panel sigue abierto y sigue agrandado',
+        p1.nota === false && p1.grande === true && p1.panel === true, JSON.stringify(p1)]);
+
+      esc(); await esp(280);
+      const p2 = { nota: notaViva(), grande: oriMaxEstado(), panel: !!cj() };
+      ex.push(['(A2) el SEGUNDO lo devuelve a su tamano normal, sin cerrarlo',
+        p2.grande === false && p2.panel === true, JSON.stringify(p2)]);
+
+      esc(); await esp(280);
+      const p3 = { panel: !!cj(), nota: notaViva() };
+      ex.push(['(A3) y el TERCERO cierra el panel',
+        p3.panel === false && p3.nota === false, JSON.stringify(p3)]);
+
+      /* ── el panel en tamano NORMAL: el Escape cierra de una, sin un paso de mas ── */
+      await abrirEscena();
+      ex.push(['(B0 DENOM) el panel reabrio en tamano normal', !!cj() && oriMaxEstado() === false,
+        'panel=' + !!cj() + ' agrandado=' + oriMaxEstado()]);
+      esc(); await esp(280);
+      ex.push(['(B1) en tamano normal y sin nota, UN solo Escape cierra el panel -- la escalera no agrega un paso que no corresponde',
+        !cj(), 'panel=' + !!cj()]);
+
+      /* ── el panel normal CON nota: el Escape cierra la nota y deja el panel ── */
+      await abrirEscena();
+      const g2 = cj() && cj().querySelector('[data-vinfo]');
+      if (g2) { clic(g2); await esp(340); }
+      const q0 = { nota: notaViva(), panel: !!cj() };
+      ex.push(['(C0 DENOM) panel normal con una nota abierta', q0.nota === true && q0.panel === true,
+        JSON.stringify(q0)]);
+      esc(); await esp(280);
+      const q1 = { nota: notaViva(), panel: !!cj() };
+      ex.push(['(C1) y ahi tambien el Escape cierra SOLO la nota: el panel se queda, aunque no este agrandado',
+        q1.nota === false && q1.panel === true, JSON.stringify(q1)]);
+      esc(); await esp(280);
+      ex.push(['(C2) y el siguiente cierra el panel', !cj(), 'panel=' + !!cj()]);
+
+      /* ── CONTROL NEGATIVO: con el panel cerrado, los oyentes se retiraron. Un Escape no hace
+         nada y, sobre todo, el observador de captura NO sigue anotandole el evento a lo que
+         corra despues -- que es como un oyente que no se retira se come el PRIMER Escape de los
+         casos que vienen atras en el mismo lote. ── */
+      const ev = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
+      try { document.dispatchEvent(ev); } catch (e) {}
+      await esp(200);
+      ex.push(['(CONTROL NEGATIVO) con el panel cerrado el Escape no abre ni cierra nada, y el observador de captura ya no marca el evento',
+        !cj() && !notaViva() && ev.__oriNotaViva === undefined,
+        'panel=' + !!cj() + ' nota=' + notaViva() + ' marca=' + ev.__oriNotaViva]);
+
+      /* /!\ Y LA PRUEBA DE QUE EL OBSERVADOR SE RETIRO DE VERDAD SE MIDE CON UNA NOTA ABIERTA.
+         La condicion de arriba no alcanza, y lo destapo la mutacion 15 del barrido: el observador
+         solo marca el evento SI hay una nota viva, asi que con el panel cerrado y sin nota un
+         oyente que sobrevivio tampoco marca nada, y "se retiro" y "no tenia a quien mirar" se
+         leen igual. Aca se deja la NOTA ABIERTA y se cierra el PANEL -la nota cuelga del body, asi
+         que sobrevive a la destruccion del cajon- y se despacha el Escape: si el
+         observador siguiera puesto, marcaria ESE evento, que es el dano real de un oyente que no
+         se retira. */
+      let ajeno = null;
+      try {
+        await abrirEscena();
+        const g3 = cj() && cj().querySelector('[data-vinfo]');
+        if (g3) { clic(g3); await esp(340); }
+        /* el panel se cierra por su propia puerta y NO con un clic: cualquier clic fuera de la
+           tarjeta la cierra -el motor de la nota lo hace en captura-, asi que un gesto sobre la
+           cruz se llevaria la nota puesta y la escena quedaria sin lo unico que hace falta. */
+        try { oriCerrar(); } catch (e) {}
+        await esp(260);
+        if (notaViva() && !cj()) {
+          const ev2 = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
+          try { document.dispatchEvent(ev2); } catch (e) {}
+          await esp(200);
+          ajeno = { marca: ev2.__oriNotaViva, panel: !!cj() };
+        } else {
+          ajeno = { ERROR: 'escena incompleta: nota=' + notaViva() + ' panel=' + !!cj() };
+        }
+      } catch (e) { ajeno = { ERROR: String(e && e.message || e).slice(0, 90) }; }
+      ex.push(['(CONTROL NEGATIVO 2) con el panel ya cerrado y su nota ⓘ todavia abierta, el observador de captura no toca ese Escape -- o sea se retiro de verdad y no solo se quedo sin nota que mirar',
+        !!ajeno && !ajeno.ERROR && ajeno.marca === undefined && ajeno.panel === false,
+        JSON.stringify(ajeno)]);
+      try { vInfoCerrar(true); } catch (e) {}
+      await esp(160);
+
+      /* y el observador, cuando SI esta, solo ANOTA: no cierra ni corta. Con el panel abierto y
+         sin nota, un Escape marcado a mano no deberia impedir que el panel se cierre por su
+         propio camino -- el cierre directo. */
+      await abrirEscena();
+      const vivo = !!cj();
+      try { oriCerrar(); } catch (e) {}
+      await esp(200);
+      ex.push(['(D1) y el cierre por su propia puerta sigue funcionando con los oyentes puestos',
+        vivo === true && !cj(), 'abrio=' + vivo + ' cerro=' + !cj()]);
+    } catch (e) {
+      ex.push(['EXCEPCION', false, String(e && e.message || e).slice(0, 170)]);
+    }
+    window.alert = aOrig;
+    try { vInfoCerrar(true); } catch (e) {}
+    try { oriCerrar(); } catch (e) {}
+    for (let _i = 0; _i < 4; _i++) {
+      try { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); } catch (e) {}
+      await esp(40);
+    }
+    return { extra: ex };
+  })();
+`);
 
 
 
