@@ -100876,26 +100876,84 @@ caso('TC-551', 'Tanda NOCTURNA A: el esquema de la orejuela al lado de los campo
     (function(){ const sec = EL('oai-sec'); if (!sec || !sec.children[0]) return 'SIN PARTICULAS';
       const c = sec.children[0]; let b = null; try { b = c.getBBox(); } catch (x) { b = null; }
       return 'r=' + c.getAttribute('r') + ' bbox=' + (b ? Math.round(b.width) : 'EXC'); })()]);
-  const f1 = foto(); await esperar(420); const f2 = foto();
-  ex.push(['(C1) con la seccion abierta, las valvas y el chorro se mueven solos',
-    f1.lf1 !== f2.lf1 && f1.mrTr !== f2.mrTr,
-    'valvas ' + (f1.lf1 !== f2.lf1) + ' · chorro ' + (f1.mrTr !== f2.mrTr)]);
-  ex.push(['(C2) el contraste espontaneo tambien se mueve',
-    !!f1.sec0 && !!f2.sec0 && f1.sec0 !== f2.sec0,
-    (f1.sec0 || 'NO') + ' -> ' + (f2.sec0 || 'NO')]);
+  /* ══ LOTE 30 - TAREA 5 — SEIS MUESTRAS CADA 120 ms, NO DOS SEPARADAS 420 ══════════════════
+     /!\ POR QUE ESTE CASO ERA INTERMITENTE, y esta medido de cinco formas en el cierre del lote
+     29: paso en la suite de apertura, paso en la del primer cierre, FALLO en la segunda, paso
+     1/1 aislado y paso en la re-corrida de su lote entero. La causa esta en esta linea: tomaba
+     DOS fotos del dibujo separadas 420 ms y exigia que las dos hubieran cambiado. La animacion
+     es periodica, asi que si la fase devuelve el chorro al MISMO transform -- o si
+     requestAnimationFrame se atrasa con la maquina cargada y las dos fotos caen dentro del mismo
+     cuadro -- el caso salia rojo sobre un producto que se porta bien. El diagnostico lo decia:
+     «valvas true · chorro false».
+     /!\ Y LA CONDICION NO SE AFLOJA: sigue exigiendo que las valvas Y el chorro se muevan. Lo
+     que cambia es el DENOMINADOR -- cinco intervalos en vez de uno --, asi que un dibujo
+     CONGELADO devuelve las seis muestras identicas y el caso sigue cayendo, mientras que uno que
+     se anima tiene cinco oportunidades de que la fase no vuelva al mismo punto. Es estrictamente
+     mas fuerte en la mitad de «existe» (seis presencias en vez de dos) y equivalente en la de
+     «se mueve».
+     /!\ C2 ENTRA EN EL MISMO ARREGLO porque comparte las dos fotos: tenia el defecto identico
+     -- el contraste espontaneo es la misma animacion periodica -- y dejarlo con dos muestras
+     habria movido la intermitencia de una condicion a la de al lado. */
+  const tomas = [foto()];
+  for (let _i = 0; _i < 5; _i++) { await esperar(120); tomas.push(foto()); }
+  const f1 = tomas[0], f2 = tomas[tomas.length - 1];
+  /* «se movio» = NO todas las muestras valen lo mismo. String normaliza el null, asi que un
+     atributo ausente da 'null' en las seis y no cuenta como movimiento. */
+  const _vario = (k) => { const v = tomas.map(t => String(t[k])); return v.some(x => x !== v[0]); };
+  const _cuantos = (k) => { const v = tomas.map(t => String(t[k]));
+    return v.filter((x, i) => i > 0 && x !== v[i - 1]).length; };
+  ex.push(['(C1) con la seccion abierta, las valvas y el chorro se mueven solos -- seis muestras cada 120 ms',
+    _vario('lf1') && _vario('mrTr'),
+    'valvas ' + _vario('lf1') + ' (' + _cuantos('lf1') + '/5 cambios) · chorro ' +
+      _vario('mrTr') + ' (' + _cuantos('mrTr') + '/5)']);
+  ex.push(['(C2) el contraste espontaneo tambien se mueve -- seis muestras cada 120 ms',
+    tomas.every(t => !!t.sec0) && _vario('sec0'),
+    'presentes ' + tomas.filter(t => !!t.sec0).length + '/6 · ' + _cuantos('sec0') + '/5 cambios · ' +
+      (f1.sec0 || 'NO') + ' -> ' + (f2.sec0 || 'NO')]);
   /* El chorro sale de Valvulas y NO de un campo propio. */
-  ex.push(['(C3) el chorro lee el grado de Valvulas por _emRegurgGrado y no por un campo propio de la orejuela',
-    (function(){ if (!F('_emRegurgGrado')) return false;
-      if (_emRegurgGrado('im_grado') !== 4) return false;
-      const d4 = (EL('oai-mr') || {}).getAttribute ? EL('oai-mr').getAttribute('d') : '';
-      pon('im_grado', '1'); if (F('oaiEsqSync')) oaiEsqSync();
-      const d1 = (EL('oai-mr') || {}).getAttribute ? EL('oai-mr').getAttribute('d') : '';
-      pon('im_grado', '0'); if (F('oaiEsqSync')) oaiEsqSync();
-      const d0 = (EL('oai-mr') || {}).getAttribute ? EL('oai-mr').getAttribute('d') : '';
-      pon('im_grado', '4'); if (F('oaiEsqSync')) oaiEsqSync();
-      return !!d4 && !!d1 && d4 !== d1 && d0 === '' &&
-             !document.getElementById('oai_im_grado'); })(),
-    'el grado 4, el 1 y el 0 dan tres chorros distintos, y no hay campo oai_im_grado']);
+  /* ══ LOTE 30 - TAREA 5 — C3 SE MIDE EN UNA FASE FIJA, Y ERA EL MISMO DEFECTO QUE C1 ═══════
+     /!\ LO DESTAPO EL ARREGLO DE C1 Y NO LA LECTURA. Esta condicion leia el atributo d de
+     oai-mr tres veces, una por grado, en el momento en que le tocaba correr -- y ese atributo
+     se VACIA solo durante parte del latido: _oaiPintarCuadro escribe la cadena vacia cuando
+     _oaiJetS(fase) <= 0,02, o sea en la diastole del chorro. Medido: a los 250 ms el atributo
+     estaba VACIO, a los 670 y a los 850 tenia la curva, y a los 1500 estaba vacio otra vez. Asi
+     que !!d4 era verdadero o falso segun en que fase caia la lectura: otra condicion
+     intermitente, dormida detras de la de C1 porque las dos corrian a tiempos fijos.
+     /!\ LA SOLUCION NO ES MUESTREAR MAS, ES MEDIR DONDE EL CHORRO ESTA ABIERTO. Se pausa la
+     animacion y se fuerza un cuadro en la fase 0,2, donde _oaiJetS vale 1 -- verificado sobre la
+     curva real: 0 en la fase 0, 0,5 en 0,05, y 1 de 0,1 a 0,34 --. Medido dos veces seguidas,
+     los tres valores salen IDENTICOS, asi que la condicion deja de depender del azar.
+     /!\ Y QUEDA MAS FUERTE QUE ANTES: compara los chorros en su MAXIMA extension, que es donde
+     la geometria de cada grado se distingue de verdad; con la lectura al azar, dos grados
+     distintos podian dar la misma curva si la fase los achicaba a los dos. Se agrega ademas que
+     la fase elegida tiene el chorro abierto, asi que si alguien mueve la curva de _oaiJetS este
+     caso lo dice en vez de volverse mudo.
+     /!\ SE RETOMA LA ANIMACION ANTES DE SEGUIR, porque (D1) exige que este CORRIENDO: pide que
+     se ofrezca «Pausar» y no «Seguir». */
+  const _oaiDEnFase = (gr) => {
+    pon('im_grado', String(gr));
+    if (F('oaiEsqSync')) oaiEsqSync();
+    if (typeof _oaiPintarCuadro === 'function') _oaiPintarCuadro(0.2, 0, false);
+    const e = EL('oai-mr');
+    return e ? String(e.getAttribute('d') || '') : null;
+  };
+  if (F('oaiEsqPausar')) oaiEsqPausar();
+  await esperar(140);
+  const _c3jet = (typeof _oaiJetS === 'function') ? _oaiJetS(0.2) : null;
+  const _c3d4 = _oaiDEnFase(4), _c3d1 = _oaiDEnFase(1), _c3d0 = _oaiDEnFase(0);
+  pon('im_grado', '4');
+  if (F('oaiEsqSync')) oaiEsqSync();
+  if (F('oaiEsqSeguir')) oaiEsqSeguir();
+  await esperar(160);
+  ex.push(['(C3) el chorro lee el grado de Valvulas por _emRegurgGrado y no por un campo propio de la orejuela -- medido en la fase 0,2, con el chorro abierto',
+    !!F('_emRegurgGrado') && _emRegurgGrado('im_grado') === 4 &&
+    typeof _oaiPintarCuadro === 'function' &&
+    _c3jet !== null && _c3jet > 0.98 &&
+    !!_c3d4 && !!_c3d1 && _c3d4 !== _c3d1 && _c3d0 === '' &&
+    !document.getElementById('oai_im_grado'),
+    'jetS(0,2)=' + _c3jet + ' · g4=' + String(_c3d4).slice(0, 26) +
+    ' · g1=' + String(_c3d1).slice(0, 26) + ' · g0=' + (_c3d0 === '' ? 'VACIO' : String(_c3d0).slice(0, 26)) +
+    ' · sin campo oai_im_grado ' + !document.getElementById('oai_im_grado')]);
   /* CONTROL NEGATIVO de la frecuencia: sin cargar anima a 70 y NO lo publica. */
   ex.push(['(C4) sin frecuencia cargada se anima a 70 lpm y ese 70 no queda en ningun campo',
     (function(){ if (typeof _oaiFcAnim !== 'function') return false;
