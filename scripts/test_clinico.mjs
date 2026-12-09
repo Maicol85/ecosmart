@@ -18310,10 +18310,15 @@ caso('TC-262', 'Cajon Doppler en dos columnas: nada se pierde ni se duplica, y e
            columna- no cambia: cambia que hay una mas y como se llaman las dos. La lista es
            exhaustiva por los dos lados, asi que se pone roja tanto si vuelve «VTI VM» a secas como
            si desaparece una de las dos. */
+        /* ADAPTADO 2026-12-09 (LOTE 30, TAREA 3): el diametro del anillo mitral entra AL
+           FINAL, que es la orden literal. Es la entrada del calculo por continuidad de la
+           insuficiencia mitral -- calcContIM lo lee con vPlaus('diam_mit') y de ahi sale el area
+           del anillo, el volumen mitral por latido, el Vol-R y la FR --, y hasta hoy el visor no
+           tenia por donde cargarlo. La lista sigue siendo exhaustiva por los DOS lados. */
         mit: ['Onda E','Onda A',"e' septal","e' lateral","e' promedio",'THP VM','TRIV','TDE',
               'VTI VM pulsado','VTI VM CW','Grad Medio VM',
               'AVM por THP','AVM por continuidad','E/A',"E/e' (prom)",'Vmax IM','Grad Máx IM','VTI IM',
-              'Vmax aliasing','Radio PISA','Vena contracta'],
+              'Vmax aliasing','Radio PISA','Vena contracta','Ø anillo mitral'],
         /* ADAPTADO 2026-12-06 (lote 25, TAREA 4): «PSAP (PVC 10)» SALE DE ESTA LISTA, y no es
            un aflojamiento. El selector de PVC 5/10/15 se retiro: la PmAD ya no es un valor de
            fabrica sino la que sale de pmadEstimar con el diametro y el colapso de la VCI -o la
@@ -174626,18 +174631,22 @@ caso('TC-1121', 'Lote 22 (TAREA 3): los pares que el medico declaro -- un circul
          la MITRAL, al que ya apunta mit.vmaxAlias. Son dos velocidades de aliasing distintas,
          una por valvula, y cruzarlas mandaria el numero de un jet al campo del otro -- asi que
          el par se exige por su VALOR y no solo por su existencia. */
+      /* LOTE 30 - TAREA 3: el OCTAVO par del lote, el anillo mitral, cuya unidad tambien se
+         verifico leyendo su label -- «Ø anillo mitral (mm)» -- y cuya fila publica mm. */
       const _l30Pares = { 'tri.ondaE':'dt_onda_e', 'tri.ondaA':'dt_onda_a',
         'tri.ePrimaLat':'dt_eprime_lat', 'tri.vtiIt':'it_vti', 'tri.vc':'it_vc',
-        'tri.pisa':'it_pisa_r', 'tri.vmaxAlias':'it_pisa_val' };
+        'tri.pisa':'it_pisa_r', 'tri.vmaxAlias':'it_pisa_val',
+        'mit.diamAnillo':'diam_mit' };
       const _l30Mal = Object.keys(_l30Pares).filter(k => _MED_APP_DECL[k] !== _l30Pares[k]);
-      ex.push(['(A1) los campos de los 41 pares declarados EXISTEN en el formulario, el TDE tricuspideo y las siete filas nuevas de la tricuspide incluidos',
-        Object.keys(_MED_APP_DECL).length === 41 && faltan.length === 0 &&
+      ex.push(['(A1) los campos de los 42 pares declarados EXISTEN en el formulario, el TDE tricuspideo, las siete filas nuevas de la tricuspide y el anillo mitral incluidos',
+        Object.keys(_MED_APP_DECL).length === 42 && faltan.length === 0 &&
         _MED_APP_DECL['tri.tde'] === 'dt_tde' && _l30Mal.length === 0 &&
         _MED_APP_DECL['mit.vmaxAlias'] === 'pisa_val',
         'n=' + Object.keys(_MED_APP_DECL).length + ' faltan=' + (faltan.join(',') || 'ninguno') +
         ' triTde=' + String(_MED_APP_DECL['tri.tde']) +
         ' l30mal=' + (_l30Mal.join(',') || 'ninguno') +
-        ' mitAlias=' + String(_MED_APP_DECL['mit.vmaxAlias'])]);
+        ' mitAlias=' + String(_MED_APP_DECL['mit.vmaxAlias']) +
+        ' anillo=' + String(_MED_APP_DECL['mit.diamAnillo'])]);
       ex.push(['(A2) los 34 resuelven por el dueno unico _medAppCampo',
         noResuelven.length === 0, 'noResuelven=' + (noResuelven.join(',') || 'ninguno')]);
       /* (A3) NINGUNA de las tres fuentes viejas cambio de campo */
