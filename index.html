@@ -667,6 +667,29 @@
     box-shadow: 0 18px 48px rgba(0,0,0,.45); overflow: hidden;
   }
   [data-ori-cajon].ori-abierto { display: flex; }
+  /* ── EL PANEL AGRANDADO (lote 31, TAREA 3) ──
+     MISMO PATRON QUE `#indic-card[data-ind-max="1"]` del panel de Evidencia, y a proposito: con
+     dos formas de agrandar un panel en la misma aplicacion, el dia que una se afine la otra
+     queda distinta. Las cuatro puntas con un margen chico, el ancho y los dos topes liberados;
+     el cuerpo ya es `overflow:auto` con `min-height:0` dentro de un flex en columna, asi que lo
+     largo se desplaza ADENTRO sin que el documento se mueva.
+     ⚠️ SIN `transform:none`: este cajon no lleva ninguno —a diferencia de `#indic-card`—, y
+        apagar algo que no existe seria una promesa decorativa.
+     ⚠️ SIN TRANSICION, por el mismo motivo que ese precedente declara: el par que cambia es
+        `width:min(980px,...)` -> `width:auto`, que no es animable, y animarlo haria saltar el
+        ancho en el mismo gesto. Al no haber movimiento, `prefers-reduced-motion` queda
+        satisfecho por construccion. */
+  [data-ori-cajon][data-ori-max="1"] {
+    top: 12px !important; right: 12px !important; bottom: 12px !important; left: 12px !important;
+    width: auto !important; max-width: none !important; max-height: none !important;
+  }
+  /* ⚠️ EL BOTON NO SE MUESTRA EN EL CELULAR, Y LA DECISION ESTA MEDIDA: a 390 px el panel ya mide
+     358 de 390 px de ancho, asi que agrandarlo gana OCHO px de ancho —y el encabezado, donde el
+     titulo de dos renglones ya compite por el lugar con la cruz, pierde un control mas—. Es la
+     misma medicion y el MISMO corte de 560 px que el boton de Evidencia ya usa, no uno nuevo.
+     Queda en el DOM y sin `display`, asi que no hay un segundo camino que lo cree o no lo cree
+     segun el ancho: rotar el telefono no puede dejar el panel con el boton a medias. */
+  @media (max-width: 560px) { [data-ori-cajon] .ori-agrandar { display: none !important; } }
   [data-ori-cajon] .ori-cab {
     display: flex; align-items: center; gap: 8px; padding: 10px 12px;
     border-bottom: 1px solid var(--border); background: var(--bg3);
@@ -83127,7 +83150,7 @@ function oriSync() {
 }
 window.oriSync = oriSync;
 
-let _oriAbierto = false, _oriFuera = null, _oriTecla = null;
+let _oriAbierto = false, _oriFuera = null, _oriTecla = null, _oriNotaViva = null;
 
 function _oriEsc(t) { return (typeof escHtml === 'function') ? escHtml(t) : String(t); }
 
@@ -83187,6 +83210,55 @@ function oriRender() {
 }
 window.oriRender = oriRender;
 
+/* ══ AGRANDAR EL PANEL (lote 31, TAREA 3) ══════════════════════════════════════════════════
+   Tres funciones y UN SOLO DUENO del estado: el atributo `data-ori-max` del propio cajon. Es el
+   mismo reparto que `indicMaxEstado` / `indicMaxPoner` / `indicMaxTog` del panel de Evidencia.
+
+   ⚠️ `oriMaxPoner` ES LO QUE MANTIENE EL GLIFO, EL `aria-pressed` Y LA ETIQUETA JUNTOS. Con el
+      atributo escrito desde dos lados el panel podria quedar agrandado con el boton diciendo
+      «Agrandar», o sea un lector de pantalla anunciando lo contrario de lo que paso, que es peor
+      que no anunciar nada. Por eso el gesto llama a `oriMaxTog` y nadie toca el atributo a mano.
+
+   ⚠️ EL ESTADO NO SE GUARDA, Y ACA ES POR CONSTRUCCION Y NO POR UNA LIMPIEZA: `oriCerrar`
+      DESTRUYE el cajon y `oriAbrir` lo crea de cero, asi que el atributo nace ausente y el panel
+      reabre siempre en su tamano normal. No hay una variable de modulo que pueda sobrevivir a un
+      camino de cierre nuevo, que es lo que el precedente de Evidencia tuvo que apagar en las dos
+      puertas. Lo unico que `oriAbrir` hace es llamar a `oriMaxPoner(false)` DESPUES de insertar
+      el cajon, para que el dueno unico escriba los cuatro valores y el boton no nazca con unos
+      puestos a mano en el marcado. */
+function oriMaxEstado() {
+  const cj = document.querySelector('[data-ori-cajon]');
+  return !!(cj && cj.getAttribute('data-ori-max') === '1');
+}
+window.oriMaxEstado = oriMaxEstado;
+function oriMaxPoner(on) {
+  const cj = document.querySelector('[data-ori-cajon]'); if (!cj) return;
+  if (on) cj.setAttribute('data-ori-max', '1'); else cj.removeAttribute('data-ori-max');
+  const b = cj.querySelector('.ori-agrandar'); if (!b) return;
+  /* La etiqueta accesible dice QUE HACE el boton y es neutra; el glifo no se lee. */
+  /* ⚠️ CON TILDE: los comentarios de este archivo van sin ellas a proposito, pero un texto que
+     el medico LEE —y que un lector de pantalla pronuncia— no. Es la misma palabra que la
+     etiqueta del boton de Evidencia ya escribe bien. */
+  const et = on ? 'Volver al tama\u00f1o normal del panel' : 'Agrandar el panel';
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.setAttribute('aria-label', et);
+  b.title = et;
+  /* `textContent` y no `innerHTML`: es un glifo, y esta casa no abre una ruta de marcado para
+     escribir un caracter. Las dos flechas son las MISMAS que el visor y el panel de Evidencia
+     ya usan para esto. */
+  b.textContent = on ? '\u2921' : '\u2922';
+}
+window.oriMaxPoner = oriMaxPoner;
+function oriMaxTog() {
+  oriMaxPoner(!oriMaxEstado());
+  /* El foco se queda DENTRO del panel y sobre el nodo que acaba de cambiar de estado, igual que
+     en `indicMaxTog`: el dia que el encabezado se repinte, el foco no se cae al `body`. */
+  const cj = document.querySelector('[data-ori-cajon]');
+  const b = cj && cj.querySelector('.ori-agrandar');
+  if (b) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
+}
+window.oriMaxTog = oriMaxTog;
+
 function oriAbrir() {
   if (_oriAbierto) { oriCerrar(); return; }
   if (!oriFilas().length) return;
@@ -83199,13 +83271,21 @@ function oriAbrir() {
   cab.className = 'ori-cab';
   const h4 = document.createElement('h4');
   h4.textContent = 'Orientación según hallazgos — causas a considerar';
+  /* El boton de agrandar va JUNTO a la cruz y ANTES que ella, que es el orden del encabezado de
+     Evidencia. Sin `id`: el cajon se crea y se destruye en cada apertura, asi que un id suelto
+     entraria al censo de controles del estudio por existir; se alcanza por su CLASE, que es
+     ademas la que el CSS usa para esconderlo en el celular — una sola marca y no dos. */
+  const bm = document.createElement('button');
+  bm.type = 'button'; bm.className = 'btn btn-ghost ori-agrandar';
+  bm.style.cssText = 'padding:3px 10px;font-size:12px;font-weight:700;';
+  bm.onclick = oriMaxTog;
   const x = document.createElement('button');
   x.type = 'button'; x.className = 'btn btn-ghost';
   x.style.cssText = 'padding:3px 11px;font-size:11px;';
   x.textContent = '✕';
   x.title = 'Cerrar'; x.setAttribute('aria-label', 'Cerrar');
   x.onclick = oriCerrar;
-  cab.appendChild(h4); cab.appendChild(x);
+  cab.appendChild(h4); cab.appendChild(bm); cab.appendChild(x);
   const cuerpo = document.createElement('div');
   cuerpo.className = 'ori-cuerpo';
   const pie = document.createElement('div');
@@ -83214,6 +83294,9 @@ function oriAbrir() {
   cj.appendChild(cab); cj.appendChild(cuerpo); cj.appendChild(pie);
   document.body.appendChild(cj);
   _oriAbierto = true;
+  /* Recien ACA, con el cajon ya en el documento: `oriMaxPoner` lo busca por `querySelector`, asi
+     que llamarlo antes del `appendChild` no encontraria nada y el boton nacería sin glifo. */
+  oriMaxPoner(false);
   oriRender();
   const b = document.getElementById('ori-btn');
   if (b) b.setAttribute('aria-expanded', 'true');
@@ -83229,10 +83312,33 @@ function oriAbrir() {
     oriCerrar();
   };
   setTimeout(function () { document.addEventListener('mousedown', _oriFuera, false); }, 0);
+  /* ⚠️ UN ESCAPE, UN PASO — Y EL PRIMER PASO ES SIEMPRE LA NOTA (lote 31, TAREA 3).
+     El orden es: con una nota ⓘ abierta, Escape cierra LA NOTA y nada mas; sin nota y con el
+     panel agrandado, lo devuelve a su tamano; sin nota y en tamano normal, cierra el panel.
+     Medido en el arbol anterior, en escritorio y en celular: un solo Escape cerraba LAS DOS
+     COSAS a la vez, porque el oyente de `#vinfo-card` corta con `stopPropagation` —que NO
+     detiene a otro oyente del MISMO nodo y la MISMA fase— y este corria justo despues.
+
+     ⚠️ POR ESO HAY UN SEGUNDO OYENTE EN CAPTURA QUE SOLO ANOTA, Y NO SE TOCO EL MOTOR DE LA
+        NOTA. En burbuja no se puede preguntar si habia una nota abierta: el oyente de la tarjeta
+        ya corrio y la cerro. El observador de captura mira ANTES y marca el evento; no actua, no
+        cierra nada y NO CORTA NADA, asi que la decision declarada abajo sigue en pie —si un
+        cuadro que se abrio despues corta con `stopImmediatePropagation`, el que actua (el de
+        burbuja) sigue sin correr—. Subir `stopPropagation` a `stopImmediatePropagation` en el
+        motor de `#vinfo-card` habria arreglado esto con una palabra, pero ese motor es el de los
+        141 globos de la aplicacion y este lote es de la presentacion de UN panel. */
+  _oriNotaViva = function (ev) {
+    if (ev.key !== 'Escape') return;
+    const c = document.getElementById('vinfo-card');
+    if (c && getComputedStyle(c).display !== 'none') ev.__oriNotaViva = 1;
+  };
+  document.addEventListener('keydown', _oriNotaViva, true);
   _oriTecla = function (ev) {
     if (ev.key !== 'Escape' || !_oriAbierto) return;
     /* ⚠️ NO SE CORTA LA PROPAGACION si hay algo encima: este cajon no es modal y no tiene que
        ganarle la tecla a un cuadro que se abrio despues. */
+    if (ev.__oriNotaViva) return;
+    if (oriMaxEstado()) { oriMaxPoner(false); return; }
     oriCerrar();
   };
   document.addEventListener('keydown', _oriTecla, false);
@@ -83244,6 +83350,9 @@ function oriCerrar() {
   _oriAbierto = false;
   if (_oriFuera) { try { document.removeEventListener('mousedown', _oriFuera, false); } catch (e) {} _oriFuera = null; }
   if (_oriTecla) { try { document.removeEventListener('keydown', _oriTecla, false); } catch (e) {} _oriTecla = null; }
+  /* El observador de captura se retira con el mismo cuidado: un oyente de Escape que sobreviva al
+     cierre del panel le anota el evento a cualquier cosa que corra despues. */
+  if (_oriNotaViva) { try { document.removeEventListener('keydown', _oriNotaViva, true); } catch (e) {} _oriNotaViva = null; }
   if (cj && cj.parentNode) cj.parentNode.removeChild(cj);
   const b = document.getElementById('ori-btn');
   if (b) b.setAttribute('aria-expanded', 'false');
