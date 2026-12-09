@@ -13,7 +13,7 @@ orden original: no se resumio, no se reescribio y no se borro una linea.
 | archivo | que tiene | como se usa |
 |---|---|---|
 | `CLAUDE.md` (este) | reglas, mapas, protocolo, trampas, Procedencia y las tres ultimas tandas | **se lee entero**: es el unico |
-| `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` | las secciones de tanda cerradas que estaban aca —de PANT-19 hacia atras y de TGA a VAL-PPT— | `grep -nE "^### "` y `sed -n` por rango |
+| `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` | las secciones de tanda cerradas que estaban aca —de PANT-19 hacia atras, de TGA a VAL-PPT, y los lotes **27, 26, 25, 24 y 23** que archivaron el lote 29 y el 30— | `grep -nE "^### "` y `sed -n` por rango |
 | `docs/archivo/PENDIENTES_CERRADOS.md` | los items de `docs/PENDIENTES.md` que su propio texto declara cerrados, con su fecha y su tanda | `grep -rn "<id>" docs/archivo/` |
 | `docs/PENDIENTES.md` | todo lo **abierto** y toda **decision del medico** pendiente | `grep -n` por id o titulo |
 | `docs/INVENTARIO_LIMPIEZA_L1.md` | el mapa del reparto y el **manifiesto** con las lineas originales de cada bloque | `grep -n` |
@@ -166,6 +166,7 @@ grep -nE '^#{1,4} ' docs/historial/CLAUDE_historial_2026-10-01.md > /tmp/idx.txt
 | **Tocar el TACHO que elimina una imagen de la biblioteca o la ✕ chica que sólo la saca del PDF, el BOTÓN «Visor abierto» —cuál de los dos se ve y la ✕ que descarta la sesión—, el AVISO del cine que llegó con un solo cuadro, o el EJE LARGO del volumen biplano de la AURÍCULA** | `docs/mapa/l24-tacho-visor-cine-auricula.md` · las fichas en `docs/mapa/tests-fichas-1134.md` |
 | **Tocar DÓNDE VIVE la tabla del SIMPSON o la del VOLUMEN DE LA AI** —la columna de su vista, el filtro por vista, la integrada del medio o los textos que dicen dónde está el resultado—, **la TABLA de la herramienta ÁREA** —su fila por área medida, los cuatro sub-botones o el FAC sin círculo—, **el TACHO de una fila del volumen de la AI o el ÁREA del mismo trazo**, **la PmAD y la PSAP del VISOR** —el selector de PVC retirado, `pmadEstimar`, la marca «provisoria» o la meta del guardado—, o **CUÁNTOS DECIMALES publica una fila del visor y qué recibe su campo del informe** | `docs/mapa/l25-tablas-area-pmad-decimales.md` · las fichas en `docs/mapa/tests-fichas-1137.md` |
 | **Tocar cómo se MIDE un THP o un TDE en el visor** —la herramienta «THP» por pendiente con su cuenta y sus dos constantes, las filas por válvula, la conversión 0,29 entre las dos, la marca de una fila CALCULADA en sus tres superficies, o los textos que las describen— | `docs/mapa/l29-thp-pendiente.md` · las fichas, en su § 8 |
+| **Tocar una FILA del cajón Doppler de la TRICÚSPIDE o el ANILLO MITRAL** —los cinco dueños que hay que tocar para agregar una, el campo del informe de cada una con su unidad verificada, cuáles van sin «Medir» y por qué—, **la tabla CALCULADOS de cualquiera de las CUATRO válvulas** —sus dos canales, el E/A y el E/e′ al dueño puro `dopTricEstado`, la PAPm y la PAPd, la palabra «provisoria»—, **por qué la EROA, el Vol-R y la FR quedaron AFUERA**, o **el muestreo de TC-551** | `docs/mapa/l30-tricuspide-calculados.md` · las fichas de TC-1170 a TC-1174, en su § «Los casos» |
 | **Tocar CUÁNDO SE VE una tabla del visor** —la regla de que cada tabla vive sólo en su botón, `_dopVisible` y `_d2Visible`—, **el COLAPSO DE LA VCI** con sus tres dueños y su nota en la tricúspide, **una FILA DE LA HERRAMIENTA ÁREA** —la que aparece al tocar el botón, el `f[11]` que le saca el círculo estando vacía, la escritura a mano, su ✕ que pregunta o el FAC—, **el AUTO-ARMADO de un grupo de una sola fila**, **la ✕ única del visor**, **la letra chica de las aurículas o el aviso de la AD en una A2C**, **la velocidad de ALIASING sin «Medir»**, o **la frase de la tabla del SIMPSON guardada con el estudio** | `docs/mapa/l28-tablas-por-boton.md` · las fichas en `docs/mapa/tests-fichas-1151.md` |
 | **Tocar el VISOR de «Imágenes guardadas» con VIDEO, el PPT con el cuadro fijo y sus dos avisos, el MOTOR DE TERCIOS de las hojas de diagramas del PDF —el registro, el empaquetador, la CIA debajo del texto de congénitas y las capturas al final—, la CÁPSULA de la coartación sin guía, las dos citas que salieron del papel o el PODADOR del PPT de congénitas** | `docs/mapa/img3-visor-tercios.md` |
 | **Visor de cineloop, medición, calibración, IndexedDB** | `docs/mapa/imagenes-visor.md` |
@@ -316,7 +317,37 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,70 MB / 204.339 líneas**, medido con `wc -c` y `wc -l` el 2026-12-09 al cierre del **lote 29** (el THP por pendiente y el TDE por intervalo, con la conversión en el factor EXACTO y una sola constante), sobre el árbol ya sellado: sello **`v20261209-0045`**, md5 **`13d20f54`**.
+  sin frameworks. Hoy **14,72 MB / 204.613 líneas**, medido con `wc -c` y `wc -l` el 2026-12-09 al cierre del **lote 30** (la tricúspide a la par de la mitral, y las cuatro válvulas con su tabla CALCULADOS), sobre el árbol ya sellado: sello **`v20261209-0317`**, md5 **`ef184780`**.
+  El diff del lote 30 son **282 líneas agregadas y 8 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `1cbf40d` **sobre el árbol ya sellado**, de las que **64 son código
+  de verdad** y 218 comentario — las 282 cierran exacto, y el filtro lleva el estado del
+  comentario de bloque del ARCHIVO y no del diff suelto, que es la diferencia que el lote 29 tuvo
+  que medir dos veces.
+  ⚠️ **ESE RENGLÓN DECÍA «279 y 5» CON «61 de código», Y ERA CORTO POR TRES EN LAS TRES CIFRAS**:
+  se midió **antes** del resellado, así que dejaba afuera las **tres líneas del sello** —`ECO_BUILD`,
+  `ECO_BUILD_MS` y el `<span id="eco-build-sello">` del pie—, que son código y que esta casa cuenta
+  dentro del diff. Medido con `git diff --numstat` sobre el árbol final: **282 y 8**.
+  **LOS DIEZ PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria:
+  `innerHTML`, `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>`,
+  `<textarea>` y claves/contraseñas. Así que **cero campos guardados nuevos** y las **457**
+  columnas quietas **por construcción**, y **CERO ids nuevos en el marcado** —el único `id="` que
+  el diff muestra es `eco-build-sello`, que ya existía y reaparece porque el sello cambió—, así
+  que **ninguno de los 35 barridos destructivos por sufijo o prefijo de id aplica**.
+  **Semgrep 126 WARNING / 0 ERROR** y **celular 38 ALTA**, las dos la línea base exacta: los 38
+  son los `input.ind-chk` de 15×15 px de los acordeones de Evidencia (el **M5-n** que decide el
+  médico), `#ecoHdrBurger`, `#cfg-clnk-on` y cuatro botones del encabezado — **ninguno de este
+  lote**, y es por construcción: no agrega un solo control.
+  **Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas movidas.** Lo
+  único clínico que entra son **ocho campos del informe que ya existían** ganando una fila en el
+  visor, y **cuatro calculados que le preguntan a un dueño que la app ya tiene** —
+  `dopTricEstado` para los dos cocientes tricuspídeos, y `_medGradMmHg` + `pmadEstimar` para las
+  dos presiones pulmonares, que es la misma composición que `R.psap` ya usaba. Las bandas que el
+  E/A y el E/e′ tricuspídeos aplican **no son nuevas**: vienen del dueño, que es el que las tenía.
+  ⚠️ **POR OCTOGÉSIMA SEXTA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó
+  de las dos formas que esta casa manda: `git show 1cbf40d:index.html` da **204.339** líneas y el
+  md5 **`13d20f54`**, los dos idénticos a lo que el renglón decía, y el sello del pie
+  (`v20261209-0045`) coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: **14,70 MB / 204.339 líneas**, medido el 2026-12-09 al cierre del **lote 29** (el THP por pendiente y el TDE por intervalo, con la conversión en el factor EXACTO y una sola constante), sobre el árbol ya sellado: sello **`v20261209-0045`**, md5 **`13d20f54`**.
   ⚠️ **ES EL SEGUNDO SELLO DEL LOTE Y EL PRIMERO NO VALE COMO LÍNEA BASE**: el primero,
   `v20261208-2259` con md5 `4f392526` y 204.315 líneas, es el del árbol con el que corrió la
   primera pasada de la suite completa. Después entró la **decisión del médico del 09/12** —la
@@ -2276,6 +2307,44 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 30: `1cbf40d`**, el cierre del **lote 29**
+—sello `v20261209-0045`, md5 `13d20f54`, **204.339** líneas—. **Es lo último que hay en `main`, y
+a la vez `origin/main`**: verificado al abrir y al cerrar, `git rev-parse origin/main` da
+**`1cbf40d`** y `git rev-list --count origin/main..main` da los commits de este lote, todos **sin
+pushear** — o sea que **el lote 29 ya está publicado**.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, QUE SÓLO SE MUEVE AL HACER `fetch` O `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit 1cbf40d..main && git commit -m "Revertir el lote 30: volver al arbol de 1cbf40d" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout 1cbf40d -- index.html version.json && git commit -m "Volver index.html y version.json a 1cbf40d" && git push origin main
+```
+
+⚠️ **PERO OJO: ESTE REVERT DEVUELVE LA TRICÚSPIDE MUCHO MÁS POBRE QUE LA MITRAL.** Volver a
+`1cbf40d` deja otra vez el cajón Doppler de la tricúspide **sin sus siete filas** —onda E, onda A,
+e′ anular lateral, VTI IT, vena contracta, radio PISA y velocidad de aliasing—, aunque los siete
+campos del informe existan; la mitral **sin la fila del Ø anillo mitral**, que es la entrada del
+cálculo por continuidad de la insuficiencia (medido: sin ella no hay forma de cargar el anillo
+desde el visor y `vm_lat` se queda vacío); y **dos de las cuatro válvulas sin tabla CALCULADOS** —
+se pierden el E/A y el E/e′ tricuspídeos, y la PAPm y la PAPd por la insuficiencia pulmonar, que
+son los cuatro valores que este lote agregó y que no existían en ninguna parte del visor.
+**Las tres TAREAS con código son independientes**: si hay que revertir una sola, es un
+`git revert` de su commit — TAREA 2 `fd31245`, TAREA 3 `d766c25` y TAREA 4 `09eca08`. La TAREA 5
+(`650a493`) **no toca `index.html`**: es sólo `scripts/test_clinico.mjs`, y revertirla devuelve el
+TC-551 intermitente.
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan
+al día. No es un defecto de la app: es el caso haciendo lo suyo.
+
+**El punto de retorno que el lote 29 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 29: `b25bc9b`**, el cierre del **lote 28**
 —sello `v20261208-2020`, md5 `be25877c`, **203.907** líneas—. **Es lo último que hay en `main`, y a
 la vez `origin/main`**: verificado al abrir y al cerrar, `git rev-parse origin/main` da
@@ -2955,6 +3024,15 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > en ese archivo y se lee con `sed -n 'a,bp'`: son ~1,0 MB y leerlo entero desborda la ventana,
 > igual que `docs/historial/`.
 >
+> ⚠️ **EL LOTE 30 HIZO LA MUDANZA, Y NO POR PROLIJIDAD: LA PIDIÓ UN CASO EN ROJO.** Al
+> escribir su sección «Estado vigente» quedaron **cuatro**, y **TC-753 (D3)** exige
+> EXACTAMENTE tres — que es el invariante que el lote 29 le puso justamente para que la
+> mudanza no dependa de que alguien se acuerde. Salió el **lote 27**, textual y en su orden,
+> a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` (18.609 bytes, verificado byte por byte: el
+> bloque que entró al archivo es el mismo que estaba acá). Quedan el **30, el 29 y el 28**.
+> Es la **cuarta** mudanza y la **primera que no llegó tarde**: el caso la pidió en el
+> mismo lote, no diez tandas después.
+>
 > ⚠️ **NINGUNA REGLA SE MOVIÓ.** Lo que salió son las **secciones de tanda** de «Estado
 > vigente» —el relato de qué se hizo, qué se midió y qué trampa se pagó en cada una—; las ocho
 > secciones de REGLAS (la regla de oro con su tabla de mapas, «Qué es EcoSmart», el panel de
@@ -2985,6 +3063,189 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md`, textuales y en su orden. Se buscan con
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
+
+**El lote 30 (2026-12-09) — la tricúspide a la par de la mitral, y las cuatro válvulas con su
+tabla CALCULADOS.** SEIS tareas: dos de **solo lectura** (la 1, el inventario, y la 6, las bandas),
+tres con código (2, 3 y 4) y una de **solo el test** (la 5). Sello **`v20261209-0317`**, md5
+**`ef184780`**, **204.613** líneas. Línea base **`1cbf40d`**, el cierre del lote 29 y a la vez
+`origin/main`. **Sin push: lo corre Maicol.**
+
+**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad y
+cero bandas. **LOS DIEZ PATRONES EN CERO** sobre las 282 líneas agregadas, así que **cero campos
+guardados nuevos** y las **457** columnas quietas **por construcción**; **cero ids nuevos**, así
+que ninguno de los 35 barridos destructivos aplica; **Semgrep 126 WARNING / 0 ERROR** y **celular
+38 ALTA**, las dos la línea base exacta y **ninguno de este lote**; **sin huérfanos nuevos**;
+**17 de 17** bloques de JS inline parsean.
+
+**TAREA 1 · EL INVENTARIO — y lo que contestó decidió la mitad del lote.** Los dueños que la app
+tiene como **función pura** son seis: `_medGradMmHg`, `_avaContinuidad`, `_avmPorPHT`,
+`_vsTsviCalc` (≡ `_hemoVSEco`), `_hemoGCEco` y `pmadEstimar`. Y hay un séptimo que **nadie había
+usado desde el visor**: **`dopTricEstado(src)`**, que acepta los valores **inyectados** —su lector
+interno es `src ? src[id] : (document.getElementById(id)||{}).value`— y devuelve el **E/A y el
+E/e′ tricuspídeos** con sus bandas. Es el **único** par de cocientes de las cuatro válvulas en esa
+situación: los mitrales viven *inline* en TRES funciones que leen del DOM.
+⚠️ **Y LA EROA, EL Vol-R Y LA FR NO TIENEN NINGUNO.** La ecuación de PISA está escrita **cinco
+veces** —`calcIM_ESC`, `calcIA_ESC`, `calcIT_ESC`, `cxPisa` y el exportador de Excel— y las cuatro
+primeras leen del documento y escriben al documento: **no se pueden llamar con lo que el visor
+midió**. La de continuidad está *inline* en `calcContIM`, y la **FR de la IT no la calcula ninguna
+función de esta app**. La regla de la orden es «si un dueño necesario no existe, NO lo inventes»,
+así que **quedan afuera y declaradas** en **L30-a** y **L30-b** — con lo que haría falta para
+cerrarlo, que es extraer un `_eroaPisaCalc` puro y hacer que las cinco copias lo llamen: el número
+no se movería ni un bit, pero toca Válvulas, cardio-oncología y el Excel, y SEGURIDAD manda
+reportar y esperar.
+⚠️ **LOS SIETE CAMPOS DE LA TRICÚSPIDE Y EL DEL ANILLO MITRAL YA EXISTÍAN, LOS OCHO**, y la unidad
+de cada uno se verificó leyendo su `label` —la condición de **P13-e**—: `dt_onda_e`, `dt_onda_a`,
+`dt_eprime_lat`, `it_vti`, `it_vc`, `it_pisa_r`, `it_pisa_val` y `diam_mit`.
+
+**TAREA 2 · LAS SIETE FILAS DE LA TRICÚSPIDE.** Cinco dueños y ninguno más: `_dopNuevo`,
+`_DOP_ROT`, `_DOP_HERR`, `_DOP_VEL_CMS` y `_MED_APP_DECL`, con la emisión en `_dopFilas`.
+**Cuatro armables** —las tres velocidades del llenado con Velocidad y el VTI del jet con VTI— y
+**TRES sin «Medir» con su ✕**: el Radio PISA y la Vena contracta son distancias sobre 2D y el
+Valiasing lo publica el ecógrafo en su escala de color. **Y las tres salen también de
+`_DOP_HERR`**, porque un destino armable sin botón es un camino que nadie puede recorrer pero que
+sigue existiendo — la decisión del lote 28 (TAREA 11) aplicada a la válvula de al lado.
+**Decimales espejados uno por uno**: UNO en las tres velocidades —la decisión del médico del 06/12,
+porque el círculo escribe lo que la fila MUESTRA y con cero un redondeo cruza un corte del E/A—,
+uno en el VTI, el radio y la vena contracta, y **CERO** en el aliasing.
+⚠️ **`tri.ondaE` NO SE ENLAZA A `et_e_vmax`** aunque sean el mismo dato: la app los espeja con
+`etOndaESync` y el dueño es `dt_onda_e`, el que `dopTricEstado` lee. Enlazar la fila al espejo
+haría que el círculo escriba en la copia.
+⚠️ **Y `tri.vmaxAlias` APUNTA A `it_pisa_val` Y NO A `pisa_val`**, que es el de la MITRAL: son dos
+velocidades de Nyquist distintas, una por válvula, y cruzarlas mandaría el número de un jet al
+campo del otro. Se exige por su **valor** y no por su existencia.
+**Medido en Chrome con el gesto real**: la conversión a cm/s anda (0,86 m/s → **86**), el módulo
+también (−0,112 → **11,2**), el VTI entra en cm sin convertir, y los **siete círculos quedan
+VERDES** con lo que la fila muestra.
+
+**TAREA 3 · EL ANILLO MITRAL, AL FINAL DE LA TABLA.** `mit.diamAnillo` → `diam_mit`, «Ø anillo
+mitral (mm)». Es **LA ENTRADA del cálculo por continuidad de la insuficiencia mitral**, y eso se
+midió y no se supuso: con el anillo en 31,4 mm cargado por el círculo y el VTI mitral de entrada
+en 13 cm, `vm_lat` publica **100,7 mL**, exactamente π·(31,4/20)²·13. **No** alimenta la EROA por
+continuidad, que es `Vol-R ÷ im_itv`.
+⚠️ **VA SIN «Medir», Y ES LO QUE LA ORDEN PIDIÓ REPORTAR**: el cajón de Distancia **no tiene grupo
+mitral** —`_D2_GRUPOS_DATO` son vi, vd, ao, ai y vci—, así que no hay botón que la mida y crear uno
+sería una pantalla nueva. Queda como `mit.pisa` y `mit.vc`. **L30-c**, con lo que haría falta.
+
+**TAREA 4 · LAS CUATRO VÁLVULAS CON SU TABLA CALCULADOS.** Son de **solo ver**: sin «Medir», sin
+✕, sin círculo, y no escriben un solo campo — lo mide TC-1174 con el **censo completo** del
+formulario antes y después de recorrer las cuatro tablas.
+· **Tricúspide**: E/A y E/e′, los dos de `dopTricEstado(src)`. Medido: **1,59** y **7,7** en el
+visor, idénticos a `dt_ea` y `dt_ee_prime` del informe. **Y vienen con las bandas del dueño de
+regalo** —onda E y onda A entre 10 y 200 cm/s, e′ entre 1 y 20—, que **no son bandas nuevas**: son
+las que la app ya aplica a esos tres campos.
+· **Pulmonar**: PAPm y PAPd, la MISMA suma de `calcIP`, **compuesta** de `_medGradMmHg` y
+`padPsap` —el mismo dueño del que sale la PSAP de la tricúspide, así que las tres presiones del
+cajón no pueden discrepar—. El gradiente de la telediastólica **no existía** y entra con su propio
+nombre. Sin VCI se publica el **gradiente** y el rótulo lo dice: **19** y **10**, idénticos a lo
+que el informe publica con «(sin PmAD)». Con la VCI del visor se suma: **34** y **25**, con
+«provisoria». Y con la VCI cargada al informe **por su círculo**: 34 y 25 en las **dos**
+superficies, y la palabra desaparece.
+⚠️ **DOS CANALES Y NO UNO, que es la lección que MEDIR-5 dejó escrita**: cada calculado se emite
+además como fila marcada `calc` en `_dopFilas`, porque esa función alimenta también
+`_dopSeccionesGuardado` —la IMAGEN que se guarda en la biblioteca y que puede terminar en un PDF
+firmado— y `_dopMetaGuardado`. Sacarlo de ahí le quitaría contenido clínico a un artefacto que
+circula solo.
+⚠️ **LO QUE **NO** ESTÁ EN ESTAS TABLAS, por decisión del médico del 09/12**: el **gradiente VD-AD**
+y la **PSAP**, que ya son FILAS de la tabla de arriba —la de la PSAP lleva el canal de nota `f[10]`
+que el lote 27 construyó para decir «en la app: X», que esta tabla no tiene, y su rótulo exacto lo
+leen cuatro casos maduros **dentro** de la tabla—; y el **volumen sistólico del VD**, por lo mismo
+aplicado a la válvula de al lado (**L30-d** y **L30-e**). Duplicarlos en los dos lugares se le
+ofreció y lo descartó.
+
+**TAREA 5 · TC-551 DEJA DE SER INTERMITENTE — y `index.html` no se toca.** (C1) y (C2) tomaban DOS
+fotos del dibujo de la orejuela separadas 420 ms; hoy toman **SEIS cada 120 ms** y preguntan si no
+todas valen lo mismo. La condición **no se afloja**: un dibujo congelado da las seis idénticas y
+sigue cayendo, y queda más fuerte con cinco intervalos en vez de uno.
+⚠️ **Y ESO DESTAPÓ UNA SEGUNDA CONDICIÓN INTERMITENTE QUE DORMÍA DETRÁS, (C3).** Leía el atributo
+`d` de `#oai-mr` tres veces, una por grado, en el momento que le tocaba correr — y ese atributo
+**se vacía solo** durante parte del latido, porque `_oaiPintarCuadro` escribe la cadena vacía
+cuando `_oaiJetS(fase) <= 0,02`. Medido con sonda propia: a los 250 ms VACÍO, a los 670 y 850 con
+la curva, a los 1500 vacío otra vez. **No lo rompí, lo destapé**: mi cambio de (C1) corrió la fase
+en la que (C3) caía.
+**La solución no es muestrear más: es medir donde el chorro está abierto.** Se pausa la animación,
+se fuerza un cuadro en la **fase 0,2** —donde `_oaiJetS` vale 1, verificado sobre la curva real: 0
+en la fase 0, 0,5 en 0,05 y 1 de 0,1 a 0,34—, se leen los tres grados y se **retoma**, porque (D1)
+exige que esté corriendo. Medido dos veces, los tres valores salen idénticos. **Queda más fuerte**:
+compara los chorros en su MÁXIMA extensión, que es donde la geometría de cada grado se distingue de
+verdad.
+**Verificado**: TC-551 aislado **cuatro** veces seguidas en verde, y su **lote entero —el 13, 45
+casos— TRES veces**, con 43/45 idéntico en las tres y los dos únicos rojos TC-557 y TC-562, de la
+línea base.
+
+**TAREA 6 · LAS BANDAS DEL VISOR — solo lectura, nada implementado.** Salen **sólo** de
+`_DOP_BANDA_DE` (13 entradas), resueltas por `_dopBanda` contra `DCM_RANGO` y después `CHM_RANGO`:
+lo que no está ahí **no tiene banda**. **De los tres THP, uno solo la tiene** —`ao.pht` →
+`ia_pht` [50–1500] ms—; `mit.pht` está excluida **a propósito y medido** (la de `ia_pht` rechaza
+una mitral normal, 30–60 ms) y `tri.thpVt` no tiene ninguna. **Ni `mit.tde` ni `tri.tde` tienen.**
+**Lo único con fuente en la app, sin inventar un número**: `mit.tde` podría tomar `tde:[40,500]`
+de `DCM_RANGO` —es *exactamente* el mismo campo con el que ya está emparejado—, y `tri.ondaE` y
+`tri.ondaA` podrían tomar `[5,200]` de `CHM_RANGO`. **Para `tri.tde`, `tri.thpVt` y `mit.pht` no
+hay nada que prestar**: ninguno de esos tres campos tiene rango en las tres tablas, verificado
+campo por campo. Todo en **L30-f**, y lo decide el médico.
+
+**COBERTURA: CINCO casos nuevos, TC-1170 a TC-1174**, todos con el **gesto real** —los botones de
+herramienta y estructura apretados, el «Medir» de cada fila, el cuadro propio de escritura a mano
+por su botón, la ✕ y el círculo clickeados—, cada uno con su denominador declarado y al menos un
+control negativo. **A/B contra `1cbf40d` con el archivo de casos FINAL: los CINCO CAEN, por
+condición y CERO por excepción** (15, 10, 11, 5 y 2 condiciones).
+⚠️ **DOS CAÍAN POR EXCEPCIÓN y se guardaron**: TC-1172 y TC-1173 desreferenciaban filas de la tabla
+CALCULADOS que contra el árbol anterior **no existen**, y el arnés publica la excepción y
+**descarta** las condiciones ya empujadas — o sea que el A/B decía «excepción» en vez de decir QUÉ
+falta.
+**DOS casos adaptados y NINGUNO aflojado, los dos MÁS fuertes**: **TC-262** (su inventario
+exhaustivo gana las ocho filas y los cuatro calculados, y su **siembra** gana las tres ondas del
+llenado tricuspídeo y la Vmax telediastólica de la IP — sin ellas los calculados son derivados que
+no se emiten y una pérdida futura pasaría en verde) y **TC-1121** (los pares pasan de 34 a **42**,
+exigidos **por nombre** con su campo).
+
+**34/34 MUTACIONES DIRIGIDAS MUERTAS**, con las **34 anclas verificadas ANTES** de correr, en un
+worktree y **nunca** sobre el vivo, con el md5 del vivo idéntico antes y después, **cero
+sobrevivientes y cero que no corrieran**. Al menos **dos por TAREA**, y **seis no revierten nada:
+la aplican DE MÁS**. Las **cuatro de la TAREA 5** no revierten código nuevo —ese arreglo fue sólo
+del test— sino que **congelan el producto que el caso vigila**: el transform del chorro, las valvas
+a media apertura, el dibujo del chorro muerto y las partículas del contraste. Es la única forma de
+probar que TC-551 **sigue** detectando una animación muerta después de cambiarle el muestreo.
+⚠️ **EL PRIMER BARRIDO DEJÓ DOS SOBREVIVIENTES Y LAS DOS ERAN HUECOS DE MIS CASOS**: la **UNIDAD**
+de la vena contracta tricuspídea de mm a cm —TC-1170 tenía la unidad esperada escrita en su tabla
+y **no la miraba**, y con cm en la fila y mm en el campo el círculo manda un número diez veces más
+chico sin que nada lo declare—, y el anillo mitral emitido **antes** del Radio PISA, que sobrevivió
+porque la mutación **no quita** la emisión del final: la fila queda **duplicada** y «es la última»
+sigue siendo cierto. Entran **(A2b)** y **(A1b)**, y las dos re-corridas sobre el MISMO
+`index.html`: las dos **MUERTAS**.
+⚠️ **Y LA UNIDAD SE LEE DEL DUEÑO (`f[2]`) Y NO DE LA CELDA**: la celda la dibuja junto al número,
+así que con la fila vacía dice sólo el guion — la primera versión de esa condición salía roja sobre
+un producto correcto.
+
+**LA SUITE COMPLETA: 1154/1182**, en **27** lotes y **EN SERIE**, cubriendo los **1182 casos
+distintos** —1167 numéricos más los quince `TC-GR-xx`, **cero duplicados**—, con los **1182
+ejecutados** (los 1182 imprimieron su línea; las 1210 líneas de caso del log son esas 1182 más la
+**re-corrida** que el corredor le da a cada rojo), **ningún lote cortado por tiempo** —verificado:
+de las seis apariciones de «tope» en el log, una es el encabezado y cinco son títulos de casos— y
+el md5 de `index.html` **idéntico** antes y después (`ef184780`).
+**Los 28 rojos son EXACTAMENTE los 28 de la línea base, uno por uno**: **18 del pendrive** —TC-181
+a TC-197 y TC-1004, con `DISK_IMG` **sin montar**, así que **no prueban nada y no son cobertura**—
+y los **10** restantes: TC-376, TC-406, TC-557, TC-562, TC-706, TC-899, TC-900, TC-957, TC-958 y
+TC-1000. **CERO ROJOS NUEVOS**, y el total sube de 1148/1177 a **1154/1182**: los cinco de
+diferencia en el denominador son los cinco casos nuevos, y los seis del numerador son esos cinco
+más **TC-551**.
+⚠️ **Y TC-551 SALIÓ VERDE EN LA PASADA COMPLETA, que es lo que la TAREA 5 vino a conseguir**: el
+lote 29 lo había declarado intermitente —pasaba aislado y en su lote, y fallaba en la suite— y acá
+pasa dentro de la suite entera, con el caso **más exigente** y no más flojo. Los cinco casos nuevos
+y los dos adaptados también salieron verdes.
+
+**SIETE commits**, contados con `git rev-list --count 1cbf40d..HEAD` al cerrar —y el que escribe
+este número **entra en su propia cuenta**—: uno por cada TAREA con código —**`fd31245`** la 2,
+**`d766c25`** la 3 y **`09eca08`** la 4—, **`650a493`** la TAREA 5 (que **no toca `index.html`**:
+es sólo `scripts/test_clinico.mjs`), **`c5f7e82`** la cobertura, **`eb2a90b`** el barrido, y el
+último el sello, la documentación y el resultado de la verificación. **Sin push.**
+
+**Lo declarado, en `docs/PENDIENTES.md` → L30-a a L30-f**, con **L29-f CONTESTADO** (es la TAREA 6,
+de sólo lectura: se reporta y lo decide el médico); el mapa y las cinco fichas, en
+`docs/mapa/l30-tricuspide-calculados.md`; el barrido, en `scripts/_mut_l30.py`; el corredor de
+lotes, en `scripts/_lotes_l30.sh`; los parches con su guardián, en `scripts/_parche_l30.py`,
+`_parche_l30b.py` y `_parche_l30c.py`; los insertadores de casos, en `scripts/_casos_l30.py` a
+`_casos_l30g.py`; las sondas, en `scripts/_probe_l30_*_cuerpo.js`, cada cuerpo aparte para que los
+acentos graves sean código llano.
 
 **El lote 29 (2026-12-09) — el THP por pendiente y el TDE por intervalo.** CINCO tareas: una de
 **investigación con compuerta** (TAREA 1), tres con código (2, 3 y 4) y una de **verificación**
@@ -3352,225 +3613,6 @@ propio, porque `tests-punteros-tandas.md` pesa 36.353 B y **ya cruzó** el techo
 `scripts/_mut_l28.py`; el corredor de lotes, en `scripts/_lotes_l28.sh`; los insertadores con su
 guardián, en `scripts/_casos_l28.py` y `_casos_l28b.py` a `_casos_l28g.py`; las sondas, en
 `scripts/_probe_l28_*_cuerpo.js`, cada cuerpo aparte para que los acentos graves sean código llano.
-
-**El lote 27 (2026-12-07) — la PmAD y la PSAP del visor con la VCI del visor, el texto de Área
-por vista y los dos cocientes pendientes.** TRES tareas —dos con código y una de medición— y
-SIETE commits —el séptimo cierra las tres decisiones del médico del 07/12—. Sello **`v20261207-0740`**, md5 **`72baf43e`**, **203.562** líneas.
-Línea base **`7d560ae`**, el cierre del lote 26 y a la vez `origin/main`. **Sin push: lo corre
-Maicol.**
-
-**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad y
-cero bandas. **LOS NUEVE PATRONES EN CERO** sobre las 149 líneas agregadas —`innerHTML`, `eval(`,
-`new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>` y `<textarea>`—, así que
-**cero campos guardados nuevos** y las **457** columnas quietas **por construcción**; **cero claves
-y contraseñas**; y **CERO ids nuevos** —el único `id="` del diff es `eco-build-sello`, que ya
-existía—, así que **ninguno de los 35 barridos destructivos aplica**. **Semgrep 126 WARNING / 0
-ERROR**, la línea base exacta. **Sin huérfanos nuevos.** **17 de 17** bloques de JS inline parsean.
-El único corte que se tocó es el que **se consultó sin moverlo**: `pmadEstimar` con sus **3 / 8 /
-15 mmHg** y el corte de la VCI en **21 mm**.
-
-**TAREA 1 · LA CAUSA QUE EL MÉDICO LEYÓ ERA EXACTA, Y ESTÁ REPRODUCIDA CON SUS NÚMEROS.** La orden
-la traía como «lectura de Claude, verificala midiendo», y la medición la confirma palabra por
-palabra (`scripts/_probe_l27_t0_cuerpo.js`, Chrome del sistema a 1190 px, **antes de tocar nada**):
-con el informe en **VCI 10 mm** y el visor midiendo **22 mm** con «<50 %», el visor mostraba «Diam
-VCI 22,0 mm» —con su nota «en la app: 10,0», o sea que la discrepancia del **diámetro** sí se
-decía— y debajo **«PmAD 8»** y **«PSAP 57»**, cuando `pmadEstimar(22, '<50')` da **15**. El 8 salía
-de `v('pmad')`, que la app calcula de los 10 mm del formulario: `R.padPsap` leía el campo del
-informe **cuando existía** y sólo usaba el diámetro del visor si el formulario no tenía PmAD.
-**DECISIÓN DEL MÉDICO (07/12/2026): «la PmAD tiene que calcular con la VCI del visor».**
-**(a) El orden se da vuelta y el respaldo se conserva**: con una VCI medida en el visor manda
-**ÉSA**, con el colapso del campo `vci_col` —que sigue teniendo un solo dueño desde el lote 26—; sin
-ninguna, se sigue leyendo la del informe, que es lo que impide que el cajón quede sin PSAP antes de
-medir la cava. Las dos ramas llaman al **MISMO** `pmadEstimar`: no hay una segunda tabla de 3/8/15,
-y el campo `pmad` sigue de **sólo lectura**.
-**(b) La nota.** Si el informe tiene otro valor, la fila lo dice abajo: **«en la app: X»**, por
-`_medCircNotaHTML` —el **MISMO** dueño del texto que usan las filas con círculo y el Simpson, su
-tercer llamador—. El canal es **`f[10]`**, con dos emisores propios (**`Ln` / `Rn`**).
-⚠️ **Y SON DOS EMISORES Y NO UN ARGUMENTO MÁS**: `L` y `R` se llaman en todo el cajón con sus seis
-argumentos y empujan un array de **siete** elementos; agregarles un séptimo obligaría a rellenar
-`f[7]`, `f[8]` y `f[9]` con `null` en las **más de cien** filas que los emiten, o sea cambiar el
-array de todas para que dos lleven una nota — que es justo lo que el inventario exhaustivo de
-**TC-262** mide. Verificado: ese caso pasa sin tocar su lista.
-⚠️ **Y ESTAS DOS FILAS NO PUEDEN LLEVAR CÍRCULO**: son **calculadas** y sus campos del informe
-—`pmad` y `psap_calc`— son de **sólo lectura**, así que un círculo ahí ofrecería cargar un número
-que el informe calcula solo, y tocarlo no podría hacer nada. Lo que las lleva al informe es el
-círculo de la **VCI**, que es su insumo.
-**(c) «provisoria» cambia de condición, no de palabra.** Pasa a significar exactamente lo que dice
-—**el número que se muestra no es el que tiene el informe**— en vez de depender de la fuente. Con
-la condición vieja el caso del médico habría quedado **mudo**: el visor publicando 15, el informe
-con 8 y ninguna de las dos filas diciendo nada. Y no se inventa vocabulario: «provisoria» ya tiene
-ese significado en esta app desde el lote 25, y las dos piezas juntas dicen todo —el rótulo dice
-**que no es el del informe** y la nota dice **cuál es**—.
-**LA MATRIZ COMPLETA, MEDIDA, 15 celdas** (VCI en el visor sí/no × VCI en el informe no/igual/
-distinta × colapso >50 / <50 / sin dato):
-
-| visor | informe | colapso | PmAD visor | PSAP visor | PmAD app | PSAP app | rótulo | nota |
-|---|---|---|---|---|---|---|---|---|
-| — | — | cualquiera | — | — | — | — | no se dibuja | — |
-| — | 10 | >50 | 3 (app) | 52 | 3 | 52 | `PSAP (PmAD 3)` | — |
-| — | 10 | <50 | 8 (app) | 57 | 8 | 57 | `PSAP (PmAD 8)` | — |
-| 22 | — | >50 | 8 (visor) | 57 | — | — | `PSAP (PmAD 8 provisoria)` | — |
-| 22 | — | <50 | 15 (visor) | 64 | — | — | `PSAP (PmAD 15 provisoria)` | — |
-| 22 | 22,0 | >50 | 8 (visor) | 57 | 8 | 57 | `PSAP (PmAD 8)` | — |
-| 22 | 22,0 | <50 | 15 (visor) | 64 | 15 | 64 | `PSAP (PmAD 15)` | — |
-| **22** | **10** | **>50** | **8 (visor)** | **57** | 3 | 52 | `PSAP (PmAD 8 provisoria)` | **en la app: 52 / 3** |
-| **22** | **10** | **<50** | **15 (visor)** | **64** | 8 | 57 | `PSAP (PmAD 15 provisoria)` | **en la app: 57 / 8** |
-| 22 | cualquiera | sin dato | — | — | — | — | no se dibuja | — |
-
-Las dos filas en negrita son el caso del médico. **Antes** de la tanda daban 3/52 y 8/57: la presión
-de la VCI del informe.
-**(d) EL GESTO REAL, medido**: tras el clic sobre el círculo de la VCI y el «Sí, sustituir» del
-cartel propio, `vci_diam` pasa a **22.0**, el informe recalcula **PmAD 15** y **PSAP 64**, los dos
-rótulos pierden «provisoria», **las notas desaparecen** y el círculo queda **verde**: visor e
-informe coinciden. **CONTROL NEGATIVO**: volver a poner 10 en el informe hace volver el aviso.
-⚠️ **LA NOTA LLEVA EL NÚMERO SOLO Y NO REPITE EL RÓTULO** —«en la app: 8», no «en la app: PmAD 8»—,
-que es cómo lo hacen las **más de veinte** filas del visor que ya la traen y lo que el pintor
-declara. Y las dos filas están en **columnas distintas**, cada una con su propio número del
-informe.
-**DECISIÓN DEL MÉDICO DEL 07/12, textual: «la nota de la fila dice SOLO el número… sin el nombre de
-la medida adentro, porque la fila ya lo dice».** Ya estaba así y **se verificó en vez de
-suponerlo**: las **tres** notas del visor dicen sólo el número, el barrido de **todas** devuelve
-**cero** con rótulo adentro, y con la misma VCI en los dos lados **no sale ninguna**. **`index.html`
-no cambió** —su md5 sigue en `72baf43e`—, que es la confirmación más fuerte de que no hacía falta
-tocar nada.
-⚠️ **LO QUE SÍ SE AGREGÓ ES LA RED PARA QUE LA DECISIÓN NO SE DESHAGA**: TC-1148 gana **(A6)**, que
-barre **TODAS** las notas de la tabla —no sólo las dos de esta tanda, porque con una condición por
-fila la próxima nota que naciera con su rótulo adentro no pondría nada en rojo— y la protegen
-**tres mutaciones nuevas**, las tres **muertas**. Las otras dos decisiones del 07/12 también quedan
-confirmadas **sin cambio**: «provisoria» con su condición nueva, y **BSE 2024 con un solo anillo no
-se toca**.
-
-**TAREA 2 · EL PIE DE LA HERRAMIENTA ÁREA NO NOMBRA LA A4C DONDE LA VISTA ES A2C.**
-`_medVentDeVista()` es el dueño **ÚNICO** de «qué ventana declara esta vista» y devuelve `'a4c'`,
-`'a2c'` o **`null`** —«no se puede afirmar»—. Pregunta a lo declarado **con evidencia**: las
-`nombres` de las dos ranuras del Simpson y, del volumen de la AI, **sólo** las ventanas con
-**trazo**.
-⚠️ **`_aiv.vent` A SECAS QUEDA AFUERA, Y DE ESO DEPENDE QUE ESTO SIRVA**: nace en `'a4c'` por
-omisión (`_aivIniciar`), así que leerlo haría que cualquier vista con esa herramienta abierta
-aportara un «a4c» que nadie declaró, y el conjunto **nunca** podría ser sólo A2C. Es el destino del
-próximo trazo, no una afirmación sobre la imagen. Lo mide la mutación 17.
-⚠️ **Y LA ETIQUETA DE LA IMAGEN TAMPOCO ENTRA**: `_medEtiqueta` es texto libre que el médico
-escribe, y leer «A2C» de ahí sería adivinar la ventana de un nombre de archivo.
-Con las dos ventanas declaradas en una sola vista —un biplano trazado dentro de una vista, que es
-lo que `_simpVentanaLibre` ya describe— devuelve **`null`**. **FALLA HACIA EL TEXTO DE SIEMPRE.**
-La oración **se omite** en vez de reescribirse: decir «la aurícula derecha se mide en A4C» volvería
-a nombrar la ventana en una pantalla donde no se puede medir, y escribir un aviso nuevo sobre
-trazar la AD sobre una A2C es **contenido clínico que decide el médico** (**L27-h**).
-**MEDIDO, las cinco situaciones, con el denominador declarado** (la barra, el pie y un área
-trazada): sin declarar → el texto de siempre; A4C → el de siempre; **A2C → la oración SALE** y el
-resto del pie queda; las dos declaradas → el de siempre; y **DOS VISTAS, A en A4C y B en A2C → la
-columna de la A la dice y la de la B no**.
-
-**TAREA 3 · LOS DOS COCIENTES PENDIENTES: L26-g CERRADO, Y NO SE CAMBIÓ UNA LÍNEA.** **E/A** y
-**E/e′** del visor **coinciden exactamente** con el campo de la app en las **siete** escenas, con
-las tres celdas (`ea-val`, `eprom-val`, `ee-val`) poblándose de verdad —que es lo que el lote 26 no
-había logrado—: 1,59 / 1,59 y 12,3 / 12,3 con los dos anillos; 14,3 / 14,3 con sólo el septal;
-10,8 / 10,8 con sólo el lateral; 1,53 / 1,53 y 12,2 / 12,2 con números que no dan redondo; y sin
-onda A ninguno publica E/A. El rótulo del anillo coincide en los dos lados.
-⚠️ **NO SE UNIFICÓ LA FÓRMULA, Y EL MOTIVO ES EL DEL DVI DEL LOTE 25**: el visor **sí** tiene la
-cuenta escrita, pero la de la app **no existe como función pura** —está inline en **tres**
-funciones (`calcDiastolBSE2024`, `diastCeldasBasicas`, `calcDiastolASE2016`) que **leen del DOM** y
-**escriben los tres `<span>`**—. Hacer que el visor llame a una obligaría a que leyera los campos
-del formulario de la diastólica, que es lo contrario de su razón de ser; y extraer un dueño común
-exige tocar las tres copias, cosa que una de ellas **ya declara**.
-⚠️ **LO QUE SÍ DESTAPÓ, reportado sin tocarlo**: `calcDiastolBSE2024` **no tiene respaldo de un
-solo anillo** —su `eprom` es `(esep && elat) ? ... : null`, sin el `|| esep || elat` de las otras
-dos— y **su propio comentario lo declara a propósito**. Medido con BSE 2024 activo: con los dos
-anillos los dos lados dan **12,3**; con **sólo el septal**, el visor publica **14,3 (septal)** y la
-app **no publica la celda**. **No es una discrepancia de valor: es una diferencia de CUÁNDO se
-publica**, decidida por esa función con su motivo escrito, y el visor **declara cuál anillo usó**.
-Queda como deuda declarada (**L26-g**).
-
-**COBERTURA: TRES casos nuevos, TC-1148 a TC-1150**, uno por tarea, cada uno con su denominador
-declarado, su control negativo y el **GESTO REAL** donde lo hay —el clic sobre el círculo de la VCI
-y el «Sí, sustituir» apretado de verdad—. **TRES casos adaptados y ninguno aflojado**: TC-262,
-TC-250 y TC-1140, los tres **más fuertes** —antes bastaba con que el visor repitiera el número del
-formulario, que es el defecto reportado; hoy exigen que publique el propio, que lo marque y que el
-del informe **no se pierda**—. El título de TC-1140 también quedó falso y se corrigió.
-⚠️ **TC-1148 DESARMA EL PUENTE DE LOS CARTELES PROPIOS para el gesto**, como ya hacen TC-980,
-TC-990, TC-991 y TC-992, y lo rearma en su `finally`. Medido: con el puente armado `preguntaProp`
-se traduce a `window.confirm`, que **por omisión devuelve FALSE**, así que el clic abría la pregunta,
-nadie la contestaba y **las cuatro condiciones del bloque (B) salían rojas sobre un producto
-correcto**.
-**A/B CONTRA `7d560ae` con el archivo de casos FINAL**, en un worktree y sólo el `index.html`
-distinto: **5 de 7 CAEN, por condición y CERO por excepción**. TC-1148 cae por **cinco**
-condiciones y **(A1) reproduce el síntoma textual** —`visor=8 fuente=app` donde la regla da 15—;
-TC-1149 por **diez**; y los tres adaptados por sus condiciones nuevas.
-⚠️ **TC-1150 NO CAE, Y ES CORRECTO**: la TAREA 3 **no cambió una línea de código** —es la cobertura
-de un pendiente de **medición** (L26-g), no de un defecto—. TC-1145 tampoco cae: no se tocó y nada
-de lo que mide cambió.
-**LOS TRES LOTES ENTEROS de los casos adaptados** (punto g de la orden, que es la lección del lote
-26), en serie y con la máquina sola: **lote 5 45/45, lote 7 45/45, lote 26 33/33**, cero rojos, con
-el md5 de `index.html` idéntico antes y después.
-
-**29/29 MUTACIONES DIRIGIDAS MUERTAS** —las 26 del cierre más las **tres** que protegen la decisión
-del médico del 07/12 sobre la nota—, al menos cuatro por tarea, con las **29 anclas verificadas
-ANTES** de correr, en un worktree y **nunca** sobre el vivo, con el md5 del vivo **idéntico** antes
-y después (`72baf43e`), **cero sobrevivientes y cero que no corrieran**. **Cuatro no revierten
-nada: la aplican DE MÁS**, porque lo que las mata son controles negativos.
-⚠️ **EL PRIMER BARRIDO DEJÓ DOS SOBREVIVIENTES Y LAS DOS ERAN HUECOS DE MIS CASOS**, no código
-flojo: la **09** —la PSAP comparada **sin redondear**— sobrevivió porque la escena usa Vmax IT 3,5
-m/s, que da un gradiente **entero** (49) y una PSAP entera, donde comparar sin redondear da lo
-mismo; con **3,17** el gradiente es 40,1956 y la PSAP del visor **55,1956** mientras el informe
-escribe **55**. Y la **25** —el E/e′ con un decimal **de más**— porque TC-1150 comparaba el
-**derivado** y no lo que la **fila** publica, y esa fila alimenta la tabla guardada en la biblioteca,
-o sea lo que puede terminar en un PDF firmado. **Re-corridas sobre el MISMO `index.html`: las dos
-MUERTAS.** Están en **L27-i**.
-⚠️ **Y EL DENOMINADOR DE MI PROPIA CONDICIÓN NUEVA ME ATRAPÓ UN ERROR**: el bloque de 3,17 caía
-**después** del (D), que deja el colapso en «sin dato» a propósito, así que medía sobre un cajón sin
-PmAD —`visorCrudo=null`—.
-
-**CAPTURAS en el Chrome del sistema, a 1190 px y en celular a 390, UNA POR PASO** —que es la lección
-del lote 25, cuyas tres capturas salieron idénticas por capturar al final— y **sin un dato de ningún
-paciente**, con los cuatro md5 y los cuatro tamaños **distintos**: (a) la VCI del visor distinta de
-la del informe **antes** de tocar el círculo, con las tres notas a la vista; (b) **después** del
-clic real, con los dos rótulos limpios y **cero** notas; (c) el pie de Área en una columna **A2C**
-sin nombrar la A4C; y (c2) el **control**, la misma columna declarada A4C con la oración puesta.
-**CELULAR, medido a 390 px con las notas a la vista**: documento con desborde **CERO**, tabla de
-**302 px** sin desbordar y las tres notas **dentro** de la pantalla.
-⚠️ **LAS NOTAS DESBORDAN SU CAJA PERO NO SE CORTAN, y la que más desborda NO ES DE ESTA TANDA**:
-`recortadoPor` es **ninguno** en los nueve casos —los siete ancestros están en `overflow: visible`—
-y, medido contra `7d560ae` con la misma sonda, la nota de la VCI desborda **13,08 px idénticos** a
-390 px, con el árbol viejo trayendo **una sola** nota donde el nuevo trae tres. Es **preexistente
-del lote 26** y **no se tocó**: angostar esa línea cambia cómo se ven las veinte notas del visor
-(**L27-j**).
-
-**CELULAR global: 38 ALTA**, la línea base exacta —y ninguno es de este lote: son los
-`input.ind-chk` de 15×15 px de los acordeones de Evidencia, que es el **M5-n** que decide el médico—.
-
-⚠️ **DOS TRAMPAS DE ESTA CASA, PAGADAS OTRA VEZ.** (1) **El cartel de `preguntaProp` lleva la marca
-`data-borr-conf`, NO `data-ped-prop`** —esa es la de `pedirProp`—: la primera sonda buscó la marca
-equivocada y publicó «el cartel no abrió» con el cartel **abierto**, el clic recibido y la función
-llamada; y el `await` sobre la promesa que sólo un clic resuelve **colgó la llamada 120 s**. Las dos
-mitades están escritas en este archivo y se pagaron las dos. (2) **La barra invertida del marcador
-`/!` de los comentarios no sobrevive al cuerpo de un caso**: el guardián de `scripts/_casos_l27.py`
-**abortó antes de escribir** por eso, que es para lo que existe (**L26-h** respetada: los **cinco**
-parches de esta tanda pasaron por un guardián, los de una línea incluidos).
-
-**LA SUITE COMPLETA: 1129/1158**, **corrida DOS veces** —al cerrar y otra vez tras la decisión del
-médico del 07/12, con el mismo resultado celda por celda—, en **26** lotes y **EN SERIE**,
-cubriendo los **1158 casos distintos** —contados con el patrón completo del id, **cero duplicados**—, con los **1158
-ejecutados** (los 1158 imprimieron su línea), **ningún lote cortado por tiempo** —verificado: las
-diez apariciones de «tope» en el log son el encabezado y nueve títulos de casos— y el md5 de
-`index.html` **idéntico** antes y después (`72baf43e`).
-**Los 29 rojos son EXACTAMENTE los 29 conocidos de la línea base que la orden declara**: **18 del
-pendrive** —TC-181 a TC-197 y TC-1004, con `DISK_IMG` **sin montar**, así que **no prueban nada y
-no son cobertura**— y los **11** restantes: TC-376, TC-406, TC-551, TC-557, TC-562, TC-706, TC-899,
-TC-900, TC-957, TC-958 y TC-1000. **CERO ROJOS NUEVOS**, y el total sube de 1126/1155 a
-**1129/1158**: los tres de diferencia son los tres casos nuevos, los tres en verde.
-**Los tres casos nuevos, los tres adaptados y TC-753 salieron VERDES en la pasada completa**, igual
-que los cinco que el lote 26 había tenido que adaptar (TC-901, TC-902, TC-908, TC-1121 y TC-1141).
-⚠️ **UN ERROR DE MÉTODO MÍO, declarado**: corrí **TC-753 aislado mientras la suite completa estaba
-en marcha**, que es exactamente lo que este archivo prohíbe —«no medir en Chrome mientras corre un
-barrido»—. No hubo daño y está verificado: ese caso lee archivos por HTTP y no mide geometría por
-CDP, y en la **pasada completa** salió verde igual, con su lote en 45/45.
-
-**Lo declarado, en `docs/PENDIENTES.md` → L27-a a L27-k**, con **L26-g CERRADA**; los pasos de
-prueba manual, en el apéndice de `docs/GUIA_PRUEBA_L25.md` —sin guías nuevas, que es la orden—; el
-barrido, en `scripts/_mut_l27.py`; el corredor de lotes, en `scripts/_lotes_l27.sh`; los
-insertadores con su guardián, en `scripts/_casos_l27.py`, `_casos_l27b.py`, `_casos_l27c.py`,
-`_casos_l27d.py` y `_casos_l27e.py`; las sondas, en `scripts/_probe_l27_*`, cada cuerpo aparte para
-que los acentos graves sean código llano.
 
 ## Procedencia — dónde está el origen de cada regla
 

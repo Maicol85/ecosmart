@@ -5989,3 +5989,90 @@ sellado**.
 
 **Lo que queda para el médico:** la decisión de **L29-f** —si el THP mitral y el tricuspídeo del
 visor necesitan **banda de plausibilidad**—, que es preexistente y es un corte clínico.
+
+---
+
+## Lote 30 (2026-12-09) — la tricúspide a la par de la mitral, y las cuatro válvulas con su tabla CALCULADOS
+
+**Sello** `v20261209-0317` · **md5** `ef184780` · **204.613** líneas · línea base `1cbf40d`
+(sello `v20261209-0045`, md5 `13d20f54`, 204.339 líneas), que es a la vez `origin/main`.
+**Sin push: lo corre Maicol.**
+
+**SEIS tareas**: dos de **solo lectura** —la 1 (inventario de dueños y campos) y la 6 (bandas de
+plausibilidad del visor)—, **tres con código** (2, 3 y 4) y una de **solo el test** (la 5).
+
+**Diff**: **282** líneas agregadas y **8** quitadas en `index.html`, de las que **64 son código
+de verdad** y 218 comentario, con el filtro llevando el estado del comentario de bloque **del
+archivo**. ⚠️ El primer conteo dijo «279 y 5 con 61 de código» y era **corto por tres en las tres
+cifras**: se midió antes del resellado y dejaba afuera las tres líneas del sello, que son código.
+**Los diez patrones en CERO**, **cero ids nuevos**, **cero campos guardados nuevos**, las **457**
+columnas quietas por construcción. **Semgrep 126/0** y **celular 38 ALTA**, las dos la línea base
+exacta y ninguno de este lote. **Cero cortes clínicos, umbrales, fórmulas de severidad y bandas
+movidos.**
+
+### Qué hizo cada tarea
+
+| tarea | qué dejó |
+|---|---|
+| **1** (solo lectura) | el inventario que decidió la mitad del lote: `dopTricEstado(src)` es un dueño **puro con `src` inyectable** y nadie lo había usado desde el visor; la EROA, el Vol-R y la FR **no tienen ninguno** (cinco copias *inline* de PISA) |
+| **2** | las **siete** filas de la tricúspide — onda E, onda A, e′ anular lateral, VTI IT, Valiasing IT, Radio PISA IT y Vena contracta. Cuatro armables, tres de mano con su ✕ |
+| **3** | la fila **«Ø anillo mitral»**, última de la tabla, sin «Medir» porque no hay botón que la mida. Es la entrada del cálculo por continuidad: `vm_lat` = 100,7 mL, medido |
+| **4** | las **cuatro** válvulas con tabla CALCULADOS: la tricúspide gana E/A y E/e′ (al dueño puro) y la pulmonar PAPm y PAPd (`_medGradMmHg` + `pmadEstimar`) |
+| **5** | TC-551 deja de ser intermitente: seis muestras cada 120 ms en (C1) y (C2), y (C3) medido en la **fase 0,2**. `index.html` **no se toca** |
+| **6** (solo lectura) | las bandas del visor, con las **tres** que podrían prestarse de la app y las **tres** para las que no hay nada que prestar |
+
+### Lo que quedó AFUERA, y por qué
+
+- **EROA, Vol-R y FR** —por PISA y por continuidad, mitral y tricúspide—: **no hay un solo dueño
+  puro**. La ecuación de PISA está escrita cinco veces (`calcIM_ESC`, `calcIA_ESC`, `calcIT_ESC`,
+  `cxPisa` y el exportador de Excel) y las cuatro primeras leen y escriben al DOM. La **FR de la
+  IT no la calcula ninguna función de esta app**. **L30-a** y **L30-b**, con lo que haría falta.
+- **Gradiente VD-AD, PSAP y volumen sistólico del VD** en CALCULADOS: **decisión del médico del
+  09/12** — ya son filas de la tabla de arriba, y duplicarlas se le ofreció y lo descartó.
+  **L30-d** y **L30-e**.
+- **Un botón de Distancia para el anillo mitral**: el cajón 2D no tiene grupo mitral. **L30-c**.
+- **Las bandas de plausibilidad**: fuera del lote por orden expresa. **L30-f**.
+
+### La verificación
+
+**Suite completa 1154/1182**, en **27** lotes y en serie, con los **1182** casos ejecutados, ningún
+lote cortado por tiempo y el md5 de `index.html` idéntico antes y después (`ef184780`). **Los 28
+rojos son los 28 de la línea base, uno por uno** —18 del pendrive sin `DISK_IMG` montado, que no
+son cobertura, más TC-376, TC-406, TC-557, TC-562, TC-706, TC-899, TC-900, TC-957, TC-958 y
+TC-1000—: **cero rojos nuevos**. El total sube de 1148/1177 a **1154/1182**: cinco son los casos
+nuevos y el sexto es **TC-551**, que el lote 29 había declarado intermitente y acá sale **verde
+dentro de la suite entera**, con el caso más exigente y no más flojo.
+
+**A/B contra `1cbf40d`**: los cinco casos nuevos y los dos adaptados **caen por condición y cero
+por excepción**. **34/34 mutaciones dirigidas muertas**, anclas verificadas antes, en worktree y
+nunca sobre el vivo. **Cinco casos nuevos** (TC-1170 a TC-1174) y **dos adaptados sin aflojar nada**
+(TC-262 y TC-1121, los dos más fuertes).
+
+### La mudanza de «Estado vigente», que la pidió un caso en rojo
+
+Al escribir la sección del lote 30 quedaron **cuatro** secciones de tanda en `CLAUDE.md`, y
+**TC-753 (D3)** exige exactamente tres — el invariante que el lote 29 le puso para que la mudanza
+no dependa de que alguien se acuerde. Salió el **lote 27**, textual y en su orden, a
+`docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` (**18.609 bytes**, verificado byte por byte). Quedan el
+**30, el 29 y el 28**. Es la cuarta mudanza y la **primera que no llegó tarde**. TC-753 y su lote
+17 entero, **45/45**, después de moverlo.
+
+### Los commits
+
+Uno por TAREA con código —**`fd31245`** la 2, **`d766c25`** la 3 y **`09eca08`** la 4—, más
+**`650a493`** la TAREA 5 (sólo `scripts/test_clinico.mjs`), **`c5f7e82`** la cobertura,
+**`eb2a90b`** el barrido, y el del sello, la documentación y el resultado de la verificación.
+
+### Lo declarado
+
+`docs/PENDIENTES.md` → **L30-a** a **L30-f**. El mapa, en
+`docs/mapa/l30-tricuspide-calculados.md`; el barrido, en `scripts/_mut_l30.py`; el corredor de
+lotes, en `scripts/_lotes_l30.sh`; los parches con su guardián, en `scripts/_parche_l30.py`,
+`_parche_l30b.py` y `_parche_l30c.py`; los insertadores de casos, en `scripts/_casos_l30.py` a
+`_casos_l30g.py`; las sondas, en `scripts/_probe_l30_*_cuerpo.js`, cada cuerpo aparte para que los
+acentos graves sean código llano.
+
+**Lo que queda para el médico**: las decisiones de **L30-a** (extraer un `_eroaPisaCalc` puro para
+que la EROA, el Vol-R y la FR entren a las tablas), **L30-c** (un grupo mitral en el cajón de
+Distancia), **L30-d** (si quiere las cuatro tablas simétricas) y **L30-f** (las tres bandas que
+podrían prestarse de la app).

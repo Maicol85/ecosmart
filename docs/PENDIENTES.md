@@ -22970,6 +22970,147 @@ filas con círculo incluidas, y eso es una decisión de pantalla del médico.
 
 ---
 
+## Lote 30 (2026-12-09) — la tricúspide a la par de la mitral, y las cuatro válvulas con su tabla CALCULADOS
+
+### L30-a · TAREA 4 · LA EROA, EL Vol-R Y LA FR POR **PISA** QUEDAN AFUERA: no hay un solo dueño puro
+
+**Lo pide la regla de la orden**: «si un dueño necesario no existe, NO lo inventes: omití ese
+calculado y reportalo». **No existe**, y el censo es exhaustivo:
+
+| copia de la ecuación de PISA | dónde | cómo lee / escribe |
+|---|---|---|
+| `calcIM_ESC` | insuficiencia mitral | `v()` / `vPlaus()` del DOM → `<span>` `eroa-val`, `volr-val`, `vsvtsvi-val`, `freg-val` |
+| `calcIA_ESC` | insuficiencia aórtica | ídem |
+| `calcIT_ESC` | insuficiencia tricuspídea | ídem |
+| `cxPisa` | calculadora de cardio-oncología | ídem |
+| el exportador de **Excel** | columnas «EROA IM (mm²)» y «Vol R IM (ml)» | hace la división por su cuenta |
+
+Son **cinco** sitios con la misma fórmula —`2π·(r/10)²·Valias / (Vmax·CMS_POR_MS) · 100`— y
+**ninguno acepta argumentos**: las cuatro primeras leen del documento y escriben al documento, así
+que no se pueden llamar desde el visor con lo que el visor midió.
+
+⚠️ **LOS TRES INSUMOS DE LA EROA TRICUSPÍDEA YA ESTÁN EN EL VISOR DESDE ESTE LOTE** — `tri.pisa`,
+`tri.vmaxAlias` y `tri.vmaxIt` son exactamente los que `calcIT_ESC` usa. Lo único que falta es el
+dueño.
+
+⚠️ **Y HAY UN PRECEDENTE QUE NO SE SIGUIÓ A PROPÓSITO**: `R.dvi` se calcula *inline* en
+`_dopDerivados` con su motivo declarado («el DVI no tiene dueño: está escrito EN LINEA dentro de
+`calcEADetalle`, que lee el DOM»). La orden de este lote es más explícita que ese precedente, así
+que se omite en vez de agregar una **sexta** copia.
+
+**QUÉ HARÍA FALTA PARA CERRARLO** (decisión del médico, porque es código de cálculo clínico):
+extraer `_eroaPisaCalc(radioMm, valiasCms, vmaxMs)` como función pura al lado de `_vsTsviCalc` y
+hacer que las cinco copias la llamen. El número **no se movería ni un bit** —el orden de
+operaciones es el mismo en las cinco— pero toca Válvulas, cardio-oncología y el exportador de
+Excel, y SEGURIDAD manda reportar y esperar.
+
+---
+
+### L30-b · TAREA 4 · LA EROA, EL Vol-R Y LA FR POR **CONTINUIDAD** tampoco tienen dueño, y la FR de la IT no existe
+
+- **Vol-R y FR por continuidad de la IM**: *inline* en `calcContIM`, que lee del DOM y escribe
+  `vm_lat`, `vr_cont` e `im_fr_cont`. El **volumen mitral por latido** se escribe entero ahí
+  —`Math.PI * ((diam/20) ** 2) * vtim`— y **no** pasa por `_vsTsviCalc`, que es su equivalente
+  numérico exacto; el propio comentario declara por qué el área del anillo no entra por ahí.
+- **EROA por continuidad de la IM**: es `Vol-R ÷ im_itv` (el VTI del **chorro** por CW), así que
+  necesita el Vol-R, que no tiene dueño.
+- **FR de la insuficiencia TRICUSPÍDEA**: **no la calcula ninguna función de esta app.**
+  `calcIT_ESC` produce `eroa` y `volR` y nada más, e `itRefPintar` no publica una fila de FR. Ya
+  estaba declarado en el propio comentario del bloque de la IT.
+
+⚠️ **CONSECUENCIA DE LOS DOS: la tabla CALCULADOS de la MITRAL no gana una sola fila en este
+lote.** Se queda con las cuatro que ya tenía —E/A, E/e′, AVM por THP y AVM por continuidad—, que
+son las cuatro que **sí** tienen dueño.
+
+---
+
+### L30-c · TAREA 3 · EL ANILLO MITRAL VA SIN «Medir»: no hay botón de Distancia que lo mida
+
+La orden lo pedía reportar, y es lo que pasa. El diámetro del anillo mitral es una **distancia
+sobre 2D** y el cajón de Distancia **no tiene grupo mitral**: `_D2_GRUPOS_DATO` son `vi`, `vd`,
+`ao`, `ai` y `vci`. Crear uno sería una pantalla nueva, y la orden lo prohíbe expresamente.
+
+La fila queda como `mit.pisa` y `mit.vc`: el número se toca, se escribe a mano por el cuadro
+propio, y tiene su ✕ y su círculo. **No se perdió nada**: el círculo carga `diam_mit` y de ahí
+arranca el cálculo por continuidad, verificado (`vm_lat` = 100,7 mL).
+
+**QUÉ HARÍA FALTA**: un grupo `mit` en `_D2_GRUPOS` con una sola fila (`mit.diamAnillo`), que por
+el auto-armado del lote 28 (`_d2UnicaFilaDe`) quedaría armado al tocar su botón. Son dos entradas
+en dos listas; lo que lo convierte en decisión del médico es que **agrega un botón a la pantalla
+del visor**.
+
+---
+
+### L30-d · TAREA 4 · EL VOLUMEN SISTÓLICO DEL VD NO ENTRA A LA TABLA CALCULADOS DE LA PULMONAR
+
+La orden del lote lo listaba. **No entra**, y es la **decisión del médico del 09/12/2026** sobre
+la tricúspide aplicada a la válvula de al lado: ya es la fila **«Vol Eyectivo VD»** de la tabla de
+medidas de arriba, con el **mismo dueño** (`_vsTsviCalc`, por `R.volVd`) y el mismo número.
+Ponerlo también abajo lo publicaría dos veces a 300 px de distancia, que es exactamente lo que el
+médico descartó para la PSAP.
+
+⚠️ **CONSECUENCIA DECLARADA**: la tabla CALCULADOS de la pulmonar aparece **sólo cuando hay una
+insuficiencia pulmonar medida**. Midiendo nada más el tracto de salida del VD —diámetro y VTI— no
+sale, porque lo único que esa tabla contiene son las dos presiones. Es la regla «la tabla aparece
+SOLO cuando hay datos que la completen» aplicada a lo que esta tabla contiene, no a lo que la
+válvula tiene medido.
+
+**SI EL MÉDICO QUIERE LAS CUATRO TABLAS SIMÉTRICAS**, el cambio es de una línea: marcar la fila
+«Vol Eyectivo VD» como `calc` (`Rc` en vez de `R`), igual que MEDIR-5 hizo con la AVA aórtica. Eso
+la mueve a la tabla de abajo sin perder nada —las filas `calc` siguen viajando en la imagen
+guardada— y adapta **TC-264**, cuya condición `filaEnPantalla` afirma que esa fila está **en el
+cajón**, y el inventario de **TC-262**.
+
+---
+
+### L30-e · TAREA 4 · EL GRADIENTE VD-AD Y LA PSAP SE QUEDAN COMO FILAS — decisión del médico del 09/12
+
+La orden del lote los listaba como contenido de la tabla CALCULADOS de la tricúspide. El médico
+eligió **dejarlas donde están**, y los dos motivos son medibles:
+
+1. **La fila de la PSAP lleva el canal de nota `f[10]`** que el lote 27 construyó para decir «en
+   la app: X» cuando el informe tiene otro valor. La tabla CALCULADOS **no tiene ese canal**:
+   mudarla lo perdería, o habría que extenderlo.
+2. **Su rótulo exacto lo leen cuatro casos maduros dentro de la tabla**: TC-250, TC-908, TC-1140
+   y TC-1148 buscan «PmAD (VCI)» y «PSAP (PmAD» en `table.med-tabla`.
+
+Se le ofreció **duplicarlas** en los dos lugares y lo descartó: sería el mismo número dos veces.
+
+Así que la tabla CALCULADOS de la tricúspide trae **lo que no existía en ninguna parte**: el E/A y
+el E/e′.
+
+---
+
+### L30-f · TAREA 6 · LAS BANDAS QUE FALTAN, CON SU FUENTE EN LA APP — para que lo decida el médico
+
+**Lo que hay hoy está en `docs/mapa/l30-tricuspide-calculados.md` § 6**, tabla completa. Las
+bandas del cajón Doppler salen **sólo** de `_DOP_BANDA_DE` (13 entradas); lo que no está ahí no
+tiene banda.
+
+**De los tres THP, uno solo la tiene**: `ao.pht` → `ia_pht` **[50 – 1500] ms**. `mit.pht` está
+excluida **a propósito y medido** (la de `ia_pht` rechaza una mitral normal, 30–60 ms) y
+`tri.thpVt` no tiene ninguna. **Ni `mit.tde` ni `tri.tde` tienen banda.**
+
+**LO ÚNICO CON FUENTE EN LA APP, SIN INVENTAR UN NÚMERO** — no implementado, porque es un corte
+clínico:
+
+| magnitud del visor | banda que podría prestar | de dónde | por qué cumple la regla de la casa |
+|---|---|---|---|
+| `mit.tde` | **[40 – 500] ms** | `tde` en `DCM_RANGO` | es **exactamente el mismo campo** del informe con el que ya está emparejado por `_MED_APP_DECL` |
+| `tri.ondaE` | **[5 – 200] cm/s** | `dt_onda_e` en `CHM_RANGO` | ídem, el campo que este lote le enlazó |
+| `tri.ondaA` | **[5 – 200] cm/s** | `dt_onda_a` en `CHM_RANGO` | ídem |
+
+**PARA ESTOS TRES NO HAY NADA QUE PRESTAR**, y no se propone ningún número: `tri.tde` (`dt_tde`),
+`tri.thpVt` (`et_thp`) y `mit.pht` (`thp`) **no tienen rango** en `DCM_RANGO`, `CHM_RANGO` ni
+`LAB_XLS_RANGO_PROPIO` — verificado campo por campo.
+
+⚠️ **Y LAS SIETE FILAS NUEVAS DE LA TRICÚSPIDE NACEN SIN BANDA**, igual que las demás del cajón:
+su par entra por `_MED_APP_DECL`, que es la cuarta fuente de `_medAppCampo` y **no** da banda.
+Ponerlas en `_DOP_BANDA_DE` les daría el par **y** la banda de una sola vez, que es lo que haría
+falta para cerrar las dos primeras filas de la tabla de arriba.
+
+---
+
 ## Lote 29 (2026-12-09) — el THP por pendiente y el TDE por intervalo
 
 ### L29-a · TAREA 1 · LA RESPUESTA: el visor SÍ conoce la línea de cero, y por dos caminos

@@ -235,3 +235,21 @@ con la fila vacía desapareciendo de la otra vista en cuanto alguna tiene valor,
 **Y dos condiciones nuevas cierran los dos huecos que destaparon las mutaciones** (**L28-l**):
 TC-1151 **(D1b)**, la escena inversa con la A en Área y la B en Distancia, y TC-1156 **(A5)**, que
 llama a `_medFacVD` directo con `null`, `undefined` y la cadena vacía por los dos lados.
+
+---
+
+## ⚠️ LOTE 30 (2026-12-09) — LA REGLA DE «CADA TABLA EN SU BOTÓN» NO SE TOCÓ, Y LA TABLA CALCULADOS NO LA SIGUE
+
+`_dopVisible` y `_d2Visible` quedan **idénticos**: la pregunta sigue siendo la del botón.
+
+Lo que el lote 30 agrega vive en el **otro** nodo, `#cine-calc`, que es la tabla CALCULADOS de
+debajo de la imagen — y ésa **no** se gobierna por botón de herramienta sino por la **válvula
+abierta** y por tener datos que la completen (`_dopRender` la pinta antes de su `return`
+temprano, para que la mini tabla de FC se vea también sin ninguna válvula). Las cuatro válvulas
+pasan a tener la suya; el detalle está en `docs/mapa/l30-tricuspide-calculados.md` § 3.
+
+⚠️ **Y EL `f[6]` DE UNA FILA SIGUE SIN LECTOR EN PANTALLA PERO NO EN EL CANVAS**, que es lo que
+obligó a emitir las dos presiones pulmonares con `Rc` y no con `Lc`: la imagen que se guarda en la
+biblioteca reparte por columna y su alto sale de la más larga. Con `Lc` la pulmonar quedaba en
+ocho filas contra tres y **el denominador de TC-262 —`der > izq > 0`— salía rojo sobre un producto
+correcto**. Ver su § 3.

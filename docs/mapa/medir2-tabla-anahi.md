@@ -239,3 +239,22 @@ nombre único `ANAHI_NOMBRE`, los dos botones «Para Anahí», el cartel propio 
 bloque de Configuración, y que **nada se envía y nada se guarda**.
 
 El mapa de esa tanda es `docs/mapa/medir4a-vistas-cierre.md` § 3.
+
+---
+
+## ⚠️ LOTE 30 (2026-12-09) — LA TRICÚSPIDE GANA SIETE FILAS Y LA MITRAL UNA, Y LAS CUATRO VÁLVULAS TIENEN TABLA CALCULADOS
+
+**Los cinco dueños que hay que tocar para agregar una fila al cajón Doppler** —`_dopNuevo`,
+`_DOP_ROT`, `_DOP_HERR`, `_DOP_VEL_CMS` y `_MED_APP_DECL`, más la emisión en `_dopFilas`— y las
+ocho filas nuevas con su campo del informe y su unidad verificada están en
+`docs/mapa/l30-tricuspide-calculados.md` §§ 1 y 2.
+
+**La tabla CALCULADOS** —`_dopCalcFilas(md, D)` → `_dopCalcHTML()` → `#cine-calc`— pasa a tener
+las **cuatro** ramas: la aórtica y la mitral que ya estaban, más la **tricúspide** (E/A y E/e′,
+pedidos al dueño puro `dopTricEstado(src)`) y la **pulmonar** (PAPm y PAPd). Su § 3 explica por
+qué un calculado se emite por **dos** canales —la tabla de abajo y una fila marcada `calc` en
+`_dopFilas`— y qué se pierde si se saca de uno.
+
+**Lo que quedó AFUERA y por qué** —la EROA, el Vol-R y la FR, por PISA y por continuidad, de la
+mitral y de la tricúspide: cinco copias *inline* de la ecuación de PISA y ninguna función pura—
+está en su § 4 y en `docs/PENDIENTES.md` → **L30-a** y **L30-b**.
