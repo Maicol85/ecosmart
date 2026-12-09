@@ -5904,9 +5904,17 @@ L27-a a L27-k y L28-a a L28-i.
 
 **Sello** `v20261208-2259` · **md5** `4f392526` · **204.315** líneas · línea base `b25bc9b`
 (sello `v20261208-2020`, md5 `be25877c`, 203.907 líneas), que es a la vez `origin/main`.
-**SEIS commits** —contados con `git rev-list --count b25bc9b..HEAD`, y el commit que escribe este
-número entra en su propia cuenta—: uno por cada TAREA con código (2, 3 y 4), el de la cobertura, el
-del barrido, y el del sello y la documentación. **Sin push: lo corre Maicol.**
+**OCHO commits** —contados con `git rev-list --count b25bc9b..HEAD` AL CERRAR, y el commit que
+escribe este número entra en su propia cuenta—: uno por cada TAREA con código (2, 3 y 4), el de la
+cobertura, el del barrido, el del sello y la documentación, el del resultado de la verificación y
+este, que corrige el conteo. **Sin push: lo corre Maicol.**
+⚠️ **Y ESTE RENGLÓN DECÍA «SEIS» Y DESPUÉS «SIETE», Y LOS DOS QUEDARON FALSOS.** El primero porque
+lo escribí antes de la pasada final de la suite, así que faltaba el commit que anota su resultado;
+el segundo porque el commit que corrige el número **entra en su propia cuenta** y lo corre otra
+vez. Se cerró con un **`--amend`** sobre ese commit, que estaba **sin pushear** — que es lo que
+este repositorio ya declara como la única forma de que el número no se vuelva a correr (PANT-18 lo
+pagó igual). El número se cuenta con `git rev-list --count` **al cerrar** y se escribe en el mismo
+commit que lo mide, no de memoria.
 
 **Cinco tareas**: la **1** de investigación con **compuerta** (solo lectura), las **2, 3 y 4** con
 código y la **5** de verificación.

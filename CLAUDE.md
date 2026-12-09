@@ -3119,9 +3119,15 @@ cuatro los destapó la **suite completa** y no el A/B ni la lectura.
 **TC-551**, que **pasó** en la medición de apertura. No es un rojo nuevo ni uno que falte: es uno
 menos. Declarado en **L29-h**.
 
-**SEIS commits**, contados con `git rev-list --count b25bc9b..HEAD` al cerrar: uno por cada TAREA
-con código —**`3428512`** la 2, **`b9ea522`** la 3 y **`48849d0`** la 4—, **`1d9319a`** la
-cobertura, **`4f68f9a`** el barrido y **`97c1422`** el sello y la documentación. **Sin push.**
+**OCHO commits**, contados con `git rev-list --count b25bc9b..HEAD` al cerrar —y el que escribe
+este número **entra en su propia cuenta**—: uno por cada TAREA con código —**`3428512`** la 2,
+**`b9ea522`** la 3 y **`48849d0`** la 4—, **`1d9319a`** la cobertura, **`4f68f9a`** el barrido,
+**`97c1422`** el sello y la documentación, **`4d0ac74`** el resultado de la verificación y el
+último, que corrige el conteo. **Sin push.**
+⚠️ **ESE RENGLÓN DIJO «SEIS» Y DESPUÉS «SIETE», Y LOS DOS QUEDARON FALSOS**: el primero por
+escribirlo antes de la pasada final de la suite, y el segundo porque el commit que corrige el
+número se cuenta a sí mismo. Se cerró con un **`--amend`** sobre un commit sin pushear, que es lo
+que este archivo ya declara como la única forma de que no se vuelva a correr.
 
 **Lo declarado, en `docs/PENDIENTES.md` → L29-a a L29-i**, con **L28-a CERRADO**; el mapa y las
 nueve fichas, en `docs/mapa/l29-thp-pendiente.md`; el barrido, en `scripts/_mut_l29.py`; el
