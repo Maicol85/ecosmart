@@ -23139,6 +23139,11 @@ La orden declara **29** rojos conocidos. La medición de apertura —26 lotes, e
 Los 28 están **todos** dentro del conjunto que la orden nombra; el que no coincide es **`TC-551`**,
 que **pasó**. No es un rojo nuevo ni uno que falte: es uno menos.
 
+**Y AL CIERRE SE CONFIRMA**: la pasada final, sobre el árbol ya sellado y con el archivo de casos
+final, dio **1148/1176 con los MISMOS 28**, uno por uno — **cero rojos nuevos y cero que
+desaparecieran**. La diferencia de total (1139 → 1148) son los nueve casos nuevos, los nueve en
+verde.
+
 ### L29-i · las cuatro trampas que mis propios casos pagaron, para la próxima
 
 1. **`MouseEvent.clientX` es un `long`**, así que un punto de la **imagen** no sobrevive el viaje de

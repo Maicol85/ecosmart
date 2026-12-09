@@ -3102,6 +3102,27 @@ herramienta Doppler **antes** de abrir la válvula: cuatro casos pedían `mit` y
 THP ni para el TDE **mitrales**. Y **una fila VACÍA de los dos cajones SÍ lleva círculo**, que es la
 conducta de siempre.
 
+**LA SUITE COMPLETA: 1148/1176**, en **27** lotes y **EN SERIE**, cubriendo los **1176 casos
+distintos**, con **ningún lote cortado por tiempo** y el md5 de `index.html` **idéntico** antes y
+después (`4f392526`). **Los 28 rojos son EXACTAMENTE los 28 de la línea base, uno por uno: CERO
+rojos nuevos y cero que desaparecieran.** De ellos, **18 son del pendrive** —TC-181 a TC-197 y
+TC-1004, con `DISK_IMG` **sin montar**, así que **no prueban nada y no son cobertura**— y los 10
+restantes son TC-376, TC-406, TC-557, TC-562, TC-706, TC-899, TC-900, TC-957, TC-958 y TC-1000.
+⚠️ **LA PRIMERA PASADA DIO 32 Y LOS CUATRO DE DIFERENCIA ERAN CONSECUENCIA AUTORIZADA, ninguno un
+defecto del producto**: TC-262 (el inventario exhaustivo de filas, que gana la del TDE
+tricuspídeo), TC-1121 (los pares declarados, de 33 a 34), TC-1141 (las filas de cero decimales, de
+ocho a nueve) y TC-753, que fijaba **cuáles** eran las tres últimas secciones de tanda de este
+archivo — el mismo error que ese caso ya documenta **dos veces**, para el sello y para el md5. Los
+cuatro quedaron adaptados **sin aflojar una sola condición** y **tres quedaron más fuertes**, y los
+cuatro los destapó la **suite completa** y no el A/B ni la lectura.
+⚠️ **Y LA LÍNEA BASE TENÍA 28 ROJOS Y NO LOS 29 QUE LA ORDEN DECLARA**: el que no coincide es
+**TC-551**, que **pasó** en la medición de apertura. No es un rojo nuevo ni uno que falte: es uno
+menos. Declarado en **L29-h**.
+
+**SEIS commits**, contados con `git rev-list --count b25bc9b..HEAD` al cerrar: uno por cada TAREA
+con código —**`3428512`** la 2, **`b9ea522`** la 3 y **`48849d0`** la 4—, **`1d9319a`** la
+cobertura, **`4f68f9a`** el barrido y **`97c1422`** el sello y la documentación. **Sin push.**
+
 **Lo declarado, en `docs/PENDIENTES.md` → L29-a a L29-i**, con **L28-a CERRADO**; el mapa y las
 nueve fichas, en `docs/mapa/l29-thp-pendiente.md`; el barrido, en `scripts/_mut_l29.py`; el
 corredor de lotes, en `scripts/_lotes_l29.sh`; los parches con su guardián, en
