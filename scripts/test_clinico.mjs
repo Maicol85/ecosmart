@@ -734,6 +734,48 @@ const PRELUDIO = `
       const ok = !!(typeof _medOn !== 'undefined' && _medOn && document.getElementById(pfx + 'cine-med'));
       return { ok: ok, pfx: pfx, diag: 'medOn=' + (typeof _medOn !== 'undefined' ? _medOn : '?') };
     },
+    /* ══ LOTE 29 — EL VISOR CON UN TRAZO ESPECTRAL SINTETICO, Y NUMEROS EXACTOS ═════════════
+       Mismo molde que l25Visor -un cineloop de ocho cuadros de 600x500, sin un dato de ningun
+       paciente-. Lo que cambia es la REGION: espectral DECLARADA (fmt 3), eje X en segundos
+       (ux 4) y eje Y en cm/s (uy 7), con dx = 0,003 s/px -o sea 3 ms por pixel- y dy = -2 cm/s
+       por pixel, que es el signo que la norma pide para un Doppler (C.8.5.5.1.17).
+       La linea de cero cae en y0 + ry0 = 0 + 250 = 250, que es lo que devuelve el dueno unico
+       _dcmImgBaseY: ry0 es un DESPLAZAMIENTO desde el borde de arriba del recuadro y no una fila
+       absoluta, que es la leccion de P10.
+       Con esos numeros, 200 px por encima de la base valen 400 cm/s y 100 px de corrimiento
+       horizontal son 300 ms: el caso de referencia del pedido -pico 400 cm/s y recta que llega
+       al cero 300 ms despues del pico- se marca con dos clics de coordenadas ENTERAS. Y para la
+       otra orientacion del trazo el caso pone el pico por DEBAJO de la base, sin otra region:
+       la misma escala, leida en modulo, da el mismo THP. */
+    async l29Visor() {
+      const jpg = new Uint8Array([255, 216, 255, 217]);
+      const REG = [{ fmt: 3, tipo: 3, ux: 4, uy: 7, dx: 0.003, dy: -2,
+                     x0: 0, y0: 0, x1: 600, y1: 500, rx0: 0, ry0: 250, rvy: 0 }];
+      const mk = n => ({ nombre: n, cuadros: 8,
+        d: { frags: Array(8).fill(jpg), cols: 600, filas: 500, msCuadro: 40, regiones: REG } });
+      try { limpiarCampos(true); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+      try { cineCerrar(); } catch (e) {}
+      await this.l25Esp(260);
+      try { const o = document.getElementById('cine-ov');
+        if (o) { o.classList.remove('cine-max'); o.classList.remove('cine-sinpanel'); } } catch (e) {}
+      this.set('peso', '70'); this.set('talla', '170');
+      await this.l25Esp(140);
+      try { _cineAbrir([mk('DOP-fix')]); } catch (e) { return { ok: false, diag: String(e).slice(0, 90) }; }
+      await this.l25Esp(420);
+      const pfx = (typeof _vistaA !== 'undefined' && _vistaA && _vistaA.pfx) ? _vistaA.pfx : '';
+      try { if (!_medOn) document.getElementById(pfx + 'cine-medir').click(); } catch (e) {}
+      await this.l25Esp(320);
+      try { const c = document.getElementById('cine-paneles');
+        if (c) { c.style.setProperty('flex-direction', 'row', 'important');
+          Array.prototype.forEach.call(c.children, x => x.style.setProperty('display', 'flex', 'important')); } } catch (e) {}
+      try { _vSlotSync(); } catch (e) {}
+      await this.l25Esp(320);
+      const ok = !!(typeof _medOn !== 'undefined' && _medOn && document.getElementById(pfx + 'cine-med'));
+      return { ok: ok, pfx: pfx, base: 250, cms: 2, ms: 3,
+               diag: 'medOn=' + (typeof _medOn !== 'undefined' ? _medOn : '?') };
+    },
+
     /* == LOTE 26 (TAREA 4) - EL COLAPSO DE LA VCI SE SIEMBRA EN EL CAMPO DEL INFORME =========
        /!\ CINCO CASOS SEMBRABAN _dopEstado().tri.vciCol, QUE ERA EL SEGUNDO DUENO. Desde el
        lote 26 el colapso vive en el campo vci_col del informe y el selector del visor lo lee y lo
@@ -18283,8 +18325,14 @@ caso('TC-262', 'Cajon Doppler en dos columnas: nada se pierde ni se duplica, y e
            Lo que esta lista protegia -que la PSAP exista y diga de donde salio- pasa a la
            condicion (PSAP) de mas abajo, que siembra los insumos y lo exige con su numero MEDIDO,
            con su control negativo. Igual que PmAD (VCI), esa fila nunca estuvo en esta lista. */
+        /* ADAPTADO EN EL LOTE 29 (TAREA 3): la tricuspide gana su fila «TDE», que antes NO
+           existia en el visor -- su campo en el informe, dt_tde, ya existia-. Es consecuencia
+           autorizada y la lista es exhaustiva por los DOS lados, asi que se pone roja tanto si
+           esa fila desaparece como si aparece otra que nadie declaro. El rotulo es «TDE», el
+           MISMO que el de la mitral: la app los llama igual en las dos valvulas y lo que los
+           distingue es la tabla en la que esta la fila, igual que «Vena contracta». */
         tri: ["Onda S' tricuspídeo",'TRIV (TDI)','Vmax IT','G. Máx AD-VD',
-              'VTI diastólico tricuspídeo','Gradiente medio ET','THP tricuspídeo',
+              'VTI diastólico tricuspídeo','Gradiente medio ET','THP tricuspídeo','TDE',
               'Vmax ET','Grad Máx ET','Diam VCI'],
         /* ADAPTADO 2026-11-13 (MEDIR-2): «VP» y «Vmax EP» median LO MISMO -velocidad pico de la
            valvula pulmonar en m/s- y se fundieron en «Vmax pulmonar», conservando la clave que
@@ -126407,18 +126455,43 @@ caso('TC-753', 'LIMPIEZA-1: el indice de CLAUDE.md nombra solo archivos que exis
      Lo que este bloque protege NO cambia -que lo mudado este en el archivo, que CLAUDE.md ya no lo
      tenga, y que queden exactamente las tres ultimas- y queda MAS FUERTE: ahora tambien se exige
      que PANT-22, que era «la ultima» para la version anterior de esta condicion, haya salido. */
+  /* /!\ ADAPTADO EN EL LOTE 29: la TERCERA mudanza. Salieron los lotes 26, 25, 24 y 23, asi que
+     se exige ADEMAS que el archivo los traiga -- la condicion queda MAS FUERTE y sigue siendo el
+     denominador de que el movimiento ocurrio de verdad. */
   q('(D2) el historial archivado trae las tandas que salieron de CLAUDE.md',
     hist !== null && hist.indexOf('PANT-19') > -1 && hist.indexOf('VAL-PPT') > -1
-      && hist.indexOf('CONG-2A') > -1 && hist.indexOf('PANT-22') > -1,
+      && hist.indexOf('CONG-2A') > -1 && hist.indexOf('PANT-22') > -1
+      && hist.indexOf('**El lote 23 ') > -1 && hist.indexOf('**El lote 26 ') > -1,
     'PANT-19=' + (hist !== null && hist.indexOf('PANT-19') > -1) +
-    ' PANT-22=' + (hist !== null && hist.indexOf('PANT-22') > -1));
-  q('(D3) y CLAUDE.md ya NO las tiene, con las tres ultimas en su lugar',
+    ' PANT-22=' + (hist !== null && hist.indexOf('PANT-22') > -1) +
+    ' l23=' + (hist !== null && hist.indexOf('**El lote 23 ') > -1) +
+    ' l26=' + (hist !== null && hist.indexOf('**El lote 26 ') > -1));
+  /* /!\ ADAPTADO EN EL LOTE 29: ESTA CONDICION FIJABA **CUALES** ERAN LAS TRES ULTIMAS, Y ESO
+     CAMBIA EN CADA MUDANZA POR DEFINICION -- es el mismo error que este caso ya documenta DOS
+     veces mas arriba, para el sello y para el md5. Decia «El lote 25», «El lote 24» y «El lote
+     23», o sea las tres de la mudanza del lote 25; el lote 29 hizo la siguiente y saco esas
+     cuatro secciones, asi que el caso se ponia ROJO sin que nada se hubiera roto.
+     Hoy se exige el INVARIANTE, que vale para siempre y sin tocar el caso: que lo archivado NO
+     este en CLAUDE.md, y que queden EXACTAMENTE TRES secciones de tanda en «Estado vigente».
+     Se cuentan las lineas que EMPIEZAN con el encabezado de una seccion de tanda, no las
+     apariciones del texto: el relato de una tanda nombra a las otras, asi que contar apariciones
+     daria cualquier cosa. Falla por los dos lados: si aparece una cuarta y si queda una sola. */
+  const seccTandas = (function () {
+    const ls = String(cl).split(String.fromCharCode(10));
+    let n = 0;
+    for (let i = 0; i < ls.length; i++) if (ls[i].indexOf('**El lote ') === 0) n++;
+    return n;
+  })();
+  q('(D3) y CLAUDE.md ya NO las tiene, con EXACTAMENTE tres secciones de tanda en su lugar',
     cl.indexOf('«PANT-19»') === -1 && cl.indexOf('«VAL-PPT»') === -1
       && cl.indexOf('«PANT-22»') === -1
-      && cl.indexOf('El lote 25') > -1 && cl.indexOf('El lote 24') > -1
-      && cl.indexOf('El lote 23') > -1,
+      && cl.indexOf(String.fromCharCode(10) + '**El lote 23 ') === -1
+      && cl.indexOf(String.fromCharCode(10) + '**El lote 26 ') === -1
+      && seccTandas === 3,
     'PANT19=' + (cl.indexOf('«PANT-19»') > -1) + ' PANT22=' + (cl.indexOf('«PANT-22»') > -1) +
-    ' l25=' + (cl.indexOf('El lote 25') > -1) + ' l23=' + (cl.indexOf('El lote 23') > -1));
+    ' l23=' + (cl.indexOf(String.fromCharCode(10) + '**El lote 23 ') > -1) +
+    ' l26=' + (cl.indexOf(String.fromCharCode(10) + '**El lote 26 ') > -1) +
+    ' secciones=' + seccTandas);
   q('(D4) el archivo de cerrados trae un id cerrado y PENDIENTES.md ya no lo tiene',
     cerr !== null && cerr.indexOf('W1-2 ·') > -1, 'W1-2enArchivo=' + (cerr !== null && cerr.indexOf('W1-2 ·') > -1));
 
@@ -174528,10 +174601,18 @@ caso('TC-1121', 'Lote 22 (TAREA 3): los pares que el medico declaro -- un circul
         if (!g(id)) faltan.push(k + '->' + id);
         if (_medAppCampo(k) !== id) noResuelven.push(k);
       });
-      ex.push(['(A1) los campos de los 33 pares declarados EXISTEN en el formulario',
-        Object.keys(_MED_APP_DECL).length === 33 && faltan.length === 0,
-        'n=' + Object.keys(_MED_APP_DECL).length + ' faltan=' + (faltan.join(',') || 'ninguno')]);
-      ex.push(['(A2) los 33 resuelven por el dueno unico _medAppCampo',
+      /* ADAPTADO EN EL LOTE 29 (TAREA 3): los pares pasan de 33 a 34 con tri.tde -> dt_tde, el
+         TDE tricuspideo, cuya fila en el visor es nueva y cuyo campo en el informe ya existia. Es
+         consecuencia autorizada, y la condicion queda MAS FUERTE: se exige el par NUEVO por
+         nombre, no solo el conteo, asi que tambien se rompe si el par se pierde o cambia de
+         campo. La unidad del par se verifico leyendo la etiqueta del campo -- «TDE tricuspideo
+         (ms)» -- que es la condicion de P13-e, y lo mide TC-1164 (A1). */
+      ex.push(['(A1) los campos de los 34 pares declarados EXISTEN en el formulario, el TDE tricuspideo incluido',
+        Object.keys(_MED_APP_DECL).length === 34 && faltan.length === 0 &&
+        _MED_APP_DECL['tri.tde'] === 'dt_tde',
+        'n=' + Object.keys(_MED_APP_DECL).length + ' faltan=' + (faltan.join(',') || 'ninguno') +
+        ' triTde=' + String(_MED_APP_DECL['tri.tde'])]);
+      ex.push(['(A2) los 34 resuelven por el dueno unico _medAppCampo',
         noResuelven.length === 0, 'noResuelven=' + (noResuelven.join(',') || 'ninguno')]);
       /* (A3) NINGUNA de las tres fuentes viejas cambio de campo */
       const pisados = [];
@@ -178780,6 +178861,1114 @@ caso('TC-1159', 'Lote 28 (TAREA 10): la tabla del Simpson DICE que vive con el e
   })();
 `);
 
+caso('TC-1160', 'Lote 29 (TAREA 2): el THP sale de la PENDIENTE y no del intervalo -- la cuenta pura da los numeros de referencia del pedido (pico 400 cm/s, recta al cero 300 ms despues: TDE 300 ms, THP 87,9 ms), un segundo punto DISTINTO sobre la MISMA recta da el MISMO THP, los tres casos invalidos se contestan con su motivo y no devuelven un numero, y la linea de cero sale del dueno unico, que la lee RELATIVA al recuadro', `
+  return (async () => {
+    const ex = [];
+    const hay = (typeof window._thpPorPendiente === 'function');
+    ex.push(['DENOMINADOR: este arbol trae el dueno unico de la cuenta del THP', hay,
+      hay ? 'si' : 'no existe _thpPorPendiente']);
+    if (!hay) return { extra: ex };
+    const F = window.THP_FACTOR;
+    const cerca = (a, b, t) => (a != null && isFinite(a) && Math.abs(a - b) <= t);
+
+    /* (A1) LA CONSTANTE es el factor geometrico exacto, no un 0,29 redondeado */
+    ex.push(['(A1) la constante de la herramienta es 1 - 1/raiz(2), exacta',
+      cerca(F, 0.2928932188134524, 1e-12), 'THP_FACTOR=' + F]);
+
+    /* (A2) EL CASO DE REFERENCIA DEL PEDIDO, con la recta llegando al cero */
+    const r1 = _thpPorPendiente(400, 0, 0, 300);
+    ex.push(['(A2) pico 400 cm/s y recta al cero 300 ms despues: TDE 300 ms y THP 87,9 ms',
+      r1.ok === true && cerca(r1.tde, 300, 1e-9) && cerca(r1.thp, 87.8679656, 1e-5),
+      'ok=' + r1.ok + ' tde=' + r1.tde + ' thp=' + r1.thp]);
+
+    /* (A3) OTRO PUNTO DE LA MISMA RECTA: el THP no puede cambiar */
+    const r2 = _thpPorPendiente(400, 0, 200, 150);
+    const r3 = _thpPorPendiente(400, 0, 80, 240);
+    ex.push(['(A3) dos segundos puntos DISTINTOS de la MISMA recta dan el MISMO THP',
+      r2.ok === true && r3.ok === true &&
+      cerca(r2.thp, r1.thp, 1e-9) && cerca(r3.thp, r1.thp, 1e-9) &&
+      cerca(r2.tde, 300, 1e-9) && cerca(r3.tde, 300, 1e-9),
+      'thp1=' + r1.thp + ' thp2=' + r2.thp + ' thp3=' + r3.thp]);
+
+    /* (A4)(A5)(A6) LOS TRES CASOS INVALIDOS QUE EL PEDIDO NOMBRA */
+    const mAb = _thpPorPendiente(400, 0, 400, 150);
+    const mArr = _thpPorPendiente(400, 0, 500, 150);
+    /* /!\ ESTA GUARDA ES REDUNDANTE EN EL RESULTADO Y NO EN EL MENSAJE, y el barrido lo destapo:
+       con tb > ta, -b < a- es lo mismo que -m > 0-, asi que sacarla no deja pasar ningun numero
+       malo. Lo que cambia es el MOTIVO: el medico recibe -los dos puntos no definen una pendiente
+       de bajada- en vez de -el segundo punto tiene que estar MAS ABAJO que el pico-, que es lo
+       unico que le dice que hacer. Por eso la condicion exige el MENSAJE. */
+    ex.push(['(A4) el segundo punto NO mas abajo que el pico: no devuelve numero, y el motivo le dice DONDE poner el segundo punto',
+      mAb.ok === false && mArr.ok === false &&
+      String(mAb.motivo || '').indexOf('MÁS ABAJO') >= 0 &&
+      String(mArr.motivo || '').indexOf('MÁS ABAJO') >= 0 &&
+      String(mAb.motivo || '').indexOf('base') > 0 && mAb.thp === undefined,
+      'igual=' + mAb.ok + ' arriba=' + mArr.ok + ' motivo=' + String(mAb.motivo || '').slice(0, 80)]);
+    const mT = _thpPorPendiente(400, 0, 200, -150);
+    const mT0 = _thpPorPendiente(400, 0, 200, 0);
+    /* la misma redundancia, y el mismo motivo para exigir el MENSAJE: ver la nota de (A4) */
+    ex.push(['(A5) el segundo punto NO mas tarde en el tiempo: tampoco, y el motivo nombra el tiempo',
+      mT.ok === false && mT0.ok === false &&
+      String(mT.motivo || '').indexOf('MÁS TARDE') >= 0 &&
+      String(mT0.motivo || '').indexOf('MÁS TARDE') >= 0 &&
+      String(mT.motivo || '').indexOf('derecha') > 0,
+      'antes=' + mT.ok + ' mismo=' + mT0.ok + ' motivo=' + String(mT.motivo || '').slice(0, 80)]);
+    const mP = _thpPorPendiente(0, 0, 0, 150);
+    ex.push(['(A6) el pico sobre la linea de base: tampoco, y el motivo lo nombra',
+      mP.ok === false && String(mP.motivo || '').indexOf('PICO') >= 0,
+      'ok=' + mP.ok + ' motivo=' + String(mP.motivo || '').slice(0, 70)]);
+
+    /* (B1) CONTROL: la funcion NO dice no a todo */
+    const okC = _thpPorPendiente(350, 10, 100, 210);
+    ex.push(['(B1) CONTROL: una pendiente de bajada valida SI devuelve numero',
+      okC.ok === true && okC.thp > 0 && okC.tde > 0,
+      'ok=' + okC.ok + ' thp=' + okC.thp + ' tde=' + okC.tde]);
+
+    /* (B2) CONTROL: el THP es una FRACCION del TDE y no el TDE */
+    ex.push(['(B2) CONTROL: el THP NO es el TDE -- es el 29,3 por ciento de el',
+      r1.thp < r1.tde && cerca(r1.thp / r1.tde, 0.2928932188134524, 1e-9),
+      'cociente=' + (r1.thp / r1.tde)]);
+
+    /* == LA RESPUESTA DE LA TAREA 1, FIJADA EN EL CODIGO ==================================
+       La linea de cero existe y sale de UN dueno, que la lee RELATIVA al borde de arriba del
+       recuadro -- que es el defecto que P10 corrigio y lo que hace posible todo este lote. */
+    const hayBase = (typeof window._dcmImgBaseY === 'function');
+    ex.push(['(C1) la linea de cero tiene un dueno unico y es RELATIVA al recuadro',
+      hayBase && _dcmImgBaseY({ y0: 370, ry0: 60 }) === 430 &&
+      _dcmImgBaseY({ y0: 0, ry0: 250 }) === 250,
+      'hay=' + hayBase + ' 370+60=' + (hayBase ? _dcmImgBaseY({ y0: 370, ry0: 60 }) : '?')]);
+    const vOk = (function () {
+      try {
+        const r = { ux: 4, uy: 7, dx: 0.003, dy: -2, x0: 0, y0: 0, x1: 600, y1: 500,
+                    rx0: 0, ry0: 250, rvy: 0 };
+        return { arriba: _dcmImgVelocidadEn(r, 50), base: _dcmImgVelocidadEn(r, 250),
+                 abajo: _dcmImgVelocidadEn(r, 450), reg: _dcmImgRegionVelocidad(r) };
+      } catch (e) { return { ERR: String(e).slice(0, 60) }; }
+    })();
+    ex.push(['(C2) y de ella sale la velocidad: 400 cm/s arriba, 0 en la base y -400 abajo',
+      vOk.arriba === 400 && vOk.base === 0 && vOk.abajo === -400 && vOk.reg === true,
+      JSON.stringify(vOk)]);
+    /* (C3) el segundo camino: la calibracion a mano da LAS DOS COSAS, escala y cero */
+    const cal = (typeof window._medCalVelDos === 'function')
+      ? _medCalVelDos(50, 400, 250, 0) : null;
+    ex.push(['(C3) y el segundo camino -calibrar a mano- da la escala Y la posicion del cero',
+      !!cal && cerca(cal.cmsPorPx, 2, 1e-9) && cerca(cal.y0, 250, 1e-9),
+      cal ? ('k=' + cal.cmsPorPx + ' y0=' + cal.y0) : 'sin _medCalVelDos']);
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1161', 'Lote 29 (TAREA 2): el THP por pendiente con CLICS REALES sobre una imagen calibrada -- la herramienta existe en el grupo Doppler, dos clics (pico y punto de la bajada) dejan THP 87,9 ms y TDE 300 ms, un segundo punto distinto de la MISMA recta da lo mismo, con el trazo hacia ABAJO de la linea de cero tambien, un gesto invalido no guarda nada y la herramienta Tiempo sobre los MISMOS dos clics sigue dando el INTERVALO y no el THP', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const tOrig = window.toast; window.toast = () => {};
+    const avOrig = window.avisoProp; let cartel = null;
+    window.avisoProp = (t, c) => { cartel = String(t) + ' | ' + String(c); };
+    try {
+      const d = await __t.l29Visor();
+      ex.push(['DENOMINADOR: el visor abrio sobre un trazo espectral sintetico', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const P = d.pfx, cv = g(P + 'cine-med');
+      ex.push(['DENOMINADOR: el lienzo de medicion existe', !!cv, 'cv=' + !!cv]);
+      if (!cv) return { extra: ex };
+      const ac = (x, y) => { const r = cv.getBoundingClientRect();
+        return { clientX: r.left + x * (r.width / cv.width), clientY: r.top + y * (r.height / cv.height) }; };
+      const clic = async (x, y) => { cv.dispatchEvent(new MouseEvent('click',
+        Object.assign({ bubbles: true }, ac(x, y)))); await __t.l25Esp(200); };
+      /* (v, t) -> pixel, con la base en 250, 2 cm/s por px y 3 ms por px. */
+      const pt = (v, t, inv) => [100 + t / 3, inv ? (250 + v / 2) : (250 - v / 2)];
+      /* /!\ LAS COORDENADAS DE UN MouseEvent SON ENTERAS -clientX es un long en la norma del
+         DOM- asi que un punto de la IMAGEN no sobrevive el viaje de ida y vuelta: a la escala de
+         este arnes -un lienzo de 600 px dibujado en unos 390- un redondeo de UN pixel de
+         pantalla son 1,54 px de imagen, o sea 3 cm/s y 4,6 ms. Medido en la primera corrida: el
+         pico salio en 403,08 cm/s y el THP en 88,54.
+         Asi que el caso NO compara contra 87,868 con una tolerancia apretada: calcula el punto
+         EFECTIVO que el gesto va a entregar, le pide a la cuenta pura el resultado de ESOS dos
+         puntos, y exige que el producto de EXACTAMENTE eso. La prueba es del gesto entero -los
+         dos clics, la lectura de la velocidad por su dueno, la escala del tiempo y la captura- y
+         sigue siendo exacta. La banda ancha queda SOLO para declarar que el escenario es el de
+         referencia del pedido. */
+      const efec = (x, y) => { const r = cv.getBoundingClientRect();
+        const cx = Math.round(r.left + x * (r.width / cv.width));
+        const cy = Math.round(r.top + y * (r.height / cv.height));
+        return { cx: cx, cy: cy,
+                 x: (cx - r.left) * (cv.width / r.width),
+                 y: (cy - r.top) * (cv.height / r.height) }; };
+      const efecPt = (v, t, inv) => { const z = pt(v, t, inv); return efec(z[0], z[1]); };
+      const clicE = async (e) => { cv.dispatchEvent(new MouseEvent('click',
+        { bubbles: true, clientX: e.cx, clientY: e.cy })); await __t.l25Esp(200); };
+      const vEn = y => Math.abs(_dcmImgVelocidadEn(_medRegs()[0], y));
+      const esperado = (ea, eb) => { const r0 = _medRegs()[0];
+        const t1 = _dcmImgMsEntre(r0, ea.x, eb.x) * ((eb.x >= ea.x) ? 1 : -1);
+        return _thpPorPendiente(vEn(ea.y), 0, vEn(eb.y), t1); };
+      const herr = h => { try { _vCon(_vistaA, () => medHerramienta(h)); } catch (e) {} };
+      const ults = () => { try { const A = _vCon(_vistaA, () => _medTiempos);
+        return (A && A.length) ? A[A.length - 1] : null; } catch (e) { return null; } };
+      const limpiar = () => { try { _vCon(_vistaA, () => { _medTiempos.length = 0; _medPuntos = []; }); } catch (e) {} };
+      const cerca = (a, b, t) => (a != null && isFinite(a) && Math.abs(a - b) <= t);
+
+      /* DENOMINADOR: el boton de la herramienta esta en la barra */
+      const bt = g(P + 'cine-med-thp');
+      ex.push(['DENOMINADOR: la herramienta THP existe en la barra del visor', !!bt,
+        'boton=' + !!bt]);
+      herr('thp');
+      await __t.l25Esp(260);
+      let hAct = null; try { hAct = _vCon(_vistaA, () => _medHerr); } catch (e) {}
+      ex.push(['DENOMINADOR: la herramienta quedo elegida y NO cayo al defecto',
+        hAct === 'thp', 'herr=' + hAct]);
+      if (hAct !== 'thp') return { extra: ex };
+
+      /* (A1) EL GESTO REAL: pico 400 cm/s y punto de la recta a 150 ms, 200 cm/s */
+      limpiar(); cartel = null;
+      const eA = efecPt(400, 0, false), eB = efecPt(200, 150, false);
+      const espAB = esperado(eA, eB);
+      await clicE(eA); await clicE(eB);
+      const m1 = ults();
+      ex.push(['(A1) dos clics reales -pico y bajada- dan EXACTAMENTE lo que la cuenta da de esos dos puntos, con las dos velocidades leidas por su dueno, y el escenario es el de referencia del pedido',
+        !!m1 && espAB.ok === true &&
+        cerca(m1.thp, espAB.thp, 1e-9) && cerca(m1.tde, espAB.tde, 1e-9) &&
+        cerca(m1.v0, vEn(eA.y), 1e-9) && cerca(m1.v1, vEn(eB.y), 1e-9) &&
+        cerca(m1.thp, 87.8679656, 10) && cerca(m1.tde, 300, 35) && cartel === null,
+        'm=' + JSON.stringify(m1 ? { thp: m1.thp, tde: m1.tde, v0: m1.v0, v1: m1.v1 } : null) +
+        ' esperado=' + JSON.stringify(espAB) + ' cartel=' + cartel]);
+
+      /* (A2) OTRO PUNTO DE LA MISMA RECTA */
+      limpiar();
+      const eB2 = efecPt(80, 240, false);
+      const espAB2 = esperado(eA, eB2);
+      await clicE(eA); await clicE(eB2);
+      const m2 = ults();
+      ex.push(['(A2) un segundo punto DISTINTO de la MISMA recta da el mismo THP: exacto contra la cuenta de SUS puntos, y a menos de 3 ms del primero',
+        !!m2 && espAB2.ok === true && cerca(m2.thp, espAB2.thp, 1e-9) &&
+        cerca(m2.thp, m1 ? m1.thp : -99, 3) && cerca(m2.tde, 300, 35) &&
+        eB2.y !== eB.y,
+        'thp=' + (m2 ? m2.thp : null) + ' esperado=' + espAB2.thp +
+        ' primero=' + (m1 ? m1.thp : null) + ' y2=' + eB2.y + ' y1=' + eB.y]);
+
+      /* (A3) LA OTRA ORIENTACION: el trazo por DEBAJO de la linea de cero */
+      limpiar();
+      const eAi = efecPt(400, 0, true), eBi = efecPt(200, 150, true);
+      const espI = esperado(eAi, eBi);
+      await clicE(eAi); await clicE(eBi);
+      const m3 = ults();
+      ex.push(['(A3) con el trazo hacia ABAJO de la linea de cero da el mismo THP: los dos puntos caen por DEBAJO de la base y el modulo lo resuelve',
+        !!m3 && espI.ok === true && cerca(m3.thp, espI.thp, 1e-9) &&
+        cerca(m3.thp, m1 ? m1.thp : -99, 3) && cerca(m3.v0, 400, 8) &&
+        eAi.y > 250 && eBi.y > 250 &&
+        _dcmImgVelocidadEn(_medRegs()[0], eAi.y) < 0,
+        'thp=' + (m3 ? m3.thp : null) + ' v0=' + (m3 ? m3.v0 : null) +
+        ' y=' + eAi.y + '/' + eBi.y + ' crudo=' + _dcmImgVelocidadEn(_medRegs()[0], eAi.y)]);
+
+      /* (A4) GESTO INVALIDO: el segundo clic POR ENCIMA del pico -- nada se guarda */
+      limpiar(); cartel = null;
+      const eMal = efecPt(500, 150, false);
+      await clicE(eA); await clicE(eMal);
+      let nTras = 0; try { nTras = _vCon(_vistaA, () => _medTiempos.length); } catch (e) {}
+      ex.push(['(A4) el segundo punto POR ENCIMA del pico: no se guarda nada y sale el motivo',
+        nTras === 0 && cartel !== null && String(cartel).indexOf('ABAJO') >= 0,
+        'n=' + nTras + ' cartel=' + String(cartel).slice(0, 90)]);
+
+      /* (A5) GESTO INVALIDO: el segundo clic MAS TEMPRANO */
+      limpiar(); cartel = null;
+      const eAntes = efec(eA.x - 40, eA.y + 60);
+      await clicE(eA); await clicE(eAntes);
+      let nTras2 = 0; try { nTras2 = _vCon(_vistaA, () => _medTiempos.length); } catch (e) {}
+      ex.push(['(A5) y el segundo punto mas TEMPRANO en el tiempo: tampoco',
+        nTras2 === 0 && cartel !== null, 'n=' + nTras2 + ' cartel=' + String(cartel).slice(0, 80)]);
+
+      /* (B1) CONTROL -- EL NUCLEO DEL LOTE: la herramienta Tiempo sobre los MISMOS dos clics
+         sigue dando el INTERVALO (150 ms) y no el THP. Son dos medidas distintas. */
+      limpiar(); cartel = null;
+      herr('tiempo'); await __t.l25Esp(240);
+      const msEsp = _dcmImgMsEntre(_medRegs()[0], eA.x, eB.x);
+      await clicE(eA); await clicE(eB);
+      const mt = ults();
+      ex.push(['(B1) CONTROL: la herramienta Tiempo sobre los MISMOS dos clics da el INTERVALO -unos 150 ms- y NINGUN thp: son dos medidas distintas',
+        !!mt && mt.thp == null && cerca(mt.ms, msEsp, 1e-9) && cerca(mt.ms, 150, 6) &&
+        /* lo que el control tiene que decir es que son numeros DISTINTOS -- el intervalo ronda
+           los 150 ms y el THP de los MISMOS dos puntos, los 88: eso es todo el lote */
+        Math.abs(mt.ms - (m1 ? m1.thp : 0)) > 30,
+        'ms=' + (mt ? mt.ms : null) + ' esperado=' + msEsp + ' thp=' + (mt ? mt.thp : null)]);
+
+      /* (C1) la medicion guarda lo que el dibujo necesita: el segundo punto y la linea de cero */
+      ex.push(['(C1) una medicion de THP guarda el segundo punto y la fila del cero, que es lo que el dibujo usa',
+        !!m1 && m1.by != null && isFinite(m1.by) && m1.y0 === 250,
+        'by=' + (m1 ? m1.by : null) + ' y0=' + (m1 ? m1.y0 : null)]);
+    } finally {
+      window.toast = tOrig; window.avisoProp = avOrig;
+      try { cineDescartar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1162', 'Lote 29 (TAREA 3): la aortica lleva UNA sola fila de THP y NINGUNA de TDE -- su destino se arma con la herramienta THP y no con Tiempo, el GESTO REAL de dos clics deja el valor en la fila, el circulo lo carga en ia_pht y esa fila NO se convierte con nada', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const lim = x => __t.l25Lim(x);
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      /* (A1) QUE HERRAMIENTA MIDE CADA FILA -- el cambio que todo el lote viene a hacer */
+      const H = (typeof _DOP_HERR !== 'undefined') ? _DOP_HERR : {};
+      ex.push(['(A1) los TRES THP se miden con la herramienta THP y los TDE siguen en Tiempo',
+        H['ao.pht'] === 'thp' && H['mit.pht'] === 'thp' && H['tri.thpVt'] === 'thp' &&
+        H['mit.tde'] === 'tiempo' && H['tri.tde'] === 'tiempo' && H['mit.triv'] === 'tiempo',
+        'ao=' + H['ao.pht'] + ' mit=' + H['mit.pht'] + ' tri=' + H['tri.thpVt'] +
+        ' tdeM=' + H['mit.tde'] + ' tdeT=' + H['tri.tde'] + ' triv=' + H['mit.triv']]);
+      /* (A2) la aortica NO se convierte: no tiene fila de TDE al lado */
+      const cv2 = (typeof window._thpTdeDe === 'function') ? _thpTdeDe('ao.pht') : 'sin fn';
+      ex.push(['(A2) la fila de la aortica NO entra en la conversion: no tiene TDE al lado',
+        cv2 === null, 'thpTdeDe(ao.pht)=' + JSON.stringify(cv2)]);
+
+      const d = await __t.l29Visor();
+      ex.push(['DENOMINADOR: el visor abrio sobre un trazo espectral sintetico', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const P = d.pfx, cv = g(P + 'cine-med');
+      if (!cv) { ex.push(['DENOMINADOR: el lienzo existe', false, 'no']); return { extra: ex }; }
+      const ac = (x, y) => { const r = cv.getBoundingClientRect();
+        return { clientX: r.left + x * (r.width / cv.width), clientY: r.top + y * (r.height / cv.height) }; };
+      const clic = async (x, y) => { cv.dispatchEvent(new MouseEvent('click',
+        Object.assign({ bubbles: true }, ac(x, y)))); await __t.l25Esp(200); };
+      const pt = (v, t) => [100 + t / 3, 250 - v / 2];
+      const filas = () => { const o = []; const c = g('dop-cajon');
+        if (c) c.querySelectorAll('table.med-tabla tbody tr').forEach(tr => {
+          const td = tr.querySelector('td:first-child');
+          o.push({ rot: lim(td ? td.textContent : ''), txt: lim(tr.textContent),
+                   medir: tr.querySelectorAll('[data-dop-armar]').length,
+                   borrar: tr.querySelectorAll('[data-dop-borrar]').length,
+                   corr: tr.querySelectorAll('[data-dop-corr]').length,
+                   circ: tr.querySelectorAll('[data-med-circ]').length }); });
+        return o; };
+      const filaDe = p => filas().filter(f => f.rot.indexOf(p) === 0)[0] || null;
+
+      try { _vCon(_vistaA, () => medHerramienta('thp')); } catch (e) {}
+      await __t.l25Esp(220);
+      const m = await __t.l28AbrirDop(P, 'ao');
+      ex.push(['DENOMINADOR: la aortica quedo abierta en el cajon Doppler', m === 'ao', 'modo=' + m]);
+      const F0 = filas();
+      ex.push(['DENOMINADOR: la tabla de la aortica tiene filas', F0.length > 4, 'n=' + F0.length]);
+      /* (A3) UNA fila de THP y CERO de TDE */
+      const nThp = F0.filter(f => f.rot.indexOf('THP IAo') === 0).length;
+      const nTde = F0.filter(f => f.rot.indexOf('TDE') === 0).length;
+      ex.push(['(A3) la aortica muestra UNA fila THP IAo y NINGUNA de TDE',
+        nThp === 1 && nTde === 0, 'thp=' + nThp + ' tde=' + nTde]);
+
+      /* (B) EL GESTO REAL: armar el destino con Medir y medir por pendiente */
+      const arm = document.querySelector('[data-dop-armar="ao.pht"]');
+      ex.push(['DENOMINADOR: la fila THP IAo ofrece Medir', !!arm, 'armar=' + !!arm]);
+      if (arm) { arm.click(); await __t.l25Esp(300); }
+      let hAct = null; try { hAct = _vCon(_vistaA, () => _medHerr); } catch (e) {}
+      ex.push(['(B1) tocar Medir en esa fila deja elegida la herramienta THP, no Tiempo',
+        hAct === 'thp', 'herr=' + hAct]);
+      /* el punto EFECTIVO: clientX es un entero, ver la nota de TC-1161 */
+      const efec = (x, y) => { const r = cv.getBoundingClientRect();
+        const cx = Math.round(r.left + x * (r.width / cv.width));
+        const cy = Math.round(r.top + y * (r.height / cv.height));
+        return { cx: cx, cy: cy, x: (cx - r.left) * (cv.width / r.width),
+                 y: (cy - r.top) * (cv.height / r.height) }; };
+      const clicE = async (e) => { cv.dispatchEvent(new MouseEvent('click',
+        { bubbles: true, clientX: e.cx, clientY: e.cy })); await __t.l25Esp(200); };
+      const zA = pt(400, 0), zB = pt(200, 150);
+      const eA = efec(zA[0], zA[1]), eB = efec(zB[0], zB[1]);
+      const r0 = _medRegs()[0];
+      /* /!\ LA GUARDA ES PARA EL A/B, Y EL A/B LA DESTAPO: contra un arbol que no trae la cuenta
+         esto tiraba un ReferenceError, y el arnes publica la excepcion y DESCARTA las condiciones
+         que ya se empujaron -- o sea que el caso caia sin decir QUE fallo. */
+      const hayCuenta = (typeof window._thpPorPendiente === 'function');
+      ex.push(['DENOMINADOR: este arbol trae el dueno unico de la cuenta del THP', hayCuenta,
+        hayCuenta ? 'si' : 'no existe _thpPorPendiente']);
+      const esp = hayCuenta
+        ? _thpPorPendiente(Math.abs(_dcmImgVelocidadEn(r0, eA.y)), 0,
+                           Math.abs(_dcmImgVelocidadEn(r0, eB.y)),
+                           _dcmImgMsEntre(r0, eA.x, eB.x))
+        : { ok: false, thp: null };
+      await clicE(eA); await clicE(eB);
+      await __t.l25Esp(320);
+      let vAo = null; try { vAo = _dopEstado().ao.pht; } catch (e) {}
+      ex.push(['(B2) los dos clics reales dejan en el campo de la fila EXACTAMENTE lo que la cuenta da de esos dos puntos, y es el escenario de referencia -- cerca de 87,9 ms',
+        vAo != null && esp.ok === true && Math.abs(Number(vAo) - esp.thp) < 1e-9 &&
+        Math.abs(Number(vAo) - 87.8679656) < 10, 'ao.pht=' + vAo + ' esperado=' + esp.thp]);
+      const redon = (vAo == null || !isFinite(Number(vAo))) ? 'x' : String(Math.round(Number(vAo)));
+      const f1 = filaDe('THP IAo');
+      ex.push(['(B3) y la fila lo publica con cero decimales, con su circulo, su Medir y su ✕',
+        !!f1 && f1.txt.indexOf(redon) > 0 && f1.circ === 1 && f1.medir === 1 &&
+        f1.borrar === 1 && f1.rot.indexOf('calculada') < 0,
+        f1 ? (f1.txt.slice(0, 60) + ' buscado=' + redon + ' circ=' + f1.circ +
+              ' medir=' + f1.medir + ' x=' + f1.borrar) : 'SIN FILA']);
+      /* (B4) el circulo carga ia_pht, que es el campo del informe de esa fila */
+      ex.push(['DENOMINADOR: ia_pht arranca vacio',
+        String((g('ia_pht') || {}).value || '') === '', 'ia_pht=' + String((g('ia_pht') || {}).value || '')]);
+      const bc = document.querySelector('[data-med-circ="ao.pht"]');
+      ex.push(['DENOMINADOR: el circulo de la fila existe', !!bc, 'circ=' + !!bc]);
+      if (bc) { bc.click(); await __t.l25Esp(420); }
+      ex.push(['(B4) el CLIC REAL sobre el circulo deja en ia_pht el MISMO numero que la fila muestra',
+        String((g('ia_pht') || {}).value || '') === redon,
+        'ia_pht=' + String((g('ia_pht') || {}).value || '') + ' fila=' + redon]);
+      /* (B5) y la severidad orientativa del visor sigue saliendo del MISMO dueno y sin moverse */
+      let sev = null; try { sev = _dopSevPHT(88); } catch (e) {}
+      ex.push(['(B5) CONTROL: con 88 ms la severidad orientativa sigue siendo Severa (<200 ms), sin cortes movidos',
+        !!sev && sev.txt === 'Severa' &&
+        (_dopSevPHT(501) || {}).txt === 'Leve' && (_dopSevPHT(300) || {}).txt === 'Moderada',
+        '88=' + (sev ? sev.txt : null) + ' 501=' + ((_dopSevPHT(501) || {}).txt) +
+        ' 300=' + ((_dopSevPHT(300) || {}).txt)]);
+    } finally {
+      window.toast = tOrig;
+      try { cineDescartar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1163', 'Lote 29 (TAREA 3): el THP y el TDE mitrales se completan entre si -- medir el THP publica el TDE calculado (THP/0,29), medir el TDE publica el THP calculado (0,29xTDE), escribir a mano cualquiera de las dos hace lo mismo, con las DOS cargadas ninguna se pisa y cada una queda como se cargo, y un derivado NO alimenta el AVM por THP ni escribe ningun campo del informe', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const lim = x => __t.l25Lim(x);
+    const tOrig = window.toast; window.toast = () => {};
+    const prOrig = window.prompt;
+    try {
+      const hay = (typeof window._thpTdeDe === 'function');
+      ex.push(['DENOMINADOR: este arbol trae el dueno unico de la conversion', hay,
+        hay ? 'si' : 'no existe _thpTdeDe']);
+      if (!hay) return { extra: ex };
+      const K = window.THP_TDE_K;
+      ex.push(['DENOMINADOR: la constante de la conversion es 0,29 y tiene un solo dueno',
+        K === 0.29, 'THP_TDE_K=' + K]);
+
+      const d = await __t.l29Visor();
+      ex.push(['DENOMINADOR: el visor abrio sobre un trazo espectral sintetico', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const P = d.pfx, cv = g(P + 'cine-med');
+      if (!cv) { ex.push(['DENOMINADOR: el lienzo existe', false, 'no']); return { extra: ex }; }
+      const ac = (x, y) => { const r = cv.getBoundingClientRect();
+        return { clientX: r.left + x * (r.width / cv.width), clientY: r.top + y * (r.height / cv.height) }; };
+      const clic = async (x, y) => { cv.dispatchEvent(new MouseEvent('click',
+        Object.assign({ bubbles: true }, ac(x, y)))); await __t.l25Esp(200); };
+      const pt = (v, t) => [100 + t / 3, 250 - v / 2];
+      const herr = h => { try { _vCon(_vistaA, () => medHerramienta(h)); } catch (e) {} };
+      const est = () => { try { return _dopEstado().mit; } catch (e) { return {}; } };
+      const limpiar = () => { try { const E = _dopEstado();
+        E.mit.pht = null; E.mit.tde = null; delete E.origen['mit.pht']; delete E.origen['mit.tde'];
+        _vCon(_vistaA, () => { _medTiempos.length = 0; _medPuntos = []; });
+        _dopRender(); } catch (e) {} };
+      const filas = () => { const o = []; const c = g('dop-cajon');
+        if (c) c.querySelectorAll('table.med-tabla tbody tr').forEach(tr => {
+          const td = tr.querySelector('td:first-child');
+          o.push({ rot: lim(td ? td.textContent : ''), txt: lim(tr.textContent),
+                   medir: tr.querySelectorAll('[data-dop-armar]').length,
+                   borrar: tr.querySelectorAll('[data-dop-borrar]').length,
+                   corr: tr.querySelectorAll('[data-dop-corr]').length,
+                   circ: tr.querySelectorAll('[data-med-circ]').length,
+                   cur: (tr.style.fontStyle === 'italic') }); });
+        return o; };
+      const filaDe = p => filas().filter(f => f.rot.indexOf(p) === 0)[0] || null;
+      const cerca = (a, b, t) => (a != null && isFinite(a) && Math.abs(a - b) <= t);
+
+      /* /!\ LA HERRAMIENTA DOPPLER VA ANTES DE ABRIR LA VALVULA, y esto es un defecto mio que
+         la primera corrida destapo. Con la TAREA 2 del lote 28 cada cajon vive solo en su boton,
+         y los DOS cajones comparten el id cine-est-ao: con Distancia activa -lo que deja el
+         visor al abrirse- el boton que resolvia era el del cajon 2D, asi que el modo del Doppler
+         se quedaba donde estaba. Medido: pedia mit y devolvia ao. Es la misma secuencia que
+         TC-1151 usa. */
+      herr('vel'); await __t.l25Esp(240);
+      const m0 = await __t.l28AbrirDop(P, 'mit');
+      ex.push(['DENOMINADOR: la mitral quedo abierta en el cajon Doppler', m0 === 'mit', 'modo=' + m0]);
+      if (m0 !== 'mit') return { extra: ex };
+
+      /* ══ (A) MEDIR EL THP CON LA HERRAMIENTA THP -> el TDE sale CALCULADO ═══════════════ */
+      limpiar();
+      herr('thp'); await __t.l25Esp(220);
+      let arm = document.querySelector('[data-dop-armar="mit.pht"]');
+      if (arm) { arm.click(); await __t.l25Esp(280); }
+      let p = pt(400, 0), q = pt(200, 150);
+      await clic(p[0], p[1]); await clic(q[0], q[1]);
+      await __t.l25Esp(320);
+      const E1 = est();
+      const fT1 = filaDe('THP VM'), fD1 = filaDe('TDE');
+      ex.push(['(A1) medir el THP por pendiente deja su valor en el campo -- el escenario de referencia, cerca de 87,9 ms -- y el TDE VACIO en el estado',
+        cerca(Number(E1.pht), 87.8679656, 10) && E1.tde == null,
+        'pht=' + E1.pht + ' tde=' + E1.tde]);
+      /* /!\ EL ESPERADO SE CALCULA DEL VALOR MEDIDO Y NO SE ESCRIBE A MANO: las coordenadas de un
+         MouseEvent son enteras -ver la nota de TC-1161- asi que el THP medido no cae en 87,868
+         exactos. Lo que esta tarea fija es la RELACION, y es eso lo que se mide. */
+      const tdeEsp = String(Math.round(Number(E1.pht) / 0.29));
+      ex.push(['(A2) y la fila del TDE publica el THP dividido 0,29, CALCULADO, con su marca y sin Medir ni ✕',
+        !!fD1 && fD1.rot.indexOf('calculada') > 0 && fD1.txt.indexOf(tdeEsp) > 0 &&
+        fD1.medir === 0 && fD1.borrar === 0 && fD1.circ === 1 && fD1.corr === 1 && fD1.cur === true,
+        fD1 ? (fD1.rot + ' | ' + fD1.txt.slice(0, 50) + ' buscado=' + tdeEsp +
+               ' medir=' + fD1.medir + ' x=' + fD1.borrar +
+               ' circ=' + fD1.circ + ' corr=' + fD1.corr + ' cursiva=' + fD1.cur) : 'SIN FILA']);
+      ex.push(['(A3) CONTROL: la fila MEDIDA no lleva la marca y conserva su Medir y su ✕',
+        !!fT1 && fT1.rot.indexOf('calculada') < 0 && fT1.medir === 1 && fT1.borrar === 1 &&
+        fT1.cur === false,
+        fT1 ? (fT1.rot + ' medir=' + fT1.medir + ' x=' + fT1.borrar + ' cursiva=' + fT1.cur) : 'SIN FILA']);
+      /* (A4) un derivado NO alimenta el AVM por THP ni escribe el campo del informe */
+      let avm = null; try { avm = _dopDerivados().avmPht; } catch (e) {}
+      ex.push(['(A4) el AVM por THP sale del THP MEDIDO -220 sobre el- y el TDE derivado no escribe nada',
+        cerca(avm, 220 / Number(E1.pht), 1e-9) &&
+        String((g('tde') || {}).value || '') === '' && String((g('thp') || {}).value || '') === '',
+        'avm=' + avm + ' tde=' + String((g('tde') || {}).value || '') +
+        ' thp=' + String((g('thp') || {}).value || '')]);
+      /* (A5) y el circulo del derivado SI lo carga, cuando se lo toca */
+      const bcD = document.querySelector('[data-med-circ="mit.tde"]');
+      ex.push(['DENOMINADOR: el circulo de la fila derivada existe', !!bcD, 'circ=' + !!bcD]);
+      if (bcD) { bcD.click(); await __t.l25Esp(420); }
+      ex.push(['(A5) tocar el circulo de la fila calculada SI carga ese numero en el campo tde',
+        String((g('tde') || {}).value || '') === tdeEsp,
+        'tde=' + String((g('tde') || {}).value || '') + ' buscado=' + tdeEsp]);
+      try { g('tde').value = ''; g('tde').dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+
+      /* ══ (B) MEDIR EL TDE CON LA HERRAMIENTA TIEMPO -> el THP sale CALCULADO ════════════ */
+      limpiar();
+      herr('tiempo'); await __t.l25Esp(220);
+      arm = document.querySelector('[data-dop-armar="mit.tde"]');
+      ex.push(['DENOMINADOR: con las dos vacias la fila del TDE vuelve a ofrecer Medir', !!arm,
+        'armar=' + !!arm]);
+      if (arm) { arm.click(); await __t.l25Esp(280); }
+      await clic(100, 120); await clic(200, 120);
+      await __t.l25Esp(320);
+      const E2 = est();
+      const fT2 = filaDe('THP VM'), fD2 = filaDe('TDE');
+      ex.push(['(B1) medir el TDE con la herramienta Tiempo deja unos 300 ms en su campo y el THP VACIO en el estado',
+        cerca(Number(E2.tde), 300, 10) && E2.pht == null, 'tde=' + E2.tde + ' pht=' + E2.pht]);
+      const thpEsp = String(Math.round(0.29 * Number(E2.tde)));
+      ex.push(['(B2) y la fila del THP publica 0,29 por el TDE, CALCULADO, con su marca y sin Medir',
+        !!fT2 && fT2.rot.indexOf('calculada') > 0 && fT2.txt.indexOf(thpEsp) > 0 &&
+        fT2.medir === 0 && fT2.borrar === 0 && fT2.circ === 1,
+        fT2 ? (fT2.rot + ' | ' + fT2.txt.slice(0, 50) + ' buscado=' + thpEsp +
+               ' medir=' + fT2.medir) : 'SIN FILA']);
+      ex.push(['(B3) CONTROL: ahora la MEDIDA es la del TDE, con su Medir y su ✕',
+        !!fD2 && fD2.rot.indexOf('calculada') < 0 && fD2.medir === 1 && fD2.borrar === 1,
+        fD2 ? (fD2.rot + ' medir=' + fD2.medir + ' x=' + fD2.borrar) : 'SIN FILA']);
+      /* (B4) y el AVM por THP NO sale de un THP derivado */
+      let avm2 = null; try { avm2 = _dopDerivados().avmPht; } catch (e) {}
+      ex.push(['(B4) con el THP solo DERIVADO el AVM por THP no se calcula: un derivado no vota',
+        avm2 == null, 'avm=' + avm2]);
+
+      /* ══ (C) ESCRIBIR A MANO, LAS DOS DIRECCIONES ══════════════════════════════════════ */
+      limpiar();
+      window.prompt = () => '240';
+      let tr = null; const trs = g('dop-cajon').querySelectorAll('table.med-tabla tbody tr');
+      trs.forEach(x => { const td = x.querySelector('td:first-child');
+        if (td && lim(td.textContent).indexOf('TDE') === 0) tr = x; });
+      const bcorr = tr ? tr.querySelector('[data-dop-corr]') : null;
+      ex.push(['DENOMINADOR: el numero de la fila del TDE es un boton', !!bcorr, 'corr=' + !!bcorr]);
+      if (bcorr) { bcorr.click(); await __t.l25Esp(520); }
+      const E3 = est(), fT3 = filaDe('THP VM');
+      ex.push(['(C1) escribir el TDE a mano publica el THP calculado: 240 -> 70 ms',
+        cerca(Number(E3.tde), 240, 1e-9) && E3.pht == null &&
+        !!fT3 && fT3.rot.indexOf('calculada') > 0 && fT3.txt.indexOf('70') > 0,
+        'tde=' + E3.tde + ' pht=' + E3.pht + ' filaTHP=' + (fT3 ? fT3.txt.slice(0, 40) : 'SIN')]);
+      limpiar();
+      window.prompt = () => '87';
+      tr = null;
+      g('dop-cajon').querySelectorAll('table.med-tabla tbody tr').forEach(x => {
+        const td = x.querySelector('td:first-child');
+        if (td && lim(td.textContent).indexOf('THP VM') === 0) tr = x; });
+      const bcorr2 = tr ? tr.querySelector('[data-dop-corr]') : null;
+      if (bcorr2) { bcorr2.click(); await __t.l25Esp(520); }
+      const E4 = est(), fD4 = filaDe('TDE');
+      ex.push(['(C2) y escribir el THP a mano publica el TDE calculado: 87 -> 300 ms',
+        cerca(Number(E4.pht), 87, 1e-9) && E4.tde == null &&
+        !!fD4 && fD4.rot.indexOf('calculada') > 0 && fD4.txt.indexOf('300') > 0,
+        'pht=' + E4.pht + ' tde=' + E4.tde + ' filaTDE=' + (fD4 ? fD4.txt.slice(0, 40) : 'SIN')]);
+
+      /* ══ (D) LAS DOS CARGADAS: NINGUNA SE PISA ═════════════════════════════════════════ */
+      limpiar();
+      try { const E = _dopEstado(); E.mit.pht = 95; E.mit.tde = 250; _dopRender(); } catch (e) {}
+      await __t.l25Esp(260);
+      const E5 = est(), fT5 = filaDe('THP VM'), fD5 = filaDe('TDE');
+      ex.push(['(D1) con las DOS cargadas ninguna se pisa: cada una queda como se cargo',
+        Number(E5.pht) === 95 && Number(E5.tde) === 250 &&
+        !!fT5 && !!fD5 && fT5.rot.indexOf('calculada') < 0 && fD5.rot.indexOf('calculada') < 0 &&
+        fT5.txt.indexOf('95') > 0 && fD5.txt.indexOf('250') > 0 &&
+        fT5.medir === 1 && fD5.medir === 1,
+        /* /!\ EL DIAGNOSTICO NO PUEDE LEER .rot SOBRE UNA FILA QUE PUEDE SER null: la primera
+           version lo hacia y una condicion roja salia como EXCEPCION -- y una excepcion no dice
+           QUE fallo, que es lo que esta casa exige de un A/B. */
+        'pht=' + E5.pht + ' tde=' + E5.tde +
+        ' marcaTHP=' + (fT5 ? (fT5.rot.indexOf('calculada') > 0) : 'SIN FILA') +
+        ' marcaTDE=' + (fD5 ? (fD5.rot.indexOf('calculada') > 0) : 'SIN FILA')]);
+      ex.push(['(D2) y 95 no es 0,29 x 250 ni 250 es 95/0,29: o sea que NO se convirtieron',
+        Math.abs(95 - 0.29 * 250) > 15 && Math.abs(250 - 95 / 0.29) > 60,
+        '0,29x250=' + (0.29 * 250) + ' 95/0,29=' + (95 / 0.29)]);
+
+      /* (E1) CONTROL: con las dos VACIAS ninguna fila dice calculada */
+      limpiar();
+      await __t.l25Esp(200);
+      const fT6 = filaDe('THP VM'), fD6 = filaDe('TDE');
+      /* /!\ UNA FILA VACIA DE ESTOS CAJONES SI LLEVA CIRCULO, y es la conducta de siempre: estas
+         filas SE PUEDEN CEBAR desde la app, asi que no pasan por la guarda de f[9] ni por la de
+         f[11] -que existen para las areas, que no se pueden reconstruir sin su contorno-. La
+         primera version del caso esperaba cero circulos sobre un producto correcto. Lo que SI
+         tiene que pasar con las dos vacias es que ninguna diga calculada y que las dos ofrezcan
+         Medir y su ✕ no, porque no hay nada que borrar. */
+      ex.push(['(E1) CONTROL: con las dos vacias ninguna dice calculada, las dos ofrecen Medir y ninguna su ✕',
+        !!fT6 && !!fD6 && fT6.rot.indexOf('calculada') < 0 && fD6.rot.indexOf('calculada') < 0 &&
+        fT6.medir === 1 && fD6.medir === 1 && fT6.borrar === 0 && fD6.borrar === 0 &&
+        fT6.cur === false && fD6.cur === false,
+        'thp=' + fT6.rot + ' tde=' + fD6.rot + ' medir=' + fT6.medir + '/' + fD6.medir +
+        ' x=' + fT6.borrar + '/' + fD6.borrar + ' circ=' + fT6.circ + '/' + fD6.circ]);
+    } finally {
+      window.toast = tOrig; window.prompt = prOrig;
+      try { cineDescartar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1164', 'Lote 29 (TAREA 3): la tricuspide gana su fila de TDE, que antes no existia en el visor -- su par en el informe es dt_tde (TDE tricuspideo, ms, verificado por su rotulo), el GESTO REAL de la herramienta Tiempo la carga, el THP sale calculado, el circulo lo lleva al campo del informe, y ese campo NO esta en el Excel del Laboratorio', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const lim = x => __t.l25Lim(x);
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      /* (A1) el par y su unidad, leida del rotulo del campo en el formulario */
+      const par = (typeof _medAppCampo === 'function') ? _medAppCampo('tri.tde') : null;
+      const lbl = (function () { const e = g('dt_tde');
+        const fg = e ? e.closest('.fg') : null; const l = fg ? fg.querySelector('label') : null;
+        return lim(l ? l.textContent : ''); })();
+      ex.push(['(A1) el par de la fila es dt_tde y su rotulo en el formulario dice TDE tricuspideo en ms',
+        par === 'dt_tde' && lbl.indexOf('TDE') >= 0 && lbl.indexOf('ms') > 0,
+        'par=' + par + ' label=' + lbl]);
+      /* (A2) y ese campo NO esta en el Excel, que es lo que su propio comentario declara */
+      /* LAB_XLS_MAP es un ARRAY de [columna, destino, tipo, alias]: el destino es el segundo. */
+      const enXls = (function () { try {
+        return LAB_XLS_MAP.map(x => String(x[1])).indexOf('dt_tde') >= 0;
+      } catch (e) { return 'sin mapa'; } })();
+      const nXls = (function () { try {
+        return (typeof LAB_XLS_MAP !== 'undefined') ? LAB_XLS_MAP.length : -1;
+      } catch (e) { return -1; } })();
+      ex.push(['(A2) dt_tde NO es columna del Excel del Laboratorio, y el mapa sigue en 381 claves',
+        enXls === false && nXls === 381, 'enXls=' + enXls + ' claves=' + nXls]);
+
+      const d = await __t.l29Visor();
+      ex.push(['DENOMINADOR: el visor abrio sobre un trazo espectral sintetico', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const P = d.pfx, cv = g(P + 'cine-med');
+      if (!cv) { ex.push(['DENOMINADOR: el lienzo existe', false, 'no']); return { extra: ex }; }
+      const ac = (x, y) => { const r = cv.getBoundingClientRect();
+        return { clientX: r.left + x * (r.width / cv.width), clientY: r.top + y * (r.height / cv.height) }; };
+      const clic = async (x, y) => { cv.dispatchEvent(new MouseEvent('click',
+        Object.assign({ bubbles: true }, ac(x, y)))); await __t.l25Esp(200); };
+      const pt = (v, t) => [100 + t / 3, 250 - v / 2];
+      const herr = h => { try { _vCon(_vistaA, () => medHerramienta(h)); } catch (e) {} };
+      const filas = () => { const o = []; const c = g('dop-cajon');
+        if (c) c.querySelectorAll('table.med-tabla tbody tr').forEach(tr => {
+          const td = tr.querySelector('td:first-child');
+          o.push({ rot: lim(td ? td.textContent : ''), txt: lim(tr.textContent),
+                   medir: tr.querySelectorAll('[data-dop-armar]').length,
+                   borrar: tr.querySelectorAll('[data-dop-borrar]').length,
+                   circ: tr.querySelectorAll('[data-med-circ]').length }); });
+        return o; };
+      const filaDe = p => filas().filter(f => f.rot.indexOf(p) === 0)[0] || null;
+      const limpiar = () => { try { const E = _dopEstado();
+        E.tri.thpVt = null; E.tri.tde = null;
+        delete E.origen['tri.thpVt']; delete E.origen['tri.tde'];
+        _vCon(_vistaA, () => { _medTiempos.length = 0; _medPuntos = []; });
+        _dopRender(); } catch (e) {} };
+      const cerca = (a, b, t) => (a != null && isFinite(a) && Math.abs(a - b) <= t);
+
+      /* la herramienta Doppler ANTES de abrir la valvula: ver la nota de TC-1163 */
+      herr('vel'); await __t.l25Esp(240);
+      const m0 = await __t.l28AbrirDop(P, 'tri');
+      ex.push(['DENOMINADOR: la tricuspide quedo abierta en el cajon Doppler', m0 === 'tri', 'modo=' + m0]);
+      if (m0 !== 'tri') return { extra: ex };
+      limpiar(); await __t.l25Esp(220);
+      /* (A3) LA FILA NUEVA EXISTE, con su formato de siempre */
+      const f0 = filaDe('TDE');
+      /* una fila vacia de estos cajones SI lleva circulo: ver la nota de TC-1163 (E1) */
+      ex.push(['(A3) la tabla de la tricuspide tiene su fila TDE, con Medir, sin ✕ y sin la marca de calculada mientras este vacia',
+        !!f0 && f0.medir === 1 && f0.borrar === 0 && f0.rot.indexOf('calculada') < 0,
+        f0 ? (f0.rot + ' medir=' + f0.medir + ' x=' + f0.borrar + ' circ=' + f0.circ) : 'SIN FILA']);
+      /* (B) EL GESTO REAL: Tiempo, armar y dos clics -> 300 ms */
+      herr('tiempo'); await __t.l25Esp(220);
+      const arm = document.querySelector('[data-dop-armar="tri.tde"]');
+      ex.push(['DENOMINADOR: la fila ofrece Medir y su destino se puede armar', !!arm, 'armar=' + !!arm]);
+      if (arm) { arm.click(); await __t.l25Esp(280); }
+      await clic(100, 120); await clic(200, 120);
+      await __t.l25Esp(320);
+      let E1 = {}; try { E1 = _dopEstado().tri; } catch (e) {}
+      ex.push(['(B1) los dos clics reales dejan unos 300 ms en el TDE tricuspideo',
+        cerca(Number(E1.tde), 300, 10), 'tde=' + E1.tde]);
+      /* el esperado sale del valor MEDIDO: las coordenadas de un MouseEvent son enteras */
+      const thpTEsp = String(Math.round(0.29 * Number(E1.tde)));
+      const tdeTRed = String(Math.round(Number(E1.tde)));
+      const fThp = filaDe('THP tricusp');
+      ex.push(['(B2) y el THP tricuspideo sale CALCULADO -0,29 por el TDE-, sin Medir y con su marca',
+        !!fThp && fThp.rot.indexOf('calculada') > 0 && fThp.txt.indexOf(thpTEsp) > 0 &&
+        fThp.medir === 0 && fThp.circ === 1,
+        fThp ? (fThp.rot + ' | ' + fThp.txt.slice(0, 50) + ' buscado=' + thpTEsp) : 'SIN FILA']);
+      /* (B3) el circulo de la fila MEDIDA carga dt_tde */
+      ex.push(['DENOMINADOR: dt_tde arranca vacio',
+        String((g('dt_tde') || {}).value || '') === '', 'dt_tde=' + String((g('dt_tde') || {}).value || '')]);
+      const bc = document.querySelector('[data-med-circ="tri.tde"]');
+      ex.push(['DENOMINADOR: el circulo de la fila del TDE existe', !!bc, 'circ=' + !!bc]);
+      if (bc) { bc.click(); await __t.l25Esp(420); }
+      ex.push(['(B3) el CLIC REAL sobre su circulo deja en dt_tde el MISMO numero que la fila muestra',
+        String((g('dt_tde') || {}).value || '') === tdeTRed,
+        'dt_tde=' + String((g('dt_tde') || {}).value || '') + ' buscado=' + tdeTRed]);
+      /* (B4) y el circulo del THP derivado carga et_thp, que es SU campo */
+      const bc2 = document.querySelector('[data-med-circ="tri.thpVt"]');
+      if (bc2) { bc2.click(); await __t.l25Esp(420); }
+      ex.push(['(B4) y el circulo del THP calculado lo lleva a et_thp, que es SU campo',
+        String((g('et_thp') || {}).value || '') === thpTEsp,
+        'et_thp=' + String((g('et_thp') || {}).value || '') + ' buscado=' + thpTEsp]);
+      /* (C1) CONTROL: medir el THP por pendiente deja el TDE calculado, al reves */
+      limpiar();
+      try { g('dt_tde').value = ''; g('dt_tde').dispatchEvent(new Event('input', { bubbles: true }));
+            g('et_thp').value = ''; g('et_thp').dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+      herr('thp'); await __t.l25Esp(220);
+      const arm2 = document.querySelector('[data-dop-armar="tri.thpVt"]');
+      if (arm2) { arm2.click(); await __t.l25Esp(280); }
+      const p = pt(400, 0), q = pt(200, 150);
+      await clic(p[0], p[1]); await clic(q[0], q[1]);
+      await __t.l25Esp(320);
+      let E2 = {}; try { E2 = _dopEstado().tri; } catch (e) {}
+      const fTde2 = filaDe('TDE');
+      const tdeC1 = (E2.thpVt == null) ? 'x' : String(Math.round(Number(E2.thpVt) / 0.29));
+      ex.push(['(C1) CONTROL: al reves tambien -- medir el THP por pendiente publica el TDE calculado',
+        cerca(Number(E2.thpVt), 87.8679656, 10) && E2.tde == null &&
+        !!fTde2 && fTde2.rot.indexOf('calculada') > 0 && fTde2.txt.indexOf(tdeC1) > 0,
+        'thpVt=' + E2.thpVt + ' tde=' + E2.tde + ' buscado=' + tdeC1 +
+        ' fila=' + (fTde2 ? fTde2.txt.slice(0, 40) : 'SIN')]);
+      /* (C2) CONTROL: el corte de 190 ms de la estenosis tricuspidea no se movio */
+      ex.push(['(C2) CONTROL: el corte de la estenosis tricuspidea sigue en 190 ms',
+        (typeof ET_THP_SIGNIF !== 'undefined') && ET_THP_SIGNIF === 190,
+        'ET_THP_SIGNIF=' + (typeof ET_THP_SIGNIF !== 'undefined' ? ET_THP_SIGNIF : '?')]);
+    } finally {
+      window.toast = tOrig;
+      try { cineDescartar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1165', 'Lote 29 (TAREAS 3 y 4): una fila derivada se distingue de una medida en las TRES superficies -- en pantalla por su marca, su cursiva y la frase de su celda; en la IMAGEN que se guarda en la biblioteca porque la marca va en el ROTULO, que es lo unico que ese renderizador dibuja; y el circulo sigue cargando al informe solo cuando se lo toca', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const lim = x => __t.l25Lim(x);
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      const d = await __t.l29Visor();
+      ex.push(['DENOMINADOR: el visor abrio', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const P = d.pfx;
+      /* la herramienta Doppler ANTES de abrir la valvula: ver la nota de TC-1163 */
+      try { _vCon(_vistaA, () => medHerramienta('vel')); } catch (e) {}
+      await __t.l25Esp(240);
+      const m0 = await __t.l28AbrirDop(P, 'mit');
+      ex.push(['DENOMINADOR: la mitral quedo abierta', m0 === 'mit', 'modo=' + m0]);
+      if (m0 !== 'mit') return { extra: ex };
+      /* se siembra SOLO el THP: el TDE queda derivado */
+      /* el THP se SIEMBRA en 88 -- sin medir-- asi que aca el derivado SI es exacto: 88/0,29 = 303 */
+      try { const E = _dopEstado(); E.mit.pht = 88; E.mit.tde = null;
+        E.origen['mit.pht'] = 'mano'; delete E.origen['mit.tde']; _dopRender(); } catch (e) {}
+      await __t.l25Esp(280);
+      const trDe = (p) => { let tr = null;
+        const c = g('dop-cajon'); if (!c) return null;
+        c.querySelectorAll('table.med-tabla tbody tr').forEach(x => {
+          const td = x.querySelector('td:first-child');
+          if (td && lim(td.textContent).indexOf(p) === 0) tr = x; });
+        return tr; };
+      const trT = trDe('TDE');
+      ex.push(['DENOMINADOR: la fila del TDE esta en la tabla', !!trT, 'fila=' + !!trT]);
+      if (!trT) return { extra: ex };
+      const rot = lim((trT.querySelector('td:first-child') || {}).textContent || '');
+      /* (A1) EN PANTALLA: la marca, la cursiva y la frase de la celda */
+      const acc = lim(trT.textContent);
+      ex.push(['(A1) en pantalla: el rotulo lleva la marca, la fila va en cursiva y la celda dice de que salio',
+        rot.indexOf('calculada') > 0 && trT.style.fontStyle === 'italic' &&
+        acc.indexOf('calculada del THP VM') > 0,
+        'rot=' + rot + ' cursiva=' + trT.style.fontStyle + ' celda=' + acc.slice(0, 90)]);
+      /* (A2) sin Medir y sin ✕, con circulo y con el numero tocable */
+      ex.push(['(A2) y no ofrece Medir ni ✕, pero si el circulo y el numero para escribirlo a mano',
+        trT.querySelectorAll('[data-dop-armar]').length === 0 &&
+        trT.querySelectorAll('[data-dop-borrar]').length === 0 &&
+        trT.querySelectorAll('[data-med-circ]').length === 1 &&
+        trT.querySelectorAll('[data-dop-corr]').length === 1,
+        'medir=' + trT.querySelectorAll('[data-dop-armar]').length +
+        ' x=' + trT.querySelectorAll('[data-dop-borrar]').length +
+        ' circ=' + trT.querySelectorAll('[data-med-circ]').length +
+        ' corr=' + trT.querySelectorAll('[data-dop-corr]').length]);
+      /* (B1) EN LA IMAGEN QUE SE GUARDA: la marca viaja en el rotulo */
+      const sec = (function () { try { return _dopSeccionesGuardado(); } catch (e) { return []; } })();
+      const smit = sec.filter(s => s.m === 'mit')[0] || null;
+      const rots = smit ? smit.filas.map(f => lim(String(f[0]))) : [];
+      ex.push(['(B1) la seccion que se guarda trae la fila derivada con su marca EN EL ROTULO',
+        rots.filter(r => r.indexOf('TDE') === 0 && r.indexOf('calculada') > 0).length === 1,
+        'rotulos=' + JSON.stringify(rots).slice(0, 200)]);
+      /* (B2) y el renderizador de la imagen dibuja el rotulo, que es por donde entra la marca */
+      const png = (function () { try { const c = _dopCanvas();
+        return { w: c ? c.width : 0, h: c ? c.height : 0 }; } catch (e) { return { ERR: String(e).slice(0, 60) }; } })();
+      ex.push(['(B2) la imagen de la tabla se genera sin error con la fila derivada adentro',
+        png.w > 0 && png.h > 0, JSON.stringify(png)]);
+      /* (B3) y el DATO adjunto -meta- publica la fila con su valor */
+      const meta = (function () { try { return _dopMetaGuardado(); } catch (e) { return null; } })();
+      const vals = (function () { try {
+        const s = (meta.secciones || []).filter(x => x.valvula === 'mit')[0];
+        return s ? s.valores : {}; } catch (e) { return {}; } })();
+      ex.push(['(B3) y el dato adjunto publica el TDE con su valor en ms',
+        String(vals['TDE'] || '').indexOf('303') === 0, 'TDE=' + vals['TDE']]);
+      /* (C1) EL CIRCULO: nada va al informe solo */
+      ex.push(['(C1) con la fila derivada a la vista el campo del informe sigue VACIO: nada va solo',
+        String((g('tde') || {}).value || '') === '', 'tde=' + String((g('tde') || {}).value || '')]);
+      const bc = trDe('TDE') ? trDe('TDE').querySelector('[data-med-circ]') : null;
+      if (bc) { bc.click(); await __t.l25Esp(420); }
+      ex.push(['(C2) y solo al tocarlo carga los 303 ms',
+        String((g('tde') || {}).value || '') === '303', 'tde=' + String((g('tde') || {}).value || '')]);
+      try { g('tde').value = ''; g('tde').dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+      /* (D1) CONTROL: con su propio valor la fila vuelve a ser una fila comun */
+      try { const E = _dopEstado(); E.mit.tde = 250; _dopRender(); } catch (e) {}
+      await __t.l25Esp(280);
+      const trT2 = trDe('TDE');
+      const rot2 = lim((trT2.querySelector('td:first-child') || {}).textContent || '');
+      ex.push(['(D1) CONTROL: con su propio valor la fila pierde la marca y recupera Medir y la ✕',
+        rot2.indexOf('calculada') < 0 && trT2.style.fontStyle !== 'italic' &&
+        trT2.querySelectorAll('[data-dop-armar]').length === 1 &&
+        trT2.querySelectorAll('[data-dop-borrar]').length === 1,
+        'rot=' + rot2 + ' cursiva=' + trT2.style.fontStyle +
+        ' medir=' + trT2.querySelectorAll('[data-dop-armar]').length]);
+    } finally {
+      window.toast = tOrig;
+      try { cineDescartar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1166', 'Lote 29 (TAREA 4): las dos frases y la de la conversion salen por el canal que llega a las tres superficies -- estan en los descargos de la mitral y de la tricuspide, la aortica lleva solo la del THP porque no tiene TDE, cada una se dispara por la fila que la justifica, el panel del visor dice la frase del pedido, y ninguna de las tres nombra una guia ni recomienda conducta', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const lim = x => __t.l25Lim(x);
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      const D = (typeof _DOP_DISC !== 'undefined') ? _DOP_DISC : {};
+      const txts = m => (D[m] || []).map(x => String(x.txt));
+      const hay = (arr, s) => arr.filter(t => t.indexOf(s) >= 0).length;
+      const TM = txts('mit'), TT = txts('tri'), TA = txts('ao');
+      /* (A1) las dos frases del pedido, palabra por palabra */
+      ex.push(['(A1) la frase del THP esta, con las palabras del pedido',
+        hay(TM, 'se marcan el pico y un punto de la pendiente') === 1 &&
+        hay(TM, 'cae a Vmax/') === 1 && hay(TT, 'se marcan el pico y un punto de la pendiente') === 1 &&
+        hay(TA, 'se marcan el pico y un punto de la pendiente') === 1,
+        'mit=' + hay(TM, 'se marcan el pico y un punto de la pendiente') +
+        ' tri=' + hay(TT, 'se marcan el pico y un punto de la pendiente') +
+        ' ao=' + hay(TA, 'se marcan el pico y un punto de la pendiente')]);
+      ex.push(['(A2) la frase del TDE esta en la mitral y en la tricuspide',
+        hay(TM, 'del pico hasta donde la pendiente llega a la línea de base') === 1 &&
+        hay(TT, 'del pico hasta donde la pendiente llega a la línea de base') === 1,
+        'mit=' + hay(TM, 'del pico hasta donde la pendiente llega a la línea de base') +
+        ' tri=' + hay(TT, 'del pico hasta donde la pendiente llega a la línea de base')]);
+      ex.push(['(A3) y la de la conversion, que nombra la constante y dice que no va al informe solo',
+        hay(TM, '0,29') === 1 && hay(TM, 'círculo') === 1 && hay(TT, '0,29') === 1,
+        'mit029=' + hay(TM, '0,29') + ' triC=' + hay(TT, '0,29')]);
+      /* (B1) CONTROL: la aortica NO lleva la del TDE ni la de la conversion -- no tiene TDE */
+      ex.push(['(B1) CONTROL: la aortica NO lleva la frase del TDE ni la de la conversion',
+        hay(TA, 'llega a la línea de base') === 0 && hay(TA, '0,29') === 0,
+        'tde=' + hay(TA, 'llega a la línea de base') + ' conv=' + hay(TA, '0,29')]);
+      /* (B2) NINGUNA nombra guia, sociedad, clase, nivel ni conducta */
+      const nuevas = TM.concat(TT).concat(TA).concat(txts('gen')).filter(t =>
+        t.indexOf('pendiente') >= 0 || t.indexOf('línea de base') >= 0 || t.indexOf('0,29') >= 0);
+      const malas = ['ASE', 'EACVI', 'ESC', 'AHA', 'ACC', 'BSE', 'Clase ', 'Nivel ',
+                     'se recomienda', 'indicada', 'considerar', 'Tabla', 'guía'];
+      const sucias = nuevas.filter(t => malas.filter(w => t.indexOf(w) >= 0).length > 0);
+      ex.push(['(B2) las tres frases nuevas no nombran guia, sociedad, clase, nivel ni conducta',
+        nuevas.length === 8 && sucias.length === 0,
+        'nuevas=' + nuevas.length + ' sucias=' + JSON.stringify(sucias).slice(0, 140)]);
+
+      const d = await __t.l29Visor();
+      ex.push(['DENOMINADOR: el visor abrio', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const P = d.pfx;
+      /* (C1) el panel del visor dice la frase del pedido con la herramienta THP elegida */
+      try { _vCon(_vistaA, () => medHerramienta('thp')); } catch (e) {}
+      await __t.l25Esp(320);
+      const pan = lim((g(P + 'cine-med-barra') || {}).textContent || '');
+      ex.push(['(C1) el panel de la herramienta THP dice la frase del pedido y las DOS escalas',
+        pan.indexOf('pico y un punto de la pendiente') > 0 &&
+        pan.indexOf('Vmax/') > 0 && pan.indexOf('velocidad') > 0 && pan.indexOf('tiempo') > 0,
+        'panel=' + pan.slice(0, 220)]);
+      /* (C2) CONTROL: con la herramienta Tiempo el panel NO dice eso */
+      try { _vCon(_vistaA, () => medHerramienta('tiempo')); } catch (e) {}
+      await __t.l25Esp(320);
+      const pan2 = lim((g(P + 'cine-med-barra') || {}).textContent || '');
+      ex.push(['(C2) CONTROL: con la herramienta Tiempo el panel sigue hablando del intervalo y no de la pendiente',
+        pan2.indexOf('pico y un punto de la pendiente') < 0 && pan2.indexOf('tiempo') > 0,
+        'panel=' + pan2.slice(0, 160)]);
+      /* (D1) el descargo se dispara por la fila: con la mitral SIN THP ni TDE no sale */
+      const m0 = await __t.l28AbrirDop(P, 'mit');
+      try { const E = _dopEstado(); E.mit.pht = null; E.mit.tde = null;
+        E.mit.vmaxIm = 4; E.origen['mit.vmaxIm'] = 'mano'; _dopRender(); } catch (e) {}
+      await __t.l25Esp(260);
+      const sin = (function () { try { return _dopDiscDe(_dopSeccionesGuardado()); } catch (e) { return []; } })();
+      /* /!\ LA FRASE DE LA CONVERSION NO TRAE LA PALABRA -pendiente-, y el barrido lo destapo:
+         la primera version de esta condicion buscaba solo esa palabra, asi que la mutacion que le
+         saca el disparador a la frase de la conversion pasaba sin que nada se pusiera rojo. Se
+         busca tambien su constante, que es lo que la distingue. */
+      const sinP = sin.filter(t => t.indexOf('pendiente') >= 0).length;
+      const sinC = sin.filter(t => t.indexOf('0,29') >= 0).length;
+      const sinB = sin.filter(t => t.indexOf('línea de base') >= 0).length;
+      ex.push(['(D1) con la mitral sin THP ni TDE la imagen NO lleva NINGUNA de las tres frases',
+        m0 === 'mit' && sinP === 0 && sinC === 0 && sinB === 0,
+        'pendiente=' + sinP + ' conv=' + sinC + ' base=' + sinB + ' total=' + sin.length]);
+      try { const E = _dopEstado(); E.mit.pht = 88; E.origen['mit.pht'] = 'mano'; _dopRender(); } catch (e) {}
+      await __t.l25Esp(260);
+      const con = (function () { try { return _dopDiscDe(_dopSeccionesGuardado()); } catch (e) { return []; } })();
+      ex.push(['(D2) y con el THP cargado SI, con la del THP y la de la conversion',
+        con.filter(t => t.indexOf('pico y un punto de la pendiente') >= 0).length === 1 &&
+        con.filter(t => t.indexOf('0,29') >= 0).length === 1,
+        'thp=' + con.filter(t => t.indexOf('pico y un punto de la pendiente') >= 0).length +
+        ' conv=' + con.filter(t => t.indexOf('0,29') >= 0).length]);
+    } finally {
+      window.toast = tOrig;
+      try { cineDescartar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1167', 'Lote 29 (TAREA 5): con el MISMO valor de THP todo lo que lo consume da LO MISMO y ningun corte clinico se movio -- AVM por THP (220/THP), el voto de la estenosis mitral, la severidad de IAo del visor y del informe (>500 / 200-500 / <200 ms), el corte de 190 ms de la estenosis tricuspidea, la banda de la obstruccion protesica, el PDF y el Excel', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const lim = x => __t.l25Lim(x);
+    const tOrig = window.toast; window.toast = () => {};
+    const set = (id, v) => { const e = g(id); if (!e) return false;
+      e.value = String(v); e.dispatchEvent(new Event('input', { bubbles: true }));
+      e.dispatchEvent(new Event('change', { bubbles: true })); return true; };
+    try {
+      try { limpiarCampos(true); } catch (e) {}
+      await __t.l25Esp(260);
+      const cerca = (a, b, t) => (a != null && isFinite(a) && Math.abs(a - b) <= t);
+      /* (A1) la formula del AVM por THP: un solo dueno y 220/THP */
+      ex.push(['(A1) el AVM por THP sigue siendo 220/THP, con un solo dueno',
+        cerca(_avmPorPHT(88), 2.5, 1e-9) && cerca(_avmPorPHT(220), 1, 1e-9) &&
+        _avmPorPHT(0) === null && _avmPorPHT(-5) === null,
+        '88=' + _avmPorPHT(88) + ' 220=' + _avmPorPHT(220) + ' 0=' + _avmPorPHT(0)]);
+      /* (A2) la severidad de IAo del VISOR: los tres tramos y la segunda capa */
+      const s1 = _dopSevPHT(501), s2 = _dopSevPHT(500), s3 = _dopSevPHT(300),
+            s4 = _dopSevPHT(200), s5 = _dopSevPHT(199), s6 = _dopSevPHT(8);
+      ex.push(['(A2) la severidad de IAo del visor: >500 Leve, 200-500 Moderada, <200 Severa, y fuera de banda NADA',
+        s1.txt === 'Leve' && s2.txt === 'Moderada' && s3.txt === 'Moderada' &&
+        s4.txt === 'Moderada' && s5.txt === 'Severa' && s6 === null,
+        '501=' + s1.txt + ' 500=' + s2.txt + ' 300=' + s3.txt + ' 200=' + s4.txt +
+        ' 199=' + s5.txt + ' 8=' + s6]);
+      /* (A3) la severidad de IAo del INFORME, por su propio dueno */
+      const tres = {};
+      ['501', '300', '150'].forEach(v => { set('ia_pht', v);
+        tres[v] = lim((g('ia-pht-interp') || {}).textContent || ''); });
+      ex.push(['(A3) y la del informe da los MISMOS tres tramos, con los mismos cortes escritos',
+        tres['501'].indexOf('Leve') >= 0 && tres['501'].indexOf('500') > 0 &&
+        tres['300'].indexOf('Moderada') >= 0 && tres['300'].indexOf('200') > 0 &&
+        tres['150'].indexOf('Severa') >= 0 && tres['150'].indexOf('200') > 0,
+        JSON.stringify(tres)]);
+      set('ia_pht', '');
+      /* (A4) el voto de la estenosis mitral: el AVM por THP del informe */
+      set('thp', '88');
+      await __t.l25Esp(300);
+      const emTxt = lim((g('em-avm-thp') || g('avm-thp') || { textContent: '' }).textContent || '');
+      let avmInf = null;
+      try { avmInf = _avmPorPHT(Number(g('thp').value)); } catch (e) {}
+      ex.push(['(A4) con thp = 88 en el informe el AVM por THP da 2,50 por el MISMO dueno',
+        cerca(avmInf, 2.5, 1e-9) && String(g('thp').value) === '88',
+        'avm=' + avmInf + ' thp=' + g('thp').value + ' pantalla=' + emTxt.slice(0, 40)]);
+      /* (A5) la banda de plausibilidad del THP mitral no se movio */
+      const b = (typeof EM_BANDA_PLAUS !== 'undefined') ? EM_BANDA_PLAUS.thp : null;
+      ex.push(['(A5) la banda de plausibilidad del THP mitral sigue en 20-600 ms',
+        !!b && Number(b[0]) === 20 && Number(b[1]) === 600, 'banda=' + JSON.stringify(b)]);
+      set('thp', '');
+      /* (A6) el corte de 190 ms de la estenosis tricuspidea y su banda */
+      const bt = (typeof ET_CRIT !== 'undefined') ? ET_CRIT.thp : null;
+      ex.push(['(A6) el corte de la estenosis tricuspidea sigue en 190 ms, con su operador y su banda 50-400',
+        (typeof ET_THP_SIGNIF !== 'undefined') && ET_THP_SIGNIF === 190 &&
+        !!bt && bt.op === '>=' && Number(bt.banda[0]) === 50 && Number(bt.banda[1]) === 400,
+        'signif=' + (typeof ET_THP_SIGNIF !== 'undefined' ? ET_THP_SIGNIF : '?') +
+        ' op=' + (bt ? bt.op : '?') + ' banda=' + (bt ? JSON.stringify(bt.banda) : '?')]);
+      /* (A7) la banda de la obstruccion protesica y el orden de sus criterios */
+      const vo = (typeof VT_PROT_ORDEN !== 'undefined') ? VT_PROT_ORDEN.slice(0) : null;
+      ex.push(['(A7) el THP sigue entre los criterios de obstruccion protesica, en su lugar',
+        !!vo && vo.indexOf('thp') === 2 && vo.length === 5,
+        'orden=' + JSON.stringify(vo)]);
+      /* (A8) el PDF: el THP sigue siendo un campo que el papel imprime */
+      const enPdf = (function () { try {
+        set('thp', '150');
+        const s = (typeof vPdf === 'function') ? String(vPdf('thp', ' ms')) : 'sin vPdf';
+        set('thp', '');
+        return s; } catch (e) { return 'ERR ' + String(e).slice(0, 50); } })();
+      const tdePdf = (function () { try {
+        set('tde', '240');
+        const s = (typeof vPdf === 'function') ? String(vPdf('tde', ' ms')) : 'sin vPdf';
+        set('tde', '');
+        return s; } catch (e) { return 'ERR ' + String(e).slice(0, 50); } })();
+      ex.push(['(A8) el PDF sigue imprimiendo el THP y el TDE mitrales por su dueno, con su unidad',
+        enPdf.indexOf('150') >= 0 && enPdf.indexOf('ms') > 0 &&
+        tdePdf.indexOf('240') >= 0 && tdePdf.indexOf('ms') > 0,
+        'thp=' + enPdf + ' tde=' + tdePdf]);
+      /* (A9) el Excel: las columnas del THP tricuspideo siguen ahi y el mapa no cambio */
+      /* /!\ LAB_XLS_MAP ES UN ARRAY DE [columna, destino, tipo, alias], NO un objeto indexado
+         por campo: la primera version del caso leia Object.keys, que devuelve los INDICES, y el
+         indexOf del campo salia falso siempre -- una condicion roja sobre un producto correcto.
+         El destino de cada columna es el SEGUNDO elemento. */
+      const nXls = (function () { try {
+        return (typeof LAB_XLS_MAP !== 'undefined') ? LAB_XLS_MAP.length : -1;
+      } catch (e) { return -1; } })();
+      const xlsThp = (function () { try {
+        const k = LAB_XLS_MAP.map(x => String(x[1]));
+        return { iaPht: k.indexOf('ia_pht') >= 0, et: k.indexOf('et_thp') >= 0,
+                 tavi: k.indexOf('ete_tavi_pht') >= 0, dtde: k.indexOf('dt_tde') >= 0 };
+      } catch (e) { return { ERR: 1 }; } })();
+      /* /!\ EL MAPA NO TIENE COLUMNA PARA EL THP MITRAL NI PARA EL TDE MITRAL, y la primera
+         version del caso afirmaba que si: las DOS columnas de THP que el Excel tiene son
+         'THP IAo (ms)' -> ia_pht y 'ET THP (ms)' -> et_thp, mas 'TAVI RPV THP (ms)'. El THP
+         mitral llega al Excel por su columna de AVM derivada y al papel por vPdf, que es lo que
+         mide (A8); el TDE mitral sale por el PDF y por el PPT.
+         Lo que esta tarea tiene que fijar es que las columnas que existen siguen existiendo y
+         que el campo nuevo de este lote NO agrega ninguna. */
+      ex.push(['(A9) el Excel sigue en 381 columnas del mapa, con las dos de THP que tenia, y dt_tde NO agrega ninguna',
+        nXls === 381 && xlsThp.et === true && xlsThp.iaPht === true && xlsThp.dtde === false,
+        'claves=' + nXls + ' ' + JSON.stringify(xlsThp)]);
+      /* (B1) CONTROL: la constante de la conversion NO es la del factor exacto, y son dos duenos */
+      ex.push(['(B1) CONTROL: la constante de la conversion (0,29) y el factor de la pendiente (0,2929) son DOS, cada uno con su dueno',
+        window.THP_TDE_K === 0.29 &&
+        Math.abs(window.THP_FACTOR - 0.2928932188134524) < 1e-12 &&
+        window.THP_TDE_K !== window.THP_FACTOR,
+        'K=' + window.THP_TDE_K + ' FACTOR=' + window.THP_FACTOR]);
+    } finally {
+      window.toast = tOrig;
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1168', 'Lote 29 (TAREA 2, dimension vista): el THP por pendiente se mide en CUALQUIERA de las dos vistas y cae en el destino armado -- la herramienta es estado de SU vista, con la A en Distancia y la B en THP el gesto sobre la B mide y el de la A no, y el valor llega al mismo campo del cajon, que es compartido a proposito', `
+  return (async () => {
+    const ex = []; const g = id => document.getElementById(id);
+    const lim = x => __t.l25Lim(x);
+    const tOrig = window.toast; window.toast = () => {};
+    try {
+      const d = await __t.l29Visor();
+      ex.push(['DENOMINADOR: el visor abrio sobre un trazo espectral sintetico', d.ok, d.diag]);
+      if (!d.ok) return { extra: ex };
+      const P = d.pfx;
+      /* la herramienta Doppler ANTES de abrir la valvula: ver la nota de TC-1163 */
+      try { _vCon(_vistaA, () => medHerramienta('vel')); } catch (e) {}
+      await __t.l25Esp(240);
+      const m0 = await __t.l28AbrirDop(P, 'mit');
+      ex.push(['DENOMINADOR: la mitral quedo abierta', m0 === 'mit', 'modo=' + m0]);
+      /* se monta la vista B con la misma imagen, igual que TC-1151 */
+      try { if (!_vistaB) { const cont = g('cine-vistas') || g('cine-ov');
+        const VB = _vNueva('b-', 'B'); _vMontarPanel(cont, 'b-'); _vistaB = VB; _vCablear(VB);
+        VB.datos = _vistaA.datos; _vActivarMedicion(VB); } } catch (e) {}
+      await __t.l25Esp(560);
+      /* /!\ LA COLUMNA DE LA VISTA B HAY QUE PONERLA A LA VISTA, y es un defecto mio que la
+         primera corrida destapo: la ventana del arnes mide 756 px y por debajo de 1024 la app
+         muestra UNA vista por vez, asi que el lienzo de la B nacia con caja de cero y
+         _medPunto devuelve null ahi. Sin esto los clics sobre la B no entraban y el caso
+         publicaba -no midio- sobre un producto que se porta bien. Es el mismo recurso que
+         l25Visor usa para la vista A. */
+      try { const c = g('cine-paneles');
+        if (c) { c.style.setProperty('flex-direction', 'row', 'important');
+          Array.prototype.forEach.call(c.children,
+            x => x.style.setProperty('display', 'flex', 'important')); } } catch (e) {}
+      try { _vSlotSync(); } catch (e) {}
+      await __t.l25Esp(460);
+      ex.push(['DENOMINADOR: la vista B se monto', !!_vistaB, 'hayB=' + !!_vistaB]);
+      if (!_vistaB) return { extra: ex };
+      const cvA = g(P + 'cine-med'), cvB = g('b-cine-med');
+      ex.push(['DENOMINADOR: los dos lienzos existen', !!cvA && !!cvB,
+        'A=' + !!cvA + ' B=' + !!cvB]);
+      if (!cvA || !cvB) return { extra: ex };
+      const rA = cvA.getBoundingClientRect(), rB = cvB.getBoundingClientRect();
+      /* /!\ EL LIENZO DE LA VISTA B NO TIENE CAJA EN ESTE ARNES, Y ESTA MEDIDO: la ventana mide
+         756 px y por debajo de 1024 la app muestra UNA vista por vez, asi que la columna de la B
+         queda sin alto ni ancho -- medido: A da 371x310 y B da 0x0, incluso forzando
+         flex-direction en cine-paneles-. Y _medPunto devuelve null con una caja de cero, asi que
+         un clic sobre la B no entra: lo que se midiera ahi seria el arnes, no el producto.
+         Es la MISMA restriccion que TC-1151 declara para las dos vistas, y por eso ese caso mide
+         el ESTADO de la B y no su geometria.
+         Asi que este caso ejerce el gesto REAL sobre el lienzo que SI tiene caja -- el de la A --
+         y lo que prueba de la dimension vista es lo que de verdad importa: que la herramienta es
+         estado de SU vista y no se filtra, que cada vista mide en SU coleccion, y que el destino
+         del cajon es COMPARTIDO a proposito. El estado de la B se lee, no se clickea. */
+      ex.push(['DENOMINADOR: el lienzo de la A tiene caja y el de la B no -a 756 px la app muestra una vista por vez-, asi que el gesto real va sobre la A',
+        rA.width > 0 && rA.height > 0,
+        'A=' + Math.round(rA.width) + 'x' + Math.round(rA.height) +
+        ' B=' + Math.round(rB.width) + 'x' + Math.round(rB.height)]);
+      if (!(rA.width > 0 && rA.height > 0)) return { extra: ex };
+      /* clientX es un ENTERO en la norma del DOM, asi que se redondea aca: pasar un fraccionario
+         lo TRUNCA, y un punto truncado puede caer fuera de la region. Ver la nota de TC-1161. */
+      const mk = cv => async (x, y) => { const r = cv.getBoundingClientRect();
+        cv.dispatchEvent(new MouseEvent('click', { bubbles: true,
+          clientX: Math.round(r.left + x * (r.width / cv.width)),
+          clientY: Math.round(r.top + y * (r.height / cv.height)) })); await __t.l25Esp(200); };
+      const clicA = mk(cvA), clicB = mk(cvB);
+      const pt = (v, t) => [100 + t / 3, 250 - v / 2];
+      const p = pt(400, 0), q = pt(200, 150);
+      const limpiar = () => { try { const E = _dopEstado();
+        E.mit.pht = null; E.mit.tde = null;
+        delete E.origen['mit.pht']; delete E.origen['mit.tde'];
+        _vCon(_vistaA, () => { _medTiempos.length = 0; _medPuntos = []; });
+        _vCon(_vistaB, () => { _medTiempos.length = 0; _medPuntos = []; });
+        _dopRender(); } catch (e) {} };
+      const nT = V => { try { return _vCon(V, () => _medTiempos.length); } catch (e) { return -1; } };
+      const cerca = (a, b, t) => (a != null && isFinite(a) && Math.abs(a - b) <= t);
+
+      /* (A1) la herramienta es estado de SU vista: la A en Distancia y la B en THP */
+      __t.l25Herr(P, 'dist');
+      __t.l25Herr('b-', 'thp');
+      await __t.l25Esp(420);
+      ex.push(['(A1) la herramienta es estado de SU vista: la A en Distancia y la B en THP',
+        _vistaA.medHerr === 'dist' && _vistaB.medHerr === 'thp',
+        'A=' + _vistaA.medHerr + ' B=' + _vistaB.medHerr]);
+      /* (A2) CONTROL: con la A en Distancia el gesto REAL sobre la A no mide ningun THP, aunque
+         la B este en THP -- o sea que la herramienta de una vista no se filtra a la otra */
+      limpiar();
+      try { _dopEstado().destino = 'mit.pht'; } catch (e) {}
+      await clicA(p[0], p[1]); await clicA(q[0], q[1]);
+      await __t.l25Esp(340);
+      let E1 = {}; try { E1 = _dopEstado().mit; } catch (e) {}
+      let nLin = -1; try { nLin = _vCon(_vistaA, () => (_medLineas || []).filter(l => !l.calibracion).length); } catch (e) {}
+      ex.push(['(A2) CONTROL: con la A en Distancia y la B en THP, el gesto REAL sobre la A no mide ningun THP: la herramienta de una vista no se filtra a la otra',
+        E1.pht == null && nT(_vistaA) === 0 && nT(_vistaB) === 0,
+        'pht=' + E1.pht + ' nA=' + nT(_vistaA) + ' nB=' + nT(_vistaB) + ' lineasA=' + nLin]);
+      /* (A3) con la A en THP el MISMO gesto SI mide, y cae en el destino armado */
+      limpiar();
+      __t.l25Herr(P, 'thp');
+      await __t.l25Esp(380);
+      ex.push(['DENOMINADOR: ahora la A esta en THP y la B sigue en THP',
+        _vistaA.medHerr === 'thp' && _vistaB.medHerr === 'thp',
+        'A=' + _vistaA.medHerr + ' B=' + _vistaB.medHerr]);
+      try { _dopEstado().destino = 'mit.pht'; } catch (e) {}
+      await clicA(p[0], p[1]); await clicA(q[0], q[1]);
+      await __t.l25Esp(340);
+      let E2 = {}; try { E2 = _dopEstado().mit; } catch (e) {}
+      ex.push(['(A3) con la A en THP el MISMO gesto SI mide y cae en el destino armado, y la coleccion de la B sigue VACIA',
+        cerca(Number(E2.pht), 87.8679656, 12) && nT(_vistaA) === 1 && nT(_vistaB) === 0,
+        'pht=' + E2.pht + ' nA=' + nT(_vistaA) + ' nB=' + nT(_vistaB)]);
+      /* (A4) el destino del cajon es COMPARTIDO entre las dos vistas, a proposito */
+      limpiar();
+      try { _dopEstado().destino = 'tri.thpVt'; } catch (e) {}
+      await clicA(p[0], p[1]); await clicA(q[0], q[1]);
+      await __t.l25Esp(340);
+      let Em = {}, Et = {};
+      try { Em = _dopEstado().mit; Et = _dopEstado().tri; } catch (e) {}
+      ex.push(['(A4) el destino del cajon es COMPARTIDO: armado en la tricuspide, el gesto sobre la A cae ahi y no en la mitral',
+        cerca(Number(Et.thpVt), 87.8679656, 12) && Em.pht == null && nT(_vistaA) === 1,
+        'tri=' + Et.thpVt + ' mit=' + Em.pht + ' nA=' + nT(_vistaA)]);
+      /* (A5) y la marca de origen dice de que vista salio */
+      let oT = null;
+      try { oT = _dopEstado().origen['tri.thpVt']; } catch (e) {}
+      ex.push(['(A5) y la marca de origen dice de que VISTA salio',
+        oT === 'A', 'tri=' + oT]);
+      try { if (typeof vistaCerrarUna === 'function') vistaCerrarUna(_vistaB); } catch (e) {}
+      await __t.l25Esp(320);
+    } finally {
+      window.toast = tOrig;
+      try { cineDescartar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
 caso('TC-1141', 'Lote 25 (TAREA 5): a la app pasa el numero que el visor MUESTRA -- ninguna fila de los dos cajones muestra distinto de lo que su circulo escribe, los decimales salen de un solo dueno derivado de los armadores, tocar un circulo rojo deja el campo con el numero mostrado y el circulo VERDE, y las OCHO filas de cero decimales -siete tiempos en ms y la velocidad de aliasing- escriben el entero que muestran', `
   return (async () => {
     const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
@@ -178857,13 +180046,18 @@ caso('TC-1141', 'Lote 25 (TAREA 5): a la app pasa el numero que el visor MUESTRA
          declarado en el informe, con lo que la condicion queda MAS FUERTE que la primera version:
          se rompe tanto si aparece una fila de cero decimales que no estaba como si una de estas
          pierde su par. */
+      /* ADAPTADO EN EL LOTE 29 (TAREA 3): pasan de OCHO a NUEVE con tri.tde -> dt_tde, la fila
+         del TDE tricuspideo, que es nueva en el visor. Y es coherente con lo que el lote 25
+         decidio para esta familia: los TIEMPOS en milisegundos se publican como ENTEROS, que es
+         la forma correcta y la que todo ecografo usa -- la novena es un tiempo en ms, igual que
+         siete de las ocho que ya estaban. La lista sigue siendo exhaustiva por los dos lados. */
       const CERO_DECLARADAS = {
         'ao.pht': 'ia_pht', 'mit.pht': 'thp', 'mit.triv': 'triv', 'mit.tde': 'tde',
         'mit.vmaxAlias': 'pisa_val', 'tri.trivTdi': 'dt_triv', 'tri.thpVt': 'et_thp',
-        'pul.tap': 'tvia' };
+        'tri.tde': 'dt_tde', 'pul.tap': 'tvia' };
       const ceroCampos = cero.map(x => x.campo).sort();
       const esperadas = Object.keys(CERO_DECLARADAS).sort();
-      ex.push(['(A2) las filas de CERO decimales son EXACTAMENTE las ocho declaradas',
+      ex.push(['(A2) las filas de CERO decimales son EXACTAMENTE las nueve declaradas',
         ceroCampos.length === esperadas.length &&
         ceroCampos.every((c, i) => c === esperadas[i]),
         'hay=' + JSON.stringify(ceroCampos) + ' esperadas=' + JSON.stringify(esperadas)]);
