@@ -120,6 +120,7 @@ grep -nE '^#{1,4} ' docs/historial/CLAUDE_historial_2026-10-01.md > /tmp/idx.txt
 | **Tocar el RESULTADO COMPARTIDO del Simpson o del volumen de la AI** —su espejo por vista, el respaldo al nivel del modal, los nueve botones delegados—, **las RAYAS de los discos**, **el COLOR o el TOQUE de un círculo del visor**, o **el valor de TEXTO de una fila de la tabla de medidas** | `docs/mapa/l19-espejos-rayas-circulo.md` |
 | **Tocar el SIMPSON o el VOLUMEN DE LA AI del visor** —la fila de cada vista, la tabla del medio, los tres círculos de terna, el método de `fevi_met`—, **el PAR de una fila con su campo del informe** —las cuatro fuentes de `_medAppCampo`, los 33 pares declarados, el `f[9]` de las áreas—, **el VTI mitral en dos filas**, o **la barra de reproducir de una imagen fija y las dos ✕ de Imágenes** | `docs/mapa/l22-simpson-lean-circulos.md` |
 | **Tocar una VENTANA del Simpson** —que cada par se guarde aparte, que cada trazado se dibuje sólo en su imagen, el dueño único de «ir a la ranura i», la guarda de no pisar una fase hecha—, **el Simpson en el PANEL DE LA DERECHA** con su selector arriba, **por qué las filas del A4C NO llevan círculo**, o **el VOLUMEN DE LA AI**: su almacén por ventana, el biplano, su único círculo y su globo | `docs/mapa/l17-simpson-ventanas-volumen-ai.md` |
+| **Tocar la NOTA ⓘ de una fila del panel «Orientación según hallazgos», su BOTÓN PARA AGRANDAR o su ESCALERA DE ESCAPE**: el empate de `z-index` que la dejaba detrás del panel, el censo de los 141 globos, el dueño único `data-ori-max`, el corte de 560 px del celular o el observador de captura que sólo anota | `docs/mapa/l31-orientacion-panel.md` |
 | **Tocar «MEDIR» EN UNA FILA de un cajón del visor** —qué vista contesta si falta calibrar y en cuál se arma la herramienta—, **las MARCAS de medición al REPRODUCIR**, **el ÁREA del VD por cuadro**, o **una de las SIETE filas nuevas de «Causas a considerar»** (las tres estenosis, la insuficiencia pulmonar, los trastornos sectoriales y las dos aurículas) | `docs/mapa/l16-vista-cajon-marcas-orientacion.md` |
 | **Tocar el FLUJO del Strain VI del visor** —el cineloop abierto que se da por elegido, los botones de ventana, la lista filtrada, el contorno por cuadro, «Rehacer»/«Quitar»/«Empezar de nuevo», «Elegir otro cineloop»—, **la CALIBRACIÓN** —el aviso al lado de «Etiqueta:», la puerta al tocar la imagen, la vuelta a la herramienta—, **el «Guardar en biblioteca» y el «Limpiar» ÚNICOS de los dos cajones**, o **el reparto de texto entre la columna y el globo ⓘ de los tres paneles de deformación** | `docs/mapa/lote14-strain-calibracion-guardar.md` |
 | **Tocar el MAPA DE STRAIN POR TERRITORIOS del VISOR** —sus SEIS sectores, su leyenda de nueve rótulos entre cuadritos, el color del texto sobre cada tramo, el radio derivado del alto de la leyenda o la fórmula por pared— | `docs/mapa/pr13-mapa-sgl-visor.md` |
@@ -317,7 +318,32 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,72 MB / 204.613 líneas**, medido con `wc -c` y `wc -l` el 2026-12-09 al cierre del **lote 30** (la tricúspide a la par de la mitral, y las cuatro válvulas con su tabla CALCULADOS), sobre el árbol ya sellado: sello **`v20261209-0317`**, md5 **`ef184780`**.
+  sin frameworks. Hoy **14,73 MB / 204.743 líneas**, medido con `wc -c` y `wc -l` el 2026-12-09 al cierre del **lote 31** (la nota ⓘ del panel de orientación por encima del panel, y el botón para agrandarlo), sobre el árbol ya sellado: sello **`v20261209-0751`**, md5 **`de9b7154`**.
+  El diff del lote 31 son **137 líneas agregadas y 7 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `c48d3d9` **sobre el árbol ya sellado**, de las que **64 son código
+  de verdad**, 63 comentario y 7 en blanco — las 134 de antes del sello cierran exacto, y el filtro
+  lleva el estado del comentario de bloque del ARCHIVO y no del diff suelto.
+  **NUEVE DE LOS DIEZ PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria:
+  `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>`, `<textarea>`
+  y `id="`. El décimo, `innerHTML`, aparece **UNA** vez y es **el comentario que declara que NO se
+  usa** —el glifo del botón entra por `textContent`—, así que **Semgrep queda en su línea base
+  exacta de 126 WARNING / 0 ERROR**.
+  Así que **cero campos guardados nuevos** y las **457** columnas quietas **por construcción**, y
+  **CERO ids nuevos**: el único `id="` del diff es `eco-build-sello`, que ya existía y reaparece
+  porque el sello cambió — el botón de agrandar **no lleva `id` a propósito** y se alcanza por su
+  clase, así que **ninguno de los 35 barridos destructivos por sufijo o prefijo de id aplica**.
+  **Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad, cero bandas y cero textos
+  de causas o de fuentes**: lo único que este lote mueve es **quién queda arriba** cuando se abre
+  una nota, **de qué tamaño** se puede ver el panel y **cuántas cosas cierra un Escape**.
+  **Celular 38 ALTA**, la línea base exacta: los 38 son los `input.ind-chk` de 15×15 px de los
+  acordeones de Evidencia (el **M5-n** que decide el médico), `#ecoHdrBurger`, `#cfg-clnk-on` y
+  cuatro botones del encabezado — **ninguno de este lote**, y es por construcción: el único control
+  que agrega es un `<button>` del encabezado del panel, que el barrido no marca.
+  ⚠️ **POR OCTOGÉSIMA SÉPTIMA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó
+  de las dos formas que esta casa manda: `git show c48d3d9:index.html` da **204.613** líneas y el
+  md5 **`ef184780`**, los dos idénticos a lo que el renglón decía, y el sello del pie
+  (`v20261209-0317`) coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: **14,72 MB / 204.613 líneas**, medido el 2026-12-09 al cierre del **lote 30** (la tricúspide a la par de la mitral, y las cuatro válvulas con su tabla CALCULADOS), sobre el árbol ya sellado: sello **`v20261209-0317`**, md5 **`ef184780`**.
   El diff del lote 30 son **282 líneas agregadas y 8 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `1cbf40d` **sobre el árbol ya sellado**, de las que **64 son código
   de verdad** y 218 comentario — las 282 cierran exacto, y el filtro lleva el estado del
@@ -2307,6 +2333,45 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 31: `c48d3d9`**, el cierre del **lote 30**
+—sello `v20261209-0317`, md5 `ef184780`, **204.613** líneas—. **Es lo último que hay en `main`, y
+a la vez `origin/main`**: verificado al abrir, `git rev-parse origin/main` da **`c48d3d9`** y
+`git rev-list --count origin/main..main` daba **CERO** — o sea que **el lote 30 ya está
+publicado**, y el párrafo de más abajo, que declara `1cbf40d` y los commits del lote 30 sin
+pushear, es el registro de lo que ese lote midió en su momento y ya no es el estado de hoy.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, QUE SÓLO SE MUEVE AL HACER `fetch` O `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit c48d3d9..main && git commit -m "Revertir el lote 31: volver al arbol de c48d3d9" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout c48d3d9 -- index.html version.json && git commit -m "Volver index.html y version.json a c48d3d9" && git push origin main
+```
+
+⚠️ **PERO OJO: ESTE REVERT DEVUELVE LA NOTA ⓘ TAPADA POR SU PROPIO PANEL.** Volver a `c48d3d9`
+deja otra vez el panel «Orientación según hallazgos» y la tarjeta de notas empatados en
+`z-index: 320`, con el panel ganando porque se crea después en el DOM: medido, a 1440 px la nota
+cae con el 61,1 % de su área encima del panel y recibe el toque en **3 de 9** puntos —sólo la
+franja de 148 px que asoma a la izquierda—, y **a 756 y a 390 px el solape es del 97,9 % y del
+95,7 % con 0 DE 9 PUNTOS**, o sea tapada por completo y sin forma de leer de dónde sale la
+información de cada fila. Y se lleva el botón para agrandar el panel, con lo que las tablas de
+causas vuelven a leerse en la mitad derecha de la pantalla, y la escalera de Escape, con lo que un
+solo Escape vuelve a cerrar la nota **y** el panel de un golpe.
+**Las dos TAREAS con código son independientes**: si hay que revertir una sola, es un `git revert`
+de su commit — TAREA 2 **`81dcf5f`** (la nota por encima, un número de CSS) y TAREA 3
+**`0e9a8a3`** (el botón y la escalera). La TAREA 1 fue de **solo lectura** y no tocó una línea.
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan
+al día. No es un defecto de la app: es el caso haciendo lo suyo.
+
+**El punto de retorno que el lote 30 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 30: `1cbf40d`**, el cierre del **lote 29**
 —sello `v20261209-0045`, md5 `13d20f54`, **204.339** líneas—. **Es lo último que hay en `main`, y
 a la vez `origin/main`**: verificado al abrir y al cerrar, `git rev-parse origin/main` da
@@ -3064,6 +3129,177 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
 
+**El lote 31 (2026-12-09) — la nota ⓘ del panel de orientación, por encima del panel, y el botón
+para agrandarlo.** TRES tareas: una de **solo lectura** (la 1, el diagnóstico y el censo) y dos con
+código (2 y 3). Sello **`v20261209-0751`**, md5 **`de9b7154`**, **204.743** líneas. Línea base
+**`c48d3d9`**, el cierre del lote 30 y a la vez `origin/main`. **Sin push: lo corre Maicol.**
+
+**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad,
+cero bandas, y **ni un texto de causas ni una fuente citada** —el catálogo `ORI_CAT` y
+`ORI_FUENTES` no se tocaron—. **Nueve de los diez patrones en cero** sobre las 134 líneas
+agregadas; el décimo, `innerHTML`, aparece una vez y es **el comentario que declara que no se
+usa**. **Cero ids nuevos**, así que ninguno de los 35 barridos destructivos aplica; **cero campos
+guardados nuevos** y las **457** columnas quietas **por construcción**; **Semgrep 126 WARNING / 0
+ERROR** y **celular 38 ALTA**, las dos la línea base exacta y **ninguno de este lote**; **sin
+huérfanos nuevos**; **17 de 17** bloques de JS inline parsean.
+
+**TAREA 1 · EL DIAGNÓSTICO — no se tocó una línea, y la causa es UNA.** El panel
+(`[data-ori-cajon]`) se crea con `appendChild(document.body)` al abrirlo y declara
+`z-index: 320`; la tarjeta de notas (`#vinfo-card`) vive en el marcado estático y declaraba
+**el mismo 320**. Con el mismo `z-index` gana **el que viene después en el DOM**, y el panel
+siempre viene después: la nota quedaba detrás de su propio panel.
+⚠️ **NO ERA RECORTE NI POSICIÓN, Y ESO SE MIDIÓ ANTES DE TOCAR NADA**: en los tres anchos la nota
+**sí cabía** entera dentro de la ventana —sin desborde por ningún borde— y **sin scroll interno**,
+y el `overflow: hidden` del cajón no la alcanzaba porque la nota cuelga del `body`. Era sólo
+apilado, y por eso el arreglo es un número.
+⚠️ **Y EL DEFECTO ERA PEOR DE LO REPORTADO.** El reporte describe la franja que asoma a la
+izquierda, que es exacto **en escritorio**: a 1440 px el solape era del **61,1 %** y la nota
+recibía el toque en **3 de 9** puntos. Pero **a 756 y a 390 px el solape era del 97,9 % y del
+95,7 % con 0 DE 9 PUNTOS** — tapada por completo, sin una letra legible y sin forma de tocarla. En
+ancho medio y en celular el médico no veía nada en absoluto. Declarado en **L31-d**.
+**EL CENSO DE LA 1c, en Chrome con todas las pestañas y secciones abiertas y los dos paneles
+flotantes abiertos**: de los **141** globos ⓘ que existen, **138 no viven dentro de ningún
+contenedor flotante** —su nota no compite con nada— y los **3** restantes están en el panel de
+orientación (el defecto) y en `#indic-overlay` (**300**, con 20 de ventaja). **NINGUNA OTRA NOTA DE
+LA APP TIENE ESTE DEFECTO**, y está verificado y no supuesto. El único riesgo latente es
+`#vmod-card` (**330**), que hoy **no tiene un solo `[data-vinfo]` adentro**: **L31-a**, con la
+regla que haría falta el día que se le ponga uno.
+
+**TAREA 2 · LA NOTA SUBE A 325, Y ES UN SOLO NÚMERO.** Sube **la nota** y no baja **el panel**, y
+es una medición: entre **321 y 329 no hay un solo `z-index`** en el archivo, así que el único par
+de apilado que cambia es (nota, panel de orientación) —justo el defecto—; **bajar el panel** lo
+habría metido por debajo de `#ig-nota-ov` (**319**), que es un velo de **pantalla completa**; y la
+nota sigue por debajo de `#vmod-card` (330) y de los modales con velo (390 y arriba).
+**Verificado: 9/9 puntos en los tres anchos**, nota entera dentro de la ventana, sin scroll interno
+y con el texto de la fuente completo.
+⚠️ **Y LAS OTRAS NOTAS NO SE MUEVEN UN PÍXEL, MEDIDO EN LOS DOS ÁRBOLES**: la del panel de
+Evidencia mide `{l:288, t:394, w:460, h:216}` y gana 9/9 **a los dos lados** — lo único que cambia
+es su `z`. Ese es también el **CONTROL NEGATIVO del diagnóstico**: la misma sonda da 9/9 ahí y 3/9
+o 0/9 en el panel de orientación, así que distingue escenarios.
+**LOS OTROS TRES REQUISITOS DE LA TAREA 2 YA SE CUMPLÍAN**, y se midió antes de agregar nada: el
+segundo toque al mismo ⓘ cierra la nota y **deja** el panel, tocar afuera cierra las dos cosas, y
+el área táctil del ⓘ es **44×44** con el toque de su centro llegándole al globo **también en
+celular**.
+
+**TAREA 3 · EL BOTÓN PARA AGRANDAR, CALCADO DEL PANEL DE EVIDENCIA.** Tres funciones
+—`oriMaxEstado` / `oriMaxPoner` / `oriMaxTog`— con **un solo dueño** del estado, el atributo
+`data-ori-max` del propio cajón, y los glifos `⤢` / `⤡` que el visor y Evidencia ya usan. Con dos
+formas de agrandar un panel en la misma aplicación, el día que una se afine la otra queda distinta.
+`oriMaxPoner` es el único que escribe los cuatro valores juntos —atributo, `aria-pressed`,
+`aria-label` y `title`—: con el atributo escrito desde dos lados, el panel podría quedar agrandado
+con el botón diciendo «Agrandar», que es un lector de pantalla anunciando lo contrario de lo que
+pasó. Medido con el gesto real: **980×693 → 1416×876**, el mismo botón restaura **exacto**, el
+cuerpo conserva su `overflow: auto` y el documento no gana un píxel de scroll.
+⚠️ **EL ESTADO NO SE GUARDA, Y ACÁ ES POR CONSTRUCCIÓN Y NO POR UNA LIMPIEZA**: `oriCerrar`
+**destruye** el cajón y `oriAbrir` lo crea de cero, así que no hay variable de módulo que pueda
+sobrevivir a un camino de cierre nuevo —que es lo que el precedente de Evidencia tuvo que apagar en
+las dos puertas—. Lo único que `oriAbrir` hace es llamar a `oriMaxPoner(false)` **después** del
+`appendChild`: antes, el `querySelector` no encontraría nada y el botón nacería sin glifo.
+⚠️ **SIN `id`, Y POR SU CLASE**: el cajón se crea y se destruye en cada apertura, así que un `id`
+suelto entraría al censo de controles del estudio por existir; y la clase es **la misma marca** que
+el CSS usa para esconderlo en el celular — una sola marca y no dos.
+**EN EL CELULAR NO SE MUESTRA**, con la medición al lado: a 390 px el panel ya ocupa **358 de 390
+px**, así que agrandarlo gana **ocho** px de ancho y el encabezado pierde un control. Es el **mismo
+corte de 560 px** que el botón de Evidencia ya usa, no uno nuevo, y se esconde por CSS quedando en
+el DOM: crear o no crear el botón según el ancho dejaría el panel a medias al rotar el teléfono. Si
+Maicol lo quiere ahí, es sacar la media query — **L31-b**.
+
+**LA ESCALERA DE ESCAPE — un Escape, un paso.** Medido en el árbol anterior, en escritorio y en
+celular: con una nota abierta, **un solo Escape cerraba LAS DOS COSAS**, porque el oyente de
+`#vinfo-card` corta con `stopPropagation`, que **no** detiene a otro oyente del **mismo nodo** y la
+**misma fase**, y el del panel corría justo después. Hoy: con nota abierta cierra **la nota** y
+nada más; sin nota y agrandado, **restaura**; sin nota y normal, **cierra**.
+⚠️ **Y NO SE TOCÓ EL MOTOR DE LA NOTA.** Subir ese `stopPropagation` a `stopImmediatePropagation`
+lo arreglaba **con una palabra**, y conceptualmente es defendible —es el criterio que `_cuadEsc` y
+la hoja de los documentos ya aplican—, pero ese motor es el de los **141** globos de la aplicación
+y este lote es de la presentación de UN panel. En su lugar, un segundo oyente **en captura que SOLO
+ANOTA** el evento: no actúa, no cierra nada y **no corta nada**, así que la decisión ya declarada
+en ese código —«este cajón no es modal y no tiene que ganarle la tecla a un cuadro que se abrió
+después»— sigue en pie, porque el que actúa sigue sin correr si algo de encima corta con
+`stopImmediatePropagation`. Los **dos** oyentes se retiran en `oriCerrar`. **L31-c**.
+
+**LA MATRIZ DE LA ORDEN, 18 CELDAS EN VERDE**: las dos secciones («Cavidades y función» y «Válvulas
+— causas de la lesión») × tres anchos (**1440, 756 y 390 px**) × dos estados (**normal y
+agrandado**), todas con la nota ganando **9/9** puntos, entera dentro de la ventana, sin scroll
+interno y con el texto de la fuente completo. A 390 px el estado agrandado se midió **forzándolo
+por `oriMaxPoner`**, que es el caso real de agrandar en escritorio y después achicar la ventana: el
+botón ahí está escondido a propósito.
+
+**COBERTURA: TRES casos nuevos, TC-1175 a TC-1177**, los tres con el **gesto real** —el cuadradito
+apretado, el ⓘ tocado, el botón de agrandar clickeado, los Escape despachados—, cada uno con su
+denominador declarado y **al menos un control negativo**. **A/B contra `c48d3d9` con el archivo de
+casos FINAL: los TRES CAEN, por condición y CERO por excepción** (5, 1 y 1 condiciones). TC-1175
+cae con el diagnóstico adentro del mensaje: los puntos de la nota los gana `td[z=auto]`, o sea las
+celdas del panel, y `(C1)` dice `nota=320 panel=320`.
+
+**15/15 MUTACIONES DIRIGIDAS MUERTAS**, con las **15 anclas verificadas ANTES** de correr, en un
+worktree y **nunca** sobre el vivo, con el md5 del vivo idéntico antes y después, **cero
+sobrevivientes y cero que no corrieran**. Al menos **tres por TAREA**, y **cinco no revierten nada:
+la aplican DE MÁS** —la nota por DEBAJO del panel, el panel por ENCIMA de la nota, el botón oculto
+en cualquier ancho, el botón con un `id` y el botón después de la cruz—.
+⚠️ **LA VERIFICACIÓN DE ANCLAS PARÓ EL PRIMER BARRIDO, y por eso existe**: la 5 emparejaba **dos**
+veces —el trío `aria-pressed`/`aria-label`/`title` también está en `indicMaxPoner`— y la 10
+**cero**. Un ancla que no empareja **sobrevive siempre** y se lee igual que «no hay cobertura».
+⚠️ **Y EL PRIMER BARRIDO DEJÓ UNA SOBREVIVIENTE QUE ERA UN HUECO DE MI COBERTURA, no código
+flojo**: la 15 —el observador de captura que **no** se retira— pasaba porque mi control negativo
+probaba que el observador «no marcó» el evento, y **no marca porque no hay nota abierta** que
+mirar: «se retiró» y «no tenía a quién mirar» se leen igual. Entra el **CONTROL NEGATIVO 2**, que
+deja la nota abierta y cierra el panel —si el observador siguiera puesto, marcaría ese Escape—, y
+re-corrida sobre el MISMO `index.html`: **MUERTA**.
+
+⚠️ **LA SUITE COMPLETA NO CERRÓ EN ESTA SESIÓN, Y SE DICE EN VEZ DE DARLA POR BUENA.** Las dos
+pasadas completas se colgaron, y la causa está medida y **no es del cambio**: en los dos casos un
+`node` de un lote se quedó **más de dos horas** con **CERO Chrome vivos** y el tope por lote del
+corredor **no lo cortó** —la primera pasada llegó a 588 casos con un lote cortado, la segunda a
+267—, con la carga de la máquina entre **4 y 10** por procesos ajenos a esta sesión. El estado del
+proceso era `S` y no detenido, así que no es el SIGTTIN del `nohup` que esta casa ya documenta.
+**Lo que sí se midió, y es lo que de verdad responde «¿rompí algo?»: los 158 casos que tocan lo que
+este lote cambió** —los globos ⓘ y su tarjeta, el panel de orientación, el panel de Evidencia con
+su maximizar, Escape y los diálogos, seleccionados por patrón sobre el cuerpo de cada caso—,
+**EN SERIE y en grupos de 12 a 14: 156/158**.
+**Los DOS rojos están explicados uno por uno y NINGUNO es nuevo**: **TC-900** es uno de los 28
+conocidos de la línea base —y el elemento que su condición encuentra encima es `cine-ov`, el visor,
+no la tarjeta de notas—; y **TC-1109** es un efecto de lote **preexistente**, probado con A/B: el
+mismo grupo contra `c48d3d9` da **10/14** con TC-1109 entre sus rojos, y aislado pasa.
+**Queda pendiente correr la suite completa con la máquina sola**, declarado en **L31-e** con el
+diagnóstico del corredor.
+
+**DOS CASOS MADUROS ADAPTADOS, y uno era un rojo LEGÍTIMO que el cambio causó.** **TC-1092**
+apretaba «el primer botón del encabezado» del panel para probar que la ✕ cierra, y desde este lote
+el primero es **el de agrandar**: su (F2) salía rojo con razón. Hoy pide la cruz por su
+`aria-label`, o sea **por lo que la identifica y no por su posición**, así que queda más fuerte.
+Y **TC-1175**, el mío, necesitó dos arreglos que el grupo destapó y que su propio control negativo
+delató: el cartel de CeiboLink (`#clnkav-ov`, z-index **700**) lo reabre **su propio sondeo**
+mientras el caso corre, así que el barrido de capas va **antes de cada medición** y no una sola vez
+al arrancar, y el atributo `hidden` no alcanza para una capa cuyo CSS declara `display`. El
+denominador también se endureció: mira **cualquier** capa con más z-index que la nota que
+**intersecte su caja** —no sólo las de pantalla completa— pero **sólo dentro de la ventana**, que
+es lo que lo salvó de marcar `ecoDrawer`, el cajón lateral cerrado que vive entero en `[-252, 0]`.
+
+⚠️ **CUATRO TRAMPAS PAGADAS, y la primera casi deja un caso intermitente.** (1) **El
+`#login-overlay` da 0/9 en TODOS los puntos y se lee como «la nota está tapada»**: es
+`position: fixed` con `inset: 0` y `z-index: 2147483000`, así que mientras esté visible
+`elementFromPoint` devuelve **el overlay**. La primera corrida de TC-1175 dio 0/9 en todo **con el
+control negativo cayendo también** —que es la firma de que el problema es del caso— y la segunda
+dio 9/9 con el MISMO árbol. Los tres casos lo esconden antes de contar un punto, y TC-1175 lleva un
+**denominador que nombra la capa culpable** si quedara otra; verificado 3/3 corridas en verde.
+(2) **Dos IIFE seguidos sin punto y coma**: el segundo se lee como una **llamada** del primero, y
+el error —`(intermediate value)(...) is not a function`— no apunta a la línea que falta. (3) **Un
+acento grave en MI comentario dentro de un caso**, por cuadragésima novena tanda seguida: el
+guardián del insertador contó **6** donde debían haber **4** y paró antes de escribir nada.
+(4) **Cerrar el panel con un clic se lleva la nota puesta**, porque el motor de la nota cierra en
+captura ante cualquier clic fuera de la tarjeta: el control negativo de TC-1177 necesita el panel
+cerrado **con su nota todavía abierta**, así que ese paso cierra el panel por su propia puerta.
+
+**CUATRO commits**: uno por cada TAREA con código —**`81dcf5f`** la 2 y **`0e9a8a3`** la 3—, el de
+la cobertura y el barrido, y el último el sello, la documentación y el resultado de la
+verificación. **Sin push.**
+
+**Lo declarado, en `docs/PENDIENTES.md` → L31-a a L31-d**; el mapa, en
+`docs/mapa/l31-orientacion-panel.md`; la sonda, en `scripts/_probe_l31.mjs` con sus tres cuerpos
+aparte para que los acentos graves sean código llano; el barrido, en `scripts/_mut_l31.py`; el
+corredor de lotes, en `scripts/_lotes_l31.sh`.
+
 **El lote 30 (2026-12-09) — la tricúspide a la par de la mitral, y las cuatro válvulas con su
 tabla CALCULADOS.** SEIS tareas: dos de **solo lectura** (la 1, el inventario, y la 6, las bandas),
 tres con código (2, 3 y 4) y una de **solo el test** (la 5). Sello **`v20261209-0317`**, md5
@@ -3453,166 +3689,6 @@ corredor de lotes, en `scripts/_lotes_l29.sh`; los parches con su guardián, en
 `scripts/_parche_l29.py`, `_parche_l29b.py` y `_parche_l29c.py`; los insertadores de casos y sus
 correcciones, en `scripts/_casos_l29.py` a `_casos_l29i.py`.
 
-**El lote 28 (2026-12-08) — las tablas del visor, parejas entre herramientas.** La orden traía
-DOCE tareas y se cerraron **ONCE**: una de **investigación sin tocar nada** (el THP), nueve con
-código y una de verificación. **DIEZ commits de código**, uno por TAREA más el del ajuste del
-médico. Sello **`v20261208-2020`**, md5 **`be25877c`**, **203.907** líneas. Línea base
-**`570613a`**, el cierre del lote 27 y a la vez `origin/main`. **Sin push: lo corre Maicol.**
-
-⚠️ **LA TAREA 8 —el volumen de la AI en dos filas— QUEDA PARA UN LOTE APARTE, por decisión del
-médico del 08/12**: la orden ya la marcaba como la riesgosa y pedía avisar antes de tocarla. Lo
-que pide, por qué es la riesgosa —`medAivVentana` es dueño de cuatro cosas a la vez, los tres
-círculos resuelven al mismo `ai_vol`, `_aivUbicar` recorre todas las vistas y ocho casos maduros
-aprietan sus botones— y el plan que quedó como punto de partida están en **L28-j**. **Nada de
-este lote la deja a medias**: no se tocó ni una línea de ese módulo salvo el glifo de su ✕
-(TAREA 6).
-
-**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad y
-cero bandas. **LOS NUEVE PATRONES EN CERO** sobre las 378 líneas agregadas —`innerHTML`, `eval(`,
-`new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>` y `<textarea>`—, así que
-**cero campos guardados nuevos** y las **457** columnas quietas **por construcción**; **cero ids
-nuevos**, así que ninguno de los 35 barridos destructivos aplica; **Semgrep 126 WARNING / 0
-ERROR**, la línea base exacta; **sin huérfanos nuevos**; **17 de 17** bloques de JS inline
-parsean. El único corte que se consulta es la banda de `_labRango` para las cuatro áreas, que se
-**lee** y no se escribe.
-
-**TAREA 1 · LA INVESTIGACIÓN DEL THP — NO SE TOCÓ NADA, y la respuesta completa está en L28-a.**
-El THP del visor, en sus tres filas (`ao.pht`, `mit.pht`, `tri.thpVt`), es **la distancia
-horizontal en milisegundos entre los dos puntos que el médico marca**, y nada más: las tres están
-cableadas a la herramienta genérica **Tiempo**, cuyo manejador `_medTiempoClic` devuelve
-`_dcmImgMsEntre` sobre el **eje X solamente**. **No es ninguna de las dos cosas que la orden
-pregunta**: no es el tiempo de desaceleración ni el tiempo hasta Vmax/√2 — es el intervalo que el
-médico encierra. **Medido sobre el archivo entero: CERO apariciones de la raíz de dos ligadas al
-THP.** Lo consumen `_avmPorPHT` (el dueño único del 220/THP), `calcTHP`, el score de estenosis
-mitral por `avm_thp_val`, `_dopSevPHT` (la severidad de IAo del visor), `calcIA_ESC`,
-`ET_THP_SIGNIF` (190 ms, tricúspide) y tres votos protésicos. Con Vmax 4 m/s el gradiente es 64
-mmHg y la velocidad de media presión **2,8284 m/s** = 4/√2; si la caída es lineal,
-**DT = 3,4142 × THP**, y el error **va en direcciones contrarias según la válvula**: en la mitral
-el área de Hatle se achica ×3,41 (sobreestima), en la aórtica un THP de 150 ms —severa— medido
-como DT de 512 ms publica **«Leve»**, y en la tricúspide un THP de 100 ms que no alcanza el corte
-de 190 ms medido como DT da 341 ms y **lo cumple**. **Arreglarlo es decisión del médico**: mueve
-el número con el que se gradúan cuatro válvulas y tres prótesis.
-
-**TAREA 2 · CADA TABLA VIVE SOLO EN SU BOTÓN, Y LA HIPÓTESIS DE LA ORDEN ERA EXACTA.** Los cuatro
-defectos reproducidos antes de tocar nada (`scripts/_probe_l28_t2_cuerpo.js`, Chrome del sistema a
-1190 px, con los botones apretados de verdad) y **una sola causa**: `_dopVisible` y `_d2Visible`
-tenían un respaldo **por VALORES** puesto en P13 (1g), así que la visibilidad dependía de que algún
-**campo** tuviera un número y no del botón activo. Y `tri.vciDiam` es un **alias** de `vci_diam`,
-así que medir el diámetro de la cava con Distancia ponía `_dopHayValores()` en verdadero y abría la
-tabla de la tricúspide entera. Hoy la pregunta es **una y es la del botón**. **ESCONDER NO ES
-LIMPIAR**: al volver, la tabla reaparece con sus datos. **LÁPIDA de P13 (1g)**, declarada en las
-dos funciones. Consecuencia declarada en **L28-b**: la fila «Guardar en biblioteca» / «Limpiar»
-vive dentro de un cajón y con Área, Volumen AI, Simpson o Deformación ya no se ve.
-
-**TAREA 3 · EL COLAPSO DE LA VCI, EN LA TABLA DE LA VCI.** Salía con las **cuatro** herramientas
-del grupo Doppler, porque el cajón se dibuja por grupo y no por herramienta. Hoy se pinta sólo en
-`Distancia → VCI`, al lado del diámetro, con **tres dueños**: el valor (`_dopVciCol*`, el campo
-`vci_col`), el marcado (`_dopVciColHTML`) y el gesto (`_dopVciColClic`). `data-dop-vcicol` **salió**
-de la lista del oyente del cajón Doppler, con su lápida. La tabla de la tricúspide conserva el
-resultado y una **nota** de qué colapso se usó y dónde se elige.
-
-**TAREA 4 · LA FILA ÚNICA TAMBIÉN EN ÁREA.** `f[3]` pasa a `'area.<m>'` —de ahí el número que se
-toca y la ✕— con `f[4]` en falso y **`f[11]` nuevo**: «esta fila no se puede cebar desde la app»,
-sin el cual una fila vacía caería en `solo-app`, que es **verde** y cuyo toque **borra** el campo
-del informe. La fila **aparece al tocar su botón**, y eso **no repone la tabla vacía del lote 25**:
-ese lote quitaba las cuatro con un guion; hoy entra **una**, la elegida. La escritura a mano copia
-el camino de `d2Corregir` con la banda de `_labRango`, `pts` va como lista **vacía** —con `null` el
-pintor tiraría un `TypeError`— y la ✕ **pregunta**, como la del volumen de la AI. **Y nada escribe
-el informe**: el único camino sigue siendo el círculo. De paso, **L28-c**: en
-`_d2CorregirAplicar` el `toast` del valor fuera de banda leía una `b` que no existía en su ámbito
-—un `ReferenceError` en vez de un mensaje—, corregido con una línea.
-
-**TAREA 5 · AUTO-ARMADO.** `_d2UnicaFilaDe(m)` sale de `_D2_FILAS_DE`, el dueño de las filas, y no
-de una lista a mano: hoy `vci` y `ai`. Se escribe `E.destino` directo y **no** se llama a
-`d2Armar`, que abriría la guía de calibración en medio de un gesto de selección. La herramienta
-**Área gana su «Midiendo para…»**.
-
-**TAREA 6 · UNA SOLA ✕.** El tacho 🗑 del volumen de la AI pasa a ✕ con la misma clase y el mismo
-cuerpo de letra que las otras dos tablas, **y conserva su pregunta**. Barrido hecho: era el único
-distinto; los demás 🗑️ son botones **rotulados de otra acción** y están enumerados en **L28-d**.
-
-**TAREA 7 · EL FAC DEL VD ya cumplía lo pedido y no cambió una línea** (**L28-g**): lo que entró es
-la cobertura. **TAREA 9**: la oración de las dos aurículas sale sólo con Área AI y Área AD —no en
-las dos fases del VD— y la exclusión de la A2C del lote 27 se conserva y se suma. **TAREA 12**
-(cierra **L27-h**): elegir la AD en una vista declarada A2C **avisa**, con un toast en el momento y
-un recuadro en el pie; sale sólo con la AD, porque la AI sí se ve ahí. **TAREA 11**: la velocidad
-de aliasing deja de ofrecer «Medir» y **sale de `_DOP_HERR`**, quedando como el Radio de PISA y la
-Vena contracta. **TAREA 10**: la tabla del Simpson dice que queda al cerrar el visor y que
-«Limpiar» la borra; **el mecanismo no se tocó**, y las dos respuestas que la orden pide están en
-**L28-e**.
-
-**COBERTURA: NUEVE casos nuevos, TC-1151 a TC-1159**, uno por TAREA, **todos con el GESTO REAL** —
-los botones de herramienta y de estructura apretados de verdad, los dos clics de una distancia, los
-contornos trazados, el clic sobre el guion que abre el cuadro propio y la ✕ con su pregunta— cada
-uno con su denominador declarado y **al menos un control negativo**. **CUATRO casos maduros
-adaptados y NINGUNO aflojado**: TC-250, TC-1140, TC-1145 y TC-1148, los tres denominadores
-**más fuertes** porque ahora exigen además que el selector **no** esté en el cajón Doppler; y
-TC-1140 necesitó además el gesto de abrir el grupo Doppler, que es un hallazgo de la TAREA 2.
-**A/B contra `570613a` con el archivo de casos FINAL: los NUEVE caen, por condición y CERO por
-excepción** —dos caían por excepción en su primera versión y se guardaron, porque una excepción no
-dice QUÉ falló—. TC-1156 cae **sólo** por su control negativo, y se declara: la TAREA 7 no cambió
-código.
-
-**33/33 MUTACIONES DIRIGIDAS MUERTAS**, con las **33 anclas verificadas ANTES** de correr, en un
-worktree y **nunca** sobre el vivo, con el md5 del vivo idéntico antes y después (`be25877c`),
-**cero sobrevivientes y cero que no corrieran**. Al menos **dos por TAREA**, y **siete no
-revierten nada: la aplican DE MÁS**, porque lo que las mata son controles negativos.
-⚠️ **EL PRIMER BARRIDO DEJÓ DOS SOBREVIVIENTES Y LAS DOS ERAN HUECOS DE MIS CASOS, no código
-flojo.** La **04** —la visibilidad del cajón 2D preguntando por la vista ACTIVA en vez de por
-ALGUNA— sobrevivió porque la ventana del arnés mide **756 px**, así que `_V` es siempre la vista
-A, y en la escena de TC-1151 (D1) la A es justo la que tiene Distancia: el predicado mutado
-contesta **lo mismo**. Se cierra con la escena **inversa** —la A en Área y la B en Distancia—.
-Y la **21** —`_medFacVD` sin la guarda del área sistólica— sobrevivió porque el pintor le pasa
-`undefined`, y `Number(undefined)` es `NaN`, que `isFinite` ya rechaza: la guarda existe para
-`null` y para la cadena vacía, que es por donde entran los **otros** llamadores. Se cierra
-llamándola directo. **Re-corridas sobre el MISMO árbol: las dos MUERTAS.**
-
-**LA SUITE COMPLETA: 1137/1167**, en **26** lotes y **EN SERIE**, cubriendo los **1167 casos
-distintos**, con **ningún lote cortado por tiempo** y el md5 de `index.html` **idéntico** antes y
-después (`be25877c`). **Los 30 rojos son los 29 conocidos de la línea base** —18 del pendrive
-(TC-181 a TC-197 y TC-1004, con `DISK_IMG` **sin montar**, así que **no prueban nada y no son
-cobertura**) más TC-376, TC-406, TC-551, TC-557, TC-562, TC-706, TC-899, TC-900, TC-957, TC-958 y
-TC-1000— **y ninguno quedó verde por casualidad**. **CERO ROJOS NUEVOS.**
-⚠️ **LA PRIMERA PASADA DIO 1128/1167 CON DIEZ ROJOS NUEVOS, y ninguno era un defecto del
-producto**: seis eran casos maduros que afirmaban lo contrario de lo que la orden pide —dos de
-ellos la propia **P13 (1g)**, que esta orden revierte—, dos eran defectos **de los casos** que el
-cambio destapó (**TC-1121** leía `cAo` donde quería `cAoD` y pasaba porque el OTRO cajón estaba
-visible a la vez; **TC-908** buscaba la cadena «PmAD», que la nota de la TAREA 3 contiene
-siempre), uno era el **ajuste del médico** sobre la fila vacía (TC-1144) y **dos eran míos**, por
-la trampa del TOGGLE: TC-1151 y TC-1154 pasaban **1/1 aislados** y caían en su lote. Los nueve
-quedaron adaptados **sin aflojar una sola condición** —tres quedan más fuertes— y TC-1144 pasa
-**sin tocarlo**, porque el ajuste del médico restituye el invariante del lote 26.
-**Semgrep 126 WARNING / 0 ERROR** y **celular 38 ALTA**, las dos la línea base exacta, con **cero
-controles de este lote** entre los hallazgos.
-
-**EL AJUSTE DEL MÉDICO DEL 08/12 — la fila vacía de Área no se repite.** Decisión textual:
-«mientras no haya valor, que salga en las dos vistas. En cuanto haya un valor en una vista, la
-fila vacía de la otra vista desaparece (es un solo dato y no debe invitar a pisarlo)».
-`_medAreaEnAlgunaVista(est)` lo decide, y **lee `V.medAreas` DIRECTO sin entrar por `_vCon`** —el
-patrón de `_simpDestino`—, porque la llama el PINTOR, que ya corre dentro de un `_vCon`. El
-**aporte del trazo del volumen de la AI cuenta**, porque es global. **FALLA HACIA MOSTRAR.**
-⚠️ **Y LA FUGA DE VERDAD NO ERA LA FILA: ERA EL AVISO «Midiendo para …» de la TAREA 5**, que
-también cuelga de `_medAreaEst` —global— y prometía un destino en una columna donde la fila no
-está. Lo encontró TC-1144 (D1) **después** de arreglar la fila. Hoy cuelga de
-`_areaElegidaAqui`, que el propio pintor levanta al emitir la fila.
-⚠️ **Y LA OTRA DECISIÓN DEL 08/12: la palabra «medida» NO se repone.** La etiqueta de `f[7]` sólo
-se dibuja en la rama calculada, y esas filas ya no lo son; quedan «con el mismo formato que todas
-las demás», que es la orden literal. TC-891 mide lo que esa condición protegía: que **no** digan
-«calculada» y que no ofrezcan «Medir».
-
-⚠️ **DOS TRAMPAS DE ESTA CASA, PAGADAS OTRA VEZ** (**L28-h** y **L28-i**): el **acento grave** en
-mis propios comentarios, por cuadragésima octava tanda seguida —y la segunda vez **se escapó del
-guardián**, porque el parche entró por un `python3 -` suelto en vez del insertador, dejando un
-`test_clinico.mjs` que no parseaba—; y **`d2Modo` / `dopModo` son TOGGLES**, así que la primera
-sonda de la TAREA 3 apretó el botón a ciegas y midió sobre un cajón **sin tabla**, publicando
-«nota=null» sobre un producto correcto.
-
-**Lo declarado, en `docs/PENDIENTES.md` → L28-a a L28-i**, con **L27-h CERRADO**; el mapa, en
-`docs/mapa/l28-tablas-por-boton.md`; las fichas, en `docs/mapa/tests-fichas-1151.md` —archivo
-propio, porque `tests-punteros-tandas.md` pesa 36.353 B y **ya cruzó** el techo—; el barrido, en
-`scripts/_mut_l28.py`; el corredor de lotes, en `scripts/_lotes_l28.sh`; los insertadores con su
-guardián, en `scripts/_casos_l28.py` y `_casos_l28b.py` a `_casos_l28g.py`; las sondas, en
-`scripts/_probe_l28_*_cuerpo.js`, cada cuerpo aparte para que los acentos graves sean código llano.
 
 ## Procedencia — dónde está el origen de cada regla
 

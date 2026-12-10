@@ -19509,3 +19509,165 @@ fuentes del conector, en `docs/fuentes/FUENTES.md` → «El lote 23»; los pasos
 puente real**, en `docs/GUIA_PRUEBA_L23.md`; el barrido, en `scripts/_mut_l23.py`; las sondas, en
 `scripts/_probe_l23.mjs` y `scripts/_probe_l23anchos.mjs`, **cada una con su cuerpo aparte**.
 
+### El lote 28 — archivado por el lote 31 (2026-12-09)
+
+**El lote 28 (2026-12-08) — las tablas del visor, parejas entre herramientas.** La orden traía
+DOCE tareas y se cerraron **ONCE**: una de **investigación sin tocar nada** (el THP), nueve con
+código y una de verificación. **DIEZ commits de código**, uno por TAREA más el del ajuste del
+médico. Sello **`v20261208-2020`**, md5 **`be25877c`**, **203.907** líneas. Línea base
+**`570613a`**, el cierre del lote 27 y a la vez `origin/main`. **Sin push: lo corre Maicol.**
+
+⚠️ **LA TAREA 8 —el volumen de la AI en dos filas— QUEDA PARA UN LOTE APARTE, por decisión del
+médico del 08/12**: la orden ya la marcaba como la riesgosa y pedía avisar antes de tocarla. Lo
+que pide, por qué es la riesgosa —`medAivVentana` es dueño de cuatro cosas a la vez, los tres
+círculos resuelven al mismo `ai_vol`, `_aivUbicar` recorre todas las vistas y ocho casos maduros
+aprietan sus botones— y el plan que quedó como punto de partida están en **L28-j**. **Nada de
+este lote la deja a medias**: no se tocó ni una línea de ese módulo salvo el glifo de su ✕
+(TAREA 6).
+
+**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad y
+cero bandas. **LOS NUEVE PATRONES EN CERO** sobre las 378 líneas agregadas —`innerHTML`, `eval(`,
+`new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>` y `<textarea>`—, así que
+**cero campos guardados nuevos** y las **457** columnas quietas **por construcción**; **cero ids
+nuevos**, así que ninguno de los 35 barridos destructivos aplica; **Semgrep 126 WARNING / 0
+ERROR**, la línea base exacta; **sin huérfanos nuevos**; **17 de 17** bloques de JS inline
+parsean. El único corte que se consulta es la banda de `_labRango` para las cuatro áreas, que se
+**lee** y no se escribe.
+
+**TAREA 1 · LA INVESTIGACIÓN DEL THP — NO SE TOCÓ NADA, y la respuesta completa está en L28-a.**
+El THP del visor, en sus tres filas (`ao.pht`, `mit.pht`, `tri.thpVt`), es **la distancia
+horizontal en milisegundos entre los dos puntos que el médico marca**, y nada más: las tres están
+cableadas a la herramienta genérica **Tiempo**, cuyo manejador `_medTiempoClic` devuelve
+`_dcmImgMsEntre` sobre el **eje X solamente**. **No es ninguna de las dos cosas que la orden
+pregunta**: no es el tiempo de desaceleración ni el tiempo hasta Vmax/√2 — es el intervalo que el
+médico encierra. **Medido sobre el archivo entero: CERO apariciones de la raíz de dos ligadas al
+THP.** Lo consumen `_avmPorPHT` (el dueño único del 220/THP), `calcTHP`, el score de estenosis
+mitral por `avm_thp_val`, `_dopSevPHT` (la severidad de IAo del visor), `calcIA_ESC`,
+`ET_THP_SIGNIF` (190 ms, tricúspide) y tres votos protésicos. Con Vmax 4 m/s el gradiente es 64
+mmHg y la velocidad de media presión **2,8284 m/s** = 4/√2; si la caída es lineal,
+**DT = 3,4142 × THP**, y el error **va en direcciones contrarias según la válvula**: en la mitral
+el área de Hatle se achica ×3,41 (sobreestima), en la aórtica un THP de 150 ms —severa— medido
+como DT de 512 ms publica **«Leve»**, y en la tricúspide un THP de 100 ms que no alcanza el corte
+de 190 ms medido como DT da 341 ms y **lo cumple**. **Arreglarlo es decisión del médico**: mueve
+el número con el que se gradúan cuatro válvulas y tres prótesis.
+
+**TAREA 2 · CADA TABLA VIVE SOLO EN SU BOTÓN, Y LA HIPÓTESIS DE LA ORDEN ERA EXACTA.** Los cuatro
+defectos reproducidos antes de tocar nada (`scripts/_probe_l28_t2_cuerpo.js`, Chrome del sistema a
+1190 px, con los botones apretados de verdad) y **una sola causa**: `_dopVisible` y `_d2Visible`
+tenían un respaldo **por VALORES** puesto en P13 (1g), así que la visibilidad dependía de que algún
+**campo** tuviera un número y no del botón activo. Y `tri.vciDiam` es un **alias** de `vci_diam`,
+así que medir el diámetro de la cava con Distancia ponía `_dopHayValores()` en verdadero y abría la
+tabla de la tricúspide entera. Hoy la pregunta es **una y es la del botón**. **ESCONDER NO ES
+LIMPIAR**: al volver, la tabla reaparece con sus datos. **LÁPIDA de P13 (1g)**, declarada en las
+dos funciones. Consecuencia declarada en **L28-b**: la fila «Guardar en biblioteca» / «Limpiar»
+vive dentro de un cajón y con Área, Volumen AI, Simpson o Deformación ya no se ve.
+
+**TAREA 3 · EL COLAPSO DE LA VCI, EN LA TABLA DE LA VCI.** Salía con las **cuatro** herramientas
+del grupo Doppler, porque el cajón se dibuja por grupo y no por herramienta. Hoy se pinta sólo en
+`Distancia → VCI`, al lado del diámetro, con **tres dueños**: el valor (`_dopVciCol*`, el campo
+`vci_col`), el marcado (`_dopVciColHTML`) y el gesto (`_dopVciColClic`). `data-dop-vcicol` **salió**
+de la lista del oyente del cajón Doppler, con su lápida. La tabla de la tricúspide conserva el
+resultado y una **nota** de qué colapso se usó y dónde se elige.
+
+**TAREA 4 · LA FILA ÚNICA TAMBIÉN EN ÁREA.** `f[3]` pasa a `'area.<m>'` —de ahí el número que se
+toca y la ✕— con `f[4]` en falso y **`f[11]` nuevo**: «esta fila no se puede cebar desde la app»,
+sin el cual una fila vacía caería en `solo-app`, que es **verde** y cuyo toque **borra** el campo
+del informe. La fila **aparece al tocar su botón**, y eso **no repone la tabla vacía del lote 25**:
+ese lote quitaba las cuatro con un guion; hoy entra **una**, la elegida. La escritura a mano copia
+el camino de `d2Corregir` con la banda de `_labRango`, `pts` va como lista **vacía** —con `null` el
+pintor tiraría un `TypeError`— y la ✕ **pregunta**, como la del volumen de la AI. **Y nada escribe
+el informe**: el único camino sigue siendo el círculo. De paso, **L28-c**: en
+`_d2CorregirAplicar` el `toast` del valor fuera de banda leía una `b` que no existía en su ámbito
+—un `ReferenceError` en vez de un mensaje—, corregido con una línea.
+
+**TAREA 5 · AUTO-ARMADO.** `_d2UnicaFilaDe(m)` sale de `_D2_FILAS_DE`, el dueño de las filas, y no
+de una lista a mano: hoy `vci` y `ai`. Se escribe `E.destino` directo y **no** se llama a
+`d2Armar`, que abriría la guía de calibración en medio de un gesto de selección. La herramienta
+**Área gana su «Midiendo para…»**.
+
+**TAREA 6 · UNA SOLA ✕.** El tacho 🗑 del volumen de la AI pasa a ✕ con la misma clase y el mismo
+cuerpo de letra que las otras dos tablas, **y conserva su pregunta**. Barrido hecho: era el único
+distinto; los demás 🗑️ son botones **rotulados de otra acción** y están enumerados en **L28-d**.
+
+**TAREA 7 · EL FAC DEL VD ya cumplía lo pedido y no cambió una línea** (**L28-g**): lo que entró es
+la cobertura. **TAREA 9**: la oración de las dos aurículas sale sólo con Área AI y Área AD —no en
+las dos fases del VD— y la exclusión de la A2C del lote 27 se conserva y se suma. **TAREA 12**
+(cierra **L27-h**): elegir la AD en una vista declarada A2C **avisa**, con un toast en el momento y
+un recuadro en el pie; sale sólo con la AD, porque la AI sí se ve ahí. **TAREA 11**: la velocidad
+de aliasing deja de ofrecer «Medir» y **sale de `_DOP_HERR`**, quedando como el Radio de PISA y la
+Vena contracta. **TAREA 10**: la tabla del Simpson dice que queda al cerrar el visor y que
+«Limpiar» la borra; **el mecanismo no se tocó**, y las dos respuestas que la orden pide están en
+**L28-e**.
+
+**COBERTURA: NUEVE casos nuevos, TC-1151 a TC-1159**, uno por TAREA, **todos con el GESTO REAL** —
+los botones de herramienta y de estructura apretados de verdad, los dos clics de una distancia, los
+contornos trazados, el clic sobre el guion que abre el cuadro propio y la ✕ con su pregunta— cada
+uno con su denominador declarado y **al menos un control negativo**. **CUATRO casos maduros
+adaptados y NINGUNO aflojado**: TC-250, TC-1140, TC-1145 y TC-1148, los tres denominadores
+**más fuertes** porque ahora exigen además que el selector **no** esté en el cajón Doppler; y
+TC-1140 necesitó además el gesto de abrir el grupo Doppler, que es un hallazgo de la TAREA 2.
+**A/B contra `570613a` con el archivo de casos FINAL: los NUEVE caen, por condición y CERO por
+excepción** —dos caían por excepción en su primera versión y se guardaron, porque una excepción no
+dice QUÉ falló—. TC-1156 cae **sólo** por su control negativo, y se declara: la TAREA 7 no cambió
+código.
+
+**33/33 MUTACIONES DIRIGIDAS MUERTAS**, con las **33 anclas verificadas ANTES** de correr, en un
+worktree y **nunca** sobre el vivo, con el md5 del vivo idéntico antes y después (`be25877c`),
+**cero sobrevivientes y cero que no corrieran**. Al menos **dos por TAREA**, y **siete no
+revierten nada: la aplican DE MÁS**, porque lo que las mata son controles negativos.
+⚠️ **EL PRIMER BARRIDO DEJÓ DOS SOBREVIVIENTES Y LAS DOS ERAN HUECOS DE MIS CASOS, no código
+flojo.** La **04** —la visibilidad del cajón 2D preguntando por la vista ACTIVA en vez de por
+ALGUNA— sobrevivió porque la ventana del arnés mide **756 px**, así que `_V` es siempre la vista
+A, y en la escena de TC-1151 (D1) la A es justo la que tiene Distancia: el predicado mutado
+contesta **lo mismo**. Se cierra con la escena **inversa** —la A en Área y la B en Distancia—.
+Y la **21** —`_medFacVD` sin la guarda del área sistólica— sobrevivió porque el pintor le pasa
+`undefined`, y `Number(undefined)` es `NaN`, que `isFinite` ya rechaza: la guarda existe para
+`null` y para la cadena vacía, que es por donde entran los **otros** llamadores. Se cierra
+llamándola directo. **Re-corridas sobre el MISMO árbol: las dos MUERTAS.**
+
+**LA SUITE COMPLETA: 1137/1167**, en **26** lotes y **EN SERIE**, cubriendo los **1167 casos
+distintos**, con **ningún lote cortado por tiempo** y el md5 de `index.html` **idéntico** antes y
+después (`be25877c`). **Los 30 rojos son los 29 conocidos de la línea base** —18 del pendrive
+(TC-181 a TC-197 y TC-1004, con `DISK_IMG` **sin montar**, así que **no prueban nada y no son
+cobertura**) más TC-376, TC-406, TC-551, TC-557, TC-562, TC-706, TC-899, TC-900, TC-957, TC-958 y
+TC-1000— **y ninguno quedó verde por casualidad**. **CERO ROJOS NUEVOS.**
+⚠️ **LA PRIMERA PASADA DIO 1128/1167 CON DIEZ ROJOS NUEVOS, y ninguno era un defecto del
+producto**: seis eran casos maduros que afirmaban lo contrario de lo que la orden pide —dos de
+ellos la propia **P13 (1g)**, que esta orden revierte—, dos eran defectos **de los casos** que el
+cambio destapó (**TC-1121** leía `cAo` donde quería `cAoD` y pasaba porque el OTRO cajón estaba
+visible a la vez; **TC-908** buscaba la cadena «PmAD», que la nota de la TAREA 3 contiene
+siempre), uno era el **ajuste del médico** sobre la fila vacía (TC-1144) y **dos eran míos**, por
+la trampa del TOGGLE: TC-1151 y TC-1154 pasaban **1/1 aislados** y caían en su lote. Los nueve
+quedaron adaptados **sin aflojar una sola condición** —tres quedan más fuertes— y TC-1144 pasa
+**sin tocarlo**, porque el ajuste del médico restituye el invariante del lote 26.
+**Semgrep 126 WARNING / 0 ERROR** y **celular 38 ALTA**, las dos la línea base exacta, con **cero
+controles de este lote** entre los hallazgos.
+
+**EL AJUSTE DEL MÉDICO DEL 08/12 — la fila vacía de Área no se repite.** Decisión textual:
+«mientras no haya valor, que salga en las dos vistas. En cuanto haya un valor en una vista, la
+fila vacía de la otra vista desaparece (es un solo dato y no debe invitar a pisarlo)».
+`_medAreaEnAlgunaVista(est)` lo decide, y **lee `V.medAreas` DIRECTO sin entrar por `_vCon`** —el
+patrón de `_simpDestino`—, porque la llama el PINTOR, que ya corre dentro de un `_vCon`. El
+**aporte del trazo del volumen de la AI cuenta**, porque es global. **FALLA HACIA MOSTRAR.**
+⚠️ **Y LA FUGA DE VERDAD NO ERA LA FILA: ERA EL AVISO «Midiendo para …» de la TAREA 5**, que
+también cuelga de `_medAreaEst` —global— y prometía un destino en una columna donde la fila no
+está. Lo encontró TC-1144 (D1) **después** de arreglar la fila. Hoy cuelga de
+`_areaElegidaAqui`, que el propio pintor levanta al emitir la fila.
+⚠️ **Y LA OTRA DECISIÓN DEL 08/12: la palabra «medida» NO se repone.** La etiqueta de `f[7]` sólo
+se dibuja en la rama calculada, y esas filas ya no lo son; quedan «con el mismo formato que todas
+las demás», que es la orden literal. TC-891 mide lo que esa condición protegía: que **no** digan
+«calculada» y que no ofrezcan «Medir».
+
+⚠️ **DOS TRAMPAS DE ESTA CASA, PAGADAS OTRA VEZ** (**L28-h** y **L28-i**): el **acento grave** en
+mis propios comentarios, por cuadragésima octava tanda seguida —y la segunda vez **se escapó del
+guardián**, porque el parche entró por un `python3 -` suelto en vez del insertador, dejando un
+`test_clinico.mjs` que no parseaba—; y **`d2Modo` / `dopModo` son TOGGLES**, así que la primera
+sonda de la TAREA 3 apretó el botón a ciegas y midió sobre un cajón **sin tabla**, publicando
+«nota=null» sobre un producto correcto.
+
+**Lo declarado, en `docs/PENDIENTES.md` → L28-a a L28-i**, con **L27-h CERRADO**; el mapa, en
+`docs/mapa/l28-tablas-por-boton.md`; las fichas, en `docs/mapa/tests-fichas-1151.md` —archivo
+propio, porque `tests-punteros-tandas.md` pesa 36.353 B y **ya cruzó** el techo—; el barrido, en
+`scripts/_mut_l28.py`; el corredor de lotes, en `scripts/_lotes_l28.sh`; los insertadores con su
+guardián, en `scripts/_casos_l28.py` y `_casos_l28b.py` a `_casos_l28g.py`; las sondas, en
+`scripts/_probe_l28_*_cuerpo.js`, cada cuerpo aparte para que los acentos graves sean código llano.

@@ -22970,6 +22970,141 @@ filas con círculo incluidas, y eso es una decisión de pantalla del médico.
 
 ---
 
+## Lote 31 (2026-12-09) — la nota ⓘ del panel de orientación, y el botón para agrandarlo
+
+> Lote de **presentación** del panel «Orientación según hallazgos — causas a considerar». Línea
+> base **`c48d3d9`**, el cierre del lote 30 y a la vez `origin/main`. Cobertura: **TC-1175** a
+> **TC-1177**. **Sin push: lo corre Maicol.**
+>
+> **Cero contenido clínico**: ni un texto de causas, ni una fuente citada, ni un corte, ni un
+> umbral, ni una banda. El mapa de la tanda es `docs/mapa/l31-orientacion-panel.md`.
+
+### L31-a · ⚠️ `#vmod-card` (z 330) ES LA ÚNICA OTRA PIEZA DONDE EL MISMO DEFECTO PODRÍA REPETIRSE — hoy NO lo tiene, y está medido
+
+El defecto que la TAREA 2 cerró era un **empate** de `z-index`: el panel de orientación y la
+tarjeta de notas declaraban los dos **320**, y el panel se crea con `appendChild(document.body)`
+al abrirlo, o sea después en el DOM, así que ganaba él. La tarjeta subió a **325**.
+
+**El censo de la TAREA 1c dice que ninguna otra nota de la app tiene este defecto hoy**, y se midió
+en Chrome con todas las pestañas y secciones abiertas y los dos paneles flotantes abiertos: de los
+**141** globos ⓘ que existen, **138 no viven dentro de ningún contenedor flotante** —así que su
+nota no compite con nada— y los **3** restantes están en el panel de orientación (el defecto, ya
+cerrado) y en `#indic-overlay` (**300**, con 25 de ventaja sobre la tarjeta: nunca tapó nada).
+
+**Lo que queda como riesgo latente y no como defecto:** `#vmod-card` —la tarjeta de «Modelo y
+tamaño de la prótesis»— se crea por JS colgada del body con `z-index: 330`, o sea **por encima** de
+la tarjeta de notas. Hoy **no tiene un solo `[data-vinfo]` adentro** (verificado en el censo), así
+que no hay ninguna nota que pueda tapar. El día que a esa tarjeta se le agregue un globo ⓘ, su nota
+quedará debajo por el mismo mecanismo, y el síntoma será el mismo que el médico reportó: se ve un
+pedazo y el resto no.
+
+**Lo correcto cuando eso pase** no es subir la nota otra vez, sino decidir la **regla**: la tarjeta
+de notas va por encima de los paneles flotantes de contenido (320-330) y por debajo de los modales
+con velo (390 y arriba). Un valor de **340** la pondría sobre `#vmod-card` sin alcanzar a los
+modales. **No se hizo en este lote** porque la orden acota el alcance a la presentación de UN panel
+y porque hoy no arregla nada observable.
+
+### L31-b · DECISIÓN DEL MÉDICO — el botón de agrandar NO se muestra en el celular, y acá está la medición para cambiar de opinión
+
+El botón se esconde por CSS en `@media (max-width: 560px)`, que es el **mismo corte** que el botón
+de Evidencia ya usa, no uno nuevo. El motivo está medido: a **390 px** el panel ya ocupa **358 de
+390 px** de ancho, así que agrandarlo gana **OCHO px de ancho** y **86 px de alto**, y el
+encabezado —donde el título de dos renglones ya compite por el lugar con la cruz— pierde un control
+más.
+
+**Si Maicol quiere el botón también en el celular**, lo único que hay que sacar es esa media query:
+el estado agrandado **ya funciona a 390 px**, verificado forzándolo por `oriMaxPoner(true)`, que es
+además el caso real de agrandar en escritorio y después achicar la ventana. Las notas ⓘ se siguen
+viendo enteras y ganando los nueve puntos en ese estado y a ese ancho.
+
+**Lo que NO hay que hacer** es crear o no crear el botón según el ancho al abrir el panel: rotar el
+teléfono dejaría el panel con el botón a medias. Por eso queda en el DOM y sólo se esconde.
+
+### L31-c · DECISIÓN DEL MÉDICO — el motor de la nota NO se tocó, y la escalera de Escape se armó al costado
+
+Medido en el árbol anterior, en escritorio y en celular: con una nota ⓘ abierta sobre el panel, **un
+solo Escape cerraba LAS DOS COSAS a la vez**. El motivo es que el oyente de `#vinfo-card` corta con
+`stopPropagation`, que **no** detiene a otro oyente del mismo nodo y la misma fase, y el del panel
+corría justo después.
+
+**Con UNA palabra se arreglaba**: subir ese `stopPropagation` a `stopImmediatePropagation` en el
+motor de la nota. Y conceptualmente es defendible —si hay una nota abierta, el Escape le pertenece a
+lo que está más arriba en pantalla, que es el criterio que `_cuadEsc` y la hoja de los documentos ya
+aplican—.
+
+**No se hizo**, y el motivo es el alcance: ese motor es el de los **141** globos de la aplicación, y
+este lote es de la presentación de un panel. Cambiarlo afectaría el Escape de cada tarjeta ⓘ de
+EcoSmart, y eso se mide con la suite entera y lo decide Maicol.
+
+**Lo que se hizo en su lugar** es un segundo oyente **en captura que SOLO ANOTA** el evento: no
+actúa, no cierra nada y **no corta nada**, así que la decisión ya declarada en ese código —«este
+cajón no es modal y no tiene que ganarle la tecla a un cuadro que se abrió después»— sigue en pie,
+porque el que actúa (el de burbuja) sigue sin correr si algo de encima corta con
+`stopImmediatePropagation`. Si alguna vez se decide la versión global, **este oyente de captura se
+puede retirar** y la escalera queda igual.
+
+### L31-e · ⚠️ LA SUITE COMPLETA NO CERRÓ EN ESTA SESIÓN — queda para correr con la máquina sola, y el corredor tiene un defecto
+
+**Las dos pasadas completas se colgaron**, y el patrón fue el mismo las dos veces: el `node` de un
+lote se quedó **más de dos horas** corriendo con **CERO Chrome vivos**, y el **tope por lote del
+corredor no lo cortó**. La primera pasada (lotes de 45, tope 900 s) llegó a **588** casos con un
+lote cortado; la segunda (lotes de 25, tope 600 s) a **267**. La carga de la máquina estaba entre
+**4 y 10** por procesos ajenos a esta sesión.
+
+**Lo que se descartó, medido:**
+- **no es el SIGTTIN del `nohup`** que esta casa ya documenta: el estado del proceso era `S`
+  —durmiendo— y no `T` —detenido—;
+- **no son Chrome huérfanos**, la causa que PR9 pagó con cuatro minutos por caso: había **cero**
+  Chrome vivos, no de más;
+- **no es el cambio de este lote**: los 158 casos que tocan lo que se cambió corren en grupos de
+  12 a 14 sin un rojo nuevo, y los casos sueltos pasan en segundos.
+
+**La sospecha, sin cerrar:** el `pkill -f "Google Chrome for Testing"` que el corredor hace **entre
+lotes** deja al lote siguiente esperando un navegador que no existe, y el `kill -0` del bucle de
+tope no está viendo al `node` que de verdad quedó colgado —el PID que `$!` devuelve no es el que
+sobrevive—. **Antes de volver a correr la suite entera conviene arreglar eso**: verificar que el
+`kill -9` alcanzó —`scripts/_sel_l31.sh` ya lo hace y lo dice— y no matar Chrome a ciegas entre
+lotes.
+
+**Qué queda por correr:** la suite completa, **en serie y con la máquina sola**. La línea base son
+los **28** rojos conocidos del lote 30.
+
+### L31-f · DOS CASOS MADUROS ADAPTADOS, y uno era un rojo LEGÍTIMO del cambio
+
+**TC-1092** probaba que la ✕ del panel de orientación lo cierra apretando **«el primer botón del
+encabezado»**, y desde este lote el primero es **el de agrandar**: su condición (F2) salía roja
+**con razón**. Hoy pide la cruz por su `aria-label`, o sea **por lo que la identifica y no por su
+posición**, así que la condición queda **más fuerte** y no más floja.
+
+**TC-1175**, el caso nuevo, necesitó dos arreglos que el grupo destapó —y los dos los delató su
+propio **control negativo**, que es para lo que está—:
+- el cartel de CeiboLink (`#clnkav-ov`, z-index **700**) lo vuelve a abrir **su propio sondeo**
+  mientras el caso corre, así que el barrido de capas va **antes de cada medición** y no una sola
+  vez al arrancar; y el atributo `hidden` **no alcanza** para una capa cuyo CSS declara `display`,
+  así que se le escribe el `display` en línea;
+- el denominador mira ahora **cualquier** capa con más z-index que la nota que **intersecte su
+  caja** y no sólo las de pantalla completa, **pero sólo dentro de la ventana**: sin ese acote
+  marcaba `ecoDrawer`, el cajón lateral **cerrado**, que vive entero en `[-252, 0]` y no puede
+  tapar nada. Un denominador que falla sobre un mecanismo sano es peor que no tenerlo.
+
+**Y TC-1109 NO se tocó, porque no es de este lote**: cae por efecto de lote y está probado con A/B
+—el mismo grupo contra `c48d3d9` da **10/14** con TC-1109 entre sus rojos, y aislado pasa—.
+
+### L31-d · ⚠️ EL DEFECTO ERA PEOR DE LO REPORTADO, y conviene que quede dicho
+
+El reporte decía que las notas «aparecen cortadas: se ven parcialmente a la izquierda del panel».
+Eso es exacto **en escritorio**: a 1440 px la nota caía con el 61,1 % de su área encima del panel y
+recibía el toque en **3 de 9** puntos, los tres de la franja de 148 px que asomaba a la izquierda.
+
+**Pero a 756 y a 390 px el solape era del 97,9 % y del 95,7 % con 0 DE 9 PUNTOS**: la nota estaba
+tapada **por completo**, sin una letra legible y sin forma de tocarla. O sea que en ancho medio y en
+celular el médico no veía nada en absoluto, no un pedazo.
+
+**Y no era recorte ni posición**: en los tres anchos la nota **sí cabía** entera dentro de la
+ventana (`dentroDeVentana: true`, sin desborde por ningún borde) y sin scroll interno. El
+`overflow:hidden` del cajón tampoco la recortaba, porque la nota cuelga del `body` y no del panel.
+Era **sólo** apilado, y por eso el arreglo es un número.
+
 ## Lote 30 (2026-12-09) — la tricúspide a la par de la mitral, y las cuatro válvulas con su tabla CALCULADOS
 
 ### L30-a · TAREA 4 · LA EROA, EL Vol-R Y LA FR POR **PISA** QUEDAN AFUERA: no hay un solo dueño puro
