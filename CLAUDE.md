@@ -3247,22 +3247,53 @@ mirar: «se retiró» y «no tenía a quién mirar» se leen igual. Entra el **C
 deja la nota abierta y cierra el panel —si el observador siguiera puesto, marcaría ese Escape—, y
 re-corrida sobre el MISMO `index.html`: **MUERTA**.
 
-⚠️ **LA SUITE COMPLETA NO CERRÓ EN ESTA SESIÓN, Y SE DICE EN VEZ DE DARLA POR BUENA.** Las dos
-pasadas completas se colgaron, y la causa está medida y **no es del cambio**: en los dos casos un
-`node` de un lote se quedó **más de dos horas** con **CERO Chrome vivos** y el tope por lote del
-corredor **no lo cortó** —la primera pasada llegó a 588 casos con un lote cortado, la segunda a
-267—, con la carga de la máquina entre **4 y 10** por procesos ajenos a esta sesión. El estado del
-proceso era `S` y no detenido, así que no es el SIGTTIN del `nohup` que esta casa ya documenta.
-**Lo que sí se midió, y es lo que de verdad responde «¿rompí algo?»: los 158 casos que tocan lo que
-este lote cambió** —los globos ⓘ y su tarjeta, el panel de orientación, el panel de Evidencia con
-su maximizar, Escape y los diálogos, seleccionados por patrón sobre el cuerpo de cada caso—,
-**EN SERIE y en grupos de 12 a 14: 156/158**.
-**Los DOS rojos están explicados uno por uno y NINGUNO es nuevo**: **TC-900** es uno de los 28
-conocidos de la línea base —y el elemento que su condición encuentra encima es `cine-ov`, el visor,
-no la tarjeta de notas—; y **TC-1109** es un efecto de lote **preexistente**, probado con A/B: el
-mismo grupo contra `c48d3d9` da **10/14** con TC-1109 entre sus rojos, y aislado pasa.
-**Queda pendiente correr la suite completa con la máquina sola**, declarado en **L31-e** con el
-diagnóstico del corredor.
+**LA SUITE COMPLETA CERRÓ: 1158/1185**, en **60** lotes y **EN SERIE**, con la máquina sola,
+**ningún lote cortado por tiempo** y el md5 de `index.html` **idéntico** antes y después
+(`de9b7154`), verificado **lote por lote** y con el corredor abortando si cambiaba.
+⚠️ **Y CERRÓ CON UN CORREDOR NUEVO, PORQUE EL ANTERIOR TIENE UN DEFECTO MEDIDO.**
+`scripts/_lotes_l31.sh` lleva **un solo** tope por lote y espera con `kill -0`, y las dos primeras
+pasadas se colgaron igual —una a los **588** casos, la otra a los **267**—: un `node` quieto **más
+de dos horas**, con **CERO Chrome vivos**, en estado `S` y **no** detenido, así que no es el
+SIGTTIN del `nohup` que esta casa ya documenta, y el tope **no lo cortó**. El que cerró lleva
+**dos** topes —**900 s** por lote y **300 s sin que el log crezca**—, corta **por PID** (los hijos
+por su PPID, después el padre, y después **verifica que el kill aterrizó**) y mata sólo los Chrome
+nacidos en ese lote, también por PID. **No vive en el repo**: la orden pedía no tocar nada mientras
+corría, así que quedó en el scratchpad. **L31-e queda CERRADO.**
+
+**LOS 27 ROJOS NO SON EXACTAMENTE LOS 28 CONOCIDOS, Y LA DIFERENCIA VA PARA LOS DOS LADOS — pero
+NINGUNO es nuevo**, y los dos extras están probados con A/B contra `c48d3d9`.
+· **25 de los 28 conocidos salieron rojos**: los **18 del pendrive** —TC-181 a TC-197 y TC-1004,
+con `DISK_IMG` **sin montar**, así que **no prueban nada y no son cobertura**— más TC-376, TC-406,
+TC-706, TC-899, TC-900, TC-957 y TC-958.
+· **TRES conocidos salieron VERDES: TC-557, TC-562 y TC-1000.** Nada de este lote los arregló —no
+toca una línea de lo que miden—, así que **quedan en la lista anotados como intermitentes, verdes
+en la corrida del lote 31**. Borrarlos sería tratar una corrida afortunada como una reparación.
+· **DOS que no estaban en la lista, y entran como conocidos.** **TC-574** cae por su **propio
+denominador** —«la librería 3D entró al abrir la sección» dio **NO**—, o sea three.js por CDN con
+SRI que no bajó: es **red** y no código, y **cae igual en la base**, corrido solo y con las mismas
+cuatro condiciones. **TC-1013** mide el Escape del **visor de imágenes** (`cine-ov`) con esperas de
+420 ms, así que es sensible al tiempo por construcción: corrido solo da **✓ ✗ ✓** en este árbol y
+**✓ ✓ ✗ ✓** en la base, o sea **intermitente en los DOS**.
+⚠️ **Y LO DE TC-1013 NO ES UNA CONJETURA: LO DE ESTE LOTE NO PUEDE ACTUAR EN SU LOTE.** Es el
+**primer** caso del lote 52, así que ninguno de ese lote corre antes que él; **ninguno de los 20
+abre el panel de orientación** —el único que menciona `vinfo`, TC-1032, va **después**—, con lo que
+ni el oyente de captura ni el botón de agrandar **existen** mientras ese lote corre. Lo único vivo
+de este lote ahí es el **z-index de la nota**, y TC-1013 no lo lee: lee `cine-ov.style.display` y
+`cineMaxActivo()`. Los dos quedan declarados en **L31-g**, para revisar más adelante y **sin
+tocarlos ahora**.
+
+**Los tres casos nuevos —TC-1175, TC-1176 y TC-1177— y TC-1092, el maduro adaptado, salieron
+VERDES dentro de la suite completa.**
+
+**Y antes de que la suite cerrara se midió el subconjunto, que queda como registro**: los **158
+casos que tocan lo que este lote cambió** —los globos ⓘ y su tarjeta, el panel de orientación, el
+de Evidencia con su maximizar, Escape y los diálogos, seleccionados por patrón sobre el cuerpo de
+cada caso—, **EN SERIE y en grupos de 12 a 14: 156/158**, con sus dos rojos explicados uno por uno:
+**TC-900**, uno de los conocidos —y el elemento que su condición encuentra encima es `cine-ov`, el
+visor, **no** la tarjeta de notas—, y **TC-1109**, un efecto de lote **preexistente** probado con
+A/B: el mismo grupo contra `c48d3d9` da **10/14** con TC-1109 entre sus rojos, y aislado pasa. En
+la pasada completa **TC-1109 salió verde** y TC-900 volvió a salir rojo, que es su lugar en la
+lista.
 
 **DOS CASOS MADUROS ADAPTADOS, y uno era un rojo LEGÍTIMO que el cambio causó.** **TC-1092**
 apretaba «el primer botón del encabezado» del panel para probar que la ✕ cierra, y desde este lote
@@ -3291,14 +3322,27 @@ guardián del insertador contó **6** donde debían haber **4** y paró antes de
 captura ante cualquier clic fuera de la tarjeta: el control negativo de TC-1177 necesita el panel
 cerrado **con su nota todavía abierta**, así que ese paso cierra el panel por su propia puerta.
 
-**CUATRO commits**: uno por cada TAREA con código —**`81dcf5f`** la 2 y **`0e9a8a3`** la 3—, el de
-la cobertura y el barrido, y el último el sello, la documentación y el resultado de la
-verificación. **Sin push.**
+**SEIS commits**, contados con `git rev-list --count c48d3d9..HEAD` al cerrar —y el que escribe
+este número **entra en su propia cuenta**—: uno por cada TAREA con código —**`81dcf5f`** la 2 y
+**`0e9a8a3`** la 3—, **`4fbd608`** la cobertura con el barrido y la sonda, **`b99c10b`** las dos
+adaptaciones de casos maduros con el corredor dirigido, **`abe99a7`** el sello y la documentación,
+y el último el resultado de la suite completa. **Sin push: lo corre Maicol.**
+⚠️ **ESE RENGLÓN DECÍA «CUATRO» Y ERA CORTO POR UNO**, por contarlo de memoria sobre los papeles
+que cada commit cumple en vez de contarlo con `git rev-list`: al cerrar el lote había **cinco**.
+Es el mismo error que el lote 29 pagó dos veces con este mismo número.
 
-**Lo declarado, en `docs/PENDIENTES.md` → L31-a a L31-d**; el mapa, en
+**EL NÚMERO DEL LOTE ES EL 31 PORQUE ASÍ SE LO LLAMÓ ACÁ**, y conviene que quede dicho para que la
+próxima sesión no lo tenga que deducir: la numeración de los lotes es la de este archivo y no la de
+ninguna rama ni etiqueta. **El siguiente es el 32**, y su tema ya está declarado: la **EROA, el
+Vol-R y la FR por PISA**, que el lote 30 dejó afuera en **L30-a** y **L30-b** y que esta orden puso
+expresamente fuera de alcance.
+
+**Lo declarado, en `docs/PENDIENTES.md` → L31-a a L31-g**, con **L31-e CERRADO** (la suite completa
+cerró) y **L31-g** nuevo por los dos casos inestables; el mapa, en
 `docs/mapa/l31-orientacion-panel.md`; la sonda, en `scripts/_probe_l31.mjs` con sus tres cuerpos
 aparte para que los acentos graves sean código llano; el barrido, en `scripts/_mut_l31.py`; el
-corredor de lotes, en `scripts/_lotes_l31.sh`.
+corredor de lotes, en `scripts/_lotes_l31.sh` —**con el defecto declarado arriba**— y el que de
+verdad cerró la suite, en el scratchpad.
 
 **El lote 30 (2026-12-09) — la tricúspide a la par de la mitral, y las cuatro válvulas con su
 tabla CALCULADOS.** SEIS tareas: dos de **solo lectura** (la 1, el inventario, y la 6, las bandas),

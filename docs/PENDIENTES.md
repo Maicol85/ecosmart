@@ -23043,7 +23043,7 @@ porque el que actúa (el de burbuja) sigue sin correr si algo de encima corta co
 `stopImmediatePropagation`. Si alguna vez se decide la versión global, **este oyente de captura se
 puede retirar** y la escalera queda igual.
 
-### L31-e · ⚠️ LA SUITE COMPLETA NO CERRÓ EN ESTA SESIÓN — queda para correr con la máquina sola, y el corredor tiene un defecto
+### L31-e · [CERRADO 2026-12-10 · lote 31] LA SUITE COMPLETA CERRÓ, con la máquina sola y con un corredor nuevo
 
 **Las dos pasadas completas se colgaron**, y el patrón fue el mismo las dos veces: el `node` de un
 lote se quedó **más de dos horas** corriendo con **CERO Chrome vivos**, y el **tope por lote del
@@ -23066,8 +23066,50 @@ sobrevive—. **Antes de volver a correr la suite entera conviene arreglar eso**
 `kill -9` alcanzó —`scripts/_sel_l31.sh` ya lo hace y lo dice— y no matar Chrome a ciegas entre
 lotes.
 
-**Qué queda por correr:** la suite completa, **en serie y con la máquina sola**. La línea base son
-los **28** rojos conocidos del lote 30.
+**CÓMO SE CERRÓ (2026-12-10, con la máquina sola):** **1158/1185**, en **60** lotes y **EN SERIE**,
+**ningún lote cortado por tiempo**, y el md5 de `index.html` **idéntico** antes y después
+(`de9b7154`), verificado **lote por lote** y con el corredor abortando si cambiaba. **27 rojos, y
+ninguno nuevo** — el detalle está en el párrafo del lote 31 de `CLAUDE.md` y los dos que no estaban
+en la lista, en **L31-g**.
+
+**Y LA SOSPECHA ERA LA BUENA: el corredor era el problema, no el árbol.** El que cerró la suite
+lleva **dos** topes en vez de uno —**900 s** por lote y **300 s sin que el log crezca**, que es el
+que de verdad caza un lote vivo pero quieto—, corta **por PID** —los hijos por su PPID, después el
+padre, y después **verifica que el kill aterrizó**— y **no mata Chrome a ciegas**: sólo los
+procesos nacidos en ese lote, también por PID. Con eso los 60 lotes pasaron sin un corte.
+⚠️ **`scripts/_lotes_l31.sh` SIGUE TENIENDO EL DEFECTO Y NO SE TOCÓ**: la orden de la corrida
+pedía no cambiar nada mientras la suite medía, así que el corredor nuevo quedó en el scratchpad y
+**no está en el repo**. El día que haya que correr la suite entera otra vez, el de este archivo
+vuelve a colgarse: **arreglarlo —los dos topes y el corte por PID verificado— es una tarea
+pendiente de la próxima tanda que corra la suite**.
+
+### L31-g · DOS CASOS INESTABLES QUE NO ESTABAN EN LA LISTA DE CONOCIDOS — ajenos al lote 31, y quedan para revisar
+
+Los dos salieron rojos en la suite completa del lote 31 **sin estar entre los 28 conocidos**, y los
+dos están probados como **ajenos al cambio** con A/B contra `c48d3d9`. **No se tocaron**: anotarlos
+es lo que corresponde, arreglarlos es otra tanda.
+
+**TC-574 — rojo por RED, no por código.** Cae por su **propio denominador**: «(A1) DENOMINADOR: la
+librería 3D entró al abrir la sección» dio **NO**, o sea que **three.js por CDN con SRI no bajó**.
+**Cae igual en el árbol base**, corrido solo y con las mismas cuatro condiciones. Mientras la
+librería no baje, el caso **no prueba nada** —es el mismo problema de denominador que los 18 del
+pendrive— y conviene que su diagnóstico lo diga así cuando se lo revise.
+
+**TC-1013 — intermitente en los DOS árboles.** Mide el Escape del **visor de imágenes**
+(`cine-ov`), con esperas de **420 ms**, así que es sensible al tiempo por construcción. Corrido
+solo y sin nada delante: **✓ ✗ ✓** en el árbol del lote 31 y **✓ ✓ ✗ ✓** en la base `ef184780`. La
+condición que cae es `['el segundo Esc si cierra', R.trasDosAbierto === false, …]`.
+⚠️ **Y NO ES UNA CONJETURA QUE SEA AJENO: LO DE ESTE LOTE NO PUEDE ACTUAR EN SU LOTE.** TC-1013 es
+el **primer** caso del lote 52, así que ningún caso de ese lote corre antes que él; **ninguno de
+los 20 abre el panel de orientación** —el único que menciona `vinfo`, TC-1032, va **después**—, con
+lo que ni el oyente de captura ni el botón de agrandar **existen** mientras ese lote corre. Lo
+único vivo de este lote ahí es el **z-index de la nota**, y TC-1013 no lo lee: lee
+`cine-ov.style.display` y `cineMaxActivo()`.
+
+**Y TRES de los 28 conocidos salieron VERDES en esta corrida: TC-557, TC-562 y TC-1000.** Nada de
+este lote los arregló, así que **siguen en la lista anotados como intermitentes, verdes en la
+corrida del lote 31**. Tratar una corrida afortunada como una reparación es cómo un rojo conocido
+desaparece de la línea base sin que nadie lo haya cerrado.
 
 ### L31-f · DOS CASOS MADUROS ADAPTADOS, y uno era un rojo LEGÍTIMO del cambio
 
