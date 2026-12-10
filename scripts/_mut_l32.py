@@ -74,7 +74,7 @@ MUT = [
   "        'Vol-R ÷ (Vol-R + vol. sistólico del TSVI)');", ['TC-1179']),
  (16, 'T3', 'DE MAS: la tricuspide gana una fila de fraccion regurgitante, que ninguna fuente respalda',
   'index.html', "    add('Vol. regurgitante', n(D.volrIt, 1), 'mL', 'EROA × VTI IT');",
-  "    add('Vol. regurgitante', n(D.volrIt, 1), 'mL', 'EROA × VTI IT');\n    add('Fracción regurgitante', n(D.frIm, 0), '%', 'inventada');",
+  "    add('Vol. regurgitante', n(D.volrIt, 1), 'mL', 'EROA × VTI IT');\n    add('Fracción regurgitante', n(D.volrIt, 0), '%', 'inventada');",
   ['TC-1180']),
  (17, 'T3', 'el Vol-R mitral se dibuja sin exigir el VTI del jet',
   'index.html', "        const _vIm = _pisaCadena({ eroaCm2: Number(_eIm.toFixed(1)) / 100,\n                                   vtiCm: (M.vtiIm > 0 ? M.vtiIm : null) }).volrMl;",
