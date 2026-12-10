@@ -18,7 +18,11 @@
     { n: 'tsvi-en-cm',      rMm: 9,   va: 40, vmaxMs: 5,   vti: 150, dtsvi: 2,  vtitsvi: 22 },
     { n: 'vtitsvi-techo',   rMm: 9,   va: 40, vmaxMs: 5,   vti: 150, dtsvi: 20, vtitsvi: 600 },
     { n: 'tsvi-desbordado', rMm: 9,   va: 40, vmaxMs: 5,   vti: 150, dtsvi: 1e200, vtitsvi: 1e200 },
-    { n: 'alias-desbord',   rMm: 9,   va: 1e200, vmaxMs: 5, vti: 150, dtsvi: 20, vtitsvi: 22 }
+    { n: 'alias-desbord',   rMm: 9,   va: 1e200, vmaxMs: 5, vti: 150, dtsvi: 20, vtitsvi: 22 },
+    /* El escenario que produce un EROA NaN: Infinity / Infinity. Es el que destapo el camino
+       que lanzaba, y por eso entra a la tabla. */
+    { n: 'eroa-nan',       rMm: 1e200, va: 40, vmaxMs: 1e307, vti: 150, dtsvi: 20, vtitsvi: 22 },
+    { n: 'borde-redondeo', rMm: 4,   va: 15, vmaxMs: 2,   vti: 131, dtsvi: 20, vtitsvi: 22 }
   ];
   const pon = (id, val) => {
     const el = document.getElementById(id);

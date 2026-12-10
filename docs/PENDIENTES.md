@@ -23058,8 +23058,12 @@ que un Doppler pueda medir cruza ese techo. Un filtro que no puede rechazar nada
 Lo que la TAREA 1 contestó y conviene que quede escrito, porque la orden preguntaba si los rangos
 avisan o bloquean: **bloquean**. `_dopNormalizar` devuelve `null` fuera de banda y `_dopCapturar`
 **no guarda** el valor y lo dice con un aviso que nombra el rango. No hay una capa de «valor
-inusual, revisalo» que conserve el número: hay rechazo con motivo. Los **17** campos con banda del
+inusual, revisalo» que conserve el número: hay rechazo con motivo. Los **16** campos con banda del
 cajón se portan todos así, los cuatro nuevos incluidos.
+
+⚠️ **Y EL «13 ENTRADAS» QUE ESTE REPO PUBLICABA ERA FALSO:** contadas sobre el archivo, en `93d8b7b`
+`_DOP_BANDA_DE` tenía **12** y ahora tiene **16**. La cifra venía arrastrada y nadie la había
+vuelto a contar.
 
 Y ninguno de los cuatro es un corte diagnóstico:
 
@@ -23103,6 +23107,65 @@ desde VAL1 (2026-10-17) además es **signo de apoyo** y no decide el veredicto.
    (`scripts/_casos_l32.py`) cuenta los acentos graves **antes** de escribir, y el parche de
    corrección ahora corre `node --check` sobre una copia **antes** de tocar el archivo —esta vez
    lo chequeó **después** y dejó la batería sin parsear por un minuto.
+
+### L32-f · EL ÁREA DE UN ORIFICIO A PARTIR DE UN DIÁMETRO EN mm SIGUE ESCRITA ONCE VECES — encontrado al paso, NO tocado
+
+Buscando los insumos de la FR apareció la misma familia de defecto que esta tanda vino a cerrar,
+en otra cuenta. **`π · (d/20)²`** —el área de un orificio circular con el diámetro en milímetros y
+el radio en centímetros— está escrita **once** veces en el archivo, con dos ortografías
+(`((d/20)**2)` y `Math.pow(d/20,2)`), y la app **ya tiene dos dueños** para sus dos usos:
+`_vsTsviCalc` (área × VTI = volumen sistólico) y `_avaContinuidad` (área × VTI ÷ VTI = área por
+continuidad).
+
+**Los números son IDÉNTICOS y eso está verificado**, así que esto NO es una discrepancia: es deuda
+de mantenimiento. Las dos ortografías dan el mismo double —`Math.pow(x,2)` ≡ `x**2`, bit a bit
+sobre 3.766.800 combinaciones— y la agrupación es la misma en todas: `(π · x²) · vti`.
+
+⚠️ **Y CORRIGE UNA AFIRMACIÓN DEL LOTE 30, que conviene que quede dicha.** La sección de ese lote
+dice que el volumen eyectivo del VD de la tabla de medidas sale «con el MISMO dueño
+(`_vsTsviCalc`, por `R.volVd`)». **No sale de ese dueño**: `R.volVd` tiene la fórmula escrita
+**inline** en `_dopDerivados` —`Math.PI * Math.pow(P.diamTsvd / 20, 2) * P.vtiPul`—. El número es
+el mismo, pero el dueño no es el que ese párrafo nombra, y creerle sin medir es cómo una copia
+sobrevive a la tanda que la vino a cerrar.
+
+**NO se tocó**, y el motivo es la orden: la TAREA 2 nombraba exactamente las cinco copias de la
+cadena de PISA, y «cambiar cualquier fórmula existente» está expresamente fuera de este lote. El
+trabajo que haría falta —hacer que los once sitios llamen a su dueño, con un A/B de bordes por
+cada uno— es de la medida de la TAREA 2 de esta tanda y merece su propio lote. **Lo decide Maicol.**
+
+### L32-g · UN FILO QUE **LANZABA** DONDE EL ÁRBOL ANTERIOR NO LANZABA — encontrado leyendo mi propio diff
+
+El Nivel 1 de `CLAUDE.md` manda pasar `/sharp-edges` **sobre el propio diff**, y acá apareció lo
+que ninguna prueba había visto: `_pisaCadena` trataba `NaN` como «ausente» en las **tres entradas
+de sobreescritura** —`eroaCm2`, `volrMl` y `vsMl`—, que son justamente por donde un llamador le
+pasa una cadena que **él mismo** acaba de producir con `.toFixed()`.
+
+**El camino, medido:** con el radio PISA en 1e200 y la Vmax en 1e307 el EROA sale
+`Infinity / Infinity` = `NaN`, `.toFixed(1)` da `'NaN'` y `PF('NaN')` da `NaN`. Con la coerción
+estricta eso se leía como «no hay dato», la función devolvía `null`, y el `.toFixed(1)` del
+llamador tiraba un **TypeError**.
+
+**Lo que se vio en el navegador con el escenario `eroa-nan`, sin el arreglo:**
+`Cannot read properties of null (reading 'toFixed')` en **las TRES** funciones —`calcIM_ESC`,
+`calcIA_ESC` y `calcIT_ESC`—, y la pantalla quedó **escrita por partes**: la fila del EROA decía
+«NaN mm²» y la del Vol-R **conservaba el valor del escenario anterior** (1,5268e200 ml), con la FR
+en «100 %». El árbol anterior, con la misma entrada, publicaba «NaN» en las tres y seguía.
+
+**El arreglo** es una segunda coerción, `crn`, que rechaza sólo el ausente y el vacío y **deja
+pasar el `NaN`**, usada en esas tres entradas. Las **primarias** siguen con la estricta a
+propósito: las cinco copias las guardan tras un `if` que ya descarta el cero y el vacío, y ahí
+«no hay dato» es la respuesta correcta.
+
+**Verificado:** A/B con la sonda de dos árboles sobre **18 escenarios** —los dieciséis de bordes
+más `eroa-nan` y `borde-redondeo`— leyendo las cuatro superficies de cada copia: **126 de 126
+celdas idénticas** al árbol base, con `hayDueno` false→true como detector. Y el control que lo
+vuelve una afirmación y no una conjetura: la misma sonda sobre una copia **sin** el arreglo
+publica las tres excepciones.
+
+⚠️ **Y ESTO ES LO QUE EL A/B DE 16 ESCENARIOS NO HABÍA VISTO**, aunque incluía dos desbordes a
+1e200: ninguno de los dos producía un `NaN`, porque `Infinity` dividido por un número **finito**
+sigue siendo `Infinity`. Hace falta que el divisor también desborde. Un barrido de bordes mide lo
+que se le ocurrió al que lo escribió.
 
 ## Lote 31 (2026-12-09) — la nota ⓘ del panel de orientación, y el botón para agrandarlo
 

@@ -46,7 +46,12 @@ _pisaCadena({ rMm | rCm, valiasCms, vmaxCms, vtiCm, eroaCm2, volrMl, vsMl, frDen
    `vsv` ocupa un rol distinto en cada válvula (ASE 2017, Zoghbi folio 311). El comentario de
    `calcIA_ESC` ya declaraba que un dueño único de **esa** cuenta sería el error, y de ahí salió un
    defecto real: la mitral copiada a la aórtica. La omisión no elige un lado.
-3. **El INFINITO pasa.** `cr()` rechaza sólo `NaN`, el vacío y el ausente. Medido en el árbol
+3. **El INFINITO pasa, y el `NaN` también — pero sólo por las tres entradas de sobreescritura.**
+   `cr()` (las entradas primarias) rechaza `NaN`, el vacío y el ausente; `crn()` (`eroaCm2`,
+   `volrMl` y `vsMl`) rechaza sólo el vacío y el ausente. La diferencia **cerraba un camino que
+   lanzaba**: por esas tres entradas el llamador le pasa una cadena que él mismo produjo con
+   `.toFixed()`, y esa cadena puede ser `'NaN'`. Ver **L32-g**.
+4. **El INFINITO pasa.** `cr()` rechaza sólo `NaN`, el vacío y el ausente. Medido en el árbol
    anterior: con el Ø y el VTI del TSVI en 1e200 el `vsv` sale «Infinity» y la FR mitral publica
    «0%». Filtrarlo acá habría tirado un `TypeError` sobre `.toFixed` y se habría llevado la función
    entera.
@@ -107,7 +112,7 @@ EROA, con el VTI del jet también el Vol-R, y con el TSVI la FR.
 
 ## 3 · Los cuatro cables de plausibilidad
 
-`_DOP_BANDA_DE` pasa de 13 a **17** entradas, y **no entra un solo número nuevo**: entran cuatro
+`_DOP_BANDA_DE` pasa de **12 a 16** entradas. ⚠️ **Y el 13 que este repo publicaba era falso**: contadas sobre el archivo, en `93d8b7b` eran **12** —`ao.vmax`, `ao.vtiTsvi`, `ao.diam`, `ao.pht`, `mit.ondaE`, `mit.ondaA`, `mit.ePrimaSept`, `mit.ePrimaLat`, `tri.vmaxIt`, `pul.diamTsvd`, `pul.vtiPul` y `pul.vmaxEp`—, y **no entra un solo número nuevo**: entran cuatro
 cables a dueños que la app ya tenía.
 
 | campo del visor | par | dueño |
