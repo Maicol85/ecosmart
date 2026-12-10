@@ -319,7 +319,31 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,73 MB / 204.743 líneas**, medido con `wc -c` y `wc -l` el 2026-12-09 al cierre del **lote 31** (la nota ⓘ del panel de orientación por encima del panel, y el botón para agrandarlo), sobre el árbol ya sellado: sello **`v20261209-0751`**, md5 **`de9b7154`**.
+  sin frameworks. Hoy **14,75 MB / 204.961 líneas**, medido con `wc -c` y `wc -l` el 2026-12-10 al cierre del **lote 32** (un solo dueño para el EROA, el Vol-R y la FR por PISA, las filas calculadas de mitral y tricúspide, y los cuatro cables de plausibilidad), sobre el árbol ya sellado: sello **`v20261210-1619`**, md5 **`b4878d9f`**.
+  El diff del lote 32 son **235 líneas agregadas y 17 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `93d8b7b` **sobre el árbol ya sellado**, de las que **104 son código
+  de verdad**, 120 comentario y 11 en blanco — las 235 cierran exacto, y el filtro lleva el estado
+  del comentario de bloque del ARCHIVO y no del diff suelto.
+  **NUEVE DE LOS DIEZ PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria:
+  `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>`, `<textarea>`
+  e `innerHTML`. El décimo, `id="`, aparece **UNA** vez y es `eco-build-sello`, que **ya existía**
+  y reaparece porque el sello cambió.
+  Así que **cero campos guardados nuevos** y las **457** columnas quietas **por construcción**, y
+  **CERO ids nuevos**, con lo que **ninguno de los 35 barridos destructivos por sufijo o prefijo
+  de id aplica**.
+  **Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y CERO bandas movidas**: los
+  techos de 250, 600 y 400 quedaron donde estaban, y lo único que este lote hace con un número es
+  **extraerle un dueño** a una cuenta que estaba escrita cinco veces, sin mover un resultado —126
+  de 126 celdas idénticas sobre 18 escenarios con bordes—.
+  **Semgrep 126 WARNING / 0 ERROR** y **celular 38 ALTA**, las dos la línea base exacta: los 38
+  son los `input.ind-chk` de 15×15 px de los acordeones de Evidencia (el **M5-n** que decide el
+  médico), `#ecoHdrBurger`, `#cfg-clnk-on` y cuatro botones del encabezado — **ninguno de este
+  lote**, y es por construcción: no agrega un solo control.
+  ⚠️ **POR OCTOGÉSIMA OCTAVA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó
+  de las dos formas que esta casa manda: `git show 93d8b7b:index.html` da **204.743** líneas y el
+  md5 **`de9b7154`**, los dos idénticos a lo que el renglón decía, y el sello del pie
+  (`v20261209-0751`) coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: **14,73 MB / 204.743 líneas**, medido el 2026-12-09 al cierre del **lote 31** (la nota ⓘ del panel de orientación por encima del panel, y el botón para agrandarlo), sobre el árbol ya sellado: sello **`v20261209-0751`**, md5 **`de9b7154`**.
   El diff del lote 31 son **137 líneas agregadas y 7 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `c48d3d9` **sobre el árbol ya sellado**, de las que **64 son código
   de verdad**, 63 comentario y 7 en blanco — las 134 de antes del sello cierran exacto, y el filtro
@@ -2334,6 +2358,45 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 32: `93d8b7b`**, el cierre del **lote 31**
+—sello `v20261209-0751`, md5 `de9b7154`, **204.743** líneas—. **Es lo último que hay en `main`, y a
+la vez `origin/main`**: verificado al abrir y al cerrar, `git rev-parse origin/main` da
+**`93d8b7b`** y `git rev-list --count origin/main..main` da los **diez** commits de este lote,
+todos **sin pushear** — o sea que **el lote 31 ya está publicado**.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, QUE SÓLO SE MUEVE AL HACER `fetch` O `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit 93d8b7b..main && git commit -m "Revertir el lote 32: volver al arbol de 93d8b7b" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout 93d8b7b -- index.html version.json && git commit -m "Volver index.html y version.json a 93d8b7b" && git push origin main
+```
+
+⚠️ **PERO OJO: ESTE REVERT DEVUELVE LA ECUACIÓN DEL PISA ESCRITA CINCO VECES Y DEJA AL VISOR SIN
+EROA, SIN Vol-R Y SIN FR.** Volver a `93d8b7b` deja otra vez la cuenta del EROA por PISA en
+**cinco** copias que leen el DOM —así que no se puede llamar desde el visor, que mide antes de que
+el formulario exista—, la tabla de CALCULADOS de la **mitral** sin sus tres filas y la de la
+**tricúspide** sin sus dos, y los **cuatro** campos del cajón —el THP mitral, el THP tricuspídeo y
+las ondas E y A tricuspídeas— **sin ninguna banda de plausibilidad**, aceptando cualquier cosa que
+se mida. Y se lleva el corredor de lotes arreglado, con lo que la próxima suite completa vuelve a
+colgarse como las dos del lote 31.
+**Las cuatro TAREAS con código son independientes**: si hay que revertir una sola, es un
+`git revert` de su commit — TAREA 2 **`49b82d5`** (más **`9c00b74`**, que le cierra un filo y
+**no se debe revertir sola**: sin ella la TAREA 2 vuelve a tener el camino que lanza), TAREA 3
+**`5b0c16f`**, TAREA 5 **`3c3c40c`** y TAREA 6 **`2651dd4`**, que no toca `index.html`. La TAREA 1
+fue de **solo lectura** y la TAREA 4 **no cambió una línea**.
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan
+al día. No es un defecto de la app: es el caso haciendo lo suyo.
+
+**El punto de retorno que el lote 31 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 31: `c48d3d9`**, el cierre del **lote 30**
 —sello `v20261209-0317`, md5 `ef184780`, **204.613** líneas—. **Es lo último que hay en `main`, y
 a la vez `origin/main`**: verificado al abrir, `git rev-parse origin/main` da **`c48d3d9`** y
@@ -3129,6 +3192,241 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md`, textuales y en su orden. Se buscan con
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
+
+**El lote 32 (2026-12-10) — un solo dueño para el EROA, el Vol-R y la FR por PISA, las filas
+calculadas de mitral y tricúspide, y los cuatro cables de plausibilidad.** SEIS tareas: una de
+**solo lectura** (la 1, el diagnóstico), cuatro con código (2, 3, 5 y el corredor de la 6) y una
+de **confirmación sin tocar nada** (la 4). Sello **`v20261210-1619`**, md5 **`b4878d9f`**, **204.961**
+líneas. Línea base **`93d8b7b`**, el cierre del lote 31 y a la vez `origin/main`. **Sin push: lo
+corre Maicol.**
+
+**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad y
+**cero bandas tocadas** —los techos de 250, 600 y 400 quedaron donde estaban—. **Los diez patrones
+en cero** sobre las **235** líneas agregadas: `innerHTML`, `eval(`, `new Function`,
+`localStorage`, `fetch(`, `iframe`, `<input>`, `<select>`, `<textarea>` y —salvo el
+`eco-build-sello` del pie, que ya existía y reaparece porque el sello cambió— `id="`. Así que
+**cero campos guardados nuevos**, las **457** columnas quietas **por construcción** y **cero ids
+nuevos**, con lo que **ninguno de los 35 barridos destructivos por sufijo o prefijo de id aplica**.
+**Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos**, **17 de 17** bloques de JS inline parsean y
+**celular 38 ALTA**.
+
+**TAREA 1 · EL DIAGNÓSTICO — no se tocó una línea, y lo que contestó decidió la mitad del lote.**
+Las cinco copias de la ecuación del EROA por PISA: `cxPisa` (cardio-oncología), `calcIM_ESC`,
+`calcIA_ESC`, `calcIT_ESC` y el exportador de Excel. Con el **mismo dato físico** las cinco
+publican el mismo número —40,7 mm² y 61,1 ml con radio 9 mm, Valiasing 40 cm/s, Vmax 5 m/s y VTI
+150 cm—, **pero por dos caminos distintos**: cuatro derivan el Vol-R del EROA **ya redondeado a un
+decimal** y `cxPisa` del **crudo**, y el radio de `cxPisa` está en **centímetros** mientras el de
+las otras cuatro en milímetros. Medido: 9 en el campo de la calculadora da **4072 mm²** y 0,9 da
+**41**; y el encadenamiento difiere en **663 de 20.196** combinaciones de radio 4-15 mm a igual
+precisión. Todo en **L32-b**.
+
+⚠️ **Y DOS PREMISAS DE LA ORDEN RESULTARON FALSAS, las dos medidas.** `_DOP_BANDA_DE` tenía
+**DOCE** entradas y no las trece que este repo publicaba —contadas sobre el archivo en `93d8b7b`—.
+Y el **190** de la tricúspide **sí está en la biblioteca**, con folio —EAE/ASE 2009 Tabla 10 folio
+19, y ASE 2023 folio 16: «PHT ≥190 or 220 msec may be used, but this method is less reliable than
+in MS»— **pero no es el numerador de ningún área**: `grep` de `190/` da **cero** y el área
+valvular tricuspídea de esta app se calcula por **continuidad**.
+
+**TAREA 2 · `_pisaCadena`, EL DUEÑO ÚNICO — y ningún resultado cambia.** Pura: recibe números,
+devuelve números y **no toca un solo nodo**, que es lo que la vuelve usable desde el visor, que
+mide antes de que el formulario exista. Vive pegada a su hermano `_vsTsviCalc`.
+**TRES cosas que el dueño NO decide, a propósito:**
+· **el REDONDEO** — cada llamador pasa el `eroaCm2` con el que encadena hoy;
+· **el DENOMINADOR de la FR** — `frDenom` es **obligatorio y sin valor por omisión**: en la mitral
+  es `volR + vsv` y en la aórtica `vsv` solo (ASE 2017, Zoghbi folio 311). El comentario de
+  `calcIA_ESC` ya declaraba que un dueño único de **esa** cuenta sería el error, y de ahí salió un
+  defecto real —la mitral copiada a la aórtica—; sin `frDenom` devuelve `null` y la fila no se
+  dibuja, así que la omisión **no elige un lado**;
+· **el INFINITO pasa** — ninguna de las cinco copias lo filtra y sus llamadores tienen guardas que
+  dependen de recibirlo: con el Ø y el VTI del TSVI en 1e200 el `vsv` sale «Infinity» y la FR
+  mitral publica **«0%»**, igual en los dos árboles.
+**LA PRUEBA: A/B con sonda de dos árboles sobre DIECIOCHO escenarios** —vacíos, radio cero, sin
+aliasing, Vmax en cm/s, radio negativo, sin TSVI, TSVI en cm, VTI del TSVI sobre el techo, dos
+desbordes a 1e200, el `NaN` y el borde del redondeo— leyendo las **cuatro** superficies de cada
+copia: **126 de 126 celdas idénticas**, con `hayDueno` false→true como detector de que son dos
+árboles.
+⚠️ **`Math.pow(x,2)` Y `x**2` DAN EL MISMO DOUBLE**, verificado bit a bit sobre **3.766.800**
+combinaciones, así que la columna de Excel no se mueve. **La agrupación de `cxPisa` sí cambió**
+—`2π·r²·va/vmax·100` en vez de `(2π·r·r·va)/vmax`—: error relativo máximo **6,5e-16** y **CERO**
+cambios en los dos números que esa función muestra, medido sobre **9.198.000** combinaciones.
+
+⚠️ **Y UN FILO QUE **LANZABA** DONDE EL ÁRBOL ANTERIOR NO LANZABA, encontrado leyendo MI PROPIO
+DIFF y no por una prueba.** El dueño trataba `NaN` como «ausente» en las tres entradas de
+sobreescritura, que son por donde un llamador le pasa una cadena que **él mismo** produjo con
+`.toFixed()`: con el radio en 1e200 y la Vmax en 1e307 el EROA sale `Infinity/Infinity` = `NaN`,
+y la función devolvía `null`. Medido en el navegador sobre una copia **sin** el arreglo:
+**`Cannot read properties of null (reading 'toFixed')` en las TRES funciones** y la pantalla
+**escrita por partes** —el EROA en «NaN mm²» y el Vol-R **conservando el valor del escenario
+anterior**, 1,5268e200 ml, con la FR en 100 %—. El arreglo es una segunda coerción, `crn`, que
+deja pasar el `NaN` sólo en esas tres entradas. **L32-g**.
+⚠️ **Y POR QUÉ EL A/B DE DIECISÉIS ESCENARIOS NO LO HABÍA VISTO** aunque tenía dos desbordes a
+1e200: ninguno producía un `NaN`, porque `Infinity` dividido por un número **finito** sigue siendo
+`Infinity`. Hace falta que el divisor **también** desborde. Un barrido de bordes mide lo que se le
+ocurrió al que lo escribió.
+
+**TAREA 3 · LAS FILAS CALCULADAS DEL VISOR.** La **mitral** gana tres —`EROA por PISA` (mm²),
+`Vol. regurgitante` (mL) y `Fracción regurgitante` (%)— y la **tricúspide** dos —EROA y Vol-R—.
+Los números se derivan en `_dopDerivados` y se **rotulan** en `_dopCalcFilas`: ninguna fórmula se
+escribe en el pintor.
+⚠️ **EL ENCADENAMIENTO ES EL DEL INFORME Y NO UNO PROPIO**, y de eso depende que las dos pantallas
+publiquen el mismo número sobre el mismo paciente: el Vol-R sale del EROA **ya redondeado a un
+decimal** y la FR del Vol-R y del VSV **ya redondeados**. Medido: el visor publica **40,7 mm² /
+61,1 mL / 47 %** y `calcIM_ESC` publica los mismos tres.
+⚠️ **Y ESO EL ESCENARIO DE REFERENCIA NO LO PUEDE PROBAR, que es lo que el barrido destapó**: con
+9 mm, 40 cm/s, 5 m/s y 150 cm los **dos** encadenamientos dan 61,1 y 47 %, así que una mutación
+que lo cambie **sobrevive**. Entra un segundo escenario, buscado por barrido numérico pidiendo que
+discrimine las dos filas a la vez: **r 4 mm, Valiasing 15 cm/s, Vmax 2 m/s y VTI 131 cm** → EROA
+7,5 mm², Vol-R **9,8** contra 9,9 y FR **12 %** contra 13 %.
+**Las Vmax se convierten a cm/s en el borde** con `CMS_POR_MS` —el visor las guarda en m/s, la
+unidad de `im_vmax` y `vmax_it`, y los dos Valiasing en cm/s porque son Doppler color—: sin la
+conversión el EROA sale **cien veces** más grande. **La FR mitral se alimenta del TSVI del
+acordeón AÓRTICO** (`ao.diam`, `ao.vtiTsvi`, dueño `_vsTsviCalc`) **y la fila lo dice**, igual que
+la del AVM por continuidad. **Son de solo ver**: cero botones y cero campos escritos, medido con
+el censo de los **1138** controles del formulario.
+⚠️ **LA FR TRICUSPÍDEA NO ENTRA, Y ES UNA PARADA CON FUENTE**: ninguna función de esta app la
+calcula —`calcIT_ESC` produce EROA y Vol-R y nada más, e `IT_CRIT` tiene **tres** claves sin FR— y
+la **Tabla 14 de la ASE 2017 (Zoghbi, folio 350) no publica banda de FR para la IT**. Es la misma
+parada que la columna 3 de la pantalla del informe ya declara con dos casillas y no tres. **L32-a**.
+
+**TAREA 4 · LA TABLA DE LA PULMONAR YA ESTABA COMPLETA — no se tocó una línea.** Tiene **PAPm** y
+**PAPd**, compuestas de `_medGradMmHg` + `pmadEstimar` —el mismo dueño de la PSAP—, con la palabra
+«provisoria» y, sin VCI, el **gradiente** con el rótulo diciéndolo. El **volumen sistólico del VD**
+no está ahí **por decisión del médico del 09/12**: ya es la fila «Vol Eyectivo VD» de la tabla de
+arriba. Confirmado, y lo fija TC-1174, que quedó **verde sin tocar**.
+
+**TAREA 5 · LOS CUATRO CABLES — decisión del médico del 10/12, y CERO números nuevos.** La orden
+proponía techos nuevos —ondas E y A en 300 cm/s, THP mitral 660 ms, THP tricuspídeo 570 y los TDE
+derivados de `THP_FACTOR`— y la TAREA 1 encontró que la app **ya tiene un dueño con fuente para
+cada uno de esos campos, todos más estrictos**. Escribirlos habría sido un **segundo dueño** del
+mismo techo sobre el mismo campo, y más flojo que el primero. Así que entran cuatro cables:
+`mit.pht` → `EM_BANDA_PLAUS.thp` **[20, 600]** ms · `tri.thpVt` → `ET_CRIT.thp.banda` **[50, 400]**
+ms · `tri.ondaE` y `tri.ondaA` → `CHM_RANGO` **[5, 200]** cm/s. **Los cuatro campos no tenían
+ninguna banda en el cajón**: aceptaba cualquier cosa. `_DOP_BANDA_DE` pasa de **12 a 16**.
+⚠️ **EL MOTIVO POR EL QUE `mit.pht` ESTABA AFUERA SE SOSTIENE, lo que cambia es el cable**: su
+nota decía que tomaría la banda del PHT **aórtico** [50-1500] y que una mitral normal tiene un THP
+de 30 a 60 ms, o sea que el que rechazaba la medición legítima era el **piso** de 50. El dueño
+correcto tiene piso **20**, «porque el llenado restrictivo acorta la bajada de la E… y ahí el valor
+es real».
+⚠️ **EL TDE QUEDA SIN BANDA**: el único par que podría prestarse es el **[40, 500]** de la función
+diastólica, que la orden prohíbe expresamente, y los techos derivados —**2253 ms** y 1946— **no
+pueden morder**: un ciclo cardíaco a 40 lpm dura 1500 ms.
+⚠️ **Y LA CONDUCTA ES BLOQUEAR, NO AVISAR**, que es lo que la orden preguntaba: `_dopNormalizar`
+devuelve `null` fuera de banda y `_dopCapturar` **no guarda** el valor y lo dice con un aviso que
+nombra el rango. Los **16** campos con banda del cajón se portan todos así. **«Subir los techos en
+los dueños existentes» quedó declarado en L32-c, pendiente de la decisión del médico, y acá no se
+tocó ninguno.**
+
+**TAREA 6 · EL CORREDOR, con los cinco defectos de L31-e cerrados.** `scripts/_lotes_l32.sh`:
+**dos topes** —900 s de pared **y** 300 s sin que el log crezca, que es el que caza al proceso
+vivo pero quieto—, **mata el árbol de abajo hacia arriba** —los hijos por su PPID, recursivo, y
+después el padre—, **verifica que el kill aterrizó** con `kill -0` y lo dice si no, mata **Chrome
+sólo por PID de ese lote** —la diferencia entre el censo de antes y el de después, sin `pgrep -f`,
+que se matchea a sí mismo— y **compara el md5 de `index.html` después de CADA lote**. Los lotes
+cortados y los que cambiaron el md5 quedan registrados por número y por motivo. **L31-e queda
+CERRADO del todo.**
+
+**COBERTURA: CUATRO casos nuevos, TC-1178 a TC-1181**, cada uno con su denominador declarado y al
+menos un control negativo, y los dos de las TAREAS 3 con el **gesto real** —el botón «Medir» de
+cada fila, el cuadro propio para escribir a mano, los botones de herramienta y de válvula—.
+**A/B contra `93d8b7b` con el archivo de casos FINAL: los CUATRO CAEN, por 19 condiciones y CERO
+excepciones.** **DOS casos maduros adaptados**: **TC-1170 (A7)**, que pedía que las siete filas de
+la tricúspide siguieran sin banda y ahora mide las **dos** cosas —que las dos que la ganaron
+traigan **exactamente** el par de su dueño y que a las otras cinco siga sin inventárseles
+ninguna—, y **TC-1174**, que quedó **verde sin tocar** porque no siembra PISA: la mitral sigue con
+sus cuatro filas, que es la regla «sólo con datos completos» haciendo su trabajo.
+
+****24/24 MUTACIONES DIRIGIDAS MUERTAS**, con las **24 anclas verificadas ANTES** de correr una
+sola mutación, en un worktree y **nunca** sobre el vivo, cuyo md5 quedó **idéntico** antes y
+después, **cero sobrevivientes y cero que no corrieran**. Al menos **tres por TAREA**, y **diez
+no revierten nada: la aplican DE MÁS** —`frDenom` con valor por omisión, el dueño filtrando el
+infinito, el dueño escribiendo un campo, la tricúspide ganando una fila de FR, el THP mitral
+tomando la banda aórtica, el THP tricuspídeo tomando el par mitral, el TDE tomando el [40,500] de
+la diastólica y el techo de la onda E mitral subido a 300—.
+⚠️ **PERO LA PRIMERA PASADA FUE 22/24, Y LOS DOS SOBREVIVIENTES ERAN HUECOS MÍOS, no código
+flojo.** (1) **El infinito por las entradas PRIMARIAS no estaba probado**: tras el arreglo de
+L32-g esa coerción sólo cubre las primarias, y mi escenario de desborde usa **1e200, que es
+FINITO**. El caso real es `im_vmax` en 1e307, donde `× 100` desborda —y filtrarlo ahí
+**reintroduce el crash que L32-g acababa de cerrar**—. Entran (A5) y (A6), la segunda de punta a
+punta. (2) **Con TSVI 20 mm / 22 cm los dos caminos de la FR dan 12 %**, así que el escenario del
+borde no la discriminaba; entra un segundo borde —TSVI 16 mm / 14 cm y VTI 140 cm— donde da
+**30 %** contra 29 %. Re-corridas las 24 sobre el MISMO `index.html` (md5 `56577bda` antes y
+después): **24/24**.
+⚠️ **Y ESO DESTAPÓ UNA TRAMPA DE LA APP QUE NO CONOCÍA, y costó dos corridas**: el diámetro y el
+VTI del TSVI tienen **cada uno un segundo campo** —`im_dtsvi` e `im_itv_tsvi`— y `calcIM_ESC`
+**los prefiere**. Son espejos con rebote, así que al pasar de un escenario al siguiente conservan
+el valor del anterior y la FR del informe sale calculada con el TSVI viejo: medido, **15 % y
+después 21 % donde correspondía 30 %**, con los campos que el caso escribía en 16 y 14 y el VSV
+saliendo **44,2 ml**, que es `π(16/20)²×22` —el VTI del escenario anterior—. Es la misma familia
+que el `im_vmax` con dos lectores que este archivo ya documenta.**
+
+**LA SUITE COMPLETA: **LA SUITE COMPLETA: 1177/1189**, en **60** lotes y **EN SERIE**, con la máquina sola, **ningún
+lote cortado** —ni por los 900 s de pared ni por los 300 s sin que el log crezca— y el md5 de
+`index.html` **idéntico** antes y después (`b4878d9f`), verificado **lote por lote** por el
+corredor nuevo, que también publicó «lotes con el md5 cambiado: ninguno». Los cuatro casos nuevos
+y los dos maduros adaptados salieron **verdes dentro de la suite entera**.**
+
+****LOS 12 ROJOS SON TODOS CONOCIDOS — CERO NUEVOS**, y uno de ellos es el caso haciendo su
+trabajo:
+· **CINCO del pendrive** —TC-187, TC-190, TC-191, TC-193 y TC-196—: `DISK_IMG` estaba montado
+  con el `DICOMDIR` legible pero **`GEMS_IMG` con CERO archivos**, así que los que necesitan una
+  imagen de verdad caen y **no prueban nada**. Los otros trece de esa familia pasaron.
+· **TC-376, TC-406, TC-706, TC-899 y TC-900**, los conocidos de siempre.
+· **TC-574**, que cae por su propio denominador —three.js por CDN con SRI que no bajó—: es red y
+  no código, y ya estaba declarado en **L31-g**.
+· **TC-753**, rojo **con razón**: mide que `CLAUDE.md` publique el sello del pie, y la pasada
+  corrió **antes** de escribir este párrafo. Es el mismo caso haciendo lo suyo, igual que en el
+  lote 31. Re-corrido después de escribirlo: **verde**.
+⚠️ **Y SEIS CONOCIDOS SALIERON VERDES** —TC-557, TC-562, TC-957, TC-958, TC-1000 y TC-1013—.
+Nada de este lote los arregla, así que **quedan en la lista anotados como intermitentes, verdes
+en la corrida del lote 32**: tratar una corrida afortunada como una reparación es lo que deja un
+caso sin vigilancia.**
+
+⚠️ **CUATRO TRAMPAS PAGADAS, y la primera invalidó un barrido entero.** (1) **Dos corridas del
+barrido escribiendo el MISMO worktree a la vez**: el log quedó con las dos salidas entremezcladas
+y la misma mutación apareciendo MUERTA en un renglón y SOBREVIVIO en otro, así que los 24
+veredictos fueron a la basura. Es la trampa que este archivo documenta como «no medir en Chrome
+mientras corre un barrido», cometida **contra el barrido mismo**. (2) **El orden de la herramienta
+y de la válvula**: con la THP activa **antes** de abrir la mitral, el botón de la válvula resuelve
+contra el cajón **2D** —los dos comparten el id `cine-est-ao`— y el modo del Doppler no cambia.
+(3) **El botón «Medir» hay que volver a buscarlo antes de CADA clic**: `_dopRender` repinta el
+cajón y el nodo guardado queda **desprendido**, con un síntoma perfecto para engañar —`dest1`
+bueno, `dest2` nulo y el campo en `null` las dos veces, que se lee igual que «rechazó las dos»—.
+(4) **Un acento grave en MI comentario dentro de un caso**, por quincuagésima tanda seguida: el
+guardián del insertador ahora cuenta los acentos graves **y** corre `node --check` sobre una copia
+**antes** de escribir — esta vez chequeó **después** y dejó la batería sin parsear.
+⚠️ **Y UNA QUINTA, DE MÉTODO**: tres veces seguidas creí ver procesos colgados que no existían,
+porque mi propio `awk` **se matcheaba a sí mismo** —el `bash -c` del comando contiene el patrón—.
+Es el mismo defecto que el `pgrep -f` que este archivo ya prohíbe, en otra herramienta. El censo
+del corredor nuevo no lo tiene: filtra por que el primer token del comando sea una ruta absoluta,
+y su propio `awk` no empieza con `/`.
+
+⚠️ **POR OCTOGÉSIMA OCTAVA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó de
+las dos formas que esta casa manda: `git show 93d8b7b:index.html` da **204.743** líneas y el md5
+**`de9b7154`**, los dos idénticos a lo que el renglón decía, y el sello del pie (`v20261209-0751`)
+coincidía con el que `CLAUDE.md` publicaba.
+
+****ONCE commits**, contados con `git rev-list --count 93d8b7b..HEAD` al cerrar —y el que escribe
+este número **entra en su propia cuenta**—: uno por cada TAREA con código —**`49b82d5`** la 2,
+**`5b0c16f`** la 3, **`3c3c40c`** la 5 y **`2651dd4`** la 6—, **`0a791c9`** la cobertura,
+**`329932f`** el mapa y lo declarado con el archivado del lote 29, **`d4a6ef0`** el escenario de
+borde del redondeo, **`9c00b74`** el filo de L32-g con su prueba, **`c2b194e`** los dos
+sobrevivientes del barrido, **`c22836b`** el sello y el barrido en 24/24, y el undécimo esta
+sección con el resultado de la suite.
+⚠️ **ESE RENGLÓN DIJO «DIEZ» Y QUEDÓ CORTO POR UNO**, por escribirlo **antes** del commit que lo
+contiene: `git rev-list` da **once**. Es el mismo error que los lotes 29 y 30 pagaron con este
+mismo número, y se cierra con un `--amend` sobre un commit sin pushear, que es la única forma de
+que no se vuelva a correr.
+⚠️ **Y EL UNDÉCIMO NO SE NOMBRA POR SU HASH A PROPÓSITO**: cada `--amend` lo cambia, así que un
+renglón que nombre el hash del commit que lo contiene **nace falso**. La primera versión de esta
+línea decía `845957d` y ese commit ya no existe. **Sin push: lo corre Maicol.**
+
+**Lo declarado, en `docs/PENDIENTES.md` → L32-a a L32-g**, con **L31-e CERRADO** y **L30-a
+CERRADO** (el dueño puro que pedía ya existe); el mapa, en `docs/mapa/l32-pisa-dueno-unico.md`
+(9,9 KB, nació chico); el barrido, en `scripts/_mut_l32.py`; el corredor, en
+`scripts/_lotes_l32.sh`; los parches con su guardián, en `scripts/_parche_l32.py`, `_l32b`,
+`_l32c` y `_l32d`; los insertadores de casos, en `scripts/_casos_l32.py`, `_l32b` y `_l32c`; las
+sondas, en `scripts/_probe_l32.mjs` con sus dos cuerpos aparte para que los acentos graves sean
+código llano.
 
 **El lote 31 (2026-12-09) — la nota ⓘ del panel de orientación, por encima del panel, y el botón
 para agrandarlo.** TRES tareas: una de **solo lectura** (la 1, el diagnóstico y el censo) y dos con

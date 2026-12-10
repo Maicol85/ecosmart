@@ -23107,6 +23107,29 @@ desde VAL1 (2026-10-17) además es **signo de apoyo** y no decide el veredicto.
    (`scripts/_casos_l32.py`) cuenta los acentos graves **antes** de escribir, y el parche de
    corrección ahora corre `node --check` sobre una copia **antes** de tocar el archivo —esta vez
    lo chequeó **después** y dejó la batería sin parsear por un minuto.
+4. **DOS CORRIDAS DEL BARRIDO ESCRIBIENDO EL MISMO WORKTREE A LA VEZ**, que invalidó los 24
+   veredictos de la primera pasada: el log quedó con las dos salidas entremezcladas y la **misma**
+   mutación apareciendo `MUERTA` en un renglón y `SOBREVIVIO` en otro. Es exactamente la trampa
+   que este repo documenta como «no medir en Chrome mientras corre un barrido», cometida **contra
+   el barrido mismo**. La causa inmediata fue que la primera corrida parecía muerta porque
+   `python3` **bufferea** su salida cuando se la redirige a un archivo: el log en cero bytes se
+   lee igual que «el proceso no arrancó». **Correr el barrido con `python3 -u`** y confirmar que
+   no hay otro vivo antes de lanzar uno.
+5. **UN `awk` QUE SE MATCHEA A SÍ MISMO**, tres veces en la misma sesión: `ps … | awk
+   'index($0,"_mut_l32.py")>0'` encuentra **el propio `bash -c`** que lo ejecuta, porque la línea
+   de comando del envoltorio contiene el patrón. Las tres veces creí ver un proceso colgado que no
+   existía, y una de ellas `kill` contestó «No such process». Es el mismo defecto que el
+   `pgrep -f` que este archivo ya prohíbe, en otra herramienta. **El censo del corredor nuevo no
+   lo tiene**: filtra por que el primer token del comando sea una ruta absoluta, y su propio `awk`
+   no empieza con `/`.
+6. **EL DIÁMETRO Y EL VTI DEL TSVI TIENEN CADA UNO UN SEGUNDO CAMPO**, y `calcIM_ESC` **los
+   prefiere**: `v('im_dtsvi')` sobre `v('diam_tsvi')` y `v('im_itv_tsvi')` sobre `v('itv_tsvi')`.
+   Son espejos con rebote, así que al pasar de un escenario al siguiente **conservan el valor del
+   anterior** y la FR del informe sale calculada con el TSVI viejo: medido, **15 % y después 21 %
+   donde correspondía 30 %**, con los campos que el caso escribía en 16 y 14 y el VSV saliendo
+   **44,2 ml** = `π(16/20)²×22`, o sea el VTI del escenario anterior. Un caso que cambia de TSVI
+   tiene que vaciar **los dos** espejos. Es la misma familia que el `im_vmax` con dos lectores que
+   este repo ya documenta, y refuerza lo que **L32-f** declara.
 
 ### L32-f · EL ÁREA DE UN ORIFICIO A PARTIR DE UN DIÁMETRO EN mm SIGUE ESCRITA ONCE VECES — encontrado al paso, NO tocado
 
@@ -23274,6 +23297,14 @@ lleva **dos** topes en vez de uno —**900 s** por lote y **300 s sin que el log
 que de verdad caza un lote vivo pero quieto—, corta **por PID** —los hijos por su PPID, después el
 padre, y después **verifica que el kill aterrizó**— y **no mata Chrome a ciegas**: sólo los
 procesos nacidos en ese lote, también por PID. Con eso los 60 lotes pasaron sin un corte.
+⚠️ **[CERRADO 2026-12-10 · lote 32] EL CORREDOR DEL REPO YA ESTÁ ARREGLADO.** La TAREA 6 del
+lote 32 lo escribió como `scripts/_lotes_l32.sh`, con los **cinco** defectos cerrados: dos topes
+—900 s de pared y 300 s sin que el log crezca—, el árbol muerto de abajo hacia arriba, el kill
+verificado con `kill -0`, Chrome matado **sólo por PID de ese lote** y el md5 de `index.html`
+comparado **después de cada lote**. Probado en la suite completa del lote 32: **60 lotes, ningún
+lote cortado**, «lotes con el md5 cambiado: ninguno». `_lotes_l31.sh` se conserva como registro
+de lo que esa tanda corrió, con su defecto.
+
 ⚠️ **`scripts/_lotes_l31.sh` SIGUE TENIENDO EL DEFECTO Y NO SE TOCÓ**: la orden de la corrida
 pedía no cambiar nada mientras la suite medía, así que el corredor nuevo quedó en el scratchpad y
 **no está en el repo**. El día que haya que correr la suite entera otra vez, el de este archivo
@@ -23346,7 +23377,15 @@ Era **sólo** apilado, y por eso el arreglo es un número.
 
 ## Lote 30 (2026-12-09) — la tricúspide a la par de la mitral, y las cuatro válvulas con su tabla CALCULADOS
 
-### L30-a · TAREA 4 · LA EROA, EL Vol-R Y LA FR POR **PISA** QUEDAN AFUERA: no hay un solo dueño puro
+### L30-a · [CERRADO 2026-12-10 · lote 32] LA EROA, EL Vol-R Y LA FR POR **PISA** QUEDAN AFUERA: no hay un solo dueño puro
+
+**CÓMO SE CERRÓ:** el lote 32 extrajo `_pisaCadena`, pura, de las cinco copias, y las cinco
+pasaron a usarla **sin que cambie un solo resultado** —126 de 126 celdas idénticas sobre 18
+escenarios con bordes—. Las filas entraron a la tabla de CALCULADOS de la mitral (EROA, Vol-R y
+FR) y de la tricúspide (EROA y Vol-R). Lo que **no** se cerró es la **FR tricuspídea**, que no
+tiene cuenta ni banda con fuente: pasó a **L32-a**. Y el denominador de la FR **no se unificó a
+propósito**, con su motivo citado, en **L32-b**.
+
 
 **Lo pide la regla de la orden**: «si un dueño necesario no existe, NO lo inventes: omití ese
 calculado y reportalo». **No existe**, y el censo es exhaustivo:

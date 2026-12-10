@@ -6076,3 +6076,70 @@ acentos graves sean código llano.
 que la EROA, el Vol-R y la FR entren a las tablas), **L30-c** (un grupo mitral en el cajón de
 Distancia), **L30-d** (si quiere las cuatro tablas simétricas) y **L30-f** (las tres bandas que
 podrían prestarse de la app).
+
+## Lote 32 (2026-12-10) — un solo dueño para el PISA, las filas calculadas de mitral y tricúspide, y los cuatro cables de plausibilidad
+
+**Línea base** `93d8b7b` (sello `v20261209-0751`, md5 `de9b7154`, 204.743 líneas), que era a la vez
+`origin/main`. **Cierre**: sello `v20261210-1619`, md5 `b4878d9f`, **204.961** líneas.
+
+### Qué hizo
+
+- **TAREA 1 (solo lectura)** — el diagnóstico de las cinco copias del EROA por PISA. Dan el mismo
+  número con el mismo dato físico, por **dos caminos de redondeo** distintos, y el radio de
+  `cxPisa` está en **centímetros**. Dos premisas de la orden resultaron falsas: `_DOP_BANDA_DE`
+  tenía **12** entradas y no 13, y el **190** de la tricúspide tiene fuente pero **no es el
+  numerador de ningún área**.
+- **TAREA 2** — `_pisaCadena`, el dueño único, **puro**. Las cinco copias pasan a usarlo y
+  **ningún resultado cambia**: 126 de 126 celdas idénticas sobre 18 escenarios con bordes. No
+  decide el redondeo, no decide el denominador de la FR (`frDenom` obligatorio) y deja pasar el
+  infinito.
+- **TAREA 3** — tres filas en la tabla de CALCULADOS de la mitral (EROA, Vol-R, FR) y **dos** en
+  la tricúspide. La FR tricuspídea **no entra**: no hay cuenta ni banda con fuente (L32-a).
+- **TAREA 4** — la tabla de la pulmonar **ya estaba completa**. No se tocó una línea.
+- **TAREA 5** — cuatro cables a los dueños que la app ya tenía, **cero números nuevos**. Los
+  cuatro campos no tenían ninguna banda en el cajón.
+- **TAREA 6** — el corredor de lotes con los cinco defectos de **L31-e** cerrados.
+
+### Lo que se encontró y no estaba en la orden
+
+- **Un filo que LANZABA** donde el árbol anterior no lanzaba, cazado leyendo el propio diff:
+  `Cannot read properties of null (reading 'toFixed')` en las tres funciones, con la pantalla
+  escrita por partes. **L32-g**.
+- **El área de un orificio desde un diámetro en mm está escrita once veces** y el «Vol Eyectivo
+  VD» **no** sale de `_vsTsviCalc` como el lote 30 afirmaba: tiene la fórmula inline. Los números
+  son idénticos, así que es deuda y no discrepancia. **No se tocó**. **L32-f**.
+- **El diámetro y el VTI del TSVI tienen cada uno un segundo campo** —`im_dtsvi` e
+  `im_itv_tsvi`— que `calcIM_ESC` **prefiere**, y son espejos con rebote.
+
+### Las cuatro trampas que se pagaron
+
+1. **Dos corridas del barrido escribiendo el mismo worktree a la vez**: invalidó los 24 veredictos
+   de la primera pasada. Es la trampa que el repo documenta, cometida contra el barrido mismo.
+2. **El orden de la herramienta y de la válvula** en el visor (los dos cajones comparten
+   `cine-est-ao`).
+3. **El botón «Medir» hay que volver a buscarlo antes de cada clic** (`_dopRender` lo desprende).
+4. **Un acento grave en un comentario dentro de un caso**, tres veces. El guardián ahora chequea
+   **antes** de escribir.
+
+### Lo declarado
+
+`docs/PENDIENTES.md` → **L32-a** a **L32-g**, con **L31-e** y **L30-a** cerrados. El mapa, en
+`docs/mapa/l32-pisa-dueno-unico.md`. **Lo que queda para el médico**: **L32-c** (subir los techos
+en los dueños existentes), **L32-a** (el criterio y la fuente de la FR tricuspídea) y **L32-f**
+(unificar las once copias del área, que es del tamaño de la TAREA 2 de esta tanda).
+
+### Las mediciones de cierre
+
+Sello `v20261210-1619`, md5 `b4878d9f`, 204.961 líneas. Diff contra `93d8b7b`: **235 agregadas y
+17 quitadas**, de las que **104 son código de verdad**. **Barrido: 24/24 mutaciones muertas**,
+cero sobrevivientes, con las 24 anclas verificadas antes y el árbol vivo intacto. **Suite
+completa: 1177/1189**, 60 lotes, ningún lote cortado, md5 comparado lote por lote. **Semgrep 126
+WARNING / 0 ERROR**, **celular 38 ALTA**, sin huérfanos nuevos, 17/17 bloques parsean.
+
+### Los commits
+
+Uno por TAREA con código —**`49b82d5`** la 2, **`5b0c16f`** la 3, **`3c3c40c`** la 5 y
+**`2651dd4`** la 6—, más **`0a791c9`** la cobertura, **`329932f`** el mapa y lo declarado,
+**`d4a6ef0`** el escenario de borde, **`9c00b74`** el filo de L32-g, **`c2b194e`** los dos
+sobrevivientes del barrido, **`c22836b`** el sello, y el último la documentación de cierre.
+**Once en total, sin push** — el commit que corrige este número entra en su propia cuenta.
