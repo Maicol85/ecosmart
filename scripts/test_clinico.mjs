@@ -181911,13 +181911,45 @@ caso('TC-1178', 'Lote 32 (TAREA 2): la cadena de PISA tiene UN solo dueno -- _pi
     'vacio=' + String(vac.eroaMm2) + ' nan=' + String(nan.eroaMm2) +
     ' ausente=' + String(aus.eroaMm2) + ' infinito=' + String(inf.frPct)]);
 
+  /* ── (A5) EL INFINITO TAMBIEN PASA POR LAS ENTRADAS PRIMARIAS, y esto lo pidio el barrido ──
+     (!) EL HUECO ERA MIO: la coercion de las primarias es distinta de la de las sobreescrituras
+     -- rechaza NaN y deja pasar el infinito -- y ninguna condicion la probaba con Infinity. El
+     escenario de desborde que ya tenia usa 1e200, que es FINITO. Y el caso REAL existe: con la
+     Vmax IM en 1e307 el campo vale 1e307 y vmaxIM * CMS_POR_MS desborda a Infinity. Si las
+     primarias lo filtraran, el EROA volveria a ser null y el .toFixed(1) del llamador
+     volveria a LANZAR, que es exactamente el defecto que L32-g cerro. */
+  const infP = _pisaCadena({ rMm: 9, valiasCms: 40, vmaxCms: Infinity });
+  const infN = _pisaCadena({ rMm: 9, valiasCms: Infinity, vmaxCms: 500 });
+  ex.push(['(A5) con la Vmax infinita el EROA da 0 y con el Valiasing infinito da Infinity -- las primarias NO filtran el infinito, y de eso depende que el llamador no lance',
+    infP.eroaMm2 === 0 && infN.eroaMm2 === Infinity,
+    'vmax=Infinity -> ' + String(infP.eroaMm2) + ' · valiasing=Infinity -> ' + String(infN.eroaMm2)]);
+  /* (!) Y DE PUNTA A PUNTA, que es lo que lo vuelve un defecto y no una curiosidad: con la Vmax
+     en 1e307 la pantalla tiene que publicar algo y NO tirar una excepcion que la deje escrita por
+     partes. */
+  let cayo = null;
+  const ponI = (id, v) => { const e = EL(id); if (e) e.value = String(v); };
+  ['pisa_r','pisa_val','im_vmax','im_itv','diam_tsvi','itv_tsvi'].forEach(id => ponI(id, ''));
+  ponI('pisa_r', 1e200); ponI('pisa_val', 40); ponI('im_vmax', 1e307); ponI('im_itv', 150);
+  try { calcIM_ESC(); } catch (e) { cayo = String(e && e.message || e).slice(0, 110); }
+  await esp(240);
+  const nanEroa = lim((EL('eroa-val') || {}).textContent);
+  const nanVolr = lim((EL('volr-val') || {}).textContent);
+  ex.push(['(A6) con la Vmax IM en 1e307 la pantalla publica NaN en las DOS filas y NO lanza -- sin esto la funcion quedaba a la mitad y el Vol-R conservaba el valor del paciente anterior',
+    cayo === null && nanEroa.indexOf('NaN') === 0 && nanVolr.indexOf('NaN') === 0,
+    'excepcion=' + String(cayo) + ' · eroa=' + nanEroa + ' · volr=' + nanVolr]);
+
   /* ── (B) LAS CINCO COPIAS, con el MISMO dato fisico ──
      (!) SE COMPARA LO QUE CADA UNA PUBLICA Y NO LO QUE LA CUENTA DEVUELVE: cada copia tiene su
      propia precision y su propio encadenamiento, y lo que el medico lee es el span. */
   const pon = (id, v) => { const e = EL(id); if (e) { e.value = String(v); } return !!e; };
+  /* (!) im_dtsvi ENTRA A LA LISTA, y no es un campo mas: es un SEGUNDO campo para el mismo
+     diametro del TSVI y calcIM_ESC lo PREFIERE -- v('im_dtsvi') sobre v('diam_tsvi') --. Es un
+     espejo con rebote, asi que si queda con el valor del escenario anterior la FR sale calculada
+     con el TSVI viejo y la condicion mide el espejo en vez del redondeo. */
   const campos = ['pisa_r','pisa_val','im_vmax','im_itv','ia_pisa_r','ia_pisa_val','ia_vmax_cw',
                   'ia_vti','it_pisa_r','it_pisa_val','it_vmax_cw','it_vti','cx_pisa_r',
-                  'cx_pisa_va','cx_pisa_vmax','cx_pisa_vti','diam_tsvi','itv_tsvi'];
+                  'cx_pisa_va','cx_pisa_vmax','cx_pisa_vti','diam_tsvi','itv_tsvi','im_dtsvi',
+                  'im_itv_tsvi'];
   const faltan = campos.filter(id => !EL(id));
   ex.push(['(D2) DENOMINADOR: los dieciocho campos de las cinco copias existen en el documento',
     faltan.length === 0, 'faltan: ' + (faltan.join(',') || 'ninguno')]);
@@ -182109,8 +182141,16 @@ caso('TC-1179', 'Lote 32 (TAREA 3): la tabla de CALCULADOS de la MITRAL gana ERO
      informe -- el Vol-R desde el EROA ya redondeado a un decimal y la FR desde el Vol-R y el VSV
      ya redondeados -- o las dos pantallas publican numeros distintos sobre el mismo paciente. */
   const pon = (id, v) => { const e = EL(id); if (e) e.value = String(v); return !!e; };
+  /* (!) im_dtsvi ES UN SEGUNDO CAMPO PARA EL MISMO DIAMETRO DEL TSVI y calcIM_ESC lo PREFIERE
+     -- v('im_dtsvi') sobre v('diam_tsvi'), y v('im_itv_tsvi') sobre v('itv_tsvi') --. Son
+     espejos con rebote, asi que al pasar de un escenario al siguiente conservan el valor del
+     anterior y la FR del informe sale calculada con el TSVI viejo: medido, 15 % y despues 21 %
+     donde correspondia 30 %. Los DOS se vacian antes de cada escenario para que el camino sea el
+     de diam_tsvi / itv_tsvi y la comparacion mida el REDONDEO y no el espejo. */
+  const ponTsvi = (d, v) => { pon('im_dtsvi', ''); pon('im_itv_tsvi', '');
+                              pon('diam_tsvi', d); pon('itv_tsvi', v); };
   pon('pisa_r', 9); pon('pisa_val', 40); pon('im_vmax', 5); pon('im_itv', 150);
-  pon('diam_tsvi', 20); pon('itv_tsvi', 22);
+  ponTsvi(20, 22);
   try { calcIM_ESC(); } catch (e) {}
   await esp(260);
   const iEroa = lim((EL('eroa-val') || {}).textContent);
@@ -182152,7 +182192,7 @@ caso('TC-1179', 'Lote 32 (TAREA 3): la tabla de CALCULADOS de la MITRAL gana ERO
   await esp(280);
   const borde = filasCalc();
   pon('pisa_r', 4); pon('pisa_val', 15); pon('im_vmax', 2); pon('im_itv', 131);
-  pon('diam_tsvi', 20); pon('itv_tsvi', 22);
+  ponTsvi(20, 22);
   try { calcIM_ESC(); } catch (e) {}
   await esp(260);
   const bI = [lim((EL('eroa-val') || {}).textContent), lim((EL('volr-val') || {}).textContent),
@@ -182166,6 +182206,36 @@ caso('TC-1179', 'Lote 32 (TAREA 3): la tabla de CALCULADOS de la MITRAL gana ERO
   ex.push(['(H2) y el informe publica los MISMOS tres numeros con los mismos insumos',
     bI[0].indexOf('7.5') === 0 && bI[1].indexOf('9.8') === 0 && bI[2].indexOf('12') === 0,
     'informe: ' + bI.join(' | ')]);
+
+  /* ── (H3) UN SEGUNDO BORDE, DONDE SOLO LA FR DISCRIMINA — tambien lo pidio el barrido ──
+     (!) CON TSVI 20 mm / 22 cm LOS DOS CAMINOS DE LA FR DAN 12 %, asi que (H1) no podia matar la
+     mutacion que la deriva del Vol-R y del VSV sin redondear. Con TSVI 16 mm / 14 cm y VTI del
+     jet 140 cm el EROA da 8,4 mm2, el Vol-R 11,8 mL y la FR 30 % por el camino redondeado contra
+     29 % por el crudo. Buscado por barrido numerico pidiendo que el Vol-R mostrado tambien
+     discrimine, asi que este escenario solo mata las DOS. */
+  Object.assign(Eb.mit, { pisa: 4, vmaxAlias: 15, vmaxIm: 1.8, vtiIm: 140 });
+  Object.assign(Eb.ao, { diam: 16, vtiTsvi: 14 });
+  await __t.l28AbrirDop(pfx, 'mit');
+  await esp(280);
+  const borde2 = filasCalc();
+  pon('pisa_r', 4); pon('pisa_val', 15); pon('im_vmax', 1.8); pon('im_itv', 140);
+  ponTsvi(16, 14);
+  try { calcIM_ESC(); } catch (e) {}
+  await esp(260);
+  const b2I = [lim((EL('eroa-val') || {}).textContent), lim((EL('volr-val') || {}).textContent),
+               lim((EL('freg-val') || {}).textContent)];
+  ex.push(['(H3) en el SEGUNDO borde el visor publica 8.4 mm2 / 11.8 mL / 30%, o sea que la FR tambien encadena desde los numeros REDONDEADOS -- desde los crudos daria 29%',
+    borde2 !== 'NONODO' &&
+    borde2.filas.filter(f => f.indexOf('EROA por PISA=8.4mm\u00b2') === 0).length === 1 &&
+    borde2.filas.filter(f => f.indexOf('Vol. regurgitante=11.8mL') === 0).length === 1 &&
+    borde2.filas.filter(f => f.indexOf('Fracci\u00f3n regurgitante=30%') === 0).length === 1,
+    borde2 === 'NONODO' ? 'NONODO' : borde2.filas.join(' / ')]);
+  ex.push(['(H4) y el informe publica los MISMOS tres con los mismos insumos',
+    b2I[0].indexOf('8.4') === 0 && b2I[1].indexOf('11.8') === 0 && b2I[2].indexOf('30') === 0,
+    'informe: ' + b2I.join(' | ') + ' · campos: ' +
+      ['diam_tsvi','itv_tsvi','im_dtsvi','im_itsvi','pisa_r','pisa_val','im_vmax','im_itv']
+        .map(id => id + '=' + String((EL(id) || {}).value)).join(' ') +
+      ' · vsv=' + lim((EL('vsvtsvi-val') || {}).textContent)]);
 
   /* ── (G) CONTROL NEGATIVO: sacar el TSVI deja EROA y Vol-R y se lleva SOLO la FR ── */
   const E = _dopEstado();
