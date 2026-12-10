@@ -179084,8 +179084,20 @@ caso('TC-1170', 'Lote 30 (TAREA 2): las SIETE filas nuevas de la tricuspide con 
     _DOP_HERR['tri.vtiIt'] === 'vti',
     NUEVAS.map(k => k + '=' + String(_DOP_HERR[k])).join(' ')]);
   /* ── (A7) CONTROL NEGATIVO: ninguna banda nueva. Las de plausibilidad estan FUERA del lote. ── */
-  ex.push(['(A7) CONTROL NEGATIVO: a ninguna de las siete se le invento una banda en el visor',
-    NUEVAS.every(k => _dopBanda(k) === null),
+  /* (!) ADAPTADO EN EL LOTE 32 (TAREA 5), Y NO AFLOJADO. Esta condicion pedia que las SIETE
+     filas siguieran sin banda, y dos de ellas -- la onda E y la onda A tricuspideas -- la
+     GANARON: el visor las cablea a CHM_RANGO.dt_onda_e y dt_onda_a, que son los duenos que la
+     app ya tenia para esos dos campos. No entro un numero nuevo, entro un cable. Asi que la
+     condicion ahora mide las DOS cosas: que las dos que la ganaron traigan EXACTAMENTE el par
+     de su dueno -- si el visor tuviera su propio numero se pondria roja -- y que a las otras
+     CINCO siga sin inventarseles ninguna. */
+  const _conBanda = ['tri.ondaE', 'tri.ondaA'];
+  const _sinBanda = NUEVAS.filter(k => _conBanda.indexOf(k) < 0);
+  const _parDe = { 'tri.ondaE': 'dt_onda_e', 'tri.ondaA': 'dt_onda_a' };
+  ex.push(['(A7) CONTROL NEGATIVO: a las CINCO que no tienen dueno sigue sin inventarseles una banda, y las DOS que lo tienen traen EXACTAMENTE su par',
+    _sinBanda.every(k => _dopBanda(k) === null) &&
+    _conBanda.every(k => typeof CHM_RANGO !== 'undefined' && _dopBanda(k) !== null &&
+      JSON.stringify(_dopBanda(k)) === JSON.stringify(CHM_RANGO[_parDe[k]])),
     NUEVAS.map(k => k + '=' + JSON.stringify(_dopBanda(k))).join(' ')]);
 
   /* ── (B) MEDIR DE VERDAD: el boton «Medir» de la fila, y la captura por el borde ── */
@@ -181827,11 +181839,580 @@ caso('TC-1177', 'Lote 31 (TAREA 3): UN Escape, UN paso -- con una nota ⓘ abier
   })();
 `);
 
+caso('TC-1178', 'Lote 32 (TAREA 2): la cadena de PISA tiene UN solo dueno -- _pisaCadena es pura (no toca un nodo del documento), acepta el radio en mm y en cm y da lo MISMO con el mismo dato fisico, exige frDenom sin valor por omision, deja pasar el infinito a proposito, y las CINCO copias publican el mismo numero con las mismas entradas', `
+  return (async () => {
+  const ex = [];
+  const EL = (id) => document.getElementById(id) || null;
+  const lim = (x) => __t.l25Lim(x);
+  const esp = (ms) => __t.l25Esp(ms);
+  /* ── (D) DENOMINADOR: sin el dueno esto no prueba nada ── */
+  const hay = (typeof window._pisaCadena === 'function');
+  ex.push(['(D1) DENOMINADOR: el dueno unico _pisaCadena existe y es una funcion',
+    hay, hay ? 'si' : 'no existe _pisaCadena']);
+  if (!hay) return { extra: ex };
 
+  /* ── (A1) ES PURA: censo del formulario ENTERO antes y despues de llamarla ──
+     (!) EL CENSO ES DE LOS 1138 CONTROLES y no de los campos que se me ocurren: lo que esta
+     condicion mide es que la cuenta no escriba NADA, que es lo que la vuelve usable desde el
+     visor -- que mide ANTES de que el formulario este cargado. */
+  const censo = () => { const o = {};
+    document.querySelectorAll('input[id], select[id], textarea[id]').forEach(e => {
+      o[e.id] = (e.type === 'checkbox' || e.type === 'radio') ? String(e.checked) : String(e.value); });
+    return o; };
+  const antes = censo();
+  const R1 = _pisaCadena({ rMm: 9, valiasCms: 40, vmaxCms: 500, vtiCm: 150, vsMl: 69.1, frDenom: 'mas-vs' });
+  const R2 = _pisaCadena({ rMm: 9, valiasCms: 40, vmaxCms: 500, vtiCm: 150, vsMl: 69.1, frDenom: 'vs' });
+  const R3 = _pisaCadena({ rMm: 9, valiasCms: 40, vmaxCms: 500, vtiCm: 150, vsMl: 69.1 });
+  const desp = censo();
+  const cambios = Object.keys(antes).filter(k => antes[k] !== desp[k]);
+  ex.push(['(A1) es PURA: tres llamadas no cambian ni uno de los controles del formulario',
+    Object.keys(antes).length > 1000 && Object.keys(antes).length === Object.keys(desp).length &&
+    cambios.length === 0,
+    'controles=' + Object.keys(antes).length + ' cambios=' + (cambios.join(',') || 'ninguno')]);
 
+  /* ── (A2) frDenom ES OBLIGATORIO Y NO TIENE VALOR POR OMISION ──
+     (!) ES LO UNICO QUE VUELVE SEGURO TENER LA FR ACA: el denominador lo decide la valvula
+     regurgitante y NO es el mismo -- en la mitral es volR+vsv y en la aortica vsv solo. Sin
+     frDenom la funcion NO elige un lado: devuelve null y la fila no se dibuja. */
+  ex.push(['(A2) sin frDenom la FR es null, con mas-vs da la mitral y con vs la aortica, y los dos numeros son DISTINTOS',
+    R3.frPct === null && R1.frPct !== null && R2.frPct !== null &&
+    Math.abs(R1.frPct - 46.91661639707716) < 1e-9 &&
+    Math.abs(R2.frPct - 88.38286712848856) < 1e-9,
+    'sinDenom=' + String(R3.frPct) + ' masVs=' + String(R1.frPct) + ' soloVs=' + String(R2.frPct)]);
 
+  /* ── (A3) EL RADIO EN mm Y EN cm, con el MISMO dato fisico ──
+     (!) LAS CINCO COPIAS NO USABAN LA MISMA UNIDAD: las cuatro de las valvulas tienen el radio
+     en MILIMETROS y el campo de la calculadora de cardio-oncologia en CENTIMETROS. El dueno
+     acepta las dos y tiene que dar lo mismo. */
+  const Rmm = _pisaCadena({ rMm: 9, valiasCms: 40, vmaxCms: 500 });
+  const Rcm = _pisaCadena({ rCm: 0.9, valiasCms: 40, vmaxCms: 500 });
+  ex.push(['(A3) el radio en mm y en cm dan el MISMO EROA con el mismo dato fisico, y es el del caso de referencia',
+    Rmm.eroaMm2 === Rcm.eroaMm2 && Math.abs(Rmm.eroaMm2 - 40.71504079052372) < 1e-9 &&
+    Math.abs(Rmm.eroaCm2 - 0.4071504079052372) < 1e-12,
+    'mm=' + Rmm.eroaMm2 + ' cm=' + Rcm.eroaMm2]);
+  /* (!) CONTROL NEGATIVO DE LA UNIDAD: con el radio en mm metido por rCm el numero NO es el
+     mismo -- cien veces mas grande. Si lo fuera, esta condicion no estaria midiendo la unidad. */
+  const Rmal = _pisaCadena({ rCm: 9, valiasCms: 40, vmaxCms: 500 });
+  ex.push(['(A3b) CONTROL NEGATIVO: el mismo numero por rCm en vez de rMm da CIEN veces mas -- la unidad se mide de verdad',
+    Math.abs(Rmal.eroaMm2 / Rmm.eroaMm2 - 100) < 1e-9,
+    'rCm:9=' + Rmal.eroaMm2 + ' rMm:9=' + Rmm.eroaMm2]);
 
+  /* ── (A4) RECHAZA NaN, EL VACIO Y EL AUSENTE; DEJA PASAR EL INFINITO ──
+     (!) EL INFINITO PASA A PROPOSITO, y esto no es un descuido: ninguna de las cinco copias lo
+     filtra y sus llamadores tienen guardas propias que dependen de recibirlo. Medido en el arbol
+     anterior: con el diametro y el VTI del TSVI en 1e200 el vsv sale Infinity y la FR mitral
+     publica 0%. Filtrarlo aca habria tirado un TypeError sobre .toFixed. */
+  const vac = _pisaCadena({ rMm: '', valiasCms: 40, vmaxCms: 500 });
+  const nan = _pisaCadena({ rMm: 'hola', valiasCms: 40, vmaxCms: 500 });
+  const aus = _pisaCadena({ valiasCms: 40, vmaxCms: 500 });
+  const inf = _pisaCadena({ volrMl: 61.1, vsMl: Infinity, frDenom: 'mas-vs' });
+  ex.push(['(A4) el vacio, el texto y el ausente dan null; el infinito PASA y la FR da 0, igual que antes del dueno',
+    vac.eroaMm2 === null && nan.eroaMm2 === null && aus.eroaMm2 === null && inf.frPct === 0,
+    'vacio=' + String(vac.eroaMm2) + ' nan=' + String(nan.eroaMm2) +
+    ' ausente=' + String(aus.eroaMm2) + ' infinito=' + String(inf.frPct)]);
 
+  /* ── (B) LAS CINCO COPIAS, con el MISMO dato fisico ──
+     (!) SE COMPARA LO QUE CADA UNA PUBLICA Y NO LO QUE LA CUENTA DEVUELVE: cada copia tiene su
+     propia precision y su propio encadenamiento, y lo que el medico lee es el span. */
+  const pon = (id, v) => { const e = EL(id); if (e) { e.value = String(v); } return !!e; };
+  const campos = ['pisa_r','pisa_val','im_vmax','im_itv','ia_pisa_r','ia_pisa_val','ia_vmax_cw',
+                  'ia_vti','it_pisa_r','it_pisa_val','it_vmax_cw','it_vti','cx_pisa_r',
+                  'cx_pisa_va','cx_pisa_vmax','cx_pisa_vti','diam_tsvi','itv_tsvi'];
+  const faltan = campos.filter(id => !EL(id));
+  ex.push(['(D2) DENOMINADOR: los dieciocho campos de las cinco copias existen en el documento',
+    faltan.length === 0, 'faltan: ' + (faltan.join(',') || 'ninguno')]);
+  campos.forEach(id => pon(id, ''));
+  pon('pisa_r', 9); pon('pisa_val', 40); pon('im_vmax', 5); pon('im_itv', 150);
+  pon('ia_pisa_r', 9); pon('ia_pisa_val', 40); pon('ia_vmax_cw', 5); pon('ia_vti', 150);
+  pon('it_pisa_r', 9); pon('it_pisa_val', 40); pon('it_vmax_cw', 5); pon('it_vti', 150);
+  pon('diam_tsvi', 20); pon('itv_tsvi', 22);
+  /* El radio de la calculadora va en CENTIMETROS: 0,9 cm es el mismo 9 mm de las otras cuatro. */
+  pon('cx_pisa_r', 0.9); pon('cx_pisa_va', 40); pon('cx_pisa_vmax', 5); pon('cx_pisa_vti', 150);
+  try { calcIM_ESC(); } catch (e) {}
+  try { calcIA_ESC(); } catch (e) {}
+  try { calcIT_ESC(); } catch (e) {}
+  try { cxPisa(); } catch (e) {}
+  await esp(240);
+  const vIm = lim((EL('eroa-val') || {}).textContent);
+  const vImV = lim((EL('volr-val') || {}).textContent);
+  const vIa = lim((EL('ia-eroa') || {}).textContent);
+  const vIt = lim((EL('it-eroa') || {}).textContent);
+  const vCx = lim((EL('cx-pisa-ero') || {}).textContent);
+  let xls = 'ERR';
+  try { const r = _labExcelRow({ campos: { pisa_r: '9', pisa_val: '40', im_vmax: '5',
+                                           im_itv: '150' } });
+        xls = String(r['EROA IM (mm\\u00b2)']) + '/' + String(r['Vol R IM (ml)']); } catch (e) {}
+  ex.push(['(B1) las CINCO copias publican el MISMO EROA con el mismo dato fisico: 40,7 mm2 (la de cardio-onco a cero decimales, 41)',
+    vIm.indexOf('40.7') === 0 && vIa.indexOf('40.7') === 0 && vIt.indexOf('40.7') === 0 &&
+    vCx.indexOf('41 mm') === 0 && xls === '40.7/61.1',
+    'IM=' + vIm + ' · IA=' + vIa + ' · IT=' + vIt + ' · cx=' + vCx + ' · xls=' + xls]);
+  ex.push(['(B2) y el Vol-R mitral de la pantalla es el MISMO que el de la columna de Excel',
+    vImV.indexOf('61.1') === 0 && xls.indexOf('/61.1') > 0,
+    'pantalla=' + vImV + ' xls=' + xls]);
+  /* (!) CONTROL NEGATIVO: con el radio de la calculadora cargado en MILIMETROS -- 9 en un campo
+     que esta en centimetros -- el numero NO coincide. Es la diferencia de unidad que la TAREA 1
+     midio, y si no estuviera, (B1) estaria pasando sobre dos campos que dan lo mismo igual. */
+  pon('cx_pisa_r', 9);
+  try { cxPisa(); } catch (e) {}
+  await esp(200);
+  const vCxMal = lim((EL('cx-pisa-ero') || {}).textContent);
+  ex.push(['(B3) CONTROL NEGATIVO: el radio de la calculadora cargado en mm da 4072 mm2 -- su campo esta en cm',
+    vCxMal.indexOf('4072') === 0 && vCxMal !== vCx, 'con 9 en el campo de cm: ' + vCxMal]);
+
+  campos.forEach(id => pon(id, ''));
+  try { calcIM_ESC(); calcIA_ESC(); calcIT_ESC(); cxPisa(); } catch (e) {}
+  return { extra: ex };
+  })();
+`);
+
+caso('TC-1179', 'Lote 32 (TAREA 3): la tabla de CALCULADOS de la MITRAL gana EROA, Vol-R y FR -- con el GESTO REAL de medir y de escribir a mano cada fila aparece SOLO cuando estan TODAS sus entradas, los tres numeros son EXACTAMENTE los que el informe publica con los mismos insumos, la fila de la FR dice de donde sale su denominador, y dibujar la tabla no escribe un solo campo', `
+  return (async () => {
+  const ex = [];
+  const EL = (id) => document.getElementById(id) || null;
+  const lim = (x) => __t.l25Lim(x);
+  const esp = (ms) => __t.l25Esp(ms);
+  const pOrig = window.prompt;
+  try {
+  const V = await __t.l29Visor();
+  ex.push(['(D1) DENOMINADOR: el visor abre con un trazo espectral declarado y calibrado',
+    !!V && V.ok === true, JSON.stringify(V)]);
+  if (!V || !V.ok) return { extra: ex };
+  const pfx = V.pfx;
+
+  const filasCalc = () => {
+    const c = EL('cine-calc'); if (!c) return 'NONODO';
+    const t = c.querySelector('table');
+    const o = { filas: [], botones: t ? t.querySelectorAll('button').length : 0, notas: [] };
+    if (t) t.querySelectorAll('tr').forEach(tr => {
+      const td = tr.querySelectorAll('td');
+      if (td.length < 4) return;
+      o.filas.push(lim(td[0].textContent) + '=' + lim(td[1].textContent) + lim(td[2].textContent));
+      o.notas.push(lim(td[3].textContent));
+    });
+    return o;
+  };
+  const trDe = (clave) => {
+    const c = EL('dop-cajon'); if (!c) return null;
+    return c.querySelector('[data-dop-armar="' + clave + '"]')
+      ? c.querySelector('[data-dop-armar="' + clave + '"]').closest('tr')
+      : (c.querySelector('[data-dop-corr="' + clave + '"]')
+          ? c.querySelector('[data-dop-corr="' + clave + '"]').closest('tr') : null);
+  };
+  const medir = (clave, tipo, dato) => {
+    const b = (EL('dop-cajon') || document).querySelector('[data-dop-armar="' + clave + '"]');
+    if (!b) return 'SIN BOTON';
+    b.click();
+    const dest = _dopEstado().destino;
+    _dopCapturar(tipo, dato);
+    return dest;
+  };
+  const aMano = async (clave, txt) => {
+    const b = (EL('dop-cajon') || document).querySelector('[data-dop-corr="' + clave + '"]');
+    if (!b) return 'SIN BOTON';
+    window.prompt = () => txt;
+    b.click();
+    await esp(260);
+    window.prompt = pOrig;
+    return 'ok';
+  };
+
+  /* ── (A) CONTROL NEGATIVO: sin un dato del PISA, la mitral no trae ninguna de las tres ── */
+  __t.l25Herr(pfx, 'vel');
+  await esp(220);
+  await __t.l28AbrirDop(pfx, 'mit');
+  await esp(260);
+  const vacia = filasCalc();
+  ex.push(['(A1) CONTROL NEGATIVO: sin un dato del PISA la tabla de la mitral NO trae EROA, ni Vol-R, ni FR',
+    vacia !== 'NONODO' &&
+    vacia.filas.filter(f => f.indexOf('EROA') === 0 || f.indexOf('Vol. regurgitante') === 0 ||
+                            f.indexOf('Fracci') === 0).length === 0,
+    vacia === 'NONODO' ? 'NONODO' : vacia.filas.join(', ')]);
+
+  /* ── (B) EL TSVI DE LA AORTICA, que es de donde sale el denominador de la FR ── */
+  await __t.l28AbrirDop(pfx, 'ao');
+  await esp(240);
+  const dVti = medir('ao.vtiTsvi', 'vti', { cm: 22, gradMedio: 4 });
+  await aMano('ao.diam', '20');
+  ex.push(['(D2) DENOMINADOR: los dos insumos del volumen sistolico del TSVI quedan cargados por el gesto real, en la valvula AORTICA',
+    dVti === 'ao.vtiTsvi' && _dopEstado().ao.vtiTsvi === 22 && _dopEstado().ao.diam === 20,
+    'destino=' + String(dVti) + ' vtiTsvi=' + _dopEstado().ao.vtiTsvi + ' diam=' + _dopEstado().ao.diam]);
+
+  /* ── (C) LA CADENA MITRAL, fila por fila, con el gesto de cada una ── */
+  await __t.l28AbrirDop(pfx, 'mit');
+  await esp(240);
+  await aMano('mit.pisa', '9');
+  await aMano('mit.vmaxAlias', '40');
+  const dVmax = medir('mit.vmaxIm', 'vel', { ms: 5, mmHg: 100 });
+  await esp(240);
+  const soloEroa = filasCalc();
+  ex.push(['(C1) con el radio, el Valiasing y la Vmax IM sale el EROA y NO salen el Vol-R ni la FR -- falta el VTI del jet',
+    soloEroa !== 'NONODO' &&
+    soloEroa.filas.filter(f => f.indexOf('EROA por PISA') === 0).length === 1 &&
+    soloEroa.filas.filter(f => f.indexOf('Vol. regurgitante') === 0).length === 0 &&
+    soloEroa.filas.filter(f => f.indexOf('Fracci') === 0).length === 0,
+    'destinoVmax=' + String(dVmax) + ' · ' + (soloEroa === 'NONODO' ? 'NONODO' : soloEroa.filas.join(', '))]);
+  const dVti2 = medir('mit.vtiIm', 'vti', { cm: 150, gradMedio: 9 });
+  await esp(260);
+  const tres = filasCalc();
+  ex.push(['(C2) con el VTI del jet medido salen las TRES, en su orden de dependencia',
+    tres !== 'NONODO' &&
+    tres.filas.length >= 3 &&
+    tres.filas.filter(f => f.indexOf('EROA por PISA') === 0).length === 1 &&
+    tres.filas.filter(f => f.indexOf('Vol. regurgitante') === 0).length === 1 &&
+    tres.filas.filter(f => f.indexOf('Fracci\\u00f3n regurgitante') === 0).length === 1,
+    'destinoVti=' + String(dVti2) + ' · ' + (tres === 'NONODO' ? 'NONODO' : tres.filas.join(' / '))]);
+  /* (!) LAS UNIDADES SE MIRAN, no se dan por puestas: es lo que le dice al medico que esta
+     leyendo milimetros cuadrados y no centimetros cuadrados. */
+  ex.push(['(C3) las tres publican su unidad: mm2 el EROA, mL el Vol-R y % la FR',
+    tres !== 'NONODO' &&
+    tres.filas.filter(f => f.indexOf('EROA por PISA=40.7mm\\u00b2') === 0).length === 1 &&
+    tres.filas.filter(f => f.indexOf('Vol. regurgitante=61.1mL') === 0).length === 1 &&
+    tres.filas.filter(f => f.indexOf('Fracci\\u00f3n regurgitante=47%') === 0).length === 1,
+    tres === 'NONODO' ? 'NONODO' : tres.filas.join(' / ')]);
+  /* (!) LA FILA DE LA FR TIENE QUE DECIR DE DONDE SALE SU DENOMINADOR: sus dos insumos se miden
+     en la valvula AORTICA del cajon, y un porcentaje que depende de dos campos de otra valvula
+     se lee como autonomo si no lo dice. Es la misma regla que la fila del AVM por continuidad. */
+  const notaFr = (tres === 'NONODO') ? '' :
+    (tres.notas[tres.filas.findIndex(f => f.indexOf('Fracci\\u00f3n') === 0)] || '');
+  ex.push(['(C4) la fila de la FR nombra el Diam TSVI y el VTI TSVI de la aortica, que es de donde sale su denominador',
+    notaFr.indexOf('Diam TSVI') >= 0 && notaFr.indexOf('VTI TSVI') >= 0 &&
+    notaFr.indexOf('a\\u00f3rtica') >= 0,
+    'nota: ' + notaFr]);
+
+  /* ── (E) LOS TRES NUMEROS SON LOS DEL INFORME, con los MISMOS insumos ──
+     (!) ES LA CONDICION MAS FUERTE DEL CASO: el encadenamiento del visor tiene que ser el del
+     informe -- el Vol-R desde el EROA ya redondeado a un decimal y la FR desde el Vol-R y el VSV
+     ya redondeados -- o las dos pantallas publican numeros distintos sobre el mismo paciente. */
+  const pon = (id, v) => { const e = EL(id); if (e) e.value = String(v); return !!e; };
+  pon('pisa_r', 9); pon('pisa_val', 40); pon('im_vmax', 5); pon('im_itv', 150);
+  pon('diam_tsvi', 20); pon('itv_tsvi', 22);
+  try { calcIM_ESC(); } catch (e) {}
+  await esp(260);
+  const iEroa = lim((EL('eroa-val') || {}).textContent);
+  const iVolr = lim((EL('volr-val') || {}).textContent);
+  const iFr = lim((EL('freg-val') || {}).textContent);
+  ex.push(['(E1) el informe publica 40.7 mm2 / 61.1 ml / 47% con los mismos insumos, y son los TRES del visor',
+    iEroa.indexOf('40.7') === 0 && iVolr.indexOf('61.1') === 0 && iFr.indexOf('47') === 0 &&
+    tres !== 'NONODO' &&
+    tres.filas.filter(f => f.indexOf('EROA por PISA=40.7') === 0).length === 1 &&
+    tres.filas.filter(f => f.indexOf('Vol. regurgitante=61.1') === 0).length === 1 &&
+    tres.filas.filter(f => f.indexOf('Fracci\\u00f3n regurgitante=47') === 0).length === 1,
+    'informe: ' + iEroa + ' | ' + iVolr + ' | ' + iFr]);
+
+  /* ── (F) SON DE SOLO VER: ni un boton, y ni un campo escrito ── */
+  ex.push(['(F1) la tabla no tiene un solo boton adentro: las tres filas son de SOLO VER',
+    tres !== 'NONODO' && tres.botones === 0,
+    'botones=' + (tres === 'NONODO' ? 'NONODO' : tres.botones)]);
+  const censo = () => { const o = {};
+    document.querySelectorAll('input[id], select[id], textarea[id]').forEach(e => {
+      o[e.id] = (e.type === 'checkbox' || e.type === 'radio') ? String(e.checked) : String(e.value); });
+    return o; };
+  const cAntes = censo();
+  for (let i = 0; i < 3; i++) { await __t.l28AbrirDop(pfx, 'mit'); await esp(180); filasCalc(); }
+  const cDesp = censo();
+  const esc = Object.keys(cAntes).filter(k => cAntes[k] !== cDesp[k]);
+  ex.push(['(F2) dibujar la tabla tres veces no escribe NINGUNO de los controles del formulario',
+    Object.keys(cAntes).length > 1000 && esc.length === 0,
+    'controles=' + Object.keys(cAntes).length + ' escritos=' + (esc.join(',') || 'ninguno')]);
+
+  /* ── (G) CONTROL NEGATIVO: sacar el TSVI deja EROA y Vol-R y se lleva SOLO la FR ── */
+  const E = _dopEstado();
+  E.ao.diam = null; E.ao.vtiTsvi = null;
+  await __t.l28AbrirDop(pfx, 'mit');
+  await esp(260);
+  const sinTsvi = filasCalc();
+  ex.push(['(G1) CONTROL NEGATIVO: sin el TSVI quedan el EROA y el Vol-R y se va SOLO la FR',
+    sinTsvi !== 'NONODO' &&
+    sinTsvi.filas.filter(f => f.indexOf('EROA por PISA') === 0).length === 1 &&
+    sinTsvi.filas.filter(f => f.indexOf('Vol. regurgitante') === 0).length === 1 &&
+    sinTsvi.filas.filter(f => f.indexOf('Fracci') === 0).length === 0,
+    sinTsvi === 'NONODO' ? 'NONODO' : sinTsvi.filas.join(' / ')]);
+  } finally {
+    window.prompt = pOrig;
+    try { ['pisa_r','pisa_val','im_vmax','im_itv','diam_tsvi','itv_tsvi'].forEach(id => {
+      const e = document.getElementById(id); if (e) e.value = ''; }); calcIM_ESC(); } catch (e) {}
+    try { const E2 = _dopEstado();
+      ['pisa','vmaxAlias','vmaxIm','vtiIm'].forEach(k => { E2.mit[k] = null; });
+      E2.ao.diam = null; E2.ao.vtiTsvi = null; _dopRender(); } catch (e) {}
+    try { cineCerrar(); } catch (e) {}
+  }
+  return { extra: ex };
+  })();
+`);
+
+caso('TC-1180', 'Lote 32 (TAREA 3): la tabla de CALCULADOS de la TRICUSPIDE gana EROA y Vol-R y NO gana FR -- son DOS filas y no tres, porque ninguna funcion de la app calcula la fraccion regurgitante de la IT y la Tabla 14 de la ASE 2017 no publica banda de FR para esa valvula; el EROA es el mismo que publica el informe y la Vmax IT entra convertida de m/s a cm/s en la cuenta', `
+  return (async () => {
+  const ex = [];
+  const EL = (id) => document.getElementById(id) || null;
+  const lim = (x) => __t.l25Lim(x);
+  const esp = (ms) => __t.l25Esp(ms);
+  const pOrig = window.prompt;
+  try {
+  const V = await __t.l29Visor();
+  ex.push(['(D1) DENOMINADOR: el visor abre con un trazo espectral declarado y calibrado',
+    !!V && V.ok === true, JSON.stringify(V)]);
+  if (!V || !V.ok) return { extra: ex };
+  const pfx = V.pfx;
+  const filasCalc = () => {
+    const c = EL('cine-calc'); if (!c) return 'NONODO';
+    const t = c.querySelector('table');
+    const o = { filas: [], botones: t ? t.querySelectorAll('button').length : 0 };
+    if (t) t.querySelectorAll('tr').forEach(tr => {
+      const td = tr.querySelectorAll('td');
+      if (td.length < 4) return;
+      o.filas.push(lim(td[0].textContent) + '=' + lim(td[1].textContent) + lim(td[2].textContent));
+    });
+    return o;
+  };
+  const medir = (clave, tipo, dato) => {
+    const b = (EL('dop-cajon') || document).querySelector('[data-dop-armar="' + clave + '"]');
+    if (!b) return 'SIN BOTON';
+    b.click();
+    const dest = _dopEstado().destino;
+    _dopCapturar(tipo, dato);
+    return dest;
+  };
+  const aMano = async (clave, txt) => {
+    const b = (EL('dop-cajon') || document).querySelector('[data-dop-corr="' + clave + '"]');
+    if (!b) return 'SIN BOTON';
+    window.prompt = () => txt;
+    b.click();
+    await esp(260);
+    window.prompt = pOrig;
+    return 'ok';
+  };
+
+  __t.l25Herr(pfx, 'vel');
+  await esp(220);
+  await __t.l28AbrirDop(pfx, 'tri');
+  await esp(260);
+  const vacia = filasCalc();
+  ex.push(['(A1) CONTROL NEGATIVO: sin un dato del PISA tricuspideo no sale ni el EROA ni el Vol-R',
+    vacia !== 'NONODO' &&
+    vacia.filas.filter(f => f.indexOf('EROA') === 0 || f.indexOf('Vol. regurgitante') === 0).length === 0,
+    vacia === 'NONODO' ? 'NONODO' : vacia.filas.join(', ')]);
+
+  await aMano('tri.pisa', '9');
+  await aMano('tri.vmaxAlias', '40');
+  const dVmax = medir('tri.vmaxIt', 'vel', { ms: 5, mmHg: 100 });
+  await esp(240);
+  const soloEroa = filasCalc();
+  ex.push(['(B1) con el radio, el Valiasing y la Vmax IT sale el EROA, y el Vol-R todavia no',
+    soloEroa !== 'NONODO' &&
+    soloEroa.filas.filter(f => f.indexOf('EROA por PISA') === 0).length === 1 &&
+    soloEroa.filas.filter(f => f.indexOf('Vol. regurgitante') === 0).length === 0,
+    'destino=' + String(dVmax) + ' · ' + (soloEroa === 'NONODO' ? 'NONODO' : soloEroa.filas.join(', '))]);
+  /* (!) LA Vmax IT ESTA EN m/s Y EL VALIASING EN cm/s: el cociente es adimensional, asi que la
+     conversion tiene que ir DENTRO de la cuenta. Con 5 m/s sin convertir el EROA saldria cien
+     veces mas grande, que es el defecto que esta condicion ataja. */
+  ex.push(['(B2) la Vmax IT entra convertida a cm/s en la cuenta: 5 m/s con radio 9 mm y Valiasing 40 da 40,7 mm2 y no 4071',
+    soloEroa !== 'NONODO' &&
+    soloEroa.filas.filter(f => f.indexOf('EROA por PISA=40.7mm\\u00b2') === 0).length === 1,
+    soloEroa === 'NONODO' ? 'NONODO' : soloEroa.filas.join(', ')]);
+  const dVti = medir('tri.vtiIt', 'vti', { cm: 150, gradMedio: 30 });
+  await esp(260);
+  const dos = filasCalc();
+  ex.push(['(B3) con el VTI IT medido salen las DOS, con sus unidades',
+    dos !== 'NONODO' &&
+    dos.filas.filter(f => f.indexOf('EROA por PISA=40.7mm\\u00b2') === 0).length === 1 &&
+    dos.filas.filter(f => f.indexOf('Vol. regurgitante=61.1mL') === 0).length === 1,
+    'destinoVti=' + String(dVti) + ' · ' + (dos === 'NONODO' ? 'NONODO' : dos.filas.join(' / '))]);
+  /* ── (C) LA FR TRICUSPIDEA NO ESTA, Y ES LA PARADA DECLARADA EN L32-a ──
+     (!) ES UN CONTROL NEGATIVO CON FUENTE, no un olvido: calcIT_ESC produce EROA y Vol-R y nada
+     mas, IT_CRIT tiene tres claves -- vena contracta, EROA y Vol-R -- y ninguna de FR, y la
+     Tabla 14 de la ASE 2017 (folio 350) no publica banda de FR para la IT. Inventar la cuenta o
+     la banda es lo que esta casa no hace sola. */
+  ex.push(['(C1) la tabla de la tricuspide NO trae fila de fraccion regurgitante: son DOS filas y no tres',
+    dos !== 'NONODO' &&
+    dos.filas.filter(f => f.indexOf('Fracci') === 0).length === 0 &&
+    dos.filas.filter(f => f.indexOf('EROA') === 0 || f.indexOf('Vol. regurgitante') === 0).length === 2,
+    dos === 'NONODO' ? 'NONODO' : dos.filas.join(' / ')]);
+  ex.push(['(C2) y la app sigue sin tener un criterio de FR tricuspidea: IT_CRIT tiene vc, eroa y volr y ninguna clave de FR',
+    typeof IT_CRIT !== 'undefined' && Object.keys(IT_CRIT).sort().join(',') === 'eroa,vc,volr',
+    'IT_CRIT = ' + (typeof IT_CRIT !== 'undefined' ? Object.keys(IT_CRIT).join(',') : 'no existe')]);
+  /* (!) Y LA MITRAL SI LA TIENE: si las dos valvulas no trajeran FR, (C1) estaria pasando porque
+     la fila no existe en ninguna parte y no porque la tricuspide la deje afuera a proposito. */
+  const E = _dopEstado();
+  Object.assign(E.mit, { pisa: 9, vmaxAlias: 40, vmaxIm: 5, vtiIm: 150 });
+  Object.assign(E.ao, { diam: 20, vtiTsvi: 22 });
+  await __t.l28AbrirDop(pfx, 'mit');
+  await esp(260);
+  const mit = filasCalc();
+  ex.push(['(C3) CONTROL NEGATIVO: la MITRAL si trae su FR con los mismos insumos -- la tricuspide la deja afuera a proposito',
+    mit !== 'NONODO' && mit.filas.filter(f => f.indexOf('Fracci') === 0).length === 1,
+    mit === 'NONODO' ? 'NONODO' : mit.filas.join(' / ')]);
+
+  /* ── (E) EL EROA ES EL DEL INFORME ── */
+  const pon = (id, v) => { const e = EL(id); if (e) e.value = String(v); return !!e; };
+  pon('it_pisa_r', 9); pon('it_pisa_val', 40); pon('it_vmax_cw', 5); pon('it_vti', 150);
+  try { calcIT_ESC(); } catch (e) {}
+  await esp(260);
+  const iEroa = lim((EL('it-eroa') || {}).textContent);
+  const iVolr = lim((EL('it-volr') || {}).textContent);
+  ex.push(['(E1) el informe publica el MISMO EROA y el MISMO Vol-R con los mismos insumos',
+    iEroa.indexOf('40.7') === 0 && iVolr.indexOf('61.1') === 0,
+    'informe: ' + iEroa + ' | ' + iVolr]);
+  ex.push(['(E2) la tabla de la tricuspide no tiene un solo boton: es de SOLO VER',
+    dos !== 'NONODO' && dos.botones === 0,
+    'botones=' + (dos === 'NONODO' ? 'NONODO' : dos.botones)]);
+  } finally {
+    window.prompt = pOrig;
+    try { ['it_pisa_r','it_pisa_val','it_vmax_cw','it_vti'].forEach(id => {
+      const e = document.getElementById(id); if (e) e.value = ''; }); calcIT_ESC(); } catch (e) {}
+    try { const E2 = _dopEstado();
+      ['pisa','vmaxAlias','vmaxIt','vtiIt'].forEach(k => { E2.tri[k] = null; });
+      ['pisa','vmaxAlias','vmaxIm','vtiIm'].forEach(k => { E2.mit[k] = null; });
+      E2.ao.diam = null; E2.ao.vtiTsvi = null; _dopRender(); } catch (e) {}
+    try { cineCerrar(); } catch (e) {}
+  }
+  return { extra: ex };
+  })();
+`);
+
+caso('TC-1181', 'Lote 32 (TAREA 5): los cuatro campos del visor que no tenian NINGUNA banda la toman de los duenos que la app YA tiene -- CERO numeros nuevos, los pares salen de EM_BANDA_PLAUS, de ET_CRIT y de CHM_RANGO y no de literales, los techos actuales (250, 600 y 400) no se movieron, el TDE sigue SIN banda, y el rechazo se mide con el gesto real', `
+  return (async () => {
+  const ex = [];
+  const J = (x) => JSON.stringify(x);
+  const esp = (ms) => __t.l25Esp(ms);
+  /* ── (D) DENOMINADOR: los tres duenos tienen que existir, o esto no mide nada ── */
+  const hayEm = (typeof EM_BANDA_PLAUS !== 'undefined') && !!EM_BANDA_PLAUS;
+  const hayEt = (typeof ET_CRIT !== 'undefined') && !!ET_CRIT && !!ET_CRIT.thp;
+  const hayChm = (typeof CHM_RANGO !== 'undefined') && !!CHM_RANGO;
+  ex.push(['(D1) DENOMINADOR: los TRES duenos de los pares existen -- EM_BANDA_PLAUS, ET_CRIT.thp y CHM_RANGO',
+    hayEm && hayEt && hayChm,
+    'EM=' + hayEm + ' ET=' + hayEt + ' CHM=' + hayChm]);
+  if (!(hayEm && hayEt && hayChm)) return { extra: ex };
+
+  /* ── (A) LOS CUATRO CABLES, y los pares salen del DUENO y no de un literal ──
+     (!) ES LO QUE DISTINGUE ESTA TAREA DE LA QUE LA ORDEN PROPONIA: la comparacion no es contra
+     20-600 escrito aca, es contra EM_BANDA_PLAUS.thp. Si alguien sube ese techo, esta condicion
+     lo sigue; si el visor tuviera su propio numero, la condicion se pondria roja, que es
+     justamente el defecto de tener dos duenos del mismo techo. */
+  ex.push(['(A1) el THP mitral del visor toma EXACTAMENTE el par de EM_BANDA_PLAUS.thp, que es el dueno de ese campo',
+    J(_dopBanda('mit.pht')) === J(EM_BANDA_PLAUS.thp) && _dopBanda('mit.pht') !== null,
+    'visor=' + J(_dopBanda('mit.pht')) + ' dueno=' + J(EM_BANDA_PLAUS.thp)]);
+  ex.push(['(A2) el THP tricuspideo toma EXACTAMENTE el par de ET_CRIT.thp.banda',
+    J(_dopBanda('tri.thpVt')) === J(ET_CRIT.thp.banda) && _dopBanda('tri.thpVt') !== null,
+    'visor=' + J(_dopBanda('tri.thpVt')) + ' dueno=' + J(ET_CRIT.thp.banda)]);
+  ex.push(['(A3) las ondas E y A tricuspideas toman EXACTAMENTE los pares de CHM_RANGO',
+    J(_dopBanda('tri.ondaE')) === J(CHM_RANGO.dt_onda_e) &&
+    J(_dopBanda('tri.ondaA')) === J(CHM_RANGO.dt_onda_a) &&
+    _dopBanda('tri.ondaE') !== null && _dopBanda('tri.ondaA') !== null,
+    'E: visor=' + J(_dopBanda('tri.ondaE')) + ' dueno=' + J(CHM_RANGO.dt_onda_e) +
+    ' · A: visor=' + J(_dopBanda('tri.ondaA')) + ' dueno=' + J(CHM_RANGO.dt_onda_a)]);
+  /* (!) Y LOS VALORES, para que quede escrito cual era el numero el dia que esto se midio: son
+     los de los duenos y no los que la orden proponia -- 660, 570 y 300 -- que habrian sido un
+     SEGUNDO dueno mas flojo. Subirlos quedo declarado en L32-c, pendiente del medico. */
+  ex.push(['(A4) y los numeros son los de los duenos: 20-600 ms, 50-400 ms y 5-200 cm/s, NO los 660, 570 y 300 de la orden',
+    J(_dopBanda('mit.pht')) === '[20,600]' && J(_dopBanda('tri.thpVt')) === '[50,400]' &&
+    J(_dopBanda('tri.ondaE')) === '[5,200]' && J(_dopBanda('tri.ondaA')) === '[5,200]',
+    ['mit.pht','tri.thpVt','tri.ondaE','tri.ondaA'].map(k => k + '=' + J(_dopBanda(k))).join(' ')]);
+
+  /* ── (B) CONTROL NEGATIVO: los techos que YA existian no se movieron ── */
+  ex.push(['(B1) CONTROL NEGATIVO: el THP de la insuficiencia AORTICA se queda en 50-1500, sin tocar',
+    J(_dopBanda('ao.pht')) === '[50,1500]', J(_dopBanda('ao.pht'))]);
+  ex.push(['(B2) CONTROL NEGATIVO: las ondas E y A MITRALES se quedan en 10-250 y 5-250 -- el techo de 300 que la orden proponia NO entro',
+    J(_dopBanda('mit.ondaE')) === '[10,250]' && J(_dopBanda('mit.ondaA')) === '[5,250]',
+    'E=' + J(_dopBanda('mit.ondaE')) + ' A=' + J(_dopBanda('mit.ondaA'))]);
+  /* (!) EL TDE QUEDA SIN BANDA, y la condicion mira las DOS cosas: que no tenga ninguna Y que no
+     haya tomado el par 40-500 de la funcion diastolica, que es el unico que podria haber tomado
+     y el que la orden prohibe expresamente. */
+  ex.push(['(B3) CONTROL NEGATIVO: los dos TDE siguen SIN banda, y en particular no tomaron el 40-500 de la funcion diastolica',
+    _dopBanda('mit.tde') === null && _dopBanda('tri.tde') === null,
+    'mit.tde=' + J(_dopBanda('mit.tde')) + ' tri.tde=' + J(_dopBanda('tri.tde')) +
+    ' · DCM_RANGO.tde=' + (typeof DCM_RANGO !== 'undefined' ? J(DCM_RANGO.tde) : 'no existe')]);
+  ex.push(['(B4) CONTROL NEGATIVO: la e-prima lateral tricuspidea y la vena contracta siguen sin banda -- no se repartio a todo el cajon',
+    _dopBanda('tri.ePrimaLat') === null && _dopBanda('tri.vc') === null &&
+    _dopBanda('tri.pisa') === null && _dopBanda('tri.vmaxAlias') === null,
+    ['tri.ePrimaLat','tri.vc','tri.pisa','tri.vmaxAlias'].map(k => k + '=' + J(_dopBanda(k))).join(' ')]);
+
+  /* ── (C) EL RECHAZO, por el borde que de verdad entra un numero medido ──
+     (!) NO SE MIDE _dopBanda SINO _dopNormalizar, que es lo que _dopCapturar usa: una banda que
+     el borde no consulta es un numero decorativo. */
+  const pr = (c, v) => { const r = _dopNormalizar(c, v); return (r === null) ? 'RECHAZA' : String(r); };
+  ex.push(['(C1) el borde ACEPTA un THP mitral de 45 ms -- el motivo por el que este campo estaba afuera era el PISO de 50 del THP aortico, no el techo',
+    pr('mit.pht', 45) === '45' && pr('mit.pht', 35) === '35',
+    '45->' + pr('mit.pht', 45) + ' 35->' + pr('mit.pht', 35)]);
+  ex.push(['(C2) y RECHAZA 15 ms y 700 ms, y acepta el 600 del borde: el techo es inclusive',
+    pr('mit.pht', 15) === 'RECHAZA' && pr('mit.pht', 700) === 'RECHAZA' &&
+    pr('mit.pht', 600) === '600',
+    '15->' + pr('mit.pht', 15) + ' 700->' + pr('mit.pht', 700) + ' 600->' + pr('mit.pht', 600)]);
+  ex.push(['(C3) el THP tricuspideo acepta 200 y rechaza 40 y 500; las ondas tricuspideas aceptan 86 y 54 y rechazan 3 y 250',
+    pr('tri.thpVt', 200) === '200' && pr('tri.thpVt', 40) === 'RECHAZA' &&
+    pr('tri.thpVt', 500) === 'RECHAZA' && pr('tri.ondaE', 86) === '86' &&
+    pr('tri.ondaA', 54) === '54' && pr('tri.ondaE', 3) === 'RECHAZA' &&
+    pr('tri.ondaA', 250) === 'RECHAZA',
+    'thp 200/40/500 -> ' + pr('tri.thpVt', 200) + '/' + pr('tri.thpVt', 40) + '/' + pr('tri.thpVt', 500) +
+    ' · E 86/3 -> ' + pr('tri.ondaE', 86) + '/' + pr('tri.ondaE', 3) +
+    ' · A 54/250 -> ' + pr('tri.ondaA', 54) + '/' + pr('tri.ondaA', 250)]);
+  /* (!) CONTROL NEGATIVO DEL BORDE: el TDE sigue dejando pasar 2000 ms, o sea que el borde NO
+     aplica una banda que no existe. Sin esta condicion, (B3) podria estar pasando porque
+     _dopBanda devuelve null y el borde igual rechazara por otro motivo. */
+  ex.push(['(C4) CONTROL NEGATIVO: un TDE de 2000 ms sigue pasando -- el borde no inventa una banda donde no hay dueno',
+    pr('mit.tde', 2000) === '2000' && pr('tri.tde', 2000) === '2000',
+    'mit.tde 2000->' + pr('mit.tde', 2000) + ' tri.tde 2000->' + pr('tri.tde', 2000)]);
+
+  /* ── (E) EL GESTO REAL: medir un THP mitral fuera de banda NO lo guarda ── */
+  const V = await __t.l29Visor();
+  ex.push(['(D2) DENOMINADOR: el visor abre para medir de verdad',
+    !!V && V.ok === true, J(V)]);
+  if (V && V.ok) {
+    const pfx = V.pfx;
+    /* (!) EL ORDEN IMPORTA Y ES EL QUE TC-1151 Y TC-1163 YA USAN: la herramienta Doppler va
+       ANTES de abrir la valvula y la THP DESPUES. Con los dos cajones compartiendo el id
+       cine-est-ao, elegir THP primero deja el boton de la valvula resolviendo contra el cajon
+       2D y el modo del Doppler se queda donde estaba -- medido: pedia mit y devolvia ao, y las
+       dos capturas caian en la fila generica con el campo en null. */
+    __t.l25Herr(pfx, 'vel');
+    await esp(220);
+    const modo = await __t.l28AbrirDop(pfx, 'mit');
+    ex.push(['(D3) DENOMINADOR: la mitral queda abierta en el cajon Doppler por el gesto de su boton',
+      modo === 'mit', 'modo=' + String(modo)]);
+    __t.l25Herr(pfx, 'thp');
+    await esp(240);
+    const E = _dopEstado();
+    E.mit.pht = null;
+    /* (!) EL BOTON SE VUELVE A BUSCAR ANTES DE CADA CLIC, y esto es un defecto mio que la
+       primera corrida destapo: _dopRender repinta el cajon entero despues de una captura, asi
+       que el nodo guardado en una variable queda DESPRENDIDO del documento y el segundo clic no
+       arma nada. Medido: dest1=mit.pht y dest2=null, con las dos capturas cayendo en la fila
+       generica y el campo en null las dos veces -- que se lee igual que «rechazo las dos». */
+    const armar = () => (document.getElementById('dop-cajon') || document)
+      .querySelector('[data-dop-armar="mit.pht"]');
+    const b = armar();
+    if (b && modo === 'mit') {
+      armar().click();
+      await esp(200);
+      const dest1 = _dopEstado().destino;
+      _dopCapturar('thp', { ms: 700 });
+      await esp(220);
+      const tras700 = _dopEstado().mit.pht;
+      const b2 = armar();
+      if (b2) b2.click();
+      await esp(200);
+      const dest2 = _dopEstado().destino;
+      _dopCapturar('thp', { ms: 150 });
+      await esp(220);
+      const tras150 = _dopEstado().mit.pht;
+      /* (!) EL DESTINO SE MIDE APARTE, porque sin el las dos capturas caen en la fila generica
+         y el campo queda en null las DOS veces -- que se lee igual que «rechazo las dos». */
+      ex.push(['(D4) DENOMINADOR: el boton Medir de la fila del THP arma SU destino las dos veces',
+        dest1 === 'mit.pht' && dest2 === 'mit.pht',
+        'dest1=' + String(dest1) + ' dest2=' + String(dest2)]);
+      ex.push(['(E1) con el GESTO REAL: un THP de 700 ms NO se guarda y uno de 150 ms si -- el borde consulta la banda del dueno',
+        tras700 === null && tras150 === 150,
+        'tras 700 ms: ' + String(tras700) + ' · tras 150 ms: ' + String(tras150)]);
+      E.mit.pht = null;
+      try { _dopRender(); } catch (e) {}
+    } else {
+      ex.push(['(E1) con el GESTO REAL: un THP de 700 ms NO se guarda y uno de 150 ms si',
+        false, 'boton=' + String(!!b) + ' modo=' + String(modo)]);
+    }
+    try { cineCerrar(); } catch (e) {}
+  }
+  return { extra: ex };
+  })();
+`);
 
 
 try {
