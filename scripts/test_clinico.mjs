@@ -170828,7 +170828,13 @@ caso('TC-1092', 'Lote 15 (TAREA 4): el cuadradito de orientacion no existe sin h
       await esp(240);
       ex.push(['(F1) Escape cierra el cajon', !document.querySelector('[data-ori-cajon]'), 'sigue abierto']);
       b.click(); await esp(240);
-      const x = document.querySelector('[data-ori-cajon] .ori-cab button');
+      /* /!\ LA CRUZ ES EL ULTIMO BOTON DEL ENCABEZADO Y NO EL PRIMERO, y esto se adapto en el
+         lote 31: ahi el encabezado gano un boton para agrandar el panel, que va ANTES de la cruz
+         -- el orden del encabezado de Evidencia-. Con el selector a secas este paso apretaba
+         el de agrandar, el panel seguia abierto y (F2) salia rojo sobre un mecanismo sano. Se pide
+         la cruz por su etiqueta, que es lo que la identifica, y no por su posicion. */
+      const x = document.querySelector('[data-ori-cajon] .ori-cab button[aria-label="Cerrar"]')
+        || document.querySelector('[data-ori-cajon] .ori-cab button:last-child');
       if (x) x.click();
       await esp(220);
       ex.push(['(F2) la X tambien', !document.querySelector('[data-ori-cajon]'), 'sigue abierto']);
@@ -181266,8 +181272,15 @@ caso('TC-1175', 'Lote 31 (TAREA 2): la nota ⓘ de una fila del panel «Orientac
       try { const lo = document.getElementById('login-overlay'); if (lo) lo.style.display = 'none'; } catch (e) {}
       /* y si quedara OTRA capa de pantalla completa encima, el caso lo DICE en vez de dar un rojo
          sin motivo: una capa ganando los nueve puntos y "la nota esta tapada" se leen igual. */
-      const capaEncima = () => {
-        const hs = Array.prototype.slice.call(document.body.children);
+      /* /!\ Y NO BASTA CON LAS CAPAS DE PANTALLA COMPLETA, que es como nacio este ayudante: lo
+         destapo el GRUPO de esta seleccion, donde otro caso dejo abierto #clnkav-ov -el cartel de
+         avisos de CeiboLink, z-index 700- y los nueve puntos los gano EL, no el panel. Esa capa no
+         cubre el 90 % de la ventana, asi que el filtro por tamano no la veia y el caso salia rojo
+         con el CONTROL NEGATIVO cayendo tambien -- la firma de que el problema es del caso.
+         Hoy se mira CUALQUIER capa con mas z-index que la nota que INTERSECTE su caja, que es la
+         unica condicion que importa, y se barren las capas de aviso conocidas antes de medir. */
+      const capaEncima = (caja) => {
+        const hs = Array.prototype.slice.call(document.querySelectorAll('body > *'));
         for (const n of hs) {
           if (!n || n.nodeType !== 1) continue;
           if (n.id === 'vinfo-card' || n.getAttribute('data-ori-cajon')) continue;
@@ -181278,11 +181291,37 @@ caso('TC-1175', 'Lote 31 (TAREA 2): la nota ⓘ de una fila del panel «Orientac
           const z = parseInt(cs.zIndex, 10);
           if (!isFinite(z) || z <= 325) continue;
           const r = n.getBoundingClientRect();
-          if (r.width >= innerWidth * 0.9 && r.height >= innerHeight * 0.9)
-            return (n.id || n.className || n.tagName) + ' z=' + z;
+          if (r.width <= 0 || r.height <= 0) continue;
+          /* /!\ Y TIENE QUE ESTAR DENTRO DE LA VENTANA: sin esto el ayudante marcaba ecoDrawer,
+             el cajon lateral CERRADO, que vive en [-252,0] -o sea entero fuera de la pantalla- y
+             no puede tapar nada. Un denominador que falla sobre un mecanismo sano es peor que no
+             tenerlo. La caja de referencia es la de la nota cuando se la pasa, y el viewport
+             cuando no. */
+          const C = caja || { l: 0, t: 0, r: innerWidth, b: innerHeight };
+          if (r.right <= C.l || r.left >= C.r || r.bottom <= C.t || r.top >= C.b) continue;
+          return (n.id || n.className || n.tagName) + ' z=' + z
+            + ' [' + Math.round(r.left) + ',' + Math.round(r.top) + ','
+            + Math.round(r.width) + 'x' + Math.round(r.height) + ']';
         }
         return 'ninguna';
       };
+      /* las capas de aviso que otros casos del mismo lote pueden dejar abiertas, escondidas por
+         su propia puerta cuando la tienen y por el atributo hidden cuando no: es la misma linea que este
+         archivo ya pone para el overlay de login. */
+      /* /!\ Y SE BARREN ANTES DE CADA MEDICION Y NO UNA SOLA VEZ AL ARRANCAR: el cartel de
+         CeiboLink (#clnkav-ov, z-index 700) lo puede volver a abrir SU PROPIO SONDEO mientras el
+         caso corre, asi que un barrido en la primera linea queda viejo. Se cierra por su propia
+         puerta -clnkAvisoCerrar- y, si aun asi quedara algo, el atributo hidden NO alcanza para
+         una capa cuyo CSS declara display, asi que tambien se le escribe el display en linea. */
+      const barrerCapas = () => {
+        try { if (typeof clnkAvisoCerrar === 'function') clnkAvisoCerrar(true); } catch (e) {}
+        ['clnkav-ov', 'cuad-ov', 'doc-ov', 'indic-overlay', 'toast'].forEach(function (id) {
+          try { const n = document.getElementById(id);
+            if (n && getComputedStyle(n).display !== 'none') {
+              n.hidden = true; n.style.setProperty('display', 'none', 'important'); }
+          } catch (e) {} });
+      };
+      barrerCapas();
       try { showTab('informe'); } catch (e) {}
       await esp(200);
       /* el resultado de la diastolica se siembra ANTES de limpiar y se repone DESPUES: ese global
@@ -181313,15 +181352,17 @@ caso('TC-1175', 'Lote 31 (TAREA 2): la nota ⓘ de una fila del panel «Orientac
       ex.push(['(DENOM 3) y el panel pinto un ⓘ por fila, o sea hay algo que contar',
         gl.length === filas.length && gl.length >= 2,
         'globos=' + gl.length + ' filas=' + filas.length]);
-      ex.push(['(DENOM 0) no hay NINGUNA capa de pantalla completa por encima de la nota, asi que los nueve puntos miden el apilado del panel y no una capa ajena',
-        capaEncima() === 'ninguna', 'culpable=' + capaEncima()]);
+      ex.push(['(DENOM 0) no hay NINGUNA capa por encima de la nota que intersecte su caja, asi que los nueve puntos miden el apilado del panel y no una capa ajena',
+        capaEncima(null) === 'ninguna', 'culpable=' + capaEncima(null)]);
 
       /* ── la matriz: las DOS secciones x los DOS tamanos del panel ──
          El ancho no se recorre aca -el arnes no expone el viewport y vale ~756 px-: los tres
          anchos que la orden pide los mide scripts/_probe_l31.mjs, que si lo emula. */
       const medir = async (i) => {
         const g = gl[i]; if (!g) return null;
+        barrerCapas();
         clic(g); await esp(320);
+        barrerCapas();
         if (!notaViva()) return { abrio: false };
         const c = tarj(), r = rc(c);
         const env = c.closest('.ori-tabla-env');
@@ -181329,6 +181370,7 @@ caso('TC-1175', 'Lote 31 (TAREA 2): la nota ⓘ de una fila del panel «Orientac
         gr = gr && gr.previousElementSibling;
         const q = quienGana(c);
         const o = { abrio: true, clave: g.getAttribute('data-vinfo'),
+          capa: capaEncima({ l: r.l, t: r.t, r: r.l + r.w, b: r.t + r.h }),
           grupo: (gr && gr.classList.contains('ori-grupo')) ? gr.textContent : '?',
           gana: q.reduce((a, b) => a + b, 0), caja: r,
           dentro: r.l >= 0 && r.t >= 0 && r.r <= innerWidth && r.b <= innerHeight,
@@ -181347,7 +181389,8 @@ caso('TC-1175', 'Lote 31 (TAREA 2): la nota ⓘ de una fila del panel «Orientac
       for (let i = 0; i < gl.length; i++) { const m = await medir(i); if (m) normal.push(m); }
       ex.push(['(A1) en tamano normal la nota de CADA fila gana el toque en los NUEVE puntos',
         normal.length >= 2 && normal.every(m => m.abrio && m.gana === 9),
-        JSON.stringify(normal.map(m => m.clave + ':' + (m.abrio ? m.gana + '/9' : 'no abrio')))]);
+        JSON.stringify(normal.map(m => m.clave + ':' + (m.abrio ? m.gana + '/9' : 'no abrio')))
+        + ' capas=' + JSON.stringify(normal.map(m => m.capa))]);
       ex.push(['(A2) y el PUNTO DEL CENTRO lo recibe la nota, que es lo que la orden nombra',
         normal.every(m => m.abrio && m.gana === 9), 'gana=' + JSON.stringify(normal.map(m => m.gana))
         + ' DX=' + (normal[0] ? JSON.stringify(normal[0].dx) : '-')]);
