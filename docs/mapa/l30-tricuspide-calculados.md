@@ -292,3 +292,19 @@ fuertes**.
 anclas verificadas antes y en un worktree. Las cuatro de la TAREA 5 no revierten código nuevo
 —ese arreglo fue sólo del test— sino que **congelan el producto que el caso vigila**, para probar
 que TC-551 sigue detectando una animación muerta después de cambiarle el muestreo.
+
+---
+
+## Lo que el lote 32 agregó a estas dos tablas
+
+La **mitral** ganó tres filas —EROA por PISA, Vol. regurgitante y Fracción regurgitante— y la
+**tricúspide** dos —EROA y Vol-R, **sin FR**—, todas desde el dueño único `_pisaCadena`, que el
+lote 32 extrajo de las cinco copias que **L30-a** declaraba sin dueño. La parada de la FR
+tricuspídea que **L30-b** dejó abierta sigue abierta por el mismo motivo —ninguna función de la
+app la calcula y la Tabla 14 de la ASE 2017 (folio 350) no publica su banda— y pasó a
+**L32-a**. El mapa de todo eso: `docs/mapa/l32-pisa-dueno-unico.md`.
+
+El mismo lote cableó cuatro campos del cajón a bandas de plausibilidad que la app ya tenía
+—`mit.pht`, `tri.thpVt`, `tri.ondaE` y `tri.ondaA`—, **sin un número nuevo**, así que la
+condición (A7) de TC-1170 quedó adaptada: las dos que ganaron banda traen el par de su dueño y
+las otras cinco siguen sin ninguna.

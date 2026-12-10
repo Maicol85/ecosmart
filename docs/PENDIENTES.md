@@ -22970,6 +22970,140 @@ filas con círculo incluidas, y eso es una decisión de pantalla del médico.
 
 ---
 
+## Lote 32 (2026-12-10) — un solo dueño para el PISA, las filas calculadas de mitral y tricúspide, y los cuatro cables de plausibilidad
+
+### L32-a · LA FR TRICUSPÍDEA NO SE PUBLICA, y es una parada con fuente — cierra la mitad de **L30-b**
+
+La orden del lote pedía EROA, Vol-R y **FR** en la tabla de CALCULADOS de la tricúspide, y la FR
+**no entra**. No es un olvido y no es pereza: **no hay nada que llamar y no hay nada que citar.**
+
+- **Ninguna función de esta app la calcula.** `calcIT_ESC` produce `eroa` y `volR` y nada más, e
+  `itRefPintar` tiene **tres** filas —vena contracta, EROA y Vol-R—.
+- **`IT_CRIT` tiene TRES claves y ninguna de FR**: `vc`, `eroa` y `volr`. Lo mide TC-1180 (C2),
+  que compara el juego de claves completo y no sólo la ausencia de una.
+- **La Tabla 14 de la ASE 2017 (Zoghbi, folio 350) no publica banda de FR para la IT**: sus filas
+  son VCW, EROA, RVol, densidad del chorro por CW, radio PISA y área del jet color.
+- La **pantalla del informe ya declara la misma parada**: la columna 3 de la insuficiencia
+  tricuspídea tiene **dos** casillas y no tres, con su motivo escrito en el marcado desde la
+  tanda D2.
+
+**Para cerrarlo hace falta una decisión clínica de Maicol**, no código: qué denominador usa la FR
+de la IT —el volumen sistólico anterógrado del VD, el del TSVD, otro— y de qué fuente sale su
+banda. El dueño de la cuenta ya existe (`_pisaCadena` con su `frDenom`), así que el día que haya
+criterio es una línea.
+
+⚠️ **Y LO QUE **SÍ** SE PUBLICA ES LA FR MITRAL**, que es el contrapunto que vuelve honesto el
+control negativo: TC-1180 (C3) mide que la mitral **sí** la trae con los mismos insumos. Sin eso,
+«la tricúspide no tiene FR» pasaría porque la fila no existe en ninguna parte.
+
+### L32-b · LAS CINCO COPIAS DEL PISA NO ERAN EQUIVALENTES, y lo que NO se unificó se declara acá
+
+Lo que la TAREA 1 midió sobre las cinco —`cxPisa`, `calcIM_ESC`, `calcIA_ESC`, `calcIT_ESC` y el
+exportador de Excel—: con el **mismo dato físico** las cinco publican el mismo número, pero por
+**dos caminos distintos**, y uno de los dos se puede ver.
+
+- **El radio de `cxPisa` está en CENTÍMETROS** y el de las otras cuatro en milímetros. Medido: con
+  9 cargado en el campo de la calculadora de cardio-oncología el EROA sale **4072 mm²** y con 0,9
+  sale **41**. Lo fija TC-1178 (B3) como control negativo de la unidad.
+- **El Vol-R de `cxPisa` encadena desde el EROA CRUDO** y el de las otras cuatro desde el
+  **redondeado a un decimal**. Barriendo radios de 4 a 15 mm, Valiasing de 20 a 70 cm/s, Vmax de
+  2,5 a 6,5 m/s y VTI de 60 a 220 cm, **663 de 20.196 combinaciones (3,3 %)** dan un Vol-R
+  distinto en 1 ml a igual precisión. En la aplicación no se ve, porque `cxPisa` publica a CERO
+  decimales y las otras a UNO, pero la diferencia existe y **el dueño la conserva**: cada llamador
+  le pasa el `eroaCm2` con el que encadena hoy.
+- **`Math.pow(x,2)` y `x**2` dan el MISMO double**, verificado bit a bit sobre 3.766.800
+  combinaciones, así que la columna de Excel no se mueve.
+- **La agrupación de la multiplicación de `cxPisa` sí cambió** —`2π·r²·va/vmax·100` en vez de
+  `(2π·r·r·va)/vmax`—: error relativo máximo **6,5e-16** sobre 3,77 M combinaciones, y **CERO**
+  cambios en los dos números que esa función muestra, medido sobre 9.198.000 combinaciones.
+
+⚠️ **EL DENOMINADOR DE LA FR NO SE UNIFICÓ, Y NO HAY QUE UNIFICARLO.** En la **mitral** es
+`volR + vsv` —la válvula regurgitante es la mitral y `vsv` es el flujo anterógrado, así que el SV
+mitral es la suma— y en la **aórtica** es `vsv` solo —la válvula regurgitante ES la aórtica, y la
+ASE 2017 (Zoghbi, folio 311) define «RF = RVol/SV_RegValv»—. El comentario de `calcIA_ESC` ya lo
+declaraba con todas las letras: «las dos expresiones se ven idénticas y dicen cosas distintas…
+un dueño único de esta cuenta sería el error, no el arreglo», y de ahí salió un defecto real: la
+mitral copiada a la aórtica.
+**Cómo se resolvió sin desobedecer ninguna de las dos cosas:** `_pisaCadena` tiene la aritmética
+de la FR, y `frDenom` es **obligatorio y sin valor por omisión**. La función no elige un lado: sin
+`frDenom` devuelve `frPct: null` y la fila no se dibuja. Lo mide TC-1178 (A2) y lo mata la
+mutación 4 del barrido, que le pone un valor por omisión.
+
+### L32-c · DECISIÓN PENDIENTE DEL MÉDICO — subir los techos en los dueños existentes
+
+**NO IMPLEMENTADO, y queda esperando su palabra.** La orden del lote proponía tres techos nuevos y
+la TAREA 1 encontró que la app ya tiene un dueño con fuente para cada uno de esos campos, todos
+**más estrictos**. Escribir los números nuevos habría sido un **segundo dueño** del mismo techo
+sobre el mismo campo, y más flojo que el primero, así que el lote cableó el visor a los dueños que
+existen (TAREA 5) y **no tocó un solo número**. Lo que queda por decidir es si esos dueños suben:
+
+| campo | dueño y techo de HOY | lo que la orden proponía | de dónde sale el número de hoy |
+|---|---|---|---|
+| onda E mitral | `DCM_RANGO.onda_e` **[10, 250]** cm/s | techo 300 | criterio de plausibilidad de la app |
+| onda A mitral | `DCM_RANGO.onda_a` **[5, 250]** cm/s | techo 300 | criterio de plausibilidad de la app |
+| THP mitral | `EM_BANDA_PLAUS.thp` **[20, 600]** ms | techo 660 (3 × 220) | criterio de plausibilidad, con su derivación escrita: «220/600 da 0,37 cm², por debajo de cualquier área publicada» |
+| THP tricuspídeo | `ET_CRIT.thp.banda` **[50, 400]** ms | techo 570 (3 × 190) | criterio de plausibilidad; el **190** del corte de significancia sí tiene fuente (EAE/ASE 2009 Tabla 10 folio 19, y ASE 2023 folio 16), pero el techo de la banda no |
+
+**Si decide subirlos, se toca el DUEÑO y no el visor**: el visor lee el par del dueño, así que un
+techo nuevo llega solo a las dos pantallas, y TC-1181 compara contra el dueño —no contra un
+literal—, así que lo sigue sin tener que adaptarlo.
+
+⚠️ **Y DE LOS TECHOS DEL TDE QUE LA ORDEN PEDÍA —2253 ms mitral y 1946 tricuspídeo, derivados de
+`THP_FACTOR`— CONVIENE DECIR POR QUÉ NO SE PUSIERON AUNQUE NO CHOCARAN CON NADIE: no pueden
+morder.** Un ciclo cardíaco a 40 lpm dura 1500 ms, así que 2253 ms es **1,5 ciclos**: ningún valor
+que un Doppler pueda medir cruza ese techo. Un filtro que no puede rechazar nada no es un filtro.
+
+### L32-d · LOS CUATRO SON FILTROS DE ERROR DE TIPEO Y NO CORTES CLÍNICOS — y la conducta es BLOQUEAR
+
+Lo que la TAREA 1 contestó y conviene que quede escrito, porque la orden preguntaba si los rangos
+avisan o bloquean: **bloquean**. `_dopNormalizar` devuelve `null` fuera de banda y `_dopCapturar`
+**no guarda** el valor y lo dice con un aviso que nombra el rango. No hay una capa de «valor
+inusual, revisalo» que conserve el número: hay rechazo con motivo. Los **17** campos con banda del
+cajón se portan todos así, los cuatro nuevos incluidos.
+
+Y ninguno de los cuatro es un corte diagnóstico:
+
+| campo del visor | par | dueño | fuente | qué es |
+|---|---|---|---|---|
+| `mit.pht` | [20, 600] ms | `EM_BANDA_PLAUS.thp` | criterio de plausibilidad de la app | filtro de tipeo |
+| `tri.thpVt` | [50, 400] ms | `ET_CRIT.thp.banda` | criterio de plausibilidad de la app | filtro de tipeo |
+| `tri.ondaE` | [5, 200] cm/s | `CHM_RANGO.dt_onda_e` | criterio de plausibilidad de la app | filtro de tipeo |
+| `tri.ondaA` | [5, 200] cm/s | `CHM_RANGO.dt_onda_a` | criterio de plausibilidad de la app | filtro de tipeo |
+
+⚠️ **EL MOTIVO POR EL QUE `mit.pht` ESTABA EXCLUIDO SE SOSTIENE, y lo que cambió es el cable.** Su
+nota decía que tomaría la banda del PHT **aórtico** —`ia_pht` [50, 1500]— y que una mitral normal
+tiene un tiempo de hemipresión de 30 a 60 ms: el que rechazaba la medición legítima era el **piso
+de 50**, no el techo. El dueño correcto de ese campo es `EM_BANDA_PLAUS.thp`, cuyo piso es **20**
+justamente «porque el llenado restrictivo acorta la bajada de la E… y ahí el valor es real». Con
+ese par la objeción desaparece. Lo mide TC-1181 (C1) aceptando 45 y 35 ms, y la mutación 20 del
+barrido lo mata volviendo a apuntar a `ia_pht`.
+
+⚠️ **Y LA PREMISA DE LA ORDEN SOBRE EL 190 ERA MEDIO FALSA, conviene decirlo:** el **190 sí está
+en la biblioteca**, con folio —EAE/ASE 2009 Tabla 10 folio 19, y ASE 2023 folio 16: «PHT ≥190 or
+220 msec may be used, but this method is less reliable than in MS»—, **pero no es el numerador de
+ningún área**. `grep` de `190/` sobre el archivo da **cero**: el área valvular tricuspídea de esta
+app se calcula por **continuidad** (`avt`), y el 190 es el corte de significancia del THP, que
+desde VAL1 (2026-10-17) además es **signo de apoyo** y no decide el veredicto.
+
+### L32-e · TRES DEFECTOS DE MIS PROPIOS CASOS QUE LA MEDICIÓN CAZÓ — ninguno del producto
+
+1. **El orden de la herramienta y de la válvula.** TC-1181 elegía la herramienta THP **antes** de
+   abrir la mitral, y con los dos cajones compartiendo el id `cine-est-ao` el botón de la válvula
+   resuelve contra el cajón **2D**: el modo del Doppler se quedaba donde estaba. Es la misma
+   trampa que TC-1163 ya documenta. La secuencia correcta es `vel` → abrir la válvula → `thp`.
+2. **El botón «Medir» hay que volver a buscarlo antes de CADA clic.** `_dopRender` repinta el
+   cajón entero después de una captura, así que el nodo guardado en una variable queda
+   **desprendido** del documento y el segundo clic no arma nada. El síntoma era perfecto para
+   engañar: `dest1=mit.pht` y `dest2=null`, con las dos capturas cayendo en la fila genérica y el
+   campo en `null` las dos veces — que se lee igual que «rechazó las dos». Por eso el caso ahora
+   mide el **destino** aparte, en su propio denominador (D4).
+3. **Un acento grave en MI comentario dentro de un caso**, por quincuagésima tanda seguida: el
+   cuerpo de un caso es un template literal y un solo backtick lo cierra, con un `SyntaxError`
+   que apunta a la línea del `caso(` y no a la del culpable. El guardián del insertador
+   (`scripts/_casos_l32.py`) cuenta los acentos graves **antes** de escribir, y el parche de
+   corrección ahora corre `node --check` sobre una copia **antes** de tocar el archivo —esta vez
+   lo chequeó **después** y dejó la batería sin parsear por un minuto.
+
 ## Lote 31 (2026-12-09) — la nota ⓘ del panel de orientación, y el botón para agrandarlo
 
 > Lote de **presentación** del panel «Orientación según hallazgos — causas a considerar». Línea
