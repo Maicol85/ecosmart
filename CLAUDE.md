@@ -3358,6 +3358,30 @@ luz pasa sola a «No responde» ni que el corte del vínculo escribe su aviso. E
 escrito lo que eso cuesta —TC-143 nació justamente de dos arreglos cerrados **sin** cobertura—. Los
 dos casos que faltan, con sus escenas ya armadas y medidas, están en **L33-e**.
 
+**LA SUITE COMPLETA: 1178/1189**, en **60** lotes y **EN SERIE**, sobre el árbol **ya sellado**
+—que es el que quedó commiteado—, con **ningún lote cortado** y el md5 de `index.html` **idéntico**
+antes y después (`bcba5102`), verificado **lote por lote** por el corredor, que publicó «lotes con
+el md5 cambiado: ninguno».
+
+**LOS 11 ROJOS SON TODOS CONOCIDOS — CERO NUEVOS:**
+· **CINCO del pendrive** —TC-187, TC-190, TC-191, TC-193 y TC-196—: `DISK_IMG` estaba montado pero
+  **`GEMS_IMG` no existe**, así que los que necesitan una imagen de verdad caen y **no prueban
+  nada**. Es la misma situación exacta que el lote 32 describe.
+· **TC-376, TC-406, TC-706, TC-899 y TC-900**, los conocidos de siempre.
+· **TC-574**, que cae por su propio denominador —three.js por CDN con SRI que no bajó—: es red y no
+  código, ya declarado en **L31-g**.
+⚠️ **Y TC-753 SALIÓ VERDE, al contrario que en los lotes 31 y 32**, porque este lote **selló ANTES
+de correr la suite** y puso al día el renglón de tamaño y esta sección en el mismo movimiento. Es la
+diferencia entre que el caso mida el árbol commiteado o uno intermedio.
+
+⚠️ **Y DOS ROJOS DEL BARRIDO DIRIGIDO ERAN UN EFECTO DE MI PROPIA AGRUPACIÓN, no una regresión, y
+la suite completa lo probó.** El barrido de los **129 casos que tocan CeiboLink** —hecho antes, en
+lotes de 15 armados por mí— dio **126/129** con TC-1000 y TC-1109 en rojo; en la pasada completa,
+con los lotes canónicos, los **dos salieron VERDES**. Es exactamente lo que este archivo ya tenía
+escrito para TC-1109 —«un efecto de lote **preexistente** probado con A/B»— y para TC-1000, que
+figura como intermitente. **Un lote armado a mano no es la unidad de medida de la batería**: agrupar
+129 casos del mismo módulo junta efectos que los lotes canónicos reparten.
+
 **Lo declarado, en `docs/PENDIENTES.md` → L33-a a L33-e**; los mapas, en
 `docs/mapa/ceibolink-panel.md` (al final, con el bloque entero), más el puntero de
 `docs/mapa/ec2-aviso-bandeja.md` § 2 y el de `docs/mapa/eq-equipos-panel-borrado.md` § 8. Las sondas
