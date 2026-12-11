@@ -319,7 +319,32 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,75 MB / 204.961 líneas**, medido con `wc -c` y `wc -l` el 2026-12-10 al cierre del **lote 32** (un solo dueño para el EROA, el Vol-R y la FR por PISA, las filas calculadas de mitral y tricúspide, y los cuatro cables de plausibilidad), sobre el árbol ya sellado: sello **`v20261210-1619`**, md5 **`b4878d9f`**.
+  sin frameworks. Hoy **14,75 MB / 205.082 líneas**, medido con `wc -c` y `wc -l` el 2026-12-11 al cierre del **lote 33** (el refresco del cartel en el camino de fallo y el dueño único del corte del vínculo), sobre el árbol ya sellado: sello **`v20261211-0947`**, md5 **`bcba5102`**.
+  El diff del lote 33 son **129 líneas agregadas y 8 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `2c61ace` **sobre el árbol ya sellado**, de las que **36 son código
+  de verdad**, 86 comentario y 7 en blanco — las 129 cierran exacto, y el filtro lleva el estado
+  del comentario de bloque del ARCHIVO y no del diff suelto.
+  ⚠️ **ESE RENGLÓN DECÍA «126 y 5» CON «17 de código», Y ERA FALSO EN LAS TRES CIFRAS**: se midió
+  **antes** del resellado y, encima, el reparto se escribió de memoria. Medido con
+  `git diff --numstat` sobre el árbol final: **129 y 8**, con 36 de código. Es exactamente el
+  error que los lotes 29, 30 y 32 pagaron con este mismo renglón, por cuarta vez.
+  **NUEVE DE LOS DIEZ PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria:
+  `innerHTML`, `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>`
+  y `<textarea>`. El décimo, `id="`, aparece **UNA** vez y es `eco-build-sello`, que **ya existía**
+  y reaparece porque el sello cambió.
+  Así que **cero campos guardados nuevos**, las **457** columnas quietas **por construcción** y
+  **CERO ids nuevos**, con lo que **ninguno de los 35 barridos destructivos por sufijo o prefijo
+  de id aplica** — el ayudante nuevo no toca un solo `id` y el aviso va al `cfg-clnk-vmsg` que ya
+  existía.
+  **Semgrep 126 WARNING / 0 ERROR**, la línea base exacta.
+  **Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas**: este lote
+  no toca un número. Lo único que mueve es **cuándo** se repinta el cartel de CeiboLink y **qué
+  dice**.
+  ⚠️ **POR OCTOGÉSIMA NOVENA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó
+  de las dos formas que esta casa manda: `git show 2c61ace:index.html` da **204.961** líneas y el
+  md5 **`b4878d9f`**, los dos idénticos a lo que el renglón decía, y el sello del pie
+  (`v20261210-1619`) coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: **14,75 MB / 204.961 líneas**, medido el 2026-12-10 al cierre del **lote 32** (un solo dueño para el EROA, el Vol-R y la FR por PISA, las filas calculadas de mitral y tricúspide, y los cuatro cables de plausibilidad), sobre el árbol ya sellado: sello **`v20261210-1619`**, md5 **`b4878d9f`**.
   El diff del lote 32 son **235 líneas agregadas y 17 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `93d8b7b` **sobre el árbol ya sellado**, de las que **104 son código
   de verdad**, 120 comentario y 11 en blanco — las 235 cierran exacto, y el filtro lleva el estado
@@ -2358,6 +2383,39 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 33: `2c61ace`**, el cierre del **lote 32**
+—sello `v20261210-1619`, md5 `b4878d9f`, **204.961** líneas—. **Es lo último que hay en `main`, y a
+la vez `origin/main`**: medido al abrir con `git fetch`, `git rev-parse origin/main` da
+**`2c61ace`** y `git rev-list --count origin/main..main` daba **CERO** — o sea que **el lote 32 ya
+está publicado**, y el párrafo de más abajo, que declara `93d8b7b` con diez commits sin pushear, es
+el registro de lo que ese lote midió en su momento y **ya no es el estado de hoy**. Es exactamente
+lo que la regla del párrafo siguiente manda hacer.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, QUE SÓLO SE MUEVE AL HACER `fetch` O `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit 2c61ace..main && git commit -m "Revertir el lote 33: volver al arbol de 2c61ace" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout 2c61ace -- index.html version.json && git commit -m "Volver index.html y version.json a 2c61ace" && git push origin main
+```
+
+⚠️ **PERO OJO: ESTE REVERT DEVUELVE EL CARTEL QUE SE QUEDA DICIENDO «Conectado» CON EL PUENTE
+MUERTO.** Volver a `2c61ace` deja otra vez el refresco de la tarjeta **debajo** de la salida por
+fallo del sondeo —medido: seis turnos / 25 s con el puente apagado, seis pedidos a `/v1/estado`
+fallando, **cero refrescos** y la luz en «Conectado» hasta que el médico aprieta «Actualizar»— y el
+**401 silencioso**: con el puente reinstalado, el token se borra sin decir nada, la luz se congela
+en «Conectado», la caja del código no aparece y el sondeo se apaga solo, así que **el aviso de
+imágenes y el de equipo nuevo no vuelven a salir en toda la sesión sin ninguna señal**.
+**Los dos cambios son independientes**: si hay que revertir uno solo, es un `git revert` de su
+commit.
+
+**El punto de retorno que el lote 32 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 32: `93d8b7b`**, el cierre del **lote 31**
 —sello `v20261209-0751`, md5 `de9b7154`, **204.743** líneas—. **Es lo último que hay en `main`, y a
 la vez `origin/main`**: verificado al abrir y al cerrar, `git rev-parse origin/main` da
@@ -3193,6 +3251,123 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
 
+**El lote 33 (2026-12-11) — el cartel de CeiboLink que se quedaba viejo: el refresco en el camino
+de fallo, y un dueño único para el corte del vínculo.** DOS cambios, los dos sobre la tarjeta de
+CeiboLink de Configuración. **El tercero de la investigación NO se hizo, por orden expresa**: que
+el cartel use el campo `vinculado` que `/v1/estado` ya trae depende de qué significa ese campo en
+el puente real, y lo confirma la sesión del conector (**L33-a**). Sello **SELLO_AQUI**, md5
+**MD5_AQUI**, **LINEAS_AQUI** líneas. Línea base **`2c61ace`**, el cierre del lote 32 y a la vez
+`origin/main`. **Sin push: lo corre Maicol.**
+
+⚠️ **Y EL PUNTO DE RETORNO CAMBIÓ RESPECTO DE LO QUE ESTE ARCHIVO DECÍA.** El lote 32 declaró
+`93d8b7b` con diez commits sin pushear; medido al abrir con `git fetch`, `git rev-parse
+origin/main` da **`2c61ace`** y `git rev-list --count origin/main..main` daba **CERO**, o sea que
+**el lote 32 ya está publicado**. Es exactamente lo que la regla de ese párrafo manda hacer: la
+referencia es el ref local `origin/main`, que sólo se mueve al hacer `fetch` o `push`.
+
+**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad,
+cero bandas y **cero cálculos** — lo único que este lote mueve es **cuándo** se repinta un cartel y
+**qué dice**. **LOS DIEZ PATRONES EN CERO** sobre las líneas agregadas, contados y no de memoria:
+`innerHTML`, `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>`,
+`<textarea>` e `id="`. Así que **cero campos guardados nuevos**, las **457** columnas quietas **por
+construcción** y **CERO ids nuevos**, con lo que **ninguno de los 35 barridos destructivos por
+sufijo o prefijo de id aplica**. **Semgrep 126 WARNING / 0 ERROR**, la línea base exacta.
+
+**CAMBIO 1 · EL REFRESCO VA ARRIBA DE LA SALIDA POR FALLO — una llamada de lugar.** En
+`_clnkSondear`, `try { clnkRefrescar(); } catch (e) {}` pasa a estar **entre**
+`if (!r.vigente) return;` y `if (!r.ok || r.red) return;`. Queda su lápida donde estaba.
+**Ese orden es el cambio entero**: con `vigente` en falso el módulo se apagó mientras la respuesta
+volvía y no hay nada que repintar; con el pedido **fallado** sí hay, porque la rama `red` de
+`clnkLeerEstado` es la que dice «No responde».
+⚠️ **EL COMENTARIO QUE ESTABA AL LADO DEL `return` DECÍA «el panel ya informa» Y ERA FALSO**: el
+panel informa sólo si alguien lee, y de los **siete** llamadores de `clnkLeerEstado` **seis son
+gestos del médico** — el único automático es justamente ese rebote, que quedaba debajo del `return`.
+**Medido** con el puente apagado y **nada en vuelo**: la luz pasa a «No responde» a los
+**4.010 ms**, o sea **un turno**, sin apretar «Actualizar». **El aviso no se apila**: el contenedor
+del estado pasa de 0 a **1** hijo y se queda en 1 después de 25 s de turnos, porque la rama `red`
+pone cada añadido detrás de `pintar` y la firma no se mueve. El token **sobrevive** y el sondeo
+**sigue corriendo**, que es lo correcto: el puente puede volver.
+⚠️ **Y NO SE CORREGÍA SOLA NI POR CASUALIDAD, aunque la primera medición de la investigación dijo
+que SÍ.** Ese intento apagó el puente **dentro de la ventana de 400 ms** del rebote que había
+quedado en vuelo del último turno bueno, así que ese rebote cayó contra el puerto cerrado y pintó
+«No responde» — y el conteo de pedidos lo delató: **6 en 21 s**, uno más de los cinco turnos.
+Sincronizando el apagado con el retorno de `/v1/ajustes`, que es la última de las tres lecturas
+dependientes, se queda vieja. **Una medición de un borde que no se sincroniza con el ciclo mide el
+borde equivocado.**
+
+**CAMBIO 3 · `clnkVinculoCortado()`, EL DUEÑO ÚNICO DEL CORTE.** Las cuatro cosas juntas, en este
+orden: **borrar el token · re-sincronizar el sondeo · pintar la luz «Sin vincular · CeiboLink no
+reconoce este navegador» · escribir el aviso en `cfg-clnk-vmsg` y `clnkRender()`**. Lo llaman el
+`!r.ok` de `clnkLeerConexion`, `clnkLeerEquipos` y `clnkLeerAjustes`, **sólo con
+`r.estado === 401`**. El texto vive en `CLNK_TXT_CORTE` y el pestillo en `_clnkCorteAvisado`, que se
+suelta **sólo** en `clnkVincular` al guardar el token nuevo.
+- **El sondeo va ANTES de lo visible**: su predicado pide el vínculo, así que esto apaga el
+  temporizador **en el acto** en vez de esperar al turno siguiente.
+- **NO vuelve a leer la red**: releer sería un pedido nuevo —que esta tanda tiene prohibido— y con
+  el token ya borrado daría exactamente esto mismo.
+- **`clnkRender()` es lo que hace APARECER la caja del código.** Sin esa línea la luz diría «Sin
+  vincular» sin ofrecer dónde escribir el código, que es la mitad del defecto.
+- **El pestillo no es adorno**: las tres lecturas reciben el 401 cada una por su lado y
+  `_clnkAviso` **apila** —hace `appendChild` y no reemplaza—, así que sin él serían **tres**
+  recuadros idénticos. Medido: `cfg-clnk-vmsg` queda con **un** hijo.
+- ⚠️ **NO sube `_clnkGen`, y es a propósito aunque `clnkDesvincular` sí lo haga.** Subirlo dejaría
+  a las otras dos lecturas en vuelo saliendo por `if (!r.vigente) return;`, o sea **sin esconder su
+  propio `<details>`**: el panel quedaría mostrando «Datos para el ecógrafo» y «Equipos» mientras la
+  luz dice «Sin vincular». Sin subirlo cada una llega a su `!r.ok` y se esconde — medido, los tres
+  plegables quedan ocultos.
+**Medido** con el puente reinstalado (200 en `estado`, 401 en las rutas con token): la luz pasa a
+«Sin vincular · CeiboLink no reconoce este navegador» a los **4.010 ms**, la caja del código queda
+**VISIBLE**, el aviso **escrito con un solo hijo**, el token local en falso y **`sondeoDebe: false`
+con `timerVivo: false`** — el estado coherente que corresponde: **sin token no hay nada que
+sondear**, y el aviso de imágenes y el de equipo nuevo **no pueden salir**, que es justamente lo que
+el texto del aviso dice. **Sin apretar nada.** Y volver a vincular funciona: el pestillo se suelta y
+el temporizador revive.
+
+**EL 404 Y EL 503 NO SON UN CORTE DE VÍNCULO, y tiene control negativo medido.** El 404 ya salía
+arriba en `clnkLeerConexion` —conector 1.0, se esconde y se calla— y un 500 o un 503 son problemas
+del puente que **no tocan la autorización**: avisar ahí que hay que vincular de nuevo mandaría al
+médico a escribir un código por un error que se arregla solo. Con `orthancCaido: true` del conector
+falso, que hace que **toda** ruta con token conteste 503: la luz **sigue** en «Conectado», el aviso
+**vacío**, el token **sobrevive** y la caja del código **oculta** — con los tres plegables
+**escondidos**, que es el denominador que prueba que el 503 de verdad llegó.
+
+**LA CADENCIA NO SE TOCÓ Y EL COSTO EN REPOSO ES EL MISMO, medido con A/B de DOS árboles y ventana
+de 60 s (quince turnos), con `typeof clnkVinculoCortado` como detector de que son dos: **15,0
+pedidos/min con Config cerrada y 75,0 con Config abierta, IDÉNTICOS** antes y después. Lo que suma
+es con el puente **muerto** y el panel abierto: un `/v1/estado` más por turno —**28,8/min**, contra
+los 75 de la operación normal, o sea **MENOS**—, y es el pedido que arregla el defecto. La condición
+de **pestaña a la vista** no se tocó.
+⚠️ **Y LAS CIFRAS DE 14,6 Y 73,2 QUE LA INVESTIGACIÓN PUBLICÓ ERAN DE UNA VENTANA DE 16,4 s**, que
+no es múltiplo del turno de 4 s: según dónde caiga da 4 o 5 pedidos y el minuto extrapolado salta
+entre 14,6 y 18,3. **El nominal es 1 y 5 por turno**, y con la ventana de 60 s sale exacto.
+
+**2/2 MUTACIONES DIRIGIDAS MUERTAS, una por cambio**, en **copias** y nunca sobre el archivo vivo
+—cuyo md5 quedó **idéntico** antes y después—, con las anclas verificadas **antes** de correr:
+el **mutante A** devuelve la llamada al refresco debajo del `return` y pone **ROJA** la escena del
+puente apagado dejando verde la del reinstalado; el **mutante B** saca los tres cableados del 401 y
+pone **ROJA** la del reinstalado dejando verde la del apagado. O sea que cada escena discrimina
+**su** cambio y no el otro.
+⚠️ **Y EL ANCLA DEL MUTANTE A NO ERA ÚNICA, y el guardián lo cazó antes de escribir nada**:
+`try { clnkRefrescar(); } catch (e) {}` aparece **DOS** veces en el archivo —`clnkRefrescar` tiene
+ocho llamadores y varios con esa misma línea y esa misma sangría—. El ancla buena es el **par** de
+esa línea con el `return` que le sigue.
+
+**⚠️ ESTE LOTE NO DEJA COBERTURA AUTOMÁTICA, y se declara en vez de dejarlo pasar en silencio.** Las
+sondas viven en el scratchpad y **no son casos de la batería**: no hay ningún `TC-` que mida que la
+luz pasa sola a «No responde» ni que el corte del vínculo escribe su aviso. Este archivo ya tiene
+escrito lo que eso cuesta —TC-143 nació justamente de dos arreglos cerrados **sin** cobertura—. Los
+dos casos que faltan, con sus escenas ya armadas y medidas, están en **L33-e**.
+
+**Lo declarado, en `docs/PENDIENTES.md` → L33-a a L33-e**; los mapas, en
+`docs/mapa/ceibolink-panel.md` (al final, con el bloque entero), más el puntero de
+`docs/mapa/ec2-aviso-bandeja.md` § 2 y el de `docs/mapa/eq-equipos-panel-borrado.md` § 8. Las sondas
+y los dos mutantes quedaron en el scratchpad y **no se suben**.
+⚠️ **Y ESTE LOTE HIZO LA MUDANZA DE «Estado vigente», que es la quinta**: salió el **lote 30**,
+textual y en su orden, a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: el
+bloque que entró al archivo es el mismo que estaba acá, 182 líneas—. Quedan el **33, el 32 y el
+31**, que es lo que **TC-753 (D3)** exige. **Ninguna regla se movió**: lo que salió es la sección de
+tanda.
+
 **El lote 32 (2026-12-10) — un solo dueño para el EROA, el Vol-R y la FR por PISA, las filas
 calculadas de mitral y tricúspide, y los cuatro cables de plausibilidad.** SEIS tareas: una de
 **solo lectura** (la 1, el diagnóstico), cuatro con código (2, 3, 5 y el corredor de la 6) y una
@@ -3643,188 +3818,6 @@ aparte para que los acentos graves sean código llano; el barrido, en `scripts/_
 corredor de lotes, en `scripts/_lotes_l31.sh` —**con el defecto declarado arriba**— y el que de
 verdad cerró la suite, en el scratchpad.
 
-**El lote 30 (2026-12-09) — la tricúspide a la par de la mitral, y las cuatro válvulas con su
-tabla CALCULADOS.** SEIS tareas: dos de **solo lectura** (la 1, el inventario, y la 6, las bandas),
-tres con código (2, 3 y 4) y una de **solo el test** (la 5). Sello **`v20261209-0317`**, md5
-**`ef184780`**, **204.613** líneas. Línea base **`1cbf40d`**, el cierre del lote 29 y a la vez
-`origin/main`. **Sin push: lo corre Maicol.**
-
-**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad y
-cero bandas. **LOS DIEZ PATRONES EN CERO** sobre las 282 líneas agregadas, así que **cero campos
-guardados nuevos** y las **457** columnas quietas **por construcción**; **cero ids nuevos**, así
-que ninguno de los 35 barridos destructivos aplica; **Semgrep 126 WARNING / 0 ERROR** y **celular
-38 ALTA**, las dos la línea base exacta y **ninguno de este lote**; **sin huérfanos nuevos**;
-**17 de 17** bloques de JS inline parsean.
-
-**TAREA 1 · EL INVENTARIO — y lo que contestó decidió la mitad del lote.** Los dueños que la app
-tiene como **función pura** son seis: `_medGradMmHg`, `_avaContinuidad`, `_avmPorPHT`,
-`_vsTsviCalc` (≡ `_hemoVSEco`), `_hemoGCEco` y `pmadEstimar`. Y hay un séptimo que **nadie había
-usado desde el visor**: **`dopTricEstado(src)`**, que acepta los valores **inyectados** —su lector
-interno es `src ? src[id] : (document.getElementById(id)||{}).value`— y devuelve el **E/A y el
-E/e′ tricuspídeos** con sus bandas. Es el **único** par de cocientes de las cuatro válvulas en esa
-situación: los mitrales viven *inline* en TRES funciones que leen del DOM.
-⚠️ **Y LA EROA, EL Vol-R Y LA FR NO TIENEN NINGUNO.** La ecuación de PISA está escrita **cinco
-veces** —`calcIM_ESC`, `calcIA_ESC`, `calcIT_ESC`, `cxPisa` y el exportador de Excel— y las cuatro
-primeras leen del documento y escriben al documento: **no se pueden llamar con lo que el visor
-midió**. La de continuidad está *inline* en `calcContIM`, y la **FR de la IT no la calcula ninguna
-función de esta app**. La regla de la orden es «si un dueño necesario no existe, NO lo inventes»,
-así que **quedan afuera y declaradas** en **L30-a** y **L30-b** — con lo que haría falta para
-cerrarlo, que es extraer un `_eroaPisaCalc` puro y hacer que las cinco copias lo llamen: el número
-no se movería ni un bit, pero toca Válvulas, cardio-oncología y el Excel, y SEGURIDAD manda
-reportar y esperar.
-⚠️ **LOS SIETE CAMPOS DE LA TRICÚSPIDE Y EL DEL ANILLO MITRAL YA EXISTÍAN, LOS OCHO**, y la unidad
-de cada uno se verificó leyendo su `label` —la condición de **P13-e**—: `dt_onda_e`, `dt_onda_a`,
-`dt_eprime_lat`, `it_vti`, `it_vc`, `it_pisa_r`, `it_pisa_val` y `diam_mit`.
-
-**TAREA 2 · LAS SIETE FILAS DE LA TRICÚSPIDE.** Cinco dueños y ninguno más: `_dopNuevo`,
-`_DOP_ROT`, `_DOP_HERR`, `_DOP_VEL_CMS` y `_MED_APP_DECL`, con la emisión en `_dopFilas`.
-**Cuatro armables** —las tres velocidades del llenado con Velocidad y el VTI del jet con VTI— y
-**TRES sin «Medir» con su ✕**: el Radio PISA y la Vena contracta son distancias sobre 2D y el
-Valiasing lo publica el ecógrafo en su escala de color. **Y las tres salen también de
-`_DOP_HERR`**, porque un destino armable sin botón es un camino que nadie puede recorrer pero que
-sigue existiendo — la decisión del lote 28 (TAREA 11) aplicada a la válvula de al lado.
-**Decimales espejados uno por uno**: UNO en las tres velocidades —la decisión del médico del 06/12,
-porque el círculo escribe lo que la fila MUESTRA y con cero un redondeo cruza un corte del E/A—,
-uno en el VTI, el radio y la vena contracta, y **CERO** en el aliasing.
-⚠️ **`tri.ondaE` NO SE ENLAZA A `et_e_vmax`** aunque sean el mismo dato: la app los espeja con
-`etOndaESync` y el dueño es `dt_onda_e`, el que `dopTricEstado` lee. Enlazar la fila al espejo
-haría que el círculo escriba en la copia.
-⚠️ **Y `tri.vmaxAlias` APUNTA A `it_pisa_val` Y NO A `pisa_val`**, que es el de la MITRAL: son dos
-velocidades de Nyquist distintas, una por válvula, y cruzarlas mandaría el número de un jet al
-campo del otro. Se exige por su **valor** y no por su existencia.
-**Medido en Chrome con el gesto real**: la conversión a cm/s anda (0,86 m/s → **86**), el módulo
-también (−0,112 → **11,2**), el VTI entra en cm sin convertir, y los **siete círculos quedan
-VERDES** con lo que la fila muestra.
-
-**TAREA 3 · EL ANILLO MITRAL, AL FINAL DE LA TABLA.** `mit.diamAnillo` → `diam_mit`, «Ø anillo
-mitral (mm)». Es **LA ENTRADA del cálculo por continuidad de la insuficiencia mitral**, y eso se
-midió y no se supuso: con el anillo en 31,4 mm cargado por el círculo y el VTI mitral de entrada
-en 13 cm, `vm_lat` publica **100,7 mL**, exactamente π·(31,4/20)²·13. **No** alimenta la EROA por
-continuidad, que es `Vol-R ÷ im_itv`.
-⚠️ **VA SIN «Medir», Y ES LO QUE LA ORDEN PIDIÓ REPORTAR**: el cajón de Distancia **no tiene grupo
-mitral** —`_D2_GRUPOS_DATO` son vi, vd, ao, ai y vci—, así que no hay botón que la mida y crear uno
-sería una pantalla nueva. Queda como `mit.pisa` y `mit.vc`. **L30-c**, con lo que haría falta.
-
-**TAREA 4 · LAS CUATRO VÁLVULAS CON SU TABLA CALCULADOS.** Son de **solo ver**: sin «Medir», sin
-✕, sin círculo, y no escriben un solo campo — lo mide TC-1174 con el **censo completo** del
-formulario antes y después de recorrer las cuatro tablas.
-· **Tricúspide**: E/A y E/e′, los dos de `dopTricEstado(src)`. Medido: **1,59** y **7,7** en el
-visor, idénticos a `dt_ea` y `dt_ee_prime` del informe. **Y vienen con las bandas del dueño de
-regalo** —onda E y onda A entre 10 y 200 cm/s, e′ entre 1 y 20—, que **no son bandas nuevas**: son
-las que la app ya aplica a esos tres campos.
-· **Pulmonar**: PAPm y PAPd, la MISMA suma de `calcIP`, **compuesta** de `_medGradMmHg` y
-`padPsap` —el mismo dueño del que sale la PSAP de la tricúspide, así que las tres presiones del
-cajón no pueden discrepar—. El gradiente de la telediastólica **no existía** y entra con su propio
-nombre. Sin VCI se publica el **gradiente** y el rótulo lo dice: **19** y **10**, idénticos a lo
-que el informe publica con «(sin PmAD)». Con la VCI del visor se suma: **34** y **25**, con
-«provisoria». Y con la VCI cargada al informe **por su círculo**: 34 y 25 en las **dos**
-superficies, y la palabra desaparece.
-⚠️ **DOS CANALES Y NO UNO, que es la lección que MEDIR-5 dejó escrita**: cada calculado se emite
-además como fila marcada `calc` en `_dopFilas`, porque esa función alimenta también
-`_dopSeccionesGuardado` —la IMAGEN que se guarda en la biblioteca y que puede terminar en un PDF
-firmado— y `_dopMetaGuardado`. Sacarlo de ahí le quitaría contenido clínico a un artefacto que
-circula solo.
-⚠️ **LO QUE **NO** ESTÁ EN ESTAS TABLAS, por decisión del médico del 09/12**: el **gradiente VD-AD**
-y la **PSAP**, que ya son FILAS de la tabla de arriba —la de la PSAP lleva el canal de nota `f[10]`
-que el lote 27 construyó para decir «en la app: X», que esta tabla no tiene, y su rótulo exacto lo
-leen cuatro casos maduros **dentro** de la tabla—; y el **volumen sistólico del VD**, por lo mismo
-aplicado a la válvula de al lado (**L30-d** y **L30-e**). Duplicarlos en los dos lugares se le
-ofreció y lo descartó.
-
-**TAREA 5 · TC-551 DEJA DE SER INTERMITENTE — y `index.html` no se toca.** (C1) y (C2) tomaban DOS
-fotos del dibujo de la orejuela separadas 420 ms; hoy toman **SEIS cada 120 ms** y preguntan si no
-todas valen lo mismo. La condición **no se afloja**: un dibujo congelado da las seis idénticas y
-sigue cayendo, y queda más fuerte con cinco intervalos en vez de uno.
-⚠️ **Y ESO DESTAPÓ UNA SEGUNDA CONDICIÓN INTERMITENTE QUE DORMÍA DETRÁS, (C3).** Leía el atributo
-`d` de `#oai-mr` tres veces, una por grado, en el momento que le tocaba correr — y ese atributo
-**se vacía solo** durante parte del latido, porque `_oaiPintarCuadro` escribe la cadena vacía
-cuando `_oaiJetS(fase) <= 0,02`. Medido con sonda propia: a los 250 ms VACÍO, a los 670 y 850 con
-la curva, a los 1500 vacío otra vez. **No lo rompí, lo destapé**: mi cambio de (C1) corrió la fase
-en la que (C3) caía.
-**La solución no es muestrear más: es medir donde el chorro está abierto.** Se pausa la animación,
-se fuerza un cuadro en la **fase 0,2** —donde `_oaiJetS` vale 1, verificado sobre la curva real: 0
-en la fase 0, 0,5 en 0,05 y 1 de 0,1 a 0,34—, se leen los tres grados y se **retoma**, porque (D1)
-exige que esté corriendo. Medido dos veces, los tres valores salen idénticos. **Queda más fuerte**:
-compara los chorros en su MÁXIMA extensión, que es donde la geometría de cada grado se distingue de
-verdad.
-**Verificado**: TC-551 aislado **cuatro** veces seguidas en verde, y su **lote entero —el 13, 45
-casos— TRES veces**, con 43/45 idéntico en las tres y los dos únicos rojos TC-557 y TC-562, de la
-línea base.
-
-**TAREA 6 · LAS BANDAS DEL VISOR — solo lectura, nada implementado.** Salen **sólo** de
-`_DOP_BANDA_DE` (13 entradas), resueltas por `_dopBanda` contra `DCM_RANGO` y después `CHM_RANGO`:
-lo que no está ahí **no tiene banda**. **De los tres THP, uno solo la tiene** —`ao.pht` →
-`ia_pht` [50–1500] ms—; `mit.pht` está excluida **a propósito y medido** (la de `ia_pht` rechaza
-una mitral normal, 30–60 ms) y `tri.thpVt` no tiene ninguna. **Ni `mit.tde` ni `tri.tde` tienen.**
-**Lo único con fuente en la app, sin inventar un número**: `mit.tde` podría tomar `tde:[40,500]`
-de `DCM_RANGO` —es *exactamente* el mismo campo con el que ya está emparejado—, y `tri.ondaE` y
-`tri.ondaA` podrían tomar `[5,200]` de `CHM_RANGO`. **Para `tri.tde`, `tri.thpVt` y `mit.pht` no
-hay nada que prestar**: ninguno de esos tres campos tiene rango en las tres tablas, verificado
-campo por campo. Todo en **L30-f**, y lo decide el médico.
-
-**COBERTURA: CINCO casos nuevos, TC-1170 a TC-1174**, todos con el **gesto real** —los botones de
-herramienta y estructura apretados, el «Medir» de cada fila, el cuadro propio de escritura a mano
-por su botón, la ✕ y el círculo clickeados—, cada uno con su denominador declarado y al menos un
-control negativo. **A/B contra `1cbf40d` con el archivo de casos FINAL: los CINCO CAEN, por
-condición y CERO por excepción** (15, 10, 11, 5 y 2 condiciones).
-⚠️ **DOS CAÍAN POR EXCEPCIÓN y se guardaron**: TC-1172 y TC-1173 desreferenciaban filas de la tabla
-CALCULADOS que contra el árbol anterior **no existen**, y el arnés publica la excepción y
-**descarta** las condiciones ya empujadas — o sea que el A/B decía «excepción» en vez de decir QUÉ
-falta.
-**DOS casos adaptados y NINGUNO aflojado, los dos MÁS fuertes**: **TC-262** (su inventario
-exhaustivo gana las ocho filas y los cuatro calculados, y su **siembra** gana las tres ondas del
-llenado tricuspídeo y la Vmax telediastólica de la IP — sin ellas los calculados son derivados que
-no se emiten y una pérdida futura pasaría en verde) y **TC-1121** (los pares pasan de 34 a **42**,
-exigidos **por nombre** con su campo).
-
-**34/34 MUTACIONES DIRIGIDAS MUERTAS**, con las **34 anclas verificadas ANTES** de correr, en un
-worktree y **nunca** sobre el vivo, con el md5 del vivo idéntico antes y después, **cero
-sobrevivientes y cero que no corrieran**. Al menos **dos por TAREA**, y **seis no revierten nada:
-la aplican DE MÁS**. Las **cuatro de la TAREA 5** no revierten código nuevo —ese arreglo fue sólo
-del test— sino que **congelan el producto que el caso vigila**: el transform del chorro, las valvas
-a media apertura, el dibujo del chorro muerto y las partículas del contraste. Es la única forma de
-probar que TC-551 **sigue** detectando una animación muerta después de cambiarle el muestreo.
-⚠️ **EL PRIMER BARRIDO DEJÓ DOS SOBREVIVIENTES Y LAS DOS ERAN HUECOS DE MIS CASOS**: la **UNIDAD**
-de la vena contracta tricuspídea de mm a cm —TC-1170 tenía la unidad esperada escrita en su tabla
-y **no la miraba**, y con cm en la fila y mm en el campo el círculo manda un número diez veces más
-chico sin que nada lo declare—, y el anillo mitral emitido **antes** del Radio PISA, que sobrevivió
-porque la mutación **no quita** la emisión del final: la fila queda **duplicada** y «es la última»
-sigue siendo cierto. Entran **(A2b)** y **(A1b)**, y las dos re-corridas sobre el MISMO
-`index.html`: las dos **MUERTAS**.
-⚠️ **Y LA UNIDAD SE LEE DEL DUEÑO (`f[2]`) Y NO DE LA CELDA**: la celda la dibuja junto al número,
-así que con la fila vacía dice sólo el guion — la primera versión de esa condición salía roja sobre
-un producto correcto.
-
-**LA SUITE COMPLETA: 1154/1182**, en **27** lotes y **EN SERIE**, cubriendo los **1182 casos
-distintos** —1167 numéricos más los quince `TC-GR-xx`, **cero duplicados**—, con los **1182
-ejecutados** (los 1182 imprimieron su línea; las 1210 líneas de caso del log son esas 1182 más la
-**re-corrida** que el corredor le da a cada rojo), **ningún lote cortado por tiempo** —verificado:
-de las seis apariciones de «tope» en el log, una es el encabezado y cinco son títulos de casos— y
-el md5 de `index.html` **idéntico** antes y después (`ef184780`).
-**Los 28 rojos son EXACTAMENTE los 28 de la línea base, uno por uno**: **18 del pendrive** —TC-181
-a TC-197 y TC-1004, con `DISK_IMG` **sin montar**, así que **no prueban nada y no son cobertura**—
-y los **10** restantes: TC-376, TC-406, TC-557, TC-562, TC-706, TC-899, TC-900, TC-957, TC-958 y
-TC-1000. **CERO ROJOS NUEVOS**, y el total sube de 1148/1177 a **1154/1182**: los cinco de
-diferencia en el denominador son los cinco casos nuevos, y los seis del numerador son esos cinco
-más **TC-551**.
-⚠️ **Y TC-551 SALIÓ VERDE EN LA PASADA COMPLETA, que es lo que la TAREA 5 vino a conseguir**: el
-lote 29 lo había declarado intermitente —pasaba aislado y en su lote, y fallaba en la suite— y acá
-pasa dentro de la suite entera, con el caso **más exigente** y no más flojo. Los cinco casos nuevos
-y los dos adaptados también salieron verdes.
-
-**SIETE commits**, contados con `git rev-list --count 1cbf40d..HEAD` al cerrar —y el que escribe
-este número **entra en su propia cuenta**—: uno por cada TAREA con código —**`fd31245`** la 2,
-**`d766c25`** la 3 y **`09eca08`** la 4—, **`650a493`** la TAREA 5 (que **no toca `index.html`**:
-es sólo `scripts/test_clinico.mjs`), **`c5f7e82`** la cobertura, **`eb2a90b`** el barrido, y el
-último el sello, la documentación y el resultado de la verificación. **Sin push.**
-
-**Lo declarado, en `docs/PENDIENTES.md` → L30-a a L30-f**, con **L29-f CONTESTADO** (es la TAREA 6,
-de sólo lectura: se reporta y lo decide el médico); el mapa y las cinco fichas, en
-`docs/mapa/l30-tricuspide-calculados.md`; el barrido, en `scripts/_mut_l30.py`; el corredor de
-lotes, en `scripts/_lotes_l30.sh`; los parches con su guardián, en `scripts/_parche_l30.py`,
-`_parche_l30b.py` y `_parche_l30c.py`; los insertadores de casos, en `scripts/_casos_l30.py` a
-`_casos_l30g.py`; las sondas, en `scripts/_probe_l30_*_cuerpo.js`, cada cuerpo aparte para que los
-acentos graves sean código llano.
 ## Procedencia — dónde está el origen de cada regla
 
 Cada bloque de arriba sale de una sección del historial. Títulos exactos para `grep`:

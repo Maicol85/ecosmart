@@ -94,6 +94,19 @@ solo beneficio clínico; con 60 s el médico llega antes que el aviso.
 **La lista sólo se pide si el estado dice que hay algo**: `GET /v1/imagenes` lleva token y recorre
 el almacén del conector; `estado` publica el contador justamente para esto.
 
+⚠️ **EL LOTE 33 (2026-12-11) MOVIÓ DE LUGAR EL REFRESCO DE LA TARJETA QUE ESTA DECISIÓN AGREGÓ.**
+La llamada a `clnkRefrescar()` del turno estaba **debajo** de `if (!r.ok || r.red) return;`, con
+el comentario «el panel ya informa». **Era falso**: el panel informa sólo si alguien lee, y de los
+siete llamadores de `clnkLeerEstado` **seis son gestos del médico** — el único automático es
+justamente ese rebote, que quedaba debajo del `return`. Con el puente apagado la luz se quedaba en
+«Conectado» indefinidamente: medido, **seis turnos / 25 s, seis pedidos a `/v1/estado` fallando y
+CERO refrescos**. Hoy la llamada va **entre** `vigente` y el fallo, y la luz pasa a «No responde»
+en **un turno (4.010 ms)**.
+**La cadencia NO se tocó** y las **dos guardas del refresco siguen puestas**, así que el costo en
+reposo es el mismo: A/B de dos árboles con ventana de 60 s → **15,0 pedidos/min con Config cerrada
+y 75,0 con Config abierta**, idénticos antes y después. El detalle está en
+`docs/mapa/ceibolink-panel.md`, al final.
+
 ---
 
 ## 3 · El aviso y la agrupación (decisiones 2, 3 y 8)

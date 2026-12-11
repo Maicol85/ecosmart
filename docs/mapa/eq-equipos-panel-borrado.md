@@ -190,6 +190,28 @@ y «no se puede escribir el apodo» son el mismo defecto.**
 un `<details>` cerrado y **`focus()` no hace nada** —`activeElement` se queda en `BODY`—, así que la
 primera corrida midió «el foco se pierde» sobre un campo que nadie había enfocado.
 
+### Lo que el lote 33 (2026-12-11) le agregó a estas tres reglas
+
+Las tres reglas **no se tocaron**. Lo que faltaba es que **el 401 tuviera dueño**: las tres
+lecturas que esta sección gobierna —`clnkLeerConexion`, `clnkLeerEquipos` y `clnkLeerAjustes`—
+trataban un 401 igual que cualquier otro error, o sea **escondían su plegable y volvían**, mientras
+`clnkMensajeError` borraba el token **en silencio**. Resultado medido: con el puente reinstalado la
+tarjeta quedaba diciendo **«Conectado» sobre un token que ya no existía**, la caja del código
+oculta, y el sondeo se apagaba solo al turno siguiente — **cinco pedidos y después silencio**.
+
+Hoy las tres llaman a **`clnkVinculoCortado()`** cuando, y sólo cuando, `r.estado === 401`: un 404
+o un 503 **no** son un corte de vínculo. El ayudante hace las cuatro cosas juntas —borrar el token,
+re-sincronizar el sondeo, pintar «Sin vincular» y escribir el aviso con `clnkRender()`— y lleva
+**pestillo**, porque las tres reciben el 401 por separado y `_clnkAviso` **apila**.
+
+⚠️ **Y NO SUBE `_clnkGen`, justamente por la regla 3 de esta sección**: subirlo dejaría a las otras
+dos lecturas en vuelo saliendo por `if (!r.vigente) return;`, o sea **sin esconder su propio
+`<details>`** — el panel mostrando «Equipos» mientras la luz dice «Sin vincular». Sin subirlo, cada
+una llega a su `!r.ok` y se esconde, que es lo que estas tres reglas ya hacían.
+
+El detalle, las mediciones y el control negativo del 503 están en
+`docs/mapa/ceibolink-panel.md`, al final.
+
 ---
 
 ## 9 · El borrado de a varios (C1, C2 y C3)

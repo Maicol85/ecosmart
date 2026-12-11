@@ -144,7 +144,7 @@ Todas con ids de prefijo `cfg-`. La tarjeta es `cfg-card-clnk`.
 | parte | dueño | notas |
 |---|---|---|
 | (a) interruptor | `clnkToggle` | clave `ett_ceibolink_on`. Va con `onchange` y **nunca** con `onclick`: la regla táctil global matchea por el atributo e inflaría la casilla a tres veces el alto de su fila |
-| (b) estado con su luz | `clnkLeerEstado` | al abrir el panel y con «Actualizar». **Sin sondeo periódico**: es del paso siguiente. El color **no es la única señal**: cada estado se dice con palabras |
+| (b) estado con su luz | `clnkLeerEstado` | al abrir el panel, con «Actualizar» y, **desde el lote 33, también desde el sondeo con el puente CAÍDO** (ver el bloque del final). El color **no es la única señal**: cada estado se dice con palabras |
 | (c) vinculación | `clnkCodigoInput`, `clnkVincular` | seis dígitos, validados **en pantalla** antes de mandar |
 | (d) desvincular | `clnkDesvincular` | pregunta, y aclara que **el ecógrafo no se desconecta** |
 | (e) datos del ecógrafo | `clnkLeerConexion` | puerto, nombre y **todas** las direcciones, con «Copiar» por fila |
@@ -411,3 +411,116 @@ Lo que la tanda agregó a **esta misma tarjeta** vive en
   ranura **se crean y se destruyen** en vez de esconderse (§ 4).
 
 `clnkPedir` sigue siendo el **dueño único** de todo pedido al puente; la ruta nueva pasa por ahí.
+
+---
+
+## El lote 33 le puso dueño al corte del vínculo y bajó el refresco al camino de fallo (2026-12-11)
+
+**Dos cambios, los dos sobre esta tarjeta.** El tercero de la investigación —que el cartel use el
+campo `vinculado` que `/v1/estado` ya trae— **NO se hizo**: depende de qué significa ese campo en
+el puente real, y lo confirma la sesión del conector. Queda en `docs/PENDIENTES.md` → **L33-a**.
+
+### Lo que decía este mapa y era FALSO
+
+La fila **(b)** de § 4 decía «al abrir el panel y con «Actualizar». **Sin sondeo periódico**: es
+del paso siguiente». Ese «paso siguiente» llegó en ECO-CONECTOR-2 y agregó el refresco de fondo
+—el rebote de `clnkRefrescar` que arma `_clnkSondear`—, pero **sólo en el camino feliz**: la
+llamada estaba **debajo** de `if (!r.ok || r.red) return;`, así que con el puente apagado el
+refresco no corría nunca y **la luz se quedaba diciendo «Conectado» para siempre**. La fila quedó
+sin corregirse durante cinco tandas.
+
+### CAMBIO 1 · el refresco va ARRIBA de la salida por fallo
+
+| qué | dónde |
+|---|---|
+| la llamada | `_clnkSondear`, **entre** `if (!r.vigente) return;` y `if (!r.ok || r.red) return;` |
+| su lápida | el bloque D de esa misma función, donde estaba |
+| las dos guardas, intactas | `clnkRefrescar` → `clnkPanelALaVista()` y el rebote de `CLNK_REF_MS` |
+
+**Ese orden es el cambio entero**: con `vigente` en falso el módulo se apagó mientras la respuesta
+volvía y no hay nada que repintar; con el pedido **fallado** sí hay —la rama `red` de
+`clnkLeerEstado` es la que dice «No responde»—.
+
+**Medido** (seis turnos, puente apagado con **nada en vuelo**): la luz pasa a «No responde» a los
+**4.010 ms**, o sea **un turno**, sin apretar «Actualizar». El contenedor del estado pasa de 0 a
+**1** hijo y **se queda en 1** después de 25 s de turnos: **el aviso no se apila**, porque la rama
+`red` pone cada añadido detrás de `pintar` y la firma no se mueve. El token **sobrevive** y el
+sondeo **sigue corriendo**, que es lo correcto: el puente puede volver.
+
+⚠️ **Y NO SE CORREGÍA SOLA NI POR CASUALIDAD, aunque la primera medición de la investigación dijo
+que sí.** Ese intento apagó el puente **dentro de la ventana de 400 ms** del rebote que había
+quedado en vuelo del último turno bueno, así que ese rebote cayó contra el puerto cerrado y pintó
+«No responde». Sincronizando el apagado —esperar a que `/v1/ajustes`, la última de las tres
+lecturas dependientes, haya vuelto— se queda vieja. **Una medición de un caso de borde que no se
+sincroniza con el ciclo mide el borde equivocado.**
+
+⚠️ **NO AGREGA UN PEDIDO CON EL PUENTE VIVO**, y está medido con A/B de dos árboles y ventana de
+**60 s** (quince turnos): **15,0 pedidos/min con Config cerrada y 75,0 con Config abierta, los dos
+IDÉNTICOS** antes y después, con `typeof clnkVinculoCortado` como detector de que son dos árboles.
+Lo que suma es con el puente **muerto** y el panel abierto: un `/v1/estado` más por turno
+—**28,8/min**, contra los 75 de la operación normal, o sea **menos**—.
+⚠️ **Y LAS CIFRAS DE 14,6 Y 73,2 QUE LA INVESTIGACIÓN PUBLICÓ ERAN DE UNA VENTANA DE 16,4 s**, que
+no es múltiplo del turno: según dónde caiga da 4 o 5 pedidos y el minuto extrapolado salta entre
+14,6 y 18,3. El nominal es **1 y 5 por turno de 4 s**.
+
+### CAMBIO 3 · `clnkVinculoCortado()`, el dueño único del corte
+
+| qué | dónde |
+|---|---|
+| el ayudante | `clnkVinculoCortado()`, pegado a `_clnkBorrarToken` |
+| el texto | `CLNK_TXT_CORTE` |
+| el pestillo | `_clnkCorteAvisado`, soltado **sólo** en `clnkVincular` al guardar el token |
+| quién lo llama | el `!r.ok` de `clnkLeerConexion`, `clnkLeerEquipos` y `clnkLeerAjustes`, **sólo con `r.estado === 401`** |
+
+**Las cuatro cosas juntas, en este orden**: borrar el token · re-sincronizar el sondeo · pintar la
+luz «Sin vincular · CeiboLink no reconoce este navegador» · escribir el aviso en `cfg-clnk-vmsg` y
+`clnkRender()`. Con el borrado en un lado, el aviso en otro y el repintado en ninguno, la tarjeta
+quedaba —y quedaba— diciendo «Conectado» sobre un token que ya no existía.
+
+- **El sondeo va ANTES de lo visible**: su predicado pide el vínculo, así que esto apaga el
+  temporizador **en el acto** en vez de esperar al turno siguiente.
+- **NO vuelve a leer la red.** Pinta con lo que ya sabe: releer sería un pedido nuevo y con el
+  token ya borrado daría exactamente esto mismo.
+- **`clnkRender()` es lo que hace APARECER la caja del código.** Sin esa línea la luz diría «Sin
+  vincular» sin ofrecer dónde escribir el código, que es la mitad del defecto.
+- **El pestillo no es adorno:** las tres lecturas reciben el 401 cada una por su lado y
+  `_clnkAviso` **apila** (hace `appendChild`), así que sin él serían **tres** recuadros idénticos.
+  Medido: `cfg-clnk-vmsg` queda con **un** hijo.
+- ⚠️ **NO sube `_clnkGen`, y es a propósito aunque `clnkDesvincular` sí lo haga.** Subirlo dejaría
+  a las otras dos lecturas en vuelo saliendo por `if (!r.vigente) return;`, o sea **sin esconder su
+  propio `<details>`**: el panel quedaría mostrando «Datos para el ecógrafo» y «Equipos» mientras
+  la luz dice «Sin vincular». Sin subirlo, cada una llega a su `!r.ok` y se esconde — medido, los
+  tres plegables quedan ocultos.
+
+**Medido** (puente reinstalado: 200 en `estado`, 401 en las rutas con token): la luz pasa a «Sin
+vincular · CeiboLink no reconoce este navegador» a los **4.010 ms**, la caja del código queda
+**VISIBLE**, el aviso **escrito con un solo hijo**, el token local en falso y
+**`sondeoDebe: false` con `timerVivo: false`** — el estado coherente que corresponde: sin token no
+hay nada que sondear, y el aviso de imágenes y el de equipo nuevo **no pueden salir**, que es
+justamente lo que el texto del aviso dice. **Sin apretar nada.** Y volver a vincular funciona: el
+pestillo se suelta y el temporizador revive.
+
+### El 404 y el 503 NO son un corte de vínculo
+
+Sólo el **401**. El 404 ya salía arriba en `clnkLeerConexion` —conector 1.0, se esconde y se
+calla— y un 500 o un 503 son problemas del puente que **no tocan la autorización**: avisar ahí que
+hay que vincular de nuevo mandaría al médico a escribir un código por un error que se arregla
+solo. **Control negativo medido** con `orthancCaido: true` del conector falso, que hace que **toda**
+ruta con token conteste 503: la luz **sigue** en «Conectado», el aviso **vacío**, el token
+**sobrevive** y la caja del código **oculta** — con los tres plegables **escondidos**, que es el
+denominador que prueba que el 503 de verdad llegó.
+
+### Las dos mutaciones
+
+Una por cambio, en **copias** y nunca sobre el archivo vivo, cuyo md5 quedó **idéntico** antes y
+después, con las anclas verificadas **antes** de correr:
+
+- **mutante A** —la llamada al refresco vuelve debajo del `return`—: la escena del puente apagado
+  sale **ROJA** (la luz se queda en «Conectado», nunca cambia) y la del reinstalado sigue verde.
+- **mutante B** —los tres cableados del 401 fuera—: la escena del reinstalado sale **ROJA** (luz
+  «Conectado», caja oculta, aviso vacío) y la del puente apagado sigue verde.
+
+⚠️ **Y EL ANCLA DEL MUTANTE A NO ERA ÚNICA**: `try { clnkRefrescar(); } catch (e) {}` aparece
+**dos** veces en el archivo —`clnkRefrescar` tiene ocho llamadores y varios con esa misma línea y
+esa misma sangría—. El guardián lo cazó antes de escribir nada; el ancla buena es el **par** de esa
+línea con el `return` que le sigue.

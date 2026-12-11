@@ -195171,8 +195171,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261210-1619';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796930367305;                 /* eco-build-ms */
+const ECO_BUILD    = '20261211-0947';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1796993240940;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -195258,7 +195258,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261210-1619</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261211-0947</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
@@ -196069,6 +196069,78 @@ function clnkToken() { return _clnkLS(CLNK_TOKEN) || ''; }
 function clnkVinculado() { return clnkToken().length > 0; }
 function _clnkBorrarToken() { try { localStorage.removeItem(CLNK_TOKEN); } catch (e) {} }
 
+/* ══ CAMBIO 3 · EL VINCULO SE CORTO — UN SOLO DUEÑO DE LAS CUATRO COSAS ═══════════════════════
+   EL DEFECTO, MEDIDO: con el puente REINSTALADO —vivo, pero sin la autorizacion de este
+   navegador anotada— `/v1/estado` contesta 200 porque NO lleva token, asi que la tarjeta pintaba
+   «Conectado». El 401 llegaba por otra puerta: las TRES lecturas dependientes que
+   `clnkLeerEstado` dispara sin esperar (`clnkLeerConexion`, `clnkLeerEquipos`,
+   `clnkLeerAjustes`). `clnkMensajeError` borraba el token EN SILENCIO y cada una de las tres,
+   al ver `!r.ok`, escondia su plegable y volvia: no repintaba la luz, no escribia un aviso, y
+   el `clnkRender()` de la linea siguiente ya habia corrido con el valor viejo, asi que la caja
+   del codigo tampoco aparecia. Y entonces se apagaba todo solo: `clnkSondeoDebe()` pide el
+   vinculo, asi que el turno siguiente mataba el temporizador.
+   Medido: CINCO pedidos y despues silencio absoluto, el token en falso desde el primer turno,
+   la luz congelada en «Conectado v1.4.0» los seis turnos y la caja del codigo oculta. Solo
+   «Actualizar» la movia a «Sin vincular».
+
+   LAS CUATRO COSAS JUNTAS, y por eso es UN ayudante y no cuatro lineas repetidas en tres
+   lugares: con el borrado en un lado, el aviso en otro y el repintado en ninguno, la tarjeta
+   podia quedar —y quedaba— diciendo «Conectado» sobre un token que ya no existia.
+
+   ⚠️ NO VUELVE A LEER LA RED. Pinta la luz y repinta el panel con lo que ya sabe: releer seria
+   un pedido nuevo —que esta tanda tiene prohibido— y con el token ya borrado daria exactamente
+   esto mismo. Es la diferencia entre esto y llamar a `clnkLeerEstado`.
+
+   ⚠️ NO SUBE `_clnkGen`, y es a proposito aunque `clnkDesvincular` si lo haga. Subirlo dejaria
+   a las OTRAS DOS lecturas dependientes que estan en vuelo saliendo por `if (!r.vigente)
+   return;`, o sea SIN esconder su propio `<details>`: el panel quedaria mostrando «Datos para
+   el ecografo» y «Equipos» mientras la luz dice «Sin vincular». Sin subirlo, cada una llega a
+   su propia rama de `!r.ok` y se esconde, que es lo que ya hacen hoy y lo que esta medido. */
+var CLNK_TXT_CORTE = 'CeiboLink ya no reconoce a este navegador: hay que vincularlo de nuevo ' +
+                     'con un código. Mientras tanto EcoSmart no va a avisarte de las imágenes ' +
+                     'que lleguen ni de un equipo nuevo.';
+
+/* El pestillo. Las tres lecturas dependientes reciben el 401 cada una por su lado, asi que sin
+   esto el aviso se escribiria TRES veces por corte —y `_clnkAviso` APILA: hace `appendChild` y
+   no reemplaza, asi que serian tres recuadros identicos uno debajo del otro—. Se suelta al
+   vincular de nuevo, que es el unico momento en que vuelve a haber un vinculo que se pueda
+   cortar. */
+var _clnkCorteAvisado = false;
+
+function clnkVinculoCortado() {
+  /* 1 · EL TOKEN. `clnkMensajeError` ya lo borro cuando el 401 vino de una respuesta de verdad,
+     asi que esto es casi siempre un no-op; va igual para que el ayudante no dependa de ese
+     efecto de borde y sirva llamado desde cualquier lado. `removeItem` es idempotente. */
+  _clnkBorrarToken();
+  /* 2 · EL SONDEO, y va antes que lo visible: su predicado pide el vinculo, asi que esto apaga
+     el temporizador EN EL ACTO en vez de esperar al turno siguiente. `clnkSondeoSync` es
+     idempotente, y la guarda de `typeof` es la de siempre —se llama desde ocho lugares de este
+     mismo bloque y el dueño se declara mas abajo—. */
+  if (typeof clnkSondeoSync === 'function') { try { clnkSondeoSync(); } catch (e) {} }
+  if (_clnkCorteAvisado) return false;
+  _clnkCorteAvisado = true;
+  /* 3 · LA LUZ. El rotulo es el MISMO «Sin vincular» de la rama de `clnkLeerEstado`, para que el
+     medico no tenga dos nombres para el mismo estado; lo que cambia es el detalle, que dice por
+     que. `_clnkPintarLuz` se guarda contra su propio valor, asi que repintar lo mismo no escribe
+     un solo nodo. */
+  _clnkPintarLuz('var(--amber, #d98c00)', 'Sin vincular', 'CeiboLink no reconoce este navegador');
+  /* 4 · EL AVISO, en `cfg-clnk-vmsg`, que es el renglon que ya existe para los mensajes de la
+     vinculacion —lo usan `clnkVincular` y `clnkDesvincular`—. Se VACIA antes de escribir, por lo
+     mismo que hacen esos dos: `_clnkAviso` agrega un nodo. */
+  var vm = document.getElementById('cfg-clnk-vmsg');
+  if (vm) {
+    vm.textContent = '';
+    _clnkAviso(vm, CLNK_TXT_CORTE, 'var(--amber, var(--text2))');
+  }
+  /* Y el repintado, que es lo que hace APARECER la caja del codigo: `clnkRender` muestra
+     «Vincular este navegador» en cuanto `clnkVinculado()` dice que no hay token. Sin esta linea
+     la luz diria «Sin vincular» sin ofrecer donde escribir el codigo, que es la mitad del
+     defecto. */
+  clnkRender();
+  return true;
+}
+window.clnkVinculoCortado = clnkVinculoCortado;
+
 /* La dirección efectiva. Ver el encabezado: la variable de pruebas sólo se honra si es
    loopback con puerto, así que no hay forma de apuntar este módulo a otra máquina. */
 function clnkBase() {
@@ -196823,6 +196895,10 @@ async function clnkVincular() {
   /* ⚠️ ACÁ Y NADA MÁS. El token se guarda y NO se escribe en ningún otro lado: ni en el aviso
      de abajo, ni en el toast, ni en un atributo. El aviso dice que quedó vinculado, no con qué. */
   _clnkLS(CLNK_TOKEN, tk);
+  /* CAMBIO 3 · el pestillo del corte se suelta ACA y en ningun otro lado: recien ahora vuelve a
+     haber un vinculo que se pueda cortar, y sin esto un segundo corte en la misma sesion seria
+     silencioso otra vez —que es justo el defecto que este cambio cierra—. */
+  _clnkCorteAvisado = false;
   inp.value = '';
   clnkCodigoInput(inp);
   _clnkAviso(msg, 'EcoSmart quedó vinculado con CeiboLink en este navegador. No hay que volver a ' +
@@ -197355,7 +197431,15 @@ async function clnkLeerConexion() {
     if (det) { det.style.display = 'none'; try { det.open = false; } catch (e) {} }
     return;
   }
-  if (!r.ok) { if (det) { det.style.display = 'none'; try { det.open = false; } catch (e) {} } return; }
+  /* ⚠️ CAMBIO 3 · UN 401 ES UN CORTE DE VINCULO Y SE DICE; CUALQUIER OTRO ERROR, NO. El 404 ya
+     salio arriba —conector 1.0, se esconde y se calla—, y un 500 o un 503 son problemas del
+     puente que NO tocan la autorizacion: avisar ahi que hay que vincular de nuevo mandaria al
+     medico a escribir un codigo por un error que se arregla solo. */
+  if (!r.ok) {
+    if (r.estado === 401) clnkVinculoCortado();
+    if (det) { det.style.display = 'none'; try { det.open = false; } catch (e) {} }
+    return;
+  }
   if (det) det.style.display = '';
   var d = r.datos || {};
   /* ══ BLOQUE B · ESTA SECCION TAMPOCO SE REPINTA SI NO CAMBIO ════════════════════════════════
@@ -197554,6 +197638,9 @@ async function clnkLeerEquipos(forzar) {
   det = document.getElementById('cfg-clnk-det-equipos');
   if (!cont) return;
   if (!r.ok) {
+    /* ⚠️ CAMBIO 3 · SOLO EL 401 CUENTA COMO CORTE DE VINCULO. Ver el motivo escrito en
+       `clnkLeerConexion`: un 500 o un 503 no tocan la autorizacion. */
+    if (r.estado === 401) clnkVinculoCortado();
     if (det) { det.style.display = 'none'; try { det.open = false; } catch (e) {} }
     cont.textContent = '';
     _clnkEqFirma = '';
@@ -198368,7 +198455,13 @@ async function clnkLeerAjustes() {
      `_clnkEsconderDependientes`: el cuerpo de esta sección es marcado ESTÁTICO —los dos campos,
      el botón «Guardar», el renglón de avisos y «Desvincular»— y vaciarlo se lleva los campos
      del documento para siempre. */
-  if (!r.ok) { det.style.display = 'none'; try { det.open = false; } catch (e) {} return; }
+  /* ⚠️ CAMBIO 3 · SOLO EL 401 CUENTA COMO CORTE DE VINCULO. Ver el motivo escrito en
+     `clnkLeerConexion`: un 500 o un 503 no tocan la autorizacion. */
+  if (!r.ok) {
+    if (r.estado === 401) clnkVinculoCortado();
+    det.style.display = 'none'; try { det.open = false; } catch (e) {}
+    return;
+  }
   det.style.display = '';
   var d = r.datos || {};
   var h = document.getElementById('cfg-clnk-horas');
@@ -202532,7 +202625,32 @@ async function _clnkSondear(forzado) {
   try {
     var r = await clnkPedir('/v1/estado', { espera: 5000 });
     if (!r.vigente) return;
-    if (!r.ok || r.red) return;        // el panel ya informa; el sondeo calla y reintenta
+    /* ══ CAMBIO 1 · EL REFRESCO DE LA TARJETA VA **ARRIBA** DE LA SALIDA POR FALLO ════════════
+       EL DEFECTO, MEDIDO: este `return` estaba ANTES de `clnkRefrescar()` —trece lineas mas
+       abajo, donde queda su lapida— y su comentario decia «el panel ya informa». ERA FALSO: el
+       panel informa solo si ALGUIEN LEE, y de los siete llamadores de `clnkLeerEstado` seis son
+       gestos del medico; el unico automatico es el rebote de `clnkRefrescar`, que era justamente
+       lo que quedaba debajo del `return`. Con el puente apagado la luz se quedaba diciendo
+       «Conectado» para siempre: medido, SEIS turnos / 25 s con seis pedidos a `/v1/estado`
+       fallando y CERO refrescos, y solo «Actualizar» la movia a «No responde».
+       ⚠️ Y NO SE CORREGIA SOLA NI POR CASUALIDAD, aunque la primera medicion dijo que si: ese
+       primer intento apago el puente dentro de la ventana de 400 ms del rebote que habia quedado
+       en vuelo del ultimo turno bueno, asi que ese rebote cayo contra el puerto cerrado y pinto
+       «No responde». Sincronizando el apagado para que caiga con NADA pendiente, se queda vieja.
+
+       ⚠️ VA DESPUES DE `vigente` Y ANTES DEL FALLO, y ese orden es el cambio entero: con
+       `vigente` en falso el modulo se apago mientras esto volvia y no hay nada que repintar;
+       con el pedido fallado SI hay —la rama `red` de `clnkLeerEstado` es la que dice
+       «No responde»—.
+       ⚠️ Y NO AGREGA UN PEDIDO CON EL PUENTE VIVO: `clnkRefrescar` conserva sus DOS guardas
+       —la tarjeta a la vista y el agrupado de 400 ms—, asi que con Configuracion cerrada, que
+       es como el medico trabaja, no manda uno solo. Medido en reposo: 14,6 pedidos/min con
+       Config cerrada y 73,2 con Config abierta, los dos IDENTICOS a antes del cambio. Lo que
+       suma es con el puente MUERTO y el panel abierto: un `/v1/estado` mas por turno, que falla
+       rapido —30/min contra los 73 de la operacion normal, o sea MENOS—, y es el pedido que
+       arregla el defecto. */
+    try { clnkRefrescar(); } catch (e) {}
+    if (!r.ok || r.red) return;        // el sondeo calla y reintenta; la tarjeta ya se refresco
     var d = r.datos || {};
     /* El módulo pudo apagarse mientras esto volvía y `vigente` no lo cubre si nadie subió el
        token de generación —apagarlo lo sube, pero esconder la pestaña no—. */
@@ -202544,8 +202662,11 @@ async function _clnkSondear(forzado) {
        de CeiboLink tambien queda en 0 aunque el puente las tiene»— y es INDEPENDIENTE de la
        lista de avisadas: con esa lista vacia, la tarjeta se quedaba vieja igual.
        `clnkRefrescar` trae sus dos guardas puestas —el panel a la vista y el agrupado de 400 ms—
-       asi que con Configuracion cerrada esto no manda un solo pedido. */
-    try { clnkRefrescar(); } catch (e) {}
+       asi que con Configuracion cerrada esto no manda un solo pedido.
+       ⚠️ LA LLAMADA SE MUDO ARRIBA, por el CAMBIO 1: aca quedaba DEBAJO de la salida por fallo,
+       y eso era lo que dejaba la luz diciendo «Conectado» con el puente apagado. El motivo por
+       el que el refresco existe es el que este bloque explica y no se toca; lo que cambio es
+       DONDE se llama. La lapida queda para que nadie lo vuelva a bajar a este punto. */
     /* EQUIPO NUEVO PRIMERO: hasta que el médico decida, las imágenes de ese equipo están en
        cuarentena y NO salen en la lista (§3.8), así que avisar de las imágenes antes sería
        mandarlo a buscar algo que todavía no puede levantar. */

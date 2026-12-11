@@ -24099,3 +24099,78 @@ difícil de ver un hueco:
 
 **Las dos re-corridas sobre el MISMO árbol: MUERTAS.** Barrido final: **33 de 33**, cero
 sobrevivientes, cero que no corrieran.
+
+---
+
+## Lote 33 (2026-12-11) — el cartel de CeiboLink que se quedaba viejo
+
+### L33-a · El CAMBIO 2 no se hizo: qué significa `vinculado` en el puente real
+
+`/v1/estado` **ya trae un campo `vinculado`** y EcoSmart **no lo lee en ningún lado** —`grep
+'\.vinculado' index.html` da cero fuera de `clnkVinculado()`, que es sólo el token local—. Si ese
+campo dijera «este navegador está autorizado», el cartel podría cruzarlo con el token y detectar el
+corte **sin un pedido nuevo**, porque el dato ya viene en la respuesta que el sondeo pide cada 4 s.
+
+**No se implementó, por orden expresa**, y además porque **no se puede resolver leyendo este
+repositorio**: acá no hay documento del contrato. En el conector falso
+(`scripts/_conector_falso.mjs`, la ruta 3.1) ese campo es **global** —«hay algún navegador
+vinculado»— y no «este navegador». Si en el puente real también es global, con dos computadoras
+vinculadas **no sirve** para detectar que esta se cayó, y el chequeo bueno es el del 401, que es lo
+que el lote 33 sí implementó. **Lo confirma la sesión del conector.**
+
+### L33-b · El 401 sigue siendo silencioso en las otras dieciocho rutas con token
+
+El lote 33 le puso dueño al corte **en las tres lecturas del panel**. Hay **21** llamadas con
+`conToken: true`; las otras **18** siguen pasando sólo por `clnkMensajeError`, que **borra el token
+como efecto de borde de un formateador de mensajes** y no avisa nada.
+
+La que importa es **`clnkRevisarImagenes`**, porque es la que corre **con Configuración cerrada**,
+que es como el médico trabaja: su `!r.ok` es `if (!r.vigente || !r.ok) return false;` — vuelve
+**callada**. Verificado leyendo. El médico se entera igual **al abrir Configuración**, porque
+`clnkOnMostrar` llama a `clnkLeerEstado(true)` y ahí la luz dice «Sin vincular» con su caja del
+código; lo que no ve es el aviso con la frase completa, que lo escribe el ayudante.
+
+**Lo correcto es que `clnkRevisarImagenes` también llame a `clnkVinculoCortado()`** —y, mejor
+todavía, retirar el borrado de `clnkMensajeError` y dejar el ayudante como único dueño—. No entra en
+este lote porque toca el camino del cartel de imágenes, que tiene su propia batería.
+
+### L33-c · El aviso del corte se borra al reabrir Configuración
+
+`clnkOnMostrar` llama a `_clnkVmsgLimpiar()`, así que abrir el panel **vacía `cfg-clnk-vmsg`** —y
+eso es correcto para un mensaje de resultado de una acción, que es para lo que ese renglón está—.
+Consecuencia: después de un corte, si el médico cierra y vuelve a abrir Configuración, **la frase
+completa desaparece**. No queda perdido —la luz sigue diciendo «Sin vincular · falta autorizar este
+navegador» y la caja del código está— pero pierde la mitad que explica que **no va a recibir avisos
+de imágenes**. El pestillo ya está consumido, así que no se vuelve a escribir.
+
+Decidir: o el estado «sin vincular» se publica en un renglón **propio** que no sea el de los
+mensajes de acción, o la rama `!vinculado` de `clnkLeerEstado` dice la frase larga también cuando
+nunca hubo vínculo. Lo segundo cambia el texto del caso «recién instalado», así que lo decide el
+médico.
+
+### L33-d · El 401 sintético de `clnkPedir` entra por la misma puerta
+
+Cuando `conToken: true` y **no hay token**, `clnkPedir` devuelve `{ estado: 401 }` **sin** pasar por
+`clnkMensajeError`. Las tres lecturas dependientes no distinguen ese 401 del de una respuesta de
+verdad, así que llamarían al ayudante.
+
+Hoy **no es alcanzable con un resultado equivocado**: `clnkLeerEstado` las llama sólo
+`if (vinculado)`, y si entre ese chequeo y el `fetch` otra de las tres borró el token, el mensaje
+sigue siendo cierto —el vínculo **se cortó**— y el pestillo evita que se escriba dos veces. Pero es
+un filo para el futuro: un llamador nuevo de `clnkLeerConexion()` sin token haría que el panel diga
+«CeiboLink ya no reconoce a este navegador» sobre un navegador que **nunca** se vinculó. Se declara
+en vez de agregar una guarda especulativa.
+
+### L33-e · Los dos cambios no tienen cobertura automática
+
+El lote 33 los verificó con **sonda en Chrome real contra el conector falso** y con **dos
+mutaciones dirigidas, una por cambio, las dos muertas**. Pero las sondas viven en el scratchpad y
+**no son casos de la batería**: no hay ningún `TC-` que mida que la luz pasa sola a «No responde» ni
+que el corte del vínculo escribe su aviso.
+
+Este archivo ya tiene escrito lo que eso cuesta —«estaban cerrados pero SIN cobertura automática…,
+que es cómo un arreglo se deshace sin que nadie se entere», y el caso TC-143 nació justamente de
+eso—. **Los casos que faltan son dos**, y las escenas ya están armadas y medidas: el puente apagado
+con **nada en vuelo** (sincronizando con el retorno de `/v1/ajustes`, porque si no se mide el borde
+equivocado) y el puente reinstalado vía `/_control { vinculado: false, token: 'otro' }`, cada uno
+con su control negativo —el 503 de `orthancCaido`, que **no** es un corte—.
