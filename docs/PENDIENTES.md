@@ -24475,3 +24475,72 @@ ya limpia— o una condición en `clnkRender`.
 **Lo que hace que no sea grave:** la frase sigue siendo **verdadera** —esas imágenes llegaron y
 ninguna era nueva— y no promete ninguna acción; lo único que queda raro es que hable de un equipo
 en un panel que ya no está vinculado a nada.
+
+### L35-k · ⚠️ DECISIÓN DE MAICOL · El punto (b), aplicado al pie de la letra, también silencia
+### las que el médico había DESCARTADO — y ésa es la única escena de cero nuevas en la que SÍ
+### hay algo que decidir. **TC-964 queda ROJO a propósito.**
+
+**Lo encontró la suite completa, no la lectura ni los cuatro casos nuevos**, y es exactamente para
+esto que esta casa la corre entera antes de cerrar: **TC-964 (bloque D)** pasó de verde a rojo con
+este lote.
+
+**La medición, con A/B y aislado de los dos lados** —que es lo que descarta un efecto de lote—:
+
+| árbol | TC-964 aislado |
+|---|---|
+| `68c5c57` (cierre del lote 34) | **1/1 ✓** |
+| este lote, ya sellado | **0/1 ✗** |
+
+Y cae por **la condición que le toca**, con su diagnóstico textual:
+
+```
+condicion: «con las MISMAS imagenes de vuelta, el aviso SALE»
+encontrado: false
+```
+
+**POR QUÉ PASA, medido y no supuesto.** `descartada` es **uno de los cuatro destinos** de
+`CLNK_VISTA_TXT`, al lado de `estudio`, `guardado` y `bandeja`: cuando el médico descarta un envío,
+`_clnkVistasMarcar(ids, 'descartada')` escribe esos ids en `ett_clnk_vistas`. Así que si el ecógrafo
+manda **las mismas** de vuelta, `_clnkRepartir` las cuenta **todas como repetidas** y el reparto da
+**CERO nuevas** — que es, palabra por palabra, la condición con la que este lote **no abre el
+cartel**. El filtro no distingue *por qué* una repetida es repetida.
+
+**LO QUE EL MÉDICO VE HOY EN ESA ESCENA, y es lo más filoso:** con Configuración **cerrada** —que es
+como trabaja— **no ve nada**. La nota nueva vive dentro de la tarjeta de CeiboLink del panel de
+Configuración, así que con el panel cerrado no está a la vista; y la supresión devuelve antes de
+`_clnkAvisoGrupo`, así que **tampoco hay burbuja**. Las imágenes se quedan esperando en el puente
+con `imagenes_pendientes > 0`, y el turno siguiente del sondeo **no vuelve a entrar**, porque el
+grupo ya quedó marcado en `_clnkAvisadas`. Al abrir Configuración sí lee la nota, que dice
+`ninguna nueva — ya las habías descartado` (la frase sale de `CLNK_VISTA_TXT.descartada`; **TC-1185
+mide ese mismo camino con la clave `guardado`**).
+
+**POR QUÉ NO LO ARREGLÉ SOLO.** Las dos lecturas son defendibles y la diferencia es **de conducta**,
+que en esta casa la decide Maicol:
+
+- **Al pie de la letra, la orden ya contesta**: «Si el reparto da 0 nuevas, no abrir el cartel». Esta
+  escena da 0 nuevas, el médico **se entera** por la nota, y el cartel no le tapa la pantalla. Es
+  coherente con el defecto que reportó.
+- **Pero una descartada que vuelve es la única repetida que puede ser un pedido deliberado**: «la
+  descarté por error, mandámela de nuevo». En las otras tres —ya está en un estudio, en un guardado,
+  en la bandeja— no hay nada que hacer; en ésta el médico **perdió la única puerta** para tomarlas,
+  porque los tres botones de destino viven en el cartel que ya no se abre. **La capacidad se perdió,
+  no sólo se mudó de lugar.**
+
+**LAS TRES SALIDAS, para que la decisión sea un sí o un no y no un diseño:**
+
+1. **Excepción por destino** (la que yo recomendaría): la supresión pide, además de cero nuevas, que
+   **ninguna** repetida venga de `descartada`. O sea, el cartel **sigue abriéndose** cuando lo único
+   que las hace repetidas es que el médico las había descartado. Es una condición sobre
+   `g.repesDonde`, que `_clnkRepartir` ya publica; no toca un corte, un umbral ni un texto nuevo.
+   **TC-964 vuelve a verde sin tocarlo** y TC-1185 y TC-1186 se quedan como están, porque siembran
+   `guardado`.
+2. **Dejarlo como quedó** y **adaptar TC-964**, declarando que la conducta vieja fue reemplazada a
+   propósito. Barato, pero bendice la pérdida de capacidad.
+3. **Intermedia**: no abrir el cartel, pero **levantar la burbuja** para el caso `descartada`, con la
+   maquinaria de la pieza 1 del punto (d) que este mismo lote acaba de poner. El médico ve una señal
+   con el panel cerrado y decide él si abrirla.
+
+⚠️ **Y TC-964 SE DEJA ROJO, NO ADAPTADO.** Adaptarlo sería tomar la salida 2 por decisión mía, que
+es justamente lo que no me toca. Un caso rojo con su motivo escrito es el estado honesto; un caso
+adaptado hace que la pérdida de capacidad **desaparezca de la vista**, que es cómo un arreglo se
+deshace sin que nadie se entere — la misma lección de **TC-143**.
