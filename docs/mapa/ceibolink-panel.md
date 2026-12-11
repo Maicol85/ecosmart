@@ -539,3 +539,16 @@ El censo de las 21 rutas, los cuatro cableados, los dos ayudantes nuevos
 A/B de reposo (15 y 75 por minuto, idénticos) y las trampas que pagó están en
 **`docs/mapa/l34-corte-vinculo-fondo.md`** (10,1 KB). Acá sólo el puntero: este mapa está en
 32,1 KB y a tres del techo.
+
+---
+
+**LOTE 35 (2026-12-11) · el panel gana un renglón: `#cfg-clnk-llego`**, arriba de «Ver lo que
+espera». Dice «Llegaron 4 imágenes del equipo Vinno a las 16:30: ninguna nueva — ya las tenías en
+un estudio guardado» cuando el reparto da cero nuevas y el cartel, por eso, no se abre. Es un
+**estado** —`_clnkNota`, en memoria— con un dueño único, `_clnkNotaEscribir`, al que `clnkRender`
+llama en cada repintado: el reparto corre con Configuración cerrada, así que escribirlo una sola
+vez no alcanza. No podía vivir en `cfg-clnk-estado` —`clnkLeerEstado` lo reescribe— ni en
+`cfg-clnk-vmsg` —`_clnkVmsgLimpiar` lo vacía al abrir el panel—.
+El mapa, en **`docs/mapa/l35-nota-burbuja-pospuesta.md`** (11,6 KB) §§ 1 a 3. Acá sólo el puntero:
+este mapa está en **33,0 KB**, a dos del techo, y **la próxima tanda que lo toque tiene que
+partirlo**.

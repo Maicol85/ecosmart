@@ -185,6 +185,7 @@ grep -nE '^#{1,4} ' docs/historial/CLAUDE_historial_2026-10-01.md > /tmp/idx.txt
 | **Tocar la MINIATURA de la biblioteca del estudio** —qué archivo abre al tocarla, su ✕, su 📄, el índice `data-strip-i` con su dueño único y la guarda del enganche— | `docs/mapa/bib1-indice-miniaturas.md` |
 | **Tocar la BIBLIOTECA de imágenes o la GRILLA DEL PDF de la pestaña Imágenes** —las dos secciones, la ✕ de arriba contra la de abajo, con qué marca nace una imagen, el contador de fijas y cines, la tira que no repite lo que ya tiene casilla—, **el REPOBLADO de la reimpresión**, **la deduplicación de CINELOOPS**, **el registro de lo que ya entró y el cartel de las tres opciones**, o **la galería de «Imágenes guardadas» que se caía al marcar todo** | `docs/mapa/p9-biblioteca-pdf-duplicados.md` |
 | **Tocar la BURBUJA que queda al cerrar un cartel TERMINADO, la VENTANA DE SILENCIO de la app con su pestillo, la CADENCIA del sondeo ocioso, los CINCO botones del cartel de la tanda —los tres apagados y los dos vivos—, los NOMBRES que un dato tiene en el ecógrafo, las MINIATURAS de «Imágenes sin estudio» con el borrado de a una, o el mensaje de MEDIR una fija** | `docs/mapa/p7-burbuja-silencio-botones.md` |
+| **Tocar la NOTA de «llegaron N, ninguna nueva» del panel de Configuración, el RENGLÓN de que las repetidas se descartan, o la BURBUJA de un aviso POSPUESTO** —qué la distingue de la que levanta el médico, por qué el cartel entra solo al liberarse el bloqueante, el número sin un pedido con token, o el clic con el bloqueante todavía puesto— | `docs/mapa/l35-nota-burbuja-pospuesta.md` |
 | **Tocar el CARTEL que sale con la PRIMERA imagen, la BURBUJA de abajo a la derecha, el texto que cuenta imágenes, cineloops, informes y los que no se pueden ver, las imágenes REPETIDAS, el ruteo por FORMATO de la vista previa y del visor, la tarjeta de los formatos que no se ven, los DATOS PARA EL ECÓGRAFO con su rótulo de cable o Wi-Fi y su carpeta compartida, el umbral de ESPACIO del puente, los NOMBRES de la fila de Permitir, o la COMPATIBILIDAD con un puente 1.3.x** | `docs/mapa/p6-tanda-burbuja-formatos.md` |
 | **Tocar la CALIBRACIÓN DE DISTANCIA a mano** —su unidad, el cuadro que pide los milímetros, su campo sin valor puesto, la pista «1 cm = 10 mm» o la confirmación «Escala fijada»—, **el CARTEL de la vista previa de CeiboLink que tapaba el visor**, **la frase de la dirección probable**, **el mensaje de la vinculación que quedaba pegado** o **«Ir al estudio» desde una imagen de la galería** | `docs/mapa/p5-calibracion-capas-navegacion.md` |
 | **Tocar el ORDEN o la ESTRUCTURA del visor** —«+ Vista» y «Cerrar» arriba, el «Cerrar vista» y el botón de tamaño por vista, la letra por POSICIÓN, la tabla que no salta de columna, el interruptor de la columna, el vaciado al abrir otro video, la repetición de las flechas de cuadro o los contornos del Simpson—, **el ORDEN de la BIBLIOTECA** (fijas y cineloops), **la CALIBRACIÓN MANUAL de velocidad que se conserva**, **el CÍRCULO rojo/verde del pasaje visor ↔ app**, o **el cartel de CeiboLink cuando llegan SOLO repetidas** | `docs/mapa/p13-visor-circulo-biblioteca.md` |
@@ -320,7 +321,40 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,76 MB / 205.167 líneas**, medido con `wc -c` y `wc -l` el 2026-12-11 al cierre del **lote 34** (el 401 en las cuatro rutas de fondo, el toast y el aviso del corte que sobrevive), sobre el árbol ya sellado: sello **`v20261211-1214`**, md5 **`bb734c52`**.
+  sin frameworks. Hoy **14,77 MB / 205.325 líneas**, medido con `wc -c` y `wc -l` el 2026-12-11 al cierre del **lote 35** (la nota de «ninguna nueva» en vez del cartel, y la burbuja del aviso pospuesto), sobre el árbol ya sellado: sello **`v20261211-1641`**, md5 **`0211158b`**.
+  El diff del lote 35 son **164 líneas agregadas y 6 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `68c5c57` **sobre el árbol ya sellado**, de las que **71 son código
+  de verdad**, 88 comentario y 5 en blanco — las 164 cierran exacto, y el filtro lleva el estado
+  del comentario de bloque del ARCHIVO y no del diff suelto.
+  **NUEVE DE LOS DIEZ PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria:
+  `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>`, `<textarea>`
+  y claves/contraseñas. El décimo, `innerHTML`, aparece **UNA** vez y es **el comentario que
+  declara que NO se usa** — el nombre del equipo entra por `textContent`, porque es el apodo y lo
+  escribe una persona —, así que **Semgrep queda en su línea base exacta de 126 WARNING / 0 ERROR**.
+  **CERO `<input>`, `<select>` y `<textarea>` nuevos**, así que **cero campos guardados nuevos** y
+  las **457** columnas quietas **por construcción**.
+  **UN id nuevo**, `cfg-clnk-llego` —un `div` y no un control—; el otro `id="` del diff es
+  `eco-build-sello`, que **ya existía** y reaparece porque el sello cambió.
+  ⚠️ **Y LLEVA PREFIJO `cfg-` A PROPÓSITO, QUE ES LO QUE LO DEJA FUERA DEL CENSO DEL ESTUDIO Y
+  DEL EXCEL POR LAS DOS LISTAS A LA VEZ** (`_noEsDelEstudio` y `_CAMPOS_FUERA_DEL_ESTUDIO`), y
+  **no cae en ninguno de los 35 barridos destructivos por sufijo o prefijo de id del archivo**
+  (26 `id$=` y 9 `id^=`), verificado uno por uno: no termina en `-aviso`, `-badge`, `-arrow` ni
+  `-ref-fuente` y no arranca con ninguno de los nueve prefijos que `limpiarCampos` barre.
+  **Sin huérfanos nuevos** y **celular 38 ALTA**, las dos la línea base exacta: los 38 son los
+  `input.ind-chk` de 15×15 px de los acordeones de Evidencia (el **M5-n** que decide el médico),
+  `#ecoHdrBurger`, `#cfg-clnk-on` y cuatro botones del encabezado — **ninguno de este lote**, y es
+  por construcción: el único nodo que agrega es un `div` de texto.
+  **Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas**: este lote
+  no toca un número clínico. Lo único que mueve es **si un cartel se abre o no**, **dónde se dice
+  lo que llegó** y **qué pasa cuando el aviso no se puede mostrar**.
+  ⚠️ **Y NO AGREGA UN SOLO PEDIDO**: el número de la burbuja sale del `/v1/estado` que el turno
+  del sondeo ya trajo —que no lleva token—, y la nota no pide nada. Lo mide **TC-1187 (B7)**:
+  **cero** pedidos a `/v1/imagenes` en el turno bloqueado.
+  ⚠️ **POR NONAGÉSIMA PRIMERA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó
+  de las dos formas que esta casa manda: `git show 68c5c57:index.html` da **205.167** líneas y el
+  md5 **`bb734c52`**, los dos idénticos a lo que el renglón decía, y el sello del pie
+  (`v20261211-1214`) coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: **14,76 MB / 205.167 líneas**, medido el 2026-12-11 al cierre del **lote 34** (el 401 en las cuatro rutas de fondo, el toast y el aviso del corte que sobrevive), sobre el árbol ya sellado: sello **`v20261211-1214`**, md5 **`bb734c52`**.
   El diff del lote 34 son **95 líneas agregadas y 10 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `1b2f5f7` **sobre el árbol ya sellado**, de las que **34 son código
   de verdad**, 59 comentario y 2 en blanco — las 95 cierran exacto, y el filtro lleva el estado
@@ -2413,6 +2447,44 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 35: `68c5c57`**, el cierre del **lote 34**
+—sello `v20261211-1214`, md5 `bb734c52`, **205.167** líneas—. **Y ESTO CORRIGE LO QUE ESTE ARCHIVO
+DECÍA**: el lote 34 declaró `2c61ace` con dos commits sin pushear, y medido al abrir este lote con
+`git fetch`, `git rev-parse origin/main` da **`68c5c57`** —o sea que **Maicol pushó los lotes 33 y
+34**, y lo que la página sirve hoy es el **lote 34**—, con
+`git rev-list --count origin/main..main` en **DOS**: los dos commits de código y cobertura de este
+lote, que quedan **sin pushear**. Es exactamente lo que la regla de ese párrafo manda hacer: la
+referencia es el ref local `origin/main`, que **sólo se mueve al hacer `fetch` o `push`**, así que
+si Maicol pushó algo desde otra máquina hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit 68c5c57..main && git commit -m "Revertir el lote 35: volver al arbol de 68c5c57" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout 68c5c57 -- index.html version.json && git commit -m "Volver index.html y version.json a 68c5c57" && git push origin main
+```
+
+⚠️ **PERO OJO: ESTE REVERT DEVUELVE EL CARTEL QUE SE ABRE PARA DECIR QUE NO HAY NADA QUE HACER, Y
+EL AVISO QUE SE POSTERGA EN SILENCIO.** Volver a `68c5c57` deja otra vez el cartel de las tres
+opciones abriéndose con **cero nuevas** —su primer botón apagado, nada que decidir y, medido, el
+renglón «Si elegís «sólo las nuevas», las 4 repetidas se descartan» prometiendo un gesto que el
+médico **no puede hacer**—, y el aviso de imágenes volviendo **callado** cuando hay otra pregunta
+en pantalla: con el visor abierto —el que abre la importación— el médico **no se enteraba de que
+el ecógrafo había mandado algo**. Y se lleva el arreglo de la mentira del clic en la burbuja
+(«CeiboLink ya no tiene esas imágenes esperando» con la burbuja apagada y las imágenes esperando).
+**Las dos piezas son independientes**: si hay que revertir una sola, es un `git revert` del commit
+de código y volver a aplicar la otra mitad a mano —las dos viven en **`587c9b0`**—.
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan
+al día. No es un defecto de la app: es el caso haciendo lo suyo.
+
+**El punto de retorno que el lote 34 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 34: `2c61ace`**, el cierre del **lote 32**
 —sello `v20261210-1619`, md5 `b4878d9f`, **204.961** líneas—. **Es el MISMO que declaró el lote
 33, y no porque nadie lo haya medido: es que el lote 33 no se pusheó.** Medido al abrir este lote
@@ -3320,6 +3392,144 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
 
+**El lote 35 (2026-12-11) — con cero nuevas no se abre el cartel, y postergar deja de ser
+callado.** DOS piezas, las que el médico pidió el 11/12: el punto **(b)** —el reparto en cero
+nuevas se dice en una nota del panel en vez de abrir un cartel, y el renglón de que las repetidas
+se descartan se retira cuando el botón que lo haría está apagado— y la **pieza 1 del punto (d)**
+—el aviso bloqueado por otra pregunta en pantalla levanta la burbuja y el cartel entra solo al
+liberarse el bloqueante—. Los puntos **(a)** y **(c)** **no se hicieron, por orden expresa**:
+quedan declarados con su análisis en **L35-g**. Sello **`v20261211-1641`**, md5 **`0211158b`**,
+**205.325** líneas. Línea base **`68c5c57`**, el cierre del lote 34. **Sin push: lo corre Maicol.**
+
+⚠️ **Y EL PUNTO DE RETORNO SE MOVIÓ RESPECTO DE LO QUE ESTE ARCHIVO DECÍA: hoy es `68c5c57`.** El
+lote 34 declaró `2c61ace` con dos commits sin pushear; medido al abrir este lote con `git fetch`,
+`git rev-parse origin/main` da **`68c5c57`**, o sea que **Maicol pushó los lotes 33 y 34** y lo que
+la página sirve es el **lote 34**. Está arriba con sus dos comandos.
+
+⚠️ **EL TEXTO LITERAL DE LOS PUNTOS (a) Y (c) NO ESTÁ EN NINGÚN ARCHIVO DE ESTE REPOSITORIO, y es
+lo primero que hay que decir.** La orden nombra cuatro puntos y cuatro casos «3, 5, 6 y 7» que
+salieron de la investigación de la sesión **anterior**, y esa investigación **no se volcó a
+disco**: no está en `docs/PENDIENTES.md` —que terminaba en L34-e—, ni en `CEIBO_SESSION.md`, ni en
+`docs/REGISTRO_TANDAS.md`, ni en ningún `docs/**`, buscados uno por uno. Así que **(b)** y **(d)**
+se midieron **de nuevo en el código** —que es lo que esta casa manda igual— y los cuatro casos se
+numeraron **TC-1185 a TC-1188**, uno por conducta nueva, **sin reconstruir** la numeración
+original. **(a) y (c) no se inventaron**: lo que **L35-g** declara es el problema estructural
+**medido** que una ruta «tomar» resolvería, y el enunciado exacto lo tiene que reponer Maicol.
+Declarado en **L35-a**.
+
+**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad,
+cero bandas y **cero números clínicos**. **Nueve de los diez patrones en cero** sobre las 164
+líneas agregadas; el décimo, `innerHTML`, aparece **UNA** vez y es **el comentario que declara que
+NO se usa**. **Cero campos guardados nuevos**, las **457** columnas quietas **por construcción**
+—cero `<input>`, `<select>` y `<textarea>` en el diff—, **Semgrep 126 WARNING / 0 ERROR**, **sin
+huérfanos nuevos** y **celular 38 ALTA**: las tres, la línea base exacta.
+**UN id nuevo**, `cfg-clnk-llego`, un `div` y no un control, con prefijo `cfg-` —que lo deja fuera
+del censo del estudio y del Excel por las **dos** listas— y verificado uno por uno contra los
+**35** barridos destructivos por sufijo o prefijo: **no cae en ninguno**.
+⚠️ **Y CERO PEDIDOS NUEVOS**: el número de la burbuja sale del `/v1/estado` que el turno del sondeo
+ya trajo —que no lleva token— y la nota no pide nada. Lo mide **TC-1187 (B7)**: cero pedidos a
+`/v1/imagenes` en el turno bloqueado.
+
+**(b) · LA SUPRESIÓN, Y DÓNDE VA.** En `clnkRevisarImagenes`, **después** de marcar
+`_clnkAvisadas` y **antes** de poner `_clnkAvisoGrupo`. Las dos cosas importan: sin lo primero el
+turno siguiente vuelve a entrar cada cuatro segundos; con lo segundo quedaría un grupo puesto **sin
+cartel en pantalla**, y el próximo sondeo entraría por la rama de **ACTUALIZAR** un cartel que no
+existe —el médico no vería un aviso nuevo en toda la sesión, que es el defecto que
+`clnkAvisoCerrar` ya tenía escrito en su comentario—. Lo mide **TC-1185 (A8)**, y la mutación **M5**
+—que deja el grupo puesto— cae **sólo** por esa condición.
+**Y sólo en el camino automático**: con `forzar` el médico apretó «Ver lo que espera», así que el
+cartel es lo que pidió. Por eso **TC-1020 sigue en verde sin tocarlo** —usa el camino forzado— y la
+mutación **M4**, que suprime también con `forzar`, lo pone **rojo junto con TC-1186**.
+
+**(b) · LA NOTA ES UN ESTADO Y NO UNA ESCRITURA**, por el mismo motivo que el aviso del corte del
+lote 34: el reparto corre con **Configuración CERRADA**, así que escribir el nodo una vez no
+alcanza —el médico no lo está mirando— y `clnkRender` lo **repone** en cada repintado por
+`_clnkNotaEscribir`, su dueño único. En memoria, con la hora para que envejezca, y por
+`textContent` porque el nombre del equipo es el **apodo** y lo escribe una persona.
+No podía vivir en `cfg-clnk-estado` —`clnkLeerEstado` lo reescribe entero— ni en `cfg-clnk-vmsg`
+—`_clnkVmsgLimpiar` lo vacía **al abrir el panel**, que es justo cuando el médico iría a leerlo—.
+Lo mide **TC-1185 (B1)**, que borra el nodo a mano y pide que el repintado lo devuelva.
+⚠️ **Y LA CUENTA NO SE DERIVA DE NUEVO**: sale del MISMO `_clnkRepartir` y de los mismos
+`dstCuenta` y `_clnkRepesTexto` que el cartel, así que el panel y el cartel no pueden decir números
+distintos del mismo envío.
+
+**(b) · EL RENGLÓN SIGUE AL BOTÓN.** La condición pasa a `ok && nR && nN`, y `nN` en cero es
+**exactamente** la condición con la que doce líneas más abajo se apaga el primer botón: con el
+botón muerto, «Si elegís «sólo las nuevas», las 4 repetidas se descartan» promete un gesto que el
+médico **no puede hacer**. **Se mira el botón y no el camino**, porque atarlo a `forzar` lo dejaría
+saliendo el día que otro camino abra el cartel con el botón apagado.
+⚠️ **ESTO REVIERTE, PARA EL CAMINO AUTOMÁTICO, LA DECISIÓN «13-B (1a)» DE P13-B** —que hizo que el
+cartel saliera aunque no hubiera ninguna nueva—. La mitad que se mantiene es que el médico **se
+entera**; lo que cambia es **por dónde**. Y **TC-1028 sigue en verde con el título engañoso**: mide
+`_clnkAvisoTexto`, que sigue siendo el texto correcto del camino forzado, y no la salida del
+cartel. Declarado en **L35-b**.
+
+**(d) pieza 1 · LAS DOS BURBUJAS SE DIBUJAN IGUAL Y SIGNIFICAN LO CONTRARIO.** La del médico dice
+«no me tapes la pantalla» —y el cartel **no** vuelve solo, que es la mitad que importa—; la
+**pospuesta** dice «no te lo pude mostrar», así que el cartel **entra solo** en cuanto se libere el
+bloqueante. Las separa la marca `_clnkBur.pospuesta`, y **la marca se repone en cada turno** porque
+`clnkBurbuja` reemplaza `_clnkBur` por un objeto nuevo.
+**La decisión vive en `_clnkSondear` y no dentro de `clnkRevisarImagenes`**, y es por el número: la
+guarda de esa función devuelve **antes** de pedir la lista, así que ahí no se sabe cuántas son,
+mientras el turno ya tiene `imagenes_pendientes` del `/v1/estado`, que no lleva token.
+**La lista de bloqueantes NO se tocó**: sigue con sus seis, el «¿guardás antes de cerrar?» y el
+visor incluidos, y lo fija **TC-1187 (C1)**.
+⚠️ **LA IMPRECISIÓN DECLARADA**: `imagenes_pendientes` suma **todos** los equipos autorizados y el
+cartel ofrece **un grupo por vez**, así que con dos equipos esperando la burbuja puede prometer más
+de lo que el cartel va a ofrecer. Afinarlo costaría un pedido con token **por turno** mientras el
+bloqueante esté abierto. **L35-c**.
+⚠️ **Y LA BURBUJA SE OCULTA EN `clnkRevisarImagenes` Y NO EN `clnkAvisoAbrir`**, que sería el dueño
+«natural»: `clnkAvisarEquipoNuevo` llega **antes** en el turno del sondeo, así que un cartel de
+equipo nuevo le borraría al médico la burbuja que levantó cerrando el cartel —su única puerta a los
+archivos—. Sólo se oculta la **pospuesta**.
+
+**UN DEFECTO PREEXISTENTE QUE SE CERRÓ DE PASO, y es de las DOS burbujas: el clic decía una
+mentira.** Con un bloqueante en pantalla, `clnkBurbujaAbrir` apagaba la burbuja y el toast decía
+«CeiboLink ya no tiene esas imágenes esperando» —falso, y con las imágenes esperando—. Hoy repone
+la burbuja con su número y dice lo que `clnkVerLoQueEspera` ya dice en ese caso. **L35-h**, medido
+por **TC-1188 (C1 a C3)**.
+
+**LA COBERTURA: CUATRO casos nuevos, TC-1185 a TC-1188**, cada uno con su denominador declarado y
+al menos un control negativo, y todos con el **gesto real** —el turno del sondeo por
+`_clnkSondear`, el visor abierto por `_cineAbrir`, el clic por `clnkBurbujaAbrir`—.
+**A/B contra `68c5c57` en un worktree aparte: los CUATRO CAEN**, y por **condiciones medidas** y no
+por su guarda —que pide sólo ayudantes que existen en los dos árboles—: en el árbol anterior el
+cartel se abría con cero nuevas (`abierto=true`) con el grupo colgado, el renglón salía textual
+(«las 4 repetidas se descartan» con el botón apagado), no había **ninguna** burbuja al postergar y
+el clic no decía nada.
+
+**TRES TRAMPAS PAGADAS.** (1) **Los acentos graves, por quincuagésima primera tanda seguida**: los
+escribí en los **comentarios** de mis propios casos —`` `_clnkAvisadas` ``— y eso **cierra el
+template literal**. Los cazó el guardián del insertador **antes** de escribir: cuenta los acentos
+graves, rechaza cualquier barra invertida y corre `node --check` sobre una **copia** del archivo
+fusionado. (2) **Una expresión regular con barra invertida no sobrevive** al cuerpo de un caso
+—`/\.\d+Z$/` llega como `/.d+Z$/`—, así que la hora de las escenas se arma sin regex. (3) **Un
+`| head` sobre el barrido lo mata**: el `head -24` del primer intento cierra el pipe y la salida se
+trunca, así que los veredictos se reconstruyeron de los catorce `_sal_M*.txt` que el barrido guarda
+—que es evidencia más fuerte que la línea de resumen—.
+
+**Lo declarado, en `docs/PENDIENTES.md` → L35-a a L35-j**, con **(a) y (c)** y su análisis en
+**L35-g**, el cartel de la **tanda** bloqueado que **sigue callado** en **L35-d** —fuera del
+alcance de la orden—, el aviso bloqueado por otro cartel de CeiboLink en **L35-e**, la tanda nueva
+que pisa la marca en **L35-f** y el defecto que encontré **leyendo mi propio diff** en **L35-j** —la
+nota sobrevive a desvincular—, que **no se tocó** porque el barrido ya estaba corriendo sobre este
+árbol. El mapa, en `docs/mapa/l35-nota-burbuja-pospuesta.md` (11,6 KB, nació chico), más los
+punteros en `p7-burbuja-silencio-botones.md` (18,2 KB antes de escribir),
+`p12-carteles-escala-repetidas.md` (16,4) y `ceibolink-panel.md` (33,0 → **33,9: la próxima tanda
+que lo toque tiene que partirlo**), los tres medidos **antes**.
+
+**EL BARRIDO DE MUTACIONES: 14/14 MUERTAS**, con las **catorce anclas verificadas ÚNICAS ANTES**
+de correr una sola —un ancla que no empareja **sobrevive siempre**, y eso se lee igual que «no hay
+cobertura»—, en un worktree aparte y **nunca** sobre el archivo vivo, cuyo md5 quedó **idéntico**
+antes y después (`0211158b`). **CUATRO de las catorce no revierten nada: aplican el arreglo DE
+MÁS** —suprimir también con `forzar`, el renglón invertido, la guarda del sondeo sacada entera, y
+la burbuja marcada sin condición—, que es la mitad que un barrido sólo de reversiones no mide.
+**Y cada una cae por la condición que le toca**, no por carambola: M3 —la nota deja de ser un
+estado— pone roja **sólo (B1)**; M5 —el grupo colgado— **sólo (A8)**; M6 —el renglón de vuelta—
+**sólo (A1)**, con el texto literal en el diagnóstico. El motor es el del lote 34: escribe con
+`fsync`, **relee y compara el md5** del mutante, y verifica que **el ancla ya no esté** en lo que se
+midió; si algo de eso falla, el veredicto es `NO CORRIÓ` y no «sobrevivió».
+
 **El lote 34 (2026-12-11) — el 401 en las cuatro rutas de FONDO, el toast que se ve con el panel
 cerrado, y el aviso del corte que es un ESTADO.** Cinco decisiones del médico sobre lo que el lote
 33 dejó abierto: **L33-a cerrado** —el campo `vinculado` del puente real es **global**, lo confirmó
@@ -3666,242 +3876,6 @@ textual y en su orden, a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado
 bloque que entró al archivo es el mismo que estaba acá, 182 líneas—. Quedan el **33, el 32 y el
 31**, que es lo que **TC-753 (D3)** exige. **Ninguna regla se movió**: lo que salió es la sección de
 tanda.
-
-**El lote 32 (2026-12-10) — un solo dueño para el EROA, el Vol-R y la FR por PISA, las filas
-calculadas de mitral y tricúspide, y los cuatro cables de plausibilidad.** SEIS tareas: una de
-**solo lectura** (la 1, el diagnóstico), cuatro con código (2, 3, 5 y el corredor de la 6) y una
-de **confirmación sin tocar nada** (la 4). Sello **`v20261210-1619`**, md5 **`b4878d9f`**, **204.961**
-líneas. Línea base **`93d8b7b`**, el cierre del lote 31 y a la vez `origin/main`. **Sin push: lo
-corre Maicol.**
-
-**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad y
-**cero bandas tocadas** —los techos de 250, 600 y 400 quedaron donde estaban—. **Los diez patrones
-en cero** sobre las **235** líneas agregadas: `innerHTML`, `eval(`, `new Function`,
-`localStorage`, `fetch(`, `iframe`, `<input>`, `<select>`, `<textarea>` y —salvo el
-`eco-build-sello` del pie, que ya existía y reaparece porque el sello cambió— `id="`. Así que
-**cero campos guardados nuevos**, las **457** columnas quietas **por construcción** y **cero ids
-nuevos**, con lo que **ninguno de los 35 barridos destructivos por sufijo o prefijo de id aplica**.
-**Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos**, **17 de 17** bloques de JS inline parsean y
-**celular 38 ALTA**.
-
-**TAREA 1 · EL DIAGNÓSTICO — no se tocó una línea, y lo que contestó decidió la mitad del lote.**
-Las cinco copias de la ecuación del EROA por PISA: `cxPisa` (cardio-oncología), `calcIM_ESC`,
-`calcIA_ESC`, `calcIT_ESC` y el exportador de Excel. Con el **mismo dato físico** las cinco
-publican el mismo número —40,7 mm² y 61,1 ml con radio 9 mm, Valiasing 40 cm/s, Vmax 5 m/s y VTI
-150 cm—, **pero por dos caminos distintos**: cuatro derivan el Vol-R del EROA **ya redondeado a un
-decimal** y `cxPisa` del **crudo**, y el radio de `cxPisa` está en **centímetros** mientras el de
-las otras cuatro en milímetros. Medido: 9 en el campo de la calculadora da **4072 mm²** y 0,9 da
-**41**; y el encadenamiento difiere en **663 de 20.196** combinaciones de radio 4-15 mm a igual
-precisión. Todo en **L32-b**.
-
-⚠️ **Y DOS PREMISAS DE LA ORDEN RESULTARON FALSAS, las dos medidas.** `_DOP_BANDA_DE` tenía
-**DOCE** entradas y no las trece que este repo publicaba —contadas sobre el archivo en `93d8b7b`—.
-Y el **190** de la tricúspide **sí está en la biblioteca**, con folio —EAE/ASE 2009 Tabla 10 folio
-19, y ASE 2023 folio 16: «PHT ≥190 or 220 msec may be used, but this method is less reliable than
-in MS»— **pero no es el numerador de ningún área**: `grep` de `190/` da **cero** y el área
-valvular tricuspídea de esta app se calcula por **continuidad**.
-
-**TAREA 2 · `_pisaCadena`, EL DUEÑO ÚNICO — y ningún resultado cambia.** Pura: recibe números,
-devuelve números y **no toca un solo nodo**, que es lo que la vuelve usable desde el visor, que
-mide antes de que el formulario exista. Vive pegada a su hermano `_vsTsviCalc`.
-**TRES cosas que el dueño NO decide, a propósito:**
-· **el REDONDEO** — cada llamador pasa el `eroaCm2` con el que encadena hoy;
-· **el DENOMINADOR de la FR** — `frDenom` es **obligatorio y sin valor por omisión**: en la mitral
-  es `volR + vsv` y en la aórtica `vsv` solo (ASE 2017, Zoghbi folio 311). El comentario de
-  `calcIA_ESC` ya declaraba que un dueño único de **esa** cuenta sería el error, y de ahí salió un
-  defecto real —la mitral copiada a la aórtica—; sin `frDenom` devuelve `null` y la fila no se
-  dibuja, así que la omisión **no elige un lado**;
-· **el INFINITO pasa** — ninguna de las cinco copias lo filtra y sus llamadores tienen guardas que
-  dependen de recibirlo: con el Ø y el VTI del TSVI en 1e200 el `vsv` sale «Infinity» y la FR
-  mitral publica **«0%»**, igual en los dos árboles.
-**LA PRUEBA: A/B con sonda de dos árboles sobre DIECIOCHO escenarios** —vacíos, radio cero, sin
-aliasing, Vmax en cm/s, radio negativo, sin TSVI, TSVI en cm, VTI del TSVI sobre el techo, dos
-desbordes a 1e200, el `NaN` y el borde del redondeo— leyendo las **cuatro** superficies de cada
-copia: **126 de 126 celdas idénticas**, con `hayDueno` false→true como detector de que son dos
-árboles.
-⚠️ **`Math.pow(x,2)` Y `x**2` DAN EL MISMO DOUBLE**, verificado bit a bit sobre **3.766.800**
-combinaciones, así que la columna de Excel no se mueve. **La agrupación de `cxPisa` sí cambió**
-—`2π·r²·va/vmax·100` en vez de `(2π·r·r·va)/vmax`—: error relativo máximo **6,5e-16** y **CERO**
-cambios en los dos números que esa función muestra, medido sobre **9.198.000** combinaciones.
-
-⚠️ **Y UN FILO QUE **LANZABA** DONDE EL ÁRBOL ANTERIOR NO LANZABA, encontrado leyendo MI PROPIO
-DIFF y no por una prueba.** El dueño trataba `NaN` como «ausente» en las tres entradas de
-sobreescritura, que son por donde un llamador le pasa una cadena que **él mismo** produjo con
-`.toFixed()`: con el radio en 1e200 y la Vmax en 1e307 el EROA sale `Infinity/Infinity` = `NaN`,
-y la función devolvía `null`. Medido en el navegador sobre una copia **sin** el arreglo:
-**`Cannot read properties of null (reading 'toFixed')` en las TRES funciones** y la pantalla
-**escrita por partes** —el EROA en «NaN mm²» y el Vol-R **conservando el valor del escenario
-anterior**, 1,5268e200 ml, con la FR en 100 %—. El arreglo es una segunda coerción, `crn`, que
-deja pasar el `NaN` sólo en esas tres entradas. **L32-g**.
-⚠️ **Y POR QUÉ EL A/B DE DIECISÉIS ESCENARIOS NO LO HABÍA VISTO** aunque tenía dos desbordes a
-1e200: ninguno producía un `NaN`, porque `Infinity` dividido por un número **finito** sigue siendo
-`Infinity`. Hace falta que el divisor **también** desborde. Un barrido de bordes mide lo que se le
-ocurrió al que lo escribió.
-
-**TAREA 3 · LAS FILAS CALCULADAS DEL VISOR.** La **mitral** gana tres —`EROA por PISA` (mm²),
-`Vol. regurgitante` (mL) y `Fracción regurgitante` (%)— y la **tricúspide** dos —EROA y Vol-R—.
-Los números se derivan en `_dopDerivados` y se **rotulan** en `_dopCalcFilas`: ninguna fórmula se
-escribe en el pintor.
-⚠️ **EL ENCADENAMIENTO ES EL DEL INFORME Y NO UNO PROPIO**, y de eso depende que las dos pantallas
-publiquen el mismo número sobre el mismo paciente: el Vol-R sale del EROA **ya redondeado a un
-decimal** y la FR del Vol-R y del VSV **ya redondeados**. Medido: el visor publica **40,7 mm² /
-61,1 mL / 47 %** y `calcIM_ESC` publica los mismos tres.
-⚠️ **Y ESO EL ESCENARIO DE REFERENCIA NO LO PUEDE PROBAR, que es lo que el barrido destapó**: con
-9 mm, 40 cm/s, 5 m/s y 150 cm los **dos** encadenamientos dan 61,1 y 47 %, así que una mutación
-que lo cambie **sobrevive**. Entra un segundo escenario, buscado por barrido numérico pidiendo que
-discrimine las dos filas a la vez: **r 4 mm, Valiasing 15 cm/s, Vmax 2 m/s y VTI 131 cm** → EROA
-7,5 mm², Vol-R **9,8** contra 9,9 y FR **12 %** contra 13 %.
-**Las Vmax se convierten a cm/s en el borde** con `CMS_POR_MS` —el visor las guarda en m/s, la
-unidad de `im_vmax` y `vmax_it`, y los dos Valiasing en cm/s porque son Doppler color—: sin la
-conversión el EROA sale **cien veces** más grande. **La FR mitral se alimenta del TSVI del
-acordeón AÓRTICO** (`ao.diam`, `ao.vtiTsvi`, dueño `_vsTsviCalc`) **y la fila lo dice**, igual que
-la del AVM por continuidad. **Son de solo ver**: cero botones y cero campos escritos, medido con
-el censo de los **1138** controles del formulario.
-⚠️ **LA FR TRICUSPÍDEA NO ENTRA, Y ES UNA PARADA CON FUENTE**: ninguna función de esta app la
-calcula —`calcIT_ESC` produce EROA y Vol-R y nada más, e `IT_CRIT` tiene **tres** claves sin FR— y
-la **Tabla 14 de la ASE 2017 (Zoghbi, folio 350) no publica banda de FR para la IT**. Es la misma
-parada que la columna 3 de la pantalla del informe ya declara con dos casillas y no tres. **L32-a**.
-
-**TAREA 4 · LA TABLA DE LA PULMONAR YA ESTABA COMPLETA — no se tocó una línea.** Tiene **PAPm** y
-**PAPd**, compuestas de `_medGradMmHg` + `pmadEstimar` —el mismo dueño de la PSAP—, con la palabra
-«provisoria» y, sin VCI, el **gradiente** con el rótulo diciéndolo. El **volumen sistólico del VD**
-no está ahí **por decisión del médico del 09/12**: ya es la fila «Vol Eyectivo VD» de la tabla de
-arriba. Confirmado, y lo fija TC-1174, que quedó **verde sin tocar**.
-
-**TAREA 5 · LOS CUATRO CABLES — decisión del médico del 10/12, y CERO números nuevos.** La orden
-proponía techos nuevos —ondas E y A en 300 cm/s, THP mitral 660 ms, THP tricuspídeo 570 y los TDE
-derivados de `THP_FACTOR`— y la TAREA 1 encontró que la app **ya tiene un dueño con fuente para
-cada uno de esos campos, todos más estrictos**. Escribirlos habría sido un **segundo dueño** del
-mismo techo sobre el mismo campo, y más flojo que el primero. Así que entran cuatro cables:
-`mit.pht` → `EM_BANDA_PLAUS.thp` **[20, 600]** ms · `tri.thpVt` → `ET_CRIT.thp.banda` **[50, 400]**
-ms · `tri.ondaE` y `tri.ondaA` → `CHM_RANGO` **[5, 200]** cm/s. **Los cuatro campos no tenían
-ninguna banda en el cajón**: aceptaba cualquier cosa. `_DOP_BANDA_DE` pasa de **12 a 16**.
-⚠️ **EL MOTIVO POR EL QUE `mit.pht` ESTABA AFUERA SE SOSTIENE, lo que cambia es el cable**: su
-nota decía que tomaría la banda del PHT **aórtico** [50-1500] y que una mitral normal tiene un THP
-de 30 a 60 ms, o sea que el que rechazaba la medición legítima era el **piso** de 50. El dueño
-correcto tiene piso **20**, «porque el llenado restrictivo acorta la bajada de la E… y ahí el valor
-es real».
-⚠️ **EL TDE QUEDA SIN BANDA**: el único par que podría prestarse es el **[40, 500]** de la función
-diastólica, que la orden prohíbe expresamente, y los techos derivados —**2253 ms** y 1946— **no
-pueden morder**: un ciclo cardíaco a 40 lpm dura 1500 ms.
-⚠️ **Y LA CONDUCTA ES BLOQUEAR, NO AVISAR**, que es lo que la orden preguntaba: `_dopNormalizar`
-devuelve `null` fuera de banda y `_dopCapturar` **no guarda** el valor y lo dice con un aviso que
-nombra el rango. Los **16** campos con banda del cajón se portan todos así. **«Subir los techos en
-los dueños existentes» quedó declarado en L32-c, pendiente de la decisión del médico, y acá no se
-tocó ninguno.**
-
-**TAREA 6 · EL CORREDOR, con los cinco defectos de L31-e cerrados.** `scripts/_lotes_l32.sh`:
-**dos topes** —900 s de pared **y** 300 s sin que el log crezca, que es el que caza al proceso
-vivo pero quieto—, **mata el árbol de abajo hacia arriba** —los hijos por su PPID, recursivo, y
-después el padre—, **verifica que el kill aterrizó** con `kill -0` y lo dice si no, mata **Chrome
-sólo por PID de ese lote** —la diferencia entre el censo de antes y el de después, sin `pgrep -f`,
-que se matchea a sí mismo— y **compara el md5 de `index.html` después de CADA lote**. Los lotes
-cortados y los que cambiaron el md5 quedan registrados por número y por motivo. **L31-e queda
-CERRADO del todo.**
-
-**COBERTURA: CUATRO casos nuevos, TC-1178 a TC-1181**, cada uno con su denominador declarado y al
-menos un control negativo, y los dos de las TAREAS 3 con el **gesto real** —el botón «Medir» de
-cada fila, el cuadro propio para escribir a mano, los botones de herramienta y de válvula—.
-**A/B contra `93d8b7b` con el archivo de casos FINAL: los CUATRO CAEN, por 19 condiciones y CERO
-excepciones.** **DOS casos maduros adaptados**: **TC-1170 (A7)**, que pedía que las siete filas de
-la tricúspide siguieran sin banda y ahora mide las **dos** cosas —que las dos que la ganaron
-traigan **exactamente** el par de su dueño y que a las otras cinco siga sin inventárseles
-ninguna—, y **TC-1174**, que quedó **verde sin tocar** porque no siembra PISA: la mitral sigue con
-sus cuatro filas, que es la regla «sólo con datos completos» haciendo su trabajo.
-
-****24/24 MUTACIONES DIRIGIDAS MUERTAS**, con las **24 anclas verificadas ANTES** de correr una
-sola mutación, en un worktree y **nunca** sobre el vivo, cuyo md5 quedó **idéntico** antes y
-después, **cero sobrevivientes y cero que no corrieran**. Al menos **tres por TAREA**, y **diez
-no revierten nada: la aplican DE MÁS** —`frDenom` con valor por omisión, el dueño filtrando el
-infinito, el dueño escribiendo un campo, la tricúspide ganando una fila de FR, el THP mitral
-tomando la banda aórtica, el THP tricuspídeo tomando el par mitral, el TDE tomando el [40,500] de
-la diastólica y el techo de la onda E mitral subido a 300—.
-⚠️ **PERO LA PRIMERA PASADA FUE 22/24, Y LOS DOS SOBREVIVIENTES ERAN HUECOS MÍOS, no código
-flojo.** (1) **El infinito por las entradas PRIMARIAS no estaba probado**: tras el arreglo de
-L32-g esa coerción sólo cubre las primarias, y mi escenario de desborde usa **1e200, que es
-FINITO**. El caso real es `im_vmax` en 1e307, donde `× 100` desborda —y filtrarlo ahí
-**reintroduce el crash que L32-g acababa de cerrar**—. Entran (A5) y (A6), la segunda de punta a
-punta. (2) **Con TSVI 20 mm / 22 cm los dos caminos de la FR dan 12 %**, así que el escenario del
-borde no la discriminaba; entra un segundo borde —TSVI 16 mm / 14 cm y VTI 140 cm— donde da
-**30 %** contra 29 %. Re-corridas las 24 sobre el MISMO `index.html` (md5 `56577bda` antes y
-después): **24/24**.
-⚠️ **Y ESO DESTAPÓ UNA TRAMPA DE LA APP QUE NO CONOCÍA, y costó dos corridas**: el diámetro y el
-VTI del TSVI tienen **cada uno un segundo campo** —`im_dtsvi` e `im_itv_tsvi`— y `calcIM_ESC`
-**los prefiere**. Son espejos con rebote, así que al pasar de un escenario al siguiente conservan
-el valor del anterior y la FR del informe sale calculada con el TSVI viejo: medido, **15 % y
-después 21 % donde correspondía 30 %**, con los campos que el caso escribía en 16 y 14 y el VSV
-saliendo **44,2 ml**, que es `π(16/20)²×22` —el VTI del escenario anterior—. Es la misma familia
-que el `im_vmax` con dos lectores que este archivo ya documenta.**
-
-**LA SUITE COMPLETA: **LA SUITE COMPLETA: 1177/1189**, en **60** lotes y **EN SERIE**, con la máquina sola, **ningún
-lote cortado** —ni por los 900 s de pared ni por los 300 s sin que el log crezca— y el md5 de
-`index.html` **idéntico** antes y después (`b4878d9f`), verificado **lote por lote** por el
-corredor nuevo, que también publicó «lotes con el md5 cambiado: ninguno». Los cuatro casos nuevos
-y los dos maduros adaptados salieron **verdes dentro de la suite entera**.**
-
-****LOS 12 ROJOS SON TODOS CONOCIDOS — CERO NUEVOS**, y uno de ellos es el caso haciendo su
-trabajo:
-· **CINCO del pendrive** —TC-187, TC-190, TC-191, TC-193 y TC-196—: `DISK_IMG` estaba montado
-  con el `DICOMDIR` legible pero **`GEMS_IMG` con CERO archivos**, así que los que necesitan una
-  imagen de verdad caen y **no prueban nada**. Los otros trece de esa familia pasaron.
-· **TC-376, TC-406, TC-706, TC-899 y TC-900**, los conocidos de siempre.
-· **TC-574**, que cae por su propio denominador —three.js por CDN con SRI que no bajó—: es red y
-  no código, y ya estaba declarado en **L31-g**.
-· **TC-753**, rojo **con razón**: mide que `CLAUDE.md` publique el sello del pie, y la pasada
-  corrió **antes** de escribir este párrafo. Es el mismo caso haciendo lo suyo, igual que en el
-  lote 31. Re-corrido después de escribirlo: **verde**.
-⚠️ **Y SEIS CONOCIDOS SALIERON VERDES** —TC-557, TC-562, TC-957, TC-958, TC-1000 y TC-1013—.
-Nada de este lote los arregla, así que **quedan en la lista anotados como intermitentes, verdes
-en la corrida del lote 32**: tratar una corrida afortunada como una reparación es lo que deja un
-caso sin vigilancia.**
-
-⚠️ **CUATRO TRAMPAS PAGADAS, y la primera invalidó un barrido entero.** (1) **Dos corridas del
-barrido escribiendo el MISMO worktree a la vez**: el log quedó con las dos salidas entremezcladas
-y la misma mutación apareciendo MUERTA en un renglón y SOBREVIVIO en otro, así que los 24
-veredictos fueron a la basura. Es la trampa que este archivo documenta como «no medir en Chrome
-mientras corre un barrido», cometida **contra el barrido mismo**. (2) **El orden de la herramienta
-y de la válvula**: con la THP activa **antes** de abrir la mitral, el botón de la válvula resuelve
-contra el cajón **2D** —los dos comparten el id `cine-est-ao`— y el modo del Doppler no cambia.
-(3) **El botón «Medir» hay que volver a buscarlo antes de CADA clic**: `_dopRender` repinta el
-cajón y el nodo guardado queda **desprendido**, con un síntoma perfecto para engañar —`dest1`
-bueno, `dest2` nulo y el campo en `null` las dos veces, que se lee igual que «rechazó las dos»—.
-(4) **Un acento grave en MI comentario dentro de un caso**, por quincuagésima tanda seguida: el
-guardián del insertador ahora cuenta los acentos graves **y** corre `node --check` sobre una copia
-**antes** de escribir — esta vez chequeó **después** y dejó la batería sin parsear.
-⚠️ **Y UNA QUINTA, DE MÉTODO**: tres veces seguidas creí ver procesos colgados que no existían,
-porque mi propio `awk` **se matcheaba a sí mismo** —el `bash -c` del comando contiene el patrón—.
-Es el mismo defecto que el `pgrep -f` que este archivo ya prohíbe, en otra herramienta. El censo
-del corredor nuevo no lo tiene: filtra por que el primer token del comando sea una ruta absoluta,
-y su propio `awk` no empieza con `/`.
-
-⚠️ **POR OCTOGÉSIMA OCTAVA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó de
-las dos formas que esta casa manda: `git show 93d8b7b:index.html` da **204.743** líneas y el md5
-**`de9b7154`**, los dos idénticos a lo que el renglón decía, y el sello del pie (`v20261209-0751`)
-coincidía con el que `CLAUDE.md` publicaba.
-
-****ONCE commits**, contados con `git rev-list --count 93d8b7b..HEAD` al cerrar —y el que escribe
-este número **entra en su propia cuenta**—: uno por cada TAREA con código —**`49b82d5`** la 2,
-**`5b0c16f`** la 3, **`3c3c40c`** la 5 y **`2651dd4`** la 6—, **`0a791c9`** la cobertura,
-**`329932f`** el mapa y lo declarado con el archivado del lote 29, **`d4a6ef0`** el escenario de
-borde del redondeo, **`9c00b74`** el filo de L32-g con su prueba, **`c2b194e`** los dos
-sobrevivientes del barrido, **`c22836b`** el sello y el barrido en 24/24, y el undécimo esta
-sección con el resultado de la suite.
-⚠️ **ESE RENGLÓN DIJO «DIEZ» Y QUEDÓ CORTO POR UNO**, por escribirlo **antes** del commit que lo
-contiene: `git rev-list` da **once**. Es el mismo error que los lotes 29 y 30 pagaron con este
-mismo número, y se cierra con un `--amend` sobre un commit sin pushear, que es la única forma de
-que no se vuelva a correr.
-⚠️ **Y EL UNDÉCIMO NO SE NOMBRA POR SU HASH A PROPÓSITO**: cada `--amend` lo cambia, así que un
-renglón que nombre el hash del commit que lo contiene **nace falso**. La primera versión de esta
-línea decía `845957d` y ese commit ya no existe. **Sin push: lo corre Maicol.**
-
-**Lo declarado, en `docs/PENDIENTES.md` → L32-a a L32-g**, con **L31-e CERRADO** y **L30-a
-CERRADO** (el dueño puro que pedía ya existe); el mapa, en `docs/mapa/l32-pisa-dueno-unico.md`
-(9,9 KB, nació chico); el barrido, en `scripts/_mut_l32.py`; el corredor, en
-`scripts/_lotes_l32.sh`; los parches con su guardián, en `scripts/_parche_l32.py`, `_l32b`,
-`_l32c` y `_l32d`; los insertadores de casos, en `scripts/_casos_l32.py`, `_l32b` y `_l32c`; las
-sondas, en `scripts/_probe_l32.mjs` con sus dos cuerpos aparte para que los acentos graves sean
-código llano.
-
 
 ## Procedencia — dónde está el origen de cada regla
 

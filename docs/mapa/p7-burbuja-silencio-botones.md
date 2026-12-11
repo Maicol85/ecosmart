@@ -323,3 +323,20 @@ pueda abrir el aviso. (2) **`clnkAvisoCerrar` esconde el modal pero NO vacía el
 párrafo**, así que un caso que lee ese texto después de cerrar informa el del aviso **anterior**: el
 diagnóstico señalaba un cartel encima que no estaba, y lo que fallaba era que
 `clnkAvisarEquipoNuevo` no vuelve por el mismo equipo en la misma sesión.
+
+---
+
+## LOTE 35 (2026-12-11) — la burbuja también sale cuando el aviso se POSTERGA
+
+Hasta este lote la burbuja tenía **un solo origen**: el médico cerrando el cartel con la ✕, el
+fondo o Escape. Desde el lote 35 tiene **dos**, y significan lo contrario: la del médico dice «no
+me tapes la pantalla» —y el cartel **no** vuelve solo— y la **pospuesta** dice «no te lo pude
+mostrar», así que el cartel **entra solo** en cuanto se libere el bloqueante. Las separa la marca
+`_clnkBur.pospuesta`, que `_clnkBurPospuesta` repone en cada turno porque `clnkBurbuja` reemplaza
+el objeto entero.
+
+El mapa —los dos orígenes, la guarda de `_clnkSondear` que distingue, por qué el número sale del
+`/v1/estado` del turno y no de un pedido con token, cuándo se oculta, el clic con el bloqueante
+puesto y la tanda nueva que pisa la marca— está en
+**`docs/mapa/l35-nota-burbuja-pospuesta.md`** (11,6 KB) §§ 4 a 7. Acá sólo el puntero: este mapa
+se midió **antes** de escribirlo, 18,2 KB.

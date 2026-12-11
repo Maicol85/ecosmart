@@ -268,3 +268,20 @@ salió de un cartel propio o de un nativo. Lo que lo guarda es **TC-1017**.
 
 **TC-1017 a TC-1022**, uno por corrección, los seis cayendo **0/6 contra `921b72b`** por sus
 condiciones y **ninguno por excepción**. Las fichas, en `docs/mapa/tests-fichas-1017.md`.
+
+---
+
+## LOTE 35 (2026-12-11) — el renglón de las repetidas sigue al botón, y con cero nuevas no hay cartel
+
+Dos cosas de este mapa cambiaron por decisión del médico del 11/12:
+
+* **el renglón de «las repetidas se descartan»** (TAREA 2.1 de P12) se **retira** cuando el primer
+  botón está apagado, o sea con `nN` en cero: con el botón muerto describe un gesto que el médico
+  no puede hacer. El `(0)` de la TAREA 2.3 y su título **no se tocaron**;
+* **el cartel con cero nuevas ya no sale por el camino automático** —sale una nota en el panel de
+  Configuración—, así que la escena de este mapa con cero nuevas se alcanza sólo por **«Ver lo que
+  espera»**, que es el camino forzado. **TC-1020 sigue en verde sin tocar**, justamente porque usa
+  ese camino.
+
+El detalle en **`docs/mapa/l35-nota-burbuja-pospuesta.md`** (11,6 KB) §§ 1 a 3. Acá sólo el
+puntero: este mapa se midió **antes** de escribirlo, 16,4 KB.

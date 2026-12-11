@@ -24306,3 +24306,172 @@ muestran el mensaje traducido—. Es una tanda propia, con su propia batería.
 
 Hoy no hace daño: el ayudante llama a `_clnkBorrarToken()` igual, que es idempotente, así que no
 depende de ese efecto de borde. Lo que queda es **dos dueños del mismo borrado**.
+
+---
+
+## Lote 35 (2026-12-11) — la nota de «ninguna nueva» y la burbuja del aviso pospuesto
+
+Las dos piezas que el médico pidió el 11/12 —el punto **(b)** y la **pieza 1** del punto **(d)**
+de la investigación de la llegada de CeiboLink—, con **(a)** y **(c)** expresamente fuera de
+alcance. El mapa de lo construido, en `docs/mapa/l35-nota-burbuja-pospuesta.md`.
+
+### L35-a · ⚠️ EL TEXTO LITERAL DE LOS PUNTOS (a) Y (c) NO ESTÁ EN NINGÚN ARCHIVO DE ESTE REPOSITORIO
+
+**Y hay que decirlo antes que nada, porque de eso depende lo que L35-g declara.** La orden del
+11/12 nombra cuatro puntos —(a), (b), (c) y (d)— y cuatro casos de prueba «3, 5, 6 y 7» que
+salieron de una investigación de la sesión **anterior**. Buscados uno por uno: no están en
+`docs/PENDIENTES.md` —que terminaba en **L34-e**—, ni en `CEIBO_SESSION.md`, ni en
+`docs/REGISTRO_TANDAS.md`, ni en `CLAUDE.md`, ni en ningún `docs/**`. Esa investigación vivió en la
+conversación y no se volcó a disco.
+
+**Qué se hizo con eso, y es lo único honesto que se podía hacer:**
+
+* **(b) y (d) pieza 1 se midieron de nuevo en el código**, que es lo que esta casa manda igual
+  («medir antes de tocar»), y la orden los describe con suficiente precisión para construirlos sin
+  adivinar nada: el reparto en cero nuevas, la nota en el panel, el renglón que se retira con el
+  botón apagado, y el aviso bloqueado que levanta la burbuja y vuelve al liberarse;
+* **los cuatro casos** se numeraron **TC-1185 a TC-1188**, uno por conducta nueva, y **no se
+  reconstruyó** la numeración «3, 5, 6, 7» de la lista original: no hay forma de saber qué decía
+  cada uno de esos números;
+* **(a) y (c) NO se inventaron.** Lo que L35-g declara es el **problema estructural medido** que
+  una ruta «tomar» del puente vendría a resolver, que es de lo que esos dos puntos tienen que
+  haber hablado — pero **el enunciado exacto lo tiene que reponer Maicol**.
+
+### L35-b · (b) HECHO · Con cero nuevas el cartel no se abre, y el renglón sigue al botón
+
+Las dos mitades del punto (b), con su medición en `docs/mapa/l35-nota-burbuja-pospuesta.md` §§ 1 a
+3 y sus casos **TC-1185** y **TC-1186**.
+
+⚠️ **ESTO REVIERTE, PARA EL CAMINO AUTOMÁTICO, LA DECISIÓN «13-B (1a)» DE P13-B.** Esa tanda hizo
+que el cartel saliera **aunque no hubiera ninguna nueva**, con este argumento escrito en el código:
+«"Ya la avisé una vez" no es "no acaba de llegar": el ecógrafo mandó algo y el médico tiene que
+enterarse, **aunque la respuesta sea que no hay ninguna nueva**». La decisión del 11/12 mantiene esa
+mitad —el médico **se entera**— y cambia **por dónde**: en el panel y no tapándole la pantalla.
+El filtro de `clnkRevisarImagenes` **no se tocó**: el grupo sigue pasando por `g.nAhora > 0`, se
+sigue marcando en `_clnkAvisadas` y lo único que cambia es qué se hace con él.
+
+⚠️ **Y TC-1028 (P13-B) SIGUE EN VERDE CON EL TÍTULO ENGAÑOSO.** Su nombre dice «el cartel sale
+cuando llegan SOLO repetidas», que desde este lote ya no vale para el camino automático. **No se
+tocó, y es a propósito**: lo que ese caso mide es `_clnkAvisoTexto` —el texto, que sigue siendo el
+correcto, y que es lo que el camino forzado publica— y no la salida del cartel. Si alguna vez se
+reescribe su título, el que corresponde es «el TEXTO del cartel cuenta las de ahora con 0 nuevas».
+
+### L35-c · (d) pieza 1 HECHA · La burbuja del aviso pospuesto, con su imprecisión declarada
+
+El mapa, en `docs/mapa/l35-nota-burbuja-pospuesta.md` §§ 4 a 7; los casos, **TC-1187** y
+**TC-1188**.
+
+**La imprecisión conocida, y por qué se eligió:** el número de la burbuja sale de
+`imagenes_pendientes`, que es el que el panel ya publica y viene en el `/v1/estado` del mismo turno
+—**sin token y sin un pedido nuevo**—. Ese número suma **todos** los equipos autorizados, y el
+cartel ofrece **un grupo por vez**: con dos equipos esperando, la burbuja puede prometer más de lo
+que el cartel va a ofrecer. Afinarlo exige `GET /v1/imagenes`, que lleva token y recorre el almacén
+del conector: mientras el bloqueante esté abierto serían **quince pedidos por minuto** por un
+número que el médico no puede ver. **Si Maicol prefiere el número exacto, el cambio es una línea**
+y el costo es ese.
+
+### L35-d · (d) · EL CARTEL DE LA **TANDA** BLOQUEADO SIGUE CALLADO — fuera del alcance de la orden
+
+`clnkTandaCartel` tiene su propia guarda —`if (clnkAvisoHayOtraPregunta()) return false;`— y
+**devuelve en silencio**, igual que el aviso antes de este lote. O sea que con el visor abierto
+mientras una tanda está **llegando**, el médico tampoco ve nada hasta que cierre el visor.
+
+**No se hizo**, y la orden del 11/12 es explícita: la pieza 1 es el **aviso**. Y no es el mismo
+arreglo: la burbuja de una tanda abierta va con `cerrada: false` —«están llegando…», sin latido— y
+entra en la rama de `_clnkSondear` que hoy devuelve **antes** de llegar a las imágenes, así que
+cablearla ahí exige decidir qué pasa cuando la tanda cierra con una burbuja pospuesta puesta.
+**Tanda propia.** Lo que hace que esto no sea grave: cuando la tanda cierra, el camino es el del
+aviso, que desde este lote **sí** avisa.
+
+### L35-e · (d) · EL AVISO BLOQUEADO POR OTRO CARTEL DE CeiboLink TAMBIÉN SIGUE CALLADO
+
+`clnkRevisarImagenes` tiene dos guardas de superposición, y este lote cableó **una**:
+
+* `if (!_clnkAvisoAbierto && clnkAvisoHayOtraPregunta()) return false;` → **cableada**: levanta la
+  burbuja (y la decisión vive en `_clnkSondear`, que es quien sabe el número);
+* `if (_clnkAvisoAbierto && !_clnkAvisoGrupo && !forzar) return false;` → **sigue callada**: es el
+  caso de un cartel **propio de CeiboLink** en pantalla que no es el de imágenes —el de un equipo
+  nuevo, el de «no hay nada esperando», el resumen de lo adjuntado—.
+
+No está en la lista de bloqueantes y por eso la orden no lo cubre. Es menos grave: ahí el médico
+**está mirando un cartel de CeiboLink**, no una imagen. Pero es la misma familia, y si se cablea,
+la burbuja se levantaría detrás de un cartel abierto — hay que decidir si eso se ve o molesta.
+
+### L35-f · (d) · UNA TANDA NUEVA PISA LA MARCA DE LA BURBUJA POSPUESTA
+
+`clnkBurbuja` **reemplaza** `_clnkBur` por un objeto nuevo, así que la rama de la tanda de
+`_clnkSondear` —`clnkBurbuja(T.n, false)`— le saca la marca `pospuesta`. Escenario: el visor
+abierto, la burbuja pospuesta puesta, y entra una **tanda nueva** → la burbuja pasa a ser de tanda
+y, cuando esa tanda cierre, queda `cerrada: true` **sin** marca: el cartel ya no entra solo y hace
+falta el clic del médico.
+
+**No es una regresión** —antes de este lote no habría ninguna burbuja y el médico no vería nada— y
+**preservar la marca ahí sería peor**: haría que la burbuja de una tanda reabriera el cartel sola,
+que es exactamente lo que «no se reabre sola» prohíbe. Queda declarado como filo conocido.
+
+### L35-g · (a) y (c) · PARA LA VERSIÓN DEL PUENTE CON LA RUTA «TOMAR» — el análisis
+
+**Por decisión expresa del 11/12 no se hicieron.** Lo que sigue es el problema **medido** en el
+código de hoy, que es lo que una ruta «tomar» —reclamar una imagen para un cliente, en un diseño de
+varios clientes— vendría a resolver. ⚠️ **El enunciado literal de (a) y de (c) lo tiene que reponer
+Maicol**: ver **L35-a**.
+
+**1 · La memoria de «esto ya lo tenías» es POR NAVEGADOR, y el puente no la conoce.** El registro
+es `ett_clnk_vistas`, en `localStorage`, con el **id del puente** y el destino donde quedó. O sea
+que con dos clientes —el de la consulta y el de la casa, o dos navegadores de la misma máquina— lo
+que el primero adjuntó sigue siendo **nuevo** para el segundo, porque el reparto de
+`_clnkRepartir` se calcula contra una lista local. El puente no tiene manera de saberlo: su
+contrato publica `imagenes` y nada más.
+
+**2 · Y lo que un cliente borra del puente desaparece para TODOS.** Hoy «Descartar» y «Agregar sólo
+las nuevas» llaman a `_clnkBorrarEnPuente`, que es un borrado **global**: el segundo cliente pierde
+la imagen sin haberla visto nunca. Es la otra cara del mismo problema, y es la que hace que esto
+**no** se pueda arreglar del lado de EcoSmart: sincronizar `ett_clnk_vistas` entre clientes no
+alcanza, porque el que decide qué se borra sigue siendo cualquiera.
+
+**3 · Qué cambiaría una ruta «tomar».** Si el puente supiera **quién** tomó cada imagen —el mismo
+token de vinculación que ya identifica a cada navegador—, la lista podría venir marcada y las dos
+cosas se resolverían en el borde: el reparto dejaría de depender de una lista local, y «descartar»
+podría ser «descartar **para mí**» sin tocar lo del otro cliente. **Lo que EcoSmart tendría que
+cambiar, medido**: `_clnkRepartir` pasaría a leer la marca de la lista en vez de `_clnkVistaDe`
+—que queda como respaldo contra un puente viejo, igual que el bloque J—, `_clnkBorrarEnPuente`
+pasaría a la ruta nueva, y `CLNK_VISTA_TXT` necesitaría un destino más para «lo tomó otra
+computadora». Nada de eso se puede empezar sin el contrato.
+
+**4 · Lo que este lote dejó listo para ese día:** el reparto tiene **un solo dueño**
+(`_clnkRepartir`) y el panel, el cartel, la vista previa y la nota nueva salen **todos** de él. El
+día que la marca venga del puente, se cambia una función.
+
+### L35-h · El clic en la burbuja con un bloqueante puesto decía una mentira — CERRADO acá
+
+Preexistente y de **las dos** burbujas, encontrado al cablear la pospuesta: `clnkBurbujaAbrir`
+llamaba a `clnkRevisarImagenes(true)`, que con una pregunta en pantalla devuelve `false`, y el
+toast decía **«CeiboLink ya no tiene esas imágenes esperando»** — falso, y con la burbuja ya
+apagada, o sea que el médico perdía la única puerta a sus archivos. Hoy repone la burbuja y dice lo
+que `clnkVerLoQueEspera` ya dice en ese caso. Lo mide **TC-1188 (C1 a C3)**.
+
+### L35-i · Lo que la nota NO hace, y es una decisión
+
+Con cero nuevas **no se levanta la burbuja ni se escribe un toast**: no hay ninguna decisión
+esperando, y la burbuja es la señal de «hay algo que decidir». El precio es que el médico que
+trabaja con Configuración cerrada **se entera recién cuando abre el panel** — que es lo que la
+orden pide con todas las letras («nota chica en el panel de Configuración»). Si alguna vez se
+quiere una señal más visible sin tapar la pantalla, el toast de `_clnkBurPospuesta` es el molde.
+
+### L35-j · LA NOTA SOBREVIVE A DESVINCULAR EL NAVEGADOR — encontrado leyendo mi propio diff
+
+`clnkRender` llama a `_clnkNotaEscribir()` **sin condición**, así que la nota se repinta también
+con el navegador ya **desvinculado**: el panel esconde los tres plegables y la fila de «Ver lo que
+espera» —`clnkDesvincular` y `_clnkEsconderDependientes` se ocupan— y el renglón de «Llegaron 4 del
+equipo Vinno… ninguna nueva» **se queda**. El `if (!on)` de `clnkRender` sí la limpia, pero eso es
+el módulo APAGADO, que es otra cosa.
+
+**No se tocó en este lote y es una decisión de método, no un olvido**: el defecto se encontró
+**con el barrido de mutaciones ya corriendo sobre este mismo árbol**, y cambiar `index.html` ahí
+invalida el guardián de md5 que existe justamente para eso — es la trampa que el lote 34 declaró
+haber pagado. El arreglo es una línea en `clnkDesvincular` —`_clnkNotaBorrar()`, al lado de lo que
+ya limpia— o una condición en `clnkRender`.
+
+**Lo que hace que no sea grave:** la frase sigue siendo **verdadera** —esas imágenes llegaron y
+ninguna era nueva— y no promete ninguna acción; lo único que queda raro es que hable de un equipo
+en un panel que ya no está vinculado a nada.
