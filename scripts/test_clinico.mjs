@@ -182958,6 +182958,583 @@ caso('TC-1184', 'Lote 33 (CAMBIOS 1 y 3), la cobertura que faltaba: con el puent
   })();
 `);
 
+/* ══ LOTE 35 · TC-1185 a TC-1188 (2026-12-11) ═══════════════════════════════════════════
+   Los cuatro casos de la tanda: la nota de «ninguna nueva» en vez del cartel (b), el renglon
+   que se retira con el boton apagado (b), la burbuja del aviso pospuesto (d pieza 1) y el
+   cartel que entra solo al liberarse el bloqueante (d pieza 1).
+   ⚠️ NINGUNO USA UNA EXPRESION REGULAR CON BARRA INVERTIDA: el cuerpo de un caso es un template
+   literal y la barra no sobrevive --el patron llega como una letra suelta--, que es la trampa
+   que P12 y P13 pagaron. Todo va con indexOf.
+   ⚠️ Y NINGUN CUERPO LLEVA UN ACENTO GRAVE, ni dentro de un comentario mio: cierra el template
+   literal y el archivo deja de parsear decenas de lineas ANTES del culpable. El insertador los
+   cuenta y corre node --check sobre una copia antes de escribir.
+   ⚠️ NINGUNO DEJA ESTADO EN MEMORIA: la bateria corre los mil casos en UNA sola pagina, asi que
+   la lista de avisadas, la de lo que el puente tenia, la tanda, la burbuja y la nota se vacian
+   al entrar Y en el finally. Es la leccion del pestillo del corte del lote 34. */
+
+caso('TC-1185', 'Lote 35 (b): con el reparto en CERO nuevas el cartel NO se abre -no hay nada que decidir y taparle la pantalla al medico es el defecto que reporto- y lo que llego se dice en una nota del panel de Configuracion, que es un ESTADO y sobrevive al repintado; con UNA sola nueva el cartel SI sale y la nota se va', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const F = window.__CLNK_FAKE;
+    if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, 'no hay __CLNK_FAKE.base']] };
+    /* La guarda pide SOLO el reparto de P9, que existe en los DOS arboles: asi, contra el arbol
+       anterior, este caso cae por una CONDICION MEDIDA -el cartel se abre y la nota no esta- y
+       no por «este arbol es viejo», que no discrimina nada. */
+    if (typeof window._clnkRepartir !== 'function' || typeof window._clnkVistasMarcar !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae el reparto de P9', false, 'falta _clnkRepartir']] };
+    const modoOrig = localStorage.getItem('ett_view_mode');
+    const onOrig = localStorage.getItem('ett_ceibolink_on');
+    const tkOrig = localStorage.getItem('ett_ceibolink_token');
+    const vistasOrig = localStorage.getItem('ett_clnk_vistas');
+    const baseOrig = window.__clnkBaseTest;
+    const toastOrig = window.toast;
+    let toasts = [];
+    window.toast = m => { toasts.push(String(m)); };
+    try {
+      const ctl = o => fetch(F.base + '/_control', { method:'POST',
+        headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(o) }).then(r => r.json());
+      const vinc = (await __t.ec5Vincular(F)) === true;
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso por el flujo real', vinc, '']);
+      if (!vinc) return { extra: ex };
+      /* Nueve minutos atras: con la ultima llegada reciente la tanda del puente esta ABIERTA y
+         el turno sale por el cartel de la tanda, que es otro camino. Es la nota que las escenas
+         del conector falso ya dejan escrita. */
+      const t0 = Date.now() - 9 * 60000;
+      const iso = ms => new Date(ms).toISOString();
+      const EQ = { id:'eq_l35a', estado:'autorizado', aet:'VINNO5', ip:'169.254.11.9',
+                   nombre_para_mostrar:'VINNO 5', apodo:'Vinno', imagenes:4, ultimo_envio: iso(t0) };
+      const im = (id, dt) => ({ id:id, equipo:'eq_l35a', recibida: iso(t0 + dt), bytes:570,
+                                tipo:'imagen', modalidad:'US', vista:null, origen:'dicom',
+                                formato:'dicom', se_puede_ver:true });
+      const nodo = () => document.getElementById('cfg-clnk-llego');
+      const nota = () => { const n = nodo(); return n ? String(n.textContent || '') : '(sin nodo)'; };
+      const notaSeVe = () => { const n = nodo(); return !!n && String(n.style.display || '') !== 'none'; };
+      const cartelAbierto = () => { const o = document.getElementById('clnkav-ov');
+        return !!window._clnkAvisoAbierto && !!o && String(o.style.display || '') === 'flex'; };
+      const burbujaSeVe = () => { const b = document.getElementById('clnk-burbuja');
+        return !!b && String(b.style.display || '') !== 'none'; };
+      const sembrar = o => {
+        try { localStorage.setItem('ett_clnk_vistas', JSON.stringify(o)); } catch (e) {}
+        try { window._clnkVistas = null; } catch (e) {}
+        try { if (window._clnkAvisadas)
+          Object.keys(_clnkAvisadas).forEach(k => { delete _clnkAvisadas[k]; }); } catch (e) {}
+        try { window._clnkEnPuente = Object.create(null); } catch (e) {}
+        try { window._clnkTanda = null; window._clnkTandaCerradaPorMedico = false; } catch (e) {}
+        try { clnkAvisoCerrar(); } catch (e) {}
+        try { clnkBurbujaOcultar(); } catch (e) {}
+        try { if (window._clnkNotaBorrar) _clnkNotaBorrar(); } catch (e) {}
+      };
+
+      /* ====== (A) LLEGAN CUATRO Y LAS CUATRO YA ESTABAN ================================= */
+      const T = Date.now();
+      sembrar({ img_l35a1:{ d:'guardado', t:T }, img_l35a2:{ d:'guardado', t:T },
+                img_l35a3:{ d:'guardado', t:T }, img_l35a4:{ d:'guardado', t:T } });
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('img_l35a1',0), im('img_l35a2',7000),
+                  im('img_l35a3',14000), im('img_l35a4',21000)] });
+      showTab('informe');
+      await esp(340);
+      ex.push(['DENOMINADOR: Configuracion quedo FUERA de la vista, que es como trabaja el medico',
+        clnkPanelALaVista() === false, 'aLaVista=' + clnkPanelALaVista()]);
+      const rep = _clnkRepartir({ ids:['img_l35a1','img_l35a2','img_l35a3','img_l35a4'] });
+      ex.push(['DENOMINADOR: el reparto da CERO nuevas y CUATRO repetidas',
+        rep.idsNuevos.length === 0 && rep.nYaEstaban === 4,
+        'nuevas=' + rep.idsNuevos.length + ' repes=' + rep.nYaEstaban]);
+      toasts = [];
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(700);
+      ex.push(['(A1) el cartel NO se abrio: con cero nuevas no hay nada que decidir',
+        cartelAbierto() === false, 'abierto=' + cartelAbierto()]);
+      const nA = nota();
+      ex.push(['(A2) la nota del panel dice cuantas llegaron, de que equipo y que ninguna es nueva',
+        nA.indexOf('Llegaron 4') > -1 && nA.indexOf('Vinno') > -1 && nA.indexOf('ninguna nueva') > -1, nA]);
+      ex.push(['(A3) y dice DONDE estaban, con el mismo texto que usa el cartel',
+        nA.indexOf('ya las ten') > -1, nA]);
+      ex.push(['(A4) y lleva la hora, para que la nota envejezca',
+        nA.indexOf('a las ') > -1 || nA.indexOf('ayer') > -1, nA]);
+      ex.push(['(A5) el renglon se VE', notaSeVe() === true, 'display=' + (nodo() ? nodo().style.display : 'sin nodo')]);
+      ex.push(['(A6) NO levanta la burbuja: no hay ninguna decision esperando', burbujaSeVe() === false, '']);
+      ex.push(['(A7) y NO escribe ningun toast', toasts.length === 0, JSON.stringify(toasts)]);
+      ex.push(['(A8) y el grupo NO queda colgado: con _clnkAvisoGrupo puesto y el cartel cerrado, el proximo sondeo creeria que hay un aviso que ACTUALIZAR y el medico no veria ningun aviso nuevo en toda la sesion',
+        window._clnkAvisoGrupo === null, 'grupo=' + (window._clnkAvisoGrupo ? 'puesto' : 'null')]);
+      ex.push(['(A9) y las cuatro quedan marcadas como avisadas, para que el turno siguiente no vuelva a entrar cada cuatro segundos',
+        !!(window._clnkAvisadas && _clnkAvisadas.img_l35a1 && _clnkAvisadas.img_l35a4), '']);
+
+      /* ====== (B) ES UN ESTADO Y NO UNA ESCRITURA ======================================= */
+      try { const n = nodo(); if (n) { n.textContent = ''; n.style.display = 'none'; } } catch (e) {}
+      try { _clnkVmsgLimpiar(); } catch (e) {}
+      try { clnkRender(); } catch (e) {}
+      await esp(220);
+      ex.push(['(B1) el repintado del panel la REPONE: el reparto corre con Configuracion cerrada, asi que escribirla una sola vez no alcanza -el medico no la esta mirando-',
+        nota().indexOf('ninguna nueva') > -1 && notaSeVe() === true, nota()]);
+
+      /* ====== (C CONTROL NEGATIVO) CON UNA SOLA NUEVA, EL CARTEL SI SALE ================ */
+      sembrar({ img_l35b1:{ d:'guardado', t:T }, img_l35b2:{ d:'guardado', t:T },
+                img_l35b3:{ d:'guardado', t:T } });
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('img_l35b1',0), im('img_l35b2',7000),
+                  im('img_l35b3',14000), im('img_l35b4',21000)] });
+      await esp(260);
+      const rep2 = _clnkRepartir({ ids:['img_l35b1','img_l35b2','img_l35b3','img_l35b4'] });
+      ex.push(['DENOMINADOR del control: el reparto de esta escena da UNA nueva y TRES repetidas',
+        rep2.idsNuevos.length === 1 && rep2.nYaEstaban === 3,
+        'nuevas=' + rep2.idsNuevos.length + ' repes=' + rep2.nYaEstaban]);
+      toasts = [];
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(800);
+      ex.push(['(C1 CONTROL) con UNA nueva entre cuatro, el cartel SI se abre', cartelAbierto() === true,
+        'abierto=' + cartelAbierto() + ' grupo=' + (window._clnkAvisoGrupo ? 'puesto' : 'null')]);
+      ex.push(['(C2 CONTROL) y la nota del panel se va: lo que decia ya lo esta diciendo el cartel',
+        nota() === '' && notaSeVe() === false, nota()]);
+      return { extra: ex };
+    } catch (e) {
+      ex.push(['sin excepciones', false, String((e && e.message) || e)]);
+      return { extra: ex };
+    } finally {
+      window.toast = toastOrig;
+      try { clnkAvisoCerrar(); } catch (e) {}
+      try { clnkBurbujaOcultar(); } catch (e) {}
+      try { if (window._clnkNotaBorrar) _clnkNotaBorrar(); } catch (e) {}
+      try { if (window._clnkAvisadas)
+        Object.keys(_clnkAvisadas).forEach(k => { delete _clnkAvisadas[k]; }); } catch (e) {}
+      try { window._clnkEnPuente = Object.create(null); } catch (e) {}
+      try { window._clnkTanda = null; window._clnkTandaCerradaPorMedico = false; } catch (e) {}
+      try { await fetch(F.base + '/_control', { method:'POST',
+        headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ reset:true }) }); } catch (e) {}
+      window.__clnkBaseTest = baseOrig;
+      try { if (tkOrig === null) localStorage.removeItem('ett_ceibolink_token');
+            else localStorage.setItem('ett_ceibolink_token', tkOrig); } catch (e) {}
+      try { if (onOrig === null) localStorage.removeItem('ett_ceibolink_on');
+            else localStorage.setItem('ett_ceibolink_on', onOrig); } catch (e) {}
+      try { if (vistasOrig === null) localStorage.removeItem('ett_clnk_vistas');
+            else localStorage.setItem('ett_clnk_vistas', vistasOrig); } catch (e) {}
+      try { window._clnkVistas = null; } catch (e) {}
+      try { if (modoOrig === null) localStorage.removeItem('ett_view_mode');
+            else localStorage.setItem('ett_view_mode', modoOrig); } catch (e) {}
+      try { applyViewMode(); } catch (e) {}
+      try { clnkToggle(false); } catch (e) {}
+      try { showTab('informe'); } catch (e) {}
+    }
+  })();
+`);
+
+caso('TC-1186', 'Lote 35 (b): el renglon de que «las repetidas se descartan» se RETIRA cuando el primer boton esta apagado -con cero nuevas describe un gesto que el medico no puede hacer-, y con una nueva, que es cuando el boton se puede apretar, el renglon SIGUE estando con su numero', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const F = window.__CLNK_FAKE;
+    if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, 'no hay __CLNK_FAKE.base']] };
+    if (typeof window._clnkPreguntarQue !== 'function' || typeof window._clnkVistasMarcar !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae las tres opciones de P9', false, 'falta _clnkPreguntarQue']] };
+    const modoOrig = localStorage.getItem('ett_view_mode');
+    const onOrig = localStorage.getItem('ett_ceibolink_on');
+    const tkOrig = localStorage.getItem('ett_ceibolink_token');
+    const vistasOrig = localStorage.getItem('ett_clnk_vistas');
+    const baseOrig = window.__clnkBaseTest;
+    const toastOrig = window.toast;
+    window.toast = () => {};
+    try {
+      const ctl = o => fetch(F.base + '/_control', { method:'POST',
+        headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(o) }).then(r => r.json());
+      const vinc = (await __t.ec5Vincular(F)) === true;
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso por el flujo real', vinc, '']);
+      if (!vinc) return { extra: ex };
+      const t0 = Date.now() - 9 * 60000;
+      const iso = ms => new Date(ms).toISOString();
+      const EQ = { id:'eq_l35c', estado:'autorizado', aet:'VINNO5', ip:'169.254.11.9',
+                   nombre_para_mostrar:'VINNO 5', apodo:'Vinno', imagenes:4, ultimo_envio: iso(t0) };
+      const im = (id, dt) => ({ id:id, equipo:'eq_l35c', recibida: iso(t0 + dt), bytes:570,
+                                tipo:'imagen', modalidad:'US', vista:null, origen:'dicom',
+                                formato:'dicom', se_puede_ver:true });
+      const cuerpo = () => { const c = document.getElementById('clnkav-cuerpo');
+        return c ? String(c.textContent || '') : '(sin nodo)'; };
+      const b1 = () => document.getElementById('clnkav-b1');
+      const cartelAbierto = () => { const o = document.getElementById('clnkav-ov');
+        return !!window._clnkAvisoAbierto && !!o && String(o.style.display || '') === 'flex'; };
+      const sembrar = o => {
+        try { localStorage.setItem('ett_clnk_vistas', JSON.stringify(o)); } catch (e) {}
+        try { window._clnkVistas = null; } catch (e) {}
+        try { if (window._clnkAvisadas)
+          Object.keys(_clnkAvisadas).forEach(k => { delete _clnkAvisadas[k]; }); } catch (e) {}
+        try { window._clnkEnPuente = Object.create(null); } catch (e) {}
+        try { window._clnkTanda = null; window._clnkTandaCerradaPorMedico = false; } catch (e) {}
+        try { clnkAvisoCerrar(); } catch (e) {}
+        try { clnkBurbujaOcultar(); } catch (e) {}
+      };
+      const T = Date.now();
+
+      /* ====== (A) CERO NUEVAS, POR EL CAMINO FORZADO ====================================
+         Es el unico que abre este cartel con el boton apagado: el medico apretando «Ver lo que
+         espera», que ignora la lista de avisadas a proposito. Por el camino automatico, desde este
+         lote, no se abre ninguno. */
+      sembrar({ img_l35c1:{ d:'guardado', t:T }, img_l35c2:{ d:'guardado', t:T },
+                img_l35c3:{ d:'guardado', t:T }, img_l35c4:{ d:'guardado', t:T } });
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('img_l35c1',0), im('img_l35c2',7000),
+                  im('img_l35c3',14000), im('img_l35c4',21000)] });
+      await esp(280);
+      try { await clnkRevisarImagenes(true); } catch (e) {}
+      await esp(700);
+      ex.push(['DENOMINADOR: el cartel de las tres opciones se abrio', cartelAbierto() === true,
+        'abierto=' + cartelAbierto()]);
+      const r1 = b1() ? String(b1().textContent || '') : '(no hay)';
+      ex.push(['DENOMINADOR: el primer boton dice (0) y esta APAGADO, que es la condicion entera',
+        r1.indexOf('(0)') > -1 && !!b1() && b1().disabled === true, r1 + ' disabled=' + (b1() ? b1().disabled : '?')]);
+      const cA = cuerpo();
+      ex.push(['(A1) el renglon de que las repetidas se descartan NO esta: con el boton apagado es una promesa sobre un gesto que el medico no puede hacer',
+        cA.indexOf('se descarta') < 0, cA]);
+      ex.push(['(A2) y el cuerpo sigue diciendo el equipo y la hora, que es lo que SI corresponde -no se vacio el renglon entero-',
+        cA.indexOf('Del equipo') > -1 && cA.indexOf('Vinno') > -1, cA]);
+
+      /* ====== (B CONTROL NEGATIVO) CON UNA NUEVA, EL RENGLON SIGUE ====================== */
+      sembrar({ img_l35d1:{ d:'guardado', t:T }, img_l35d2:{ d:'guardado', t:T },
+                img_l35d3:{ d:'guardado', t:T } });
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('img_l35d1',0), im('img_l35d2',7000),
+                  im('img_l35d3',14000), im('img_l35d4',21000)] });
+      await esp(280);
+      try { await clnkRevisarImagenes(true); } catch (e) {}
+      await esp(700);
+      const r2 = b1() ? String(b1().textContent || '') : '(no hay)';
+      ex.push(['DENOMINADOR del control: el cartel se abrio y el primer boton dice (1) y NO esta apagado',
+        cartelAbierto() === true && r2.indexOf('(1)') > -1 && !!b1() && b1().disabled === false,
+        r2 + ' disabled=' + (b1() ? b1().disabled : '?')]);
+      const cB = cuerpo();
+      ex.push(['(B1 CONTROL) el renglon SI esta, con el numero de repetidas',
+        cB.indexOf('se descartan') > -1 && cB.indexOf('3 repetidas') > -1, cB]);
+      ex.push(['(B2 CONTROL) y nombra el gesto que lo dispara', cB.indexOf('lo nuevas') > -1 || cB.indexOf('las nuevas') > -1, cB]);
+      return { extra: ex };
+    } catch (e) {
+      ex.push(['sin excepciones', false, String((e && e.message) || e)]);
+      return { extra: ex };
+    } finally {
+      window.toast = toastOrig;
+      try { clnkAvisoCerrar(); } catch (e) {}
+      try { clnkBurbujaOcultar(); } catch (e) {}
+      try { if (window._clnkNotaBorrar) _clnkNotaBorrar(); } catch (e) {}
+      try { if (window._clnkAvisadas)
+        Object.keys(_clnkAvisadas).forEach(k => { delete _clnkAvisadas[k]; }); } catch (e) {}
+      try { window._clnkEnPuente = Object.create(null); } catch (e) {}
+      try { window._clnkTanda = null; window._clnkTandaCerradaPorMedico = false; } catch (e) {}
+      try { await fetch(F.base + '/_control', { method:'POST',
+        headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ reset:true }) }); } catch (e) {}
+      window.__clnkBaseTest = baseOrig;
+      try { if (tkOrig === null) localStorage.removeItem('ett_ceibolink_token');
+            else localStorage.setItem('ett_ceibolink_token', tkOrig); } catch (e) {}
+      try { if (onOrig === null) localStorage.removeItem('ett_ceibolink_on');
+            else localStorage.setItem('ett_ceibolink_on', onOrig); } catch (e) {}
+      try { if (vistasOrig === null) localStorage.removeItem('ett_clnk_vistas');
+            else localStorage.setItem('ett_clnk_vistas', vistasOrig); } catch (e) {}
+      try { window._clnkVistas = null; } catch (e) {}
+      try { if (modoOrig === null) localStorage.removeItem('ett_view_mode');
+            else localStorage.setItem('ett_view_mode', modoOrig); } catch (e) {}
+      try { applyViewMode(); } catch (e) {}
+      try { clnkToggle(false); } catch (e) {}
+      try { showTab('informe'); } catch (e) {}
+    }
+  })();
+`);
+
+caso('TC-1187', 'Lote 35 (d pieza 1): con el VISOR abierto -el bloqueante que el medico reporto- el aviso deja de postergarse EN SILENCIO y levanta la burbuja del rincon, marcada como POSPUESTA y sin gastar un pedido con token para saber el numero; sin bloqueante, el mismo envio abre el cartel y no hay ninguna burbuja; y la lista de bloqueantes no se toco', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const F = window.__CLNK_FAKE;
+    if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, 'no hay __CLNK_FAKE.base']] };
+    if (typeof window.clnkAvisoHayOtraPregunta !== 'function' || typeof window.clnkBurbuja !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae la burbuja y el predicado de bloqueantes', false, 'faltan ayudantes']] };
+    const modoOrig = localStorage.getItem('ett_view_mode');
+    const onOrig = localStorage.getItem('ett_ceibolink_on');
+    const tkOrig = localStorage.getItem('ett_ceibolink_token');
+    const vistasOrig = localStorage.getItem('ett_clnk_vistas');
+    const baseOrig = window.__clnkBaseTest;
+    const toastOrig = window.toast;
+    const fetchOrig = window.fetch;
+    let conToken = 0;
+    window.toast = () => {};
+    try {
+      const ctl = o => fetchOrig.call(window, F.base + '/_control', { method:'POST',
+        headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(o) }).then(r => r.json());
+      const vinc = (await __t.ec5Vincular(F)) === true;
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso por el flujo real', vinc, '']);
+      if (!vinc) return { extra: ex };
+      const t0 = Date.now() - 9 * 60000;
+      const iso = ms => new Date(ms).toISOString();
+      const EQ = { id:'eq_l35e', estado:'autorizado', aet:'VINNO5', ip:'169.254.11.9',
+                   nombre_para_mostrar:'VINNO 5', apodo:'Vinno', imagenes:2, ultimo_envio: iso(t0) };
+      const im = (id, dt) => ({ id:id, equipo:'eq_l35e', recibida: iso(t0 + dt), bytes:570,
+                                tipo:'imagen', modalidad:'US', vista:null, origen:'dicom',
+                                formato:'dicom', se_puede_ver:true });
+      const cartelAbierto = () => { const o = document.getElementById('clnkav-ov');
+        return !!window._clnkAvisoAbierto && !!o && String(o.style.display || '') === 'flex'; };
+      const bur = () => document.getElementById('clnk-burbuja');
+      const burSeVe = () => { const b = bur(); return !!b && String(b.style.display || '') !== 'none'; };
+      const burTxt = () => { const b = bur(); return b ? String(b.textContent || '') : '(sin nodo)'; };
+      const limpiar = () => {
+        try { if (window._clnkAvisadas)
+          Object.keys(_clnkAvisadas).forEach(k => { delete _clnkAvisadas[k]; }); } catch (e) {}
+        try { window._clnkEnPuente = Object.create(null); } catch (e) {}
+        try { window._clnkTanda = null; window._clnkTandaCerradaPorMedico = false; } catch (e) {}
+        try { clnkAvisoCerrar(); } catch (e) {}
+        try { clnkBurbujaOcultar(); } catch (e) {}
+      };
+      /* Nada sembrado en el registro de vistas: las dos son NUEVAS, asi que el cartel es lo que
+         corresponde y lo unico que decide si sale es el bloqueante. */
+      try { localStorage.setItem('ett_clnk_vistas', JSON.stringify({})); } catch (e) {}
+      try { window._clnkVistas = null; } catch (e) {}
+      showTab('informe');
+      await esp(300);
+
+      /* ====== (A CONTROL NEGATIVO) SIN BLOQUEANTE, EL CARTEL SALE ======================= */
+      limpiar();
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('img_l35e1',0), im('img_l35e2',9000)] });
+      await esp(260);
+      ex.push(['DENOMINADOR del control: no hay ningun bloqueante en pantalla',
+        clnkAvisoHayOtraPregunta() === '', 'bloqueante=' + clnkAvisoHayOtraPregunta()]);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(800);
+      ex.push(['(A1 CONTROL) sin bloqueante el cartel SI se abre', cartelAbierto() === true,
+        'abierto=' + cartelAbierto()]);
+      ex.push(['(A2 CONTROL) y NO hay ninguna burbuja: nada se pospuso', burSeVe() === false, burTxt()]);
+
+      /* ====== (B) EL VISOR ABIERTO, QUE ES EL BLOQUEANTE QUE EL MEDICO REPORTO =========== */
+      limpiar();
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('img_l35f1',0), im('img_l35f2',9000)] });
+      await esp(260);
+      const jpg = new Uint8Array([255,216,255,217]);
+      const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
+      const mk = n => ({ nombre:n, cuadros:2,
+        d:{ frags:[jpg,jpg], cols:600, filas:500, msCuadro:40, regiones:REG } });
+      try { _cineAbrir([mk('L35-visor')], 'bib'); } catch (e) {}
+      await esp(560);
+      ex.push(['DENOMINADOR: el visor quedo abierto y la app lo reconoce como bloqueante',
+        clnkAvisoHayOtraPregunta() === 'cine-ov', 'bloqueante=' + clnkAvisoHayOtraPregunta()]);
+      conToken = 0;
+      window.fetch = function (u, o) {
+        try { if (String(u).indexOf('/v1/imagenes') > -1) conToken++; } catch (e) {}
+        return fetchOrig.call(window, u, o);
+      };
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(700);
+      window.fetch = fetchOrig;
+      ex.push(['(B1) con el visor abierto el cartel NO se abre -eso no cambia: un aviso encima del visor le tapa la imagen que el medico esta midiendo',
+        cartelAbierto() === false, 'abierto=' + cartelAbierto()]);
+      ex.push(['(B2) pero YA NO SE POSTERGA EN SILENCIO: la burbuja del rincon se levanta',
+        burSeVe() === true, 'display=' + (bur() ? bur().style.display : 'sin nodo')]);
+      ex.push(['(B3) con el numero de lo que esta esperando', !!window._clnkBur && _clnkBur.n === 2,
+        'n=' + (window._clnkBur ? _clnkBur.n : 'sin estado')]);
+      ex.push(['(B4) y marcada como POSPUESTA, que es lo unico que la distingue de la que levanta el medico al cerrar el cartel',
+        !!window._clnkBur && _clnkBur.pospuesta === true,
+        'pospuesta=' + (window._clnkBur ? String(_clnkBur.pospuesta) : 'sin estado')]);
+      ex.push(['(B5) y dice que llegaron y que hay que tocar, con el texto que la burbuja ya tenia -ningun texto nuevo-',
+        burTxt().indexOf('Llegaron 2 archivos') > -1 && burTxt().indexOf('elegir') > -1, burTxt()]);
+      ex.push(['(B6) y late, que es la forma de «ya podes decidir»',
+        !!bur() && bur().classList.contains('clnk-late'), '']);
+      ex.push(['(B7) sin gastar un pedido con token para saber el numero: el /v1/estado del turno ya lo trajo, y mientras el bloqueante este abierto eso serian quince pedidos por minuto por algo que el medico no puede ver',
+        conToken === 0, 'pedidos a /v1/imagenes=' + conToken]);
+
+      /* ====== (D) Y SE VA SOLA SI LO QUE ESPERABA DEJO DE ESTAR =========================
+         El medico pudo descartarlo desde el panel mientras la pregunta seguia abierta: una
+         burbuja que promete archivos que ya no existen manda al medico a un cartel vacio. */
+      await ctl({ reset:true, equipos:[EQ], imagenes:[] });
+      await esp(300);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(600);
+      ex.push(['(D1) con el bloqueante todavia abierto pero ya nada esperando, la burbuja pospuesta se va sola',
+        burSeVe() === false && window._clnkBur === null,
+        'burbuja=' + burSeVe() + ' estado=' + (window._clnkBur ? 'puesto' : 'null') +
+        ' bloqueante=' + clnkAvisoHayOtraPregunta()]);
+
+      /* ====== (C) LA LISTA DE BLOQUEANTES NO SE TOCO ==================================== */
+      const L = window.CLNK_AV_BLOQUEANTES || [];
+      ex.push(['(C1) la lista de bloqueantes sigue con sus SEIS, el «guardas antes de cerrar?» y el visor incluidos: lo que cambio es que postergar deje de ser callado',
+        L.length === 6 && L.indexOf('cine-ov') > -1 && L.indexOf('modal-nuevo-estudio') > -1,
+        JSON.stringify(L)]);
+      return { extra: ex };
+    } catch (e) {
+      ex.push(['sin excepciones', false, String((e && e.message) || e)]);
+      return { extra: ex };
+    } finally {
+      window.fetch = fetchOrig;
+      window.toast = toastOrig;
+      try { cineCerrar(); } catch (e) {}
+      try { clnkAvisoCerrar(); } catch (e) {}
+      try { clnkBurbujaOcultar(); } catch (e) {}
+      try { if (window._clnkNotaBorrar) _clnkNotaBorrar(); } catch (e) {}
+      try { if (window._clnkAvisadas)
+        Object.keys(_clnkAvisadas).forEach(k => { delete _clnkAvisadas[k]; }); } catch (e) {}
+      try { window._clnkEnPuente = Object.create(null); } catch (e) {}
+      try { window._clnkTanda = null; window._clnkTandaCerradaPorMedico = false; } catch (e) {}
+      try { await fetchOrig.call(window, F.base + '/_control', { method:'POST',
+        headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ reset:true }) }); } catch (e) {}
+      window.__clnkBaseTest = baseOrig;
+      try { if (tkOrig === null) localStorage.removeItem('ett_ceibolink_token');
+            else localStorage.setItem('ett_ceibolink_token', tkOrig); } catch (e) {}
+      try { if (onOrig === null) localStorage.removeItem('ett_ceibolink_on');
+            else localStorage.setItem('ett_ceibolink_on', onOrig); } catch (e) {}
+      try { if (vistasOrig === null) localStorage.removeItem('ett_clnk_vistas');
+            else localStorage.setItem('ett_clnk_vistas', vistasOrig); } catch (e) {}
+      try { window._clnkVistas = null; } catch (e) {}
+      try { if (modoOrig === null) localStorage.removeItem('ett_view_mode');
+            else localStorage.setItem('ett_view_mode', modoOrig); } catch (e) {}
+      try { applyViewMode(); } catch (e) {}
+      try { clnkToggle(false); } catch (e) {}
+      try { showTab('informe'); } catch (e) {}
+    }
+  })();
+`);
+
+caso('TC-1188', 'Lote 35 (d pieza 1): al liberarse el bloqueante el cartel ENTRA SOLO en el turno siguiente y la burbuja pospuesta se va; la burbuja que levanta el MEDICO al cerrar el cartel sigue sin dejarlo volver -la marca es lo que las distingue-; y el clic con el bloqueante todavia puesto repone la burbuja y dice la verdad en vez de «CeiboLink ya no tiene esas imagenes»', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const F = window.__CLNK_FAKE;
+    if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, 'no hay __CLNK_FAKE.base']] };
+    if (typeof window.clnkBurbujaAbrir !== 'function' || typeof window.clnkAvisoHayOtraPregunta !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae la burbuja y el predicado de bloqueantes', false, 'faltan ayudantes']] };
+    const modoOrig = localStorage.getItem('ett_view_mode');
+    const onOrig = localStorage.getItem('ett_ceibolink_on');
+    const tkOrig = localStorage.getItem('ett_ceibolink_token');
+    const vistasOrig = localStorage.getItem('ett_clnk_vistas');
+    const baseOrig = window.__clnkBaseTest;
+    const toastOrig = window.toast;
+    let toasts = [];
+    window.toast = m => { toasts.push(String(m)); };
+    try {
+      const ctl = o => fetch(F.base + '/_control', { method:'POST',
+        headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(o) }).then(r => r.json());
+      const vinc = (await __t.ec5Vincular(F)) === true;
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso por el flujo real', vinc, '']);
+      if (!vinc) return { extra: ex };
+      const t0 = Date.now() - 9 * 60000;
+      const iso = ms => new Date(ms).toISOString();
+      const EQ = { id:'eq_l35g', estado:'autorizado', aet:'VINNO5', ip:'169.254.11.9',
+                   nombre_para_mostrar:'VINNO 5', apodo:'Vinno', imagenes:2, ultimo_envio: iso(t0) };
+      const im = (id, dt) => ({ id:id, equipo:'eq_l35g', recibida: iso(t0 + dt), bytes:570,
+                                tipo:'imagen', modalidad:'US', vista:null, origen:'dicom',
+                                formato:'dicom', se_puede_ver:true });
+      const cartelAbierto = () => { const o = document.getElementById('clnkav-ov');
+        return !!window._clnkAvisoAbierto && !!o && String(o.style.display || '') === 'flex'; };
+      const bur = () => document.getElementById('clnk-burbuja');
+      const burSeVe = () => { const b = bur(); return !!b && String(b.style.display || '') !== 'none'; };
+      const limpiar = () => {
+        try { if (window._clnkAvisadas)
+          Object.keys(_clnkAvisadas).forEach(k => { delete _clnkAvisadas[k]; }); } catch (e) {}
+        try { window._clnkEnPuente = Object.create(null); } catch (e) {}
+        try { window._clnkTanda = null; window._clnkTandaCerradaPorMedico = false; } catch (e) {}
+        try { clnkAvisoCerrar(); } catch (e) {}
+        try { clnkBurbujaOcultar(); } catch (e) {}
+      };
+      const jpg = new Uint8Array([255,216,255,217]);
+      const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
+      const mk = n => ({ nombre:n, cuadros:2,
+        d:{ frags:[jpg,jpg], cols:600, filas:500, msCuadro:40, regiones:REG } });
+      try { localStorage.setItem('ett_clnk_vistas', JSON.stringify({})); } catch (e) {}
+      try { window._clnkVistas = null; } catch (e) {}
+      showTab('informe');
+      await esp(300);
+
+      /* ====== (A) BLOQUEADO Y DESPUES LIBERADO ========================================== */
+      limpiar();
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('img_l35g1',0), im('img_l35g2',9000)] });
+      await esp(260);
+      try { _cineAbrir([mk('L35-visor-2')], 'bib'); } catch (e) {}
+      await esp(560);
+      ex.push(['DENOMINADOR: el visor quedo abierto y la app lo reconoce como bloqueante',
+        clnkAvisoHayOtraPregunta() === 'cine-ov', 'bloqueante=' + clnkAvisoHayOtraPregunta()]);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(700);
+      ex.push(['DENOMINADOR: el turno bloqueado dejo la burbuja pospuesta y ningun cartel',
+        burSeVe() === true && !!window._clnkBur && _clnkBur.pospuesta === true && cartelAbierto() === false,
+        'burbuja=' + burSeVe() + ' pospuesta=' + (window._clnkBur ? String(_clnkBur.pospuesta) : 'sin estado') +
+        ' cartel=' + cartelAbierto()]);
+      try { cineCerrar(); } catch (e) {}
+      await esp(420);
+      ex.push(['DENOMINADOR: el bloqueante se libero', clnkAvisoHayOtraPregunta() === '',
+        'bloqueante=' + clnkAvisoHayOtraPregunta()]);
+      toasts = [];
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(800);
+      ex.push(['(A1) el cartel ENTRA SOLO en el turno siguiente, sin que el medico toque nada',
+        cartelAbierto() === true, 'abierto=' + cartelAbierto()]);
+      ex.push(['(A2) y la burbuja se va: un cartel y una burbuja a la vez son los dos carteles contradictorios que el pedido prohibe',
+        burSeVe() === false && window._clnkBur === null,
+        'burbuja=' + burSeVe() + ' estado=' + (window._clnkBur ? 'puesto' : 'null')]);
+      ex.push(['(A3) y el cartel ofrece las dos imagenes que estaban esperando',
+        !!window._clnkAvisoGrupo && _clnkAvisoGrupo.ids.length === 2,
+        'ids=' + (window._clnkAvisoGrupo ? _clnkAvisoGrupo.ids.join(',') : 'sin grupo')]);
+
+      /* ====== (B CONTROL NEGATIVO) LA BURBUJA DEL MEDICO NO DEJA VOLVER AL CARTEL ========
+         Es la mitad que importa de la burbuja: volver a abrir el cartel grande por su cuenta
+         deshace el gesto que el medico acaba de hacer. Lo que cambia con este lote es SOLO la
+         pospuesta, y este control es lo que lo prueba. */
+      limpiar();
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('img_l35h1',0), im('img_l35h2',9000)] });
+      await esp(260);
+      try { clnkBurbuja(2, true); } catch (e) {}
+      await esp(160);
+      ex.push(['DENOMINADOR del control: hay una burbuja SIN marca de pospuesta y ningun bloqueante',
+        burSeVe() === true && !!window._clnkBur && !_clnkBur.pospuesta && clnkAvisoHayOtraPregunta() === '',
+        'pospuesta=' + (window._clnkBur ? String(_clnkBur.pospuesta) : 'sin estado')]);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(700);
+      ex.push(['(B1 CONTROL) con la burbuja del medico el cartel NO vuelve solo',
+        cartelAbierto() === false, 'abierto=' + cartelAbierto()]);
+      ex.push(['(B2 CONTROL) y la burbuja sigue ahi, esperando su clic', burSeVe() === true, '']);
+
+      /* ====== (C) EL CLIC CON EL BLOQUEANTE TODAVIA PUESTO =============================== */
+      limpiar();
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('img_l35i1',0), im('img_l35i2',9000)] });
+      await esp(260);
+      try { _cineAbrir([mk('L35-visor-3')], 'bib'); } catch (e) {}
+      await esp(560);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(700);
+      ex.push(['DENOMINADOR de (C): la burbuja pospuesta esta puesta y el visor sigue abierto',
+        burSeVe() === true && !!window._clnkBur && _clnkBur.pospuesta === true &&
+        clnkAvisoHayOtraPregunta() === 'cine-ov', 'bloqueante=' + clnkAvisoHayOtraPregunta()]);
+      toasts = [];
+      let abrio = null;
+      try { abrio = await clnkBurbujaAbrir(); } catch (e) { abrio = 'excepcion'; }
+      await esp(500);
+      ex.push(['(C1) el clic no abre el cartel encima de la pregunta que el medico esta contestando',
+        abrio === false && cartelAbierto() === false, 'devolvio=' + String(abrio)]);
+      ex.push(['(C2) la burbuja NO se pierde: se repone con el mismo numero y su marca',
+        burSeVe() === true && !!window._clnkBur && _clnkBur.n === 2 && _clnkBur.pospuesta === true,
+        'n=' + (window._clnkBur ? _clnkBur.n : 'sin estado')]);
+      ex.push(['(C3) y dice la VERDAD -que hay que cerrar la pregunta- y no «CeiboLink ya no tiene esas imagenes esperando», que era falso',
+        toasts.length === 1 && toasts[0].indexOf('la pregunta') > -1 &&
+        toasts.join(' ').indexOf('ya no tiene') < 0, JSON.stringify(toasts)]);
+      return { extra: ex };
+    } catch (e) {
+      ex.push(['sin excepciones', false, String((e && e.message) || e)]);
+      return { extra: ex };
+    } finally {
+      window.toast = toastOrig;
+      try { cineCerrar(); } catch (e) {}
+      try { clnkAvisoCerrar(); } catch (e) {}
+      try { clnkBurbujaOcultar(); } catch (e) {}
+      try { if (window._clnkNotaBorrar) _clnkNotaBorrar(); } catch (e) {}
+      try { if (window._clnkAvisadas)
+        Object.keys(_clnkAvisadas).forEach(k => { delete _clnkAvisadas[k]; }); } catch (e) {}
+      try { window._clnkEnPuente = Object.create(null); } catch (e) {}
+      try { window._clnkTanda = null; window._clnkTandaCerradaPorMedico = false; } catch (e) {}
+      try { await fetch(F.base + '/_control', { method:'POST',
+        headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ reset:true }) }); } catch (e) {}
+      window.__clnkBaseTest = baseOrig;
+      try { if (tkOrig === null) localStorage.removeItem('ett_ceibolink_token');
+            else localStorage.setItem('ett_ceibolink_token', tkOrig); } catch (e) {}
+      try { if (onOrig === null) localStorage.removeItem('ett_ceibolink_on');
+            else localStorage.setItem('ett_ceibolink_on', onOrig); } catch (e) {}
+      try { if (vistasOrig === null) localStorage.removeItem('ett_clnk_vistas');
+            else localStorage.setItem('ett_clnk_vistas', vistasOrig); } catch (e) {}
+      try { window._clnkVistas = null; } catch (e) {}
+      try { if (modoOrig === null) localStorage.removeItem('ett_view_mode');
+            else localStorage.setItem('ett_view_mode', modoOrig); } catch (e) {}
+      try { applyViewMode(); } catch (e) {}
+      try { clnkToggle(false); } catch (e) {}
+      try { showTab('informe'); } catch (e) {}
+    }
+  })();
+`);
+
 
 
 try {
