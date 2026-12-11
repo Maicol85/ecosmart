@@ -3508,12 +3508,13 @@ fusionado. (2) **Una expresión regular con barra invertida no sobrevive** al cu
 trunca, así que los veredictos se reconstruyeron de los catorce `_sal_M*.txt` que el barrido guarda
 —que es evidencia más fuerte que la línea de resumen—.
 
-**Lo declarado, en `docs/PENDIENTES.md` → L35-a a L35-j**, con **(a) y (c)** y su análisis en
+**Lo declarado, en `docs/PENDIENTES.md` → L35-a a L35-k**, con **(a) y (c)** y su análisis en
 **L35-g**, el cartel de la **tanda** bloqueado que **sigue callado** en **L35-d** —fuera del
 alcance de la orden—, el aviso bloqueado por otro cartel de CeiboLink en **L35-e**, la tanda nueva
 que pisa la marca en **L35-f** y el defecto que encontré **leyendo mi propio diff** en **L35-j** —la
 nota sobrevive a desvincular—, que **no se tocó** porque el barrido ya estaba corriendo sobre este
-árbol. El mapa, en `docs/mapa/l35-nota-burbuja-pospuesta.md` (11,6 KB, nació chico), más los
+árbol, y **la decisión que este lote le deja a Maicol en L35-k**, que es la que la suite completa
+destapó. El mapa, en `docs/mapa/l35-nota-burbuja-pospuesta.md` (11,6 KB, nació chico), más los
 punteros en `p7-burbuja-silencio-botones.md` (18,2 KB antes de escribir),
 `p12-carteles-escala-repetidas.md` (16,4) y `ceibolink-panel.md` (33,0 → **33,9: la próxima tanda
 que lo toque tiene que partirlo**), los tres medidos **antes**.
@@ -3529,6 +3530,32 @@ estado— pone roja **sólo (B1)**; M5 —el grupo colgado— **sólo (A8)**; M6
 **sólo (A1)**, con el texto literal en el diagnóstico. El motor es el del lote 34: escribe con
 `fsync`, **relee y compara el md5** del mutante, y verifica que **el ancla ya no esté** en lo que se
 midió; si algo de eso falla, el veredicto es `NO CORRIÓ` y no «sobrevivió».
+
+**LA SUITE COMPLETA: 1184/1196**, en **60** lotes y **EN SERIE**, sobre el árbol **ya sellado**
+—que es el que queda commiteado—, con **ningún lote cortado** —ni por los 900 s de pared ni por los
+300 s sin que el log crezca— y el md5 de `index.html` **idéntico** antes y después (`0211158b`),
+verificado **lote por lote** por el corredor, que publicó «lotes con el md5 cambiado: ninguno».
+**Los cuatro casos nuevos salieron VERDES dentro de la suite entera**, no sólo aislados.
+
+⚠️ **DE LOS 12 ROJOS, ONCE SON CONOCIDOS Y UNO LO CAUSÓ ESTE LOTE — y eso se dice primero.**
+· **TC-964**, el bloque D del prompt 6: **verde en `68c5c57` y rojo acá, aislado de los dos lados**,
+  o sea **mi cambio y no un efecto de lote**. `descartada` es uno de los cuatro destinos de
+  `CLNK_VISTA_TXT`, así que unas descartadas que el ecógrafo manda de vuelta son **todas repetidas**
+  y el reparto da **cero nuevas** — la condición exacta con la que este lote no abre el cartel. Es
+  **la única escena de cero nuevas en la que sí hay algo que decidir**, y con Configuración cerrada
+  el médico **no ve nada**: la nota vive dentro del panel y la supresión devuelve antes de la
+  burbuja. **Queda ROJO a propósito y NO adaptado**: adaptarlo sería tomar por mí una decisión de
+  conducta. Las tres salidas, con la recomendación, en **L35-k**.
+· **CINCO del pendrive** —TC-187, TC-190, TC-191, TC-193 y TC-196—: `DISK_IMG` montado con el
+  `DICOMDIR` legible pero **`GEMS_IMG` con CERO archivos**, así que los que necesitan una imagen de
+  verdad caen y **no prueban nada**. La misma situación de los lotes 32, 33 y 34.
+· **TC-376, TC-406, TC-706, TC-899 y TC-900**, los conocidos de siempre.
+· **TC-574**, que cae por su propio denominador —three.js por CDN con SRI que no bajó—: es red y no
+  código, declarado en **L31-g**.
+⚠️ **Y DOS QUE VENÍAN SALIENDO ROJOS SALIERON VERDES**: **TC-1013**, el intermitente de **L31-g**
+—queda en la lista y no se da por arreglado—, y **TC-753**, que salió verde porque este lote
+**selló y puso al día `CLAUDE.md` ANTES de correr la suite**, que es la diferencia entre medir el
+árbol commiteado o uno intermedio.
 
 **El lote 34 (2026-12-11) — el 401 en las cuatro rutas de FONDO, el toast que se ve con el panel
 cerrado, y el aviso del corte que es un ESTADO.** Cinco decisiones del médico sobre lo que el lote
