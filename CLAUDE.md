@@ -197,6 +197,7 @@ grep -nE '^#{1,4} ' docs/historial/CLAUDE_historial_2026-10-01.md > /tmp/idx.txt
 | **Tocar el VEREDICTO POR ARCHIVO del importador** —qué devuelven `mediosImportar` y `dcmImgImportar`, por qué `imgCompressLoad` devuelve una promesa, quién confirma a CeiboLink y cuándo—, **el TOPE de un DICOM sin comprimir** con su pregunta y su tope duro, **las MINIATURAS y el visor de «Sin estudio»**, o **los CINELOOPS en «Imágenes guardadas»** con su índice, su filtro y su exclusión del PPT | `docs/mapa/ec4-confirmar-pesados.md` |
 | **Tocar los EQUIPOS de CeiboLink** —el renglón por equipo con sus direcciones, el rótulo de conexión por rango, separar y unir, la pregunta del «mismo equipo con otra dirección»—, **el SONDEO que no redibuja el panel** —las tres reglas, el borrador del apodo, las firmas— **o el BORRADO DE A VARIOS** de la bandeja y de los estudios con su confirmación propia | `docs/mapa/eq-equipos-panel-borrado.md` |
 | **Tocar el PANEL DE CeiboLink de Configuración** —el interruptor, el estado con su luz, la vinculación, los datos para el ecógrafo, la lista de equipos con su apodo, los ajustes o la ayuda de las tres vías—, **la CAPA DE COMUNICACIÓN con el conector** —el token, el token de generación, la traducción de errores o el mensaje de fallo de red—, o **los seis ayudantes que sobrevivieron al panel de Orthanc** | `docs/mapa/ceibolink-panel.md` |
+| **Tocar el CORTE DE VÍNCULO de CeiboLink** —quién avisa que el puente dejó de reconocer este navegador, el censo de las 21 rutas con token y cuáles corren con Configuración CERRADA, los cuatro cableados del 401, el toast, `_clnkCorteVigente` / `_clnkCorteEscribir`, o el pestillo que atraviesa los casos de la batería | `docs/mapa/l34-corte-vinculo-fondo.md` |
 | **Tocar la tarjeta «DATOS PARA EL ECÓGRAFO» en dos bloques, el panel «COMPROBAR LA CONEXIÓN» o los cuatro «?» de ayuda de CeiboLink** —la compuerta de versión por número, los dos bloques por dirección con su copiado, el motivo cuando el puente no puede sugerir una dirección, los tres estados de los seis pasos con el «?» que NO es una cruz, o por qué los globos de ranura se crean en vez de esconderse | `docs/mapa/l23-datos-ecografo-comprobacion.md` |
 | **Tocar el PANEL COMPACTO de CeiboLink** —la cabecera de dos renglones, los cuatro plegables nativos, el renglón de un equipo, el hueco de la grilla—, **el SONDEO**, **el AVISO de imágenes o de equipo nuevo** con su agrupación por tiempo, **ADJUNTAR al estudio** con su confirmación al guardar, **la BANDEJA de imágenes sin estudio**, o **la REGLA de nombre Y documento** y el aviso de espacio | `docs/mapa/ec2-aviso-bandeja.md` |
 | **Tocar el PANEL EN LÍNEA de la vista 2D**: el botón que prende y apaga, el apagado automático, la sincronía en vivo, el alto del dibujo o la línea de fase | `docs/mapa/vista-2d-en-linea.md` |
@@ -319,7 +320,36 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,75 MB / 205.082 líneas**, medido con `wc -c` y `wc -l` el 2026-12-11 al cierre del **lote 33** (el refresco del cartel en el camino de fallo y el dueño único del corte del vínculo), sobre el árbol ya sellado: sello **`v20261211-0947`**, md5 **`bcba5102`**.
+  sin frameworks. Hoy **14,76 MB / 205.167 líneas**, medido con `wc -c` y `wc -l` el 2026-12-11 al cierre del **lote 34** (el 401 en las cuatro rutas de fondo, el toast y el aviso del corte que sobrevive), sobre el árbol ya sellado: sello **`v20261211-1214`**, md5 **`bb734c52`**.
+  El diff del lote 34 son **95 líneas agregadas y 10 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `1b2f5f7` **sobre el árbol ya sellado**, de las que **34 son código
+  de verdad**, 59 comentario y 2 en blanco — las 95 cierran exacto, y el filtro lleva el estado
+  del comentario de bloque del ARCHIVO y no del diff suelto.
+  **NUEVE DE LOS DIEZ PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria:
+  `innerHTML`, `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>`
+  y `<textarea>`. El décimo, `id="`, aparece **UNA** vez y es `eco-build-sello`, que **ya existía**
+  y reaparece porque el sello cambió.
+  Así que **cero campos guardados nuevos**, las **457** columnas quietas **por construcción** y
+  **CERO ids nuevos**, con lo que **ninguno de los 35 barridos destructivos por sufijo o prefijo
+  de id aplica** — lo que entra son dos funciones, una llamada de lugar y cuatro condiciones.
+  **Semgrep 126 WARNING / 0 ERROR**, la línea base exacta, y **sin huérfanos nuevos**.
+  **Y celular 38 ALTA**, también la línea base exacta: son los `input.ind-chk` de 15×15 px de los
+  acordeones de Evidencia (el **M5-n** que decide el médico), `#ecoHdrBurger`, `#cfg-clnk-on` y
+  cuatro botones del encabezado — **ninguno de este lote**, y es por construcción: no agrega un
+  solo control.
+  **Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas**: este lote
+  no toca un número. Lo único que mueve es **quién avisa** que el puente dejó de reconocer este
+  navegador, **cuándo se ve** ese aviso y **cuánto vive**.
+  ⚠️ **Y NO AGREGA UN SOLO PEDIDO NI MUEVE LA CADENCIA**, medido con A/B de dos árboles y ventana
+  de 60 s —múltiplo exacto del turno de 4 s—: **15,0 pedidos/min con Configuración cerrada y 75,0
+  con Configuración abierta, IDÉNTICOS** antes y después, con el reparto exacto (15 `/v1/estado`
+  cerrada; 30 estado + 15 conexión + 15 equipos + 15 ajustes abierta) y `typeof
+  _clnkCorteEscribir` como detector de que son dos árboles.
+  ⚠️ **POR NONAGÉSIMA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó de las
+  dos formas que esta casa manda: `git show 1b2f5f7:index.html` da **205.082** líneas y el md5
+  **`bcba5102`**, los dos idénticos a lo que el renglón decía, y el sello del pie
+  (`v20261211-0947`) coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: **14,75 MB / 205.082 líneas**, medido el 2026-12-11 al cierre del **lote 33** (el refresco del cartel en el camino de fallo y el dueño único del corte del vínculo), sobre el árbol ya sellado: sello **`v20261211-0947`**, md5 **`bcba5102`**.
   El diff del lote 33 son **129 líneas agregadas y 8 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `2c61ace` **sobre el árbol ya sellado**, de las que **36 son código
   de verdad**, 86 comentario y 7 en blanco — las 129 cierran exacto, y el filtro lleva el estado
@@ -2383,6 +2413,45 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 34: `2c61ace`**, el cierre del **lote 32**
+—sello `v20261210-1619`, md5 `b4878d9f`, **204.961** líneas—. **Es el MISMO que declaró el lote
+33, y no porque nadie lo haya medido: es que el lote 33 no se pusheó.** Medido al abrir este lote
+con `git fetch`, `git rev-parse origin/main` da **`2c61ace`** y
+`git rev-list --count origin/main..main` daba **DOS** —los dos commits del lote 33, que ese lote ya
+había declarado como «sin push: lo corre Maicol»—. Así que lo que la página sirve hoy sigue siendo
+el **lote 32**, y el párrafo del lote 33 de más abajo **estaba bien**: decía `2c61ace` y decía que
+el lote 32 estaba publicado, que es exactamente lo que se midió hoy.
+⚠️ **O SEA QUE UN REVERT A `2c61ace` SE LLEVA EL LOTE 33 PUESTO**, con sus dos arreglos: el cartel
+que se quedaba diciendo «Conectado» con el puente apagado, y el 401 silencioso de las tres lecturas
+del panel. Si lo que hay que volver atrás es sólo este lote, es un `git revert` de sus commits y no
+de este rango.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, QUE SÓLO SE MUEVE AL HACER `fetch` O `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit 2c61ace..main && git commit -m "Revertir los lotes 33 y 34: volver al arbol de 2c61ace" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout 2c61ace -- index.html version.json && git commit -m "Volver index.html y version.json a 2c61ace" && git push origin main
+```
+
+⚠️ **PERO OJO: ESTE REVERT DEVUELVE EL AVISO QUE EL MÉDICO NO PUEDE VER.** Volver a `2c61ace` deja
+otra vez las **cuatro rutas con token que corren con Configuración CERRADA** —que es como el médico
+trabaja— volviendo **calladas** ante un 401: medido, con el puente reinstalado el token se borra
+como efecto de borde de `clnkMensajeError`, el sondeo se apaga solo al turno siguiente, **el aviso
+de imágenes y el de equipo nuevo no vuelven a salir en toda la sesión** y la luz se queda en
+«Conectado v1.4.0» con la caja del código oculta hasta que alguien abra Configuración. Y se lleva el
+**toast**, que es la única señal visible con el panel cerrado, y la regla de que el aviso del corte
+**sobrevive** a reabrir Configuración.
+**Los dos cambios son independientes**: si hay que revertir uno solo, es un `git revert` de su
+commit.
+
+**El punto de retorno que el lote 33 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 33: `2c61ace`**, el cierre del **lote 32**
 —sello `v20261210-1619`, md5 `b4878d9f`, **204.961** líneas—. **Es lo último que hay en `main`, y a
 la vez `origin/main`**: medido al abrir con `git fetch`, `git rev-parse origin/main` da
@@ -3251,6 +3320,212 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
 
+**El lote 34 (2026-12-11) — el 401 en las cuatro rutas de FONDO, el toast que se ve con el panel
+cerrado, y el aviso del corte que es un ESTADO.** Cinco decisiones del médico sobre lo que el lote
+33 dejó abierto: **L33-a cerrado** —el campo `vinculado` del puente real es **global**, lo confirmó
+la sesión del conector con el código a la vista (`len(Tokens) > 0`), así que el **CAMBIO 2 queda
+descartado y no pendiente**—; **L33-b hecho**; **L33-c hecho**; **L33-d queda como filo conocido**,
+sin guarda especulativa; y **L33-e hecho**, con tres casos de batería. Sello **`v20261211-1214`**,
+md5 **`bb734c52`**, **205.167** líneas. Línea base **`1b2f5f7`**, el cierre del lote 33.
+**Sin push: lo corre Maicol.**
+
+⚠️ **Y EL PUNTO DE RETORNO NO SE MOVIÓ, PORQUE EL LOTE 33 TAMPOCO SE PUSHEÓ.** Medido al abrir con
+`git fetch`: `origin/main` es **`2c61ace`** —el cierre del lote 32— y `git rev-list --count
+origin/main..main` daba **DOS**, los dos commits del lote 33. Así que lo que la página sirve hoy es
+el **lote 32**, y un revert al punto de retorno se lleva el lote 33 puesto. Está declarado arriba
+con los dos comandos.
+
+**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad,
+cero bandas y **cero números**. **Nueve de los diez patrones en cero** sobre las 95 líneas
+agregadas; el décimo es el `eco-build-sello` del pie. **Cero campos guardados nuevos**, **457**
+columnas quietas por construcción, **cero ids nuevos**, **Semgrep 126 WARNING / 0 ERROR**, **sin
+huérfanos nuevos** y **celular 38 ALTA** —las dos últimas la línea base exacta, y los 38 todos
+preexistentes y ajenos a este lote—. **Y CERO pedidos nuevos y la cadencia intacta**: 15,0 y 75,0 por minuto,
+idénticos en los dos árboles.
+
+**EL CENSO, QUE ES LO QUE LA ORDEN PEDÍA ANTES DE TOCAR NADA.** De las **21** llamadas con
+`conToken: true`, exactamente **CUATRO** corren en segundo plano con Configuración cerrada
+—resuelto una por una, buscando la función que encierra cada llamada **y** los llamadores de cada
+función, no de memoria—: `clnkRevisarImagenes` (`/v1/imagenes`), `clnkAvisarEquipoNuevo`
+(`/v1/equipos`), `_clnkCargarNombresEq` (`/v1/equipos`) y el `/v1/imagenes` de `_clnkSondear` para
+el conteo final de la burbuja. Las otras **17** son gestos del médico y **se dejaron como estaban**,
+que es lo que la orden manda.
+⚠️ **Y LAS TRES LECTURAS DEL PANEL QUE EL LOTE 33 CABLEÓ NO SON DE FONDO**, que es la razón de ser
+de este lote: las dispara `clnkLeerEstado`, al que el sondeo llega por `clnkRefrescar`, y
+`clnkRefrescar` se guarda contra la **tarjeta a la vista**. Con Configuración cerrada **no sale un
+solo pedido** — medido: 15 pedidos/min y los quince son `/v1/estado`, que no lleva token. O sea que
+el lote 33 le puso dueño al corte justo en las rutas que el médico **no** está mirando cuando
+trabaja.
+
+**L33-b · LAS CUATRO CABLEADAS AL MISMO AYUDANTE Y AL MISMO PESTILLO.** Cada una, después de
+chequear `r.vigente` y nunca antes, llama a `clnkVinculoCortado()` **sólo con
+`r.estado === 401`**: un 503 o un 500 son problemas del puente que **no tocan la autorización**, y
+avisar ahí mandaría al médico a escribir un código por un error que se arregla solo. Tiene control
+negativo medido con `orthancCaido` en las dos escenas.
+⚠️ **DOS DE LAS CUATRO NO TIENEN COBERTURA, Y SE DECLARA EN VEZ DE DEJARLO PASAR**:
+`_clnkCargarNombresEq` **no puede ser el primer pedido con token de un camino de fondo** —sus tres
+llamadores son `clnkRevisarImagenes`, que ya pidió su lista, y dos gestos—, así que lo único que su
+cableado cubre es la **carrera entre los dos pedidos del mismo turno** (**L34-a**); y el
+`/v1/imagenes` de la burbuja **sí** puede ser el detector, pero su escena pide una tanda cerrada con
+la burbuja levantada (**L34-b**).
+⚠️ **Y UN HALLAZGO EN MI PROPIO DIFF, QUE NO LO ENCONTRÓ NINGUNA PRUEBA**: el comentario que escribí
+en `_clnkCargarNombresEq` afirmaba que `clnkAvisarEquipoNuevo` la llamaba y que por eso era «la
+primera ruta con token del turno». **Las dos cosas son falsas** —`clnkAvisarEquipoNuevo` **no la
+llama**— y encima contradecían a L34-a en el mismo lote. Corregido en los tres lugares, con el
+`grep` que lo mide al lado.
+
+**LO QUE NO SE HIZO DE L33-b, con el motivo**: retirar el borrado del token de `clnkMensajeError`
+para dejar el ayudante como único dueño. Esa función es el formateador de **las 21** rutas, y
+sacarle el borrado cambia la conducta de las 17 que son gestos. Es una tanda propia → **L34-e**.
+
+**EL TOAST, que es la única señal visible con Configuración CERRADA.** Los pasos 3 y 4 del ayudante
+escriben en la tarjeta del panel, que con el panel cerrado el médico no está mirando — y desde este
+lote el corte lo detecta justamente la ruta que corre con el panel cerrado. Así que el ayudante gana
+un **paso 5**: un `toast`, **dentro del pestillo**, o sea **uno por corte** y no uno cada cuatro
+segundos.
+⚠️ **UN TOAST Y NO UN CARTEL PROPIO, y es una decisión declarada (L34-d)**: el cartel tapa la
+pantalla y el médico ya dijo que no se la tape para las imágenes. El toast es la señal de «andá a
+mirar»; el estado durable —la luz ámbar, la caja del código y la frase larga— vive en el panel, que
+es donde se arregla. **Si Maicol quiere un cartel, son cuatro líneas.**
+
+**L33-c · EL AVISO DEL CORTE PASA A SER UN ESTADO, y NO por el camino que L33-c proponía.** Dos
+ayudantes nuevos: **`_clnkCorteVigente()`** —`!!_clnkCorteAvisado && !clnkVinculado()`, y hacen
+falta **las dos** mitades— y **`_clnkCorteEscribir()`**, el **único dueño** del texto y de dónde se
+escribe.
+⚠️ **NO SE ARREGLA SALTEANDO EL VACIADO, y la diferencia es todo el arreglo.** `cfg-clnk-vmsg`
+también guarda los mensajes de **resultado de una acción** —«El código no es correcto»— y **ésos sí**
+se dan por leídos al abrir el panel, que es para lo que ese renglón está. Lo que `_clnkVmsgLimpiar`
+hace es **vaciar igual y volver a escribir** el del corte si el corte sigue vigente. Se va solo al
+vincular de nuevo, porque ahí `clnkVincular` suelta el pestillo **y** guarda el token, y las dos
+mitades caen a la vez.
+⚠️ **Y NO HUBO QUE CAMBIAR EL TEXTO DEL CASO «RECIÉN INSTALADO»**, que es lo que L33-c dejaba a
+decisión del médico: la rama `!vinculado` de `clnkLeerEstado` sigue diciendo «falta autorizar este
+navegador», palabra por palabra.
+
+**LAS ESCENAS EN CHROME REAL CONTRA EL CONECTOR FALSO: 45/45 EN VERDE**, con `pageerror` en cero.
+Las cinco, y la nueva primero:
+· **Config CERRADA + puente reinstalado (LA NUEVA)**: el toast sale **sin que nadie abra
+  Configuración**, el token se borra, el sondeo se apaga en el acto, la luz queda en «Sin vincular ·
+  CeiboLink no reconoce este navegador», la caja del código queda **ofrecida** y el aviso escrito
+  con **un** recuadro. **Y EL DETECTOR ESTÁ PROBADO POR LAS RUTAS, no supuesto**:
+  `{estado:1, imagenes:1}` con **cero** `/v1/conexion` y **cero** `/v1/ajustes`, o sea que el aviso
+  no vino de una lectura del panel.
+· **El aviso sobrevive** a dos reaperturas de Configuración y a «Actualizar», y se va al vincular de
+  nuevo.
+· **CONTROL NEGATIVO del 503**: cero toast, token **sobrevive**, sondeo vivo, luz en «Conectado» —
+  con el denominador de que el 503 de verdad llegó.
+· **Config ABIERTA + reinstalado**: la regresión del CAMBIO 3 del lote 33, con **un** recuadro
+  aunque el 401 llegue por tres puertas.
+· **Puente APAGADO**: la luz pasa **sola** a «No responde» en **4.017 ms**, o sea un turno, sin
+  apretar «Actualizar»; el token **sobrevive** y el sondeo sigue vivo, porque el puente puede
+  volver.
+
+**L33-e · LA COBERTURA: TRES casos nuevos, TC-1182 a TC-1184**, cada uno con su denominador
+declarado y al menos un control negativo, y con el **gesto real** —el código en su campo, el botón,
+los turnos del sondeo por `_clnkSondear`—. **A/B contra `1b2f5f7`: los TRES CAEN, y por condiciones
+MEDIDAS y no por su guarda** — TC-1182 por **cuatro** (sin toast, luz «Conectado v1.4.0», caja en
+`display:none`, y el renglón mostrando todavía el «quedó vinculado» viejo, que es el retorno
+silencioso exacto), TC-1183 por **cinco** (`hijos=0`: el aviso desaparecía al reabrir) y TC-1184 por
+**una** (el toast).
+⚠️ **Y LAS GUARDAS DE DOS DE ELLOS SE ABLANDARON A PROPÓSITO, que es una lección de método.** La
+primera versión pedía los ayudantes del lote 34 en el denominador, así que contra el árbol anterior
+los dos caían con «este árbol es viejo» — **que no discrimina nada**. Hoy piden sólo
+`clnkVinculoCortado`, que existe en los dos árboles.
+⚠️ **EL PESTILLO SE REPONE EN EL RESET DEL RUNNER, no en cada caso.** `_clnkCorteAvisado` es por
+sesión a propósito, y la batería corre los mil casos en **una sola página**: un caso que dispara el
+corte **se lo gasta para todos los que vengan después**. Es el mismo argumento que
+`ett_clnk_vistas`, `_medEscDudAvisado` y los overlays de `borrConfirmar`.
+
+**EL BARRIDO DE MUTACIONES: 9/10 MUERTAS, con el décimo demostrado EQUIVALENTE**, con las **diez
+anclas verificadas ANTES** de correr una sola, en un worktree aparte y **nunca** sobre el archivo
+vivo, cuyo md5 quedó **idéntico** antes y después (`bb734c52`). **Tres de las diez no revierten
+nada: aplican el arreglo DE MÁS** —el 503 contado como corte, el predicado ignorando el token, y
+saltear el vaciado en vez de reescribir—.
+
+⚠️ **EL ÚNICO SOBREVIVIENTE ES UN MUTANTE EQUIVALENTE, Y ESO SE DEMUESTRA EN VEZ DE AFIRMARSE.**
+Saltear el vaciado (`if (vm && !_clnkCorteVigente())`) deja de limpiar el renglón, pero el que
+escribe —`_clnkCorteEscribir`, el **dueño único**— limpia **él mismo** antes de escribir. O sea que
+la mutación cambia **dónde** se limpia y no el resultado observable, y TC-1183 pasa entero con ella
+puesta **incluido (E2), que cuenta los hijos del renglón**: un hijo en los dos árboles. No es un
+hueco de cobertura: es el dueño único haciendo que un camino de más no se note.
+
+⚠️ **LA PRIMERA PASADA FUE 8/10 Y DOS DE LOS SOBREVIVIENTES ERAN HUECOS MÍOS, no código flojo.** Los
+dos «de más» sobre TC-1183 sobrevivían porque en mis escenas las dos mitades del predicado **caen
+juntas** —`clnkVincular` suelta el pestillo **y** guarda el token— y porque el control del mensaje
+de acción se medía **después** de vincular de nuevo, cuando el corte ya no estaba vigente. Entró el
+bloque **(E)**: la mitad del token medida como el contrato que es, y un mensaje de acción en el
+renglón **mientras** el corte sigue vigente.
+
+⚠️⚠️ **Y LA SEGUNDA PASADA PUBLICÓ TRES «SOBREVIVIÓ» QUE ERAN FALSOS, QUE ES EL PEOR ERROR QUE UN
+BARRIDO PUEDE COMETER.** M3 —sacar el toast— y M4 —revertir la reescritura— habían **MUERTO** en la
+primera pasada y aparecieron vivos en la segunda. **No se les creyó: se verificó a mano**, aplicando
+M3 a la copia, comprobando que el toast no estuviera en el mutante y corriendo TC-1182 — que salió
+**ROJO por (A1) y (C1)**, o sea muerta. La causa estaba en **mi** barrido: escribía el mutante con
+`io.open(...).write(...)` **sin cerrar ni `fsync`**, así que un archivo de 14,7 MB dependía de que el
+recolector lo cerrara a tiempo y la batería podía medir el árbol **sin** la mutación. Un
+«sobrevivió» que en realidad midió el árbol sano **se lee igual que «no hay cobertura»**. Hoy el
+barrido escribe con `flush` + `fsync`, **relee el archivo y compara su md5** contra el del mutante, y
+además comprueba que **el ancla ya no esté** en lo que se midió; si algo de eso falla, el veredicto
+es `NO CORRIÓ` y no «sobrevivió». Con eso puesto: **9/10**.
+
+⚠️ **Y EL ANCLA DE UNA MUTACIÓN EMPAREJABA DOS VECES**: la línea del 401 es **idéntica** en las tres
+lecturas del panel, así que la que las revierte va como **tres pares** con contexto propio. El
+guardián lo cazó antes de escribir nada — y una mutación con un ancla que no empareja **sobrevive
+siempre**, que se lee igual que «no hay cobertura».
+
+**LA SUITE COMPLETA: 1179/1192**, en **60** lotes y **EN SERIE**, sobre el árbol **ya sellado**
+—que es el que queda commiteado—, con **ningún lote cortado** —ni por los 900 s de pared ni por los
+300 s sin que el log crezca— y el md5 de `index.html` **idéntico** antes y después (`bb734c52`),
+verificado **lote por lote** por el corredor, que publicó «lotes con el md5 cambiado: ninguno».
+**Los tres casos nuevos salieron VERDES dentro de la suite entera**, no sólo aislados.
+
+**LOS 13 ROJOS SON TODOS CONOCIDOS — CERO NUEVOS**, y dos de ellos son un caso haciendo su trabajo:
+· **CINCO del pendrive** —TC-187, TC-190, TC-191, TC-193 y TC-196—: `DISK_IMG` estaba montado con
+  el `DICOMDIR` legible pero **`GEMS_IMG` con CERO archivos**, así que los que necesitan una imagen
+  de verdad caen y **no prueban nada**. Es la misma situación exacta que el lote 32 describe.
+· **TC-376, TC-406, TC-706, TC-899 y TC-900**, los conocidos de siempre.
+· **TC-574**, que cae por su propio denominador —three.js por CDN con SRI que no bajó—: es red y no
+  código, ya declarado en **L31-g**.
+· **TC-1013**, el otro de **L31-g**: mide el Escape del visor de imágenes con esperas de 420 ms, así
+  que es sensible al tiempo por construcción y está declarado **intermitente en los dos árboles**.
+  Salió verde en el lote 32 y rojo acá, que es lo que «intermitente» quiere decir; **queda en la
+  lista y no se da por arreglado**.
+· **TC-753**, rojo **con razón y predicho**: su condición (D3) exige **exactamente tres** secciones
+  de tanda en «Estado vigente», y la pasada corrió **antes** de escribir este párrafo —el archivado
+  del lote 31 las había dejado en **dos**, con `secciones=2` en su propio diagnóstico—. Es el mismo
+  caso haciendo lo suyo, igual que en los lotes 31 y 32. Re-corrido después de escribirlo: **verde**.
+
+**TRES TRAMPAS PAGADAS, además de las dos de arriba.** (1) **Un servidor estático con
+`writeHead(...).end(await readFile(p))` mata el proceso**: el `writeHead` corre **primero** y, si el
+`readFile` falla, el `catch` intenta un 404 sobre una respuesta ya empezada —
+`ERR_HTTP_HEADERS_SENT`—. Lo pagó la primera corrida del A/B, porque el árbol base vive en el
+scratchpad y sus archivos de al lado no están ahí; se lee el archivo **antes** de mandar cabeceras.
+(2) **`pg.evaluate` con una cadena no admite un `return` pelado**: «Illegal return statement». (3)
+**El `join` del insertador de casos agrega un acento grave en cada frontera**: el guardián contó
+**8** donde debían ser **6** y paró antes de escribir — y el cierre de un caso es `` ` `` + `);`, no
+`` ` `` + `");`. Por cincuentésima tanda seguida, los acentos graves.
+⚠️ **Y UNA CUARTA, DE MÉTODO: CAMBIÉ `index.html` CON UN BARRIDO CORRIENDO.** Era sólo el comentario
+falso de arriba y no tocaba ningún ancla, pero invalida el guardián de md5 que existe justamente
+para eso. Se detuvo ese barrido, se selló el árbol y el barrido definitivo corrió **sobre el árbol
+sellado**, que es lo que esta casa manda.
+
+**Lo declarado, en `docs/PENDIENTES.md` → L34-a a L34-e**, con **L33-a, L33-b, L33-c y L33-e
+CERRADOS** y **L33-d anotado como filo conocido** por decisión expresa; el mapa, en
+`docs/mapa/l34-corte-vinculo-fondo.md` (10,4 KB, nació chico) más el puntero en
+`docs/mapa/ceibolink-panel.md`, que se midió **antes** de escribir —32,1 KB, a tres del techo— y por
+eso el mapa salió a archivo propio; la sonda de las cinco escenas, en `scripts/_probe_l34.mjs` con
+su cuerpo aparte en `scripts/_l34_cuerpo.js` para que los acentos graves sean código llano; el A/B
+de pedidos, en `scripts/_ab_l34pedidos.mjs`; el barrido, en `scripts/_mut_l34.py`; el parche con su
+guardián, en `scripts/_parche_l34.py`; los insertadores de casos, en `scripts/_casos_l34.py` a
+`_casos_l34d.py`; el reparto del diff, en `scripts/_reparto_l34.py`; y el corredor de lotes de la suite, en
+`scripts/_lotes_l34.sh`, derivado del `_lotes_l32.sh` con sus dos topes y su comparación de md5
+por lote.
+⚠️ **Y ESTE LOTE HIZO LA MUDANZA DE «Estado vigente», que es la sexta**: salió el **lote 31**,
+textual y en su orden, a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: 214
+líneas, 18.210 bytes, y el bloque que entró al archivo es el mismo que estaba acá—. Quedan el **34,
+el 33 y el 32**, que es lo que **TC-753 (D3)** exige. **Ninguna regla se movió**: lo que salió es la
+sección de tanda.
+
 **El lote 33 (2026-12-11) — el cartel de CeiboLink que se quedaba viejo: el refresco en el camino
 de fallo, y un dueño único para el corte del vínculo.** DOS cambios, los dos sobre la tarjeta de
 CeiboLink de Configuración. **El tercero de la investigación NO se hizo, por orden expresa**: que
@@ -3627,220 +3902,6 @@ CERRADO** (el dueño puro que pedía ya existe); el mapa, en `docs/mapa/l32-pisa
 sondas, en `scripts/_probe_l32.mjs` con sus dos cuerpos aparte para que los acentos graves sean
 código llano.
 
-**El lote 31 (2026-12-09) — la nota ⓘ del panel de orientación, por encima del panel, y el botón
-para agrandarlo.** TRES tareas: una de **solo lectura** (la 1, el diagnóstico y el censo) y dos con
-código (2 y 3). Sello **`v20261209-0751`**, md5 **`de9b7154`**, **204.743** líneas. Línea base
-**`c48d3d9`**, el cierre del lote 30 y a la vez `origin/main`. **Sin push: lo corre Maicol.**
-
-**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad,
-cero bandas, y **ni un texto de causas ni una fuente citada** —el catálogo `ORI_CAT` y
-`ORI_FUENTES` no se tocaron—. **Nueve de los diez patrones en cero** sobre las 134 líneas
-agregadas; el décimo, `innerHTML`, aparece una vez y es **el comentario que declara que no se
-usa**. **Cero ids nuevos**, así que ninguno de los 35 barridos destructivos aplica; **cero campos
-guardados nuevos** y las **457** columnas quietas **por construcción**; **Semgrep 126 WARNING / 0
-ERROR** y **celular 38 ALTA**, las dos la línea base exacta y **ninguno de este lote**; **sin
-huérfanos nuevos**; **17 de 17** bloques de JS inline parsean.
-
-**TAREA 1 · EL DIAGNÓSTICO — no se tocó una línea, y la causa es UNA.** El panel
-(`[data-ori-cajon]`) se crea con `appendChild(document.body)` al abrirlo y declara
-`z-index: 320`; la tarjeta de notas (`#vinfo-card`) vive en el marcado estático y declaraba
-**el mismo 320**. Con el mismo `z-index` gana **el que viene después en el DOM**, y el panel
-siempre viene después: la nota quedaba detrás de su propio panel.
-⚠️ **NO ERA RECORTE NI POSICIÓN, Y ESO SE MIDIÓ ANTES DE TOCAR NADA**: en los tres anchos la nota
-**sí cabía** entera dentro de la ventana —sin desborde por ningún borde— y **sin scroll interno**,
-y el `overflow: hidden` del cajón no la alcanzaba porque la nota cuelga del `body`. Era sólo
-apilado, y por eso el arreglo es un número.
-⚠️ **Y EL DEFECTO ERA PEOR DE LO REPORTADO.** El reporte describe la franja que asoma a la
-izquierda, que es exacto **en escritorio**: a 1440 px el solape era del **61,1 %** y la nota
-recibía el toque en **3 de 9** puntos. Pero **a 756 y a 390 px el solape era del 97,9 % y del
-95,7 % con 0 DE 9 PUNTOS** — tapada por completo, sin una letra legible y sin forma de tocarla. En
-ancho medio y en celular el médico no veía nada en absoluto. Declarado en **L31-d**.
-**EL CENSO DE LA 1c, en Chrome con todas las pestañas y secciones abiertas y los dos paneles
-flotantes abiertos**: de los **141** globos ⓘ que existen, **138 no viven dentro de ningún
-contenedor flotante** —su nota no compite con nada— y los **3** restantes están en el panel de
-orientación (el defecto) y en `#indic-overlay` (**300**, con 20 de ventaja). **NINGUNA OTRA NOTA DE
-LA APP TIENE ESTE DEFECTO**, y está verificado y no supuesto. El único riesgo latente es
-`#vmod-card` (**330**), que hoy **no tiene un solo `[data-vinfo]` adentro**: **L31-a**, con la
-regla que haría falta el día que se le ponga uno.
-
-**TAREA 2 · LA NOTA SUBE A 325, Y ES UN SOLO NÚMERO.** Sube **la nota** y no baja **el panel**, y
-es una medición: entre **321 y 329 no hay un solo `z-index`** en el archivo, así que el único par
-de apilado que cambia es (nota, panel de orientación) —justo el defecto—; **bajar el panel** lo
-habría metido por debajo de `#ig-nota-ov` (**319**), que es un velo de **pantalla completa**; y la
-nota sigue por debajo de `#vmod-card` (330) y de los modales con velo (390 y arriba).
-**Verificado: 9/9 puntos en los tres anchos**, nota entera dentro de la ventana, sin scroll interno
-y con el texto de la fuente completo.
-⚠️ **Y LAS OTRAS NOTAS NO SE MUEVEN UN PÍXEL, MEDIDO EN LOS DOS ÁRBOLES**: la del panel de
-Evidencia mide `{l:288, t:394, w:460, h:216}` y gana 9/9 **a los dos lados** — lo único que cambia
-es su `z`. Ese es también el **CONTROL NEGATIVO del diagnóstico**: la misma sonda da 9/9 ahí y 3/9
-o 0/9 en el panel de orientación, así que distingue escenarios.
-**LOS OTROS TRES REQUISITOS DE LA TAREA 2 YA SE CUMPLÍAN**, y se midió antes de agregar nada: el
-segundo toque al mismo ⓘ cierra la nota y **deja** el panel, tocar afuera cierra las dos cosas, y
-el área táctil del ⓘ es **44×44** con el toque de su centro llegándole al globo **también en
-celular**.
-
-**TAREA 3 · EL BOTÓN PARA AGRANDAR, CALCADO DEL PANEL DE EVIDENCIA.** Tres funciones
-—`oriMaxEstado` / `oriMaxPoner` / `oriMaxTog`— con **un solo dueño** del estado, el atributo
-`data-ori-max` del propio cajón, y los glifos `⤢` / `⤡` que el visor y Evidencia ya usan. Con dos
-formas de agrandar un panel en la misma aplicación, el día que una se afine la otra queda distinta.
-`oriMaxPoner` es el único que escribe los cuatro valores juntos —atributo, `aria-pressed`,
-`aria-label` y `title`—: con el atributo escrito desde dos lados, el panel podría quedar agrandado
-con el botón diciendo «Agrandar», que es un lector de pantalla anunciando lo contrario de lo que
-pasó. Medido con el gesto real: **980×693 → 1416×876**, el mismo botón restaura **exacto**, el
-cuerpo conserva su `overflow: auto` y el documento no gana un píxel de scroll.
-⚠️ **EL ESTADO NO SE GUARDA, Y ACÁ ES POR CONSTRUCCIÓN Y NO POR UNA LIMPIEZA**: `oriCerrar`
-**destruye** el cajón y `oriAbrir` lo crea de cero, así que no hay variable de módulo que pueda
-sobrevivir a un camino de cierre nuevo —que es lo que el precedente de Evidencia tuvo que apagar en
-las dos puertas—. Lo único que `oriAbrir` hace es llamar a `oriMaxPoner(false)` **después** del
-`appendChild`: antes, el `querySelector` no encontraría nada y el botón nacería sin glifo.
-⚠️ **SIN `id`, Y POR SU CLASE**: el cajón se crea y se destruye en cada apertura, así que un `id`
-suelto entraría al censo de controles del estudio por existir; y la clase es **la misma marca** que
-el CSS usa para esconderlo en el celular — una sola marca y no dos.
-**EN EL CELULAR NO SE MUESTRA**, con la medición al lado: a 390 px el panel ya ocupa **358 de 390
-px**, así que agrandarlo gana **ocho** px de ancho y el encabezado pierde un control. Es el **mismo
-corte de 560 px** que el botón de Evidencia ya usa, no uno nuevo, y se esconde por CSS quedando en
-el DOM: crear o no crear el botón según el ancho dejaría el panel a medias al rotar el teléfono. Si
-Maicol lo quiere ahí, es sacar la media query — **L31-b**.
-
-**LA ESCALERA DE ESCAPE — un Escape, un paso.** Medido en el árbol anterior, en escritorio y en
-celular: con una nota abierta, **un solo Escape cerraba LAS DOS COSAS**, porque el oyente de
-`#vinfo-card` corta con `stopPropagation`, que **no** detiene a otro oyente del **mismo nodo** y la
-**misma fase**, y el del panel corría justo después. Hoy: con nota abierta cierra **la nota** y
-nada más; sin nota y agrandado, **restaura**; sin nota y normal, **cierra**.
-⚠️ **Y NO SE TOCÓ EL MOTOR DE LA NOTA.** Subir ese `stopPropagation` a `stopImmediatePropagation`
-lo arreglaba **con una palabra**, y conceptualmente es defendible —es el criterio que `_cuadEsc` y
-la hoja de los documentos ya aplican—, pero ese motor es el de los **141** globos de la aplicación
-y este lote es de la presentación de UN panel. En su lugar, un segundo oyente **en captura que SOLO
-ANOTA** el evento: no actúa, no cierra nada y **no corta nada**, así que la decisión ya declarada
-en ese código —«este cajón no es modal y no tiene que ganarle la tecla a un cuadro que se abrió
-después»— sigue en pie, porque el que actúa sigue sin correr si algo de encima corta con
-`stopImmediatePropagation`. Los **dos** oyentes se retiran en `oriCerrar`. **L31-c**.
-
-**LA MATRIZ DE LA ORDEN, 18 CELDAS EN VERDE**: las dos secciones («Cavidades y función» y «Válvulas
-— causas de la lesión») × tres anchos (**1440, 756 y 390 px**) × dos estados (**normal y
-agrandado**), todas con la nota ganando **9/9** puntos, entera dentro de la ventana, sin scroll
-interno y con el texto de la fuente completo. A 390 px el estado agrandado se midió **forzándolo
-por `oriMaxPoner`**, que es el caso real de agrandar en escritorio y después achicar la ventana: el
-botón ahí está escondido a propósito.
-
-**COBERTURA: TRES casos nuevos, TC-1175 a TC-1177**, los tres con el **gesto real** —el cuadradito
-apretado, el ⓘ tocado, el botón de agrandar clickeado, los Escape despachados—, cada uno con su
-denominador declarado y **al menos un control negativo**. **A/B contra `c48d3d9` con el archivo de
-casos FINAL: los TRES CAEN, por condición y CERO por excepción** (5, 1 y 1 condiciones). TC-1175
-cae con el diagnóstico adentro del mensaje: los puntos de la nota los gana `td[z=auto]`, o sea las
-celdas del panel, y `(C1)` dice `nota=320 panel=320`.
-
-**15/15 MUTACIONES DIRIGIDAS MUERTAS**, con las **15 anclas verificadas ANTES** de correr, en un
-worktree y **nunca** sobre el vivo, con el md5 del vivo idéntico antes y después, **cero
-sobrevivientes y cero que no corrieran**. Al menos **tres por TAREA**, y **cinco no revierten nada:
-la aplican DE MÁS** —la nota por DEBAJO del panel, el panel por ENCIMA de la nota, el botón oculto
-en cualquier ancho, el botón con un `id` y el botón después de la cruz—.
-⚠️ **LA VERIFICACIÓN DE ANCLAS PARÓ EL PRIMER BARRIDO, y por eso existe**: la 5 emparejaba **dos**
-veces —el trío `aria-pressed`/`aria-label`/`title` también está en `indicMaxPoner`— y la 10
-**cero**. Un ancla que no empareja **sobrevive siempre** y se lee igual que «no hay cobertura».
-⚠️ **Y EL PRIMER BARRIDO DEJÓ UNA SOBREVIVIENTE QUE ERA UN HUECO DE MI COBERTURA, no código
-flojo**: la 15 —el observador de captura que **no** se retira— pasaba porque mi control negativo
-probaba que el observador «no marcó» el evento, y **no marca porque no hay nota abierta** que
-mirar: «se retiró» y «no tenía a quién mirar» se leen igual. Entra el **CONTROL NEGATIVO 2**, que
-deja la nota abierta y cierra el panel —si el observador siguiera puesto, marcaría ese Escape—, y
-re-corrida sobre el MISMO `index.html`: **MUERTA**.
-
-**LA SUITE COMPLETA CERRÓ: 1158/1185**, en **60** lotes y **EN SERIE**, con la máquina sola,
-**ningún lote cortado por tiempo** y el md5 de `index.html` **idéntico** antes y después
-(`de9b7154`), verificado **lote por lote** y con el corredor abortando si cambiaba.
-⚠️ **Y CERRÓ CON UN CORREDOR NUEVO, PORQUE EL ANTERIOR TIENE UN DEFECTO MEDIDO.**
-`scripts/_lotes_l31.sh` lleva **un solo** tope por lote y espera con `kill -0`, y las dos primeras
-pasadas se colgaron igual —una a los **588** casos, la otra a los **267**—: un `node` quieto **más
-de dos horas**, con **CERO Chrome vivos**, en estado `S` y **no** detenido, así que no es el
-SIGTTIN del `nohup` que esta casa ya documenta, y el tope **no lo cortó**. El que cerró lleva
-**dos** topes —**900 s** por lote y **300 s sin que el log crezca**—, corta **por PID** (los hijos
-por su PPID, después el padre, y después **verifica que el kill aterrizó**) y mata sólo los Chrome
-nacidos en ese lote, también por PID. **No vive en el repo**: la orden pedía no tocar nada mientras
-corría, así que quedó en el scratchpad. **L31-e queda CERRADO.**
-
-**LOS 27 ROJOS NO SON EXACTAMENTE LOS 28 CONOCIDOS, Y LA DIFERENCIA VA PARA LOS DOS LADOS — pero
-NINGUNO es nuevo**, y los dos extras están probados con A/B contra `c48d3d9`.
-· **25 de los 28 conocidos salieron rojos**: los **18 del pendrive** —TC-181 a TC-197 y TC-1004,
-con `DISK_IMG` **sin montar**, así que **no prueban nada y no son cobertura**— más TC-376, TC-406,
-TC-706, TC-899, TC-900, TC-957 y TC-958.
-· **TRES conocidos salieron VERDES: TC-557, TC-562 y TC-1000.** Nada de este lote los arregló —no
-toca una línea de lo que miden—, así que **quedan en la lista anotados como intermitentes, verdes
-en la corrida del lote 31**. Borrarlos sería tratar una corrida afortunada como una reparación.
-· **DOS que no estaban en la lista, y entran como conocidos.** **TC-574** cae por su **propio
-denominador** —«la librería 3D entró al abrir la sección» dio **NO**—, o sea three.js por CDN con
-SRI que no bajó: es **red** y no código, y **cae igual en la base**, corrido solo y con las mismas
-cuatro condiciones. **TC-1013** mide el Escape del **visor de imágenes** (`cine-ov`) con esperas de
-420 ms, así que es sensible al tiempo por construcción: corrido solo da **✓ ✗ ✓** en este árbol y
-**✓ ✓ ✗ ✓** en la base, o sea **intermitente en los DOS**.
-⚠️ **Y LO DE TC-1013 NO ES UNA CONJETURA: LO DE ESTE LOTE NO PUEDE ACTUAR EN SU LOTE.** Es el
-**primer** caso del lote 52, así que ninguno de ese lote corre antes que él; **ninguno de los 20
-abre el panel de orientación** —el único que menciona `vinfo`, TC-1032, va **después**—, con lo que
-ni el oyente de captura ni el botón de agrandar **existen** mientras ese lote corre. Lo único vivo
-de este lote ahí es el **z-index de la nota**, y TC-1013 no lo lee: lee `cine-ov.style.display` y
-`cineMaxActivo()`. Los dos quedan declarados en **L31-g**, para revisar más adelante y **sin
-tocarlos ahora**.
-
-**Los tres casos nuevos —TC-1175, TC-1176 y TC-1177— y TC-1092, el maduro adaptado, salieron
-VERDES dentro de la suite completa.**
-
-**Y antes de que la suite cerrara se midió el subconjunto, que queda como registro**: los **158
-casos que tocan lo que este lote cambió** —los globos ⓘ y su tarjeta, el panel de orientación, el
-de Evidencia con su maximizar, Escape y los diálogos, seleccionados por patrón sobre el cuerpo de
-cada caso—, **EN SERIE y en grupos de 12 a 14: 156/158**, con sus dos rojos explicados uno por uno:
-**TC-900**, uno de los conocidos —y el elemento que su condición encuentra encima es `cine-ov`, el
-visor, **no** la tarjeta de notas—, y **TC-1109**, un efecto de lote **preexistente** probado con
-A/B: el mismo grupo contra `c48d3d9` da **10/14** con TC-1109 entre sus rojos, y aislado pasa. En
-la pasada completa **TC-1109 salió verde** y TC-900 volvió a salir rojo, que es su lugar en la
-lista.
-
-**DOS CASOS MADUROS ADAPTADOS, y uno era un rojo LEGÍTIMO que el cambio causó.** **TC-1092**
-apretaba «el primer botón del encabezado» del panel para probar que la ✕ cierra, y desde este lote
-el primero es **el de agrandar**: su (F2) salía rojo con razón. Hoy pide la cruz por su
-`aria-label`, o sea **por lo que la identifica y no por su posición**, así que queda más fuerte.
-Y **TC-1175**, el mío, necesitó dos arreglos que el grupo destapó y que su propio control negativo
-delató: el cartel de CeiboLink (`#clnkav-ov`, z-index **700**) lo reabre **su propio sondeo**
-mientras el caso corre, así que el barrido de capas va **antes de cada medición** y no una sola vez
-al arrancar, y el atributo `hidden` no alcanza para una capa cuyo CSS declara `display`. El
-denominador también se endureció: mira **cualquier** capa con más z-index que la nota que
-**intersecte su caja** —no sólo las de pantalla completa— pero **sólo dentro de la ventana**, que
-es lo que lo salvó de marcar `ecoDrawer`, el cajón lateral cerrado que vive entero en `[-252, 0]`.
-
-⚠️ **CUATRO TRAMPAS PAGADAS, y la primera casi deja un caso intermitente.** (1) **El
-`#login-overlay` da 0/9 en TODOS los puntos y se lee como «la nota está tapada»**: es
-`position: fixed` con `inset: 0` y `z-index: 2147483000`, así que mientras esté visible
-`elementFromPoint` devuelve **el overlay**. La primera corrida de TC-1175 dio 0/9 en todo **con el
-control negativo cayendo también** —que es la firma de que el problema es del caso— y la segunda
-dio 9/9 con el MISMO árbol. Los tres casos lo esconden antes de contar un punto, y TC-1175 lleva un
-**denominador que nombra la capa culpable** si quedara otra; verificado 3/3 corridas en verde.
-(2) **Dos IIFE seguidos sin punto y coma**: el segundo se lee como una **llamada** del primero, y
-el error —`(intermediate value)(...) is not a function`— no apunta a la línea que falta. (3) **Un
-acento grave en MI comentario dentro de un caso**, por cuadragésima novena tanda seguida: el
-guardián del insertador contó **6** donde debían haber **4** y paró antes de escribir nada.
-(4) **Cerrar el panel con un clic se lleva la nota puesta**, porque el motor de la nota cierra en
-captura ante cualquier clic fuera de la tarjeta: el control negativo de TC-1177 necesita el panel
-cerrado **con su nota todavía abierta**, así que ese paso cierra el panel por su propia puerta.
-
-**SEIS commits**, contados con `git rev-list --count c48d3d9..HEAD` al cerrar —y el que escribe
-este número **entra en su propia cuenta**—: uno por cada TAREA con código —**`81dcf5f`** la 2 y
-**`0e9a8a3`** la 3—, **`4fbd608`** la cobertura con el barrido y la sonda, **`b99c10b`** las dos
-adaptaciones de casos maduros con el corredor dirigido, **`abe99a7`** el sello y la documentación,
-y el último el resultado de la suite completa. **Sin push: lo corre Maicol.**
-⚠️ **ESE RENGLÓN DECÍA «CUATRO» Y ERA CORTO POR UNO**, por contarlo de memoria sobre los papeles
-que cada commit cumple en vez de contarlo con `git rev-list`: al cerrar el lote había **cinco**.
-Es el mismo error que el lote 29 pagó dos veces con este mismo número.
-
-**EL NÚMERO DEL LOTE ES EL 31 PORQUE ASÍ SE LO LLAMÓ ACÁ**, y conviene que quede dicho para que la
-próxima sesión no lo tenga que deducir: la numeración de los lotes es la de este archivo y no la de
-ninguna rama ni etiqueta. **El siguiente es el 32**, y su tema ya está declarado: la **EROA, el
-Vol-R y la FR por PISA**, que el lote 30 dejó afuera en **L30-a** y **L30-b** y que esta orden puso
-expresamente fuera de alcance.
-
-**Lo declarado, en `docs/PENDIENTES.md` → L31-a a L31-g**, con **L31-e CERRADO** (la suite completa
-cerró) y **L31-g** nuevo por los dos casos inestables; el mapa, en
-`docs/mapa/l31-orientacion-panel.md`; la sonda, en `scripts/_probe_l31.mjs` con sus tres cuerpos
-aparte para que los acentos graves sean código llano; el barrido, en `scripts/_mut_l31.py`; el
-corredor de lotes, en `scripts/_lotes_l31.sh` —**con el defecto declarado arriba**— y el que de
-verdad cerró la suite, en el scratchpad.
 
 ## Procedencia — dónde está el origen de cada regla
 

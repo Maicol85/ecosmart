@@ -524,3 +524,18 @@ después, con las anclas verificadas **antes** de correr:
 **dos** veces en el archivo —`clnkRefrescar` tiene ocho llamadores y varios con esa misma línea y
 esa misma sangría—. El guardián lo cazó antes de escribir nada; el ancla buena es el **par** de esa
 línea con el `return` que le sigue.
+
+---
+
+## Lote 34 (11/12/2026) — el 401 en las rutas de FONDO, y el aviso que es un estado
+
+El lote 33 le puso dueño al corte en **las tres lecturas del panel**, que son las que corren con
+Configuración **abierta**. El lote 34 lo llevó a las **cuatro rutas con token que corren con el
+panel cerrado**, que es como trabaja el médico, le agregó el **toast** —la única señal visible sin
+abrir Configuración— y convirtió el aviso en un **estado** que sobrevive a reabrir el panel.
+
+El censo de las 21 rutas, los cuatro cableados, los dos ayudantes nuevos
+(`_clnkCorteVigente` / `_clnkCorteEscribir`), el pestillo que atraviesa los casos de la batería, el
+A/B de reposo (15 y 75 por minuto, idénticos) y las trampas que pagó están en
+**`docs/mapa/l34-corte-vinculo-fondo.md`** (10,1 KB). Acá sólo el puntero: este mapa está en
+32,1 KB y a tres del techo.

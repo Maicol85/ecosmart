@@ -20067,3 +20067,222 @@ lotes, en `scripts/_lotes_l30.sh`; los parches con su guardián, en `scripts/_pa
 `_parche_l30b.py` y `_parche_l30c.py`; los insertadores de casos, en `scripts/_casos_l30.py` a
 `_casos_l30g.py`; las sondas, en `scripts/_probe_l30_*_cuerpo.js`, cada cuerpo aparte para que los
 acentos graves sean código llano.
+
+---
+
+### Lote 31 — la nota del panel de orientacion (archivado el 2026-12-11 por el lote 34)
+
+**El lote 31 (2026-12-09) — la nota ⓘ del panel de orientación, por encima del panel, y el botón
+para agrandarlo.** TRES tareas: una de **solo lectura** (la 1, el diagnóstico y el censo) y dos con
+código (2 y 3). Sello **`v20261209-0751`**, md5 **`de9b7154`**, **204.743** líneas. Línea base
+**`c48d3d9`**, el cierre del lote 30 y a la vez `origin/main`. **Sin push: lo corre Maicol.**
+
+**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad,
+cero bandas, y **ni un texto de causas ni una fuente citada** —el catálogo `ORI_CAT` y
+`ORI_FUENTES` no se tocaron—. **Nueve de los diez patrones en cero** sobre las 134 líneas
+agregadas; el décimo, `innerHTML`, aparece una vez y es **el comentario que declara que no se
+usa**. **Cero ids nuevos**, así que ninguno de los 35 barridos destructivos aplica; **cero campos
+guardados nuevos** y las **457** columnas quietas **por construcción**; **Semgrep 126 WARNING / 0
+ERROR** y **celular 38 ALTA**, las dos la línea base exacta y **ninguno de este lote**; **sin
+huérfanos nuevos**; **17 de 17** bloques de JS inline parsean.
+
+**TAREA 1 · EL DIAGNÓSTICO — no se tocó una línea, y la causa es UNA.** El panel
+(`[data-ori-cajon]`) se crea con `appendChild(document.body)` al abrirlo y declara
+`z-index: 320`; la tarjeta de notas (`#vinfo-card`) vive en el marcado estático y declaraba
+**el mismo 320**. Con el mismo `z-index` gana **el que viene después en el DOM**, y el panel
+siempre viene después: la nota quedaba detrás de su propio panel.
+⚠️ **NO ERA RECORTE NI POSICIÓN, Y ESO SE MIDIÓ ANTES DE TOCAR NADA**: en los tres anchos la nota
+**sí cabía** entera dentro de la ventana —sin desborde por ningún borde— y **sin scroll interno**,
+y el `overflow: hidden` del cajón no la alcanzaba porque la nota cuelga del `body`. Era sólo
+apilado, y por eso el arreglo es un número.
+⚠️ **Y EL DEFECTO ERA PEOR DE LO REPORTADO.** El reporte describe la franja que asoma a la
+izquierda, que es exacto **en escritorio**: a 1440 px el solape era del **61,1 %** y la nota
+recibía el toque en **3 de 9** puntos. Pero **a 756 y a 390 px el solape era del 97,9 % y del
+95,7 % con 0 DE 9 PUNTOS** — tapada por completo, sin una letra legible y sin forma de tocarla. En
+ancho medio y en celular el médico no veía nada en absoluto. Declarado en **L31-d**.
+**EL CENSO DE LA 1c, en Chrome con todas las pestañas y secciones abiertas y los dos paneles
+flotantes abiertos**: de los **141** globos ⓘ que existen, **138 no viven dentro de ningún
+contenedor flotante** —su nota no compite con nada— y los **3** restantes están en el panel de
+orientación (el defecto) y en `#indic-overlay` (**300**, con 20 de ventaja). **NINGUNA OTRA NOTA DE
+LA APP TIENE ESTE DEFECTO**, y está verificado y no supuesto. El único riesgo latente es
+`#vmod-card` (**330**), que hoy **no tiene un solo `[data-vinfo]` adentro**: **L31-a**, con la
+regla que haría falta el día que se le ponga uno.
+
+**TAREA 2 · LA NOTA SUBE A 325, Y ES UN SOLO NÚMERO.** Sube **la nota** y no baja **el panel**, y
+es una medición: entre **321 y 329 no hay un solo `z-index`** en el archivo, así que el único par
+de apilado que cambia es (nota, panel de orientación) —justo el defecto—; **bajar el panel** lo
+habría metido por debajo de `#ig-nota-ov` (**319**), que es un velo de **pantalla completa**; y la
+nota sigue por debajo de `#vmod-card` (330) y de los modales con velo (390 y arriba).
+**Verificado: 9/9 puntos en los tres anchos**, nota entera dentro de la ventana, sin scroll interno
+y con el texto de la fuente completo.
+⚠️ **Y LAS OTRAS NOTAS NO SE MUEVEN UN PÍXEL, MEDIDO EN LOS DOS ÁRBOLES**: la del panel de
+Evidencia mide `{l:288, t:394, w:460, h:216}` y gana 9/9 **a los dos lados** — lo único que cambia
+es su `z`. Ese es también el **CONTROL NEGATIVO del diagnóstico**: la misma sonda da 9/9 ahí y 3/9
+o 0/9 en el panel de orientación, así que distingue escenarios.
+**LOS OTROS TRES REQUISITOS DE LA TAREA 2 YA SE CUMPLÍAN**, y se midió antes de agregar nada: el
+segundo toque al mismo ⓘ cierra la nota y **deja** el panel, tocar afuera cierra las dos cosas, y
+el área táctil del ⓘ es **44×44** con el toque de su centro llegándole al globo **también en
+celular**.
+
+**TAREA 3 · EL BOTÓN PARA AGRANDAR, CALCADO DEL PANEL DE EVIDENCIA.** Tres funciones
+—`oriMaxEstado` / `oriMaxPoner` / `oriMaxTog`— con **un solo dueño** del estado, el atributo
+`data-ori-max` del propio cajón, y los glifos `⤢` / `⤡` que el visor y Evidencia ya usan. Con dos
+formas de agrandar un panel en la misma aplicación, el día que una se afine la otra queda distinta.
+`oriMaxPoner` es el único que escribe los cuatro valores juntos —atributo, `aria-pressed`,
+`aria-label` y `title`—: con el atributo escrito desde dos lados, el panel podría quedar agrandado
+con el botón diciendo «Agrandar», que es un lector de pantalla anunciando lo contrario de lo que
+pasó. Medido con el gesto real: **980×693 → 1416×876**, el mismo botón restaura **exacto**, el
+cuerpo conserva su `overflow: auto` y el documento no gana un píxel de scroll.
+⚠️ **EL ESTADO NO SE GUARDA, Y ACÁ ES POR CONSTRUCCIÓN Y NO POR UNA LIMPIEZA**: `oriCerrar`
+**destruye** el cajón y `oriAbrir` lo crea de cero, así que no hay variable de módulo que pueda
+sobrevivir a un camino de cierre nuevo —que es lo que el precedente de Evidencia tuvo que apagar en
+las dos puertas—. Lo único que `oriAbrir` hace es llamar a `oriMaxPoner(false)` **después** del
+`appendChild`: antes, el `querySelector` no encontraría nada y el botón nacería sin glifo.
+⚠️ **SIN `id`, Y POR SU CLASE**: el cajón se crea y se destruye en cada apertura, así que un `id`
+suelto entraría al censo de controles del estudio por existir; y la clase es **la misma marca** que
+el CSS usa para esconderlo en el celular — una sola marca y no dos.
+**EN EL CELULAR NO SE MUESTRA**, con la medición al lado: a 390 px el panel ya ocupa **358 de 390
+px**, así que agrandarlo gana **ocho** px de ancho y el encabezado pierde un control. Es el **mismo
+corte de 560 px** que el botón de Evidencia ya usa, no uno nuevo, y se esconde por CSS quedando en
+el DOM: crear o no crear el botón según el ancho dejaría el panel a medias al rotar el teléfono. Si
+Maicol lo quiere ahí, es sacar la media query — **L31-b**.
+
+**LA ESCALERA DE ESCAPE — un Escape, un paso.** Medido en el árbol anterior, en escritorio y en
+celular: con una nota abierta, **un solo Escape cerraba LAS DOS COSAS**, porque el oyente de
+`#vinfo-card` corta con `stopPropagation`, que **no** detiene a otro oyente del **mismo nodo** y la
+**misma fase**, y el del panel corría justo después. Hoy: con nota abierta cierra **la nota** y
+nada más; sin nota y agrandado, **restaura**; sin nota y normal, **cierra**.
+⚠️ **Y NO SE TOCÓ EL MOTOR DE LA NOTA.** Subir ese `stopPropagation` a `stopImmediatePropagation`
+lo arreglaba **con una palabra**, y conceptualmente es defendible —es el criterio que `_cuadEsc` y
+la hoja de los documentos ya aplican—, pero ese motor es el de los **141** globos de la aplicación
+y este lote es de la presentación de UN panel. En su lugar, un segundo oyente **en captura que SOLO
+ANOTA** el evento: no actúa, no cierra nada y **no corta nada**, así que la decisión ya declarada
+en ese código —«este cajón no es modal y no tiene que ganarle la tecla a un cuadro que se abrió
+después»— sigue en pie, porque el que actúa sigue sin correr si algo de encima corta con
+`stopImmediatePropagation`. Los **dos** oyentes se retiran en `oriCerrar`. **L31-c**.
+
+**LA MATRIZ DE LA ORDEN, 18 CELDAS EN VERDE**: las dos secciones («Cavidades y función» y «Válvulas
+— causas de la lesión») × tres anchos (**1440, 756 y 390 px**) × dos estados (**normal y
+agrandado**), todas con la nota ganando **9/9** puntos, entera dentro de la ventana, sin scroll
+interno y con el texto de la fuente completo. A 390 px el estado agrandado se midió **forzándolo
+por `oriMaxPoner`**, que es el caso real de agrandar en escritorio y después achicar la ventana: el
+botón ahí está escondido a propósito.
+
+**COBERTURA: TRES casos nuevos, TC-1175 a TC-1177**, los tres con el **gesto real** —el cuadradito
+apretado, el ⓘ tocado, el botón de agrandar clickeado, los Escape despachados—, cada uno con su
+denominador declarado y **al menos un control negativo**. **A/B contra `c48d3d9` con el archivo de
+casos FINAL: los TRES CAEN, por condición y CERO por excepción** (5, 1 y 1 condiciones). TC-1175
+cae con el diagnóstico adentro del mensaje: los puntos de la nota los gana `td[z=auto]`, o sea las
+celdas del panel, y `(C1)` dice `nota=320 panel=320`.
+
+**15/15 MUTACIONES DIRIGIDAS MUERTAS**, con las **15 anclas verificadas ANTES** de correr, en un
+worktree y **nunca** sobre el vivo, con el md5 del vivo idéntico antes y después, **cero
+sobrevivientes y cero que no corrieran**. Al menos **tres por TAREA**, y **cinco no revierten nada:
+la aplican DE MÁS** —la nota por DEBAJO del panel, el panel por ENCIMA de la nota, el botón oculto
+en cualquier ancho, el botón con un `id` y el botón después de la cruz—.
+⚠️ **LA VERIFICACIÓN DE ANCLAS PARÓ EL PRIMER BARRIDO, y por eso existe**: la 5 emparejaba **dos**
+veces —el trío `aria-pressed`/`aria-label`/`title` también está en `indicMaxPoner`— y la 10
+**cero**. Un ancla que no empareja **sobrevive siempre** y se lee igual que «no hay cobertura».
+⚠️ **Y EL PRIMER BARRIDO DEJÓ UNA SOBREVIVIENTE QUE ERA UN HUECO DE MI COBERTURA, no código
+flojo**: la 15 —el observador de captura que **no** se retira— pasaba porque mi control negativo
+probaba que el observador «no marcó» el evento, y **no marca porque no hay nota abierta** que
+mirar: «se retiró» y «no tenía a quién mirar» se leen igual. Entra el **CONTROL NEGATIVO 2**, que
+deja la nota abierta y cierra el panel —si el observador siguiera puesto, marcaría ese Escape—, y
+re-corrida sobre el MISMO `index.html`: **MUERTA**.
+
+**LA SUITE COMPLETA CERRÓ: 1158/1185**, en **60** lotes y **EN SERIE**, con la máquina sola,
+**ningún lote cortado por tiempo** y el md5 de `index.html` **idéntico** antes y después
+(`de9b7154`), verificado **lote por lote** y con el corredor abortando si cambiaba.
+⚠️ **Y CERRÓ CON UN CORREDOR NUEVO, PORQUE EL ANTERIOR TIENE UN DEFECTO MEDIDO.**
+`scripts/_lotes_l31.sh` lleva **un solo** tope por lote y espera con `kill -0`, y las dos primeras
+pasadas se colgaron igual —una a los **588** casos, la otra a los **267**—: un `node` quieto **más
+de dos horas**, con **CERO Chrome vivos**, en estado `S` y **no** detenido, así que no es el
+SIGTTIN del `nohup` que esta casa ya documenta, y el tope **no lo cortó**. El que cerró lleva
+**dos** topes —**900 s** por lote y **300 s sin que el log crezca**—, corta **por PID** (los hijos
+por su PPID, después el padre, y después **verifica que el kill aterrizó**) y mata sólo los Chrome
+nacidos en ese lote, también por PID. **No vive en el repo**: la orden pedía no tocar nada mientras
+corría, así que quedó en el scratchpad. **L31-e queda CERRADO.**
+
+**LOS 27 ROJOS NO SON EXACTAMENTE LOS 28 CONOCIDOS, Y LA DIFERENCIA VA PARA LOS DOS LADOS — pero
+NINGUNO es nuevo**, y los dos extras están probados con A/B contra `c48d3d9`.
+· **25 de los 28 conocidos salieron rojos**: los **18 del pendrive** —TC-181 a TC-197 y TC-1004,
+con `DISK_IMG` **sin montar**, así que **no prueban nada y no son cobertura**— más TC-376, TC-406,
+TC-706, TC-899, TC-900, TC-957 y TC-958.
+· **TRES conocidos salieron VERDES: TC-557, TC-562 y TC-1000.** Nada de este lote los arregló —no
+toca una línea de lo que miden—, así que **quedan en la lista anotados como intermitentes, verdes
+en la corrida del lote 31**. Borrarlos sería tratar una corrida afortunada como una reparación.
+· **DOS que no estaban en la lista, y entran como conocidos.** **TC-574** cae por su **propio
+denominador** —«la librería 3D entró al abrir la sección» dio **NO**—, o sea three.js por CDN con
+SRI que no bajó: es **red** y no código, y **cae igual en la base**, corrido solo y con las mismas
+cuatro condiciones. **TC-1013** mide el Escape del **visor de imágenes** (`cine-ov`) con esperas de
+420 ms, así que es sensible al tiempo por construcción: corrido solo da **✓ ✗ ✓** en este árbol y
+**✓ ✓ ✗ ✓** en la base, o sea **intermitente en los DOS**.
+⚠️ **Y LO DE TC-1013 NO ES UNA CONJETURA: LO DE ESTE LOTE NO PUEDE ACTUAR EN SU LOTE.** Es el
+**primer** caso del lote 52, así que ninguno de ese lote corre antes que él; **ninguno de los 20
+abre el panel de orientación** —el único que menciona `vinfo`, TC-1032, va **después**—, con lo que
+ni el oyente de captura ni el botón de agrandar **existen** mientras ese lote corre. Lo único vivo
+de este lote ahí es el **z-index de la nota**, y TC-1013 no lo lee: lee `cine-ov.style.display` y
+`cineMaxActivo()`. Los dos quedan declarados en **L31-g**, para revisar más adelante y **sin
+tocarlos ahora**.
+
+**Los tres casos nuevos —TC-1175, TC-1176 y TC-1177— y TC-1092, el maduro adaptado, salieron
+VERDES dentro de la suite completa.**
+
+**Y antes de que la suite cerrara se midió el subconjunto, que queda como registro**: los **158
+casos que tocan lo que este lote cambió** —los globos ⓘ y su tarjeta, el panel de orientación, el
+de Evidencia con su maximizar, Escape y los diálogos, seleccionados por patrón sobre el cuerpo de
+cada caso—, **EN SERIE y en grupos de 12 a 14: 156/158**, con sus dos rojos explicados uno por uno:
+**TC-900**, uno de los conocidos —y el elemento que su condición encuentra encima es `cine-ov`, el
+visor, **no** la tarjeta de notas—, y **TC-1109**, un efecto de lote **preexistente** probado con
+A/B: el mismo grupo contra `c48d3d9` da **10/14** con TC-1109 entre sus rojos, y aislado pasa. En
+la pasada completa **TC-1109 salió verde** y TC-900 volvió a salir rojo, que es su lugar en la
+lista.
+
+**DOS CASOS MADUROS ADAPTADOS, y uno era un rojo LEGÍTIMO que el cambio causó.** **TC-1092**
+apretaba «el primer botón del encabezado» del panel para probar que la ✕ cierra, y desde este lote
+el primero es **el de agrandar**: su (F2) salía rojo con razón. Hoy pide la cruz por su
+`aria-label`, o sea **por lo que la identifica y no por su posición**, así que queda más fuerte.
+Y **TC-1175**, el mío, necesitó dos arreglos que el grupo destapó y que su propio control negativo
+delató: el cartel de CeiboLink (`#clnkav-ov`, z-index **700**) lo reabre **su propio sondeo**
+mientras el caso corre, así que el barrido de capas va **antes de cada medición** y no una sola vez
+al arrancar, y el atributo `hidden` no alcanza para una capa cuyo CSS declara `display`. El
+denominador también se endureció: mira **cualquier** capa con más z-index que la nota que
+**intersecte su caja** —no sólo las de pantalla completa— pero **sólo dentro de la ventana**, que
+es lo que lo salvó de marcar `ecoDrawer`, el cajón lateral cerrado que vive entero en `[-252, 0]`.
+
+⚠️ **CUATRO TRAMPAS PAGADAS, y la primera casi deja un caso intermitente.** (1) **El
+`#login-overlay` da 0/9 en TODOS los puntos y se lee como «la nota está tapada»**: es
+`position: fixed` con `inset: 0` y `z-index: 2147483000`, así que mientras esté visible
+`elementFromPoint` devuelve **el overlay**. La primera corrida de TC-1175 dio 0/9 en todo **con el
+control negativo cayendo también** —que es la firma de que el problema es del caso— y la segunda
+dio 9/9 con el MISMO árbol. Los tres casos lo esconden antes de contar un punto, y TC-1175 lleva un
+**denominador que nombra la capa culpable** si quedara otra; verificado 3/3 corridas en verde.
+(2) **Dos IIFE seguidos sin punto y coma**: el segundo se lee como una **llamada** del primero, y
+el error —`(intermediate value)(...) is not a function`— no apunta a la línea que falta. (3) **Un
+acento grave en MI comentario dentro de un caso**, por cuadragésima novena tanda seguida: el
+guardián del insertador contó **6** donde debían haber **4** y paró antes de escribir nada.
+(4) **Cerrar el panel con un clic se lleva la nota puesta**, porque el motor de la nota cierra en
+captura ante cualquier clic fuera de la tarjeta: el control negativo de TC-1177 necesita el panel
+cerrado **con su nota todavía abierta**, así que ese paso cierra el panel por su propia puerta.
+
+**SEIS commits**, contados con `git rev-list --count c48d3d9..HEAD` al cerrar —y el que escribe
+este número **entra en su propia cuenta**—: uno por cada TAREA con código —**`81dcf5f`** la 2 y
+**`0e9a8a3`** la 3—, **`4fbd608`** la cobertura con el barrido y la sonda, **`b99c10b`** las dos
+adaptaciones de casos maduros con el corredor dirigido, **`abe99a7`** el sello y la documentación,
+y el último el resultado de la suite completa. **Sin push: lo corre Maicol.**
+⚠️ **ESE RENGLÓN DECÍA «CUATRO» Y ERA CORTO POR UNO**, por contarlo de memoria sobre los papeles
+que cada commit cumple en vez de contarlo con `git rev-list`: al cerrar el lote había **cinco**.
+Es el mismo error que el lote 29 pagó dos veces con este mismo número.
+
+**EL NÚMERO DEL LOTE ES EL 31 PORQUE ASÍ SE LO LLAMÓ ACÁ**, y conviene que quede dicho para que la
+próxima sesión no lo tenga que deducir: la numeración de los lotes es la de este archivo y no la de
+ninguna rama ni etiqueta. **El siguiente es el 32**, y su tema ya está declarado: la **EROA, el
+Vol-R y la FR por PISA**, que el lote 30 dejó afuera en **L30-a** y **L30-b** y que esta orden puso
+expresamente fuera de alcance.
+
+**Lo declarado, en `docs/PENDIENTES.md` → L31-a a L31-g**, con **L31-e CERRADO** (la suite completa
+cerró) y **L31-g** nuevo por los dos casos inestables; el mapa, en
+`docs/mapa/l31-orientacion-panel.md`; la sonda, en `scripts/_probe_l31.mjs` con sus tres cuerpos
+aparte para que los acentos graves sean código llano; el barrido, en `scripts/_mut_l31.py`; el
+corredor de lotes, en `scripts/_lotes_l31.sh` —**con el defecto declarado arriba**— y el que de
+verdad cerró la suite, en el scratchpad.

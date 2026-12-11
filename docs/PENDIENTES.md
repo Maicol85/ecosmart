@@ -24104,6 +24104,18 @@ sobrevivientes, cero que no corrieran.
 
 ## Lote 33 (2026-12-11) — el cartel de CeiboLink que se quedaba viejo
 
+### L33-a · [CERRADO 2026-12-11] El campo `vinculado` del puente real es GLOBAL: el CAMBIO 2 queda DESCARTADO
+
+**Decisión de Maicol del 11/12, con la confirmación de la sesión del conector**: en el puente real
+ese campo es **global** —su informe lo dice con el código a la vista, `len(Tokens) > 0`: «hay algún
+navegador vinculado», no «este navegador»—, exactamente como en el conector falso. O sea que con dos
+computadoras vinculadas **no sirve** para detectar que ésta se cayó, que es justo lo que el párrafo
+de abajo anticipaba.
+
+**El CAMBIO 2 no se hace, y no queda pendiente: queda descartado.** El chequeo bueno es el del 401,
+que es lo que el lote 33 implementó en las tres lecturas del panel y el lote 34 extendió a las
+rutas de fondo. Lo de abajo se conserva como registro de lo que el lote 33 midió.
+
 ### L33-a · El CAMBIO 2 no se hizo: qué significa `vinculado` en el puente real
 
 `/v1/estado` **ya trae un campo `vinculado`** y EcoSmart **no lo lee en ningún lado** —`grep
@@ -24117,6 +24129,17 @@ repositorio**: acá no hay documento del contrato. En el conector falso
 vinculado»— y no «este navegador». Si en el puente real también es global, con dos computadoras
 vinculadas **no sirve** para detectar que esta se cayó, y el chequeo bueno es el del 401, que es lo
 que el lote 33 sí implementó. **Lo confirma la sesión del conector.**
+
+### L33-b · [CERRADO 2026-12-11 · lote 34] El 401 en las rutas de FONDO
+
+**Hecho en el lote 34**, con el censo de las 21 rutas resuelto una por una: **cuatro** corren en
+segundo plano con Configuración cerrada y las cuatro quedaron cableadas al mismo ayudante y al
+mismo pestillo; las **17** que son gestos del médico se dejaron como estaban, que es lo que la
+orden pide. Cobertura automática en **TC-1182** (bloques A y C, con su control negativo del 503 y
+el denominador que prueba que el detector fue la ruta de fondo y no una lectura del panel).
+
+Lo que **no** se hizo es retirar el borrado de `clnkMensajeError`: está en **L34-e** con el motivo.
+Lo que quedó sin cobertura, en **L34-a** y **L34-b**. Lo de abajo se conserva como registro.
 
 ### L33-b · El 401 sigue siendo silencioso en las otras dieciocho rutas con token
 
@@ -24134,6 +24157,19 @@ código; lo que no ve es el aviso con la frase completa, que lo escribe el ayuda
 todavía, retirar el borrado de `clnkMensajeError` y dejar el ayudante como único dueño—. No entra en
 este lote porque toca el camino del cartel de imágenes, que tiene su propia batería.
 
+### L33-c · [CERRADO 2026-12-11 · lote 34] El aviso del corte es un ESTADO, y sobrevive
+
+**Hecho en el lote 34**, y por el camino que el párrafo de abajo no proponía: no se saltea el
+vaciado —ese renglón también guarda los mensajes de resultado de una acción, y **ésos sí** se dan
+por leídos al abrir el panel— sino que `_clnkVmsgLimpiar` **vacía igual y vuelve a escribir** el
+del corte si el corte sigue vigente. Eso es lo que lo convierte en un estado y no en el recuerdo de
+una acción, y se va solo al vincular de nuevo.
+
+**Y no hubo que cambiar el texto del caso «recién instalado»**, que es lo que el párrafo de abajo
+dejaba a decisión del médico: la rama `!vinculado` de `clnkLeerEstado` sigue diciendo «falta
+autorizar este navegador», palabra por palabra. Cobertura en **TC-1183**, con el control negativo
+(D1) que mide que un mensaje de acción **sí** se borra. Lo de abajo se conserva como registro.
+
 ### L33-c · El aviso del corte se borra al reabrir Configuración
 
 `clnkOnMostrar` llama a `_clnkVmsgLimpiar()`, así que abrir el panel **vacía `cfg-clnk-vmsg`** —y
@@ -24148,6 +24184,12 @@ mensajes de acción, o la rama `!vinculado` de `clnkLeerEstado` dice la frase la
 nunca hubo vínculo. Lo segundo cambia el texto del caso «recién instalado», así que lo decide el
 médico.
 
+### L33-d · [ABIERTO · FILO CONOCIDO, por decisión expresa del 11/12] El 401 sintético de `clnkPedir`
+
+**Decisión de Maicol**: no se agrega guarda especulativa; queda anotado como filo conocido. El lote
+34 lo amplió un poco —tres caminos nuevos lo pueden ver— y eso está medido y declarado en
+**L34-c**. Lo de abajo se conserva tal cual.
+
 ### L33-d · El 401 sintético de `clnkPedir` entra por la misma puerta
 
 Cuando `conToken: true` y **no hay token**, `clnkPedir` devuelve `{ estado: 401 }` **sin** pasar por
@@ -24160,6 +24202,21 @@ sigue siendo cierto —el vínculo **se cortó**— y el pestillo evita que se e
 un filo para el futuro: un llamador nuevo de `clnkLeerConexion()` sin token haría que el panel diga
 «CeiboLink ya no reconoce a este navegador» sobre un navegador que **nunca** se vinculó. Se declara
 en vez de agregar una guarda especulativa.
+
+### L33-e · [CERRADO 2026-12-11 · lote 34] Las dos escenas tienen cobertura automática
+
+**Hecho en el lote 34: TC-1184** mide las dos escenas que este párrafo pedía —el puente apagado con
+la luz pasando sola a «No responde» sin apretar «Actualizar», y el puente reinstalado con
+Configuración abierta escribiendo **un solo** recuadro aunque el 401 llegue por tres puertas—, más
+**TC-1182** y **TC-1183** para lo que el lote 34 agregó.
+
+⚠️ **Y DOS COSAS DE LA RECETA DE ABAJO CAMBIARON, las dos medidas.** El puente apagado **no** se
+simula apagando el conector falso: la batería corre los mil casos en una sola página y lo comparten
+todos, así que se usa el **puerto cerrado a propósito** que el arnés ya publica (`__CLNK_FAKE.cerrado`),
+que da el mismo fallo de red de verdad. Y el turno **se fuerza** por `_clnkSondear(true)` —el mismo
+que llama el temporizador— en vez de esperar los cuatro segundos, con el temporizador vivo y en 4000
+medidos aparte como denominador: así el caso no depende del reloj. Lo de abajo se conserva como
+registro.
 
 ### L33-e · Los dos cambios no tienen cobertura automática
 
@@ -24174,3 +24231,78 @@ eso—. **Los casos que faltan son dos**, y las escenas ya están armadas y medi
 con **nada en vuelo** (sincronizando con el retorno de `/v1/ajustes`, porque si no se mide el borde
 equivocado) y el puente reinstalado vía `/_control { vinculado: false, token: 'otro' }`, cada uno
 con su control negativo —el 503 de `orthancCaido`, que **no** es un corte—.
+
+---
+
+## Lote 34 (2026-12-11) — el 401 en las rutas de FONDO, y el aviso que es un estado
+
+### L34-a · `_clnkCargarNombresEq` quedó cableada pero NO puede ser el detector, y por eso no tiene caso
+
+De las **21** llamadas con `conToken: true`, exactamente **cuatro** corren en segundo plano con
+Configuración cerrada —verificado una por una, resolviendo la función que encierra cada llamada y
+los llamadores de cada función—: `clnkRevisarImagenes` (`/v1/imagenes`), `clnkAvisarEquipoNuevo`
+(`/v1/equipos`), `_clnkCargarNombresEq` (`/v1/equipos`) y el `/v1/imagenes` de `_clnkSondear` para
+el conteo final de la burbuja. Las otras **17** son gestos del médico y se dejaron como estaban,
+que es lo que la orden pide.
+
+Las cuatro quedaron cableadas al ayudante. Pero **`_clnkCargarNombresEq` no puede ser el primer
+pedido con token de ningún camino de fondo**: sus tres llamadores, verificados uno por uno, son
+`clnkRevisarImagenes` —que ya pidió su propia lista— y `clnkTandaVistaPrevia` y `clnkVistaPrevia`,
+que son **gestos**. `clnkAvisarEquipoNuevo` **no la llama**. Así que con el vínculo ya cortado, el
+camino de fondo sale antes de llegar a ella.
+
+⚠️ **LA PRIMERA VERSIÓN DE ESTE PÁRRAFO Y DEL COMENTARIO DEL CÓDIGO NOMBRABAN MAL A LOS
+LLAMADORES** —decían `clnkAvisarEquipoNuevo` y `_clnkTandaGrupo`—, y el comentario además afirmaba
+que ésta era «la primera ruta con token del turno», que es lo contrario de lo que pasa. Lo encontró
+la lectura del propio diff, no una prueba. Medido con `grep` de `_clnkCargarNombresEq()` y
+resolviendo la función que encierra cada llamada.
+
+**Lo que su cableado SÍ cubre** es la ventana entre los **dos** pedidos del mismo turno: si el
+vínculo se corta después de que la lista volvió bien, el 401 lo ve ésta. Es angosto, así que **queda
+sin cobertura automática**, declarado acá en vez de escribir un caso que mida una carrera.
+
+### L34-b · El `/v1/imagenes` de la burbuja de `_clnkSondear` SÍ puede ser el detector, y tampoco tiene caso
+
+Ésa es la diferencia con L34-a: ese pedido corre cuando una tanda acaba de cerrar con la burbuja
+levantada, y en ese turno **el único pedido anterior es `/v1/estado`, que no lleva token**. O sea
+que ahí el 401 puede llegar primero y el cableado sí actúa.
+
+No tiene caso porque la escena pide una tanda abierta, su cierre y la burbuja levantada por el
+médico, todo contra el conector falso. El cableado es una línea y el ayudante está probado por las
+otras dos rutas; el caso queda pendiente.
+
+### L34-c · L33-d queda ABIERTO y un poco más ancho, por decisión expresa
+
+La orden dice no agregar guarda especulativa, así que no se agregó. Pero este lote **amplía la
+superficie** del filo que L33-d describe —el 401 sintético que `clnkPedir` devuelve cuando
+`conToken: true` y no hay token—, y conviene que quede dicho: ahora también lo pueden ver
+`clnkRevisarImagenes` y `clnkAvisarEquipoNuevo`, que además de por el sondeo se alcanzan por gesto
+—la burbuja, el cartel de la tanda, «Ver los equipos»—.
+
+Sigue sin ser alcanzable con un resultado equivocado, y por el mismo motivo de antes: los tres
+caminos nuevos cuelgan de un estado —una tanda, una burbuja, un cartel— que **sólo existe si hubo
+vínculo**. Un llamador nuevo sin esa precondición haría que el panel diga «CeiboLink ya no reconoce
+a este navegador» sobre un navegador que nunca se vinculó. `_clnkCorteVigente` tiene puesta la
+mitad que lo cubriría —pide el pestillo **y** que hoy no haya token—, pero quien escribe el aviso
+por primera vez es el ayudante, que no lo consulta.
+
+### L34-d · El toast es la única señal visible con Configuración cerrada, y es una decisión de diseño
+
+Los pasos 3 y 4 del ayudante escriben en la tarjeta de Configuración. Con el panel cerrado —que es
+como trabaja el médico, y es la escena entera de este lote— eso no se ve hasta la próxima vez que
+entre. Así que el ayudante gana un **toast**, dentro del pestillo, o sea uno por corte.
+
+**Un toast y no un cartel propio**: el cartel tapa la pantalla y el médico ya dijo que no se la
+tape para las imágenes. El toast es la señal de «andá a mirar»; el estado durable —la luz ámbar y
+la caja del código— vive en el panel, que es donde se arregla. **Si Maicol quiere un cartel, es
+cambiar esas cuatro líneas**, y entonces hay que decidir qué botones lleva.
+
+### L34-e · `clnkMensajeError` sigue borrando el token como efecto de borde
+
+L33-b proponía además **retirar el borrado de `clnkMensajeError` y dejar el ayudante como único
+dueño**. No se hizo: esa función es el formateador de mensajes de **las 21** rutas, y sacarle el
+borrado cambia la conducta de las 17 que son gestos —que hoy pierden el token en silencio y
+muestran el mensaje traducido—. Es una tanda propia, con su propia batería.
+
+Hoy no hace daño: el ayudante llama a `_clnkBorrarToken()` igual, que es idempotente, así que no
+depende de ese efecto de borde. Lo que queda es **dos dueños del mismo borrado**.
