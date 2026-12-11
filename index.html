@@ -195171,8 +195171,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261211-0947';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1796993240940;                 /* eco-build-ms */
+const ECO_BUILD    = '20261211-1214';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797002052296;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -195258,7 +195258,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261211-0947</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261211-1214</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
@@ -196107,6 +196107,29 @@ var CLNK_TXT_CORTE = 'CeiboLink ya no reconoce a este navegador: hay que vincula
    cortar. */
 var _clnkCorteAvisado = false;
 
+/* ══ L34 · ¿EL CORTE SIGUE VIGENTE? ════════════════════════════════════════════════════════
+   LAS DOS MITADES, y hacen falta las dos. El pestillo solo dice que el corte se anuncio
+   ALGUNA VEZ en esta sesion: despues de vincular de nuevo se suelta, pero si en el futuro
+   alguien lo soltara en otro lado, `clnkVinculado()` es lo que dice si HOY hay token. Y al
+   reves: sin pestillo, esto diria «cortado» en un navegador recien instalado que nunca se
+   vinculo --que es exactamente el filo que L33-d declara para el 401 sintetico--. */
+function _clnkCorteVigente() {
+  try { return !!_clnkCorteAvisado && !clnkVinculado(); } catch (e) { return false; }
+}
+
+/* El aviso del corte, con UN SOLO dueño del texto y de donde se escribe. Lo llaman el
+   ayudante --cuando el corte se detecta-- y `_clnkVmsgLimpiar` --cuando el renglon se vacia
+   con el corte todavia vigente--. Con el texto escrito en los dos lugares, el dia que se
+   afine uno el otro queda distinto, que es el mismo motivo por el que `CLNK_TXT_CORTE` es una
+   constante y no una cadena suelta. Se VACIA antes de escribir: `_clnkAviso` APILA. */
+function _clnkCorteEscribir() {
+  var vm = document.getElementById('cfg-clnk-vmsg');
+  if (!vm) return false;
+  vm.textContent = '';
+  _clnkAviso(vm, CLNK_TXT_CORTE, 'var(--amber, var(--text2))');
+  return true;
+}
+
 function clnkVinculoCortado() {
   /* 1 · EL TOKEN. `clnkMensajeError` ya lo borro cuando el 401 vino de una respuesta de verdad,
      asi que esto es casi siempre un no-op; va igual para que el ayudante no dependa de ese
@@ -196127,10 +196150,19 @@ function clnkVinculoCortado() {
   /* 4 · EL AVISO, en `cfg-clnk-vmsg`, que es el renglon que ya existe para los mensajes de la
      vinculacion —lo usan `clnkVincular` y `clnkDesvincular`—. Se VACIA antes de escribir, por lo
      mismo que hacen esos dos: `_clnkAviso` agrega un nodo. */
-  var vm = document.getElementById('cfg-clnk-vmsg');
-  if (vm) {
-    vm.textContent = '';
-    _clnkAviso(vm, CLNK_TXT_CORTE, 'var(--amber, var(--text2))');
+  _clnkCorteEscribir();
+  /* 5 · Y EL TOAST, que es lo UNICO visible con Configuracion CERRADA ───────────────────
+     L34. Los pasos 3 y 4 escriben en la tarjeta de Configuracion, que con el panel cerrado
+     el medico no esta mirando -- y desde este lote el corte lo detecta `clnkRevisarImagenes`,
+     que corre justamente con el panel cerrado. Sin esto, «avisar» seria escribir en un nodo
+     que nadie ve hasta la proxima vez que entre a Configuracion.
+     ⚠️ UN TOAST Y NO UN CARTEL: el cartel propio tapa la pantalla, y el medico ya dijo que no
+     se lo tape para las imagenes. El toast es la señal de «anda a mirar»; el estado durable
+     --la luz ambar y la caja del codigo-- vive en el panel, que es donde se arregla.
+     Va DENTRO del pestillo, asi que es uno por corte y no uno cada cuatro segundos. */
+  if (typeof toast === 'function') {
+    try { toast('🔗 CeiboLink ya no reconoce este navegador: hay que vincularlo de nuevo'); }
+    catch (e) {}
   }
   /* Y el repintado, que es lo que hace APARECER la caja del codigo: `clnkRender` muestra
      «Vincular este navegador» en cuanto `clnkVinculado()` dice que no hay token. Sin esta linea
@@ -198709,6 +198741,17 @@ window.clnkOnMostrar = clnkOnMostrar;
 function _clnkVmsgLimpiar() {
   var vm = document.getElementById('cfg-clnk-vmsg');
   if (vm) vm.textContent = '';
+  /* ══ L34 · UN ESTADO VIGENTE NO SE BORRA AL ABRIR EL PANEL (L33-c) ═════════════════════
+     EL DEFECTO, MEDIDO: `clnkOnMostrar` llama aca, asi que cerrar y volver a abrir
+     Configuracion despues de un corte VACIABA la frase que explica que EcoSmart no va a
+     avisar de las imagenes que lleguen. Y no volvia: el pestillo ya estaba consumido.
+     ⚠️ NO SE HACE SALTEANDO EL VACIADO, y la diferencia importa: este renglon tambien
+     guarda los mensajes de RESULTADO de una accion --«El codigo no es correcto»-- y esos SI
+     se dan por leidos al abrir el panel. Lo que se hace es vaciar igual y volver a escribir
+     el del corte si el corte SIGUE vigente, que es lo que lo convierte en un estado y no en
+     el recuerdo de una accion. Se va solo al vincular de nuevo, porque ahi `clnkVincular`
+     suelta el pestillo y guarda el token, y las dos mitades de `_clnkCorteVigente` caen. */
+  if (_clnkCorteVigente()) _clnkCorteEscribir();
 }
 window._clnkVmsgLimpiar = _clnkVmsgLimpiar;
 
@@ -199352,7 +199395,22 @@ window.clnkNombreEqDe = clnkNombreEqDe;
 
 async function _clnkCargarNombresEq() {
   var r = await clnkPedir('/v1/equipos', { conToken: true, espera: 5000 });
-  if (!r.ok || !r.vigente) return;
+  /* ⚠️ L34 - EL 401 SE DICE ACA, PERO ESTA FUNCION **NO PUEDE SER EL PRIMER** PEDIDO CON TOKEN
+     DE UN CAMINO DE FONDO, y conviene que quede dicho porque la primera version de este
+     comentario afirmaba lo contrario. Sus tres llamadores son `clnkRevisarImagenes` --que ya
+     pidio su propia lista-- y `clnkTandaVistaPrevia` y `clnkVistaPrevia`, que son GESTOS;
+     `clnkAvisarEquipoNuevo` NO la llama. Asi que con el vinculo ya cortado, el de fondo sale
+     antes de llegar aca.
+     Lo que SI cubre es la ventana entre los DOS pedidos del mismo turno: si el vinculo se corta
+     despues de que la lista volvio bien, el 401 lo ve esta. Es angosto, y por eso no tiene caso
+     propio --declarado en L34-a--.
+     `vigente` se chequea antes que `ok` --al reves de como estaba-- porque con el modulo apagado
+     no hay vinculo que cortar. */
+  if (!r.vigente) return;
+  if (!r.ok) {
+    if (r.estado === 401) clnkVinculoCortado();
+    return;
+  }
   var l = (r.datos && Array.isArray(r.datos.equipos)) ? r.datos.equipos : [];
   l.forEach(function (e) {
     if (!e || !e.id) return;
@@ -199594,7 +199652,23 @@ async function clnkRevisarImagenes(forzar) {
   if (_clnkAvisoAbierto && !_clnkAvisoGrupo && !forzar) return false;
   if (!_clnkAvisoAbierto && clnkAvisoHayOtraPregunta()) return false;   // ni encima de otra pregunta
   var r = await clnkPedir('/v1/imagenes', { conToken: true, espera: 8000 });
-  if (!r.vigente || !r.ok) return false;
+  if (!r.vigente) return false;
+  /* ══ L34 · ESTA ES LA RUTA QUE IMPORTA, Y POR ESO EL LOTE EXISTE ═══════════════════════
+     `clnkRevisarImagenes` es la unica ruta con token que corre con Configuracion CERRADA,
+     que es como el medico trabaja: la llama `_clnkSondear` cada cuatro segundos en cuanto
+     `/v1/estado` --que NO lleva token-- dice que hay imagenes esperando. Hasta hoy su
+     `!r.ok` volvia CALLADO, asi que con el puente reinstalado el vinculo se cortaba, el
+     token se borraba como efecto de borde de `clnkMensajeError`, el sondeo se apagaba solo
+     al turno siguiente y el medico no se enteraba de nada hasta que abriera Configuracion.
+     Mismo ayudante y MISMO pestillo que las tres lecturas del panel: `clnkVinculoCortado`
+     es idempotente y el pestillo se suelta solo al vincular de nuevo.
+     ⚠️ UN 503 O UN 500 NO SON UN CORTE, igual que en las tres del panel: avisar ahi que hay
+     que vincular de nuevo mandaria al medico a escribir un codigo por un error que se
+     arregla solo. El unico codigo que apaga el vinculo es el 401. */
+  if (!r.ok) {
+    if (r.estado === 401) clnkVinculoCortado();
+    return false;
+  }
   var lista = (r.datos && Array.isArray(r.datos.imagenes)) ? r.datos.imagenes : [];
   var tandas = (r.datos && Array.isArray(r.datos.tandas)) ? r.datos.tandas : null;
   var todos = clnkAgrupar(lista, tandas).map(_clnkTipos).map(_clnkRepetidas);
@@ -201230,7 +201304,14 @@ async function clnkAvisarEquipoNuevo() {
   if (_clnkAvisoAbierto) return false;
   if (clnkAvisoHayOtraPregunta()) return false;   // ver `clnkAvisoAbrir`
   var r = await clnkPedir('/v1/equipos', { conToken: true, espera: 5000 });
-  if (!r.vigente || !r.ok) return false;
+  if (!r.vigente) return false;
+  /* L34 - la OTRA rama de fondo del sondeo: `_clnkSondear` la llama antes que las imagenes,
+     porque hasta que el medico decida, lo de un equipo nuevo esta en cuarentena. Mismo
+     ayudante, mismo pestillo, y el 503 tampoco es un corte. */
+  if (!r.ok) {
+    if (r.estado === 401) clnkVinculoCortado();
+    return false;
+  }
   var l = (r.datos && Array.isArray(r.datos.equipos)) ? r.datos.equipos : [];
   var eq = l.filter(function (e) {
     return e && String(e.estado) === 'pendiente' && !_clnkEqAvisados[String(e.id)];
@@ -202725,6 +202806,10 @@ async function _clnkSondear(forzado) {
           var nFin = T.n;
           try {
             var rl = await clnkPedir('/v1/imagenes', { conToken: true, espera: 8000 });
+            /* L34 - la cuarta ruta de fondo. Es el camino mas angosto de los cuatro --solo
+               corre cuando una tanda acaba de cerrar con la burbuja levantada-- pero es una
+               ruta con token que corre sin que nadie toque nada, asi que se trata igual. */
+            if (rl.vigente && !rl.ok && rl.estado === 401) clnkVinculoCortado();
             if (rl.ok && rl.vigente && rl.datos && Array.isArray(rl.datos.imagenes)) {
               var gs = clnkAgrupar(rl.datos.imagenes,
                         Array.isArray(rl.datos.tandas) ? rl.datos.tandas : null);
