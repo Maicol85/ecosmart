@@ -285,7 +285,19 @@ const PRELUDIO = `
          que libera y el que las cuatro puertas del cambio de estudio usan.
          /!\ GUARDA Y RESPALDO: contra un arbol anterior cineDescartar no existe, asi que se cae
          a cineCerrar, que alla hacia exactamente esto. */
-      try { if (typeof cineDescartar === 'function') cineDescartar();
+      /* == LOTE 37 (A3): EL RESET PASA A cineSoltarTodo, Y ES OBLIGATORIO =================
+         /!\ SIN ESTO LA BATERIA SE CONTAMINA ENTRE CASOS, y es exactamente lo que el parrafo
+         de arriba ya declaraba: el reset necesita que se vayan tambien las medidas del cajon.
+         Desde el lote 37 cineDescartar CIERRA el visor y libera los pixeles pero YA NO borra
+         lo medido --los valores viven a nivel de estudio y se borran solo al abrir uno nuevo--
+         asi que con el reset apuntado ahi el caso siguiente heredaria el cajon Doppler, el
+         cajon 2D, las cuatro sesiones y el almacen de areas del anterior. cineSoltarTodo es la
+         funcion que las dos puertas del estudio nuevo usan, y empieza llamando a cineDescartar.
+         /!\ TRES ESCALONES DE RESPALDO, por los A/B contra arboles anteriores: cineSoltarTodo
+         no existe antes del lote 37, cineDescartar no existe antes del lote 24, y alla el que
+         hacia esto era cineCerrar. */
+      try { if (typeof cineSoltarTodo === 'function') cineSoltarTodo();
+             else if (typeof cineDescartar === 'function') cineDescartar();
              else if (typeof cineCerrar === 'function') cineCerrar(); } catch (e) {}
       /* Los dos overlays position:fixed que NO son del visor y que igual tapan el documento
          entero para el caso siguiente: el modal de vista previa del import de Excel y el aviso
@@ -176185,7 +176197,7 @@ caso('TC-1136', 'Lote 24 (TAREA 3): un cine que llego con UN solo cuadro saca su
 `);
 
 
-caso('TC-1135', 'Lote 24 (TAREA 2): los dos botones «Visor abierto» no se ven nunca a la vez -manda el del renglon cuando esta a la vista y el flotante cuando no-, cada uno trae su ✕ «Cerrar visor» que descarta de verdad preguntando con un cartel propio si hay mediciones, y tras descartar no queda ningun boton apuntando a un visor sin sesion', `
+caso('TC-1135', 'Lote 24 (TAREA 2): los dos botones «Visor abierto» no se ven nunca a la vez -manda el del renglon cuando esta a la vista y el flotante cuando no-, cada uno trae su ✕ «Cerrar visor» que cierra de verdad SIN preguntar -lote 37: el cartel se retiro porque ya no se pierde nada- conservando los valores medidos, y tras cerrar no queda ningun boton apuntando a un visor sin sesion', `
   /* Este caso aprieta un cartel propio POR GESTO, asi que desarma el puente del runner. */
   __t.propPuenteOff();
 
@@ -176199,8 +176211,8 @@ caso('TC-1135', 'Lote 24 (TAREA 2): los dos botones «Visor abierto» no se ven 
     const tOrig = window.toast; window.toast = () => {};
     const bcO = window.borrConfirmar;
     try {
-      if (typeof cineDescartarPedir !== 'function' || typeof _cineRenglonALaVista !== 'function')
-        return { extra: [['DENOMINADOR: este arbol trae el descarte accesible', false, 'falta cineDescartarPedir']] };
+      if (typeof cineDescartar !== 'function' || typeof _cineRenglonALaVista !== 'function')
+        return { extra: [['DENOMINADOR: este arbol trae el descarte accesible', false, 'falta cineDescartar']] };
       const jpg = new Uint8Array([255, 216, 255, 217]);
       const REG = [{ ux: 3, uy: 3, dx: 0.05, dy: 0.05, x0: 0, y0: 0, x1: 600, y1: 500, tipo: 1 }];
       const mk = (n, c) => ({ nombre: n, cuadros: (c || 1),
@@ -176272,43 +176284,62 @@ caso('TC-1135', 'Lote 24 (TAREA 2): los dos botones «Visor abierto» no se ven 
         !!fx && vis(fx) && R.cXFijoAria === 'Cerrar visor' && R.cSolape === 0 && R.cXHija === false,
         'equis=' + !!fx + ' aria=' + R.cXFijoAria + ' solape=' + R.cSolape + ' esHija=' + R.cXHija]);
 
-      /* ══ (D) CON MEDICIONES PREGUNTA, Y «CANCELAR» NO DESCARTA NADA ═════════════════════ */
+      /* ══ (D) LOTE 37 · A3 — LA ✕ CIERRA SIN PREGUNTAR, Y LAS MEDIDAS SOBREVIVEN ═════
+         Hasta el lote 36 este bloque medía lo contrario: con mediciones hechas la ✕ abría un
+         cartel propio que decía «lo que no cargaste al informe se pierde». El lote 37 (A3) hace
+         que cerrar el visor NO pierda un solo valor, así que ese cartel afirmaba lo contrario de
+         lo que pasa y se retiró por decisión del médico (12/12).
+         ⚠️ EL DENOMINADOR DE ESTE BLOQUE ES QUE HABÍA ALGO QUE CONSERVAR, y se mide: un área
+         trazada con su valor, y un campo del cajón Doppler escrito. Sin eso, «se conservó» sobre
+         la nada da verde y no prueba nada — la lección del denominador de esta casa. */
       cineVolver(); await esp(320);
       _medLineas.push({ a: { x: 10, y: 10 }, b: { x: 60, y: 60 }, mm: 12.5 });
       R.dHayDibujo = _medHayDibujo();
+      /* Un valor de cada una de las dos familias: el cajón Doppler (que ya acumulaba entre
+         imágenes) y el almacén de áreas (que es lo que el lote 37 agrega). */
+      try { _dopEstado().ao.vmax = 4.2; } catch (e) {}
+      try { _medAreaValPoner(_MED_EST_AI, 18.75); } catch (e) {}
+      R.dVmaxAntes = (function () { try { return _dopEstado().ao.vmax; } catch (e) { return null; } })();
+      R.dAreaAntes = (function () { try { return _medAreaDeEst(_MED_EST_AI); } catch (e) { return null; } })();
       cineCerrar(); await esp(300);
       showTab('informe'); await esp(180); cineVolverSync(); await esp(140);
       let txt = null;
       window.borrConfirmar = (t, ps) => { txt = String(t) + ' || ' + (ps || []).join(' | ');
         return Promise.resolve(false); };
       const fx2 = g('cine-desc-fijo');
+      R.dHabia = vis(fx2);
       if (fx2) fx2.click();
-      await esp(400);
-      R.dPregunto = txt; R.dDatos = !!_vistaA.datos; R.dOculto = _cineOculto;
-      ex.push(['(D1) con mediciones hechas, la ✕ PREGUNTA con un cartel propio que dice que se descartan',
-        R.dHayDibujo === true && !!txt && txt.indexOf('descartar lo medido') >= 0 &&
-        txt.indexOf('no se puede deshacer') >= 0,
-        'hayDibujo=' + R.dHayDibujo + ' cartel=' + String(txt).slice(0, 120)]);
-      ex.push(['(D2) y con «cancelar» no descarta nada: la sesion sigue oculta y viva',
-        R.dDatos === true && R.dOculto === true,
-        'datos=' + R.dDatos + ' oculto=' + R.dOculto]);
+      await esp(420);
+      R.dPregunto = txt; R.dDatos = !!_vistaA.datos; R.dOcultas = cineVistasOcultas();
+      ex.push(['(D1) con mediciones hechas la ✕ NO pregunta nada: cierra directo, suelta los pixeles y no queda sesion oculta',
+        R.dHabia === true && R.dHayDibujo === true && txt === null &&
+        R.dDatos === false && R.dOcultas === 0,
+        'habia=' + R.dHabia + ' hayDibujo=' + R.dHayDibujo + ' pregunto=' + txt +
+        ' datos=' + R.dDatos + ' ocultas=' + R.dOcultas]);
+      R.dVmaxDespues = (function () { try { return _dopEstado().ao.vmax; } catch (e) { return null; } })();
+      R.dAreaDespues = (function () { try { return _medAreaDeEst(_MED_EST_AI); } catch (e) { return null; } })();
+      ex.push(['(D2) y los VALORES medidos sobreviven al cierre: el campo del cajon Doppler y el area, identicos antes y despues',
+        R.dVmaxAntes === 4.2 && R.dVmaxDespues === 4.2 &&
+        Math.abs((R.dAreaAntes || 0) - 18.75) < 1e-9 && Math.abs((R.dAreaDespues || 0) - 18.75) < 1e-9,
+        'vmax ' + R.dVmaxAntes + '->' + R.dVmaxDespues + ' area ' + R.dAreaAntes + '->' + R.dAreaDespues]);
+      ex.push(['(D3) y el cartel se retiro del arbol: cineDescartarPedir ya no existe y las dos ✕ llaman a cineDescartar',
+        typeof window.cineDescartarPedir === 'undefined' &&
+        new RegExp('cineDescartar' + String.fromCharCode(40) + String.fromCharCode(41)).test(String(cineVolverSync)),
+        'pedir=' + (typeof window.cineDescartarPedir) +
+        ' cableado=' + new RegExp('cineDescartar' + String.fromCharCode(40) + String.fromCharCode(41)).test(String(cineVolverSync))]);
 
-      /* ══ (E) CON «SI» DESCARTA DE VERDAD Y NO QUEDA NINGUN BOTON ════════════════════════ */
-      window.borrConfirmar = () => Promise.resolve(true);
-      const fx3 = g('cine-desc-fijo');
-      if (fx3) fx3.click();
-      await esp(500);
-      R.eDatos = !!_vistaA.datos; R.eOcultas = cineVistasOcultas();
+      /* ══ (E) Y NO QUEDA NINGUN BOTON APUNTANDO A UN VISOR SIN SESION ══════════════ */
       R.eFijo = vis(g('cine-volver-fijo')); R.eXFijo = vis(g('cine-desc-fijo'));
       const sl2 = g('img-visor-slot');
       R.eReng = !!(sl2 && sl2.querySelector('button'));
-      ex.push(['(E1) con «si» descarta: se sueltan los pixeles y no queda ningun boton apuntando al visor',
-        R.eDatos === false && R.eOcultas === 0 && R.eFijo === false &&
-        R.eXFijo === false && R.eReng === false,
-        'datos=' + R.eDatos + ' ocultas=' + R.eOcultas + ' fijo=' + R.eFijo +
-        ' equis=' + R.eXFijo + ' renglon=' + R.eReng]);
+      ex.push(['(E1) ni el flotante, ni su ✕, ni el renglon de la tarjeta',
+        R.eFijo === false && R.eXFijo === false && R.eReng === false,
+        'fijo=' + R.eFijo + ' equis=' + R.eXFijo + ' renglon=' + R.eReng]);
 
-      /* ══ (F) SIN NADA MEDIDO NO PREGUNTA: DESCARTA DIRECTO ═════════════════════════════ */
+      /* ══ (F) CONTROL NEGATIVO: SIN NADA MEDIDO TAMPOCO PREGUNTA ═══════════════
+         Era el control del cartel y se conserva como control de que la conducta es UNA sola: con
+         dibujo y sin dibujo, la ✕ hace lo mismo. Si alguna vez volviera una confirmacion
+         condicional, este bloque y el (D1) no pueden estar los dos en verde. */
       __t.resetVisor(); await esp(120);
       _cineAbrir([mk('L24b.dcm', 4)], 'bib'); await esp(320);
       cineCerrar(); await esp(280);
@@ -176321,7 +176352,7 @@ caso('TC-1135', 'Lote 24 (TAREA 2): los dos botones «Visor abierto» no se ven 
       if (fx4) fx4.click();
       await esp(420);
       R.fPregunto = txt2; R.fOcultas = cineVistasOcultas(); R.fDatos = !!_vistaA.datos;
-      ex.push(['(F1) CONTROL NEGATIVO: sin nada medido la ✕ no pregunta nada y descarta directo',
+      ex.push(['(F1) CONTROL NEGATIVO: sin nada medido la ✕ tampoco pregunta y cierra directo, igual que con dibujo',
         R.fHabia === true && R.fHayDibujo === false && txt2 === null &&
         R.fOcultas === 0 && R.fDatos === false,
         'habia=' + R.fHabia + ' hayDibujo=' + R.fHayDibujo + ' pregunto=' + txt2 +

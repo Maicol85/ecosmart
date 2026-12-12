@@ -6837,7 +6837,14 @@ function cerrarSesionReal() {
      dejaron escrita. Y aca lo que se libera son los pixeles de un paciente en una maquina
      compartida: el medico siguiente no puede encontrar un boton «Visor abierto» que le muestre la
      ecografia del paciente del anterior. */
-  if (typeof cineDescartar === 'function') { try { cineDescartar(); } catch (e) {} }
+  /* LOTE 37 (A3): `cineSoltarTodo` y no `cineDescartar`. Aquella CIERRA el visor y libera los
+     pixeles del paciente --el invariante de privacidad de siempre, intacto-- pero desde este lote
+     ya NO borra lo medido: la regla del medico es que las medidas se borran SOLO al abrir un
+     estudio nuevo, y esta es una de las dos puertas que lo abren. `cineSoltarTodo` empieza
+     llamando a `cineDescartar`, asi que no se pierde nada de lo que esta linea garantizaba, y
+     agrega las cuatro sesiones de medicion, el volumen de la AI, los dos cajones de valores y el
+     almacen de las areas. */
+  if (typeof cineSoltarTodo === 'function') { try { cineSoltarTodo(); } catch (e) {} }
   /* Y la sesión de asociaciones libres, por el MISMO motivo y en la misma función: `_libreSesion`
      es estado de módulo y `cerrarSesion` no recarga. El médico siguiente veía una tabla titulada
      «Pares probados en esta sesión (7)» con pares que nunca corrió, y —peor— su primer
@@ -75780,7 +75787,14 @@ function limpiarCampos(silencioso) {
      `_dopLimpiar`: un invariante de privacidad no puede depender en silencio de una linea
      enterrada a veinte mil lineas de distancia.
      /!\ CON `typeof`: esta funcion vive en un bloque `<script>` anterior al del visor. */
-  if (typeof cineDescartar === 'function') { try { cineDescartar(); } catch (e) {} }
+  /* LOTE 37 (A3): `cineSoltarTodo` y no `cineDescartar`. Aquella CIERRA el visor y libera los
+     pixeles del paciente --el invariante de privacidad de siempre, intacto-- pero desde este lote
+     ya NO borra lo medido: la regla del medico es que las medidas se borran SOLO al abrir un
+     estudio nuevo, y esta es una de las dos puertas que lo abren. `cineSoltarTodo` empieza
+     llamando a `cineDescartar`, asi que no se pierde nada de lo que esta linea garantizaba, y
+     agrega las cuatro sesiones de medicion, el volumen de la AI, los dos cajones de valores y el
+     almacen de las areas. */
+  if (typeof cineSoltarTodo === 'function') { try { cineSoltarTodo(); } catch (e) {} }
   /* ⚠️ Y LA COLA DE CINELOOPS PENDIENTES, por el MISMO motivo que la época: es memoria de
      sesión que sobrevive al cambio de estudio. Sin esta línea, un cineloop que el médico pidió
      guardar sobre el paciente A y que nunca llegó a escribirse —porque no guardó ese estudio—
@@ -150460,6 +150474,47 @@ const _MED_EST_AI = 'ai';
    /!\ Y NO SE ESCRIBE SOLA EN NINGUN CAMPO: lo unico que hace es poblar la fila. El unico
    camino al informe sigue siendo el circulo, con su pregunta -`ai_area` vota el grado de la
    insuficiencia mitral por el cociente jet/AI, que es la PARADA del lote 17-. */
+/* ══ LOTE 37 · A3 · EL VALOR DE UN AREA VIVE A NIVEL DE ESTUDIO ═══════════════════════════════
+   REGLA DEL MEDICO (12/12): «el VALOR de cada medida vive en el boton de la medida y viaja entre
+   las imagenes, a nivel de ESTUDIO. Hay un unico valor vigente por boton. El DIBUJO no viaja:
+   queda en su imagen.»
+   ⚠️ LAS CUATRO AREAS ERAN EL UNICO HUECO, y esta medido: las distancias, las velocidades, los
+   tiempos y los VTI ya tienen su valor en un cajon que acumula entre imagenes a proposito --`_dop`
+   y `_d2`, con su `origen: campo -> 'A'|'B'|'mano'` y su asignacion directa `E[p[0]][p[1]] = v`,
+   o sea un unico valor vigente que se reemplaza-- y las sesiones (Simpson, volumen de la AI,
+   strain, LARS, VD) sobreviven a `medCerrarVisor` desde el 2026-09-20. Las areas NO: viven SOLO
+   en `V.medAreas`, que es DIBUJO y es POR VISTA, asi que se iban con la imagen y no cruzaban de
+   la vista A a la B.
+   ⚠️ ES UN ALMACEN DE VALOR Y NO UN CAJON NUEVO EN PANTALLA. Meterlas en `_d2` habria sido lo
+   «simetrico», pero `_D2_GRUPOS_DATO` alimenta los botones y el titulo de cada seccion del cajon
+   2D: un grupo nuevo ahi es una pantalla nueva, y la orden no la pide.
+   ⚠️ GLOBAL Y NO POR VISTA, que es la mitad que hace que el valor cruce de A a B. Es la misma
+   decision que los dos cajones ya tomaron.
+   ⚠️ NO GUARDA DE QUE IMAGEN SALIO: la regla del medico lo dice con todas las letras --«sin
+   etiqueta, sin registro de origen»--. Solo el numero.
+   ⚠️ Y SE VACIA SOLO EN LA PUERTA DEL ESTUDIO NUEVO, junto a los dos cajones: lo hace
+   `cineSoltarTodo`, que es el dueño unico de ese borrado. Cerrar el visor NO lo toca. */
+var _medAreaVal = Object.create(null);
+
+/* Lo escribe el que MIDE --el trazado y la escritura a mano, que son los dos unicos sitios que
+   crean un area-- asi que el valor esta puesto en cuanto se mide y no al cerrar: sin eso, medir
+   en la vista A y mirar la B no mostraria nada hasta un volcado posterior. */
+function _medAreaValPoner(est, cm2) {
+  try { if (est && cm2 != null && isFinite(cm2)) _medAreaVal[String(est)] = Number(cm2); } catch (e) {}
+}
+window._medAreaValPoner = _medAreaValPoner;
+
+/* Y lo borra el dueño unico del borrado de un area. «Para cambiar un valor: se borra, o se toca
+   Medir y se vuelve a medir, que lo reemplaza» --regla del medico--: sin esta mitad, la ✕ de la
+   fila borraba el contorno y el numero volvia del almacen, o sea borrar no borraba. */
+function _medAreaValBorrar(est) {
+  try { delete _medAreaVal[String(est)]; } catch (e) {}
+}
+window._medAreaValBorrar = _medAreaValBorrar;
+
+function _medAreaValLimpiar() { _medAreaVal = Object.create(null); }
+window._medAreaValLimpiar = _medAreaValLimpiar;
+
 function _medAreaDeEst(est, pfxSoloAporte) {
   let v = null;
   /* LA ULTIMA de esa estructura: volver a trazar es como el medico corrige un contorno, y es el
@@ -150467,6 +150522,17 @@ function _medAreaDeEst(est, pfxSoloAporte) {
   try { (_medAreas || []).forEach(function (a) {
     if (a && a.est === est && a.cm2 != null) v = a.cm2; }); } catch (e) {}
   if (v != null) return v;
+  /* ══ LOTE 37 · A3 — Y SI NO HAY DIBUJO EN ESTA VISTA, EL VALOR GUARDADO ════════════════════
+     ⚠️ VA DESPUES DEL DIBUJO Y ANTES DEL APORTE DE LA AI, y el orden es la regla: lo que el
+     medico TIENE A LA VISTA manda sobre lo guardado --si acaba de trazar en esta imagen, ese es
+     el valor-- y medir escribe el almacen, asi que los dos coinciden y no puede haber dos valores
+     distintos para el mismo boton. Lo guardado es lo que queda cuando el dibujo ya no esta:
+     otra imagen, otra vista, o el visor cerrado.
+     ⚠️ SE PREGUNTA SIN `pfxSoloAporte`: ese parametro acota el APORTE del trazo del volumen de la
+     AI a una columna, y un valor guardado no tiene columna --no se sabe de que imagen salio, que
+     es exactamente lo que la regla manda--. */
+  try { const g = _medAreaVal[String(est)];
+        if (g != null && isFinite(g)) return Number(g); } catch (e) {}
   /* El aporte del trazo del volumen de la AI: SOLO para la AI y solo si no hay una trazada. */
   if (est !== _MED_EST_AI) return null;
   try {
@@ -150501,6 +150567,12 @@ function _medAreaEnAlgunaVista(est) {
         return a && a.est === est && a.cm2 != null; });
     })) return true;
   } catch (e) {}
+  /* ══ LOTE 37 · A3 — UN VALOR GUARDADO TAMBIEN ES «HAY VALOR» ════════════════════════════
+     Sin esta mitad, al reabrir el visor con el valor ya en el almacen las DOS vistas volverian a
+     ofrecer su fila vacia de esa estructura sobre un dato que existe, que es exactamente lo que el
+     ajuste del medico del 08/12 vino a evitar: «es un solo dato y no debe invitar a pisarlo». */
+  try { const g = _medAreaVal[String(est)];
+        if (g != null && isFinite(g)) return true; } catch (e) {}
   if (est !== _MED_EST_AI) return false;
   try {
     const u = (typeof _aivUbicar === 'function') ? _aivUbicar('a4c') : null;
@@ -150594,6 +150666,9 @@ function _medAreaCorregirAplicar(m, txt, b) {
   _medAreaBorrarEst(m, true);
   _medAreas.push(_medSello({ pts: [], cm2: v, est: m, manual: true,
                              loop: null, cuadro: null }));
+  /* LOTE 37 (A3): el valor queda a nivel de estudio. Va DESPUES del `_medAreaBorrarEst`, que
+     acaba de borrarlo del almacen: al reves, el borrado se llevaria el numero recien escrito. */
+  _medAreaValPoner(m, v);
   try { _medPintar(); } catch (e) {}
   try { _medEstado(); } catch (e) {}
 }
@@ -150626,6 +150701,15 @@ function _medAreaBorrarEst(m, callado) {
   try {
     _medAreas = (_medAreas || []).filter(function (a) { return !(a && a.est === m); });
   } catch (e) {}
+  /* ══ LOTE 37 · A3 — Y EL VALOR GUARDADO, QUE ES LA MITAD QUE HACE QUE BORRAR BORRE ════════
+     «Para cambiar un valor: se borra, o se toca Medir y se vuelve a medir, que lo reemplaza»
+     --regla del medico--. Sin esta linea la ✕ de la fila se llevaba el contorno y el numero
+     volvia del almacen en el repintado siguiente: el medico apretaba borrar y no pasaba nada.
+     ⚠️ SE BORRA DE LAS DOS VISTAS A LA VEZ, y es correcto: el almacen es UNO, igual que los dos
+     cajones, porque el boton tiene un unico valor vigente. El contorno de la otra vista, si
+     existe, sigue ahi --es dibujo, y el dibujo queda en su imagen-- y ese contorno vuelve a
+     ganarle al almacen en `_medAreaDeEst`, que es el orden declarado alla. */
+  _medAreaValBorrar(m);
   if (!callado) {
     try { _medPintar(); } catch (e) {}
     try { _medEstado(); } catch (e) {}
@@ -155337,33 +155421,21 @@ function _cineRenglonALaVista() {
 }
 window._cineRenglonALaVista = _cineRenglonALaVista;
 
-/* == LOTE 24 (TAREA 2) - EL DESCARTE QUE PIDE PERMISO ========================================
-   La puerta de pantalla de `cineDescartar`, que hasta hoy solo se alcanzaba por «Nuevo estudio»,
-   por cambiar de estudio y por cerrar sesion.
-   /!\ EL PREDICADO ES «HAY ALGO MEDIDO EN EL VISOR» Y NO «MEDIDO Y SIN CARGAR AL INFORME», y es
-   deliberado: lo segundo lo sabe `_medCircEstado`, campo por campo, y derivarlo aca seria una
-   SEGUNDA derivacion del estado que el circulo ya publica --el defecto que este archivo persigue
-   cada vez que el mismo estado se escribe en dos lados--. Preguntar de mas cuesta un cartel;
-   preguntar de menos cuesta las mediciones del medico, asi que falla hacia PREGUNTAR.
-   /!\ CARTEL PROPIO Y NUNCA UN `confirm` DEL NAVEGADOR: la regla de esta casa, y ademas un
-   dialogo nativo cuelga la bateria entera --lo pago una corrida de 31 casos--. */
-function cineDescartarPedir() {
-  let medido = false;
-  try {
-    medido = _vTodas().some(V => _vCon(V, () => {
-      try { return !!_medHayDibujo(); } catch (e) { return true; }
-    }));
-  } catch (e) { medido = true; }
-  if (!medido) { cineDescartar(); return Promise.resolve(true); }
-  const ps = ['Hay mediciones hechas en el visor.',
-              'Cerrarlo las descarta: lo que no cargaste al informe se pierde.',
-              'Esto no se puede deshacer.'];
-  const pedir = (typeof borrConfirmar === 'function')
-    ? borrConfirmar('¿Cerrar el visor y descartar lo medido?', ps, 'Cerrar el visor')
-    : Promise.resolve(true);
-  return pedir.then(si => { if (si) cineDescartar(); return !!si; });
-}
-window.cineDescartarPedir = cineDescartarPedir;
+/* ══ LAPIDA LOTE 37 · A3/DECISION 3 — `cineDescartarPedir` SE RETIRO ═══════════════════════
+   Era la puerta de pantalla de `cineDescartar`: preguntaba «¿Cerrar el visor y descartar lo
+   medido?» cuando habia algun dibujo en alguna vista, con su predicado «hay algo medido» y su
+   cartel propio de tres parrafos.
+   ⚠️ SE RETIRA PORQUE SU PREMISA DEJO DE SER CIERTA, no por simplificar. Ese cartel existia
+   porque cerrar el visor BORRABA lo medido, y decia textualmente «lo que no cargaste al informe
+   se pierde» y «esto no se puede deshacer». Desde A3 cerrar el visor no pierde un solo valor
+   --viven en `_dop`, en `_d2`, en las sesiones y en `_medAreaVal`, y se borran solo al abrir un
+   estudio nuevo-- asi que el cartel afirmaba lo contrario de lo que pasa: preguntaba por una
+   perdida que ya no existe. Un cartel que miente cuesta mas que el clic que ahorra.
+   Decision 3 del medico (12/12), textual: «RETIRAR el cartel y adaptar los casos del lote 24 que
+   lo median». Lo que se va con el es la unica confirmacion; lo que NO se va es `cineDescartar`,
+   que sigue siendo quien libera los pixeles.
+   Los dos cableados --la ✕ del renglon y la del flotante-- apuntan ahora a `cineDescartar`
+   directo. Cobertura: TC-1135, bloques (D) y (E), adaptados a la conducta nueva. */
 
 function cineVolverSync() {
   const n = cineVistasOcultas();
@@ -155397,10 +155469,10 @@ function cineVolverSync() {
         x.type = 'button'; x.className = 'cine-desc-reng';
         x.setAttribute('data-cine-desc', '1');
         x.textContent = '✕';
-        x.onclick = function (ev) { try { ev.stopPropagation(); } catch (e) {} cineDescartarPedir(); };
+        x.onclick = function (ev) { try { ev.stopPropagation(); } catch (e) {} cineDescartar(); };
         sl.appendChild(x);
       }
-      x.setAttribute('title', 'Cerrar el visor y descartar lo medido.');
+      x.setAttribute('title', 'Cerrar el visor. Los valores medidos se conservan hasta que abras un estudio nuevo.');
       x.setAttribute('aria-label', 'Cerrar visor');
     }
   }
@@ -155429,9 +155501,9 @@ function cineVolverSync() {
     fx.type = 'button'; fx.id = 'cine-desc-fijo';
     fx.setAttribute('data-cine-desc', '1');
     fx.textContent = '✕';
-    fx.setAttribute('title', 'Cerrar el visor y descartar lo medido.');
+    fx.setAttribute('title', 'Cerrar el visor. Los valores medidos se conservan hasta que abras un estudio nuevo.');
     fx.setAttribute('aria-label', 'Cerrar visor');
-    fx.onclick = function (ev) { try { ev.stopPropagation(); } catch (e) {} cineDescartarPedir(); };
+    fx.onclick = function (ev) { try { ev.stopPropagation(); } catch (e) {} cineDescartar(); };
     document.body.appendChild(fx);
   }
   const verFijo = !!n && !renglon;
@@ -155523,14 +155595,29 @@ function cineDescartar() {
      igual a mano, para no depender de el. */
   _cineOculto = false;
   if (ov) ov.style.display = 'none';
-  /* Las mediciones y las sesiones de las dos vistas. `medCerrarVisor` suelta lo que cuelga de la
-     imagen -reglas, areas, velocidades, tiempos, VTI, las dos calibraciones, el almacen por
-     cuadro- y revoca las miniaturas del strain, que son blob URLs; `_medSoltarSesiones` suelta las
-     cuatro sesiones y pone la epoca en null. Las dos existian: no se reimplementa ninguna. */
+  /* ══ LOTE 37 · A3 — CERRAR EL VISOR YA NO BORRA LAS MEDIDAS ════════════════════════════════
+     REGLA DEL MEDICO (12/12): «se conserva al cerrar el visor, al minimizar, al cambiar de imagen
+     y entre A y B. Se borra SOLO al abrir un estudio nuevo». Y la mitad que SI se mantiene:
+     «cineDescartar libera los pixeles del paciente (invariante de privacidad) pero ya no borra
+     las medidas; el borrado total queda para estudio nuevo».
+     ⚠️ `medCerrarVisor` SE QUEDA, y no es una excepcion a la regla: lo que esa funcion suelta es
+     el DIBUJO --reglas, contornos, envolventes, el almacen por cuadro y las dos calibraciones-- y
+     el dibujo «queda en su imagen», que es la otra mitad de la regla. Cerrar el visor se lleva la
+     imagen (los pixeles se liberan tres bloques mas abajo), asi que el dibujo se va con ella. Lo
+     que viaja es el NUMERO, y el numero vive en `_dop`, en `_d2`, en las sesiones y --desde este
+     lote-- en `_medAreaVal`, ninguno de los cuales toca esta funcion.
+     ⚠️ LAS DOS CALIBRACIONES NO VIAJAN, Y ES CRITERIO PROPIO QUE EL MEDICO DELEGO. No son medidas
+     con boton: son la ESCALA de una imagen. Y este archivo ya tiene medido por que reusarla es
+     peligroso --«medido sobre el pendrive, la escala va de 0,046 a 0,926 mm/px entre archivos.
+     Reusarla daria un numero plausible y equivocado, sin ningun sintoma»--. Los numeros que de
+     ella salieron SI sobreviven, porque ya estan en los cajones; lo que no sobrevive es la regla
+     de conversion, que la imagen siguiente tiene que traer o pedir de nuevo.
+     ⚠️ `_medSoltarSesiones` Y `aiv` SE MUDARON A `cineSoltarTodo`: son el Simpson, el strain, el
+     LARS, el strain del VD y el volumen de la AI, o sea numeros y contornos que son el trabajo
+     del medico y que la regla manda conservar. Siguen soltandose en la puerta del estudio nuevo,
+     que es la unica que debe hacerlo. */
   _vTodas().forEach(V => _vCon(V, () => {
     try { medCerrarVisor(); } catch (e) { console.error('descartar/medCerrarVisor ' + V.pfx, e); }
-    try { _medSoltarSesiones(); } catch (e) { console.error('descartar/sesiones ' + V.pfx, e); }
-    try { _V.aiv = null; } catch (e) {}
   }));
   /* /!\ Y LOS PIXELES SE BORRAN, que hasta el 2026-09-26 no pasaba. Soltar `datos` libera los
      17 MB y NO toca el bitmap ya dibujado: el canvas de cada vista se quedaba con su ultimo
@@ -155572,11 +155659,19 @@ function cineDescartar() {
   /* La clave de lo ultimo que se abrio: con ella puesta, el visor del paciente siguiente podria
      reconocer «el mismo archivo» y conservar los dos cajones de este. */
   try { _cineClaveAbierta = ''; } catch (e) {}
-  /* Los dos cajones. `limpiarCampos` y `cerrarSesionReal` ya los limpian por su cuenta y esto es
-     la tercera vez; se hace igual para que el invariante «el estudio siguiente no hereda nada»
-     valga mirando SOLO esta funcion, que es la leccion de `cerrarSesionReal`. */
-  try { if (typeof _dopLimpiar === 'function') _dopLimpiar(); } catch (e) {}
-  try { if (typeof _d2Limpiar === 'function') _d2Limpiar(); } catch (e) {}
+  /* ══ LOTE 37 · A3 — LOS DOS CAJONES NO SE LIMPIAN ACA, Y ESTO REVIERTE UNA DECISION ═════════
+     Hasta este lote esta funcion los limpiaba «por tercera vez» para que el invariante «el estudio
+     siguiente no hereda nada» valiera mirando SOLO esta funcion. Eso sigue siendo cierto y sigue
+     cubierto, pero por `cineSoltarTodo`, que es la funcion que las dos puertas del estudio nuevo
+     llaman ahora: la leccion de `cerrarSesionReal` se respeta igual --un invariante de privacidad
+     no depende de una linea enterrada-- y el lugar donde vive se corrio UNA funcion.
+     ⚠️ Y LIMPIARLOS ACA ERA EXACTAMENTE EL DEFECTO DE A3: `_dop` y `_d2` son el almacen del VALOR
+     de cada boton --acumulan entre imagenes a proposito, lo dice `_dopNuevo` en su primer
+     comentario, porque la ecuacion de continuidad exige medir el VTI del TSVI y el de la valvula
+     en planos distintos-- asi que cerrar el visor se llevaba los numeros que el medico habia
+     medido en cinco imagenes.
+     Los dos REPINTADOS se quedan: el cajon vive dentro del overlay y se repinta por idempotencia,
+     ahora con sus valores intactos. */
   try { if (typeof _dopRender === 'function') _dopRender(); } catch (e) {}
   try { if (typeof _d2Render === 'function') _d2Render(); } catch (e) {}
   /* Y el desplazamiento de la pagina, por lo mismo que en `cineOcultar`. */
@@ -155587,6 +155682,50 @@ function cineDescartar() {
   try { cineVolverSync(); } catch (e) {}
 }
 window.cineDescartar = cineDescartar;
+
+/* ══ LOTE 37 · A3 · EL BORRADO TOTAL, QUE AHORA ES OTRA FUNCION ═══════════════════════════════
+   REGLA DEL MEDICO (12/12): las medidas «se borran SOLO al abrir un estudio nuevo».
+   Hasta este lote `cineDescartar` hacia DOS trabajos pegados: liberar los pixeles del paciente
+   --invariante de privacidad-- y borrar todo lo medido. La X del visor tiene que hacer el primero
+   y NO el segundo, asi que los dos se separan: `cineDescartar` cierra el visor y esta funcion es
+   la que de verdad no deja nada.
+
+   LA LLAMAN LAS DOS PUERTAS DEL ESTUDIO NUEVO, las mismas que llamaban a `cineDescartar`:
+   `limpiarCampos` --por donde entran «Nuevo estudio», cerrar el estudio, `editarInforme` y
+   `cargarEstudioPorId`-- y `cerrarSesionReal`, que ademas lo hace por su cuenta.
+
+   ⚠️ EMPIEZA POR `cineDescartar`, asi que todo lo que esa funcion garantizaba sigue garantizado
+   mirando SOLO esta: los pixeles liberados, el overlay escondido, la vista B cerrada, `medCerrarVisor`
+   en las dos vistas y los dos botones de «Visor abierto» apagados. No se reimplementa una sola
+   linea de eso.
+   ⚠️ LO QUE AGREGA ES EXACTAMENTE LO QUE SALIO DE ALLA, y nada mas: las cuatro sesiones de
+   medicion con su epoca, el volumen de la AI, los dos cajones y el almacen de valor de las areas.
+   ⚠️ ES IDEMPOTENTE Y SE PUEDE LLAMAR SIN VISOR: cada paso va en su `try` y los dos cajones tienen
+   su guarda de `typeof`, porque las dos puertas viven en bloques `<script>` anteriores al del
+   visor --el mismo motivo por el que ellas llaman a esto con `typeof`--.
+   ⚠️ Y SIGUE SIENDO LA TERCERA VEZ QUE LOS CAJONES SE LIMPIAN: `limpiarCampos` y
+   `cerrarSesionReal` ya los limpian por su cuenta. Se hace igual, por la leccion de
+   `cerrarSesionReal`: un invariante no puede depender en silencio de una linea enterrada a
+   veinte mil lineas de distancia. */
+function cineSoltarTodo() {
+  try { cineDescartar(); } catch (e) { console.error('soltarTodo/descartar', e); }
+  /* Las cuatro sesiones de medicion y el volumen de la AI, vista por vista.
+     ⚠️ `_vTodas()` DESPUES DE `cineDescartar` DEVUELVE UNA SOLA VISTA --aquella cierra la B-- y
+     eso es correcto: la B ya no existe, y su estado se fue con ella. El bucle se conserva para que
+     la funcion siga valiendo el dia que `cineDescartar` deje de cerrarla. */
+  _vTodas().forEach(V => _vCon(V, () => {
+    try { _medSoltarSesiones(); } catch (e) { console.error('soltarTodo/sesiones ' + V.pfx, e); }
+    try { _V.aiv = null; } catch (e) {}
+  }));
+  /* Los dos cajones de valores y el almacen de las areas: los tres son el VALOR de cada boton a
+     nivel de estudio, asi que los tres se vacian aca y en ningun otro lado. */
+  try { if (typeof _dopLimpiar === 'function') _dopLimpiar(); } catch (e) {}
+  try { if (typeof _d2Limpiar === 'function') _d2Limpiar(); } catch (e) {}
+  try { if (typeof _medAreaValLimpiar === 'function') _medAreaValLimpiar(); } catch (e) {}
+  try { if (typeof _dopRender === 'function') _dopRender(); } catch (e) {}
+  try { if (typeof _d2Render === 'function') _d2Render(); } catch (e) {}
+}
+window.cineSoltarTodo = cineSoltarTodo;
 
 window.cineToggle = cineToggle; window.cineCapturar = cineCapturar;
 window.cineCerrar = cineCerrar; window.cineIr = cineIr; window.cineLoop = cineLoop;
@@ -156005,9 +156144,22 @@ function _medAreaUp() {
      por que filtrar y la diastole del VD sigue dibujada sobre la sistole -medido en la TAREA 0:
      las claves eran `pts,cm2,est,n` y nada mas-. Es el mismo par que `_contornoLargo` ya guarda
      para el strain y el LARS, con el mismo dueño leyendolo: `_medTrazoAqui`. */
-  _medAreas.push(_medSello({ pts, cm2: _medAreaCm2(pts, v.esc), est: _medAreaEst || null,
+  const _cm2Nueva = _medAreaCm2(pts, v.esc);
+  _medAreas.push(_medSello({ pts, cm2: _cm2Nueva, est: _medAreaEst || null,
                              loop: (_cineDatos ? (_cineDatos.i | 0) : null),
                              cuadro: (_cineDatos ? (_cineDatos.cuadro | 0) : null) }));
+  /* ══ LOTE 37 · A3 — EL VALOR DEL AREA QUEDA A NIVEL DE ESTUDIO ═════════════════════════════
+     El trazado es uno de los DOS unicos sitios que crean un area --el otro es la escritura a
+     mano-- asi que escribir aca es escribir en cuanto se mide, que es lo que hace que el numero
+     cruce a la otra vista y sobreviva al cierre del visor. El CONTORNO se queda en su imagen: lo
+     que viaja es el numero.
+     ⚠️ CON UN `est` EN NULL NO SE GUARDA NADA, y lo decide `_medAreaValPoner`: un area trazada
+     sin estructura elegida no tiene boton al que pertenecer, asi que no tiene valor vigente que
+     publicar. Esa area sigue existiendo como dibujo y en la tabla de medidas, como hasta hoy.
+     ⚠️ Y LA CUENTA NO SE HACE DOS VECES: se extrae a una constante y se usa en los dos lugares.
+     Con `_medAreaCm2(pts, v.esc)` repetido, el dia que esa funcion deje de ser pura el contorno y
+     el valor guardado podrian diferir. */
+  _medAreaValPoner(_medAreaEst || null, _cm2Nueva);
   _medPintar(); _medEstado();
 }
 
