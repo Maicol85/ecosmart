@@ -183831,6 +183831,381 @@ caso('TC-1189', 'Lote 36: la EXCEPCION POR DESTINO -decision del medico, salida 
     }
   })();
 `);
+caso('TC-1191', 'Lote 37 (A3): el VALOR de cada medida vive a nivel de ESTUDIO -- un unico valor vigente por boton que sobrevive al cambio de imagen, al cerrar el visor y entre la vista A y la B, con el DIBUJO quedandose en su imagen -- y se borra SOLO al abrir un estudio nuevo', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    /* /!\\ LA GUARDA PIDE SOLO LO QUE EXISTE EN LOS DOS ARBOLES, y es deliberado: pidiendo el
+       almacen del lote 37 este caso caeria contra el arbol anterior por "este arbol es viejo",
+       que NO discrimina nada. Es la leccion que los casos de los lotes 34, 35 y 36 dejaron
+       escrita. Asi cae por CONDICIONES MEDIDAS -- el valor no sobrevive -- y no por su puerta. */
+    if (typeof window._medAreaDeEst !== 'function' || typeof window._dopEstado !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae los cajones y el lector de areas', false,
+        'falta=' + (typeof window._medAreaDeEst) + '/' + (typeof window._dopEstado)]] };
+    /* El valor del area se pone por el mecanismo que CADA arbol ofrece: el almacen donde existe,
+       y la coleccion de dibujo donde no. Asi el gesto es el mismo y lo que se mide es si el valor
+       SOBREVIVE, que es lo que A3 promete. */
+    const ponerArea = (est, cm2) => {
+      if (typeof window._medAreaValPoner === 'function') { _medAreaValPoner(est, cm2); return 'almacen'; }
+      try { _medAreas.push({ pts: [], cm2: cm2, est: est, manual: true, loop: null, cuadro: null }); return 'dibujo'; }
+      catch (e) { return 'ERR'; }
+    };
+    const jpg = new Uint8Array([255,216,255,217]);
+    const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
+    const mk = (n,c) => ({ nombre:n, cuadros:(c||1),
+      d:{ frags: Array.from({length:(c||1)}, () => jpg), cols:600, filas:500, msCuadro:40, regiones:REG } });
+    /* _MED_EST_AI es un const de nivel de script: vive en el ambito lexico global y NO en
+       window, asi que se alcanza por su nombre PELADO --la misma trampa que este archivo ya
+       tiene documentada para _cm3d--. La primera version de este caso lo leia de window,
+       recibia undefined y medía el almacen con una clave vacia. */
+    const AI = (typeof _MED_EST_AI !== 'undefined') ? _MED_EST_AI : 'ai';
+    const dop = () => { try { return _dopEstado(); } catch (e) { return null; } };
+    const areaAI = () => { try { return _medAreaDeEst(AI); } catch (e) { return 'ERR'; } };
+    const foto = () => ({
+      vmax: (function () { const E = dop(); return E ? E.ao.vmax : 'ERR'; })(),
+      diam: (function () { const E = dop(); return E ? E.ao.diam : 'ERR'; })(),
+      ddvi: (function () { try { return _d2Estado().vi.ddvi; } catch (e) { return 'ERR'; } })(),
+      area: areaAI(),
+      simp: (function () { try { return !!_simp; } catch (e) { return 'ERR'; } })()
+    });
+    __t.resetVisor(); __t.limpiar(); imgVaciar();
+    await esp(200);
+
+    /* (A) DENOMINADOR: se mide de verdad, por los TRES caminos que publican un valor. */
+    _cineAbrir([mk('L37a.dcm', 6)], 'bib');
+    await esp(420);
+    try { _dopEstado().ao.vmax = 4.2; _dopEstado().ao.diam = 21; } catch (e) {}
+    try { _d2Estado().vi.ddvi = 48; } catch (e) {}
+    const comoPuse = ponerArea(AI, 18.75);
+    /* Y un area TRAZADA de verdad en la vista A, que es el camino que el lote 37 cableo: su
+       valor tiene que quedar en el almacen sin que nadie lo ponga a mano. */
+    try { medToggle(); } catch (e) {}
+    await esp(200);
+    const A = foto();
+    ex.push(['(A0 DENOM) hay valores de los tres cajones puestos y el visor abierto',
+      A.vmax === 4.2 && A.diam === 21 && A.ddvi === 48 && Math.abs(A.area - 18.75) < 1e-9 &&
+      !!_vistaA.datos,
+      JSON.stringify(A) + ' datos=' + !!_vistaA.datos + ' areaPuestaEn=' + comoPuse]);
+
+    /* (B) CAMBIAR DE IMAGEN no se lleva ningun valor.
+       /!\\ SIN LA PUERTA 'bib', Y NO ES UN ATAJO: _cineSoltarAlAbrir vacia los dos cajones
+       SOLO con esa puerta, por la decision P13-b del lote 13 --«al abrir un video nuevo
+       (Vista previa, biblioteca, imagenes guardadas)»--, mientras la IMPORTACION conserva la
+       acumulacion porque la ecuacion de continuidad la exige. Este bloque mide el camino que
+       acumula; el CHOQUE entre esa decision y la regla de A3 queda declarado en L37-e y lo
+       decide el medico, asi que este caso no lo da por resuelto en ningun sentido. */
+    _cineAbrir([mk('L37b.dcm', 6)]);
+    await esp(460);
+    const B = foto();
+    ex.push(['(B1) cambiar de imagen CONSERVA los tres valores: el cajon Doppler, el 2D y el area',
+      B.vmax === 4.2 && B.diam === 21 && B.ddvi === 48 && Math.abs(B.area - 18.75) < 1e-9,
+      JSON.stringify(B)]);
+    /* Y el DIBUJO se queda en su imagen: las colecciones de la imagen que se dejo estan vacias. */
+    ex.push(['(B2) y el DIBUJO no viaja: la imagen nueva arranca sin lineas ni contornos propios',
+      (_medLineas || []).filter(l => l && !l.calibracion).length === 0 &&
+      (_medAreas || []).filter(a => a && a.pts && a.pts.length).length === 0,
+      'lineas=' + (_medLineas||[]).length + ' areasConTrazo=' +
+      (_medAreas||[]).filter(a => a && a.pts && a.pts.length).length]);
+
+    /* (C) ENTRE LA VISTA A Y LA B: el valor es UNO solo. */
+    let hayB = false;
+    /* /!\\ LA VISTA B SE MONTA A MANO, y es el camino que TC-199, TC-256 y TC-270 ya usan:
+       vistaBAbrir abre el selector visual de cineloop y se queda esperando una eleccion, asi que
+       desde un caso CUELGA -- no falla, cuelga. Lo que este bloque mide es que los valores se LEEN
+       desde la otra vista, no el selector. */
+    try {
+      const cont = document.getElementById('cine-paneles');
+      if (!_vistaB && cont) { const VB = _vNueva('b-','B'); _vMontarPanel(cont,'b-'); _vistaB = VB; _vCablear(VB); }
+      hayB = !!_vistaB;
+    } catch (e) { hayB = false; }
+    await esp(260);
+    await esp(420);
+    const C = hayB ? _vCon(_vistaB, foto) : null;
+    ex.push(['(C1) con la vista B abierta, los mismos valores se leen desde ella: un unico valor vigente por boton',
+      hayB === true && !!C && C.vmax === 4.2 && C.ddvi === 48 && Math.abs(C.area - 18.75) < 1e-9,
+      'hayB=' + hayB + ' ' + JSON.stringify(C)]);
+
+    /* (D) CERRAR EL VISOR con la X: se sueltan los pixeles y NO los valores. */
+    cineDescartar();
+    await esp(520);
+    const D = foto();
+    ex.push(['(D1) cerrar el visor SUELTA LOS PIXELES: es el invariante de privacidad, intacto',
+      !!_vistaA.datos === false && cineVistasOcultas() === 0,
+      'datos=' + !!_vistaA.datos + ' ocultas=' + cineVistasOcultas()]);
+    ex.push(['(D2) pero NO borra un solo valor: los tres cajones siguen con lo medido',
+      D.vmax === 4.2 && D.diam === 21 && D.ddvi === 48 && Math.abs(D.area - 18.75) < 1e-9,
+      JSON.stringify(D)]);
+
+    /* (E) EL ESTUDIO NUEVO SI BORRA, y es la unica puerta que lo hace. */
+    try { limpiarCampos(true); } catch (e) {}
+    await esp(520);
+    const E2 = foto();
+    ex.push(['(E1) abrir un estudio nuevo borra TODO: los dos cajones y el almacen de areas quedan vacios',
+      (E2.vmax === null || E2.vmax === undefined) &&
+      (E2.diam === null || E2.diam === undefined) &&
+      (E2.ddvi === null || E2.ddvi === undefined) &&
+      (E2.area === null || E2.area === undefined),
+      JSON.stringify(E2)]);
+    /* /!\\ SE MIDE LA LLAMADA Y NO LA MENCION: la primera version pedia que limpiarCampos no
+       nombrara cineDescartar, y el comentario que el lote 37 dejo ahi lo nombra para explicar por
+       que ya no se usa. Lo que importa es que la LLAMADA sea a cineSoltarTodo, y que esa funcion
+       siga empezando por cineDescartar, que es lo que conserva el invariante de privacidad. */
+    const LL = String(limpiarCampos);
+    /* /!\\ CON typeof Y NO PELADO: contra el arbol anterior cineSoltarTodo no existe y un
+       String() sobre el nombre tiraba un ReferenceError, asi que el caso caia por EXCEPCION en
+       vez de por esta condicion. */
+    const ST = (typeof window.cineSoltarTodo === 'function') ? String(cineSoltarTodo) : '';
+    ex.push(['(E2) la puerta del estudio nuevo LLAMA a cineSoltarTodo -- y no a cineDescartar -- y cineSoltarTodo empieza por cineDescartar',
+      LL.indexOf('cineSoltarTodo()') > -1 && LL.indexOf('cineDescartar()') === -1 &&
+      ST.indexOf('cineDescartar()') > -1,
+      'llamaSoltarTodo=' + (LL.indexOf('cineSoltarTodo()') > -1) +
+      ' llamaDescartar=' + (LL.indexOf('cineDescartar()') > -1) +
+      ' soltarTodoEmpiezaPorDescartar=' + (ST.indexOf('cineDescartar()') > -1)]);
+
+    /* (F) CONTROL NEGATIVO: el BORRADO de una medida SI se lleva su valor, que es la otra
+       mitad de la regla -- «para cambiar un valor: se borra, o se vuelve a medir». */
+    ponerArea(AI, 9.5);
+    const fAntes = areaAI();
+    try { _medAreaBorrarEst(AI, true); } catch (e) {}
+    const fDespues = areaAI();
+    ex.push(['(F1) CONTROL: borrar el area SI se lleva su valor del almacen -- borrar borra',
+      Math.abs(fAntes - 9.5) < 1e-9 && (fDespues === null || fDespues === undefined),
+      'antes=' + fAntes + ' despues=' + fDespues]);
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1192', 'Lote 37 (A6): el nivel «solo imagen» tiene DOS salidas -- el «--» vuelve un paso al nivel desde el que se entro, lo mismo que Esc, y la X cierra el visor definitivamente sin dejar cartelito --, el foco entra en la reversible y el cuadradito que entra al modo no cambio', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const vis = e => !!(e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0);
+    if (typeof window.cineSoloEntrar !== 'function' || typeof window.cineSoloSalir !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae el modo solo video', false, 'falta cineSoloEntrar']] };
+    const jpg = new Uint8Array([255,216,255,217]);
+    const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
+    const mk = (n,c) => ({ nombre:n, cuadros:(c||1),
+      d:{ frags: Array.from({length:(c||1)}, () => jpg), cols:600, filas:500, msCuadro:40, regiones:REG } });
+    __t.resetVisor(); __t.limpiar(); imgVaciar();
+    await esp(200);
+    _cineAbrir([mk('L37s.dcm', 8)], 'bib');
+    await esp(460);
+
+    /* (A) EL CUADRADITO QUE ENTRA AL MODO NO CAMBIO: ni su rotulo ni su title. */
+    const bEntra = document.querySelector('#cine-ov [id$="cine-solo"]');
+    ex.push(['(A1) el cuadradito que entra al modo sigue sin rotulo de texto y con su title de siempre',
+      !!bEntra && (bEntra.textContent || '').trim() === '' &&
+      /Solo el video/.test(bEntra.getAttribute('title') || ''),
+      'existe=' + !!bEntra + ' txt=' + (bEntra ? JSON.stringify((bEntra.textContent||'').trim()) : '-') +
+      ' title=' + (bEntra ? bEntra.getAttribute('title') : '-')]);
+
+    /* (B) DESDE LA VENTANA: el «--» vuelve a la ventana. */
+    const entro = cineSoloEntrar();
+    await esp(520);
+    const capa = document.querySelector('[data-cine-solo]');
+    ex.push(['(B0 DENOM) el modo abrio su capa desde el nivel VENTANA', entro === true && !!capa,
+      'entro=' + entro + ' capa=' + !!capa]);
+    if (!capa) return { extra: ex };
+    const bM = capa.querySelector('.cine-solo-min'), bX = capa.querySelector('.cine-solo-salir');
+    ex.push(['(B1) la capa trae las DOS salidas: el «--» y la X',
+      !!bM && !!bX && (bM.textContent || '').trim() === '\u2014' && (bX.textContent || '').trim() === '\u2715',
+      'min=' + (bM ? JSON.stringify((bM.textContent||'').trim()) : '-') +
+      ' equis=' + (bX ? JSON.stringify((bX.textContent||'').trim()) : '-')]);
+    /* /!\\ SALIDA TEMPRANA, Y NO ES COSMETICA: contra el arbol anterior el boton nuevo no existe
+       y el bM.click() de abajo tiraba un TypeError, asi que el caso caia por EXCEPCION en vez de
+       por (B1). Una excepcion no dice QUE falta; una condicion en rojo si. */
+    if (!bM || !bX) { try { cineSoloSalir(); } catch (e) {} return { extra: ex }; }
+    ex.push(['(B2) el foco entro en el «--», que es la salida reversible, y NO en la X',
+      document.activeElement === bM,
+      'activo=' + (document.activeElement ? (document.activeElement.className || document.activeElement.tagName) : 'ninguno')]);
+    bM.click();
+    await esp(480);
+    ex.push(['(B3) el «--» vuelve UN paso: el modo se cierra y el visor sigue abierto, en la ventana',
+      cineSoloActivo() === false && vis(g('cine-ov')) === true &&
+      !!_vistaA.datos && cineVistasOcultas() === 0,
+      'modo=' + cineSoloActivo() + ' ovVis=' + vis(g('cine-ov')) +
+      ' datos=' + !!_vistaA.datos + ' ocultas=' + cineVistasOcultas()]);
+
+    /* (C) EL «--» HACE LO MISMO QUE Esc, y es el MISMO dueño: no dos caminos. */
+    cineSoloEntrar();
+    await esp(480);
+    const capa2 = document.querySelector('[data-cine-solo]');
+    const bM2 = capa2 ? capa2.querySelector('.cine-solo-min') : null;
+    ex.push(['(C1) el «--» y Esc llaman al MISMO dueño, cineSoloSalir, asi que no pueden separarse',
+      !!bM2 && typeof bM2.onclick === 'function' &&
+      /cineSoloSalir/.test(String(bM2.onclick)) &&
+      /cineSoloSalir/.test(String(_cineSolo ? _cineSolo.tecla : '')),
+      'min=' + (bM2 ? String(bM2.onclick).replace(/\\s+/g,' ').slice(0,60) : '-') +
+      ' tecla=' + /cineSoloSalir/.test(String(_cineSolo ? _cineSolo.tecla : ''))]);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape', bubbles:true }));
+    await esp(460);
+    ex.push(['(C2) y Escape vuelve un paso igual que el «--», sin dejar estado raro: el visor sigue abierto y entero',
+      cineSoloActivo() === false && vis(g('cine-ov')) === true &&
+      !!_vistaA.datos && cineVistasOcultas() === 0 &&
+      !document.querySelector('[data-cine-solo]'),
+      'modo=' + cineSoloActivo() + ' ovVis=' + vis(g('cine-ov')) +
+      ' capaSuelta=' + !!document.querySelector('[data-cine-solo]')]);
+
+    /* (D) UNA MEDIDA HECHA ANTES SIGUE AL VOLVER: lo que el pedido pide verificar. */
+    try { if (!_medOn) medToggle(); } catch (e) {}
+    await esp(220);
+    try { _dopEstado().ao.vmax = 3.7; } catch (e) {}
+    const dAntes = (function () { try { return _dopEstado().ao.vmax; } catch (e) { return 'ERR'; } })();
+    cineSoloEntrar();
+    await esp(460);
+    const capa3 = document.querySelector('[data-cine-solo]');
+    const bM3 = capa3 ? capa3.querySelector('.cine-solo-min') : null;
+    if (bM3) bM3.click();
+    await esp(460);
+    const dDespues = (function () { try { return _dopEstado().ao.vmax; } catch (e) { return 'ERR'; } })();
+    ex.push(['(D1) una medida hecha antes de entrar sigue ahi al volver con el «--»',
+      dAntes === 3.7 && dDespues === 3.7, 'antes=' + dAntes + ' despues=' + dDespues]);
+
+    /* (E) LA X DE «solo imagen» CIERRA TODO. */
+    cineSoloEntrar();
+    await esp(460);
+    const capa4 = document.querySelector('[data-cine-solo]');
+    const bX4 = capa4 ? capa4.querySelector('.cine-solo-salir') : null;
+    ex.push(['(E0 DENOM) se entro al modo otra vez y la X esta ahi', !!capa4 && !!bX4,
+      'capa=' + !!capa4 + ' equis=' + !!bX4]);
+    if (bX4) bX4.click();
+    await esp(620);
+    try { showTab('informe'); } catch (e) {}
+    await esp(180);
+    try { cineVolverSync(); } catch (e) {}
+    await esp(160);
+    const sl = g('img-visor-slot');
+    ex.push(['(E1) la X de «solo imagen» cierra el visor DEFINITIVAMENTE: sin capa, sin modo, sin pixeles y sin cartelito',
+      cineSoloActivo() === false && !document.querySelector('[data-cine-solo]') &&
+      !!_vistaA.datos === false && cineVistasOcultas() === 0 &&
+      vis(g('cine-volver-fijo')) === false && vis(g('cine-desc-fijo')) === false &&
+      !(sl && sl.querySelector('button')),
+      'modo=' + cineSoloActivo() + ' capa=' + !!document.querySelector('[data-cine-solo]') +
+      ' datos=' + !!_vistaA.datos + ' ocultas=' + cineVistasOcultas() +
+      ' fijo=' + vis(g('cine-volver-fijo')) + ' renglon=' + !!(sl && sl.querySelector('button'))]);
+    ex.push(['(E2) y su dueño es cineDescartar, que ya sale del modo y de la pantalla completa en ese orden',
+      !!bX4 && /cineDescartar/.test(String(bX4.onclick)),
+      'onclick=' + (bX4 ? String(bX4.onclick).replace(/\\s+/g,' ').slice(0,70) : '-')]);
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1193', 'Lote 37 (B3): el aspecto apagado de un boton del cartel de CeiboLink tiene UN SOLO DUEÑO, asi que sobrevive a una pregunta anidada con su marca, su aria-disabled y su motivo -- un boton deshabilitado no puede verse activo --, y los cuatro sitios que lo escribian a mano usan ese dueño', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    /* /!\\ LA GUARDA PIDE SOLO EL CARTEL Y SU PREGUNTA ANIDADA, que existen en los dos arboles:
+       pidiendo el dueño unico del lote 37, este caso caeria contra el arbol anterior por "este
+       arbol es viejo" y no mediria nada. Asi cae por (B2) -- la marca no vuelve --, que es la
+       condicion que describe el defecto. */
+    if (typeof window.clnkAvisoAbrir !== 'function' || typeof window.clnkAvisoPreguntar !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae el cartel de CeiboLink y su pregunta anidada', false,
+        'falta=' + (typeof window.clnkAvisoAbrir) + '/' + (typeof window.clnkAvisoPreguntar)]] };
+    /* El apagado se hace por el dueño unico donde existe y A MANO donde no, con los MISMOS cuatro
+       campos que el arbol anterior escribia. El gesto es el mismo en los dos; lo que se mide es si
+       sobrevive al ir y volver de la pregunta anidada. */
+    const apagar = (b, motivo) => {
+      if (typeof window._clnkAvBotonApagar === 'function') { _clnkAvBotonApagar(b, motivo); return 'dueño'; }
+      if (!b) return 'sin boton';
+      b.disabled = true; b.classList.add('clnk-av-off');
+      b.setAttribute('aria-disabled', 'true'); b.title = motivo;
+      return 'a mano';
+    };
+    const encender = b => {
+      if (typeof window._clnkAvBotonEncender === 'function') { _clnkAvBotonEncender(b); return; }
+      if (!b) return;
+      b.classList.remove('clnk-av-off'); b.removeAttribute('aria-disabled'); b.removeAttribute('title');
+    };
+    const leer = k => { const b = g('clnkav-' + k); if (!b) return null;
+      const cs = getComputedStyle(b);
+      return { txt: String(b.textContent || '').trim(), dis: !!b.disabled,
+               off: b.classList.contains('clnk-av-off'),
+               aria: b.getAttribute('aria-disabled'), title: b.getAttribute('title') || '',
+               op: cs.opacity }; };
+    let tocado = 0;
+    try {
+      /* (A) UN CARTEL CON SU PRIMER BOTON APAGADO Y SU MOTIVO. */
+      const ok = clnkAvisoAbrir('Prueba del lote 37', 'texto',
+        [{ txt: 'Primero', fn: function () { tocado++; } },
+         { txt: 'Segundo', fn: function () { tocado += 10; } }]);
+      await esp(240);
+      ex.push(['(A0 DENOM) el cartel abrio con sus dos botones', ok === true && !!g('clnkav-b1'),
+        'ok=' + ok]);
+      if (!ok) return { extra: ex };
+      ex.push(['(A1) al abrir, el boton nace ENCENDIDO: sin marca, sin aria-disabled y sin title',
+        (function () { const a = leer('b1');
+          return a && a.dis === false && a.off === false && a.aria === null && a.title === ''; })(),
+        JSON.stringify(leer('b1'))]);
+      const comoApague = apagar(g('clnkav-b1'), 'No hay ninguna nueva: motivo de prueba.');
+      await esp(140);
+      const A = leer('b1');
+      ex.push(['(A2) el dueño unico lo apaga ENTERO: deshabilitado, con su marca, su aria-disabled, su motivo y su opacidad de la clase',
+        A.dis === true && A.off === true && A.aria === 'true' &&
+        /motivo de prueba/.test(A.title) && parseFloat(A.op) < 1,
+        JSON.stringify(A) + ' apagadoPor=' + comoApague]);
+
+      /* (B) LA PREGUNTA ANIDADA: ir y volver. ERA EL DEFECTO. */
+      const p = clnkAvisoPreguntar('Una pregunta', 'texto de la pregunta',
+        [{ clave: 'si', txt: 'Si' }]);
+      await esp(360);
+      const D = leer('b1');
+      ex.push(['(B0 DENOM) durante la pregunta anidada el boton es OTRO: su rotulo cambio',
+        D.txt === 'Si', JSON.stringify(D)]);
+      const bb = g('clnkav-b1'); if (bb) bb.click();
+      try { await p; } catch (e) {}
+      await esp(520);
+      const B = leer('b1');
+      ex.push(['(B1) AL VOLVER el boton recupera su rotulo y sigue deshabilitado',
+        B.txt === 'Primero' && B.dis === true, JSON.stringify(B)]);
+      ex.push(['(B2) Y SIGUE CON SU ASPECTO APAGADO: la marca clnk-av-off vuelve con el',
+        B.off === true, JSON.stringify(B)]);
+      ex.push(['(B3) y con su aria-disabled y su MOTIVO, que es parte del estado y no un adorno',
+        B.aria === 'true' && /motivo de prueba/.test(B.title), JSON.stringify(B)]);
+      ex.push(['(B4) y pintado como apagado: la opacidad la pone la clase, no un style en linea',
+        parseFloat(B.op) < 1 && (g('clnkav-b1').style.opacity || '') === '',
+        'op=' + B.op + ' inline=' + JSON.stringify(g('clnkav-b1').style.opacity || '')]);
+      ex.push(['(B5) y un boton deshabilitado NO responde: el contador no se movio con el clic del cartel repuesto',
+        (function () { const antes = tocado; const b2 = g('clnkav-b1'); if (b2) b2.click();
+          return tocado === antes; })(),
+        'tocado=' + tocado]);
+
+      /* (C) CONTROL NEGATIVO: un boton que NO estaba apagado vuelve encendido. */
+      encender(g('clnkav-b2'));
+      g('clnkav-b2').disabled = false;
+      const c0 = leer('b2');
+      const p2 = clnkAvisoPreguntar('Otra', 'texto', [{ clave: 'si', txt: 'Dale' }]);
+      await esp(340);
+      const bb2 = g('clnkav-b1'); if (bb2) bb2.click();
+      try { await p2; } catch (e) {}
+      await esp(520);
+      const C = leer('b2');
+      ex.push(['(C1) CONTROL NEGATIVO: el segundo boton, que NO estaba apagado, vuelve encendido y sin marca',
+        c0.off === false && C.off === false && C.dis === false && C.aria === null,
+        'antes=' + JSON.stringify(c0) + ' despues=' + JSON.stringify(C)]);
+
+      /* (D) LOS CUATRO SITIOS USAN EL DUEÑO, que es lo que impide que vuelva a partirse. */
+      ex.push(['(D1) los cuatro sitios que escribian el estado a mano usan ahora el dueño unico',
+        /_clnkAvBotonEncender/.test(String(clnkAvisoAbrir)) &&
+        /_clnkAvBotonApagar/.test(String(_clnkAvisoApagarBotones)) &&
+        /_clnkAvBotonApagar/.test(String(_clnkPreguntarQue)) &&
+        /_clnkAvBotonApagar/.test(String(_clnkAvisoReponer)),
+        'abrir=' + /_clnkAvBotonEncender/.test(String(clnkAvisoAbrir)) +
+        ' apagarBotones=' + /_clnkAvBotonApagar/.test(String(_clnkAvisoApagarBotones)) +
+        ' preguntarQue=' + /_clnkAvBotonApagar/.test(String(_clnkPreguntarQue)) +
+        ' reponer=' + /_clnkAvBotonApagar/.test(String(_clnkAvisoReponer))]);
+      ex.push(['(D2) y el estado apagado viaja ENTERO en lo que se guarda: la marca y el motivo',
+        /off:\\s*_clnkAvBotonApagado/.test(String(_clnkAvisoGuardar)) &&
+        /motivo/.test(String(_clnkAvisoGuardar)),
+        String(_clnkAvisoGuardar).replace(/\\s+/g,' ').slice(0,200)]);
+    } finally {
+      try { clnkAvisoCerrar(false); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
 
 
 
