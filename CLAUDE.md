@@ -322,7 +322,42 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,77 MB / 205.356 líneas**, medido con `wc -c` y `wc -l` el 2026-12-12 al cierre del **lote 36** (la excepción por destino: una descartada que vuelve sí abre el cartel), sobre el árbol ya sellado: sello **`v20261212-1133`**, md5 **`76329e13`**.
+  sin frameworks. Hoy **14,80 MB / 205.701 líneas**, medido con `wc -c` y `wc -l` el 2026-12-12 al cierre del **lote 37** (el visor: adjuntar, los dos cierres, los tres niveles y el valor a nivel de estudio), sobre el árbol ya sellado: sello **`v20261212-1959`**, md5 **`8ed1d50c`**.
+  El diff del lote 37 son **430 líneas agregadas y 85 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `3cecfa2` **sobre el árbol ya sellado**, de las que **119 son código
+  de verdad**, 298 comentario y 13 en blanco — las 430 cierran exacto, y el filtro lleva el estado
+  del comentario de bloque del ARCHIVO y no del diff suelto.
+  **OCHO DE LOS DIEZ PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria:
+  `innerHTML`, `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, `<select>` y
+  `<textarea>`. El noveno, `<input>`, aparece **UNA** vez y es **un comentario que lo nombra**
+  —el que explica que esa misma función es la puerta del `<input>` del pendrive—, así que
+  **cero campos guardados nuevos** y las **457** columnas quietas **por construcción**.
+  El décimo, `id="`, aparece **TRES** veces: `eco-build-sello`, que ya existía y reaparece porque
+  el sello cambió; `cine-cerrar-todo`, que **ya existía** y reaparece porque su marcado cambió; y
+  **`cine-minimizar`**, que es **el único id nuevo del lote**.
+  ⚠️ **Y SE VERIFICÓ UNO POR UNO CONTRA LOS 35 BARRIDOS DESTRUCTIVOS** por sufijo y por prefijo
+  de id del archivo (26 `id$=` y 9 `id^=`): no termina en `-aviso`, `-badge`, `-arrow` ni
+  `-ref-fuente`, **no cae en ninguno de los veintidós sufijos `cine-*`** —ojo con `cine-maxi` y
+  `cine-fs`, que son barridos **funcionales**— y no arranca con ninguno de los nueve prefijos que
+  `limpiarCampos` barre. Y **entra en `_CINE_COMPARTIDOS`** porque es del MODAL: sin esa entrada,
+  `_medEl` lo buscaría como `b-cine-minimizar` desde la vista B y devolvería `null`.
+  **Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos** y **celular 38 ALTA**: las tres, la
+  línea base exacta. Los 38 son los `input.ind-chk` de 15×15 px de los acordeones de Evidencia
+  (el **M5-n** que decide el médico), `#cfg-clnk-on` y cuatro botones del encabezado — **ninguno de
+  este lote**, y es por construcción: los dos botones que agrega miden **44×44**, y lo fijan
+  TC-1107 (D2) y TC-1192 (C4b).
+  **Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas**: lo único que
+  este lote mueve es **si el visor se abre**, **qué hace cada botón de cerrar**, **cuándo se borra
+  un valor medido** y **cómo se ve un botón que no puede actuar**.
+  ⚠️ **POR NONAGÉSIMA TERCERA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó
+  de las dos formas que esta casa manda: `git show 3cecfa2:index.html` da **205.356** líneas,
+  **14.774.188** bytes y el md5 **`76329e13`**, los tres idénticos a lo que el renglón decía, y el
+  sello del pie (`v20261212-1133`) coincidía con el que `CLAUDE.md` publicaba.
+  ⚠️ **PERO EL LOTE 36 ESTABA SIN COMMITEAR**, y eso el renglón no lo podía decir: `CLAUDE.md` lo
+  declaraba cerrado y sellado, el árbol vivo coincidía byte por byte con lo que declaraba, y `HEAD`
+  era `91fe37e` —el cierre del lote 35—. Se commiteó tal como estaba, sin tocar una línea, y es
+  `3cecfa2`, la línea base de este lote.
+  (Antes: **14,77 MB / 205.356 líneas**, medido el 2026-12-12 al cierre del **lote 36** (la excepción por destino: una descartada que vuelve sí abre el cartel), sobre el árbol ya sellado: sello **`v20261212-1133`**, md5 **`76329e13`**.
   El diff del lote 36 son **36 líneas agregadas y 5 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `91fe37e` **sobre el árbol ya sellado**, de las que **9 son código de
   verdad**, 26 comentario y 1 en blanco — las 36 cierran exacto, y el filtro lleva el estado del
@@ -2472,6 +2507,50 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 37: `2c5018f`**, que es **`3cecfa2`** —el
+cierre del **lote 36**, sello `v20261212-1133`, md5 `76329e13`, 205.356 líneas— **más el commit
+del corredor de lotes que otra sesión hizo sobre él** (`scripts/_lotes_l34.sh`).
+**Y ESTO CORRIGE LO QUE ESTE ARCHIVO DECÍA**: el lote 36 declaraba `68c5c57` —el cierre del lote
+34— con cinco commits sin pushear. Medido al cerrar este lote con `git fetch`,
+`git rev-parse origin/main` da **`2c5018f`**, o sea que **Maicol pushó los lotes 35 y 36**, y lo
+que la página sirve hoy es el **lote 36**. `git rev-list --count origin/main..main` da **NUEVE**:
+los nueve commits de este lote, que quedan **sin pushear**.
+⚠️ **NINGUNO DE ESOS NUEVE TOCA `scripts/_lotes_l34.sh`**, que es de la otra sesión y ya está
+pusheado —verificado commit por commit—. No hay divergencia: el commit de esa sesión quedó como
+ancestro de los míos, porque se hizo en esta misma carpeta mientras este lote trabajaba.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, QUE SÓLO SE MUEVE AL HACER `fetch` O `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit 2c5018f..main && git commit -m "Revertir el lote 37: volver al arbol de 2c5018f" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout 2c5018f -- index.html version.json && git commit -m "Volver index.html y version.json a 2c5018f" && git push origin main
+```
+
+⚠️ **PERO OJO: ESTE REVERT DEVUELVE LOS CINCO DEFECTOS QUE EL MÉDICO REPORTÓ EN EL HOSPITAL.**
+Volver a `2c5018f` deja otra vez: adjuntar un cine desde CeiboLink **abriendo el visor solo**
+cuando el gesto fue «adjuntar al estudio»; **tres cierres que hacen dos cosas distintas** —la ✕
+de arriba y el botón «Cerrar» minimizando, y sólo la ✕ del cartelito cerrando de verdad—;
+**cerrar el visor borrando todo lo medido** —medido: `vmax:null, diam:null, ddvi:null,
+area:null`, los dos cajones, las cuatro sesiones y las áreas, con un cartel que promete una
+pérdida que hoy no existe—; el nivel «solo imagen» con **una sola salida**; y el botón
+«Agregar sólo las nuevas (0)» volviendo de una pregunta anidada **deshabilitado y pintado de
+azul** —`dis=true, off=false, opacidad=1`—, que es el «azul y al tocarlo no hace nada» del
+reporte.
+**Las seis piezas son independientes**: si hay que revertir una sola, es un `git revert` de su
+commit —A1 `c46bf1b`, A5 `9f9a3c2`, A3 `fcb2a2c`, A2 `b4f4f58`, A6 `2ce0e92`, B2/B3 `2ddc77f`—.
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan
+al día. No es un defecto de la app: es el caso haciendo lo suyo.
+
+**El punto de retorno que el lote 36 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 36: `68c5c57`**, el cierre del **lote 34**
 —sello `v20261211-1214`, md5 `bb734c52`, **205.167** líneas—. **Es el MISMO que declaró el lote 35,
 y no porque nadie lo haya medido: es que el lote 35 no se pusheó.** Medido al abrir este lote con
@@ -3450,6 +3529,142 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md`, textuales y en su orden. Se buscan con
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
+
+**El lote 37 (2026-12-12) — el visor: adjuntar sin abrirlo, los dos cierres, los tres niveles, y
+el valor de cada medida a nivel de ESTUDIO.** Seis cambios de la Parte A y uno de la B, sobre lo
+que el médico probó en el hospital con CeiboLink 1.5.7 y un VINNO 6 real. Sello
+**`v20261212-1959`**, md5 **`8ed1d50c`**, **205.701** líneas. Línea base **`3cecfa2`**, el cierre
+del lote 36. **Sin push: lo corre Maicol.**
+
+⚠️ **Y LO PRIMERO QUE ESTE LOTE ENCONTRÓ NO ESTABA EN LA ORDEN: EL LOTE 36 ESTABA SIN COMMITEAR.**
+`CLAUDE.md` lo declaraba cerrado y sellado, y el árbol vivo coincidía **byte por byte** con lo que
+declaraba —md5 `76329e13`, 205.356 líneas, sello `v20261212-1133`— pero `HEAD` era `91fe37e`, el
+cierre del lote 35. Se commiteó tal como estaba, **sin tocar una línea**, porque medir un diff
+contra un árbol sucio mezcla dos lotes: es la trampa que este mismo archivo tiene declarada en su
+renglón de tamaño, y cuatro lotes la pagaron.
+
+**A1 · ADJUNTAR DESDE CeiboLink YA NO ABRE EL VISOR, y la conducta está DATADA.**
+`git log -S'_cineAbrir(loops);' -- index.html` devuelve **un solo commit**: `ad8d48d`, 2026-09-19,
+el que creó el reproductor. **No fueron los lotes 33/34**; lo que CeiboLink agregó fue un camino
+**automático** que llega hasta ahí, y en ese camino el gesto fue «adjuntar al estudio», no «mirar».
+La compuerta es `origen !== 'ceibolink'` por decisión expresa del médico: esa misma función es la
+puerta del `<input>` del pendrive, donde abrir el visor sí es lo esperado. **El guardado no se
+toca**: `_cineEncolar`, `_cinePendientesPersistir` y `cineStripRender` viven en el mismo `if` y
+ninguno depende del visor abierto — lo mide **TC-1190 (A3)** como denominador del arreglo.
+
+**A2 · LA REGLA ÚNICA: «—» ACHICA UN PASO, «X» CIERRA DEFINITIVAMENTE.** El médico reportó **tres
+cierres que hacían dos cosas distintas**: la ✕ de arriba y el botón «Cerrar» minimizaban, y sólo la
+✕ del cartelito cerraba de verdad. Hoy hay **dos** botones arriba a la derecha, cada uno con **una**
+conducta y **un** dueño: `cine-minimizar` → `cineOcultar`, y `cine-cerrar-todo` → `cineDescartar`.
+El botón «Cerrar» **se retiró**, con lápida. **El id `cine-cerrar-todo` se conserva y pasa a la X**,
+y no es inercia: ese nombre describe el cierre definitivo, que es lo que el botón hace desde hoy
+—hasta este lote se llamaba «cerrar todo» y **minimizaba**, o sea que el id mentía—.
+
+**A3 · EL VALOR DE CADA MEDIDA VIVE A NIVEL DE ESTUDIO.** Regla del médico (decisión 2 del 12/12):
+el valor vive en el botón de la medida, hay **un único valor vigente por botón**, no se recuerda de
+qué imagen salió, **el dibujo no viaja**, y se borra **sólo** al abrir un estudio nuevo.
+⚠️ **MEDIDO ANTES DE TOCAR, TRES CUARTAS PARTES YA ESTABAN**: `_dop` y `_d2` acumulan entre imágenes
+**a propósito** —lo declara `_dopNuevo` en su primer comentario, porque la ecuación de continuidad
+exige medir el VTI del TSVI y el de la válvula en planos distintos—, son **globales** y escriben con
+asignación directa; y las cuatro sesiones sobreviven a `medCerrarVisor` desde el 2026-09-20. Lo que
+las borraba a todas era `cineDescartar`, por **tres líneas**.
+Así que `cineDescartar` se partió: **cierra el visor** y sigue liberando los píxeles del paciente
+—el invariante de privacidad, intacto— y **`cineSoltarTodo`** es el borrado total, que empieza por
+`cineDescartar` y lo llaman las dos puertas del estudio nuevo. **El único hueco eran las cuatro
+áreas**, que viven en `V.medAreas` —dibujo y por vista—: su valor pasó a `_medAreaVal`, global, con
+el **dibujo de esta vista ganándole al almacén** en `_medAreaDeEst`, y con el borrado del área
+borrando también su valor, que es la mitad que hace que **borrar borre**.
+**Las dos calibraciones NO viajan, y es criterio propio declarado**: no son medidas con botón, son
+la **escala de una imagen**, y este archivo ya tiene medido que reusarla da «un número plausible y
+equivocado, sin ningún síntoma» (0,046 a 0,926 mm/px entre archivos del mismo pendrive).
+
+⚠️ **Y A3 CHOCA CON LA DECISIÓN P13-b DEL LOTE 13, SIN RESOLVER.** `_cineSoltarAlAbrir` vacía los dos
+cajones cuando el médico abre **un** archivo a mano (`puerta === 'bib'`), y eso se decidió en el lote
+13 porque el médico reportó «apareció SIVd 9,1 mm sin dibujo y sin escala». **Este lote no tocó esa
+función** y el caso nuevo mide el camino que acumula, con la decisión declarada en su comentario.
+**Lo decide Maicol**: `docs/PENDIENTES.md` → **L37-e**, con la tabla de los dos caminos y el precio
+de cada lado.
+
+**DECISIÓN 3 · EL CARTEL «¿Cerrar el visor y descartar lo medido?» SE RETIRÓ**, porque su premisa
+cayó: decía «lo que no cargaste al informe se pierde» y «esto no se puede deshacer», y desde A3 no
+se pierde nada. Un cartel que miente cuesta más que el clic que ahorra.
+
+**A5 · «Ampliar visor» / «Reducir visor», y SÓLO en el encabezado** (decisión 4). El `title` se
+reescribe en el bloque que ya escribía el rótulo y **no** en el barrido de `#cine-ov [id$="cine-fs"]`,
+que son los **dos** botones: el de la imagen conserva «Pantalla completa». Y no alcanzaba con
+cambiar el texto —el barrido ya le había escrito el `title` y el `aria-label` viejos—, así que el
+botón habría dicho una cosa con un globo del sistema diciendo otra.
+
+**A6 · «SOLO IMAGEN»: DOS SALIDAS, UNA POR NIVEL.** El «—» llama a `cineSoloSalir` **y nada más**,
+que es literalmente «lo mismo que Esc» —el oyente de teclado llama a esa misma función—, y «vuelve
+al nivel desde el que se entró» **sale solo**: `cineSoloSalir` pide salir de la pantalla completa
+sólo si el modo la había pedido él. La ✕ llama a `cineDescartar`, que **ya** sale del modo primero y
+de la pantalla completa después, con su motivo escrito. El cuadradito que entra al modo y el
+**aspecto** de la ✕ no se tocaron.
+⚠️ **Y A6 ABRIÓ UN FILO QUE LA ORDEN NO NOMBRA**: el foco entraba en la ✕, inofensivo mientras esa ✕
+salía del modo; con la ✕ cerrando el visor, un **Enter** sin mirar se llevaba la sesión. El espacio
+**no** llega a ser un problema y se verificó leyendo el oyente —corre en captura y hace
+`preventDefault`—; el Enter no está ahí. El foco pasó al «—», que es la salida reversible.
+
+**A4 · UN VISOR MINIMIZADO NO BLOQUEA LOS AVISOS — MEDIDO, NO LEÍDO.** Con el visor **abierto** el
+bloqueante es `'cine-ov'`; **minimizado**, `clnkAvisoHayOtraPregunta` devuelve **cadena vacía**, el
+cartel **sale** y su primer botón **responde**. **No hubo que cambiar nada.**
+
+**B2/B3 · EL BOTÓN DESHABILITADO QUE SE PINTABA DE AZUL, y son EL MISMO DEFECTO.** Lo cerró la
+**medición**, no la lectura: mi hipótesis de lectura era otra y era equivocada. Medido antes y
+después de ir y volver de una pregunta anidada:
+`antes -> disabled=true, off=true, aria-disabled="true", title="No hay ninguna nueva…", opacidad 0,45`
+`después -> disabled=true, off=FALSE, aria-disabled=null, title="", opacidad 1`.
+O sea **azul y al tocarlo no hace nada**; y «a veces gris» es el mismo botón por otro camino. **La
+causa:** el estado apagado se escribía en **cuatro** campos desde **tres** funciones y
+`_clnkAvisoGuardar` guardaba **uno**. **El arreglo:** un dueño único —`_clnkAvBotonApagar`,
+`_clnkAvBotonEncender`, `_clnkAvBotonApagado`— usado por los cuatro sitios, con el **motivo viajando
+con el apagado** porque un botón que no puede actuar tiene que decir por qué.
+**Y B2 no era el visor**, que es lo que A4 cierra. **B1 y B4 quedan como están**, por decisión 5:
+su investigación completa, con la causa raíz del `return false` sin salida y la tabla botón → puente
+→ texto, en `docs/PENDIENTES.md` → **L37-f** y **L37-g**.
+
+**UN DEFECTO GRAVE CAZADO ANTES DE PAGARLO:** el reset del arnés usa `cineDescartar` **justamente
+porque** necesita que se vayan también «sus medidas en el cajón» —lo dice su propio comentario—. Con
+A3 eso dejó de pasar, así que la batería se habría contaminado **entre casos y de forma
+intermitente**. Hoy llama a `cineSoltarTodo`, con tres escalones de respaldo para los A/B.
+
+**COBERTURA: CUATRO casos nuevos, TC-1190 a TC-1193**, cada uno con su denominador declarado y al
+menos un control negativo, y **cinco adaptados** —TC-1107 con su bloque (D) reescrito entero,
+TC-1110 (con una condición nueva que protege la decisión 4, que nada protegía), TC-1090, TC-1135 y
+los asserts de TC-236, TC-892 y TC-1023—.
+**A/B contra `3cecfa2` en un worktree aparte: los CUATRO CAEN, y por CONDICIONES MEDIDAS** y no por
+su guarda: TC-1190 por `ovVis=true` —el visor se abría—; TC-1191 por cuatro, entre ellas
+`vmax:null, diam:null, ddvi:null, area:null` al cerrar el visor, que es la firma exacta del defecto;
+TC-1192 porque la capa trae la ✕ pero no el «—»; y TC-1193 por `dis=true, off=false, opacidad=1`,
+que es la descripción literal del botón azul.
+
+**EL BARRIDO DE MUTACIONES: 17/17 MUERTAS**, con las **19 anclas verificadas únicas ANTES** de correr
+una sola, en un worktree aparte y **nunca** sobre el archivo vivo, cuyo md5 quedó **idéntico** antes
+y después. **CINCO de las diecisiete no revierten nada: aplican el arreglo DE MÁS.**
+⚠️ **Y EL BARRIDO ENCONTRÓ UN HUECO DE COBERTURA REAL, que es para lo que existe**: la mutación **M8**
+—`cineDescartar` vuelve a soltar las cuatro sesiones— **sobrevivía** con TC-270 en verde, porque
+ningún caso medía que el Simpson, el strain, el LARS y el strain del VD sigan vivos después de
+cerrar. Entró **TC-1191 (D3)** y M8 murió.
+⚠️ **Y DOS DEFECTOS DE MI PROPIO BARRIDO, cazados por su guarda:** M7 y M10 salieron «NO CORRIÓ» con
+«el ancla sigue ahí». La guarda tenía razón **por la mitad**: una **reversión** hace desaparecer su
+ancla, pero una mutación que **inserta** conserva el texto original dentro de su propio reemplazo —es
+legítimo—, y exigirle la ausencia del ancla la declaraba NO CORRIÓ sin que nada estuviera mal. Hoy la
+guarda tiene las dos formas.
+⚠️ **Y LA PRIMERA CORRIDA SE CORTÓ EN LA TERCERA MUTACIÓN SIN IMPRIMIR SU RESUMEN, Y NO SE LE
+CREYÓ**: tres líneas y un código de salida 0 no son 17/17. Se volvió a correr con `python3 -u` y
+`nohup`, a un archivo propio. Es la lección que este archivo ya tiene escrita —«exigir `RESULTADO` en
+la salida antes de puntuar»— aplicada al barrido en vez de al suite.
+
+**CUATRO TRAMPAS DE ESTA CASA, PAGADAS OTRA VEZ.** (1) Los **acentos graves** en mis comentarios
+dentro del cuerpo de un caso —que es un template literal—: **nueve veces en una sola sesión**. De ahí
+sale `scripts/_guardia_backticks.py`. (2) ⚠️ **Y SU PRIMERA VERSIÓN HIZO DAÑO**: no distinguía los
+**escapados** —que son JS válido y que 24 casos ajenos usan a propósito— y les cambió el texto. Se
+revirtió con `git checkout` y se re-insertaron sólo los casos nuevos; el diff del commit de cobertura
+es **375 agregadas y CERO quitadas**, que es la prueba. (3) Un **`\s`** dentro del cuerpo de un caso
+llega al navegador como `s`, así que una regex `/\s+/g` reemplazaba las **letras s** del texto que
+inspeccionaba; sólo se ve **corriendo** el caso. (4) Un **apóstrofo escapado** (`\'`) dentro del
+cuerpo llega como comilla y parte la cadena: tampoco lo caza `node --check`.
 
 **El lote 36 (2026-12-12) — la EXCEPCIÓN POR DESTINO: una descartada que vuelve SÍ abre el
 cartel, y TC-964 cierra sin que se le toque una línea.** **UNA condición y un ayudante de tres
