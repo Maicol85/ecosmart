@@ -149460,7 +149460,26 @@ async function dcmImgImportar(fileList, slotPreferido, origen, tanda) {
   /* El reproductor se abre AL FINAL, después de los avisos: si abriera antes, el alert de
      los rechazos quedaría tapado por el modal y el médico no se enteraría de lo que no entró. */
   if (loops.length) {
-    _cineAbrir(loops);
+    /* ══ LOTE 37 · A1 · ADJUNTAR DESDE CeiboLink NO ABRE EL VISOR ════════════════════════════
+       Pedido del medico: «adjuntar (fijas o cines, a cualquier destino) solo agrega al estudio;
+       el visor se abre unicamente cuando el usuario lo pide».
+       ⚠️ LA CONDUCTA NO LA INTRODUJERON LOS LOTES 33/34, Y ESTA DATADA: `git log -S` sobre esta
+       llamada devuelve UN solo commit, `ad8d48d` del 2026-09-19 --«Cineloop: reproductor nativo y
+       captura del cuadro elegido»--, o sea que abrir el visor al importar un cineloop existe
+       desde el dia en que el visor nacio. Lo que CeiboLink agrego fue un camino AUTOMATICO que
+       llega hasta aca, y ahi la conducta deja de ser lo que el medico pidio: el gesto fue
+       «adjuntar al estudio», no «mirar».
+       ⚠️ LA COMPUERTA ES EL ORIGEN Y NO UN `false`, por decision expresa del medico (12/12): esta
+       misma funcion es la puerta del `<input>` de elegir archivos a mano --el pendrive--, donde
+       abrir el visor SI es lo que el medico espera y es la conducta de todos los dias. Las fijas
+       no entran a esta rama (la guarda es `loops.length`), asi que con esto ninguna de las dos
+       clases abre el visor desde CeiboLink.
+       ⚠️ Y NO TOCA EL GUARDADO: el `_cineEncolar` / `imgPersistir` de mas abajo vive en este
+       mismo `if` y sigue corriendo igual. Lo unico que esta condicion decide es si se MUESTRA.
+       ⚠️ «Vista previa» del cartel NO pasa por aca: entra por `clnkPrevAbrir` y
+       `clnkCineConvertir`, que llaman a `_cineAbrir(..., 'bib')` por su cuenta --es un pedido
+       explicito del medico y queda como esta--. */
+    if (origen !== 'ceibolink') _cineAbrir(loops);
     /* ══ EL DESTINO ES LA DECISIÓN DE GUARDAR (ECO-CONECTOR-3, decisión 4) ═══════════════
        ⚠️ EL CINELOOP SE GUARDA SOLO, ENTERO Y SIN NINGÚN BOTÓN POR IMAGEN. Hasta esta tanda el
        único camino era el «💾 Guardar» del reproductor, y ese botón está ESCONDIDO en el modo
