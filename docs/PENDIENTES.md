@@ -24337,6 +24337,39 @@ conversación y no se volcó a disco.
   una ruta «tomar» del puente vendría a resolver, que es de lo que esos dos puntos tienen que
   haber hablado — pero **el enunciado exacto lo tiene que reponer Maicol**.
 
+---
+
+#### ✅ REPUESTO POR MAICOL EL 12/12 · el enunciado literal de (a) y (c)
+
+**Y queda anotado acá, textual, porque es lo que esta entrada venía pidiendo.** Los dos son
+**pendientes para la versión del puente con diseño de varios clientes, DESPUÉS de las pruebas del
+hospital** — o sea que **nada de esto se implementa ahora**, ni del lado de la app ni del lado del
+conector. El análisis medido que los respalda sigue en **L35-g**.
+
+**(a) Avisarle a CeiboLink al aceptar.** Hoy aceptar no le dice nada al puente: sólo confirma al
+guardar y borra al descartar. **Propuesta:** ruta nueva **`POST /v1/imagenes/{id}/tomar`**, que
+
+* marca la imagen como **tomada por este cliente**,
+* la saca de **`imagenes_pendientes`** y de **`GET /v1/imagenes`** para ese cliente,
+* y **NO borra**: el borrado sigue siendo por **confirmar** (al guardar) o por la **retención de
+  24 h**.
+
+Si falla el aviso, **se reintenta en el guardado siguiente**. La marca «ya la tenías» se escribe
+**en ese momento**.
+
+⚠️ **NO usar `confirmar` ni `DELETE` al aceptar**: los dos **borran**, y `DELETE` borra **para
+todos los clientes**.
+
+⚠️ **DECISIÓN DEL MÉDICO, y es la que cierra el diseño:** si cierra el estudio **sin guardar**, las
+imágenes **se pierden** —mueren por la retención— y **las vuelve a mandar desde el ecógrafo**.
+
+**(c) El contador del panel.** `imagenes_pendientes` cuenta **todo** lo que tiene el puente,
+**incluidas las que EcoSmart ya tomó y no guardó**. **Se corrige en el origen con (a)** —la ruta
+«tomar» las saca de ese conteo para este cliente— y **sin pedir la lista desde el panel**, que es
+lo que un pedido con token por turno costaría.
+
+---
+
 ### L35-b · (b) HECHO · Con cero nuevas el cartel no se abre, y el renglón sigue al botón
 
 Las dos mitades del punto (b), con su medición en `docs/mapa/l35-nota-burbuja-pospuesta.md` §§ 1 a
@@ -24544,3 +24577,58 @@ que en esta casa la decide Maicol:
 es justamente lo que no me toca. Un caso rojo con su motivo escrito es el estado honesto; un caso
 adaptado hace que la pérdida de capacidad **desaparezca de la vista**, que es cómo un arreglo se
 deshace sin que nadie se entere — la misma lección de **TC-143**.
+
+---
+
+#### ✅ CERRADO EL 12/12 · Maicol eligió la SALIDA 1, y TC-964 volvió a verde **sin tocarlo**
+
+**La decisión, textual: «cerrá TC-964 con la excepción por destino (el cartel sigue abriéndose
+cuando alguna repetida viene de «descartada»), sin tocar el caso TC-964».** Lo hecho está en
+**L36-a** y en `docs/mapa/l36-excepcion-descartada.md`.
+
+**Medido, con A/B y aislado de los dos lados** —que es lo que descarta un efecto de lote—:
+
+| árbol | TC-964 aislado | TC-1189 aislado |
+|---|---|---|
+| `91fe37e` (cierre del lote 35) | **0/1 ✗** | **0/1 ✗** |
+| este lote, ya sellado | **1/1 ✓** | **1/1 ✓** |
+
+Y **TC-964 no se tocó**: `git diff` sobre `scripts/test_clinico.mjs` no muestra una sola línea
+dentro de su cuerpo — lo único que entra al archivo es el caso nuevo. **TC-1185, TC-1186, TC-1020 y
+TC-1028 siguen en verde** sin adaptarse, porque siembran `guardado` o van por el camino forzado.
+
+---
+
+### L36-a · La excepción por destino: una descartada que vuelve SÍ abre el cartel
+
+**UNA condición y un ayudante de tres líneas**, que es lo que la salida 1 prometía: ni un corte, ni
+un umbral, ni un texto nuevo. En `clnkRevisarImagenes`, la supresión del punto (b) pasa de
+`!forzar && !g.idsNuevos.length` a `!forzar && !g.idsNuevos.length && !_clnkHayDescartada(g)`, y el
+ayudante pregunta por **`g.repesDonde.descartada`**, que `_clnkRepartir` ya publica.
+
+**POR QUÉ `descartada` Y NO LAS OTRAS TRES.** Una imagen que ya está en un estudio, en un estudio
+guardado o en «Imágenes sin estudio» **no tiene nada que decidir**, y abrir el cartel para decirlo
+es el defecto que el médico reportó. Pero una descartada que vuelve es **la única repetida que
+puede ser un pedido deliberado** —«la descarté por error, mandámela de nuevo»— y los tres botones
+que permiten tomarla, **«Agregar todas igual» el primero, viven DENTRO del cartel**: con la
+supresión puesta la capacidad no se mudaba de lugar, **se perdía**.
+
+**ALCANZA CON UNA, y es una decisión declarada.** Con un envío mezclado —dos que ya estaban en un
+guardado y una que el médico había descartado— el cartel sale. Lo contrario dejaría esa decisión
+**escondida detrás de las otras dos**. Lo mide **TC-1189 (C1)**, y la mutación **M5** —que exige que
+todas sean descartadas— cae sólo por esa condición.
+
+**LO QUE NO CAMBIA, y hay que decirlo porque es la mitad que no se podía romper:** con el cartel
+abierto, el texto y los tres botones son **los que ya existían** — el primero **apagado con su
+motivo**, porque sigue sin haber ninguna nueva, y el renglón de «las repetidas se descartan»
+**retirado**, que es la regla `nR && nN` del lote 35. Lo miden **TC-1189 (A3)** y **(A4)**.
+
+**Y LA SUPRESIÓN DEL LOTE 35 SIGUE EN PIE PARA LAS OTRAS TRES CLAVES**, con dos controles
+negativos: **(B1)** con las cuatro en un estudio guardado el cartel no se abre y la nota sale, y
+**(D1)** con un guardado y la bandeja —**también dos destinos y cero nuevas**— sigue suprimido, que
+es lo que prueba que la condición es la clave `descartada` y no «el envío viene de más de un lugar».
+
+⚠️ **LO QUE ESTA EXCEPCIÓN NO ARREGLA, y es el filo que queda:** la nota del panel sigue siendo la
+única señal en las otras tres claves con Configuración cerrada. Eso es el punto (b) tal como la
+orden lo pidió, no un defecto: en esas tres no hay ninguna decisión esperando. La salida 3 de
+**L35-k** —levantar la burbuja también para esos casos— **no se hizo** y nadie la pidió.

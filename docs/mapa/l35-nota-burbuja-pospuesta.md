@@ -46,6 +46,68 @@ return false                         ← y no se abre nada
 sale de ese reparto y de los mismos `dstCuenta` y `_clnkRepesTexto` que el cartel. Con una segunda
 derivación, el panel y el cartel podrían decir números distintos del mismo envío.
 
+## 1b · LOTE 36 · La EXCEPCIÓN POR DESTINO: una descartada que vuelve SÍ abre el cartel
+
+**Decisión de Maicol del 12/12, la salida 1 de las tres que `docs/PENDIENTES.md` → L35-k dejó
+planteadas**, y **la encontró la suite completa del lote 35**, no la lectura: TC-964 pasó de verde
+a rojo con la supresión del § 1 puesta.
+
+La condición de arriba gana un tercer término:
+
+```
+!forzar  &&  !g.idsNuevos.length  &&  !_clnkHayDescartada(g)
+                                       └─ el ayudante nuevo, tres líneas
+```
+
+```js
+function _clnkHayDescartada(g) {
+  var d = g && g.repesDonde;
+  return !!(d && d.descartada);
+}
+```
+
+**POR QUÉ `descartada` Y NO LAS OTRAS TRES CLAVES de `CLNK_VISTA_TXT`.** Una imagen que ya está en
+un estudio, en un estudio guardado o en «Imágenes sin estudio» no tiene **nada que decidir**, y
+abrir el cartel para decirlo es exactamente el defecto que el médico reportó. Pero una descartada
+que vuelve es **la única repetida que puede ser un pedido deliberado** —«la descarté por error,
+mandámela de nuevo»— y los tres botones que permiten tomarla **viven DENTRO del cartel**: con la
+supresión puesta, la capacidad no se mudaba de lugar, **se perdía**. Con Configuración cerrada —que
+es como el médico trabaja— no veía nada, y el turno siguiente del sondeo **no vuelve a entrar**,
+porque el grupo ya quedó marcado en `_clnkAvisadas`.
+
+**DE DÓNDE SALE `repesDonde`.** De `_clnkRepartir`, el mismo reparto del § 1: recorre `g.ids`,
+pregunta `_clnkVistaDe(id)` al registro `ett_clnk_vistas` y cuenta por destino. Así que el cartel,
+la nota del panel y esta excepción **leen el mismo reparto** y no pueden discrepar sobre el mismo
+envío. Es `Object.create(null)`, así que la clave no puede caer en una propiedad heredada.
+
+**QUIÉN ESCRIBE `descartada` EN EL REGISTRO.** `clnkDescartar`, con
+`_clnkVistasMarcar([id], 'descartada')` — es el **único** sitio del archivo que escribe esa clave
+(los otros cuatro escriben `estudio`, `guardado` o `bandeja`). Por eso TC-964, que descarta con el
+gesto real y después hace que el ecógrafo las mande de vuelta, cae justo en esta excepción.
+
+**ALCANZA CON UNA.** Con un envío mezclado —dos de un guardado y una descartada— el cartel sale.
+Lo contrario dejaría esa decisión **escondida detrás de las otras dos**. Lo mide
+**TC-1189 (C1)**, y la mutación que exige que *todas* sean descartadas cae **sólo** por esa
+condición.
+
+**LO QUE NO CAMBIA, que es la mitad que no se podía romper.** Con el cartel abierto por esta
+excepción, el texto y los tres botones son **los que ya existían**:
+
+| pieza | qué muestra | quién lo decide |
+|---|---|---|
+| texto | «Llegaron 4 imágenes: 0 nuevas — ya las habías descartado.» | `_clnkAvisoTexto`, rama `nYaEstaban > 0` |
+| botón 1 | «Agregar sólo las nuevas (0)», **apagado**, con su motivo en el `title` | `_clnkPreguntarQue`, rama `!nN` |
+| botón 2 | «Agregar todas igual (4)», **vivo** — la puerta para tomarlas | `_clnkPreguntarQue` |
+| renglón | **retirado** — el gesto que prometía no se puede hacer | la regla `nR && nN` del § 3 |
+
+Y **la nota del panel se va** al abrirse el cartel (`_clnkNotaBorrar`): lo que decía ya lo está
+diciendo el cartel. Lo mide **TC-1189 (A5)**.
+
+⚠️ **LO QUE ESTA EXCEPCIÓN NO HACE.** No levanta la burbuja para las otras tres claves —esa era la
+salida 3 de L35-k y **nadie la pidió**—, así que con Configuración cerrada la nota del § 2 sigue
+siendo la única señal en `estudio`, `guardado` y `bandeja`. Eso es el punto (b) tal como la orden lo
+pidió: en esas tres no hay ninguna decisión esperando.
+
 ## 2 · (b) · La nota es un ESTADO, no una escritura
 
 | pieza | qué es |
@@ -198,9 +260,14 @@ mentira y es el mismo arreglo. Lo mide **TC-1188 (C1 a C3)**.
 | **TC-1186** | (b) el renglón retirado con el botón apagado; control con el botón vivo |
 | **TC-1187** | (d) bloqueado → burbuja marcada, sin pedido con token, y se va sola; control sin bloqueante; la lista intacta |
 | **TC-1188** | (d) liberado → el cartel entra solo; control con la burbuja del médico; el clic con el bloqueante puesto |
+| **TC-1189** | **lote 36** · la excepción por destino: con `descartada` el cartel SÍ se abre (A), con el botón 1 apagado y el 2 vivo; **controles negativos** con un guardado (B1), la mezcla que sí abre (C1) y dos destinos que no son `descartada` (D1) |
 
 **A/B contra `68c5c57`: los cuatro caen**, por condiciones medidas. **Barrido de 14 mutaciones
 dirigidas**, cuatro de ellas aplicando el arreglo **de más**.
+
+**Y el lote 36 (§ 1b) tiene su propio A/B contra `91fe37e`, el cierre de este lote: TC-1189 cae por
+**ocho** condiciones y **TC-964 vuelve a verde sin que se le toque una línea**, que es lo que la
+orden pedía.
 
 ⚠️ **TC-1028 (P13-B) sigue en verde y su título quedó engañoso**: dice «el cartel sale cuando
 llegan SOLO repetidas», que desde este lote **ya no vale para el camino automático**. No se tocó

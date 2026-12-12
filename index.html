@@ -195182,8 +195182,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261211-1641';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797018094500;                 /* eco-build-ms */
+const ECO_BUILD    = '20261212-1133';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797086030966;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -195269,7 +195269,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261211-1641</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261212-1133</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
@@ -199500,6 +199500,34 @@ window._clnkCuando = _clnkCuando;
    numeros distintos sobre el mismo envio. */
 var _clnkNota = null;
 
+/* ══ LOTE 36 · LA EXCEPCIÓN POR DESTINO: UNA DESCARTADA QUE VUELVE SÍ ABRE EL CARTEL ═════
+   DECISIÓN DE MAICOL (12/12), la salida 1 de las tres que **L35-k** dejó planteadas. La supresión
+   del punto (b) --cero nuevas, no se abre el cartel-- es correcta para TRES de los cuatro destinos
+   de `CLNK_VISTA_TXT`: una imagen que ya está en un estudio, en un estudio guardado o en
+   «Imágenes sin estudio» no tiene nada que decidir, y taparle la pantalla al médico para decirle
+   que no hay nada que hacer es lo que reportó.
+   ⚠️ PERO `descartada` ES LA ÚNICA REPETIDA QUE PUEDE SER UN PEDIDO DELIBERADO: «la descarté por
+   error, mandámela de nuevo». Y los tres botones que permiten tomarlas --«todas igual» el
+   primero-- viven DENTRO del cartel, así que con la supresión puesta la capacidad no se mudaba
+   de lugar: **se perdía**. Con Configuración cerrada --que es como el médico trabaja-- no veía
+   nada, y el turno siguiente del sondeo no vuelve a entrar porque el grupo ya quedó marcado en
+   `_clnkAvisadas`.
+   ⚠️ SE PREGUNTA POR `g.repesDonde`, QUE `_clnkRepartir` YA PUBLICA, y no por una segunda
+   derivación: el cartel, el panel y esta excepción leen el MISMO reparto, así que no pueden
+   discrepar sobre el mismo envío. Y es `Object.create(null)`, así que la clave no puede caer en
+   una propiedad heredada.
+   ⚠️ ALCANZA CON UNA: con un envío mezclado --dos que ya estaban en un guardado y una que el
+   médico había descartado-- el cartel sale, porque hay algo que decidir sobre esa una. Lo
+   contrario dejaría la decisión escondida detrás de las otras dos.
+   ⚠️ Y NO TOCA UN CORTE, UN UMBRAL NI UN TEXTO: lo único que mueve es **si el cartel se abre**.
+   Con él abierto, el texto y los tres botones son los que ya existían --el primero apagado con su
+   motivo, porque sigue sin haber ninguna nueva--. */
+function _clnkHayDescartada(g) {
+  var d = g && g.repesDonde;
+  return !!(d && d.descartada);
+}
+window._clnkHayDescartada = _clnkHayDescartada;
+
 function _clnkNotaPoner(g, nom) {
   var n = (g.ids || []).length;
   var cu = _clnkCuando(g.primero);
@@ -199812,9 +199840,12 @@ async function clnkRevisarImagenes(forzar) {
      un aviso que ACTUALIZAR y el medico no veria ningun aviso nuevo en toda la sesion, que es el
      defecto que `clnkAvisoCerrar` ya tiene escrito--.
      ⚠️ SOLO EN EL CAMINO AUTOMATICO: con `forzar` el medico APRETO «Ver lo que espera», asi que
-     el cartel es lo que pidio --con su primer boton apagado y su motivo en el titulo--. */
+     el cartel es lo que pidio --con su primer boton apagado y su motivo en el titulo--.
+     ⚠️ Y CON LA EXCEPCION POR DESTINO: una repetida que lo es SOLO porque el medico la habia
+     descartado si abre el cartel --`_clnkHayDescartada`, decision del 12/12, salida 1 de L35-k--,
+     porque es la unica de las cuatro en la que queda algo que decidir. */
   _clnkRepartir(g);
-  if (!forzar && !g.idsNuevos.length) {
+  if (!forzar && !g.idsNuevos.length && !_clnkHayDescartada(g)) {
     _clnkNotaPoner(g, _clnkNombreEq[g.equipo] || g.equipo || 'el ecógrafo');
     return false;
   }

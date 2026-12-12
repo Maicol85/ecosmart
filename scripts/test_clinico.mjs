@@ -183535,6 +183535,182 @@ caso('TC-1188', 'Lote 35 (d pieza 1): al liberarse el bloqueante el cartel ENTRA
   })();
 `);
 
+caso('TC-1189', 'Lote 36: la EXCEPCION POR DESTINO -decision del medico, salida 1 de L35-k-: con cero nuevas el cartel NO se abre, SALVO que alguna repetida venga de «descartada», que es la unica de las cuatro en la que queda algo que decidir -los tres botones de destino viven dentro del cartel, asi que suprimirlo PERDIA la capacidad de tomarlas-; con un guardado, con la bandeja o con dos destinos que no sean descartada, sigue suprimido', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const F = window.__CLNK_FAKE;
+    if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, 'no hay __CLNK_FAKE.base']] };
+    /* La guarda pide SOLO el reparto de P9 y el registro de vistas, que existen en los DOS
+       arboles: asi, contra el arbol anterior, este caso cae por una CONDICION MEDIDA -el cartel
+       NO se abre con una descartada de vuelta- y no por "este arbol es viejo", que no discrimina
+       nada. Es la misma leccion que los cuatro casos del lote 35 dejaron escrita. */
+    if (typeof window._clnkRepartir !== 'function' || typeof window._clnkVistasMarcar !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae el reparto de P9', false, 'falta _clnkRepartir']] };
+    const modoOrig = localStorage.getItem('ett_view_mode');
+    const onOrig = localStorage.getItem('ett_ceibolink_on');
+    const tkOrig = localStorage.getItem('ett_ceibolink_token');
+    const vistasOrig = localStorage.getItem('ett_clnk_vistas');
+    const baseOrig = window.__clnkBaseTest;
+    const toastOrig = window.toast;
+    let toasts = [];
+    window.toast = m => { toasts.push(String(m)); };
+    try {
+      const ctl = o => fetch(F.base + '/_control', { method:'POST',
+        headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(o) }).then(r => r.json());
+      const vinc = (await __t.ec5Vincular(F)) === true;
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso por el flujo real', vinc, '']);
+      if (!vinc) return { extra: ex };
+      /* Nueve minutos atras: con la ultima llegada reciente la tanda del puente esta ABIERTA y
+         el turno sale por el cartel de la tanda, que es otro camino. */
+      const t0 = Date.now() - 9 * 60000;
+      const iso = ms => new Date(ms).toISOString();
+      const EQ = { id:'eq_l36a', estado:'autorizado', aet:'VINNO5', ip:'169.254.11.9',
+                   nombre_para_mostrar:'VINNO 5', apodo:'Vinno', imagenes:4, ultimo_envio: iso(t0) };
+      const im = (id, dt) => ({ id:id, equipo:'eq_l36a', recibida: iso(t0 + dt), bytes:570,
+                                tipo:'imagen', modalidad:'US', vista:null, origen:'dicom',
+                                formato:'dicom', se_puede_ver:true });
+      const nodo = () => document.getElementById('cfg-clnk-llego');
+      const nota = () => { const n = nodo(); return n ? String(n.textContent || '') : '(sin nodo)'; };
+      const notaSeVe = () => { const n = nodo(); return !!n && String(n.style.display || '') !== 'none'; };
+      const cartelAbierto = () => { const o = document.getElementById('clnkav-ov');
+        return !!window._clnkAvisoAbierto && !!o && String(o.style.display || '') === 'flex'; };
+      const cuerpoTxt = () => { const n = document.getElementById('clnkav-txt');
+        return n ? String(n.textContent || '') : '(sin nodo)'; };
+      const bot = k => document.getElementById('clnkav-' + k);
+      const botTxt = k => { const b = bot(k); return b ? String(b.textContent || '') : '(sin boton)'; };
+      const botApagado = k => { const b = bot(k); return !!b && b.disabled === true; };
+      const sembrar = o => {
+        try { localStorage.setItem('ett_clnk_vistas', JSON.stringify(o)); } catch (e) {}
+        try { window._clnkVistas = null; } catch (e) {}
+        try { if (window._clnkAvisadas)
+          Object.keys(_clnkAvisadas).forEach(k => { delete _clnkAvisadas[k]; }); } catch (e) {}
+        try { window._clnkEnPuente = Object.create(null); } catch (e) {}
+        try { window._clnkTanda = null; window._clnkTandaCerradaPorMedico = false; } catch (e) {}
+        try { clnkAvisoCerrar(); } catch (e) {}
+        try { clnkBurbujaOcultar(); } catch (e) {}
+        try { if (window._clnkNotaBorrar) _clnkNotaBorrar(); } catch (e) {}
+        try { window._clnkAvisoGrupo = null; } catch (e) {}
+      };
+      const T = Date.now();
+
+      /* ====== (A) LAS CUATRO VUELVEN Y LAS CUATRO LAS HABIA DESCARTADO ================== */
+      sembrar({ img_l36a1:{ d:'descartada', t:T }, img_l36a2:{ d:'descartada', t:T },
+                img_l36a3:{ d:'descartada', t:T }, img_l36a4:{ d:'descartada', t:T } });
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('img_l36a1',0), im('img_l36a2',7000),
+                  im('img_l36a3',14000), im('img_l36a4',21000)] });
+      showTab('informe');
+      await esp(340);
+      ex.push(['DENOMINADOR: Configuracion quedo FUERA de la vista, que es como trabaja el medico',
+        clnkPanelALaVista() === false, 'aLaVista=' + clnkPanelALaVista()]);
+      const rA = _clnkRepartir({ ids:['img_l36a1','img_l36a2','img_l36a3','img_l36a4'] });
+      ex.push(['DENOMINADOR: el reparto da CERO nuevas -o sea cae en la condicion con la que el lote 35 NO abre el cartel- y las cuatro repetidas vienen de «descartada»',
+        rA.idsNuevos.length === 0 && rA.nYaEstaban === 4 && rA.repesDonde.descartada === 4,
+        'nuevas=' + rA.idsNuevos.length + ' repes=' + rA.nYaEstaban +
+        ' donde=' + JSON.stringify(rA.repesDonde)]);
+      toasts = [];
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(900);
+      ex.push(['(A1) el cartel SI se abre: una descartada que vuelve es la unica repetida que puede ser un pedido deliberado -«la descarte por error, mandamela de nuevo»-',
+        cartelAbierto() === true, 'abierto=' + cartelAbierto()]);
+      const tA = cuerpoTxt();
+      ex.push(['(A2) y el texto dice que ninguna es nueva y de donde vienen, con el mismo texto que el panel',
+        tA.indexOf('0 nuevas') > -1 && tA.indexOf('ya las hab') > -1, tA]);
+      ex.push(['(A3) el primer boton sigue APAGADO, porque sigue sin haber ninguna nueva',
+        botApagado('b1') === true && botTxt('b1').indexOf('(0)') > -1, botTxt('b1')]);
+      ex.push(['(A4) y «Agregar todas igual» esta VIVO: es la puerta para tomarlas, y es la capacidad que la supresion hacia perder',
+        bot('b2') !== null && botApagado('b2') === false && botTxt('b2').indexOf('todas igual') > -1,
+        botTxt('b2')]);
+      ex.push(['(A5) la nota del panel NO queda puesta: lo que diria ya lo esta diciendo el cartel',
+        nota() === '' && notaSeVe() === false, nota()]);
+      ex.push(['(A6) y el grupo queda PUESTO, que es lo que permite ACTUALIZAR los numeros en el mismo cartel',
+        window._clnkAvisoGrupo !== null, 'grupo=' + (window._clnkAvisoGrupo ? 'puesto' : 'null')]);
+
+      /* ====== (B CONTROL NEGATIVO) LAS OTRAS TRES CLAVES SIGUEN SUPRIMIDAS ==============
+         Es la mitad que no se podia romper: la excepcion es POR DESTINO, no una vuelta atras
+         del punto (b). Con las cuatro en un estudio guardado no hay nada que decidir y el
+         cartel no se abre. */
+      sembrar({ img_l36b1:{ d:'guardado', t:T }, img_l36b2:{ d:'guardado', t:T },
+                img_l36b3:{ d:'guardado', t:T }, img_l36b4:{ d:'guardado', t:T } });
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('img_l36b1',0), im('img_l36b2',7000),
+                  im('img_l36b3',14000), im('img_l36b4',21000)] });
+      await esp(260);
+      const rB = _clnkRepartir({ ids:['img_l36b1','img_l36b2','img_l36b3','img_l36b4'] });
+      ex.push(['DENOMINADOR del control: esta escena tambien da CERO nuevas, pero ninguna viene de «descartada»',
+        rB.idsNuevos.length === 0 && !rB.repesDonde.descartada,
+        'nuevas=' + rB.idsNuevos.length + ' donde=' + JSON.stringify(rB.repesDonde)]);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(900);
+      ex.push(['(B1 CONTROL) con las cuatro en un estudio guardado el cartel NO se abre: la supresion del lote 35 sigue en pie',
+        cartelAbierto() === false, 'abierto=' + cartelAbierto()]);
+      ex.push(['(B2 CONTROL) y lo que llego se dice en la nota del panel, como el lote 35 lo dejo',
+        nota().indexOf('ninguna nueva') > -1 && notaSeVe() === true, nota()]);
+
+      /* ====== (C) ALCANZA CON UNA: EL ENVIO MEZCLADO ==================================== */
+      sembrar({ img_l36c1:{ d:'guardado', t:T }, img_l36c2:{ d:'guardado', t:T },
+                img_l36c3:{ d:'descartada', t:T } });
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('img_l36c1',0), im('img_l36c2',7000),
+                  im('img_l36c3',14000)] });
+      await esp(260);
+      const rC = _clnkRepartir({ ids:['img_l36c1','img_l36c2','img_l36c3'] });
+      ex.push(['DENOMINADOR: la escena mezclada da CERO nuevas, DOS de un guardado y UNA descartada',
+        rC.idsNuevos.length === 0 && rC.repesDonde.guardado === 2 && rC.repesDonde.descartada === 1,
+        'nuevas=' + rC.idsNuevos.length + ' donde=' + JSON.stringify(rC.repesDonde)]);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(900);
+      ex.push(['(C1) con UNA sola descartada entre tres, el cartel SI se abre: lo contrario dejaria esa decision escondida detras de las otras dos',
+        cartelAbierto() === true, 'abierto=' + cartelAbierto()]);
+
+      /* ====== (D CONTROL NEGATIVO) DOS DESTINOS NO SON LA CONDICION =====================
+         Prueba que lo que abre el cartel es la clave «descartada» y no «el envio viene de mas
+         de un lugar»: con un guardado y la bandeja, tambien dos destinos, sigue suprimido. */
+      sembrar({ img_l36d1:{ d:'guardado', t:T }, img_l36d2:{ d:'guardado', t:T },
+                img_l36d3:{ d:'bandeja', t:T } });
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('img_l36d1',0), im('img_l36d2',7000),
+                  im('img_l36d3',14000)] });
+      await esp(260);
+      const rD = _clnkRepartir({ ids:['img_l36d1','img_l36d2','img_l36d3'] });
+      ex.push(['DENOMINADOR del control: esta escena tambien tiene DOS destinos y cero nuevas, pero ninguno es «descartada»',
+        rD.idsNuevos.length === 0 && Object.keys(rD.repesDonde).length === 2 && !rD.repesDonde.descartada,
+        'nuevas=' + rD.idsNuevos.length + ' donde=' + JSON.stringify(rD.repesDonde)]);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(900);
+      ex.push(['(D1 CONTROL) con un guardado y la bandeja el cartel NO se abre: la condicion es la clave «descartada» y no «dos destinos»',
+        cartelAbierto() === false, 'abierto=' + cartelAbierto()]);
+      return { extra: ex };
+    } catch (e) {
+      ex.push(['sin excepciones', false, String((e && e.message) || e)]);
+      return { extra: ex };
+    } finally {
+      window.toast = toastOrig;
+      try { clnkAvisoCerrar(); } catch (e) {}
+      try { clnkBurbujaOcultar(); } catch (e) {}
+      try { if (window._clnkNotaBorrar) _clnkNotaBorrar(); } catch (e) {}
+      try { window._clnkAvisoGrupo = null; } catch (e) {}
+      try { if (window._clnkAvisadas)
+        Object.keys(_clnkAvisadas).forEach(k => { delete _clnkAvisadas[k]; }); } catch (e) {}
+      try { window._clnkEnPuente = Object.create(null); } catch (e) {}
+      try { window._clnkTanda = null; window._clnkTandaCerradaPorMedico = false; } catch (e) {}
+      try { await fetch(F.base + '/_control', { method:'POST',
+        headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ reset:true }) }); } catch (e) {}
+      window.__clnkBaseTest = baseOrig;
+      try { if (tkOrig === null) localStorage.removeItem('ett_ceibolink_token');
+            else localStorage.setItem('ett_ceibolink_token', tkOrig); } catch (e) {}
+      try { if (onOrig === null) localStorage.removeItem('ett_ceibolink_on');
+            else localStorage.setItem('ett_ceibolink_on', onOrig); } catch (e) {}
+      try { if (vistasOrig === null) localStorage.removeItem('ett_clnk_vistas');
+            else localStorage.setItem('ett_clnk_vistas', vistasOrig); } catch (e) {}
+      try { window._clnkVistas = null; } catch (e) {}
+      try { if (modoOrig === null) localStorage.removeItem('ett_view_mode');
+            else localStorage.setItem('ett_view_mode', modoOrig); } catch (e) {}
+      try { applyViewMode(); } catch (e) {}
+      try { clnkToggle(false); } catch (e) {}
+      try { showTab('informe'); } catch (e) {}
+    }
+  })();
+`);
+
+
 
 
 try {
