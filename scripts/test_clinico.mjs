@@ -173646,6 +173646,14 @@ caso('TC-1110', 'Lote 20 (TAREA 3): el boton de pantalla completa vive en la bar
         'alto=' + Math.round(hf.getBoundingClientRect().height) + ' txt=' + (hf.textContent||'').trim() +
         ' aria=' + hf.getAttribute('aria-pressed')]);
       /* ══ (B) EL MISMO MECANISMO QUE EL BOTON DE LA IMAGEN ═══════════════════════════════ */
+      /* LOTE 37 (A5, decision 4): el rotulo nuevo va SOLO en el encabezado. El boton de la
+         IMAGEN conserva «Pantalla completa» en su title, y sin esta condicion nada lo protege:
+         el barrido de cineFsSync escribe el title de los DOS. */
+      const bImg = document.querySelector('#cine-ov [id$="cine-fs"]:not(#cine-hdr-cine-fs)');
+      ex.push(['(A5) el boton de la IMAGEN conserva «Pantalla completa» en su title, que es la decision 4',
+        !!bImg && /Pantalla completa/.test(bImg.getAttribute('title') || '') &&
+        !/Ampliar visor/.test(bImg.getAttribute('title') || ''),
+        'existe=' + !!bImg + ' title=' + (bImg ? bImg.getAttribute('title') : '-')]);
       ex.push(['(B1) llama a cineFsToggle, la MISMA funcion que el boton de la imagen -no una segunda copia-',
         hf.onclick === cineFsToggle, 'onclick=cineFsToggle ' + String(hf.onclick === cineFsToggle)]);
       ex.push(['(B2) y su id entra en el barrido de cineFsSync, que es el dueño del estado de los dos',
@@ -183831,6 +183839,99 @@ caso('TC-1189', 'Lote 36: la EXCEPCION POR DESTINO -decision del medico, salida 
     }
   })();
 `);
+caso('TC-1190', 'Lote 37 (A1): adjuntar desde CeiboLink --fijas o cines, a cualquier destino-- solo AGREGA al estudio y no abre el visor, que se abre unicamente cuando el usuario lo pide; el cineloop entra igual y queda en la cola del estudio, y la puerta explicita del visor sigue abriendo', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const vis = e => !!(e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0);
+    const F = window.__CLNK_FAKE;
+    if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, 'no hay __CLNK_FAKE.base']] };
+    /* La guarda pide SOLO el adjuntado de CeiboLink y el visor, que existen en los DOS arboles:
+       asi, contra el arbol anterior, este caso cae por una CONDICION MEDIDA -el visor SE ABRE- y
+       no por "este arbol es viejo". */
+    if (typeof window.clnkAdjuntarAlEstudio !== 'function' || typeof window._cineAbrir !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae el adjuntado de CeiboLink y el visor', false,
+        'falta=' + (typeof window.clnkAdjuntarAlEstudio)]] };
+    const modoOrig = localStorage.getItem('ett_view_mode');
+    const onOrig = localStorage.getItem('ett_ceibolink_on');
+    const tkOrig = localStorage.getItem('ett_ceibolink_token');
+    const vistasOrig = localStorage.getItem('ett_clnk_vistas');
+    const baseOrig = window.__clnkBaseTest;
+    const toastOrig = window.toast;
+    let toasts = [];
+    window.toast = m => { toasts.push(String(m)); };
+    try {
+      const ctl = o => fetch(F.base + '/_control', { method:'POST',
+        headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(o) }).then(r => r.json());
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(200);
+      const vinc = (await __t.ec5Vincular(F)) === true;
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso por el flujo real', vinc, '']);
+      if (!vinc) return { extra: ex };
+      showTab('informe'); await esp(300);
+      /* Un envio con UN cineloop nativo, que es la clase que abria el visor: las fijas nunca
+         entraron a esa rama, porque la guarda es loops.length. */
+      const esc = await ctl({ reset: true, equipos: 1, escena: 'nativoCineloop' });
+      const ids = esc.escenario.imagenes;
+      ex.push(['(A0 DENOM) el conector tiene el cineloop en espera y el visor arranca CERRADO',
+        Array.isArray(ids) && ids.length >= 1 && vis(g('cine-ov')) === false && !_vistaA.datos,
+        'ids=' + JSON.stringify(ids) + ' ovVis=' + vis(g('cine-ov')) + ' datos=' + !!_vistaA.datos]);
+
+      /* ══ (A) ADJUNTAR DESDE CeiboLink: por el camino REAL, el del boton del cartel ════════ */
+      toasts = [];
+      try { await clnkAdjuntarAlEstudio(ids); } catch (e) {
+        ex.push(['(A) el adjuntado no lanzo', false, String(e && e.message || e)]);
+      }
+      await esp(2600);
+      ex.push(['(A1) el visor NO se abre: adjuntar solo agrega al estudio',
+        vis(g('cine-ov')) === false && !_vistaA.datos,
+        'ovVis=' + vis(g('cine-ov')) + ' datos=' + !!_vistaA.datos]);
+      ex.push(['(A2) y no queda un visor minimizado ni su cartelito',
+        _cineOculto === false && cineVistasOcultas() === 0 && vis(g('cine-volver-fijo')) === false,
+        'oculto=' + _cineOculto + ' ocultas=' + cineVistasOcultas() +
+        ' cartelito=' + vis(g('cine-volver-fijo'))]);
+      /* Y el cineloop TIENE que haber entrado igual: lo que A1 saca es la ventana, no el guardado.
+         Es el denominador del arreglo -- sin esto, "el visor no se abre" se cumpliria tambien si
+         el adjuntado hubiera fallado entero. */
+      ex.push(['(A3) DENOMINADOR DEL ARREGLO: el cineloop SI entro -- quedo en la cola del estudio y el toast lo dice',
+        _cineHayPendientes() === true && toasts.some(t => /adjuntada/.test(t)),
+        'enCola=' + _cineHayPendientes() + ' toasts=' + JSON.stringify(toasts).slice(0, 220)]);
+
+      /* ══ (B) CONTROL NEGATIVO: la puerta EXPLICITA sigue abriendo el visor ════════════════
+         A1 acota el camino automatico, no el pedido del medico. La vista previa del cartel y la
+         tira del estudio entran por aca, con puerta, y tienen que seguir abriendo. */
+      const jpg = new Uint8Array([255,216,255,217]);
+      const REG = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];
+      _cineAbrir([{ nombre:'explicito.dcm', cuadros:6,
+        d:{ frags: Array.from({length:6}, () => jpg), cols:600, filas:500, msCuadro:40, regiones:REG } }], 'bib');
+      await esp(520);
+      ex.push(['(B1) CONTROL NEGATIVO: pedir el visor a mano SI lo abre -- la compuerta no apago el camino explicito',
+        vis(g('cine-ov')) === true && !!_vistaA.datos,
+        'ovVis=' + vis(g('cine-ov')) + ' datos=' + !!_vistaA.datos]);
+
+      /* ══ (C) LA COMPUERTA, DECLARADA EN EL DUEÑO ══════════════════════════════════════════ */
+      const DI = String(dcmImgImportar);
+      ex.push(['(C1) la compuerta vive en dcmImgImportar y mira el ORIGEN, no un booleano de llamada',
+        /origen\\s*!==\\s*.ceibolink./.test(DI) && DI.indexOf('_cineAbrir(loops)') > -1,
+        'tieneCompuerta=' + /origen\\s*!==\\s*.ceibolink./.test(DI) +
+        ' abreAhi=' + (DI.indexOf('_cineAbrir(loops)') > -1)]);
+      return { extra: ex };
+    } finally {
+      window.toast = toastOrig;
+      window.__clnkBaseTest = baseOrig;
+      if (modoOrig === null) localStorage.removeItem('ett_view_mode'); else localStorage.setItem('ett_view_mode', modoOrig);
+      if (onOrig === null) localStorage.removeItem('ett_ceibolink_on'); else localStorage.setItem('ett_ceibolink_on', onOrig);
+      if (tkOrig === null) localStorage.removeItem('ett_ceibolink_token'); else localStorage.setItem('ett_ceibolink_token', tkOrig);
+      if (vistasOrig === null) localStorage.removeItem('ett_clnk_vistas'); else localStorage.setItem('ett_clnk_vistas', vistasOrig);
+      try { cineSoltarTodo(); } catch (e) { try { cineDescartar(); } catch (e2) {} }
+      try { clnkAvisoCerrar(false); } catch (e) {}
+      try { limpiarCampos(true); } catch (e) {}
+      try { showTab('informe'); } catch (e) {}
+    }
+  })();
+`);
+
 caso('TC-1191', 'Lote 37 (A3): el VALOR de cada medida vive a nivel de ESTUDIO -- un unico valor vigente por boton que sobrevive al cambio de imagen, al cerrar el visor y entre la vista A y la B, con el DIBUJO quedandose en su imagen -- y se borra SOLO al abrir un estudio nuevo', `
   return (async () => {
     const ex = [];
@@ -183962,6 +184063,19 @@ caso('TC-1191', 'Lote 37 (A3): el VALOR de cada medida vive a nivel de ESTUDIO -
       'llamaSoltarTodo=' + (LL.indexOf('cineSoltarTodo()') > -1) +
       ' llamaDescartar=' + (LL.indexOf('cineDescartar()') > -1) +
       ' soltarTodoEmpiezaPorDescartar=' + (ST.indexOf('cineDescartar()') > -1)]);
+
+    /* (G) EL ORDEN: lo que el medico TIENE A LA VISTA le gana al valor guardado.
+       Es la otra mitad del lector: medir en esta imagen reemplaza el valor, que es lo que la
+       regla del medico dice -- «se toca Medir y se vuelve a medir, que lo reemplaza» -- y lo que
+       impide que haya dos valores distintos para el mismo boton. Sin esta condicion, invertir el
+       orden de las dos consultas no se notaria. */
+    try { _medAreaValPoner(AI, 30.25); } catch (e) {}
+    try { _medAreas.push({ pts: [{x:1,y:1}], cm2: 12.5, est: AI, manual: false, loop: 0, cuadro: 0 }); } catch (e) {}
+    const gLee = areaAI();
+    ex.push(['(G1) con un contorno en ESTA imagen, el valor que se publica es el del contorno y no el guardado',
+      Math.abs(gLee - 12.5) < 1e-9,
+      'guardado=30.25 contorno=12.5 leido=' + gLee]);
+    try { _medAreas = []; _medAreaValBorrar(AI); } catch (e) {}
 
     /* (F) CONTROL NEGATIVO: el BORRADO de una medida SI se lleva su valor, que es la otra
        mitad de la regla -- «para cambiar un valor: se borra, o se vuelve a medir». */

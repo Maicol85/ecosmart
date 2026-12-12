@@ -299,3 +299,23 @@ excepción**.
 | `scripts/_probe_p11a.mjs` + `_cuerpo.js` | la tarea 1 en dos motores, tres tamaños y dos temas |
 | `scripts/_probe_p11b.mjs` | las flechas con teclado **real** y las medidas por cuadro |
 | `scripts/_probe_p11c.mjs` | el contorno del Simpson, por píxeles |
+
+---
+
+## ⚠️ PUNTERO · LOS TRES NIVELES DEL VISOR DESDE EL LOTE 37
+
+El visor tiene **tres niveles** y desde el lote 37 cada uno tiene su salida, con **una regla única**:
+**«—» achica un paso; «X» cierra el visor definitivamente.**
+
+| nivel | cómo se entra | cómo se sale |
+|---|---|---|
+| **ventana** | abrir un archivo | «—» minimiza (deja el cartelito) · «X» cierra |
+| **ampliado** | botón **«Ampliar visor»** del encabezado (antes «Pantalla completa») | el mismo botón, que ahora dice **«Reducir visor»** |
+| **solo imagen** | el cuadradito sobre la imagen (sin cambios) | **«—»** vuelve un paso, lo mismo que **Esc** · **«✕»** cierra el visor |
+
+- El botón **«Cerrar»** del encabezado **se retiró**: decía «Cerrar» y minimizaba.
+- El rótulo nuevo va **sólo** en el botón del encabezado; el de la **imagen** conserva «Pantalla
+  completa» en su `title` (decisión 4 del médico).
+- **Esc** sigue saliendo de la pantalla completa del navegador, y no deja estado inconsistente.
+
+Todo el detalle en `docs/mapa/l37-visor-cierre-valores.md` § 2, § 4 y § 5.

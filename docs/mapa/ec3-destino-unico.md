@@ -223,3 +223,24 @@ Tres cosas de este mapa dejaron de ser ciertas, y están en
    Hay además un **tope duro** por encima del cual no se ofrece abrir.
 3. **El bloque «Sin estudio» muestra miniaturas y las abre en un visor**: hasta ECO-CONECTOR-3
    sólo se podía asignar o borrar a ciegas.
+
+---
+
+## ⚠️ PUNTERO · EL LOTE 37 (A1): ADJUNTAR YA NO ABRE EL VISOR
+
+Adjuntar desde CeiboLink —fijas o cines, **a cualquiera de las cuatro salidas de destino**— **sólo
+agrega al estudio**. El visor se abre únicamente cuando el médico lo pide.
+
+La compuerta es `origen !== 'ceibolink'` en `dcmImgImportar`, acotada al origen **por decisión
+expresa del médico**: esa misma función es la puerta del `<input>` del pendrive, donde abrir el
+visor sí es lo esperado.
+
+⚠️ **Y LA CONDUCTA NO LA INTRODUJO CeiboLink:** `git log -S` sobre esa llamada devuelve **un solo
+commit**, `ad8d48d` del 2026-09-19, el que creó el reproductor. Lo que CeiboLink agregó fue un
+camino **automático** que llega hasta ahí. Ver `docs/PENDIENTES.md` → **L37-b**.
+
+**El guardado NO se tocó:** `_cineEncolar`, `_cinePendientesPersistir` y `cineStripRender` viven en
+el mismo `if (loops.length)` y ninguno depende del visor abierto. El cineloop sigue entrando y
+queda en la cola del estudio, que es lo que **TC-1190 (A3)** mide como denominador del arreglo.
+
+Detalle en `docs/mapa/l37-visor-cierre-valores.md` § 1.

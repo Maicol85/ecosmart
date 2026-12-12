@@ -24632,3 +24632,273 @@ es lo que prueba que la condición es la clave `descartada` y no «el envío vie
 única señal en las otras tres claves con Configuración cerrada. Eso es el punto (b) tal como la
 orden lo pidió, no un defecto: en esas tres no hay ninguna decisión esperando. La salida 3 de
 **L35-k** —levantar la burbuja también para esos casos— **no se hizo** y nadie la pidió.
+
+---
+
+## Lote 37 (2026-12-12) — el visor: adjuntar, cerrar, los valores; y el botón azul del cartel
+
+Línea base **`3cecfa2`**, el cierre del lote 36 (sello `v20261212-1133`, md5 `76329e13`,
+205.356 líneas). **Sin push: lo corre Maicol.**
+
+⚠️ **Y LO PRIMERO QUE ESTE LOTE ENCONTRÓ NO ESTABA EN LA ORDEN: el lote 36 estaba en el working
+tree SIN COMMITEAR.** `CLAUDE.md` lo declaraba cerrado y sellado, y el árbol vivo coincidía byte
+por byte con lo que declaraba —md5 `76329e13`, 205.356 líneas, sello `v20261212-1133`— pero `HEAD`
+era `91fe37e`, el cierre del lote 35. Se commiteó tal como estaba, sin tocar una línea, para que
+este lote tuviera una línea base medible: medir un diff contra un árbol sucio mezcla dos lotes, que
+es la trampa que `CLAUDE.md` ya tiene declarada en su renglón de tamaño.
+
+---
+
+### L37-a · LA LISTA QUE EL MÉDICO PIDIÓ: ningún botón acumula latidos
+
+Orden textual: *«Hay botones que acumulan varios latidos (promedios de VTI, etc.): hacé una LISTA
+de cuáles son y cómo se comportan hoy, y NO cambies su comportamiento sin preguntarme.»*
+
+**MEDIDO EN EL CÓDIGO, Y LA RESPUESTA ES QUE NO HAY NINGUNO.** Todos los campos de los dos cajones
+tienen **un único valor vigente que se reemplaza**: `_dopCapturar` escribe con una **asignación
+directa**, `E[p[0]][p[1]] = v`, y `_d2` igual. No hay un solo campo que promedie varias mediciones
+de la misma clase, ni una lista de latidos por campo.
+
+Lo que **sí** hay, y que conviene no confundir con un promedio de latidos:
+
+| qué | qué promedia de verdad | conducta |
+|---|---|---|
+| **`e' promedio`** (`R.eprom`) | el e′ **septal** y el **lateral**, que son **dos campos distintos** y dos sitios anatómicos | sólo se publica con los dos cargados, y `R.epromCual` **declara** si salió del promedio, del septal o del lateral. Con uno solo no se llama promedio. |
+| **`E/e'`** (`R.ee`) | la onda E sobre ese `eprom` | hereda la declaración de cuál se usó |
+| **`SGL`** | los **territorios**, cada uno pesando igual | es la definición del GLS, no un promedio de latidos |
+| **Frecuencia cardíaca** (`gen.fc`) | nada: son **dos clics sobre dos latidos seguidos** → el intervalo RR | es **una** medición que usa dos latidos, no el promedio de dos mediciones |
+| **FAC del VD**, **Simpson**, **volumen biplano de la AI** | dos o cuatro **trazados** de cuadros/ventanas distintas | cada uno es su propio campo; el biplano **no es** el promedio de las dos monoplanares, y lo dice en pantalla |
+| **Áreas** (`_medAreaDeEst`) | nada: toma **la última** de esa estructura | «volver a trazar es como el médico corrige un contorno» |
+
+La **tabla de medidas** del visor (lote 25) muestra **una fila por medición hecha**, así que ahí sí
+se acumulan varios trazos — pero eso es el **dibujo** de la imagen actual, no el valor del botón.
+Son dos superficies distintas y el lote 37 no movió ninguna de las dos.
+
+**Conclusión: no se cambió el comportamiento de ningún botón de este tipo, porque no hay ninguno.**
+
+---
+
+### L37-b · A1 datado: la conducta no la introdujeron los lotes 33/34
+
+`git log -S'_cineAbrir(loops);' -- index.html` devuelve **un solo commit**: **`ad8d48d`,
+2026-09-19**, *«Cineloop: reproductor nativo y captura del cuadro elegido»*. O sea que abrir el
+visor al importar un cineloop existe **desde el día en que el visor nació**. Lo que CeiboLink
+agregó fue un camino **automático** que llega hasta ahí, y en ese camino la conducta deja de ser lo
+que el médico pidió: el gesto fue «adjuntar al estudio», no «mirar».
+
+La compuerta es `origen !== 'ceibolink'`, por **decisión expresa del médico (12/12)**: esa misma
+función es la puerta del `<input>` de elegir archivos a mano —el pendrive—, donde abrir el visor sí
+es la conducta esperada. Las fijas nunca entraron a esa rama (la guarda es `loops.length`).
+
+---
+
+### L37-c · CRITERIO PROPIO QUE EL MÉDICO DELEGÓ: las dos calibraciones NO viajan
+
+La orden dejó a criterio propio qué hacer con las dos calibraciones y con el VD.
+
+**Las calibraciones se sueltan como hasta hoy**, y el motivo ya está medido en el archivo: *«medido
+sobre el pendrive, la escala va de 0,046 a 0,926 mm/px entre archivos. Reusarla daría un número
+plausible y equivocado, sin ningún síntoma»*. Y hay un argumento de forma: **no son medidas con
+botón**. Son la **escala de una imagen**, y la regla del médico habla del valor que vive *en el
+botón de la medida*. Los números que de esa calibración salieron **sí** sobreviven, porque ya están
+en los cajones; lo que no sobrevive es la **regla de conversión**, que la imagen siguiente tiene que
+traer o pedir de nuevo.
+
+**Las dos áreas del VD viajan como las otras dos**, por `_medAreaVal`, así que el **FAC** —que se
+deriva de las dos— sobrevive también. Estaban exentas del almacén por cuadro por la decisión
+MEDIR-5 (A8), porque el FAC se mide en dos cuadros distintos; esa exención no se tocó.
+
+---
+
+### L37-d · el cartel «¿Cerrar el visor y descartar lo medido?» se retiró
+
+Decisión 3 del médico (12/12). **Su premisa dejó de ser cierta:** ese cartel existía porque cerrar
+el visor borraba lo medido, y decía textualmente *«lo que no cargaste al informe se pierde»* y
+*«esto no se puede deshacer»*. Desde A3 cerrar el visor no pierde un solo valor, así que el cartel
+**afirmaba lo contrario de lo que pasa**.
+
+Se fue con él `cineDescartarPedir`, con lápida. Y los dos `title` de las ✕ del cartelito, que decían
+*«Cerrar el visor y descartar lo medido»*, pasan a decir la verdad.
+
+---
+
+### L37-e · ⚠️ DECISIÓN DEL MÉDICO PENDIENTE: A3 choca con la decisión P13-b del lote 13
+
+**ESTO NO SE RESOLVIÓ EN NINGÚN SENTIDO Y LO DECIDE MAICOL.**
+
+A3 dice que el valor *«se conserva al cerrar el visor, al minimizar, **al cambiar de imagen** y
+entre A y B»*. Pero `_cineSoltarAlAbrir` **vacía los dos cajones** cuando el médico abre un archivo
+por una de las tres puertas que eligen **un** archivo a mano —`puerta === 'bib'`: la vista previa,
+la biblioteca del estudio y «Imágenes guardadas»—, y eso es la **decisión P13-b**, tomada en el lote
+13 porque el médico reportó *«apareció SIVd 9,1 mm sin dibujo y sin escala»* sobre una imagen nueva.
+
+Las dos reglas no pueden valer a la vez por ese camino:
+
+| camino para cambiar de imagen | hoy | A3 pediría |
+|---|---|---|
+| importar un lote (pendrive, CeiboLink) | **conserva** — es la conducta declarada, y la ecuación de continuidad la exige | conserva ✅ |
+| elegir **un** archivo: vista previa, biblioteca, «Imágenes guardadas» (`'bib'`) | **vacía los dos cajones** (P13-b) | conservaría ❌ |
+
+**Lo que este lote hizo: nada en ese camino.** `_cineSoltarAlAbrir` quedó **intacto**, y el caso
+nuevo **TC-1191** mide el camino que acumula (sin la puerta `'bib'`) con esa decisión declarada en
+su propio comentario, para no dar el choque por resuelto.
+
+**Lo que costaría cada lado, para que la decisión sea con el precio a la vista:**
+
+- **Si A3 gana** (dejar de vaciar en las tres puertas): el valor de un botón sobrevive a elegir otra
+  imagen a mano, que es lo que la regla nueva promete. El precio es que vuelve el síntoma de P13-b
+  —un número en la tabla sin dibujo y sin escala sobre la imagen nueva—, sólo que ahora **eso es lo
+  que la regla quiere**: el valor sin el dibujo. Y pone en rojo los casos que fijan P13-b.
+- **Si P13-b gana** (como está hoy): el médico que abre otra imagen de la biblioteca pierde los
+  valores del cajón, que es justo lo que A3 vino a evitar.
+
+**Recomendación:** que A3 gane, porque la regla nueva es **más fuerte y más explícita** que la de
+P13-b, y porque el «número sin dibujo» dejó de ser un defecto el día que el valor pasó a vivir en el
+botón. Pero es contenido clínico de pantalla y lo decide Maicol.
+
+---
+
+### L37-f · B1 · el cartel abierto no se actualiza — investigación y propuesta (SIN CAMBIOS)
+
+Por **decisión 5 del médico (12/12): no se agrega la burbuja y todo queda como está hoy.** Queda
+anotado para cuando se decida.
+
+**LA CAUSA RAÍZ, exacta, en `clnkRevisarImagenes`:**
+
+```js
+if (_clnkAvisoAbierto && _clnkAvisoGrupo && !forzar) {
+  var g2 = todos.filter(g => g.equipo === prev.equipo &&
+                             g.ids.some(id => prev.ids.indexOf(id) >= 0))[0];
+  if (!g2 || g2.ids.length <= prev.ids.length) return false;   // ← muere acá
+  …
+}
+```
+
+Con un cartel abierto, la función **sólo sabe engordar el mismo grupo**: busca uno del mismo equipo
+que **comparta algún id** con el que está en pantalla. Lo que el médico vio: cartel con el grupo de
+las 15:52 (5 ids); llegan 2 fijas a las 15:57 y 1 cine a las 16:05, que caen en **tandas distintas**
+y por lo tanto son **grupos distintos**; el filtro encuentra el grupo viejo, que sigue con 5 ids →
+`5 <= 5` → **`return false`** y la función **termina**, sin llegar al bloque de abajo que podría
+avisar del otro grupo. El comentario del propio código lo dice sin saberlo: *«así una imagen que cae
+dentro de la ventana engorda el aviso abierto»* — el diseño asume que todo lo nuevo cae en la misma
+ventana, y el puente 1.5.x manda tandas separadas.
+
+**Propuesta (no implementada):** cuando esa rama no puede engordar pero **hay otro grupo con algo
+sin avisar**, levantar la **burbuja** con el número — la pieza que el lote 35 ya construyó para el
+aviso pospuesto (`_clnkBur.pospuesta`), que hace que el cartel entre solo al liberarse el
+bloqueante. Reusa mecanismo, no agrega un renglón al cartel, no pisa la decisión en curso y no toca
+el diseño. **No se pierde nada hoy:** el `return false` sale **antes** de marcar `_clnkAvisadas`, así
+que al cerrar el cartel el turno siguiente ofrece el grupo nuevo; lo único que falta es el aviso.
+
+---
+
+### L37-g · B4 · la tabla que el médico pidió: botón → qué hace en CeiboLink → qué promete el texto
+
+**Investigación solamente; no se tocó una línea de «Descartar», por decisión expresa.**
+
+| botón | qué hace en CeiboLink | qué promete el texto |
+|---|---|---|
+| **✅ Agregar sólo las nuevas (n)** | `_clnkSoloNuevas` → `sigue(nuevas)` + `_clnkBorrarEnPuente(repes, false)` → **`DELETE /v1/imagenes/<id>`** por cada repetida. **BORRA.** Con `nN === 0` su `fn` es `if (nN) …`: **no hace nada** | «las repetidas se descartan de CeiboLink: no quedan esperando» — **cierto sólo si `nN > 0`** |
+| **📥 Agregar todas igual (n)** | `sigue(g.ids)` → `dstPreguntar`. **No borra nada.** El borrado lo hace `clnkConfirmarPersistidas` (`POST /v1/imagenes/<id>/confirmar`) y **sólo cuando el estudio se guardó Y las imágenes se escribieron en disco** | «Guardá el estudio para que queden. Hasta entonces siguen esperando en CeiboLink» — **cierto** |
+| **🗑 Descartar** | con `nN > 0`: `clnkDescartar` → confirmación propia + `DELETE` por id. **BORRA.** Con **`nN === 0`: NO LLAMA AL PUENTE** — `clnkAvisoCerrar(false)` y el toast «Nada cambió: lo que estaba esperando en CeiboLink sigue esperando» (decisión «13-B (1e)») | el botón dice **«Descartar»** |
+
+**Eso explica exactamente lo que el médico vio.** Sus 5 eran todas repetidas → `nN === 0` →
+«Descartar» **no borró nada por diseño**, y la revisión siguió mostrando 8 esperando.
+
+**La inconsistencia de texto que notó ya está resuelta en local:** el renglón de la opción 1
+describe **el botón 1**, no el 3, y en la versión que probó (lotes 33+34) salía con `nN === 0`. El
+**lote 35** cambió la condición a `if (ok && nR && nN)`, así que con cero nuevas ese renglón ya no
+sale.
+
+**Lo que queda abierto:** que el botón diga «Descartar» y no descarte. Y que el cartel de las 5
+volviera: `_clnkBorrarEnPuente` olvida el id (`delete _clnkAvisadas[id]`) **sólo si borró de
+verdad**, así que sin borrado los ids quedan avisados — pero la regla «13-B (1a)» (`g.nAhora > 0`)
+vuelve a dejar pasar el grupo si el ecógrafo las reenvía o la tanda se reabre.
+⚠️ **Ojo con `VARIOS_CLIENTES`:** borrar en el puente borra para todos los clientes, así que la
+salida no es «que Descartar borre siempre» sin que Maicol lo decida.
+
+---
+
+### L37-h · un filo que A6 abrió y que la orden no nombra: el foco inicial
+
+Hasta este lote el foco entraba en la ✕ de «solo imagen», y era inofensivo: esa ✕ **salía del
+modo**, un gesto reversible. Con la ✕ cerrando el visor, un **Enter** sobre el foco recién entrado
+se llevaba la sesión.
+
+**El espacio no llega a ser un problema y se verificó leyendo el oyente:** corre en **captura**
+sobre el documento y hace `preventDefault()`, así que el navegador no dispara el `click` del botón
+enfocado —por eso el espacio pausa y no cierra—. El **Enter** no está en ese oyente.
+
+El foco pasa al **«—»**, que es la salida reversible; la ✕ queda a un Tab. Sigue entrando foco a la
+capa, que es lo que el modo necesitaba. Lo mide **TC-1192 (B2)** y lo mata la mutación **M14**.
+
+---
+
+### L37-i · un defecto grave cazado antes de pagarlo: el reset del arnés
+
+El reset de la batería usa `cineDescartar` **justamente porque** necesita que se vayan también «sus
+medidas en el cajón» —lo dice su propio comentario—. Con A3, `cineDescartar` deja de borrarlas, así
+que el reset habría dejado al caso siguiente heredando el cajón Doppler, el cajón 2D, las cuatro
+sesiones y el almacén de áreas del anterior: **contaminación entre casos, intermitente**, que es el
+peor modo de falla que esta batería puede tener.
+
+El reset pasa a `cineSoltarTodo`, con **tres escalones de respaldo** para los A/B contra árboles
+anteriores: `cineSoltarTodo` no existe antes del lote 37, `cineDescartar` no existe antes del lote
+24, y allá el que hacía esto era `cineCerrar`.
+
+---
+
+### L37-j · LECCIÓN DE MÉTODO: un guardián mal escrito hizo daño en 24 casos ajenos
+
+Los acentos graves en los comentarios propios dentro del cuerpo de un caso —que es un template
+literal— se pagaron **nueve veces en esta sola sesión**. De ahí sale
+`scripts/_guardia_backticks.py`.
+
+⚠️ **PERO LA PRIMERA VERSIÓN DE ESE GUARDIÁN NO DISTINGUÍA LOS ESCAPADOS.** Hay casos —TC-15,
+TC-292, TC-299, TC-477, TC-532 y una veintena más— que usan `` \` `` **a propósito**, y eso es JS
+válido: el escape los deja pasar como texto. El guardián les quitó el acento grave y les cambió el
+texto **sin ningún motivo**. Se revirtió con `git checkout` y se re-insertaron sólo los casos
+nuevos; el diff del commit de cobertura es **375 líneas agregadas y CERO quitadas**, que es la
+prueba de que ningún caso ajeno quedó tocado. El filtro de escapados quedó declarado como
+obligatorio en la cabecera del guardián.
+
+**Y una segunda trampa del mismo tipo:** `\s` dentro del cuerpo de un caso llega al navegador como
+`s`, así que una regex `/\s+/g` reemplazaba las **letras s** del texto que inspeccionaba. Hace falta
+`\\s`. Esa sólo se ve **corriendo** el caso, no con `node --check`.
+
+---
+
+### L37-k · ⚠️ EL DISEÑO DEL LOTE 38 QUE MAICOL QUIERE — con la medición de cómo se comporta HOY
+
+**LO QUE SE MIDIÓ HOY**, en Chrome real contra el conector falso (`scripts/_probe_l37.mjs`, bloque
+L38), con su denominador verificado —primera tanda abierta en un cartel, cerrada con la ✕, burbuja
+levantada con «Llegaron 3 archivos — tocá para elegir»— y después una **segunda tanda**:
+
+| pregunta | medido |
+|---|---|
+| ¿se abre un cartel nuevo? | **NO** |
+| ¿se suma a la burbuja? | **NO**: la burbuja se queda con el número de la tanda que se cerró |
+| ¿qué dice el contador? | **«Llegaron 3 archivos — tocá para elegir»**, el número de la **primera** tanda, mientras el conector tiene **2** en espera (los de la segunda) |
+
+**POR QUÉ:** `_clnkSondear` **devuelve temprano** cuando hay una burbuja puesta, y es **por diseño**
+—el lote 35 lo dejó escrito: *«la burbuja que el médico levantó cerrando el cartel la saca su propio
+clic; es lo que "no se reabre sola" quiere decir»*—. El efecto es que **con la burbuja puesta, una
+tanda nueva no produce ningún aviso y el contador queda viejo.**
+
+**EL DISEÑO QUE MAICOL QUIERE PARA EL LOTE 38, textual:**
+
+1. **La burbuja es la bandeja de lo pendiente y se acumula.**
+2. Si llega una tanda nueva **con la burbuja presente**, se abre **un cartel nuevo sólo con lo
+   nuevo** y **la burbuja no se toca**.
+3. Si ese cartel se cierra con la ✕ o al costado, **sus imágenes se suman a la burbuja**, contando
+   **sólo las no repetidas**.
+4. **«Repetida» = ya en un estudio, ya guardada, o ya esperando en la burbuja.**
+5. Con un cartel **todavía abierto**, una tanda nueva **espera** y al resolver el cartel se abre
+   otro — **como hoy, sin cambios**.
+
+⚠️ **LO QUE EL LOTE 38 VA A TENER QUE TOCAR, visto desde hoy:** la salida temprana de
+`_clnkSondear` por burbuja puesta (punto 2 la contradice), el contador de la burbuja —que hoy sale
+de `imagenes_pendientes` del `/v1/estado` y **suma todos los equipos**, así que no puede ser «la
+bandeja de lo pendiente» sin un estado propio—, y la definición de repetida, que hoy vive en
+`_clnkRepartir` con sus cuatro destinos (`estudio`, `guardado`, `bandeja`, `descartada`) y a la que
+el punto 4 le agrega un quinto: **«ya esperando en la burbuja»**.

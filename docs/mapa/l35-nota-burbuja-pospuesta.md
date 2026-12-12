@@ -273,3 +273,22 @@ orden pedía.
 llegan SOLO repetidas», que desde este lote **ya no vale para el camino automático**. No se tocó
 porque lo que ese caso mide es `_clnkAvisoTexto` —el texto, que sigue siendo el correcto para el
 camino forzado— y no la salida del cartel. Declarado en **L35-b**.
+
+---
+
+## ⚠️ PUNTERO · EL LOTE 37 Y LA BURBUJA
+
+**B3 (arreglado):** el aspecto apagado de un botón del cartel pasó a tener **un dueño único**
+—`_clnkAvBotonApagar` / `_clnkAvBotonEncender` / `_clnkAvBotonApagado`— porque se escribía en cuatro
+campos desde tres funciones y `_clnkAvisoGuardar` guardaba sólo uno. El síntoma medido: el botón
+«Agregar sólo las nuevas (0)» volvía de una pregunta anidada **deshabilitado y pintado de azul**.
+Ver `docs/mapa/l37-visor-cierre-valores.md` § 7 y **TC-1193**.
+
+**B1 (sin cambios, por decisión del médico):** el cartel abierto no se actualiza cuando lo que llega
+cae en **otra tanda**. La causa raíz y la propuesta, en `docs/PENDIENTES.md` → **L37-f**.
+
+⚠️ **Y LA MEDICIÓN PARA EL LOTE 38 ESTÁ HECHA.** Con la burbuja puesta y una **segunda tanda**:
+no se abre ningún cartel, la burbuja **no se actualiza** y su contador queda con el número de la
+tanda que se cerró —porque `_clnkSondear` devuelve temprano con la burbuja puesta, que es lo que el
+lote 35 decidió para que «no se reabra sola»—. El diseño que Maicol quiere para ese lote, con sus
+cinco puntos y lo que habrá que tocar, en `docs/PENDIENTES.md` → **L37-k**.

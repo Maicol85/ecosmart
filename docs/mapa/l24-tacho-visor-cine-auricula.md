@@ -114,3 +114,22 @@ indexado que con el eje largo cayera entre 34,00 y 36,02 ml/m² pasa de «leveme
 dimensiones normales»**.
 
 **Los casos: TC-1105** (C1 mide la **conducta**, no el texto fuente) y **TC-1101** (C5 y C5b).
+
+---
+
+## ⚠️ PUNTERO · LO QUE EL LOTE 37 (A2) CAMBIÓ DE ESTE CARTELITO
+
+La ✕ del renglón y la del flotante **ya no preguntan**: llaman a `cineDescartar` directo, porque
+`cineDescartarPedir` **se retiró**. Su cartel decía «lo que no cargaste al informe se pierde» y
+desde el lote 37 (A3) cerrar el visor **no pierde un solo valor**, así que preguntaba por una
+pérdida que ya no existe. Decisión 3 del médico (12/12).
+
+Y sus dos `title` —que decían «Cerrar el visor y descartar lo medido»— pasan a decir la verdad:
+«Cerrar el visor. Los valores medidos se conservan hasta que abras un estudio nuevo.»
+El `aria-label` sigue siendo «Cerrar visor».
+
+Lo demás de este mapa —el renglón que manda cuando está a la vista, el flotante cuando no, la
+geometría derivada y el oyente de desplazamiento— **no se tocó**.
+
+Todo el detalle en `docs/mapa/l37-visor-cierre-valores.md` § 2 y § 3.6.
+Cobertura: **TC-1135**, con sus bloques (D), (E) y (F) reescritos.
