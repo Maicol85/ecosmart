@@ -31983,7 +31983,7 @@ caso('TC-236', 'Visor: columna derecha, y la calibracion se explica antes de med
       /* IDS UNICOS: si quedaran los del pie, estos contarian 2 y el segundo estaria muerto.
          Se cuentan NODOS, no visibilidad, asi que el modo minimo no los altera. */
       R.nAddB = document.querySelectorAll('#cine-ov [id="cine-add-b"]').length;
-      R.nCerrar = document.querySelectorAll('#cine-ov [id="cine-cerrar"]').length;
+      R.nCerrar = document.querySelectorAll('#cine-ov [id="cine-minimizar"]').length;
 
       /* ── MODO MINIMO: asi ABRE el visor (decision de Maicol, 2026-10-01) ──
          Los cuatro que se ven y una muestra de los que NO. Se mide ANTES de encender nada:
@@ -32006,7 +32006,7 @@ caso('TC-236', 'Visor: columna derecha, y la calibracion se explica antes de med
          los cuatro que quedan y sigue MOSTRANDO cine-cap, que es lo que R.minCap afirma. */
       R.minAddB    = rend('cine-add-b');
       R.minEtiq    = rend('cine-cap-etiq');
-      R.minCerrar  = rend('cine-cerrar');
+      R.minCerrar  = rend('cine-minimizar');
       /* Y NO quedan enfocables con Tab: display:none los saca del orden de tabulacion.
          Se comprueba por offsetParent, que es null justo cuando el elemento no se renderiza. */
       /* ⚠️ ADAPTADO EN P13 (1a y 1i): cine-add-b y cine-cerrar YA NO se esconden —son
@@ -32015,7 +32015,7 @@ caso('TC-236', 'Visor: columna derecha, y la calibracion se explica antes de med
       R.minNoFocusables = ['cine-med-recal','cine-med-borrar']
         .every(id => { const e = document.getElementById(id); return !!e && e.offsetParent === null; });
       /* Y los dos del modal SI quedan enfocables, que es la otra mitad del 1a. */
-      R.minVistaFocusable = ['cine-add-b','cine-cerrar']
+      R.minVistaFocusable = ['cine-add-b','cine-minimizar']
         .every(id => { const e = document.getElementById(id); return !!e && e.offsetParent !== null; });
 
       if (!_medOn) medToggle();
@@ -32027,7 +32027,7 @@ caso('TC-236', 'Visor: columna derecha, y la calibracion se explica antes de med
       R.medGuardar = rend('cine-guardar');
       R.medEtiq    = rend('cine-cap-etiq');
       R.addB       = rend('cine-add-b');
-      R.cerrar     = rend('cine-cerrar');
+      R.cerrar     = rend('cine-minimizar');
       R.medRot     = (document.getElementById('cine-medir').textContent || '').trim();
       R.medPressed = document.getElementById('cine-medir').getAttribute('aria-pressed');
       medHerramienta('dist');
@@ -145993,8 +145993,8 @@ caso('TC-892', 'MEDIR-4a bloque A2: UNA sola plantilla de barra para las dos vis
       const rend = id => { const e = document.getElementById(id); return !!e && e.offsetParent !== null; };
       R.a_minClase  = document.getElementById('cine-ov').classList.contains('cine-min');
       R.a_minAddB   = rend('cine-add-b');
-      R.a_minCerrar = rend('cine-cerrar');
-      R.a_minNoTab  = ['cine-add-b','cine-cerrar'].every(id => {
+      R.a_minCerrar = rend('cine-minimizar');
+      R.a_minNoTab  = ['cine-add-b','cine-minimizar'].every(id => {
         const e = document.getElementById(id); return !!e && e.offsetParent === null; });
       R.a_minMedir  = rend('cine-medir');
       R.a_minCerrarV = rend('cine-cerrar-v');
@@ -146002,7 +146002,7 @@ caso('TC-892', 'MEDIR-4a bloque A2: UNA sola plantilla de barra para las dos vis
       if (!_medOn) document.getElementById('cine-medir').click();
       await esperar(300);
       R.a_medAddB   = rend('cine-add-b');
-      R.a_medCerrar = rend('cine-cerrar');
+      R.a_medCerrar = rend('cine-minimizar');
 
       /* ── (B) LA SEGUNDA VISTA, POR EL CAMINO REAL ──
          Lo UNICO que se sustituye es el selector de cineloop: vistaBAbrir es el unico camino
@@ -146085,11 +146085,11 @@ caso('TC-892', 'MEDIR-4a bloque A2: UNA sola plantilla de barra para las dos vis
          Los ids pelados se conservan y las dos funciones siguen cableadas: es lo que la orden
          pide al decir «no inventes ni saques funciones». */
       R.f_addBEnBarra   = !!(document.getElementById('cine-add-b') && document.getElementById('cine-add-b').closest('.cine-barra'));
-      R.f_cerrarEnBarra = !!(document.getElementById('cine-cerrar') && document.getElementById('cine-cerrar').closest('.cine-barra'));
+      R.f_cerrarEnBarra = !!(document.getElementById('cine-minimizar') && document.getElementById('cine-minimizar').closest('.cine-barra'));
       R.f_nAddB   = document.querySelectorAll('#cine-ov [id="cine-add-b"]').length;
-      R.f_nCerrar = document.querySelectorAll('#cine-ov [id="cine-cerrar"]').length;
+      R.f_nCerrar = document.querySelectorAll('#cine-ov [id="cine-minimizar"]').length;
       R.f_addBCableado   = typeof (document.getElementById('cine-add-b')||{}).onclick === 'function';
-      R.f_cerrarCableado = typeof (document.getElementById('cine-cerrar')||{}).onclick === 'function';
+      R.f_cerrarCableado = typeof (document.getElementById('cine-minimizar')||{}).onclick === 'function';
       R.f_cerrarTodoSigue = typeof (document.getElementById('cine-cerrar-todo')||{}).onclick === 'function';
       R.f_syncSigue = !!document.getElementById('cine-sync');
       /* Y ningun id duplicado en todo el visor, con las dos vistas montadas. */
@@ -162325,7 +162325,7 @@ caso('TC-1023', 'P13 (1a a 1i): el visor arranca con «+ Vista» y «Cerrar» ar
       /* ── (1a) el visor ARRANCA en modo minimo y los dos controles del modal SE VEN ── */
       R.a_min = $('cine-ov').classList.contains('cine-min');
       R.a_addB = vis($('cine-add-b'));
-      R.a_cerrar = vis($('cine-cerrar'));
+      R.a_cerrar = vis($('cine-minimizar'));
       /* ── (1a) y con UNA vista no hay «Cerrar vista»: ahi duplica a «Cerrar» ── */
       R.a_cerrarVunaVista = vis($('cine-cerrar-v'));
       /* ── (1i) el boton de guardar el cineloop no existe ── */
@@ -172922,7 +172922,7 @@ caso('TC-1106', 'Lote 19 (TAREA 5): la fila «Severidad IAo (orientativo)» del 
   })();
 `);
 
-caso('TC-1107', 'Lote 20 (TAREA 1): «Cerrar», la X y tocar afuera OCULTAN el visor -la sesion sigue viva con las dos vistas, sus cuadros, sus dos calibraciones, sus trazados, la herramienta y las sesiones- y volver lo deja exactamente donde estaba; arrastrar un trazado que termina afuera, un gesto que empieza en el canvas y un toque sobre el modal NO ocultan', `
+caso('TC-1107', 'Lote 20 (TAREA 1) + lote 37 (A2): «—» y tocar afuera OCULTAN el visor y la «X» lo CIERRA -la sesion sigue viva con las dos vistas, sus cuadros, sus dos calibraciones, sus trazados, la herramienta y las sesiones- y volver lo deja exactamente donde estaba; arrastrar un trazado que termina afuera, un gesto que empieza en el canvas y un toque sobre el modal NO ocultan', `
   return (async () => {
     const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
     const aOrig = window.alert; window.alert = () => {};
@@ -172983,7 +172983,7 @@ caso('TC-1107', 'Lote 20 (TAREA 1): «Cerrar», la X y tocar afuera OCULTAN el v
         JSON.stringify(A)]);
 
       /* ══ (A) «Cerrar» OCULTA Y NO PIERDE NADA ═════════════════════════════════════════════ */
-      g('cine-cerrar').click();
+      g('cine-minimizar').click();
       await esp(340);
       const B = foto();
       ex.push(['(A1) el visor deja de verse y queda marcado como oculto',
@@ -173006,7 +173006,7 @@ caso('TC-1107', 'Lote 20 (TAREA 1): «Cerrar», la X y tocar afuera OCULTAN el v
       const corria = !!(_vistaA.datos && _vistaA.datos.timer);
       ex.push(['(A4 DENOM) la vista A esta reproduciendo de verdad antes de ocultar',
         corria === true, 'timer=' + corria]);
-      g('cine-cerrar').click();
+      g('cine-minimizar').click();
       await esp(340);
       ex.push(['(A5) ocultar PAUSA la reproduccion que estaba en marcha',
         !(_vistaA.datos && _vistaA.datos.timer),
@@ -173037,7 +173037,7 @@ caso('TC-1107', 'Lote 20 (TAREA 1): «Cerrar», la X y tocar afuera OCULTAN el v
       const Bref = foto();
       ex.push(['(B0 DENOM) antes de ocultar: el cuadro 3, su linea y la reproduccion quieta',
         Bref.cuadroA === 3 && Bref.lineas === 1 && Bref.ovVis === true, JSON.stringify(Bref)]);
-      g('cine-cerrar').click();
+      g('cine-minimizar').click();
       await esp(340);
       cineVolver();
       await esp(340);
@@ -173159,19 +173159,69 @@ caso('TC-1107', 'Lote 20 (TAREA 1): «Cerrar», la X y tocar afuera OCULTAN el v
         _cineOculto === false && vis(g('cine-ov')) === true,
         'oculto=' + _cineOculto + ' ovVis=' + vis(g('cine-ov'))]);
 
-      /* ══ (D) LA X DEL ENCABEZADO HACE LO MISMO Y SUS ROTULOS NO CAMBIARON ════════════════ */
-      g('cine-cerrar-todo').click();
-      await esp(320);
-      ex.push(['(D1) la X tambien oculta y conserva lo medido',
-        _cineOculto === true && (_medCalib ? _medCalib.mmPorPx : null) === 0.1234 && !!_vistaA.datos,
-        'oculto=' + _cineOculto + ' calib=' + (_medCalib?_medCalib.mmPorPx:null)]);
-      ex.push(['(D2) las etiquetas «Cerrar» y «X» no cambiaron: solo el titulo emergente dice que se oculta',
-        (g('cine-cerrar').textContent || '').trim() === 'Cerrar' &&
-        (g('cine-cerrar-todo').textContent || '').trim() === '\u2715' &&
-        /[Oo]culta el visor/.test(g('cine-cerrar').getAttribute('title') || '') &&
-        /Visor abierto/.test(g('cine-cerrar').getAttribute('title') || '') &&
-        /[Oo]culta el visor/.test(g('cine-cerrar-todo').getAttribute('title') || ''),
-        'cerrar=' + (g('cine-cerrar').textContent||'').trim() + ' / ' + (g('cine-cerrar').getAttribute('title')||'').slice(0,80)]);
+      let R2 = {};
+      /* ══ (D) LOTE 37 · A2 — LA REGLA UNICA: «—» ACHICA, «X» CIERRA ══════════════
+         Hasta el lote 36 este bloque medía lo contrario --«la X tambien oculta» y «las etiquetas
+         Cerrar y X no cambiaron»-- porque los DOS minimizaban. El médico reportó justamente eso:
+         «la X de arriba minimiza, el botón Cerrar deja el cartelito, y solo la X del cartelito
+         cierra de verdad». A2 lo parte en dos botones que hacen una cosa cada uno.
+         ⚠️ EL DENOMINADOR ES QUE EL VISOR ESTABA ABIERTO Y CON SESION, y se mide: sin eso,
+         «la X cierra» sobre un visor ya cerrado da verde sin probar nada. */
+      cineVolver(); await esp(320);
+      R2 = { ovVis: vis(g('cine-ov')), oculto: _cineOculto, datos: !!_vistaA.datos };
+      ex.push(['(D0 DENOM) el visor esta abierto y con sesion antes de tocar la X',
+        R2.ovVis === true && R2.oculto === false && R2.datos === true, JSON.stringify(R2)]);
+      /* El «—» y la X existen los dos, arriba a la derecha, y el boton «Cerrar» ya no. */
+      const bMin = g('cine-minimizar'), bX = g('cine-cerrar-todo');
+      ex.push(['(D1) arriba a la derecha estan los DOS, el «—» antes de la «X», y el boton «Cerrar» se retiro del arbol',
+        !!bMin && vis(bMin) && !!bX && vis(bX) &&
+        document.querySelectorAll('#cine-ov [id=\"cine-cerrar\"]').length === 0 &&
+        (bMin.compareDocumentPosition(bX) & 4) === 4,
+        'min=' + !!bMin + ' equis=' + !!bX +
+        ' cerrarViejo=' + document.querySelectorAll('#cine-ov [id=\"cine-cerrar\"]').length +
+        ' minAntesDeX=' + ((bMin.compareDocumentPosition(bX) & 4) === 4)]);
+      ex.push(['(D2) los dos se tocan comodo -44 px- y dicen lo que hacen: «Minimizar el visor» y «Cerrar visor»',
+        Math.round(bMin.getBoundingClientRect().height) >= 44 &&
+        Math.round(bX.getBoundingClientRect().height) >= 44 &&
+        bMin.getAttribute('aria-label') === 'Minimizar el visor' &&
+        bX.getAttribute('aria-label') === 'Cerrar visor' &&
+        (bMin.textContent || '').trim() === '\u2014' &&
+        (bX.textContent || '').trim() === '\u2715',
+        'min ' + Math.round(bMin.getBoundingClientRect().height) + 'px \"' + (bMin.textContent||'').trim() +
+        '\" aria=' + bMin.getAttribute('aria-label') + ' | X ' + Math.round(bX.getBoundingClientRect().height) +
+        'px \"' + (bX.textContent||'').trim() + '\" aria=' + bX.getAttribute('aria-label')]);
+      /* Y sus titulos dicen la verdad: el «—» que se conserva, la X que los valores sobreviven. */
+      ex.push(['(D3) y sus titulos no mienten: el «—» promete volver y la X dice que los valores se conservan',
+        /Visor abierto/.test(bMin.getAttribute('title') || '') &&
+        /sigue|siguen/.test(bMin.getAttribute('title') || '') &&
+        /conservan/.test(bX.getAttribute('title') || '') &&
+        /estudio nuevo/.test(bX.getAttribute('title') || '') &&
+        !/[Oo]culta el visor/.test(bX.getAttribute('title') || ''),
+        'min=' + (bMin.getAttribute('title')||'').slice(0,90) + ' || X=' + (bX.getAttribute('title')||'').slice(0,90)]);
+      /* — MINIMIZA: el cartelito aparece y la sesion sigue viva. */
+      bMin.click(); await esp(340);
+      showTab('informe'); await esp(180); cineVolverSync(); await esp(140);
+      R2.mOculto = _cineOculto; R2.mDatos = !!_vistaA.datos; R2.mOcultas = cineVistasOcultas();
+      R2.mFijo = vis(g('cine-volver-fijo'));
+      ex.push(['(D4) el «—» MINIMIZA: la sesion sigue viva, queda marcada como oculta y aparece el cartelito para reabrir',
+        R2.mOculto === true && R2.mDatos === true && R2.mOcultas === 2 && R2.mFijo === true,
+        'oculto=' + R2.mOculto + ' datos=' + R2.mDatos + ' ocultas=' + R2.mOcultas + ' cartelito=' + R2.mFijo]);
+      /* X CIERRA: el cartelito desaparece y no queda sesion. */
+      cineVolver(); await esp(320);
+      g('cine-cerrar-todo').click(); await esp(420);
+      showTab('informe'); await esp(180); cineVolverSync(); await esp(140);
+      R2.xDatos = !!_vistaA.datos; R2.xOcultas = cineVistasOcultas();
+      R2.xFijo = vis(g('cine-volver-fijo')); R2.xXFijo = vis(g('cine-desc-fijo'));
+      const slD = g('img-visor-slot');
+      R2.xReng = !!(slD && slD.querySelector('button'));
+      ex.push(['(D5) la «X» CIERRA DEFINITIVAMENTE: se sueltan los pixeles y el cartelito desaparece, con su ✕ y el renglon de la tarjeta',
+        R2.xDatos === false && R2.xOcultas === 0 && R2.xFijo === false &&
+        R2.xXFijo === false && R2.xReng === false,
+        'datos=' + R2.xDatos + ' ocultas=' + R2.xOcultas + ' cartelito=' + R2.xFijo +
+        ' equisCartelito=' + R2.xXFijo + ' renglon=' + R2.xReng]);
+      ex.push(['(D6) y cada uno tiene UN dueño distinto: el «—» cineOcultar y la «X» cineDescartar',
+        bMin.onclick === cineOcultar && bX.onclick === cineDescartar,
+        'min=' + (bMin.onclick === cineOcultar) + ' equis=' + (bX.onclick === cineDescartar)]);
       return { extra: ex };
     } finally {
       window.alert = aOrig;
@@ -173537,11 +173587,16 @@ caso('TC-1110', 'Lote 20 (TAREA 3): el boton de pantalla completa vive en la bar
       ex.push(['(A1) el boton existe en la barra de arriba y se ve con el visor recien abierto, o sea en modo minimo',
         !!hf && vis(hf), 'existe=' + !!hf + ' vis=' + vis(hf)]);
       if (!hf) return { extra: ex };
-      ex.push(['(A2) y esta DENTRO del grupo de «+ Vista» y «Cerrar»',
+      /* LOTE 37 (A2): el grupo ya no tiene «Cerrar» --se retiro-- asi que lo que queda del
+         grupo es «+ Vista» y este boton. La invariante que importa sigue siendo la misma: este
+         boton vive DENTRO de cine-grp-vista y comparte padre con «+ Vista», que es lo que lo
+         deja alineado y lo que lo hace entrar o salir con la regla del modo minimo. */
+      ex.push(['(A2) y esta DENTRO del grupo de «+ Vista», compartiendo padre con el, y el boton «Cerrar» ya no esta en ese grupo',
         !!hf.closest('.cine-grp-vista') &&
-        !!g('cine-add-b') && !!g('cine-cerrar') &&
+        !!g('cine-add-b') && !g('cine-cerrar') &&
         hf.parentNode === g('cine-add-b').parentNode,
-        'grupo=' + !!hf.closest('.cine-grp-vista') + ' mismoPadre=' + (hf.parentNode === g('cine-add-b').parentNode)]);
+        'grupo=' + !!hf.closest('.cine-grp-vista') + ' mismoPadre=' + (hf.parentNode === g('cine-add-b').parentNode) +
+        ' cerrarViejo=' + !!g('cine-cerrar')]);
       const enc = document.querySelector('#cine-modal > div:first-child');
       const lineas = (function () { const ys = new Set();
         enc.querySelectorAll('button').forEach(b => { if (vis(b)) ys.add(Math.round(b.getBoundingClientRect().top)); });

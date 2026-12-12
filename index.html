@@ -154184,10 +154184,15 @@ function _cineAbrir(loops, puerta) {
             '<button type="button" class="btn btn-ghost" id="cine-add-b" ' +
               'style="padding:5px 12px;font-size:12px;" ' +
               'title="Abre una segunda vista al lado de ésta, sin cerrar la actual.">➕ Vista</button>' +
-            '<button type="button" class="btn btn-ghost" id="cine-cerrar" ' +
-              'style="padding:5px 12px;font-size:12px;" ' +
-              'title="Oculta el visor. Las dos vistas, lo medido y la calibracion siguen vivos: '
-              + 'volves con el boton «Visor abierto».">Cerrar</button>' +
+            /* ══ LAPIDA LOTE 37 · A2 — EL BOTON «Cerrar» SE RETIRO ════════════════════
+               Vivia aca, al lado de «+ Vista», con el id `cine-cerrar` y llamando a `cineCerrar`,
+               que delega en `cineOcultar`: o sea que decia «Cerrar» y MINIMIZABA. Pedido del
+               medico (A2): «se ELIMINA el boton Cerrar (el que esta junto a Pantalla completa).
+               Vista queda», y la regla unica pasa a ser «— achica un paso; X cierra el visor
+               definitivamente», con los dos arriba a la derecha.
+               /!\ ERA UNO DE TRES CIERRES QUE HACIAN DOS COSAS DISTINTAS, y eso es lo que el
+               medico reporto: este y la ✕ de arriba minimizaban, y solo la ✕ del cartelito
+               cerraba de verdad. Hoy hay DOS botones y cada uno hace UNA cosa. */
             /* == LOTE 20 - TAREA 3: MAXIMIZAR DESDE LA BARRA DE ARRIBA ==========================
                Pedido del medico: un boton en la barra de arriba, junto a «+ Vista» y «Cerrar», que
                ponga el visor a TODA la pantalla, y otro -o el mismo, alternando- para volver.
@@ -154253,10 +154258,42 @@ function _cineAbrir(loops, puerta) {
              aca y `_vMaxSync` lo MUDABA al racimo de la imagen de la vista con foco, asi que
              habia uno solo para las dos vistas. Hoy lo emite `_vPanelHTML`, uno por vista y
              prefijado, y ya no se muda: ver la nota de `cine-imgtr`. */
-          '<button type="button" id="cine-cerrar-todo" '
-            + 'title="Oculta el visor. Las dos vistas, lo medido y la calibracion siguen vivos: '
-            + 'volves con el boton «Visor abierto»." ' +
+          /* ══ LOTE 37 · A2 · «—» ACHICA UN PASO, «X» CIERRA DEFINITIVAMENTE ═══════════
+             REGLA UNICA DEL MEDICO (A2): los dos viven arriba a la derecha, el «—» a la
+             izquierda de la «X», y cada uno hace UNA sola cosa:
+               · «—»  -> `cineOcultar`: minimiza y deja el cartelito para reabrir.
+               · «X»  -> `cineDescartar`: cierra de verdad y el cartelito desaparece.
+             /!\ EL ID `cine-cerrar-todo` SE CONSERVA Y PASA A LA X, Y NO ES INERCIA: ese nombre
+             describe el cierre definitivo, que es lo que el boton hace DESDE HOY --hasta este
+             lote se llamaba «cerrar todo» y minimizaba, o sea que el id mentia--. Conservarlo
+             ademas deja en pie los casos del suite que lo nombran, y lo que cambia es lo que
+             HACE, que es la misma receta con que el lote 20 trato a `cineCerrar`.
+             /!\ EL «—» ES EL ID NUEVO, `cine-minimizar`, y se verifico uno por uno contra los
+             35 barridos destructivos por sufijo y por prefijo del archivo (26 `id$=` y 9
+             `id^=`): no termina en `-aviso`, `-badge`, `-arrow` ni `-ref-fuente`, no cae en
+             ninguno de los veintidos sufijos `cine-*` --ojo con `cine-maxi`, que es un barrido
+             funcional-- y no arranca con ninguno de los nueve prefijos que `limpiarCampos`
+             barre. Y entra en `_CINE_COMPARTIDOS` porque es del MODAL y no de una vista: sin
+             esa entrada, `_medEl` lo buscaria como `b-cine-minimizar` desde la vista B.
+             /!\ EL `margin-left:auto` LO LLEVA EL PRIMERO DEL PAR, que ahora es el «—»: con
+             uno en cada boton el hueco se reparte entre los dos y dejan de quedar juntos en el
+             borde, que es el defecto que este encabezado ya pago con el alternador de vista.
+             /!\ MISMO MOLDE QUE LA ✕ --44x44 de area tactil con su circulo de 26 px-- asi que
+             el aspecto del par es uno solo y el medico no tiene que aprender dos formas. */
+          '<button type="button" id="cine-minimizar" '
+            + 'title="Achica el visor y lo deja abierto. Las dos vistas, lo medido y la '
+            + 'calibracion siguen vivos: volves con el boton «Visor abierto»." '
+            + 'aria-label="Minimizar el visor" ' +
             'style="margin-left:auto;width:44px;height:44px;padding:0;background:none;border:none;' +
+            'cursor:pointer;display:flex;align-items:center;justify-content:center;">' +
+            '<span style="width:26px;height:26px;border-radius:50%;background:var(--bg3);' +
+            'border:1px solid var(--border);color:var(--text);font-size:14px;line-height:24px;' +
+            'text-align:center;">—</span></button>' +
+          '<button type="button" id="cine-cerrar-todo" '
+            + 'title="Cierra el visor. Los valores medidos se conservan hasta que abras un '
+            + 'estudio nuevo." '
+            + 'aria-label="Cerrar visor" ' +
+            'style="width:44px;height:44px;padding:0;background:none;border:none;' +
             'cursor:pointer;display:flex;align-items:center;justify-content:center;">' +
             '<span style="width:26px;height:26px;border-radius:50%;background:var(--bg3);' +
             'border:1px solid var(--border);color:var(--text);font-size:14px;line-height:24px;' +
@@ -154362,8 +154399,12 @@ function _cineAbrir(loops, puerta) {
         '</div>' +
       '</div>';
     document.body.appendChild(ov);
-    ov.querySelector('#cine-cerrar').onclick = cineCerrar;
-    ov.querySelector('#cine-cerrar-todo').onclick = cineCerrar;
+    /* LOTE 37 (A2): un dueño por boton. `cine-cerrar` ya no existe --ver su lapida arriba-- y
+       la ✕ pasa de `cineCerrar` (que minimizaba) a `cineDescartar`, que cierra de verdad.
+       Se usan `onclick` y no `addEventListener` por lo mismo que el resto de este bloque:
+       `_cineAbrir` puede volver a entrar y un oyente acumulado dispararia dos veces. */
+    ov.querySelector('#cine-minimizar').onclick = cineOcultar;
+    ov.querySelector('#cine-cerrar-todo').onclick = cineDescartar;
     ov.querySelector('#cine-add-b').onclick  = vistaBAbrir;
     ov.querySelector('#cine-sync').onclick   = vistaSyncToggle;
     ov.querySelector('#cine-vtoggle').onclick = vistaAlternarMobil;
@@ -155765,7 +155806,11 @@ window.cineCerrar = cineCerrar; window.cineIr = cineIr; window.cineLoop = cineLo
    prefijarlos los partiría en dos y habría dos overlays, dos botones de cerrar y dos tiras.
    Un id nuevo que sea del modal y no esté acá se busca con el prefijo de la vista B y
    devuelve null — sin error, sólo un botón que deja de responder. */
-const _CINE_COMPARTIDOS = { 'cine-ov':1, 'cine-paneles':1, 'cine-cerrar':1,
+/* LOTE 37 (A2): sale `cine-cerrar`, que se retiro, y entran los DOS botones de arriba a la
+   derecha. `cine-cerrar-todo` no estaba aca y no hacia falta --nadie lo busca con `_medEl`--
+   pero los dos del par se declaran juntos: el dia que alguien lo haga, los dos resuelven. */
+const _CINE_COMPARTIDOS = { 'cine-ov':1, 'cine-paneles':1,
+  'cine-minimizar':1, 'cine-cerrar-todo':1,
   'cine-add-b':1, 'cine-sync':1, 'cine-strip':1, 'cine-biplano':1,
   /* El panel de Simpson es UNO para las dos vistas, así que su id no se prefija. Sin esta
      entrada, `_medEl` lo buscaría como `b-cine-simp-uni` desde la vista B y devolvería null —
