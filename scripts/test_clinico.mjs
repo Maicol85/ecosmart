@@ -170323,7 +170323,7 @@ caso('TC-1089', 'Lote 15 (TAREA 1): la Fallot reparada se despierta SOLO con sus
     return { extra: ex };
   })();
 `);
-caso('TC-1090', 'Lote 15 (TAREA 2): el boton de pantalla completa recupera su span y su color propio, el modo «solo video» muestra el video solo con cuatro controles y al salir no se pierde lo medido, y la fila de reproducir deja de flotar sobre la imagen', `
+caso('TC-1090', 'Lote 15 (TAREA 2): el boton de pantalla completa recupera su span y su color propio, el modo «solo video» muestra el video solo con sus controles --cinco desde el lote 37, con el «—» y la ✕ separadas-- y al salir no se pierde lo medido, y la fila de reproducir deja de flotar sobre la imagen', `
   return (async () => {
     const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
     const aOrig = window.alert; window.alert = () => {};
@@ -170427,8 +170427,39 @@ caso('TC-1090', 'Lote 15 (TAREA 2): el boton de pantalla completa recupera su sp
           'origen=' + (Math.round(pO*10000)/10000) + ' vista=' + (Math.round(pV*10000)/10000)]);
         const vis = Array.prototype.filter.call(cj.querySelectorAll('button'),
           x => getComputedStyle(x).display !== 'none' && x.getBoundingClientRect().height > 0);
-        ex.push(['(C4) y quedan CUATRO botones y ninguno mas', vis.length === 4,
+        /* LOTE 37 (A6): son CINCO desde este lote --los tres de reproduccion, el «—» nuevo y
+           la ✕-- porque el medico pidio una salida por nivel: el «—» vuelve un paso y la ✕
+           cierra el visor. El invariante que esta condicion protege sigue siendo el mismo: que
+           la capa no se llene de controles, asi que el numero es exacto y no un minimo. */
+        ex.push(['(C4) y quedan CINCO botones y ninguno mas -los tres de reproduccion, el «—» y la ✕-', vis.length === 5,
           'visibles=' + vis.length + ' [' + vis.map(x => x.title).join(' | ') + ']']);
+        /* ══ LOTE 37 · A6 — LAS DOS SALIDAS, SU GEOMETRIA Y SUS DUEÑOS ══════════════
+           El 64 px del CSS del «—» sale de tres terminos escritos a mano, asi que lo que se
+           mide es el RESULTADO: solape cero y la misma altura. Si la ✕ cambia de ancho, esta
+           condicion se pone roja antes de que el medico vea dos botones encimados. */
+        const bM = cj.querySelector('.cine-solo-min'), bX = cj.querySelector('.cine-solo-salir');
+        const rM = bM ? bM.getBoundingClientRect() : null, rX = bX ? bX.getBoundingClientRect() : null;
+        const solape = (rM && rX) ? Math.round(Math.max(0, Math.min(rM.right, rX.right) - Math.max(rM.left, rX.left))) : -1;
+        ex.push(['(C4b) el «—» esta a la IZQUIERDA de la ✕, a la misma altura, sin solaparla un pixel y con 44 px de area tactil',
+          !!bM && !!bX && solape === 0 && rM.right <= rX.left &&
+          Math.round(rM.top) === Math.round(rX.top) &&
+          Math.round(rM.height) >= 44 && Math.round(rM.width) >= 44,
+          'solape=' + solape + ' minDer=' + Math.round(rM ? rM.right : -1) + ' xIzq=' + Math.round(rX ? rX.left : -1) +
+          ' tops=' + Math.round(rM ? rM.top : -1) + '/' + Math.round(rX ? rX.top : -1) +
+          ' min=' + Math.round(rM ? rM.width : -1) + 'x' + Math.round(rM ? rM.height : -1)]);
+        ex.push(['(C4c) y dicen lo que hacen: el «—» vuelve un paso -lo mismo que Esc- y la ✕ cierra el visor conservando los valores',
+          (bM.textContent || '').trim() === '\u2014' && (bX.textContent || '').trim() === '\u2715' &&
+          bM.getAttribute('aria-label') === 'Volver un paso' &&
+          bX.getAttribute('aria-label') === 'Cerrar visor' &&
+          /Esc/.test(bM.getAttribute('title') || '') &&
+          /conservan/.test(bX.getAttribute('title') || '') &&
+          !/solo el video/.test(bX.getAttribute('title') || ''),
+          'min=' + (bM.getAttribute('title')||'').slice(0,70) + ' || X=' + (bX.getAttribute('title')||'').slice(0,70)]);
+        /* Y el foco entra en el «—» y no en la ✕: un Enter sin mirar vuelve un paso en vez de
+           cerrar el visor, que es el filo que A6 abrio al cambiarle el dueño a la ✕. */
+        ex.push(['(C4d) el foco entra en el «—», que es la salida reversible, y no en la ✕',
+          document.activeElement === bM,
+          'activo=' + (document.activeElement ? (document.activeElement.className || document.activeElement.tagName) : 'ninguno')]);
         ex.push(['(C5) con UNA barra de cuadros',
           cj.querySelectorAll('input[type=range]').length === 1,
           'range=' + cj.querySelectorAll('input[type=range]').length]);

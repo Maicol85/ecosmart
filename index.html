@@ -763,6 +763,20 @@
     transition: opacity .22s ease;
   }
   [data-cine-solo].cine-solo-ocultos .cine-solo-salir { opacity: .42; }
+  /* ══ LOTE 37 · A6 · EL «—», A LA IZQUIERDA DE LA ✕ ═══════════════════════
+     Misma fila, mismo alto y mismo desvanecido que la ✕: el par tiene un solo aspecto y el
+     medico no aprende dos formas. La ✕ NO se toca --ni su clase, ni su posicion, ni su
+     tamanio-- porque la orden lo dice con todas las letras.
+     /!\ EL 64 SALE DE TRES TERMINOS Y NO DE UNA PRUEBA: 12 px del `right` de la ✕, 44 px de
+     su `min-width` --que gana, porque un glifo de un caracter no llega a 44 con sus 12 de
+     relleno a cada lado-- y 8 px de separacion entre los dos. Si alguna vez la ✕ cambia de
+     ancho, los dos se solapan: por eso el caso MIDE solape cero y la misma altura, y no se
+     confia en este numero. Es el mismo patron con que el lote 24 pego su ✕ al flotante. */
+  [data-cine-solo] .cine-solo-min {
+    position: absolute; top: 10px; right: 64px; z-index: 5;
+    transition: opacity .22s ease;
+  }
+  [data-cine-solo].cine-solo-ocultos .cine-solo-min { opacity: .42; }
   [data-cine-solo] .cine-solo-b {
     min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 9px;
     border: 1px solid rgba(255,255,255,.34); background: rgba(255,255,255,.08);
@@ -781,7 +795,8 @@
   [data-cine-solo] .cine-solo-sl { flex: 1; min-width: 80px; }
   @media (prefers-reduced-motion: reduce) {
     [data-cine-solo] .cine-solo-ctrl,
-    [data-cine-solo] .cine-solo-salir { transition: none; }
+    [data-cine-solo] .cine-solo-salir,
+    [data-cine-solo] .cine-solo-min { transition: none; }
   }
   #cine-fs-senial.cine-fs-senial-on { animation: cineFsSen .75s ease-out 1 forwards; }
   @keyframes cineFsSen {
@@ -153795,7 +153810,33 @@ function cineSoloEntrar() {
   ctrl.appendChild(bprev); ctrl.appendChild(bplay); ctrl.appendChild(bnext);
   ctrl.appendChild(sl); ctrl.appendChild(num);
   capa.appendChild(ctrl);
-  const bsal = _cineSoloSalirBtn('\u2715', 'Salir de solo el video', 'cine-solo-salir');
+  /* ══ LOTE 37 · A6 · DOS SALIDAS, Y CADA UNA ES UN NIVEL DISTINTO ═══════════════
+     Pedido del medico: «agregar un boton — al lado de la X. El — hace lo MISMO que la tecla
+     Esc: vuelve un nivel, al nivel desde el que se entro (ventana o ampliado). La X de solo
+     imagen ahora cierra el visor DEFINITIVAMENTE, sale de la pantalla completa del navegador
+     y no deja ningun cartelito.»
+     /!\ EL «—» LLAMA A `cineSoloSalir` Y NADA MAS, que es literalmente «lo mismo que Esc»:
+     el oyente de teclado de mas abajo llama a esa misma funcion, asi que no hay dos caminos
+     que puedan separarse. Y «vuelve al nivel desde el que se entro» sale solo: `cineSoloSalir`
+     solo pide salir de la pantalla completa si el modo la habia pedido el (`S.fsPedido`), asi
+     que entrando desde el visor AMPLIADO la pantalla completa se queda y el medico vuelve al
+     ampliado, y entrando desde la VENTANA vuelve a la ventana.
+     /!\ LA X LLAMA A `cineDescartar` Y NO A `cineSoloSalir` + `cineDescartar`: esa funcion YA
+     sale del modo solo video primero y de la pantalla completa despues --en ese orden y con su
+     motivo escrito, porque la capa del modo es `position:fixed` y cerrarla despues dejaria una
+     capa negra tapando la aplicacion--. Llamar las dos seria la segunda copia de esa decision.
+     /!\ Y EL `title` DE LA X CAMBIA, aunque su ASPECTO no: decia «Salir de solo el video» y
+     desde hoy cierra el visor entero. El glifo, el tamanio, la clase y la posicion quedan
+     intactos, que es lo que la orden protege. */
+  const bmin = _cineSoloSalirBtn('\u2014',
+    'Vuelve un paso, al visor desde el que entraste. Lo mismo que la tecla Esc.',
+    'cine-solo-min');
+  bmin.setAttribute('aria-label', 'Volver un paso');
+  capa.appendChild(bmin);
+  const bsal = _cineSoloSalirBtn('\u2715',
+    'Cierra el visor. Los valores medidos se conservan hasta que abras un estudio nuevo.',
+    'cine-solo-salir');
+  bsal.setAttribute('aria-label', 'Cerrar visor');
   capa.appendChild(bsal);
 
   /* ⚠️ EL ENVOLTORIO SE MUDA Y SE ANOTA DE DONDE SALIO, con su hermano siguiente: devolverlo al
@@ -153810,7 +153851,8 @@ function cineSoloEntrar() {
   bnext.onclick = function () { _cineSoloDespertar(); _vCon(V, function () { cineCuadro(1); }); _cineSoloSync(); };
   bplay.onclick = function () { _cineSoloDespertar(); _vCon(V, function () { cineToggle(); }); _cineSoloSync(); };
   sl.oninput = function () { _cineSoloDespertar(); _vCon(V, function () { _cineDetener(); cineIr(+sl.value); }); _cineSoloSync(); };
-  bsal.onclick = function () { cineSoloSalir(); };
+  bmin.onclick = function () { cineSoloSalir(); };
+  bsal.onclick = function () { cineDescartar(); };
 
   capa.addEventListener('mousemove', _cineSoloDespertar);
   capa.addEventListener('pointerdown', _cineSoloDespertar);
@@ -153876,7 +153918,20 @@ function cineSoloEntrar() {
       }
     } catch (e) { if (_cineSolo) _cineSolo.fsPedido = false; }
   }
-  try { bsal.focus(); } catch (e) {}
+  /* ══ LOTE 37 · A6 · EL FOCO INICIAL PASA AL «—», Y ES UN FILO QUE LA ORDEN NO NOMBRA ══
+     Hasta este lote el foco entraba en la ✕ y eso era inofensivo: esa ✕ SALIA DEL MODO, o sea
+     un gesto reversible. Desde A6 la ✕ CIERRA EL VISOR, asi que un Enter sobre el foco recien
+     entrado se llevaria la sesion entera.
+     /!\ EL ESPACIO NO LLEGA A SER UN PROBLEMA Y SE VERIFICO: el oyente de teclado de este modo
+     corre en CAPTURA sobre el documento y hace `preventDefault()` en el espacio, asi que el
+     navegador no dispara el `click` del boton enfocado --por eso el espacio pausa y no cierra--.
+     Pero el ENTER no esta en ese oyente, y ahi el `click` sale.
+     /!\ SE ELIGE EL «—» PORQUE ES LA SALIDA REVERSIBLE: si el medico aprieta Enter sin mirar,
+     vuelve un paso y no pierde nada; la ✕ queda a un Tab de distancia. Es el mismo criterio con
+     que el resto de esta casa falla hacia el lado seguro.
+     /!\ Y SIGUE ENTRANDO EL FOCO A LA CAPA, que es lo que el modo necesitaba: sin foco adentro,
+     el Tab del medico se iria a los controles del visor que quedaron debajo. */
+  try { bmin.focus(); } catch (e) {}
   return true;
 }
 window.cineSoloEntrar = cineSoloEntrar;
