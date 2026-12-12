@@ -173536,9 +173536,14 @@ caso('TC-1110', 'Lote 20 (TAREA 3): el boton de pantalla completa vive en la bar
         return ys.size; })();
       ex.push(['(A3) y la barra de arriba sigue en UNA sola linea, o sea que el boton nuevo no la hizo envolver',
         lineas === 1, 'lineas=' + lineas]);
-      ex.push(['(A4) se toca comodo y arranca diciendo «Pantalla completa», con aria-pressed en falso',
+      /* LOTE 37 (A5): el rotulo pasa a «Ampliar visor» por pedido del medico. Se adapta el
+         texto esperado y se agrega el title/aria-label, que es la mitad que el lote 37 corrige:
+         el barrido de cineFsSync le escribia «Pantalla completa» en los dos atributos. */
+      ex.push(['(A4) se toca comodo y arranca diciendo «Ampliar visor» -con su title y su aria-label igual-, con aria-pressed en falso',
         Math.round(hf.getBoundingClientRect().height) >= 44 &&
-        (hf.textContent || '').trim() === 'Pantalla completa' &&
+        (hf.textContent || '').trim() === 'Ampliar visor' &&
+        hf.getAttribute('title') === 'Ampliar visor' &&
+        hf.getAttribute('aria-label') === 'Ampliar visor' &&
         hf.getAttribute('aria-pressed') === 'false',
         'alto=' + Math.round(hf.getBoundingClientRect().height) + ' txt=' + (hf.textContent||'').trim() +
         ' aria=' + hf.getAttribute('aria-pressed')]);

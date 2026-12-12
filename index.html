@@ -153520,7 +153520,26 @@ function cineFsSync() {
        por eso que los botones de la imagen DIBUJAN su icono en SVG. Aca el rotulo es texto y dice
        lo que hace, asi que un glifo decorativo solo agrega la posibilidad de un cuadrado vacio
        adelante. */
-    if (hf) hf.textContent = on ? 'Salir de pantalla completa' : 'Pantalla completa'; }
+    /* ══ LOTE 37 · A5 · «AMPLIAR VISOR» / «REDUCIR VISOR», Y SOLO ACA ═══════════════════════
+       Pedido del medico: el boton del ENCABEZADO se llama «Ampliar visor», y «Reducir visor»
+       cuando esta activo. Decision 4 del 12/12: el boton de la IMAGEN conserva «Pantalla
+       completa» en su `title`.
+       ⚠️ POR ESO EL `title` SE REESCRIBE ACA Y NO EN EL BARRIDO DE ARRIBA. Ese barrido recorre
+       `#cine-ov [id$="cine-fs"]`, que son los DOS --el de la imagen y este--, asi que cambiarlo
+       alla se llevaria tambien el del boton de la imagen, que el medico quiere intacto. Y no
+       alcanza con cambiar solo el rotulo: el barrido ya le escribio «Pantalla completa» en el
+       `title` y en el `aria-label`, asi que el boton diria «Ampliar visor» con un globo del
+       sistema que dice otra cosa --y el lector de pantalla leeria el viejo--.
+       ⚠️ VA DESPUES DEL BARRIDO por el mismo motivo que el rotulo: aquel llama a `_cineIcoFs`,
+       que vacia el boton, y ademas es el que escribe el `title` que esta linea corrige.
+       ⚠️ EL `aria-pressed` NO SE TOCA: lo pone el barrido y es correcto para los dos --el boton
+       alterna un estado-- asi que reescribirlo aca seria una segunda copia de la misma decision. */
+    if (hf) {
+      const rotFs = on ? 'Reducir visor' : 'Ampliar visor';
+      hf.textContent = rotFs;
+      hf.setAttribute('title', rotFs);
+      hf.setAttribute('aria-label', rotFs);
+    } }
   /* ⚠️ SE PREGUNTA POR EL SVG Y NO POR EL SPAN: `ibtn` emite el span VACIO cuando el glifo es
      la cadena vacia, asi que una guarda que mirara el span no entraba nunca y el boton quedaba
      sin icono. Lo cazo la sonda y no la lectura. */
@@ -154109,7 +154128,10 @@ function _cineAbrir(loops, puerta) {
                botones de pantalla completa, asi que este entra en ese barrido sin una segunda
                lista. Lo unico propio es el ROTULO de texto, que los de la imagen no tienen. */
             '<button type="button" class="btn btn-ghost" id="cine-hdr-cine-fs" ' +
-              'style="padding:5px 12px;font-size:12px;">Pantalla completa</button>' +
+              /* LOTE 37 · A5: el rotulo de arranque. Lo reescribe `cineFsSync` en cada cambio
+                 de estado --es su dueño unico-- pero el marcado tiene que nacer con el nombre
+                 nuevo: entre que el visor se dibuja y el primer `cineFsSync` el medico ve esto. */
+              'style="padding:5px 12px;font-size:12px;">Ampliar visor</button>' +
           '</span>' +
           /* Alternador de vista para pantallas angostas. Nace sin `display` en línea: quién lo
              muestra es la media query, porque depende del ANCHO y no del estado. */
