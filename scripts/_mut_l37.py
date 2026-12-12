@@ -91,7 +91,7 @@ MUT = [
        "    try { _medSoltarSesiones(); } catch (e) {}\n"
        "    try { _V.aiv = null; } catch (e) {}\n"
        "  }));")],
-     ['TC-270']),
+     ['TC-1191', 'TC-270']),   # TC-1191 (D3) es la condicion nueva que el barrido pidio
 
     ('M9', 'A3: borrar un area deja de borrar su valor -- borrar no borra (REVIERTE)',
      [("  _medAreaValBorrar(m);", "  if (false) _medAreaValBorrar(m);")],
@@ -207,9 +207,23 @@ def main():
             print('%-5s NO CORRIO  (md5 del mutante no coincide)' % mid)
             continue
         txt = leido.decode('utf-8')
-        if any(anc in txt for anc, _ in pares):
-            res.append((mid, 'NO CORRIO', 'el ancla sigue en lo que se midio'))
-            print('%-5s NO CORRIO  (el ancla sigue ahi)' % mid)
+        # LA GUARDA EXISTE PARA CAZAR "la mutacion no se aplico", y tiene DOS formas segun el
+        # tipo de mutacion. Una REVERSION hace desaparecer su ancla, asi que ahi se puede exigir
+        # su ausencia. Una mutacion que INSERTA conserva el texto original dentro de su propio
+        # reemplazo --es legitimo-- y exigir la ausencia del ancla la declaraba NO CORRIO sin que
+        # nada estuviera mal: le paso a M7 y a M10 en la primera pasada. Para esas se exige que
+        # el REEMPLAZO COMPLETO este presente, que es la misma garantia por el otro lado.
+        falla = ''
+        for anc, rep in pares:
+            if rep not in txt:
+                falla = 'el reemplazo no quedo en lo que se midio'
+                break
+            if anc not in rep and anc in txt:
+                falla = 'el ancla sigue en lo que se midio'
+                break
+        if falla:
+            res.append((mid, 'NO CORRIO', falla))
+            print('%-5s NO CORRIO  (%s)' % (mid, falla))
             continue
 
         rojos, salidas = [], []

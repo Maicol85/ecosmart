@@ -184037,6 +184037,35 @@ caso('TC-1191', 'Lote 37 (A3): el VALOR de cada medida vive a nivel de ESTUDIO -
     ex.push(['(D2) pero NO borra un solo valor: los tres cajones siguen con lo medido',
       D.vmax === 4.2 && D.diam === 21 && D.ddvi === 48 && Math.abs(D.area - 18.75) < 1e-9,
       JSON.stringify(D)]);
+    /* (D3) Y LAS CUATRO SESIONES DE MEDICION TAMPOCO SE SUELTAN.
+       /!\\ ESTE ERA UN HUECO DE COBERTURA REAL, Y LO DESTAPO EL BARRIDO: la mutacion M8
+       --cineDescartar vuelve a llamar a _medSoltarSesiones, como antes del lote 37-- SOBREVIVIA
+       con TC-270 en verde, porque ningun caso medía que el Simpson, el strain, el LARS y el
+       strain del VD sigan vivos despues de cerrar el visor. Son numeros y contornos: el trabajo
+       del medico, y lo que la regla de A3 manda conservar.
+       /!\\ LA SESION SE PONE A MANO Y SE SELLA SU EPOCA, que es lo que hacen los cuatro
+       constructores: trazar un Simpson de verdad necesita cuatro contornos con el mouse, y lo que
+       esta condicion mide no es el trazado sino que el CIERRE no lo suelte. */
+    const sesionAntes = (function () {
+      try {
+        _simp = { pares: { d: null, s: null }, pendiente: null, ocultar: false };
+        _strain = { pares: {}, pendiente: null, ctrl: [], pts3: [] };
+        _lars = { pendiente: null };
+        _vd = { pendiente: null };
+        if (typeof _vSellarEpoca === 'function') _vSellarEpoca();
+        return !!_simp && !!_strain && !!_lars && !!_vd && _vistaA.epoca !== null;
+      } catch (e) { return 'ERR'; }
+    })();
+    cineDescartar();
+    await esp(420);
+    const sesionDespues = (function () {
+      try { return { simp: !!_simp, strain: !!_strain, lars: !!_lars, vd: !!_vd,
+                     epoca: _vistaA.epoca !== null }; } catch (e) { return 'ERR'; }
+    })();
+    ex.push(['(D3) y las CUATRO sesiones de medicion siguen vivas con su epoca: Simpson, strain del VI, LARS y strain del VD',
+      sesionAntes === true && sesionDespues.simp === true && sesionDespues.strain === true &&
+      sesionDespues.lars === true && sesionDespues.vd === true && sesionDespues.epoca === true,
+      'antes=' + sesionAntes + ' despues=' + JSON.stringify(sesionDespues)]);
 
     /* (E) EL ESTUDIO NUEVO SI BORRA, y es la unica puerta que lo hace. */
     try { limpiarCampos(true); } catch (e) {}
