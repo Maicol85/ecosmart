@@ -199109,6 +199109,57 @@ var _clnkPregAbierta = false;
    un botón que se pinta y no hace nada, o un manejador que sobrevive a la apertura siguiente. */
 var CLNK_AV_BOTONES = ['b1', 'b2', 'b3', 'b4', 'b5'];
 
+/* ══ LOTE 37 · B2/B3 · UN SOLO DUEÑO DEL ASPECTO APAGADO DE UN BOTON ═════════════════
+   EL DEFECTO QUE EL MEDICO REPORTO, MEDIDO EN CHROME: el boton «Agregar solo las nuevas (0)»
+   volvia de una pregunta anidada DESHABILITADO pero PINTADO COMO ACTIVO. La medicion, antes y
+   despues del ir y volver:
+     antes   -> disabled=true,  off=true,  aria-disabled="true", title="No hay ninguna nueva...", opacidad 0,45
+     despues -> disabled=true,  off=FALSE, aria-disabled=null,   title="",                       opacidad 1
+   O sea azul y al tocarlo no hace nada, que es textualmente lo que el medico vio --y «a veces
+   gris» es el mismo boton cuando el cartel se armo sin pasar por una pregunta anidada--.
+
+   LA CAUSA: el estado apagado se escribia en CUATRO lugares (`disabled`, la clase `clnk-av-off`,
+   `aria-disabled` y el `title`) y cada funcion tocaba los que se acordaba. `_clnkAvisoGuardar`
+   guardaba SOLO `disabled`, asi que `_clnkAvisoReponer` reponia uno de los cuatro; y
+   `clnkAvisoAbrir` limpia los cuatro en cada apertura. Con el estado partido en cuatro, el que
+   se olvide de uno deja un boton que dice una cosa y hace otra.
+
+   ⚠️ B2 Y B3 SON EL MISMO DEFECTO, y la medicion lo cierra: con el visor MINIMIZADO el cartel
+   sale y su primer boton responde --`clnkAvisoHayOtraPregunta` devuelve cadena vacia porque
+   `cineOcultar` deja el overlay en `display:none`, que mide cero de alto--. Asi que lo que el
+   medico vio con el cartelito «Visor abierto» de fondo no era el visor: era este boton.
+
+   ⚠️ Y EL `title` VIAJA CON EL APAGADO, porque el motivo es parte del estado: un boton que no
+   puede hacer nada tiene que decir POR QUE, y hay dos motivos distintos en la app --«No hay
+   ninguna nueva» y «Espera a que termine el envio»--. */
+function _clnkAvBotonApagado(b) {
+  return !!(b && b.classList && b.classList.contains('clnk-av-off'));
+}
+window._clnkAvBotonApagado = _clnkAvBotonApagado;
+
+function _clnkAvBotonApagar(b, motivo) {
+  if (!b) return false;
+  b.disabled = true;
+  b.classList.add('clnk-av-off');
+  b.setAttribute('aria-disabled', 'true');
+  if (motivo) b.title = String(motivo); else b.removeAttribute('title');
+  /* La opacidad la pone la CLASE y no una propiedad en linea: un `style.opacity` escrito aca
+     le ganaria a la hoja y habria dos dueños del mismo pixel. Se limpia por si quedo de antes. */
+  b.style.opacity = '';
+  return true;
+}
+window._clnkAvBotonApagar = _clnkAvBotonApagar;
+
+function _clnkAvBotonEncender(b) {
+  if (!b) return false;
+  b.classList.remove('clnk-av-off');
+  b.removeAttribute('aria-disabled');
+  b.removeAttribute('title');
+  b.style.opacity = '';
+  return true;
+}
+window._clnkAvBotonEncender = _clnkAvBotonEncender;
+
 /* Abre el modal. `bot` son hasta tres botones `{ txt, fn }`; el primero sale primario. Un botón
    sin texto se esconde, así que el mismo marcado sirve para dos y para tres salidas. */
 /* ⚠️ EL AVISO NO SE ABRE ENCIMA DE OTRA PREGUNTA, Y ESTO SALIÓ DE REVISAR EL PROPIO DIFF.
@@ -199166,10 +199217,7 @@ function clnkAvisoAbrir(titulo, texto, bot) {
        lo sacaba —ni la rama de ACTUALIZAR de `clnkRevisarImagenes`, ni `clnkBurbujaAbrir`, que
        es el que el medico uso—. El resultado es un boton habilitado y palido: funciona y parece
        que no. Se limpia aca y no en los tres caminos, por el mismo motivo de siempre. */
-    b.classList.remove('clnk-av-off');
-    b.removeAttribute('aria-disabled');
-    b.removeAttribute('title');
-    b.style.opacity = '';
+    _clnkAvBotonEncender(b);   /* LOTE 37 (B3): el dueño unico, en vez de cuatro lineas */
     if (d && d.txt) { b.textContent = String(d.txt); b.style.display = ''; b.disabled = false; }
     else { b.textContent = ''; b.style.display = 'none'; }
   });
@@ -199312,8 +199360,13 @@ function _clnkAvisoGuardar() {
   }
   CLNK_AV_BOTONES.forEach(function (k) {
     var b = document.getElementById('clnkav-' + k);
+    /* LOTE 37 (B3): el estado apagado viaja ENTERO --la marca y su motivo-- y no solo
+       `disabled`. Era la mitad que faltaba: sin ella, volver de una pregunta anidada dejaba
+       el boton deshabilitado y pintado de azul. */
     est.botones.push({ k: k, txt: b ? b.textContent : '', vis: b ? b.style.display : 'none',
-                       dis: b ? !!b.disabled : true, fn: _clnkAvisoAccion[k] });
+                       dis: b ? !!b.disabled : true, fn: _clnkAvisoAccion[k],
+                       off: _clnkAvBotonApagado(b),
+                       motivo: b ? (b.getAttribute('title') || '') : '' });
   });
   return est;
 }
@@ -199335,7 +199388,12 @@ function _clnkAvisoReponer(est) {
     var b = document.getElementById('clnkav-' + d.k);
     _clnkAvisoAccion[d.k] = d.fn;
     if (!b) return;
-    b.textContent = d.txt; b.style.display = d.vis; b.disabled = d.dis;
+    b.textContent = d.txt; b.style.display = d.vis;
+    /* LOTE 37 (B3): y el aspecto apagado, por su dueño unico. `_clnkAvBotonApagar` pone el
+       `disabled` el mismo, asi que la rama de abajo no lo vuelve a escribir: con las dos
+       lineas, un `d.dis` en falso sobre un boton apagado lo dejaria habilitado y gris. */
+    if (d.off) _clnkAvBotonApagar(b, d.motivo);
+    else { _clnkAvBotonEncender(b); b.disabled = d.dis; }
   });
   _clnkTandaEnPantalla = !!est.tanda;
   if (!est.abierto) {
@@ -200271,9 +200329,9 @@ function _clnkPreguntarQue(g, nom) {
                 cu.style.cssText = 'display:block;font-size:10.5px;color:var(--text2);line-height:1.5;margin-top:2px;'; } }
     if (!nN) {
       var b0 = document.getElementById('clnkav-' + CLNK_AV_BOTONES[0]);
-      if (b0) { b0.disabled = true; b0.classList.add('clnk-av-off');
-                b0.setAttribute('aria-disabled', 'true');
-                b0.title = 'No hay ninguna nueva: todas las que llegaron ya las tenés.'; }
+      /* LOTE 37 (B3): el dueño unico. El motivo viaja con el apagado, asi que una pregunta
+         anidada sobre este cartel lo devuelve con su aspecto Y con su explicacion. */
+      _clnkAvBotonApagar(b0, 'No hay ninguna nueva: todas las que llegaron ya las tenés.');
     }
   }
   return ok;
@@ -200574,17 +200632,11 @@ function _clnkAvisoApagarBotones(apagar, soloAdjuntar) {
     var t = String(b.textContent);
     var esAdjuntar = t.indexOf('Adjuntar') > -1;
     var off = !!apagar && (!soloAdjuntar || esAdjuntar);
-    b.disabled = off;
-    if (off) {
-      b.classList.add('clnk-av-off');
-      b.setAttribute('aria-disabled', 'true');
-      b.title = 'Esperá a que termine el envío';
-    } else {
-      b.classList.remove('clnk-av-off');
-      b.removeAttribute('aria-disabled');
-      b.removeAttribute('title');
-    }
-    b.style.opacity = '';
+    /* LOTE 37 (B3): los dos dueños unicos. Antes esta funcion escribia los cuatro campos
+       del estado apagado a mano, igual que `_clnkPreguntarQue` y `clnkAvisoAbrir`: tres
+       copias de la misma decision, y el que se olvidara de una dejaba un boton mintiendo. */
+    if (off) _clnkAvBotonApagar(b, 'Esperá a que termine el envío');
+    else { _clnkAvBotonEncender(b); b.disabled = false; }
     n++;
   });
   return n;
