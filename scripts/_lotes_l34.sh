@@ -68,6 +68,9 @@ correr_lote() {
   echo "--- LOTE $L $ETIQ ---" | tee -a "$LOG"
   local CHR_ANTES CHR_DESPUES
   CHR_ANTES=$(chrome_pids | sort | tr '\n' ' ')
+  # /!\ se anota cuantos `RESULTADO` hay ANTES del lote, para poder decir si ESTE lo imprimio.
+  local NRES_ANT
+  NRES_ANT=$(grep -cE "^  RESULTADO" "$LOG")
   node scripts/test_clinico.mjs --solo "$GRUPO" >> "$LOG" 2>&1 &
   local PID=$! T=0 QUIETO=0 TAMLOG TAMLOG_ANT
   TAMLOG_ANT=$(wc -c < "$LOG" | tr -d ' ')
@@ -85,7 +88,23 @@ correr_lote() {
     fi
   done
   wait "$PID" 2>/dev/null
-  grep -E "^  RESULTADO" "$LOG" | tail -1
+  # -- el renglon de cierre del lote: a stdout Y al log --------------------------------------
+  # /!\ ACA **NO** VA `| tee -a "$LOG"`, Y ES LA DIFERENCIA CON EL RESUMEN FINAL: esta linea
+  #     LEE del log, asi que apendear su salida ahi DUPLICA el renglon `RESULTADO: n/m` y el
+  #     resumen final -que SUMA todas sus apariciones- publicaria el DOBLE. Lo que se escribe
+  #     es el mismo dato con OTRO rotulo, que el regex del resumen no empareja.
+  # /!\ Y SE COMPRUEBA QUE ESTE LOTE HAYA IMPRIMIDO EL SUYO: con un lote cortado el `tail -1`
+  #     devuelve el RESULTADO del lote ANTERIOR, asi que sin esta guarda el log afirmaria que
+  #     un lote que se corto cerro con el numero de otro.
+  local NRES_DES R
+  NRES_DES=$(grep -cE "^  RESULTADO" "$LOG")
+  if [ "$NRES_DES" -gt "$NRES_ANT" ]; then
+    R=$(grep -E "^  RESULTADO" "$LOG" | tail -1)
+    echo "$R"
+    echo "  >> cierre del lote $L -- ${R#  RESULTADO: }" >> "$LOG"
+  else
+    echo "  >> cierre del lote $L -- SIN RESULTADO: el lote no lo imprimio" | tee -a "$LOG"
+  fi
   # ── Chrome: SOLO los que nacieron en este lote ──
   CHR_DESPUES=$(chrome_pids | sort | tr '\n' ' ')
   local p
@@ -158,7 +177,13 @@ echo "  lotes en total: $L   ·   lotes CORRIDOS en esta pasada: $CORRIDOS" | te
 echo "  lotes cortados:${CORTADOS:- ninguno}" | tee -a "$LOG"
 echo "  lotes con el md5 cambiado:${CAMBIOS_MD5:- ninguno}" | tee -a "$LOG"
 echo "" | tee -a "$LOG"
-python3 - "$LOG" <<'PYEOF'
+# /!\ EL `| tee -a "$LOG"` ES LO QUE ARREGLA EL DEFECTO QUE COLGO LA ESPERA DEL LOTE 36: sin
+#     el, el TOTAL salia SOLO por stdout, y con el corredor lanzado con `nohup` desde un shell
+#     que despues cierra, ese stdout no aterriza en ningun lado -- el log terminaba sin su
+#     renglon final y una espera que grepeaba `  TOTAL: ` giraba para siempre. El resumen LEE
+#     el log entero ANTES de imprimir, y ni `TOTAL: n/m` ni el renglon de rojos emparejan los
+#     regex de arriba, asi que apendearlo no se cuenta a si mismo.
+python3 - "$LOG" <<'PYEOF' | tee -a "$LOG"
 import re, sys
 s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
 ok = sum(int(m) for m in re.findall(r'RESULTADO: (\d+)/\d+', s))
