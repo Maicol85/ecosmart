@@ -156604,7 +156604,14 @@ caso('TC-971', 'Tarea A: el cartel TERMINADO cerrado con la equis o con un clic 
       R.eTxt = bTxt();
       try { clnkBurbujaOcultar(); } catch (e) {}
 
-      /* -- F - CONTROL NEGATIVO 1: sin el argumento NO hay burbuja ------------------- */
+      /* -- F - CONTROL NEGATIVO 1: sin el argumento NO hay burbuja -------------------
+         /!\ LA BANDEJA SE VACIA A MANO, y es por el lote 39: desde ese lote cerrar un cartel sin
+         decidir ACUMULA sus ids en la bandeja de lo pendiente, y clnkBurbujaOcultar esconde la
+         burbuja pero NO descarta lo pendiente --que es lo correcto: el widget no es el dato--. Los
+         bloques B y E de arriba cierran con el gesto del medico, asi que al llegar aca los tres ids
+         estan en la bandeja y el camino automatico se los RESTA al grupo: sin este vaciado, este
+         control mide sobre un cartel que no se abre y su denominador cae. */
+      try { if (window._clnkEsperaVaciar) _clnkEsperaVaciar(); } catch (e) {}
       await _clnkSondear(true); await esp(300);
       window._clnkAvisoGrupo = null;
       await clnkRevisarImagenes(true);
@@ -160247,9 +160254,10 @@ caso('TC-998', 'P9 3.2 a 3.4: el cartel reconoce lo que ya entro --contra todo l
         R.bTxt.indexOf('1 nueva') >= 0 && R.bTxt.indexOf('2 que') >= 0 &&
         (R.bTxt.indexOf('estudio guardado') >= 0 || R.bTxt.indexOf('descartado') >= 0),
         'txt=' + R.bTxt]);
-      ex.push(['(B2) y ofrece las TRES opciones, con «solo las nuevas» primera',
+      ex.push(['(B2) y ofrece las CUATRO opciones, con «solo las nuevas» primera -- el lote 39 le agrego «Vista previa» y renombro la segunda a «Agregar todas»',
         /^✅ Agregar sólo las nuevas \\(1\\)/.test(R.bBots) &&
-        R.bBots.indexOf('Agregar todas igual (3)') >= 0 && R.bBots.indexOf('Descartar') >= 0,
+        R.bBots.indexOf('Agregar todas (3)') >= 0 && R.bBots.indexOf('Descartar') >= 0 &&
+        R.bBots.indexOf('Vista previa') >= 0,
         'bots=' + R.bBots]);
       /* -- C - «SOLO LAS NUEVAS» PASA A LA PREGUNTA DE DESTINO CON **UNA** ------------- */
       const b1 = document.getElementById('clnkav-b1');
@@ -160266,19 +160274,28 @@ caso('TC-998', 'P9 3.2 a 3.4: el cartel reconoce lo que ya entro --contra todo l
       await esp(600);
       R.dTxt = txt();
       const bd = document.getElementById('clnkav-b1');
-      R.dApagado = !!(bd && bd.disabled === true);
-      R.dMotivo = bd ? (bd.getAttribute('title') || '') : '';
+      R.dBots = bots().join(' | ');
+      R.dHayNuevas = R.dBots.indexOf('las nuevas') >= 0;
+      R.dB1 = bd ? String(bd.textContent || '') : '';
+      R.dB1Vive = !!(bd && bd.disabled !== true);
       ex.push(['(D1) con todas repetidas lo dice claro y no inventa un numero de nuevas',
         R.dTxt.indexOf('0 nuevas') >= 0 && R.dTxt.indexOf('1 imagen') >= 0 &&
         R.dTxt.indexOf('ninguna nueva') < 0, 'txt=' + R.dTxt]);
       /* INVERTIDA EN P13 por la TAREA 1 del prompt 13-B, que es una orden expresa: el cuerpo
          dice CUANTAS LLEGARON AHORA y que de esas hay 0 nuevas, en vez de «ninguna nueva» a
          secas --que no decia cuantas eran y hacia que el medico leyera el total de lo que
-         esperaba como si fuera lo que acababa de mandar--. El motivo del boton apagado SIGUE
-         diciendo «ninguna nueva», y eso lo mide (D2). Falla por los dos lados. */
-      ex.push(['(D2) y «solo las nuevas» queda apagado DICIENDO por que, en vez de desaparecer',
-        R.dApagado === true && R.dMotivo.indexOf('ninguna nueva') >= 0,
-        'apagado=' + R.dApagado + ' motivo=' + R.dMotivo]);
+         esperaba como si fuera lo que acababa de mandar--.
+         /!\ Y (D2) SE INVIRTIO OTRA VEZ EN EL LOTE 39, por la decision del medico del 13/12:
+         «Todas repetidas: «Agregar igual (Y)», «Vista previa», «Descartar». SIN boton de «nuevas»
+         (no apagado: que no exista)». Eso revierte la decision 2.3 de P12, que es la que pedia el
+         (0) mas el apagado con su motivo. El «por que» no se pierde: lo dice el TEXTO, que es lo
+         que (D1) mide dos lineas mas arriba.
+         /!\ Y LA CONDICION NO SE AFLOJO AL INVERTIRLA: exige las TRES cosas --que el de nuevas no
+         exista, que el primero sea «Agregar igual» y que este VIVO--, porque un cartel con cero
+         nuevas y sin ninguna salida que tome las imagenes es el defecto que el lote 36 cerro. */
+      ex.push(['(D2) con cero nuevas el boton de «solo las nuevas» NO EXISTE, y el de agregar esta VIVO',
+        R.dHayNuevas === false && R.dB1.indexOf('Agregar igual') >= 0 && R.dB1Vive === true,
+        'bots=' + R.dBots + ' b1=' + R.dB1 + ' vive=' + R.dB1Vive]);
     } catch (e) {
       ex.push(['sin excepciones', false, String(e && e.message || e)]);
     } finally {
@@ -162022,7 +162039,7 @@ caso('TC-1019', 'P12 (2.1 y 2.2): con «solo las nuevas» las repetidas se desca
   })();
 `);
 
-caso('TC-1020', 'P12 (2.3): con cero nuevas el boton dice (0), esta apagado y explica por que', `
+caso('TC-1020', 'Lote 39 (revierte P12 2.3): con cero nuevas el boton de «solo las nuevas» NO EXISTE --no apagado: que no exista-- el primero es «Agregar igual (N)» y esta VIVO, apretarlo no borra nada en el puente, y el cartel sigue diciendo por que no hay ninguna nueva', `
   return (async () => {
     const R = {};
     const esperar = ms => new Promise(r => setTimeout(r, ms));
@@ -162071,25 +162088,35 @@ caso('TC-1020', 'P12 (2.3): con cero nuevas el boton dice (0), esta apagado y ex
       const g = window._clnkAvisoGrupo;
       R.nNuevos = g ? (g.idsNuevos || []).length : null;
       R.nRepes = g ? (g.idsRepes || []).length : null;
+      /* /!\ TODO SE LEE **ANTES** DEL CLIC, y en la version de P12 no hacia falta: el primer boton
+         estaba DESHABILITADO, asi que apretarlo no movia nada y el cartel seguia en pantalla. Hoy
+         ese boton es «Agregar igual» y esta VIVO, asi que el clic avanza al cartel de DESTINO y
+         leer los botones despues leeria los de ese otro cartel --«Adjuntar a un estudio
+         guardado»-- en vez de los de este. */
       const b1 = bot(1);
+      const b2 = bot(2);
+      const b3 = bot(3);
       R.rot1 = b1 ? String(b1.textContent || '') : '(no hay)';
-      R.diceCero = R.rot1.indexOf('(0)') > -1;
-      R.disabled = !!(b1 && b1.disabled);
-      R.claseOff = !!(b1 && b1.classList.contains('clnk-av-off'));
-      R.titulo = b1 ? String(b1.title || '') : '';
-      R.tituloExplica = R.titulo.length > 10;
+      R.rot2 = b2 ? String(b2.textContent || '') : '(no hay)';
+      R.rot3 = b3 ? String(b3.textContent || '') : '(no hay)';
+      R.bots = [R.rot1, R.rot2, R.rot3].filter(function (x) { return x !== '(no hay)'; }).join(' | ');
+      R.hayBotonNuevas = R.bots.indexOf('las nuevas') > -1;
+      R.diceAgregarIgual = R.rot1.indexOf('Agregar igual (3)') > -1;
+      R.b1Vive = !!(b1 && b1.disabled !== true && !b1.classList.contains('clnk-av-off'));
       R.opacidad = b1 ? (function () { try { return getComputedStyle(b1).opacity; } catch (e) { return null; } })() : null;
-      R.seVeApagado = (R.opacidad !== null && parseFloat(R.opacidad) < 0.9);
-      /* Y apretarlo NO PIERDE NADA: las tres siguen en el puente. */
+      R.b1SeVeVivo = (R.opacidad !== null && parseFloat(R.opacidad) >= 0.9);
+      R.cuerpo = (function () { const x = document.getElementById('clnkav-txt');
+        return x ? String(x.textContent || '') : '(sin nodo)'; })();
+      R.cuerpoDice = R.cuerpo.indexOf('0 nuevas') > -1;
+      /* Y apretarlo NO BORRA NADA EN EL PUENTE: las tres siguen alla hasta que se guarde. */
       R.puenteAntes = await enPuente();
       try { if (b1) b1.click(); } catch (e) {}
       await esperar(900);
       R.puenteDespues = await enPuente();
       R.noPerdioNada = ((R.puenteDespues || []).length === 3);
-      /* CONTROL NEGATIVO: el segundo boton -- «todas igual» -- NO esta apagado. */
-      const b2 = bot(2);
-      R.rot2 = b2 ? String(b2.textContent || '') : '(no hay)';
-      R.b2NoApagado = !!(b2 && !b2.disabled && !b2.classList.contains('clnk-av-off'));
+      /* CONTROL: el clic llevo al cartel de DESTINO, que es el punto 2 del pedido del 13/12
+         --«Al elegir agregar, sigue el segundo cartel clasico. No lo rediseñes»--. */
+      R.destino = String((bot(1) ? bot(1).textContent : '') || '');
       try { clnkAvisoCerrar(); } catch (e) {}
     } finally {
       window.toast = toastOrig;
@@ -162109,13 +162136,28 @@ caso('TC-1020', 'P12 (2.3): con cero nuevas el boton dice (0), esta apagado y ex
     return { extra: [
       ['(A1) el reparto da CERO nuevas y TRES repetidas (denominador)',
         R.nNuevos === 0 && R.nRepes === 3, 'nuevas=' + String(R.nNuevos) + ' repes=' + String(R.nRepes)],
-      ['(B1) el boton dice «(0)» -- era lo que faltaba', R.diceCero === true, R.rot1],
-      ['(B2) y esta deshabilitado de verdad', R.disabled === true, String(R.disabled)],
-      ['(B3) y se VE apagado: opacidad por debajo de 0,9', R.seVeApagado === true, String(R.opacidad)],
-      ['(B4) y su titulo explica por que', R.tituloExplica === true, R.titulo.slice(0, 90)],
-      ['(C1) apretarlo no pierde nada: las tres siguen en el puente', R.noPerdioNada === true,
+      /* /!\ ESTE CASO SE INVIRTIO EN EL LOTE 39, y es por una DECISION DEL MEDICO del 13/12,
+         textual: «Todas repetidas: «Agregar igual (Y)», «Vista previa», «Descartar». SIN boton de
+         «nuevas» (no apagado: que no exista)». Lo que P12 habia arreglado --el (0) y el apagado con
+         su motivo-- resolvia un defecto real, pero con el cartel abriendose SIEMPRE (punto 1 del
+         mismo pedido) el caso «cero nuevas» pasa de ser la rareza a la que se llegaba solo por
+         «Ver lo que espera» a ser uno de los TRES envios normales, y un boton muerto en un cartel
+         de todos los dias es peor que uno que no esta.
+         /!\ Y LA CONDICION NO SE AFLOJO: (B1) exige las DOS mitades --que el de nuevas no exista Y
+         que el primero sea «Agregar igual (3)»--, (B2) y (B3) que ese este VIVO de las dos formas
+         que el lote 37 separo (la propiedad y lo que se ve), y (B4) pasa a medir que el «por que»
+         NO se perdio: lo dice el TEXTO del cartel, que es donde el medico lo lee antes de buscar un
+         boton. La regla del lote 37 --ningun boton se ve activo estando inactivo-- se cumple aca por
+         construccion, que es mas fuerte que cumplirla pintando. */
+      ['(B1) el boton de «solo las nuevas» NO EXISTE, y el primero es «Agregar igual (3)»',
+        R.hayBotonNuevas === false && R.diceAgregarIgual === true, R.bots],
+      ['(B2) y ese boton esta VIVO: es la unica puerta para tomarlas', R.b1Vive === true, R.rot1],
+      ['(B3) y se VE vivo: opacidad en 0,9 o mas', R.b1SeVeVivo === true, String(R.opacidad)],
+      ['(B4) el «por que» no se pierde: lo dice el TEXTO del cartel', R.cuerpoDice === true, R.cuerpo],
+      ['(C1) apretarlo no borra nada en el puente: las tres siguen alla', R.noPerdioNada === true,
         (R.puenteDespues || []).join(',')],
-      ['(D1) CONTROL NEGATIVO: «todas igual» NO esta apagado', R.b2NoApagado === true, R.rot2]
+      ['(D1) CONTROL: el clic lleva al segundo cartel clasico, el de destino, sin rediseñarlo',
+        String(R.destino).indexOf('Adjuntar') > -1, R.destino]
     ] };
   })();
 `);
@@ -183184,7 +183226,7 @@ caso('TC-1184', 'Lote 33 (CAMBIOS 1 y 3), la cobertura que faltaba: con el puent
    la lista de avisadas, la de lo que el puente tenia, la tanda, la burbuja y la nota se vacian
    al entrar Y en el finally. Es la leccion del pestillo del corte del lote 34. */
 
-caso('TC-1185', 'Lote 35 (b): con el reparto en CERO nuevas el cartel NO se abre -no hay nada que decidir y taparle la pantalla al medico es el defecto que reporto- y lo que llego se dice en una nota del panel de Configuracion, que es un ESTADO y sobrevive al repintado; con UNA sola nueva el cartel SI sale y la nota se va', `
+caso('TC-1185', 'Lote 39 (revierte la supresion del lote 35): con CERO nuevas el cartel SI se abre --el medico tiene que enterarse de que el ecografo mando algo, aunque la respuesta sea que no hay ninguna nueva-- la nota del panel se retiro con su unico llamador, el grupo QUEDA puesto para poder actualizar los numeros, y con una nueva entre cuatro el cartel sale igual con su boton de nuevas', `
   return (async () => {
     const ex = [];
     const esp = ms => new Promise(r => setTimeout(r, ms));
@@ -183255,30 +183297,57 @@ caso('TC-1185', 'Lote 35 (b): con el reparto en CERO nuevas el cartel NO se abre
       toasts = [];
       try { await window._clnkSondear(true); } catch (e) {}
       await esp(700);
-      ex.push(['(A1) el cartel NO se abrio: con cero nuevas no hay nada que decidir',
-        cartelAbierto() === false, 'abierto=' + cartelAbierto()]);
+      /* /!\ ESTE CASO SE INVIRTIO EN EL LOTE 39, y es la decision 1 del medico del 13/12: «el cartel
+         de llegada SIEMPRE se abre cuando llegan imagenes, y dice cuantas son nuevas y cuantas
+         repetidas». La supresion que el lote 35 puso existia PORQUE el cartel no sabia decir «0
+         nuevas y 4 repetidas» con botones que sirvieran --su primer boton quedaba apagado y el
+         medico leia una promesa muerta--; hoy los dice, asi que taparle la pantalla ya no es el
+         precio de no mentirle. Con ella se fue _clnkNotaPoner, su unico llamador, y por eso (A2)
+         a (A5) pasan a medir que la nota NO esta.
+         /!\ Lo que NO se retiro es el nodo ni sus dos duenos: _clnkNotaEscribir lo repone
+         clnkRender y _clnkNotaBorrar lo llama clnkRevisarImagenes al entrar el cartel. Eso es
+         lo que (A5) y (B1) miden ahora. */
+      ex.push(['(A1) con cero nuevas el cartel SI se abre: el medico tiene que enterarse de que el ecografo mando algo',
+        cartelAbierto() === true, 'abierto=' + cartelAbierto()]);
       const nA = nota();
-      ex.push(['(A2) la nota del panel dice cuantas llegaron, de que equipo y que ninguna es nueva',
-        nA.indexOf('Llegaron 4') > -1 && nA.indexOf('Vinno') > -1 && nA.indexOf('ninguna nueva') > -1, nA]);
-      ex.push(['(A3) y dice DONDE estaban, con el mismo texto que usa el cartel',
-        nA.indexOf('ya las ten') > -1, nA]);
-      ex.push(['(A4) y lleva la hora, para que la nota envejezca',
-        nA.indexOf('a las ') > -1 || nA.indexOf('ayer') > -1, nA]);
-      ex.push(['(A5) el renglon se VE', notaSeVe() === true, 'display=' + (nodo() ? nodo().style.display : 'sin nodo')]);
+      /* El cuerpo y la segunda linea del cartel, por el DOM: este caso no tiene los ayudantes de
+         TC-1189, y copiarlos de ahi seria una segunda derivacion. */
+      const cuerpoTxt = () => { const x = document.getElementById('clnkav-txt');
+        return x ? String(x.textContent || '') : '(sin nodo)'; };
+      const subTxt = () => { const x = document.getElementById('clnkav-cuerpo');
+        return x ? String(x.textContent || '') : '(sin nodo)'; };
+      const cA = cuerpoTxt();
+      ex.push(['(A2) y lo dice EN EL CARTEL: cuantas llegaron, que ninguna es nueva y donde estaban',
+        cA.indexOf('4 im') > -1 && cA.indexOf('0 nuevas') > -1 && cA.indexOf('ya las ten') > -1, cA]);
+      ex.push(['(A3) la nota del panel NO queda puesta: lo que diria ya lo esta diciendo el cartel',
+        nA === '', nA]);
+      ex.push(['(A4) y el cuerpo del cartel lleva el equipo y la hora, que es lo que la nota decia',
+        String(subTxt()).indexOf('Vinno') > -1 &&
+        (String(subTxt()).indexOf('a las ') > -1 || String(subTxt()).indexOf('ayer') > -1), subTxt()]);
+      ex.push(['(A5) el renglon del panel NO se ve', notaSeVe() === false, 'display=' + (nodo() ? nodo().style.display : 'sin nodo')]);
       ex.push(['(A6) NO levanta la burbuja: no hay ninguna decision esperando', burbujaSeVe() === false, '']);
       ex.push(['(A7) y NO escribe ningun toast', toasts.length === 0, JSON.stringify(toasts)]);
-      ex.push(['(A8) y el grupo NO queda colgado: con _clnkAvisoGrupo puesto y el cartel cerrado, el proximo sondeo creeria que hay un aviso que ACTUALIZAR y el medico no veria ningun aviso nuevo en toda la sesion',
-        window._clnkAvisoGrupo === null, 'grupo=' + (window._clnkAvisoGrupo ? 'puesto' : 'null')]);
+      /* /!\ (A8) SE DIO VUELTA, y el invariante del lote 35 sigue entero mirado al derecho: el riesgo
+         era un grupo PUESTO con el cartel CERRADO, porque el sondeo siguiente creeria que hay un
+         aviso que ACTUALIZAR. Con el cartel ABIERTO el grupo tiene que estar puesto, que es
+         justamente lo que permite engordar los numeros en el mismo cartel. */
+      ex.push(['(A8) y el grupo QUEDA puesto, que es lo que permite ACTUALIZAR los numeros en este mismo cartel',
+        window._clnkAvisoGrupo !== null && (_clnkAvisoGrupo.ids || []).length === 4,
+        'grupo=' + (window._clnkAvisoGrupo ? _clnkAvisoGrupo.ids.join(',') : 'null')]);
       ex.push(['(A9) y las cuatro quedan marcadas como avisadas, para que el turno siguiente no vuelva a entrar cada cuatro segundos',
         !!(window._clnkAvisadas && _clnkAvisadas.img_l35a1 && _clnkAvisadas.img_l35a4), '']);
 
-      /* ====== (B) ES UN ESTADO Y NO UNA ESCRITURA ======================================= */
-      try { const n = nodo(); if (n) { n.textContent = ''; n.style.display = 'none'; } } catch (e) {}
+      /* ====== (B) EL REPINTADO DEL PANEL NO INVENTA LA NOTA =============================
+         /!\ EL ESPEJO DE LO QUE EL LOTE 35 MEDIA: entonces el repintado tenia que REPONER la nota,
+         porque el reparto corre con Configuracion cerrada. Hoy el dueno que la ponia se retiro, asi
+         que lo que hay que probar es lo contrario: que clnkRender no la resucite de un estado que
+         quedo de antes. El nodo y _clnkNotaEscribir siguen, y esto es lo que fija que sin nota
+         puesta ese dueno deje el renglon vacio. */
       try { _clnkVmsgLimpiar(); } catch (e) {}
       try { clnkRender(); } catch (e) {}
       await esp(220);
-      ex.push(['(B1) el repintado del panel la REPONE: el reparto corre con Configuracion cerrada, asi que escribirla una sola vez no alcanza -el medico no la esta mirando-',
-        nota().indexOf('ninguna nueva') > -1 && notaSeVe() === true, nota()]);
+      ex.push(['(B1) el repintado del panel NO inventa la nota: su dueno se retiro con la supresion',
+        nota() === '' && notaSeVe() === false, nota()]);
 
       /* ====== (C CONTROL NEGATIVO) CON UNA SOLA NUEVA, EL CARTEL SI SALE ================ */
       sembrar({ img_l35b1:{ d:'guardado', t:T }, img_l35b2:{ d:'guardado', t:T },
@@ -183388,8 +183457,14 @@ caso('TC-1186', 'Lote 35 (b): el renglon de que «las repetidas se descartan» s
       ex.push(['DENOMINADOR: el cartel de las tres opciones se abrio', cartelAbierto() === true,
         'abierto=' + cartelAbierto()]);
       const r1 = b1() ? String(b1().textContent || '') : '(no hay)';
-      ex.push(['DENOMINADOR: el primer boton dice (0) y esta APAGADO, que es la condicion entera',
-        r1.indexOf('(0)') > -1 && !!b1() && b1().disabled === true, r1 + ' disabled=' + (b1() ? b1().disabled : '?')]);
+      /* /!\ EL DENOMINADOR CAMBIO EN EL LOTE 39, no la regla. La condicion del lote 35 era, y sigue
+         siendo, nN en cero --if (ok && nR && nN)--; lo que cambio es como se ve: entonces el
+         primer boton existia apagado con su (0), y desde el 13/12 NO SE DIBUJA («no apagado: que
+         no exista»). Asi que «el boton esta apagado» pasa a ser «el boton no esta», y lo que el
+         caso mide --que el renglon de que las repetidas se descartan NO salga-- es exactamente lo
+         mismo: una promesa sobre un gesto que el medico no puede hacer. */
+      ex.push(['DENOMINADOR: con cero nuevas el boton de «solo las nuevas» NO EXISTE, que es la condicion entera',
+        r1.indexOf('las nuevas') < 0 && r1.indexOf('Agregar igual') > -1, r1]);
       const cA = cuerpo();
       ex.push(['(A1) el renglon de que las repetidas se descartan NO esta: con el boton apagado es una promesa sobre un gesto que el medico no puede hacer',
         cA.indexOf('se descarta') < 0, cA]);
@@ -183680,11 +183755,21 @@ caso('TC-1188', 'Lote 35 (d pieza 1): al liberarse el bloqueante el cartel ENTRA
       limpiar();
       await ctl({ reset:true, equipos:[EQ], imagenes:[im('img_l35h1',0), im('img_l35h2',9000)] });
       await esp(260);
-      try { clnkBurbuja(2, true); } catch (e) {}
-      await esp(160);
-      ex.push(['DENOMINADOR del control: hay una burbuja SIN marca de pospuesta y ningun bloqueante',
+      /* /!\ EL CONTROL USA EL **GESTO REAL** DESDE EL LOTE 39, y antes se armaba con
+         clnkBurbuja(2, true) a mano. Hoy eso ya no monta la escena: lo que garantiza que el cartel
+         no vuelva solo son la MARCA del medico y la BANDEJA --los ids que cerro sin decidir se le
+         restan al grupo del camino automatico--, y una burbuja pintada a mano no deja ninguna de
+         las dos. Con el gesto real, este control mide el mismo invariante y lo mide MEJOR: pasa por
+         donde pasa el medico. */
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(800);
+      ex.push(['DENOMINADOR del control: el cartel se abrio con las dos', cartelAbierto() === true,
+        'abierto=' + cartelAbierto()]);
+      try { clnkAvisoCerrar(true); } catch (e) {}
+      await esp(320);
+      ex.push(['DENOMINADOR del control: la equis lo cerro y dejo la burbuja, SIN marca de pospuesta y sin ningun bloqueante',
         burSeVe() === true && !!window._clnkBur && !_clnkBur.pospuesta && clnkAvisoHayOtraPregunta() === '',
-        'pospuesta=' + (window._clnkBur ? String(_clnkBur.pospuesta) : 'sin estado')]);
+        'burbuja=' + burSeVe() + ' pospuesta=' + (window._clnkBur ? String(_clnkBur.pospuesta) : 'sin estado')]);
       try { await window._clnkSondear(true); } catch (e) {}
       await esp(700);
       ex.push(['(B1 CONTROL) con la burbuja del medico el cartel NO vuelve solo',
@@ -183747,7 +183832,7 @@ caso('TC-1188', 'Lote 35 (d pieza 1): al liberarse el bloqueante el cartel ENTRA
   })();
 `);
 
-caso('TC-1189', 'Lote 36: la EXCEPCION POR DESTINO -decision del medico, salida 1 de L35-k-: con cero nuevas el cartel NO se abre, SALVO que alguna repetida venga de «descartada», que es la unica de las cuatro en la que queda algo que decidir -los tres botones de destino viven dentro del cartel, asi que suprimirlo PERDIA la capacidad de tomarlas-; con un guardado, con la bandeja o con dos destinos que no sean descartada, sigue suprimido', `
+caso('TC-1189', 'Lote 39 (absorbe la excepcion del lote 36): con cero nuevas el cartel se abre para los CUATRO destinos y no solo para «descartada» -la capacidad de tomarlas, que la supresion hacia perder, esta para todos-, el primero es «Agregar igual (N)» y esta VIVO, no queda nota en el panel, y lo que distingue a «descartada» es el TEXTO y no si el cartel abre', `
   return (async () => {
     const ex = [];
     const esp = ms => new Promise(r => setTimeout(r, ms));
@@ -183828,11 +183913,16 @@ caso('TC-1189', 'Lote 36: la EXCEPCION POR DESTINO -decision del medico, salida 
       const tA = cuerpoTxt();
       ex.push(['(A2) y el texto dice que ninguna es nueva y de donde vienen, con el mismo texto que el panel',
         tA.indexOf('0 nuevas') > -1 && tA.indexOf('ya las hab') > -1, tA]);
-      ex.push(['(A3) el primer boton sigue APAGADO, porque sigue sin haber ninguna nueva',
-        botApagado('b1') === true && botTxt('b1').indexOf('(0)') > -1, botTxt('b1')]);
-      ex.push(['(A4) y «Agregar todas igual» esta VIVO: es la puerta para tomarlas, y es la capacidad que la supresion hacia perder',
-        bot('b2') !== null && botApagado('b2') === false && botTxt('b2').indexOf('todas igual') > -1,
-        botTxt('b2')]);
+      /* /!\ (A3) Y (A4) SE INVIRTIERON EN EL LOTE 39, por la decision del medico del 13/12: con cero
+         nuevas el boton de «solo las nuevas» NO SE DIBUJA, asi que el primero es el de agregar y
+         tiene que estar VIVO. La capacidad que esta mitad del caso protege --que haya una puerta
+         para tomarlas-- es la MISMA; lo que cambio es cual boton la ofrece. */
+      ex.push(['(A3) el boton de «solo las nuevas» NO EXISTE: no apagado, no esta',
+        ['b1','b2','b3','b4','b5'].map(botTxt).join(' | ').indexOf('las nuevas') < 0,
+        ['b1','b2','b3','b4','b5'].map(botTxt).filter(x => x.length > 0).join(' | ')]);
+      ex.push(['(A4) y el primero es «Agregar igual (4)» y esta VIVO: es la puerta para tomarlas, y es la capacidad que la supresion hacia perder',
+        bot('b1') !== null && botApagado('b1') === false && botTxt('b1').indexOf('Agregar igual (4)') > -1,
+        botTxt('b1')]);
       ex.push(['(A5) la nota del panel NO queda puesta: lo que diria ya lo esta diciendo el cartel',
         nota() === '' && notaSeVe() === false, nota()]);
       ex.push(['(A6) y el grupo queda PUESTO, que es lo que permite ACTUALIZAR los numeros en el mismo cartel',
@@ -183853,10 +183943,21 @@ caso('TC-1189', 'Lote 36: la EXCEPCION POR DESTINO -decision del medico, salida 
         'nuevas=' + rB.idsNuevos.length + ' donde=' + JSON.stringify(rB.repesDonde)]);
       try { await window._clnkSondear(true); } catch (e) {}
       await esp(900);
-      ex.push(['(B1 CONTROL) con las cuatro en un estudio guardado el cartel NO se abre: la supresion del lote 35 sigue en pie',
-        cartelAbierto() === false, 'abierto=' + cartelAbierto()]);
-      ex.push(['(B2 CONTROL) y lo que llego se dice en la nota del panel, como el lote 35 lo dejo',
-        nota().indexOf('ninguna nueva') > -1 && notaSeVe() === true, nota()]);
+      /* /!\ ESTE CONTROL SE DIO VUELTA EN EL LOTE 39, y es el centro de la tanda: la excepcion por
+         destino queda **absorbida** y no revertida. Su razon era que los botones para tomar una
+         repetida viven DENTRO del cartel, asi que suprimirlo perdia la capacidad; con el cartel
+         abriendose siempre (punto 1 del 13/12) esa capacidad esta para los CUATRO destinos, que es
+         MAS de lo que la excepcion daba. Lo que sigue distinguiendo a «descartada» es el TEXTO
+         --«ya las habias descartado» y «el ecografo las volvio a mandar»--, que es lo que (A2)
+         mide, y no si el cartel se abre. */
+      ex.push(['(B1) con las cuatro en un estudio GUARDADO el cartel TAMBIEN se abre: la capacidad es para los cuatro destinos',
+        cartelAbierto() === true, 'abierto=' + cartelAbierto()]);
+      const tB = cuerpoTxt();
+      ex.push(['(B2) y su texto dice el destino que les toca, no el de las descartadas',
+        tB.indexOf('0 nuevas') > -1 && tB.indexOf('estudio guardado') > -1 &&
+        tB.indexOf('descartado') < 0, tB]);
+      ex.push(['(B3) y NO queda nota en el panel: lo que diria ya lo esta diciendo el cartel',
+        nota() === '' && notaSeVe() === false, nota()]);
 
       /* ====== (C) ALCANZA CON UNA: EL ENVIO MEZCLADO ==================================== */
       sembrar({ img_l36c1:{ d:'guardado', t:T }, img_l36c2:{ d:'guardado', t:T },
@@ -183873,9 +183974,12 @@ caso('TC-1189', 'Lote 36: la EXCEPCION POR DESTINO -decision del medico, salida 
       ex.push(['(C1) con UNA sola descartada entre tres, el cartel SI se abre: lo contrario dejaria esa decision escondida detras de las otras dos',
         cartelAbierto() === true, 'abierto=' + cartelAbierto()]);
 
-      /* ====== (D CONTROL NEGATIVO) DOS DESTINOS NO SON LA CONDICION =====================
-         Prueba que lo que abre el cartel es la clave «descartada» y no «el envio viene de mas
-         de un lugar»: con un guardado y la bandeja, tambien dos destinos, sigue suprimido. */
+      /* ====== (D) DOS DESTINOS QUE NO SON «descartada»: TAMBIEN ABREN, Y LO ENUMERAN ======
+         /!\ EN EL LOTE 36 ESTE ERA UN CONTROL NEGATIVO --probaba que la condicion era la clave
+         «descartada» y no «dos destinos»-- y en el lote 39 pasa a medir otra cosa: que el cartel
+         abre igual y que el TEXTO de dos destinos enumera el LUGAR de cada uno. Esa frase estaba
+         ROTA hasta este lote: salia como «ya las tenias: 1 tenias en un estudio y 1 estaban en
+         Imagenes sin estudio», porque se armaba recortando la frase con una expresion regular. */
       sembrar({ img_l36d1:{ d:'guardado', t:T }, img_l36d2:{ d:'guardado', t:T },
                 img_l36d3:{ d:'bandeja', t:T } });
       await ctl({ reset:true, equipos:[EQ], imagenes:[im('img_l36d1',0), im('img_l36d2',7000),
@@ -183887,8 +183991,12 @@ caso('TC-1189', 'Lote 36: la EXCEPCION POR DESTINO -decision del medico, salida 
         'nuevas=' + rD.idsNuevos.length + ' donde=' + JSON.stringify(rD.repesDonde)]);
       try { await window._clnkSondear(true); } catch (e) {}
       await esp(900);
-      ex.push(['(D1 CONTROL) con un guardado y la bandeja el cartel NO se abre: la condicion es la clave «descartada» y no «dos destinos»',
-        cartelAbierto() === false, 'abierto=' + cartelAbierto()]);
+      ex.push(['(D1) con un guardado y la bandeja el cartel TAMBIEN se abre',
+        cartelAbierto() === true, 'abierto=' + cartelAbierto()]);
+      const tD = cuerpoTxt();
+      ex.push(['(D2) y el texto de DOS destinos enumera el lugar de cada uno, sin dejar un verbo suelto',
+        tD.indexOf('ya estaban:') > -1 && tD.indexOf('en un estudio guardado') > -1 &&
+        tD.indexOf('sin estudio') > -1 && tD.indexOf('1 ten') < 0, tD]);
       return { extra: ex };
     } catch (e) {
       ex.push(['sin excepciones', false, String((e && e.message) || e)]);
