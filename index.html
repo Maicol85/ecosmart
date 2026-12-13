@@ -154137,7 +154137,8 @@ function _cineSoltarAlAbrir(loops, puerta) {
      («cerrar el visor CONSERVA la sesion»), tres de ellos con un TypeError sobre la sesion que
      acababa de borrar.
      Lo que el medico nombro es la TABLA —«aparecio SIVd 9,1 mm sin dibujo y sin escala»— y eso
-     son los dos cajones, que es lo que se vacia aca abajo. Las sesiones tienen ya su propio
+     son los dos cajones, que es lo que se vaciaba aca abajo HASTA EL LOTE 38: su decision del
+     12/12 lo retiro, y el motivo esta escrito abajo. Las sesiones tienen ya su propio
      mecanismo correcto: `medCambioDeImagen` suelta el trazado sin confirmar, esconde lo
      confirmado y levanta `avisoImagen`, que es el aviso que le dice al medico que lo que hay es
      de otra imagen. Declarado en P13-c.
@@ -154145,24 +154146,27 @@ function _cineSoltarAlAbrir(loops, puerta) {
      observador llama a `medCambioDeImagen`, que ya borra lineas, areas, velocidades, tiempos,
      VTI, el almacen por cuadro y las dos calibraciones. Repetirlo aca seria un segundo dueño de
      la misma limpieza. */
-  /* ══ LOS DOS CAJONES SE VACIAN SOLO EN LAS TRES PUERTAS QUE LA ORDEN NOMBRA ════════════════
-     La orden dice «al abrir un video nuevo (Vista previa, biblioteca, imagenes guardadas)», y
-     esas tres son las puertas en que el medico elige UN archivo a mano. La IMPORTACION del
-     pendrive —`dcmImgImportar`, que abre el visor con un lote entero— no esta en la lista, y ahi
-     la acumulacion es la conducta declarada y clinicamente necesaria: el VTI del TSVI y el de la
-     valvula aortica se miden en planos distintos, o sea en imagenes distintas del mismo lote, y
-     de eso sale la AVA por continuidad.
-     ⚠️ ESTO ES UNA DECISION MIA SOBRE EL ALCANCE Y QUEDA DECLARADA EN P13-b, con lo que costaria
-     cada lado: vaciar tambien en la importacion pone en rojo a TC-249, TC-251 y TC-256, que son
-     los tres casos que fijan esa acumulacion, y le saca al medico la continuidad entre dos
-     imagenes del mismo estudio. No vaciar en las tres puertas es el defecto que reporto.
-     Se usan los dueños del boton «Limpiar» y no una asignacion a mano: ellos deciden que se
-     borra y que se conserva —la estructura abierta— y repintan las dos tablas. Guarda `typeof`
-     porque viven en otros bloques `<script>`. */
-  if (puerta === 'bib') {
-    try { if (typeof _dopLimpiar === 'function') _dopLimpiar(); } catch (e) {}
-    try { if (typeof _d2Limpiar === 'function') _d2Limpiar(); } catch (e) {}
-  }
+  /* ══ LOTE 38 · L37-e · LOS DOS CAJONES **NO** SE VACIAN POR NINGUNA PUERTA ═══════════════════
+     DECISION DEL MEDICO DEL 12/12, que revierte el alcance de P13-b con todas las letras: «que
+     gane A3 sobre P13-b. Hace que abrir UN archivo desde la vista previa, la biblioteca o
+     «Imagenes guardadas» conserve los dos cajones de medidas. Las calibraciones siguen sin
+     viajar».
+     Hasta este lote habia aca un `if (puerta === 'bib')` que llamaba a `_dopLimpiar` y a
+     `_d2Limpiar`, o sea que elegir UN archivo a mano vaciaba las dos tablas enteras. El lote 13
+     lo puso porque el medico reporto «aparecio SIVd 9,1 mm sin dibujo y sin escala»; el lote 37
+     (A3) hizo que el valor de una medida viva a nivel de ESTUDIO y no de imagen, con lo que ese
+     «numero sin dibujo» dejo de ser un defecto: es exactamente lo que la regla nueva promete, y
+     el valor se borra SOLO al abrir un estudio nuevo —`cineSoltarTodo`—.
+     /!\ LAS CALIBRACIONES SIGUEN SIN VIAJAR, Y NO HUBO QUE HACER NADA PARA ESO: las suelta
+     `medCambioDeImagen`, que el observador de `#cine-cual` dispara al cargar el loop nuevo, junto
+     con lineas, areas DIBUJADAS, velocidades, tiempos, VTI y el almacen por cuadro. Esta funcion
+     nunca las toco, asi que el criterio del lote 37 —una escala es de su imagen, y reusarla da «un
+     numero plausible y equivocado, sin ningun sintoma»— queda intacto por construccion.
+     /!\ Y `puerta` QUEDA EN LA FIRMA AUNQUE YA NO DECIDA NADA ACA, a proposito: es la marca de por
+     donde entro el archivo, la pasan diez llamadores de este archivo y una veintena de casos, y un
+     argumento que los llamadores siguen mandando a una firma que no lo declara se lee peor que un
+     parametro declarado y sin uso. Lo que la funcion sigue haciendo es lo de arriba: salir temprano
+     si es el MISMO cineloop, y cerrar la vista B. */
 }
 window._cineSoltarAlAbrir = _cineSoltarAlAbrir;
 
@@ -195485,8 +195489,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261212-2207';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797124054681;                 /* eco-build-ms */
+const ECO_BUILD    = '20261212-2350';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797130256405;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -195572,7 +195576,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261212-2207</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261212-2350</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
