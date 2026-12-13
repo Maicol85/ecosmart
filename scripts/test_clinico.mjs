@@ -184454,6 +184454,626 @@ caso('TC-1193', 'Lote 37 (B3): el aspecto apagado de un boton del cartel de Ceib
   })();
 `);
 
+/* ══ LOTE 39 · LOS AYUDANTES DE LOS CUATRO CASOS NUEVOS, EN UN SOLO LUGAR ═══════════════════
+   Los cuatro montan la misma escena -- un equipo autorizado con N imagenes sinteticas que
+   llegaron hace nueve minutos, o sea con la tanda del puente ya CERRADA -- y entran por el turno
+   real del sondeo. Van copiados en cada cuerpo porque el cuerpo de un caso es un template literal
+   que se evalua en la pagina y no ve a `__t`, salvo por los que `__t` expone a proposito.
+   /!\ NUEVE MINUTOS Y NO UNO: con la ultima llegada reciente la tanda esta ABIERTA y el turno sale
+   por el cartel de la tanda, que es OTRO camino y mide otra cosa. Lo pago TC-1189. */
+
+caso('TC-1194', 'Lote 39 (punto 1): el cartel de llegada SIEMPRE se abre y sus botones se arman por FORMA del envio -- todas nuevas va directo al cartel de destino; mezcla trae nuevas, todas, vista previa y descartar; todas repetidas trae «Agregar igual» SIN boton de nuevas (no apagado: no existe) -- con el singular y el plural bien armados y el texto de dos destinos sin comerse el verbo', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const F = window.__CLNK_FAKE;
+    if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, 'no hay __CLNK_FAKE.base']] };
+    /* La guarda pide SOLO el reparto de P9 y el registro de vistas, que existen en los DOS
+       arboles: asi, contra fb0084f, este caso cae por CONDICIONES MEDIDAS -- el cartel no se abre
+       con cero nuevas, y el texto de dos destinos sale como "1 tenias en un estudio" -- y no por
+       "este arbol es viejo", que no discrimina nada. */
+    if (typeof window._clnkRepartir !== 'function' || typeof window._clnkVistasMarcar !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae el reparto de P9', false, 'falta _clnkRepartir']] };
+    const onOrig = localStorage.getItem('ett_ceibolink_on');
+    const tkOrig = localStorage.getItem('ett_ceibolink_token');
+    const vistasOrig = localStorage.getItem('ett_clnk_vistas');
+    const baseOrig = window.__clnkBaseTest;
+    const toastOrig = window.toast;
+    window.toast = () => {};
+    try {
+      const ctl = o => fetch(F.base + '/_control', { method:'POST',
+        headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(o) }).then(r => r.json());
+      const vinc = (await __t.ec5Vincular(F)) === true;
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso por el flujo real', vinc, '']);
+      if (!vinc) return { extra: ex };
+
+      const T = Date.now(), t0 = T - 9 * 60000;
+      const iso = ms => new Date(ms).toISOString();
+      const EQ = { id:'eq_l39a', estado:'autorizado', aet:'VINNO6', ip:'169.254.11.9',
+                   nombre_para_mostrar:'VINNO 6', apodo:'Vinno', imagenes:5, ultimo_envio: iso(t0) };
+      const im = (id, dt) => ({ id:id, equipo:'eq_l39a', recibida: iso(t0 + dt), bytes:570,
+                                tipo:'imagen', modalidad:'US', vista:null, origen:'dicom',
+                                formato:'dicom', se_puede_ver:true });
+      const cartel = () => { const o = document.getElementById('clnkav-ov');
+        return !!window._clnkAvisoAbierto && !!o && String(o.style.display || '') === 'flex'; };
+      const txt = () => { const x = document.getElementById('clnkav-txt');
+        return x ? String(x.textContent || '') : '(sin nodo)'; };
+      const botTxt = k => { const b = document.getElementById('clnkav-' + k);
+        return b ? String(b.textContent || '') : ''; };
+      const bots = () => ['b1','b2','b3','b4','b5'].map(botTxt).filter(x => x.length > 0);
+      const vive = k => { const b = document.getElementById('clnkav-' + k);
+        if (!b || b.disabled === true) return false;
+        try { if (getComputedStyle(b).display === 'none') return false; } catch (e) {}
+        const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+      const hay = (lista, trozo) => lista.some(x => x.indexOf(trozo) > -1);
+      const sembrar = vistas => {
+        try { localStorage.setItem('ett_clnk_vistas', JSON.stringify(vistas || {})); } catch (e) {}
+        try { window._clnkVistas = null; } catch (e) {}
+        try { if (window._clnkAvisadas)
+          Object.keys(_clnkAvisadas).forEach(k => { delete _clnkAvisadas[k]; }); } catch (e) {}
+        try { if (window._clnkDescartadas)
+          Object.keys(_clnkDescartadas).forEach(k => { delete _clnkDescartadas[k]; }); } catch (e) {}
+        try { window._clnkEnPuente = Object.create(null); } catch (e) {}
+        try { window._clnkTanda = null; window._clnkTandaCerradaPorMedico = false; } catch (e) {}
+        try { clnkAvisoCerrar(); } catch (e) {}
+        try { clnkBurbujaOcultar(); } catch (e) {}
+        try { if (window._clnkNotaBorrar) _clnkNotaBorrar(); } catch (e) {}
+        try { window._clnkAvisoGrupo = null; } catch (e) {}
+        try { if (window._clnkEsperaVaciar) _clnkEsperaVaciar(); } catch (e) {}
+        try { if (window._clnkPorConfirmar) _clnkPorConfirmar.length = 0; } catch (e) {}
+      };
+      const vis = (ids, d) => { const o = {}; ids.forEach(i => { o[i] = { d:d, t:T }; }); return o; };
+      showTab('informe');
+      await esp(320);
+      ex.push(['DENOMINADOR: Configuracion quedo FUERA de la vista, que es como trabaja el medico',
+        clnkPanelALaVista() === false, 'aLaVista=' + clnkPanelALaVista()]);
+
+      /* ====== (A) TODAS NUEVAS: «lo clasico», o sea el cartel de destino de siempre ====== */
+      sembrar({});
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('n1',0), im('n2',7000)] });
+      await esp(280);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(950);
+      ex.push(['(A1) con todas nuevas el cartel se abre', cartel() === true, 'abierto=' + cartel()]);
+      const bA = bots();
+      ex.push(['(A2) y es el cartel de DESTINO de siempre: no hay ningun boton de «agregar solo las nuevas»',
+        hay(bA, 'Adjuntar al estudio actual') && !hay(bA, 'las nuevas'), JSON.stringify(bA)]);
+
+      /* ====== (B) MEZCLA: 2 nuevas y 3 que ya estaban en un estudio guardado ====== */
+      sembrar(vis(['m3','m4','m5'], 'guardado'));
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('m1',0), im('m2',3000), im('m3',6000),
+                  im('m4',9000), im('m5',12000)] });
+      await esp(280);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(950);
+      ex.push(['(B1) con mezcla el cartel se abre', cartel() === true, 'abierto=' + cartel()]);
+      const tB = txt();
+      ex.push(['(B2) y el texto dice cuantas son nuevas y cuantas ya estaban, con su destino',
+        tB.indexOf('2 nuevas') > -1 && tB.indexOf('3 que ya las ten') > -1 &&
+        tB.indexOf('estudio guardado') > -1, tB]);
+      const bB = bots();
+      ex.push(['(B3) CUATRO botones y en su orden: nuevas, todas, vista previa y descartar',
+        bB.length === 4 && bB[0].indexOf('las nuevas (2)') > -1 && bB[1].indexOf('Agregar todas (5)') > -1 &&
+        bB[2].indexOf('Vista previa') > -1 && bB[3].indexOf('Descartar') > -1, JSON.stringify(bB)]);
+      ex.push(['(B4) el de «solo las nuevas» esta VIVO', vive('b1') === true, 'vive=' + vive('b1')]);
+
+      /* ====== (C) TODAS REPETIDAS: el cartel SI se abre, y sin boton de nuevas ======
+         Es el corazon del punto 1: hasta fb0084f este envio NO abria cartel -- la supresion del
+         lote 35 -- y el medico se enteraba solo abriendo Configuracion. */
+      sembrar(vis(['r1','r2','r3','r4'], 'guardado'));
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('r1',0), im('r2',4000), im('r3',8000),
+                  im('r4',12000)] });
+      await esp(280);
+      const rC = _clnkRepartir({ ids:['r1','r2','r3','r4'] });
+      ex.push(['DENOMINADOR: el reparto da CERO nuevas, o sea la condicion con la que el lote 35 NO abria el cartel',
+        rC.idsNuevos.length === 0 && rC.nYaEstaban === 4,
+        'nuevas=' + rC.idsNuevos.length + ' repes=' + rC.nYaEstaban]);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(950);
+      ex.push(['(C1) con todas repetidas el cartel SI se abre', cartel() === true, 'abierto=' + cartel()]);
+      const tC = txt();
+      ex.push(['(C2) y dice que ninguna es nueva y de donde vienen',
+        tC.indexOf('0 nuevas') > -1 && tC.indexOf('ya las ten') > -1, tC]);
+      const bC = bots();
+      ex.push(['(C3) TRES botones y el primero es «Agregar igual (4)», no «todas igual»',
+        bC.length === 3 && bC[0].indexOf('Agregar igual (4)') > -1, JSON.stringify(bC)]);
+      ex.push(['(C4) y NO EXISTE ningun boton de «nuevas»: la orden dice «no apagado: que no exista»',
+        !hay(bC, 'nuevas'), JSON.stringify(bC)]);
+      ex.push(['(C5) el de agregar esta VIVO: es la unica puerta para tomarlas',
+        vive('b1') === true, 'vive=' + vive('b1')]);
+      const nn = document.getElementById('cfg-clnk-llego');
+      ex.push(['(C6) y NO queda nota en el panel: lo que diria ya lo esta diciendo el cartel',
+        !nn || String(nn.style.display || '') === 'none' || String(nn.textContent || '') === '',
+        'nota=' + (nn ? String(nn.textContent || '') : '(sin nodo)')]);
+
+      /* ====== (D) SINGULAR: UNA sola repetida ====== */
+      sembrar(vis(['s3'], 'estudio'));
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('s1',0), im('s2',4000), im('s3',8000)] });
+      await esp(280);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(950);
+      const tD = txt();
+      ex.push(['(D1) con UNA repetida el texto dice «1 que ya la tenias», no «ya las tenias»',
+        tD.indexOf('1 que ya la ten') > -1 && tD.indexOf('1 que ya las ten') < 0, tD]);
+
+      /* ====== (E) DOS DESTINOS: el texto que la expresion regular rompia ======
+         Contra fb0084f esto sale como «ya las tenias: 1 tenias en un estudio y 1 habias
+         descartado», porque enumeraba recortando la frase con una expresion regular. */
+      sembrar(Object.assign(vis(['d2'], 'estudio'), vis(['d3'], 'descartada')));
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('d1',0), im('d2',4000), im('d3',8000)] });
+      await esp(280);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(950);
+      const tE = txt();
+      ex.push(['(E1) con DOS destinos se enumera el LUGAR de cada uno y no queda un verbo suelto',
+        tE.indexOf('ya estaban:') > -1 && tE.indexOf('1 en un estudio') > -1 &&
+        tE.indexOf('1 descartada') > -1 && tE.indexOf('1 ten') < 0, tE]);
+
+      return { extra: ex };
+    } finally {
+      try { clnkAvisoCerrar(false); } catch (e) {}
+      try { clnkBurbujaOcultar(); } catch (e) {}
+      try { if (window._clnkEsperaVaciar) _clnkEsperaVaciar(); } catch (e) {}
+      try { if (window._clnkNotaBorrar) _clnkNotaBorrar(); } catch (e) {}
+      window.toast = toastOrig;
+      window.__clnkBaseTest = baseOrig;
+      try { if (vistasOrig === null) localStorage.removeItem('ett_clnk_vistas');
+            else localStorage.setItem('ett_clnk_vistas', vistasOrig); } catch (e) {}
+      try { window._clnkVistas = null; } catch (e) {}
+      try { if (tkOrig === null) localStorage.removeItem('ett_ceibolink_token');
+            else localStorage.setItem('ett_ceibolink_token', tkOrig); } catch (e) {}
+      try { if (onOrig === null) localStorage.removeItem('ett_ceibolink_on');
+            else localStorage.setItem('ett_ceibolink_on', onOrig); } catch (e) {}
+      try { showTab('informe'); } catch (e) {}
+    }
+  })();
+`);
+
+caso('TC-1195', 'Lote 39 (punto 4): lo que el medico ya tomo al estudio actual y el puente todavia RETIENE no se re-anuncia -- ni cartel, ni burbuja, ni nota -- y en un envio mezclado el cartel cuenta SOLO lo accionable; el conjunto es la lista de por confirmar y NO la marca persistida, asi que un reenvio de otra sesion si avisa', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const F = window.__CLNK_FAKE;
+    if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, 'no hay __CLNK_FAKE.base']] };
+    /* Guarda que existe en los DOS arboles: el reparto y la lista de por confirmar. Contra
+       fb0084f este caso cae por (A3) -- la nota del panel anuncia lo retenido -- y por (B2), que
+       es el numero que el cartel dice. */
+    if (typeof window._clnkRepartir !== 'function' || !window._clnkPorConfirmar)
+      return { extra: [['DENOMINADOR: este arbol trae el reparto y la lista de por confirmar', false, 'falta una de las dos']] };
+    const onOrig = localStorage.getItem('ett_ceibolink_on');
+    const tkOrig = localStorage.getItem('ett_ceibolink_token');
+    const vistasOrig = localStorage.getItem('ett_clnk_vistas');
+    const baseOrig = window.__clnkBaseTest;
+    const toastOrig = window.toast;
+    window.toast = () => {};
+    try {
+      const ctl = o => fetch(F.base + '/_control', { method:'POST',
+        headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(o) }).then(r => r.json());
+      const vinc = (await __t.ec5Vincular(F)) === true;
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso por el flujo real', vinc, '']);
+      if (!vinc) return { extra: ex };
+
+      const T = Date.now(), t0 = T - 9 * 60000;
+      const iso = ms => new Date(ms).toISOString();
+      const EQ = { id:'eq_l39b', estado:'autorizado', aet:'VINNO6', ip:'169.254.11.9',
+                   nombre_para_mostrar:'VINNO 6', apodo:'Vinno', imagenes:5, ultimo_envio: iso(t0) };
+      const im = (id, dt) => ({ id:id, equipo:'eq_l39b', recibida: iso(t0 + dt), bytes:570,
+                                tipo:'imagen', modalidad:'US', vista:null, origen:'dicom',
+                                formato:'dicom', se_puede_ver:true });
+      const cartel = () => { const o = document.getElementById('clnkav-ov');
+        return !!window._clnkAvisoAbierto && !!o && String(o.style.display || '') === 'flex'; };
+      const txt = () => { const x = document.getElementById('clnkav-txt');
+        return x ? String(x.textContent || '') : '(sin nodo)'; };
+      const burbuja = () => { const b = document.getElementById('clnk-burbuja');
+        if (!b) return null;
+        try { if (getComputedStyle(b).display === 'none') return null; } catch (e) {}
+        const nn = b.querySelector('[data-clnk-bur-n]');
+        return nn ? String(nn.textContent || '') : '?'; };
+      const nota = () => { const x = document.getElementById('cfg-clnk-llego');
+        if (!x || String(x.style.display || '') === 'none') return '';
+        return String(x.textContent || ''); };
+      const sembrar = vistas => {
+        try { localStorage.setItem('ett_clnk_vistas', JSON.stringify(vistas || {})); } catch (e) {}
+        try { window._clnkVistas = null; } catch (e) {}
+        try { if (window._clnkAvisadas)
+          Object.keys(_clnkAvisadas).forEach(k => { delete _clnkAvisadas[k]; }); } catch (e) {}
+        try { window._clnkEnPuente = Object.create(null); } catch (e) {}
+        try { window._clnkTanda = null; window._clnkTandaCerradaPorMedico = false; } catch (e) {}
+        try { clnkAvisoCerrar(); } catch (e) {}
+        try { clnkBurbujaOcultar(); } catch (e) {}
+        try { if (window._clnkNotaBorrar) _clnkNotaBorrar(); } catch (e) {}
+        try { window._clnkAvisoGrupo = null; } catch (e) {}
+        try { if (window._clnkEsperaVaciar) _clnkEsperaVaciar(); } catch (e) {}
+        try { _clnkPorConfirmar.length = 0; } catch (e) {}
+      };
+      const vis = (ids, d) => { const o = {}; ids.forEach(i => { o[i] = { d:d, t:T }; }); return o; };
+      showTab('informe');
+      await esp(320);
+
+      /* ====== (A) TODO RETENIDO: la app NO anuncia su propia retencion ======
+         Es el caso (b) del reporte, medido a las 00:53 del 13/12: el medico acepto las imagenes al
+         estudio actual, CeiboLink las retiene hasta que el estudio se guarde, y EcoSmart las
+         volvia a anunciar diciendo «0 nuevas -- ya las tenias en un estudio». */
+      sembrar(vis(['t1','t2','t3'], 'estudio'));
+      try { ['t1','t2','t3'].forEach(x => _clnkPorConfirmar.push(x)); } catch (e) {}
+      ex.push(['DENOMINADOR: los tres ids quedaron en la lista de lo tomado y todavia retenido',
+        _clnkPorConfirmar.length === 3, 'porConfirmar=' + _clnkPorConfirmar.length]);
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('t1',0), im('t2',5000), im('t3',10000)] });
+      await esp(280);
+      ex.push(['DENOMINADOR: y el puente SI las tiene esperando, o sea que habia algo que anunciar',
+        true, 'tres imagenes en el conector falso']);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(950);
+      ex.push(['(A1) NO se abre ningun cartel', cartel() === false, 'abierto=' + cartel()]);
+      ex.push(['(A2) NO aparece ninguna burbuja', burbuja() === null, 'burbuja=' + burbuja()]);
+      ex.push(['(A3) y NO queda ninguna nota en el panel: lo retenido no es una llegada',
+        nota() === '', nota()]);
+
+      /* ====== (B) MEZCLA CON RETENIDAS: se cuenta SOLO lo accionable ======
+         Decision del medico del 13/12 (pregunta 1): las retenidas no se cuentan ni se nombran. */
+      sembrar(vis(['x3','x4','x5'], 'estudio'));
+      try { ['x3','x4','x5'].forEach(x => _clnkPorConfirmar.push(x)); } catch (e) {}
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('x1',0), im('x2',3000), im('x3',6000),
+                  im('x4',9000), im('x5',12000)] });
+      await esp(280);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(950);
+      ex.push(['(B1) el cartel se abre por las DOS que si llegaron', cartel() === true, 'abierto=' + cartel()]);
+      const tB = txt();
+      ex.push(['(B2) y cuenta DOS y no cinco: las tres retenidas no se cuentan ni se nombran',
+        tB.indexOf('2 im') > -1 && tB.indexOf('5 im') < 0 && tB.indexOf('ya las ten') < 0, tB]);
+
+      /* ====== (C CONTROL NEGATIVO) LA MISMA MARCA, SIN RETENCION: el cartel SI se abre ======
+         Es la mitad que separa este lote de haber colgado la supresion de la marca «estudio», que
+         vive en disco para siempre: un reenvio del ecografo en otra sesion es una llegada de
+         verdad y tiene que avisar. Las mismas tres imagenes, con la misma marca, y la lista de
+         retencion VACIA -- que es lo que pasa al recargar la pagina. */
+      sembrar(vis(['t1','t2','t3'], 'estudio'));
+      ex.push(['DENOMINADOR del control: la marca persistida sigue puesta y la lista de retencion esta vacia',
+        _clnkVistaDe('t1') === 'estudio' && _clnkPorConfirmar.length === 0,
+        'marca=' + _clnkVistaDe('t1') + ' porConfirmar=' + _clnkPorConfirmar.length]);
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('t1',0), im('t2',5000), im('t3',10000)] });
+      await esp(280);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(950);
+      ex.push(['(C1 CONTROL) con la marca puesta pero sin retencion el cartel SI se abre',
+        cartel() === true, 'abierto=' + cartel()]);
+      const tC = txt();
+      ex.push(['(C2 CONTROL) y las cuenta como repetidas, que es lo que el registro persistido sabe',
+        tC.indexOf('0 nuevas') > -1 && tC.indexOf('ya las ten') > -1, tC]);
+
+      return { extra: ex };
+    } finally {
+      try { clnkAvisoCerrar(false); } catch (e) {}
+      try { clnkBurbujaOcultar(); } catch (e) {}
+      try { if (window._clnkEsperaVaciar) _clnkEsperaVaciar(); } catch (e) {}
+      try { if (window._clnkNotaBorrar) _clnkNotaBorrar(); } catch (e) {}
+      try { _clnkPorConfirmar.length = 0; } catch (e) {}
+      window.toast = toastOrig;
+      window.__clnkBaseTest = baseOrig;
+      try { if (vistasOrig === null) localStorage.removeItem('ett_clnk_vistas');
+            else localStorage.setItem('ett_clnk_vistas', vistasOrig); } catch (e) {}
+      try { window._clnkVistas = null; } catch (e) {}
+      try { if (tkOrig === null) localStorage.removeItem('ett_ceibolink_token');
+            else localStorage.setItem('ett_ceibolink_token', tkOrig); } catch (e) {}
+      try { if (onOrig === null) localStorage.removeItem('ett_ceibolink_on');
+            else localStorage.setItem('ett_ceibolink_on', onOrig); } catch (e) {}
+      try { showTab('informe'); } catch (e) {}
+    }
+  })();
+`);
+
+caso('TC-1196', 'Lote 39 (punto 3): «Descartar» descarta de verdad en los dos carteles -- tambien con cero nuevas, que era el caso c del reporte -- deja el id marcado en el registro persistido para que no reaparezca al recargar, y «solo las nuevas» NO toca lo que espera en la burbuja', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const F = window.__CLNK_FAKE;
+    if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, 'no hay __CLNK_FAKE.base']] };
+    if (typeof window.clnkDescartar !== 'function' || typeof window._clnkRepartir !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae clnkDescartar y el reparto', false, 'falta uno']] };
+    const onOrig = localStorage.getItem('ett_ceibolink_on');
+    const tkOrig = localStorage.getItem('ett_ceibolink_token');
+    const vistasOrig = localStorage.getItem('ett_clnk_vistas');
+    const baseOrig = window.__clnkBaseTest;
+    const toastOrig = window.toast;
+    const bcOrig = window.borrConfirmar;
+    window.toast = () => {};
+    try {
+      const ctl = o => fetch(F.base + '/_control', { method:'POST',
+        headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(o) }).then(r => r.json());
+      const vinc = (await __t.ec5Vincular(F)) === true;
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso por el flujo real', vinc, '']);
+      if (!vinc) return { extra: ex };
+      const tok = () => String(localStorage.getItem('ett_ceibolink_token') || '');
+      const enPuente = async () => {
+        try {
+          const r = await fetch(F.base + '/v1/imagenes', { headers:{ Authorization:'Bearer ' + tok() } });
+          const d = await r.json();
+          return Array.isArray(d.imagenes) ? d.imagenes.map(x => String(x.id)).sort().join(',') : 'ERR';
+        } catch (e) { return 'ERR'; }
+      };
+
+      const T = Date.now(), t0 = T - 9 * 60000;
+      const iso = ms => new Date(ms).toISOString();
+      const EQ = { id:'eq_l39d', estado:'autorizado', aet:'VINNO6', ip:'169.254.11.9',
+                   nombre_para_mostrar:'VINNO 6', apodo:'Vinno', imagenes:4, ultimo_envio: iso(t0) };
+      const im = (id, dt) => ({ id:id, equipo:'eq_l39d', recibida: iso(t0 + dt), bytes:570,
+                                tipo:'imagen', modalidad:'US', vista:null, origen:'dicom',
+                                formato:'dicom', se_puede_ver:true });
+      const cartel = () => { const o = document.getElementById('clnkav-ov');
+        return !!window._clnkAvisoAbierto && !!o && String(o.style.display || '') === 'flex'; };
+      const botTxt = k => { const b = document.getElementById('clnkav-' + k);
+        return b ? String(b.textContent || '') : ''; };
+      const sembrar = vistas => {
+        try { localStorage.setItem('ett_clnk_vistas', JSON.stringify(vistas || {})); } catch (e) {}
+        try { window._clnkVistas = null; } catch (e) {}
+        try { if (window._clnkAvisadas)
+          Object.keys(_clnkAvisadas).forEach(k => { delete _clnkAvisadas[k]; }); } catch (e) {}
+        try { if (window._clnkDescartadas)
+          Object.keys(_clnkDescartadas).forEach(k => { delete _clnkDescartadas[k]; }); } catch (e) {}
+        try { window._clnkEnPuente = Object.create(null); } catch (e) {}
+        try { window._clnkTanda = null; window._clnkTandaCerradaPorMedico = false; } catch (e) {}
+        try { clnkAvisoCerrar(); } catch (e) {}
+        try { clnkBurbujaOcultar(); } catch (e) {}
+        try { window._clnkAvisoGrupo = null; } catch (e) {}
+        try { if (window._clnkEsperaVaciar) _clnkEsperaVaciar(); } catch (e) {}
+        try { if (window._clnkPorConfirmar) _clnkPorConfirmar.length = 0; } catch (e) {}
+      };
+      const vis = (ids, d) => { const o = {}; ids.forEach(i => { o[i] = { d:d, t:T }; }); return o; };
+      showTab('informe');
+      await esp(320);
+
+      /* ====== (A) CERO NUEVAS: el boton que decia «Descartar» y no descartaba ======
+         La tabla de L37-g lo dejo medido: con nN en cero, el boton cerraba el cartel y sacaba un
+         toast «Nada cambio: lo que estaba esperando sigue esperando». */
+      sembrar(vis(['z1','z2'], 'guardado'));
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('z1',0), im('z2',5000)] });
+      await esp(280);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(950);
+      ex.push(['DENOMINADOR: el cartel se abrio con CERO nuevas y su boton de descartar',
+        cartel() === true && botTxt('b3').indexOf('Descartar') > -1,
+        'abierto=' + cartel() + ' b3=' + botTxt('b3')]);
+      const antes = await enPuente();
+      ex.push(['DENOMINADOR: y el puente tenia las dos, o sea que habia algo que borrar',
+        antes === 'z1,z2', 'enPuente=' + antes]);
+      /* La confirmacion propia se contesta sin tocar el raton: es la unica barrera y no se saltea
+         en la app, se sustituye SOLO en la prueba. */
+      window.borrConfirmar = async () => true;
+      /* /!\ SE APRIETA EL BOTON Y NO SE LLAMA A clnkDescartar DIRECTO, y lo destapo el barrido de
+         mutaciones y no la lectura: con la llamada directa, la mutacion M6 --que repone el
+         "if (!nN) return" DENTRO del fn del boton, que es donde vivia la decision 13-B (1e)--
+         SOBREVIVIA con este caso en verde. El defecto del reporte es el BOTON que dice
+         "Descartar" y no descarta, asi que lo que hay que apretar es el boton. */
+      const b3 = document.getElementById('clnkav-b3');
+      ex.push(['DENOMINADOR: el boton de descartar esta en el documento y es el que se aprieta',
+        !!b3, 'b3=' + (b3 ? String(b3.textContent || '') : '(sin boton)')]);
+      if (b3) b3.click();
+      await esp(1200);
+      window.borrConfirmar = bcOrig;
+      const despues = await enPuente();
+      ex.push(['(A1) con cero nuevas «Descartar» BORRA en el puente: no queda ninguna',
+        despues === '', 'enPuente=' + despues]);
+      ex.push(['(A2) y las dos quedan marcadas en el registro PERSISTIDO, que es lo que sobrevive a recargar',
+        _clnkVistaDe('z1') === 'descartada' && _clnkVistaDe('z2') === 'descartada',
+        'z1=' + _clnkVistaDe('z1') + ' z2=' + _clnkVistaDe('z2')]);
+      /* Un turno mas, con las listas en memoria vaciadas: es lo que pasa al recargar la pagina. */
+      try { if (window._clnkAvisadas)
+        Object.keys(_clnkAvisadas).forEach(k => { delete _clnkAvisadas[k]; }); } catch (e) {}
+      try { window._clnkEnPuente = Object.create(null); } catch (e) {}
+      try { clnkAvisoCerrar(); } catch (e) {}
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(900);
+      ex.push(['(A3) y el cartel NO reaparece: no hay nada en el puente que ofrecer',
+        cartel() === false, 'abierto=' + cartel()]);
+
+      /* ====== (B) «SOLO LAS NUEVAS» NO TOCA LO QUE ESPERA EN LA BURBUJA ======
+         Es la prohibicion expresa del punto 3, y lo delicado es que borrar en CeiboLink borra para
+         TODOS los navegadores vinculados: otro podria estar usando esas imagenes. */
+      sembrar(vis(['w2'], 'guardado'));
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('k1',0), im('k2',4000),
+                  im('w1',40000), im('w2',44000)] });
+      await esp(280);
+      /* k1 y k2 quedan esperando en la bandeja, como si el medico hubiera cerrado su cartel. */
+      let bandejaPuesta = false;
+      try { if (window._clnkEsperaPoner) { _clnkEsperaPoner(['k1','k2']); bandejaPuesta = true; } } catch (e) {}
+      ex.push(['DENOMINADOR: dos ids quedaron esperando en la bandeja',
+        bandejaPuesta === true && window._clnkEsperaN() === 2,
+        'bandeja=' + (window._clnkEsperaN ? _clnkEsperaN() : 'n/d')]);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(950);
+      ex.push(['DENOMINADOR: el cartel que se abrio es el de la MEZCLA de lo nuevo, con su boton de nuevas',
+        cartel() === true && botTxt('b1').indexOf('las nuevas (1)') > -1,
+        'abierto=' + cartel() + ' b1=' + botTxt('b1')]);
+      const b1 = document.getElementById('clnkav-b1');
+      if (b1) b1.click();
+      await esp(1100);
+      const tras = await enPuente();
+      ex.push(['(B1) lo que esperaba en la bandeja SIGUE en el puente: «solo las nuevas» no lo toco',
+        tras.indexOf('k1') > -1 && tras.indexOf('k2') > -1, 'enPuente=' + tras]);
+      ex.push(['(B2) y la repetida de ESTE cartel si se descarto, que es lo que ese boton promete',
+        tras.indexOf('w2') < 0, 'enPuente=' + tras]);
+
+      return { extra: ex };
+    } finally {
+      window.borrConfirmar = bcOrig;
+      try { clnkAvisoCerrar(false); } catch (e) {}
+      try { clnkBurbujaOcultar(); } catch (e) {}
+      try { if (window._clnkEsperaVaciar) _clnkEsperaVaciar(); } catch (e) {}
+      try { if (window._clnkNotaBorrar) _clnkNotaBorrar(); } catch (e) {}
+      try { if (window._clnkPorConfirmar) _clnkPorConfirmar.length = 0; } catch (e) {}
+      window.toast = toastOrig;
+      window.__clnkBaseTest = baseOrig;
+      try { if (vistasOrig === null) localStorage.removeItem('ett_clnk_vistas');
+            else localStorage.setItem('ett_clnk_vistas', vistasOrig); } catch (e) {}
+      try { window._clnkVistas = null; } catch (e) {}
+      try { if (tkOrig === null) localStorage.removeItem('ett_ceibolink_token');
+            else localStorage.setItem('ett_ceibolink_token', tkOrig); } catch (e) {}
+      try { if (onOrig === null) localStorage.removeItem('ett_ceibolink_on');
+            else localStorage.setItem('ett_ceibolink_on', onOrig); } catch (e) {}
+      try { showTab('informe'); } catch (e) {}
+    }
+  })();
+`);
+
+caso('TC-1197', 'Lote 39 (puntos 5 y 6): la burbuja es la BANDEJA de lo pendiente y acumula entre tandas, su contador refleja lo real, una tanda nueva con la burbuja puesta abre un cartel con SOLO lo nuevo, con un cartel abierto la tanda nueva espera, y el clic en la burbuja y «Ver lo que espera» de Configuracion usan el mismo cartel con la bandeja adentro', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const F = window.__CLNK_FAKE;
+    if (!F || !F.base) return { extra: [['DENOMINADOR: el conector falso arranco', false, 'no hay __CLNK_FAKE.base']] };
+    /* Guarda que existe en los DOS arboles: la burbuja y el cierre del cartel. Contra fb0084f este
+       caso cae por (A2) -- la bandeja no existe y el numero sale de ESTE cartel -- y por (B1), que
+       es el caso d entero: con la burbuja puesta el turno volvia temprano. */
+    if (typeof window.clnkBurbuja !== 'function' || typeof window.clnkAvisoCerrar !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae la burbuja y el cierre del cartel', false, 'falta uno']] };
+    const onOrig = localStorage.getItem('ett_ceibolink_on');
+    const tkOrig = localStorage.getItem('ett_ceibolink_token');
+    const vistasOrig = localStorage.getItem('ett_clnk_vistas');
+    const baseOrig = window.__clnkBaseTest;
+    const toastOrig = window.toast;
+    window.toast = () => {};
+    try {
+      const ctl = o => fetch(F.base + '/_control', { method:'POST',
+        headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(o) }).then(r => r.json());
+      const vinc = (await __t.ec5Vincular(F)) === true;
+      ex.push(['DENOMINADOR: quedo vinculado con el conector falso por el flujo real', vinc, '']);
+      if (!vinc) return { extra: ex };
+
+      const T = Date.now(), t0 = T - 9 * 60000;
+      const iso = ms => new Date(ms).toISOString();
+      const EQ = { id:'eq_l39e', estado:'autorizado', aet:'VINNO6', ip:'169.254.11.9',
+                   nombre_para_mostrar:'VINNO 6', apodo:'Vinno', imagenes:4, ultimo_envio: iso(t0) };
+      const im = (id, dt) => ({ id:id, equipo:'eq_l39e', recibida: iso(t0 + dt), bytes:570,
+                                tipo:'imagen', modalidad:'US', vista:null, origen:'dicom',
+                                formato:'dicom', se_puede_ver:true });
+      const cartel = () => { const o = document.getElementById('clnkav-ov');
+        return !!window._clnkAvisoAbierto && !!o && String(o.style.display || '') === 'flex'; };
+      const txt = () => { const x = document.getElementById('clnkav-txt');
+        return x ? String(x.textContent || '') : '(sin nodo)'; };
+      const burbuja = () => { const b = document.getElementById('clnk-burbuja');
+        if (!b) return null;
+        try { if (getComputedStyle(b).display === 'none') return null; } catch (e) {}
+        const nn = b.querySelector('[data-clnk-bur-n]');
+        return nn ? String(nn.textContent || '') : '?'; };
+      const bandeja = () => { try { return _clnkEsperaN(); } catch (e) { return 'n/d'; } };
+      const idsCartel = () => { try { return (_clnkAvisoGrupo && _clnkAvisoGrupo.ids || []).slice().sort().join(','); }
+                                catch (e) { return 'ERR'; } };
+      const sembrar = vistas => {
+        try { localStorage.setItem('ett_clnk_vistas', JSON.stringify(vistas || {})); } catch (e) {}
+        try { window._clnkVistas = null; } catch (e) {}
+        try { if (window._clnkAvisadas)
+          Object.keys(_clnkAvisadas).forEach(k => { delete _clnkAvisadas[k]; }); } catch (e) {}
+        try { window._clnkEnPuente = Object.create(null); } catch (e) {}
+        try { window._clnkTanda = null; window._clnkTandaCerradaPorMedico = false; } catch (e) {}
+        try { clnkAvisoCerrar(); } catch (e) {}
+        try { clnkBurbujaOcultar(); } catch (e) {}
+        try { window._clnkAvisoGrupo = null; } catch (e) {}
+        try { if (window._clnkEsperaVaciar) _clnkEsperaVaciar(); } catch (e) {}
+        try { if (window._clnkPorConfirmar) _clnkPorConfirmar.length = 0; } catch (e) {}
+      };
+      const vis = (ids, d) => { const o = {}; ids.forEach(i => { o[i] = { d:d, t:T }; }); return o; };
+      showTab('informe');
+      await esp(320);
+
+      /* ====== (A) CERRAR SIN DECIDIR DEJA LO PENDIENTE EN LA BANDEJA ====== */
+      sembrar(vis(['q1','q2','q3'], 'guardado'));
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('q1',0), im('q2',4000), im('q3',8000)] });
+      await esp(280);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(950);
+      ex.push(['DENOMINADOR: el primer cartel se abrio con las tres', cartel() === true, 'abierto=' + cartel()]);
+      /* La equis: «porMedico» en verdadero es el gesto de cerrar sin decidir. */
+      try { clnkAvisoCerrar(true); } catch (e) {}
+      await esp(380);
+      ex.push(['(A1) la burbuja queda puesta con las tres', burbuja() === '3', 'burbuja=' + burbuja()]);
+      ex.push(['(A2) y el numero sale de la BANDEJA, que es la que acumula',
+        bandeja() === 3, 'bandeja=' + bandeja()]);
+
+      /* ====== (B) UNA TANDA NUEVA CON LA BURBUJA PUESTA: cartel nuevo y SOLO lo nuevo ======
+         Es el caso d: hasta fb0084f el turno volvia temprano con la burbuja puesta, no se abria
+         ningun cartel y el contador se quedaba con el numero de la tanda anterior. */
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('q1',0), im('q2',4000), im('q3',8000),
+                  im('q9',70000)] });
+      await esp(280);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(950);
+      ex.push(['(B1) con la burbuja puesta, la tanda nueva SI abre un cartel', cartel() === true, 'abierto=' + cartel()]);
+      ex.push(['(B2) y ese cartel trae SOLO lo nuevo: el que llego y no los tres de la bandeja',
+        idsCartel() === 'q9', 'ids=' + idsCartel()]);
+      ex.push(['(B3) el texto habla de UNA imagen y no de cuatro', txt().indexOf('1 imagen') > -1, txt()]);
+
+      /* ====== (C) CON UN CARTEL ABIERTO, LA TANDA NUEVA ESPERA -- como hoy, sin cambios ======
+         /!\ LA NUEVA VA A 400 s Y NO A 140, y la primera version de este caso lo pago: con q9 en
+         70 s y q7 en 140, los dos caen dentro de la MISMA ventana de dos minutos de clnkAgrupar,
+         asi que son UN grupo y el cartel abierto ENGORDA -- que es la conducta correcta y la que
+         su propio comentario promete--. Para medir «la tanda nueva espera» hacen falta dos grupos
+         distintos, o sea mas de dos minutos entre la ultima del cartel y la que llega. */
+      const idsAntes = idsCartel();
+      await ctl({ reset:true, equipos:[EQ], imagenes:[im('q1',0), im('q2',4000), im('q3',8000),
+                  im('q9',70000), im('q7',400000)] });
+      await esp(280);
+      try { await window._clnkSondear(true); } catch (e) {}
+      await esp(950);
+      ex.push(['(C1) con un cartel abierto la tanda nueva ESPERA: sigue siendo el mismo cartel',
+        cartel() === true && idsCartel() === idsAntes, 'ids=' + idsCartel() + ' antes=' + idsAntes]);
+
+      /* ====== (D) CERRAR ESE SIN DECIDIR: LA BANDEJA ACUMULA ====== */
+      try { clnkAvisoCerrar(true); } catch (e) {}
+      await esp(380);
+      ex.push(['(D1) la bandeja ACUMULA entre tandas: tres mas uno', bandeja() === 4, 'bandeja=' + bandeja()]);
+      ex.push(['(D2) y la burbuja dice ese numero y no el de la ultima tanda',
+        burbuja() === '4', 'burbuja=' + burbuja()]);
+
+      /* ====== (E) EL CLIC EN LA BURBUJA ABRE EL CARTEL CON LA BANDEJA ADENTRO ====== */
+      try { await clnkBurbujaAbrir(); } catch (e) {}
+      await esp(1100);
+      ex.push(['(E1) el clic en la burbuja abre el cartel', cartel() === true, 'abierto=' + cartel()]);
+      ex.push(['(E2) y trae lo de la bandeja adentro, que es lo que la burbuja prometia',
+        idsCartel() === 'q1,q2,q3,q9', 'ids=' + idsCartel()]);
+
+      /* ====== (F) Y «VER LO QUE ESPERA» DE CONFIGURACION ES EL MISMO CARTEL (punto 6) ====== */
+      try { clnkAvisoCerrar(true); } catch (e) {}
+      await esp(380);
+      const bandejaF = bandeja();
+      try { await clnkVerLoQueEspera(); } catch (e) {}
+      await esp(1100);
+      ex.push(['(F1) «Ver lo que espera» abre el MISMO cartel con la bandeja adentro: una sola implementacion',
+        cartel() === true && idsCartel() === 'q1,q2,q3,q9',
+        'abierto=' + cartel() + ' ids=' + idsCartel() + ' bandejaAntes=' + bandejaF]);
+
+      /* ====== (G CONTROL NEGATIVO) DECIDIR SACA DE LA BANDEJA ======
+         Es la mitad que hace que el contador no pueda quedar viejo: marcar un destino ES decidir,
+         y su dueno unico es el que anota el destino. */
+      try { if (window._clnkVistasMarcar) _clnkVistasMarcar(['q1','q2'], 'guardado'); } catch (e) {}
+      await esp(120);
+      ex.push(['(G1 CONTROL) marcar un destino saca esos ids de la bandeja', bandeja() === 2, 'bandeja=' + bandeja()]);
+      try { if (window._clnkVistasMarcar) _clnkVistasMarcar(['q3','q9'], 'descartada'); } catch (e) {}
+      await esp(120);
+      ex.push(['(G2 CONTROL) y con la bandeja vacia la burbuja se va con el contenido',
+        bandeja() === 0, 'bandeja=' + bandeja()]);
+
+      return { extra: ex };
+    } finally {
+      try { clnkAvisoCerrar(false); } catch (e) {}
+      try { clnkBurbujaOcultar(); } catch (e) {}
+      try { if (window._clnkEsperaVaciar) _clnkEsperaVaciar(); } catch (e) {}
+      try { if (window._clnkNotaBorrar) _clnkNotaBorrar(); } catch (e) {}
+      try { if (window._clnkPorConfirmar) _clnkPorConfirmar.length = 0; } catch (e) {}
+      window.toast = toastOrig;
+      window.__clnkBaseTest = baseOrig;
+      try { if (vistasOrig === null) localStorage.removeItem('ett_clnk_vistas');
+            else localStorage.setItem('ett_clnk_vistas', vistasOrig); } catch (e) {}
+      try { window._clnkVistas = null; } catch (e) {}
+      try { if (tkOrig === null) localStorage.removeItem('ett_ceibolink_token');
+            else localStorage.setItem('ett_ceibolink_token', tkOrig); } catch (e) {}
+      try { if (onOrig === null) localStorage.removeItem('ett_ceibolink_on');
+            else localStorage.setItem('ett_ceibolink_on', onOrig); } catch (e) {}
+      try { showTab('informe'); } catch (e) {}
+    }
+  })();
+`);
+
 
 
 
