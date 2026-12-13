@@ -24902,3 +24902,53 @@ de `imagenes_pendientes` del `/v1/estado` y **suma todos los equipos**, así que
 bandeja de lo pendiente» sin un estado propio—, y la definición de repetida, que hoy vive en
 `_clnkRepartir` con sus cuatro destinos (`estudio`, `guardado`, `bandeja`, `descartada`) y a la que
 el punto 4 le agrega un quinto: **«ya esperando en la burbuja»**.
+
+---
+
+### L37-l · ⚠️ SEGUNDA DECISIÓN DEL MÉDICO PENDIENTE, y un rojo declarado: **TC-1144**
+
+**La suite completa lo destapó, no la lectura.** A3 hace que el valor de un área viva a nivel de
+estudio y se comparta entre la vista A y la B, y la orden dice además que **no se recuerda de qué
+imagen salió** («sin etiqueta, sin registro de origen»). La consecuencia directa es que **la fila
+«Área de AI» sale en las DOS columnas, con el mismo número**.
+
+**Y eso choca con la decisión del lote 26 (TAREA 3)**, que fijó que esa fila vive en la **columna de
+SU vista** —`_medAreaDeEst` acota el aporte con el prefijo de la vista y devuelve `null` para la
+otra—. Medido: `enA=true enB=true`, donde el caso esperaba `enB=false`.
+
+**TC-1144 queda ROJO a propósito y NO se adaptó**, porque adaptarlo sería tomar por el médico una
+decisión de **pantalla** que su orden no nombra: A3 habla del valor, no de columnas. Es el mismo
+criterio con que el lote 35 dejó **TC-964** en rojo.
+
+**Las dos salidas, con su precio:**
+
+1. **A3 gana (lo que pasa hoy):** las dos columnas muestran el **mismo** número. Es coherente con
+   «un único valor vigente por botón» y con el espíritu del ajuste del médico del 08/12 —«es un
+   solo dato y no debe invitar a pisarlo»—: la fila de la otra columna ya **no está vacía**,
+   muestra el dato. Se adapta TC-1144 (D1) y (D2).
+2. **El lote 26 gana para la FILA:** el valor sigue siendo uno y el círculo lo carga desde
+   cualquier columna, pero el **pintor** dibuja la fila sólo donde hay trazo. **Es compatible con
+   A3** —basta preguntar por el dibujo local, sin recordar de dónde vino el valor—.
+   ⚠️ **Pero tiene un precio medido:** con el visor **reabierto**, no hay trazo en ninguna vista,
+   así que la fila no saldría en **ninguna** columna y el valor quedaría **invisible** — justo lo
+   contrario de lo que A3 quiere.
+
+**Recomendación: la 1**, que es lo que el árbol hace hoy, por ese precio de la 2. Pero es pantalla
+y lo decide Maicol.
+
+⚠️ **Y DOS CASOS MÁS QUE LA SUITE DESTAPÓ, ÉSTOS SÍ ADAPTADOS**, porque en los dos el invariante se
+conserva y lo que cambió lo ordena la regla del médico de forma explícita:
+
+- **TC-1108 (E1)** medía que **`cineDescartar`** apaga la medición **y suelta las sesiones** por su
+  cuenta, «sin depender del observador del overlay». El invariante es de **privacidad** y sigue
+  valiendo; lo que cambió es **de quién es**: hoy `cineDescartar` apaga la medición y
+  `cineSoltarTodo` suelta las sesiones. El caso quedó **más fuerte**: mide las dos mitades y falla
+  por los dos lados, con **(E2)** nuevo.
+- **TC-1159 (B2)** afirmaba que lo medido en el cajón 2D **no** vuelve, «porque es estado del visor
+  atado a la imagen». La regla del 12/12 dice lo contrario con todas las letras, así que la
+  condición se **invirtió**. Y su bloque del titular necesitó un ajuste de **escena**: el titular
+  «Tabla guardada con el estudio» sale sólo cuando la tabla que se ve es la **persistida**, y
+  `_simpFilasTabla` cae a ella únicamente si no hay sesiones vivas — que hasta el lote 36
+  `cineDescartar` garantizaba y hoy no. Sin soltar las sesiones a mano, lo que se veía era la tabla
+  de la sesión y el titular no salía: **un denominador vacío que se lee igual que «la frase no
+  está»**.

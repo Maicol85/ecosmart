@@ -173412,13 +173412,32 @@ caso('TC-1108', 'Lote 20 (TAREA 1, privacidad): «Nuevo estudio», cerrar sesion
       const solOrig = window._medSoltarSesiones;
       window.medCerrarVisor = function () { nMcv++; return mcvOrig.apply(this, arguments); };
       window._medSoltarSesiones = function () { nSol++; return solOrig.apply(this, arguments); };
+      /* /!\\ ADAPTADO EN EL LOTE 37 (A3): EL DUEÑO SE MUDO, EL INVARIANTE NO.
+         Hasta el lote 36 era cineDescartar la que llamaba a las DOS por su cuenta. Por la regla
+         del medico del 12/12 --el valor de cada medida vive a nivel de ESTUDIO y se borra SOLO al
+         abrir un estudio nuevo-- cineDescartar CIERRA el visor y ya no suelta las sesiones: eso lo
+         hace cineSoltarTodo, que es la que las dos puertas del estudio nuevo llaman y la que este
+         bloque mide ahora.
+         LO QUE EL BLOQUE PROTEGE SIGUE SIENDO LO MISMO, y es de privacidad: que el apagado de la
+         medicion y el soltado de las sesiones NO dependan del observador del overlay --que es
+         asincrono y que una excepcion anterior puede dejar sin registrar--. Y queda MAS FUERTE:
+         ahora se mide ademas que cineDescartar SIGUE llamando a medCerrarVisor por su cuenta, y
+         que es cineSoltarTodo --y no ella-- la que suelta las sesiones. Falla por los dos lados. */
       try { cineDescartar(); await esp(360); }
+      finally { window.medCerrarVisor = mcvOrig; window._medSoltarSesiones = solOrig; }
+      const nMcvDesc = nMcv, nSolDesc = nSol;
+      nMcv = 0; nSol = 0;
+      window.medCerrarVisor = function () { nMcv++; return mcvOrig.apply(this, arguments); };
+      window._medSoltarSesiones = function () { nSol++; return solOrig.apply(this, arguments); };
+      try { cineSoltarTodo(); await esp(360); }
       finally { window.medCerrarVisor = mcvOrig; window._medSoltarSesiones = solOrig; }
       ex.push(['(E0 DENOM) la sesion tenia DOS vistas, asi que se esperan dos llamadas de cada una',
         vistasAntes === 2, 'vistas=' + vistasAntes]);
-      ex.push(['(E1) cineDescartar apaga la medicion y suelta las sesiones POR SU CUENTA, una vez por vista, sin depender del observador del overlay',
-        nMcv === vistasAntes && nSol === vistasAntes,
-        'medCerrarVisor=' + nMcv + ' soltarSesiones=' + nSol + ' vistas=' + vistasAntes]);
+      ex.push(['(E1) cineDescartar apaga la medicion POR SU CUENTA, una vez por vista, sin depender del observador del overlay -- y NO suelta las sesiones, que desde el lote 37 viven a nivel de estudio',
+        nMcvDesc === vistasAntes && nSolDesc === 0,
+        'medCerrarVisor=' + nMcvDesc + ' soltarSesiones=' + nSolDesc + ' vistas=' + vistasAntes]);
+      ex.push(['(E2) y cineSoltarTodo -- la que llaman las dos puertas del estudio nuevo -- SI las suelta por su cuenta',
+        nSol >= 1, 'soltarSesiones=' + nSol]);
       return { extra: ex };
     } finally {
       window.alert = aOrig;
@@ -177384,6 +177403,15 @@ caso('TC-1144', 'Lote 26 (TAREA 3): el area de la AI vive en la columna de SU vi
         const dosALaVista = !!(panA && panA.offsetParent !== null && panB && panB.offsetParent !== null);
         ex.push(['DENOMINADOR: las DOS columnas se ven', dosALaVista,
           'A=' + !!(panA && panA.offsetParent !== null) + ' B=' + !!(panB && panB.offsetParent !== null)]);
+        /* /!\\ ESTE ES UN ROJO DECLARADO DEL LOTE 37, Y NO SE ADAPTO A PROPOSITO.
+           A3 --regla del medico del 12/12-- hace que el VALOR de un area viva a nivel de ESTUDIO
+           y se comparta entre la vista A y la B, con la orden diciendo ademas que NO se recuerda
+           de que imagen salio. La consecuencia directa es que la fila sale en las DOS columnas,
+           con el MISMO numero, que es lo que esta condicion ve.
+           Adaptarla seria tomar por el medico una decision de PANTALLA que su orden no nombra: el
+           lote 26 decidio que esa fila vive en la columna de SU vista, y A3 no habla de columnas.
+           Asi que queda ROJO, declarado en docs/PENDIENTES.md -> L37-l con las dos salidas y una
+           recomendacion. Es el mismo criterio con que el lote 35 dejo TC-964 en rojo. */
         ex.push(['(D1) con dos vistas la fila del area de la AI sale SOLO en la columna del trazo',
           dosALaVista && bA2.indexOf('rea de AI') >= 0 && bB2.indexOf('rea de AI') < 0,
           'dos=' + dosALaVista + ' enA=' + (bA2.indexOf('rea de AI') >= 0) +
@@ -179040,7 +179068,7 @@ caso('TC-1158', 'Lote 28 (TAREA 11): la velocidad de aliasing no se mide -- su f
   })();
 `);
 
-caso('TC-1159', 'Lote 28 (TAREA 10): la tabla del Simpson DICE que vive con el estudio -- la frase nombra el cierre del visor y el boton Limpiar; y la razon se mide: esa tabla vuelve despues de descartar el visor porque es un campo del estudio, mientras lo medido en los dos cajones NO vuelve, porque es estado del visor atado a la imagen', `
+caso('TC-1159', 'Lote 28 (TAREA 10): la tabla del Simpson DICE que vive con el estudio -- la frase nombra el cierre del visor y el boton Limpiar; y la razon se mide: esa tabla vuelve despues de descartar el visor porque es un campo del estudio, y desde el lote 37 lo medido en los dos cajones TAMBIEN vuelve, porque el valor pasó a vivir a nivel de estudio', `
   return (async () => {
     const ex = []; const g = id => document.getElementById(id);
     const lim = x => __t.l25Lim(x);
@@ -179086,8 +179114,30 @@ caso('TC-1159', 'Lote 28 (TAREA 10): la tabla del Simpson DICE que vive con el e
         return r && r.vistas ? r.vistas.length : 0; } catch (e) { return 'ERR'; } })();
       ex.push(['(B1) tras descartar el visor la tabla del Simpson SIGUE en el campo del estudio',
         guardado2 === guardado1 && guardado2 > 0, 'antes=' + guardado1 + ' despues=' + guardado2]);
-      ex.push(['(B2) y lo medido en el cajon 2D NO sobrevive: es estado del visor, no del estudio',
-        vci2 == null, 'vci=' + vci2]);
+      /* /!\\ INVERTIDO EN EL LOTE 37 (A3), Y ES UNA REVERSION EXPLICITA POR ORDEN DEL MEDICO.
+         El lote 28 fijo que lo medido en los dos cajones NO vuelve, «porque es estado del visor
+         atado a la imagen». La regla del medico del 12/12 dice lo contrario: «el VALOR de cada
+         medida vive en el boton de la medida y viaja entre las imagenes, a nivel de ESTUDIO; se
+         conserva al cerrar el visor y se borra SOLO al abrir un estudio nuevo».
+         Asi que la condicion se invierte y el caso queda MAS FUERTE: mide las DOS mitades -- que
+         el cajon sobrevive al cierre Y que el estudio nuevo si lo borra --, que es lo que de
+         verdad distingue «estado del estudio» de «estado de siempre». */
+      ex.push(['(B2) y lo medido en el cajon 2D TAMBIEN sobrevive al cierre: desde el lote 37 el valor vive a nivel de ESTUDIO',
+        vci2 === 12, 'vci=' + vci2]);
+      /* La otra mitad -- que el estudio nuevo SI lo borra -- la mide TC-1191 (E1), y aca no se
+         puede medir: un limpiarCampos en este punto borraria tambien el campo simpson_manual del
+         estudio, que es lo que el bloque de abajo necesita para que el titular salga. */
+      /* /!\\ AJUSTADO EN EL LOTE 37 (A3): LAS SESIONES SOBREVIVEN AL CIERRE, asi que hay que
+         soltarlas a mano para llegar a la escena que esta mitad del caso mide.
+         El titular «Tabla guardada con el estudio» sale SOLO cuando la tabla que se ve es la
+         PERSISTIDA, y _simpFilasTabla cae a ella unicamente si no hay sesiones vivas. Hasta el
+         lote 36 cineDescartar las soltaba, asi que reabrir bastaba; desde A3 no, y sin esta linea
+         lo que se ve es la tabla de la sesion y el titular no sale -- un denominador vacio que se
+         lee igual que «la frase no esta».
+         Se usa el MISMO dueño que la puerta del estudio nuevo usa, y no limpiarCampos, porque
+         aquella borraria tambien el campo simpson_manual que esta escena necesita. */
+      try { _vTodas().forEach(V => _vCon(V, function () { _medSoltarSesiones(); })); } catch (e) {}
+      await __t.l25Esp(260);
       /* y al reabrir, la tabla vuelve a verse Y DICE por que esta ahi */
       const jpg2 = new Uint8Array([255,216,255,217]);
       const REG2 = [{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1 }];

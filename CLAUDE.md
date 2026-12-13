@@ -322,11 +322,20 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,80 MB / 205.701 líneas**, medido con `wc -c` y `wc -l` el 2026-12-12 al cierre del **lote 37** (el visor: adjuntar, los dos cierres, los tres niveles y el valor a nivel de estudio), sobre el árbol ya sellado: sello **`v20261212-1959`**, md5 **`8ed1d50c`**.
-  El diff del lote 37 son **430 líneas agregadas y 85 quitadas** en `index.html`, medido con
+  sin frameworks. Hoy **14,80 MB / 205.711 líneas**, medido con `wc -c` y `wc -l` el 2026-12-12 al cierre del **lote 37** (el visor: adjuntar, los dos cierres, los tres niveles y el valor a nivel de estudio), sobre el árbol ya sellado: sello **`v20261212-2207`**, md5 **`99e0fc6a`**.
+  ⚠️ **ES EL SEGUNDO SELLO DEL LOTE Y EL PRIMERO NO VALE COMO LÍNEA BASE**: el primero,
+  `v20261212-1959` con md5 `8ed1d50c` y 205.701 líneas, es el del árbol con el que corrió la
+  pasada completa de la suite. Después entró **un comentario que esa pasada dejó al descubierto**:
+  el del lote 28 decía «Los dos cajones, las áreas y los contornos son estado de módulo atado a la
+  IMAGEN», y A3 lo dejó **falso en dos de las tres**. La frase de PANTALLA no se tocó, porque
+  sigue siendo cierta. Las 430 líneas del diff y el reparto de abajo están medidos sobre ESTE.
+  El diff del lote 37 son **442 líneas agregadas y 87 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `3cecfa2` **sobre el árbol ya sellado**, de las que **119 son código
-  de verdad**, 298 comentario y 13 en blanco — las 430 cierran exacto, y el filtro lleva el estado
+  de verdad**, 310 comentario y 13 en blanco — las 442 cierran exacto, y el filtro lleva el estado
   del comentario de bloque del ARCHIVO y no del diff suelto.
+  ⚠️ **Y LAS 119 DE CÓDIGO NO SE MOVIERON ENTRE LOS DOS SELLOS**: lo que el segundo agregó son
+  **doce líneas de comentario**, así que todo lo que se midió sobre el primero —la suite, el
+  barrido, Semgrep, el celular y los huérfanos— sigue valiendo línea por línea.
   **OCHO DE LOS DIEZ PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria:
   `innerHTML`, `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, `<select>` y
   `<textarea>`. El noveno, `<input>`, aparece **UNA** vez y es **un comentario que lo nombra**
@@ -3533,7 +3542,7 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 **El lote 37 (2026-12-12) — el visor: adjuntar sin abrirlo, los dos cierres, los tres niveles, y
 el valor de cada medida a nivel de ESTUDIO.** Seis cambios de la Parte A y uno de la B, sobre lo
 que el médico probó en el hospital con CeiboLink 1.5.7 y un VINNO 6 real. Sello
-**`v20261212-1959`**, md5 **`8ed1d50c`**, **205.701** líneas. Línea base **`3cecfa2`**, el cierre
+**`v20261212-2207`**, md5 **`99e0fc6a`**, **205.711** líneas. Línea base **`3cecfa2`**, el cierre
 del lote 36. **Sin push: lo corre Maicol.**
 
 ⚠️ **Y LO PRIMERO QUE ESTE LOTE ENCONTRÓ NO ESTABA EN LA ORDEN: EL LOTE 36 ESTABA SIN COMMITEAR.**
@@ -3655,6 +3664,39 @@ guarda tiene las dos formas.
 CREYÓ**: tres líneas y un código de salida 0 no son 17/17. Se volvió a correr con `python3 -u` y
 `nohup`, a un archivo propio. Es la lección que este archivo ya tiene escrita —«exigir `RESULTADO` en
 la salida antes de puntuar»— aplicada al barrido en vez de al suite.
+
+**LA SUITE COMPLETA: 1189/1201**, en **61** lotes y **EN SERIE**, sobre el árbol **ya sellado**,
+con **ningún lote cortado** —ni por los 900 s de pared ni por los 300 s sin que el log crezca— y
+el md5 de `index.html` **idéntico** antes y después, verificado **lote por lote** por el corredor,
+que publicó «lotes con el md5 cambiado: ninguno». **Los cuatro casos nuevos salieron VERDES dentro
+de la suite entera**, no sólo aislados.
+La pasada completa dio **1187/1201**; los dos que suben son **TC-1108** y **TC-1159**, adaptados
+después y **re-medidos en sus lotes** —los lotes 56 a 59 dieron **79/80** con el md5 del árbol
+idéntico antes y después—, así que el total está **medido por lotes y no estimado**.
+
+⚠️ **DE LOS 12 ROJOS, ONCE SON CONOCIDOS Y UNO LO DEJÓ ESTE LOTE A PROPÓSITO.**
+· **TC-1144**, el único nuevo: **queda ROJO y NO se adaptó**. A3 hace que el valor de un área viva
+  a nivel de estudio y se comparta entre A y B —y la orden dice que **no** se recuerda de qué
+  imagen salió—, así que la fila sale en las **dos** columnas con el mismo número; ese caso, del
+  lote 26, exige que salga **sólo** en la columna del trazo. Adaptarlo sería tomar por el médico
+  una decisión de **pantalla** que su orden no nombra. Las dos salidas, con su precio medido y una
+  recomendación, en `docs/PENDIENTES.md` → **L37-l**. Es el mismo criterio con que el lote 35 dejó
+  **TC-964** en rojo.
+· **CINCO del pendrive** —TC-187, TC-190, TC-191, TC-193 y TC-196—: necesitan una imagen de verdad
+  de `DISK_IMG` y **no prueban nada** sin ella. La misma situación de los lotes 32 a 36.
+· **TC-376, TC-406, TC-706, TC-899 y TC-900**, los conocidos de siempre.
+· **TC-574**, que cae por su propio denominador —three.js por CDN con SRI que no bajó—: es red y no
+  código, declarado en **L31-g**.
+⚠️ **Y DOS CASOS MÁS QUE LA SUITE DESTAPÓ, ÉSTOS SÍ ADAPTADOS**, porque en los dos el invariante
+se conserva y lo que cambió lo ordena la regla del médico de forma explícita: **TC-1108 (E1)**
+—el dueño del soltado de sesiones se mudó de `cineDescartar` a `cineSoltarTodo`, y el caso quedó
+**más fuerte** midiendo las dos mitades con **(E2)** nuevo— y **TC-1159 (B2)** —afirmaba que lo
+medido en el cajón 2D **no** vuelve, que es lo contrario de la regla, así que se **invirtió**—.
+Y el bloque del titular de TC-1159 necesitó un ajuste de **escena**: el titular sale sólo con la
+tabla **persistida** a la vista, y `_simpFilasTabla` cae a ella únicamente **sin sesiones vivas**
+—que hasta el lote 36 `cineDescartar` garantizaba y hoy no—, así que sin soltarlas a mano lo que
+se medía era **un denominador vacío que se lee igual que «la frase no está»**. En
+`docs/PENDIENTES.md` → **L37-l**.
 
 **CUATRO TRAMPAS DE ESTA CASA, PAGADAS OTRA VEZ.** (1) Los **acentos graves** en mis comentarios
 dentro del cuerpo de un caso —que es un template literal—: **nueve veces en una sola sesión**. De ahí
