@@ -34503,9 +34503,11 @@ caso('TC-249', 'Cajon Doppler: acumula entre imagenes, y no reimplementa la AVA 
          Es EXACTAMENTE el denominador que el bloque 12bis de cuatro lineas mas abajo ya repone,
          con su propio comentario explicando por que: el cajon solo se dibuja con el visor abierto
          y el grupo Doppler.
-         ⚠️ Y VA ANTES DE LAS DOS MEDICIONES, no despues: _cineAbrir vacia los dos cajones por
-         tres de sus cuatro puertas, asi que reponer el visor DESPUES de escribir se llevaria
-         puesto el 0.6 que la condicion busca.
+         ⚠️ Y VA ANTES DE LAS DOS MEDICIONES, no despues: reponer el visor DESPUES de escribir
+         vuelve a pasar por el camino de abrir, y eso puede llevarse puesto el 0.6 que la
+         condicion busca. (Hasta el lote 37 el motivo era mas fuerte: _cineAbrir vaciaba los dos
+         cajones por la puerta 'bib'. El lote 38 retiro ese vaciado --L37-e, decision del medico
+         del 12/12-- asi que hoy el orden queda por prudencia y porque la condicion mide lo mismo.)
          NINGUNA CONDICION SE AFLOJA: siguen exigiendo lo mismo, sobre el nodo que el medico ve. */
       if (!_dopHayVisor()) { abrir(); await esperar(450); }
       if (!_medOn) medToggle(); await esperar(130);
@@ -162484,7 +162486,7 @@ caso('TC-1023', 'P13 (1a a 1i): el visor arranca con «+ Vista» y «Cerrar» ar
   })();
 `);
 
-caso('TC-1024', 'P13 (1j, 1k, 1l y 1m): abrir otro video desde la biblioteca deja la tabla vacia y UNA sola vista pero NO borra la sesion de Simpson, reabrir el MISMO no pierde nada, el observador del cuadro no reconstruye nada mientras el cineloop corre, las flechas repiten a la cadencia del archivo y los contornos confirmados del Simpson SE VEN', `
+caso('TC-1024', 'P13 (1j, 1k, 1l y 1m) + lote 38 (L37-e): abrir otro video desde la biblioteca CONSERVA la tabla -pero no la calibracion- y deja UNA sola vista pero NO borra la sesion de Simpson, reabrir el MISMO no pierde nada, el observador del cuadro no reconstruye nada mientras el cineloop corre, las flechas repiten a la cadencia del archivo y los contornos confirmados del Simpson SE VEN', `
   return (async () => {
   /* Cada caso define su propio ayudante de espera: no hay uno global en este archivo. */
   const esperar = async (c, n) => { for (let i=0;i<(n||80);i++) { if (c()) return true; await new Promise(r=>setTimeout(r,60)); } return c(); };
@@ -162505,13 +162507,25 @@ caso('TC-1024', 'P13 (1j, 1k, 1l y 1m): abrir otro video desde la biblioteca dej
       _vCon(_vistaA, () => { if (!_medOn) medToggle(); d2Modo('vi'); _d2Poner('vi.sivd', 9.1); _d2Render(); });
       await esp(200);
       R.j_sembrado = _d2Valor('vi.sivd');
+      /* LOTE 38 (L37-e) — se siembra tambien una calibracion a mano, para que el control de que
+         la escala NO viaja tenga denominador: sin esto, medirla en null no prueba nada. */
+      try { _vistaA.medCalib = 0.1234; } catch (e) {}
+      R.j_calibSembrada = (function () { try { return _vistaA.medCalib === 0.1234; } catch (e) { return 'ERR'; } })();
       /* reabrir el MISMO no pierde nada: la ✕ del visor promete que lo medido se conserva */
       cineCerrar(); await esp(160);
       _cineAbrir([L1], 'bib'); await esp(260);
       R.j_mismoVideo = _d2Valor('vi.sivd');
-      /* otro video por la biblioteca: la tabla queda vacia */
+      /* ADAPTADO EN EL LOTE 38 (L37-e): otro video por la biblioteca CONSERVA la tabla. */
       _cineAbrir([mk('P13-1024-dos', 4)], 'bib'); await esp(300);
       R.j_otroVideo = _d2Valor('vi.sivd');
+      /* /!\\ Y SE MIDE QUE LA CALIBRACION SI SE FUE, que es la mitad que la decision del medico
+         conserva: «las calibraciones siguen sin viajar». La suelta medCambioDeImagen, no esta
+         funcion, asi que es el control de que el cambio no se paso de alcance. */
+      /* /!\\ SE MIDE QUE YA NO ES LA SEMBRADA, no que sea null: medCambioDeImagen la pone en null
+         y DESPUES llama a _medAutoCalibrar, que con un loop que trae regiones DICOM --como los de
+         este caso-- vuelve a poner una escala propia de la imagen nueva. Exigir null daria rojo
+         sobre un producto correcto. */
+      R.j_calibTrasOtro = (function () { try { return _vistaA.medCalib !== 0.1234; } catch (e) { return 'ERR'; } })();
       /* CONTROL: por la puerta de la IMPORTACION el cajon sigue acumulando, que es de lo que
          depende la ecuacion de continuidad entre dos planos del mismo lote */
       _vCon(_vistaA, () => { d2Modo('vi'); _d2Poner('vi.sivd', 9.1); _d2Render(); });
@@ -162605,7 +162619,15 @@ caso('TC-1024', 'P13 (1j, 1k, 1l y 1m): abrir otro video desde la biblioteca dej
       ['sin excepciones',                                      !R.err, R.err],
       ['(1j) DENOMINADOR: la tabla tenia 9,1',                 R.j_sembrado === 9.1, R.j_sembrado],
       ['(1j) reabrir el MISMO video no pierde lo medido',       R.j_mismoVideo === 9.1, R.j_mismoVideo],
-      ['(1j) abrir OTRO desde la biblioteca deja la tabla vacia', R.j_otroVideo == null, R.j_otroVideo],
+      /* ⚠️ INVERTIDA EN EL LOTE 38 POR DECISION DEL MEDICO DEL 12/12 (L37-e), textual: «que gane
+         A3 sobre P13-b. Hace que abrir UN archivo desde la vista previa, la biblioteca o
+         «Imagenes guardadas» conserve los dos cajones de medidas». Hasta el lote 37 este caso
+         fijaba el vaciado, que es la decision P13-b del lote 13; A3 hizo que el valor de una
+         medida viva a nivel de ESTUDIO, con lo que el «numero sin dibujo» que motivo P13-b dejo
+         de ser un defecto y paso a ser lo que la regla promete. */
+      ['(1j) abrir OTRO desde la biblioteca CONSERVA lo medido (L37-e)', R.j_otroVideo === 9.1, R.j_otroVideo],
+      ['(1j) DENOMINADOR: la calibracion estaba sembrada',     R.j_calibSembrada === true, R.j_calibSembrada],
+      ['(1j) CONTROL: pero la CALIBRACION si se fue -- no viaja entre imagenes', R.j_calibTrasOtro === true, R.j_calibTrasOtro],
       ['(1j) CONTROL: la importacion sigue acumulando',         R.j_CONTROL_importacion === 9.1, R.j_CONTROL_importacion],
       ['(1j) DENOMINADOR: habia dos paneles montados',          R.j_dosAntes === 2, R.j_dosAntes],
       ['(1j) y abrir otro video deja UNA sola vista',            R.j_panelesDespues === 1 && R.j_sinVistaB === true,
@@ -177290,7 +177312,7 @@ caso('TC-1143', 'Lote 26 (TAREA 2): una tabla a la vez por grupo -- el dueno _me
   })();
 `);
 
-caso('TC-1144', 'Lote 26 (TAREA 3): el area de la AI vive en la columna de SU vista -- el dueno del valor acota el APORTE con el prefijo de la vista y devuelve null para la otra, mientras el CIRCULO -que lo llama sin prefijo- sigue encontrandolo; con una sola vista la fila y el texto salen igual que antes, y un area trazada a mano en otra vista NO se mezcla', `
+caso('TC-1144', 'Lote 26 (TAREA 3) + lote 38 (L37-l): el APORTE del trazo de la AI se acota con el prefijo de la vista y devuelve null para la otra, mientras el CIRCULO -que lo llama sin prefijo- sigue encontrandolo; con una sola vista la fila y el texto salen igual que antes; un area trazada a mano en otra vista NO se mezcla; y el VALOR de un area ya vive a nivel de ESTUDIO, asi que con dos vistas la fila sale en las DOS columnas con el MISMO numero', `
   return (async () => {
     const ex = []; const g = id => document.getElementById(id);
     const lim = x => { let o = '', sp = false; const t = String(x == null ? '' : x);
@@ -177323,7 +177345,12 @@ caso('TC-1144', 'Lote 26 (TAREA 3): el area de la AI vive en la columna de SU vi
       const sinPfx = _medAreaDeEst('ai');
       ex.push(['(A1) con el prefijo de la vista del trazo el dueno publica el aporte',
         conA != null && conA > 0, 'conA=' + conA]);
-      ex.push(['(A2) con el prefijo de OTRA vista devuelve null -- la fila no sale ahi',
+      /* /!\\ EL ROTULO SE MATIZO EN EL LOTE 38 y la MEDICION no se toco: lo que se acota por
+         prefijo es el APORTE del trazo del volumen de la AI, y en este punto del caso el almacen
+         de A3 esta VACIO -el trazo de arriba es de la herramienta aivol, que no escribe un area-.
+         Con un area en el almacen el dueno SI contesta con cualquier prefijo, que es lo que el
+         bloque (D) mide. Decir aca «la fila no sale ahi» quedaria falso desde A3. */
+      ex.push(['(A2) con el prefijo de OTRA vista el APORTE no se acredita (almacen vacio aca)',
         conOtro === null, 'conOtro=' + conOtro]);
       ex.push(['(A3) y SIN prefijo lo sigue encontrando: el circulo no depende de la columna',
         sinPfx != null && conA != null && Math.abs(sinPfx - conA) < 1e-9,
@@ -177403,21 +177430,26 @@ caso('TC-1144', 'Lote 26 (TAREA 3): el area de la AI vive en la columna de SU vi
         const dosALaVista = !!(panA && panA.offsetParent !== null && panB && panB.offsetParent !== null);
         ex.push(['DENOMINADOR: las DOS columnas se ven', dosALaVista,
           'A=' + !!(panA && panA.offsetParent !== null) + ' B=' + !!(panB && panB.offsetParent !== null)]);
-        /* /!\\ ESTE ES UN ROJO DECLARADO DEL LOTE 37, Y NO SE ADAPTO A PROPOSITO.
-           A3 --regla del medico del 12/12-- hace que el VALOR de un area viva a nivel de ESTUDIO
-           y se comparta entre la vista A y la B, con la orden diciendo ademas que NO se recuerda
-           de que imagen salio. La consecuencia directa es que la fila sale en las DOS columnas,
-           con el MISMO numero, que es lo que esta condicion ve.
-           Adaptarla seria tomar por el medico una decision de PANTALLA que su orden no nombra: el
-           lote 26 decidio que esa fila vive en la columna de SU vista, y A3 no habla de columnas.
-           Asi que queda ROJO, declarado en docs/PENDIENTES.md -> L37-l con las dos salidas y una
-           recomendacion. Es el mismo criterio con que el lote 35 dejo TC-964 en rojo. */
-        ex.push(['(D1) con dos vistas la fila del area de la AI sale SOLO en la columna del trazo',
-          dosALaVista && bA2.indexOf('rea de AI') >= 0 && bB2.indexOf('rea de AI') < 0,
+        /* /!\\ ADAPTADA EN EL LOTE 38 POR DECISION DEL MEDICO DEL 12/12, y esto cierra el rojo
+           que el lote 37 dejo DECLARADO en vez de adaptar por su cuenta. Su respuesta, textual:
+           «deja TC-1144 como esta hoy (opcion 1): la fila sale en las dos columnas con el mismo
+           valor».
+           Hasta el lote 36 esta condicion exigia lo contrario --el lote 26 (TAREA 3) decidio que
+           la fila del area de la AI vive en la columna de SU vista--, y A3 lo dio vuelta: el VALOR
+           de un area paso a vivir a nivel de ESTUDIO y se comparte entre la vista A y la B, con la
+           orden diciendo ademas que NO se recuerda de que imagen salio. El motivo, con las dos
+           salidas y el precio medido de cada una, en docs/PENDIENTES.md -> L37-l.
+           /!\\ Y LA CONDICION NO SE AFLOJO AL INVERTIRLA: exige que la fila salga en las DOS
+           columnas Y que el numero sea el MISMO, que es la mitad que de verdad fija la decision
+           --«con el mismo valor»-- y que la version anterior no tenia forma de medir. */
+        ex.push(['(D1) con dos vistas la fila del area de la AI sale en las DOS columnas',
+          dosALaVista && bA2.indexOf('rea de AI') >= 0 && bB2.indexOf('rea de AI') >= 0,
           'dos=' + dosALaVista + ' enA=' + (bA2.indexOf('rea de AI') >= 0) +
           ' enB=' + (bB2.indexOf('rea de AI') >= 0) + ' fragB=' + bB2.slice(0, 70)]);
-        ex.push(['(D2) y el texto del aporte tampoco se repite en la otra columna',
-          bB2.indexOf('El mismo trazo') < 0, 'fragB=' + bB2.slice(0, 70)]);
+        ex.push(['(D2) y con el MISMO valor: el dueno publica lo mismo con los dos prefijos',
+          (function () { const a = _medAreaDeEst('ai', pA), b = _medAreaDeEst('ai', pB2);
+            return a != null && b != null && Math.abs(a - b) < 1e-9; })(),
+          'A=' + _medAreaDeEst('ai', pA) + ' B=' + _medAreaDeEst('ai', pB2)]);
       }
     } catch (e) { ex.push(['el caso corrio sin excepcion', false, String(e && e.message || e).slice(0, 130)]); }
     window.toast = tOrig;
@@ -184040,12 +184072,11 @@ caso('TC-1191', 'Lote 37 (A3): el VALOR de cada medida vive a nivel de ESTUDIO -
       JSON.stringify(A) + ' datos=' + !!_vistaA.datos + ' areaPuestaEn=' + comoPuse]);
 
     /* (B) CAMBIAR DE IMAGEN no se lleva ningun valor.
-       /!\\ SIN LA PUERTA 'bib', Y NO ES UN ATAJO: _cineSoltarAlAbrir vacia los dos cajones
-       SOLO con esa puerta, por la decision P13-b del lote 13 --«al abrir un video nuevo
-       (Vista previa, biblioteca, imagenes guardadas)»--, mientras la IMPORTACION conserva la
-       acumulacion porque la ecuacion de continuidad la exige. Este bloque mide el camino que
-       acumula; el CHOQUE entre esa decision y la regla de A3 queda declarado en L37-e y lo
-       decide el medico, asi que este caso no lo da por resuelto en ningun sentido. */
+       /!\\ SIN PUERTA: este bloque entra por la IMPORTACION, que es el camino que siempre
+       acumulo --la ecuacion de continuidad lo exige--. El bloque (B3) de abajo mide la puerta
+       'bib', que hasta el lote 37 SI vaciaba los dos cajones por la decision P13-b del lote 13 y
+       que el medico dio vuelta el 12/12 (L37-e). Los dos caminos se miden por separado a
+       proposito: son dos dueños distintos de la misma promesa. */
     _cineAbrir([mk('L37b.dcm', 6)]);
     await esp(460);
     const B = foto();
@@ -184058,6 +184089,29 @@ caso('TC-1191', 'Lote 37 (A3): el VALOR de cada medida vive a nivel de ESTUDIO -
       (_medAreas || []).filter(a => a && a.pts && a.pts.length).length === 0,
       'lineas=' + (_medLineas||[]).length + ' areasConTrazo=' +
       (_medAreas||[]).filter(a => a && a.pts && a.pts.length).length]);
+
+    /* (B3) LOTE 38 (L37-e) -- Y POR LA PUERTA 'bib' TAMPOCO, que es la decision del medico del
+       12/12. Hasta el lote 37 _cineSoltarAlAbrir vaciaba los dos cajones SOLO con esa puerta
+       --la decision P13-b del lote 13-- asi que abrir un archivo de la vista previa, de la
+       biblioteca o de «Imagenes guardadas» se llevaba las dos tablas enteras. Es el camino que el
+       bloque (B) no podia medir, porque entra por la importacion.
+       /!\\ VA ANTES DEL (C) a proposito: abrir un cineloop cierra la vista B --vistaCerrarUna--,
+       asi que puesto despues le arrancaria el panel que ese bloque monta. */
+    try { _vistaA.medCalib = 0.4321; } catch (e) {}
+    const calibSemb = (function () { try { return _vistaA.medCalib === 0.4321; } catch (e) { return 'ERR'; } })();
+    _cineAbrir([mk('L37b2.dcm', 6)], 'bib');
+    await esp(460);
+    const B3 = foto();
+    ex.push(['(B3) abrir por la puerta de la BIBLIOTECA tampoco se lleva ningun valor',
+      B3.vmax === 4.2 && B3.diam === 21 && B3.ddvi === 48 && Math.abs(B3.area - 18.75) < 1e-9,
+      JSON.stringify(B3)]);
+    ex.push(['(B4 DENOM) habia una calibracion a mano sembrada', calibSemb === true, calibSemb]);
+    /* /!\\ SE EXIGE QUE YA NO SEA LA SEMBRADA, no que sea null: medCambioDeImagen la pone en null
+       y DESPUES llama a _medAutoCalibrar, que con un loop con regiones DICOM --los de este caso--
+       pone la escala propia de la imagen nueva. Exigir null daria rojo sobre lo correcto. */
+    ex.push(['(B4 CONTROL) pero la CALIBRACION si se fue: una escala es de SU imagen',
+      (function () { try { return _vistaA.medCalib !== 0.4321; } catch (e) { return 'ERR'; } })(),
+      'calib=' + (function () { try { return _vistaA.medCalib; } catch (e) { return 'ERR'; } })()]);
 
     /* (C) ENTRE LA VISTA A Y LA B: el valor es UNO solo. */
     let hayB = false;
