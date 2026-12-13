@@ -199619,6 +199619,33 @@ var CLNK_VISTA_TXT = {
   bandeja:    'ya estaban en «Imágenes sin estudio»',
   descartada: 'ya las habías descartado'
 };
+/* ══ LOTE 39 · PUNTO 1 · EL SINGULAR DE CADA DESTINO, Y EL LUGAR SUELTO PARA ENUMERAR ═════
+   El punto 1 pide «singular/plural bien armados», y el cartel de llegada pasa a ser el camino
+   normal de los TRES envios --antes, con cero nuevas, se llegaba a el solo por «Ver lo que
+   espera»--, asi que estas frases se leen todos los dias.
+
+   ⚠️ Y EL TEXTO DE DOS DESTINOS ESTABA ROTO, medido y no leido: `_clnkRepesTexto` armaba
+   «ya las tenias: » y despues le sacaba el prefijo a cada frase con
+   `.replace(/^ya (las|estaban) /, '')`, que sobre «ya las tenias en un estudio» deja
+   **«tenias en un estudio»** — o sea «ya las tenias: 2 tenias en un estudio y 1 tenias en un
+   estudio guardado». Se arregla con un mapa de LUGARES en vez de recortar la frase: recortar una
+   frase con una expresion regular para reusarla en otra oracion es la receta de esto.
+
+   ⚠️ `descartada` NO ES UN LUGAR, asi que su entrada es un adjetivo y lleva su propio singular:
+   «ya estaban: 2 en un estudio y 1 descartada». Y el encabezado de la enumeracion pasa de «ya las
+   tenias» a «ya estaban» justamente por eso: «ya las tenias: 1 descartada» no se puede leer. */
+var CLNK_VISTA_TXT_1 = {
+  estudio:    'ya la tenías en un estudio',
+  guardado:   'ya la tenías en un estudio guardado',
+  bandeja:    'ya estaba en «Imágenes sin estudio»',
+  descartada: 'ya la habías descartado'
+};
+var CLNK_VISTA_LUGAR = {
+  estudio:    { uno: 'en un estudio',             varios: 'en un estudio' },
+  guardado:   { uno: 'en un estudio guardado',    varios: 'en un estudio guardado' },
+  bandeja:    { uno: 'en «Imágenes sin estudio»', varios: 'en «Imágenes sin estudio»' },
+  descartada: { uno: 'descartada',                varios: 'descartadas' }
+};
 var _clnkVistas = null;
 function _clnkVistasLeer() {
   if (_clnkVistas) return _clnkVistas;
@@ -199675,9 +199702,15 @@ window._clnkRepartir = _clnkRepartir;
 function _clnkRepesTexto(g) {
   var ds = Object.keys(g.repesDonde || {});
   if (!ds.length) return '';
-  if (ds.length === 1) return CLNK_VISTA_TXT[ds[0]] || 'ya las tenías';
-  return 'ya las tenías: ' + ds.map(function (d) {
-    return g.repesDonde[d] + ' ' + (CLNK_VISTA_TXT[d] || d).replace(/^ya (las|estaban) /, '');
+  if (ds.length === 1) {
+    var n1 = Number(g.repesDonde[ds[0]]) || 0;
+    return n1 === 1 ? (CLNK_VISTA_TXT_1[ds[0]] || 'ya la tenías')
+                    : (CLNK_VISTA_TXT[ds[0]] || 'ya las tenías');
+  }
+  return 'ya estaban: ' + ds.map(function (d) {
+    var nd = Number(g.repesDonde[d]) || 0;
+    var lu = CLNK_VISTA_LUGAR[d] || { uno: String(d), varios: String(d) };
+    return nd + ' ' + (nd === 1 ? lu.uno : lu.varios);
   }).join(' y ');
 }
 window._clnkRepesTexto = _clnkRepesTexto;
@@ -200382,36 +200415,80 @@ function _clnkPreguntarQue(g, nom) {
     _clnkAvisoArmarAcciones(g2);
   };
   var nR = (g.idsRepes || []).length;
-  var bots = [
-    /* ══ P12 · TAREA 2.3 · EL NUMERO SE DICE SIEMPRE, TAMBIEN CUANDO ES CERO ═══════════════
-       ⚠️ ESTE ERA EL DEFECTO. El rotulo era `' (' + nN + ')'` SOLO si `nN` era distinto de cero,
-       asi que con cero nuevas el boton decia «Agregar solo las nuevas» a secas: prometia algo y
-       no habia forma de saber que no habia ninguna. Es literalmente lo que el medico reporto
-       --«toca y no hace nada, sin explicar»--. El `(0)` es la explicacion. */
-    { txt: '✅ Agregar sólo las nuevas (' + nN + ')',
-      fn: function () { if (nN) _clnkSoloNuevas(g, sigue); } },
-    { txt: '📥 Agregar todas igual (' + g.ids.length + ')',
-      fn: function () { sigue(g.ids); } },
-    /* ══ 13-B (1e) — CON CERO NUEVAS, «DESCARTAR» NO CAMBIA NADA ══════════════════════════
-       Decision del medico, y acotada a ESTE caso: «lo que ya estaba esperando sigue esperando
-       hasta que se guarde el estudio». Con alguna nueva, «Descartar» sigue siendo el de P12 —
-       borra del puente lo que llego, que es lo que ese boton promete—.
-       ⚠️ Y NO VUELVE A OFRECERSE EN EL SONDEO SIGUIENTE, que es lo que hace que «no cambia nada»
-       no signifique «el cartel vuelve cada cuatro segundos»: las dos quedan marcadas en
-       `_clnkAvisadas` y ya estan en `_clnkEnPuente`, asi que no cumplen ninguna de las dos
-       condiciones del filtro. */
+  /* ══ LOTE 39 · PUNTO 1 · CUANTOS DE LOS QUE LLEGARON SE PUEDEN MIRAR ═════════════════
+     El MISMO predicado que el bloque F de `dstPreguntar` --`clnkFmtDe(i).ver === 'no'`-- y no una
+     segunda derivacion: si los dos carteles decidieran por separado cuando ofrecer «Vista previa»,
+     uno de los dos terminaria ofreciendola sobre un envio de PDFs. */
+  var _pv = g.imagenes || [];
+  var _nv = _pv.filter(function (i) { return clnkFmtDe(i).ver === 'no'; }).length;
+  var _hayQueVer = _pv.length > 0 && _nv < _pv.length;
+  /* ══ LOTE 39 · PUNTO 1 · LOS BOTONES SE ARMAN POR **FORMA DEL ENVIO** ═════════════════
+     ORDEN DEL MEDICO (13/12, punto 1), textual: «Todas repetidas: «Agregar igual (Y)», «Vista
+     previa», «Descartar». SIN boton de «nuevas» (no apagado: que no exista)».
+
+     ⚠️ ESTO REVIERTE LA DECISION 2.3 DE P12, y conviene decir por que sin tratarla de error. Esa
+     decision nacio de un defecto real --el boton decia «Agregar solo las nuevas» a secas y el
+     medico lo apretaba sin pasar nada-- y su arreglo fue el `(0)` mas el apagado con su motivo:
+     «un boton que no puede hacer nada tiene que decir por que, no desaparecer». Lo que cambio es
+     que con el cartel abriendose SIEMPRE (punto 1) el caso «cero nuevas» pasa de ser la rareza a
+     la que se llegaba solo por «Ver lo que espera» a ser uno de los TRES envios normales, y un
+     boton muerto en un cartel de todos los dias es peor que uno que no esta. El «por que» no se
+     pierde: lo dice el TEXTO del cartel --«0 nuevas — ya las tenias en un estudio»-- que es donde
+     el medico lo lee antes de buscar un boton.
+
+     ⚠️ Y LA REGLA DEL LOTE 37 SIGUE ENTERA: ningun boton se ve activo estando inactivo. Aca se
+     cumple por construccion, que es mas fuerte que cumplirla pintando: el boton que no puede
+     actuar NO SE DIBUJA, asi que no hay un estado que pueda quedar desincronizado. Los cuatro
+     campos del apagado (`disabled`, la clase, el `aria-disabled` y el `title`) siguen con su
+     dueno unico del lote 37 para los otros carteles.
+
+     ⚠️ SE REPARTEN POR **POSICION** en `clnkAvisoAbrir`, asi que el arreglo se arma en orden y el
+     de descartar va SIEMPRE ultimo: es la leccion que ECO-CONECTOR-3 pago con un boton escondido
+     en la quinta ranura. Con la forma «todas repetidas» hay tres botones y no cuatro, y el cuarto
+     queda sin usar en vez de quedar como un hueco en el medio. */
+  var bots = [];
+  if (nN > 0) {
+    bots.push({ txt: '✅ Agregar sólo las nuevas (' + nN + ')',
+                fn: function () { _clnkSoloNuevas(g, sigue); } });
+  }
+  bots.push({ txt: (nN > 0 ? '📥 Agregar todas (' : '📥 Agregar igual (') + g.ids.length + ')',
+              fn: function () { sigue(g.ids); } });
+  /* ⚠️ «VISTA PREVIA» EN EL CARTEL 1, QUE HASTA HOY NO LA TENIA. El punto 1 la pide en las tres
+     formas, y hacia falta: con cero nuevas la unica forma de ver QUE son esas repetidas era
+     agregarlas. `_clnkAvisoGuardar()` se llama en el CLIC y no antes --es el estado del cartel
+     en ese momento-- y es lo que hace que «Volver a la pregunta» devuelva este mismo cartel con
+     sus botones y sus manejadores, igual que en `dstPreguntar`. */
+  if (_hayQueVer) {
+    bots.push({ txt: '👁 Vista previa',
+                fn: function () { clnkVistaPreviaDe(_pv, nom, _clnkAvisoGuardar()); } });
+  }
+  bots.push(
+    /* ══ LOTE 39 · PUNTO 3 · «DESCARTAR» DESCARTA DE VERDAD, TAMBIEN CON CERO NUEVAS ══════
+       EL DEFECTO QUE CIERRA (caso c del reporte, L37-g / B4): hasta hoy, con `nN === 0`, este
+       boton NO LLAMABA AL PUENTE --cerraba el cartel y sacaba un toast «Nada cambio: lo que estaba
+       esperando en CeiboLink sigue esperando», por la decision «13-B (1e)»--. El medico apretaba
+       un boton que dice «Descartar», no se descartaba nada, y el cartel volvia. La tabla de L37-g
+       lo dejo medido: «sus 5 eran todas repetidas, entonces «Descartar» no borro nada POR DISENO».
+
+       ⚠️ DECISION DEL MEDICO DEL 13/12 (pregunta 3 de tres), que REVIERTE «13-B (1e)»: descarta
+       siempre. Lo que la decision anterior protegia --«lo que ya estaba esperando sigue
+       esperando»-- hoy no se pierde: lo que esta en un estudio, en un guardado o en la bandeja ya
+       esta a salvo en disco, y la copia del puente es la de mas. Es el mismo argumento con el que
+       «solo las nuevas» borra las repetidas desde P12.
+
+       ⚠️ BORRA PARA **TODOS** LOS NAVEGADORES VINCULADOS (`VARIOS_CLIENTES` del contrato), y por
+       eso la confirmacion propia de `clnkDescartar` --con «NO SE PUEDEN RECUPERAR» y «habria que
+       mandarlas de nuevo desde el ecografo»-- no se toca: es la unica barrera, y el medico la lee
+       antes de que salga un solo DELETE. El riesgo quedo declarado al pedir la decision.
+
+       ⚠️ Y EL ALCANCE SON LOS IDS **DE ESTE CARTEL** y nada mas (`g.ids.slice()`): lo que espera en
+       la burbuja NO se toca, que es lo que el punto 3 prohibe con todas las letras. Se cumple por
+       construccion, porque el grupo del cartel automatico ya viene sin lo de la bandeja. */
     { txt: '🗑 Descartar',
       fn: function () {
         _clnkAvisoGrupo = null;
-        if (!nN) {
-          try { clnkAvisoCerrar(false); } catch (e) {}
-          if (typeof toast === 'function')
-            toast('Nada cambió: lo que estaba esperando en CeiboLink sigue esperando.');
-          return;
-        }
         clnkDescartar(g.ids.slice());
-      } }
-  ];
+      } });
   /* ══ P12 · TAREA 2.1 · LAS REPETIDAS SE DESCARTAN SOLAS, Y EL CARTEL LO DICE ANTES ════════
        El pedido: «si el medico elige agregar solo las nuevas, las repetidas se descartan solas
        y NO quedan esperando». Hasta hoy `sigue(g.idsNuevos)` adjuntaba las nuevas y las
@@ -200447,12 +200524,15 @@ function _clnkPreguntarQue(g, nom) {
     if (g.avSub) { var cu = clnkAvisoCuerpo();
       if (cu) { cu.textContent = g.avSub;
                 cu.style.cssText = 'display:block;font-size:10.5px;color:var(--text2);line-height:1.5;margin-top:2px;'; } }
-    if (!nN) {
-      var b0 = document.getElementById('clnkav-' + CLNK_AV_BOTONES[0]);
-      /* LOTE 37 (B3): el dueño unico. El motivo viaja con el apagado, asi que una pregunta
-         anidada sobre este cartel lo devuelve con su aspecto Y con su explicacion. */
-      _clnkAvBotonApagar(b0, 'No hay ninguna nueva: todas las que llegaron ya las tenés.');
-    }
+    /* ══ LAPIDA LOTE 39 · EL APAGADO DEL PRIMER BOTON SE RETIRO ════════════════════
+       Aca `if (!nN)` buscaba `clnkav-b1` y lo apagaba con `_clnkAvBotonApagar(b0, 'No hay ninguna
+       nueva: todas las que llegaron ya las tenes.')`. Hoy ese boton NO SE DIBUJA cuando `nN` es
+       cero --punto 1 del 13/12, «no apagado: que no exista»-- asi que no hay nada que apagar y
+       `clnkav-b1` es el de «Agregar igual», que tiene que estar VIVO: apagarlo aca dejaria el
+       cartel sin ninguna salida que tome las imagenes, que es exactamente el defecto que el lote
+       36 vino a cerrar por otro camino.
+       ⚠️ `_clnkAvBotonApagar` NO se retira: es el dueno unico del lote 37 y lo siguen usando el
+       cartel de la tanda (`_clnkAvisoApagarBotones`) y la reposicion de una pregunta anidada. */
   }
   return ok;
 }
