@@ -25082,3 +25082,47 @@ El rótulo decía *«la fila no sale ahí»*, y eso quedó falso desde A3. Hoy d
 acredita (almacén vacío acá)»*. **La medición no se tocó.** Es el mismo criterio con que esta casa
 corrige un comentario que dejó de ser verdad: un rótulo falso en una condición verde es peor que no
 tener la condición.
+
+---
+
+### L38-d · PENDIENTE CHICO: tres placeholders sin reemplazar en la sección archivada del lote 33
+
+**Encontrado el 2026-12-13 al poner `CEIBO_SESSION.md` al día. NO se tocó, por orden de Maicol: se
+corrige en una tanda futura.** Es un arreglo de **tres tokens** y no necesita ninguna investigación:
+los valores están abajo, verificados.
+
+**Dónde:** `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md`, **líneas 20536-20537**, dentro de
+`### Lote 33 — el refresco del cartel de CeiboLink y el dueño único del corte del vínculo`. El
+párrafo de apertura dice, textual:
+
+> Sello **SELLO_AQUI**, md5 **MD5_AQUI**, **LINEAS_AQUI** líneas. Línea base **`2c61ace`**, …
+
+**Qué pasó:** el lote 33 escribió su sección de «Estado vigente» con esos tres marcadores y nunca
+los reemplazó —probablemente porque sellaba después de redactar—, y el **lote 36**, que archivó esa
+sección, la movió **textual**, que es lo que la regla de la mudanza manda. O sea que el error no es
+del archivado: viaja desde el lote 33.
+
+**Los tres valores, verificados de TRES formas que coinciden** —el renglón de tamaño de `CLAUDE.md`,
+el blob del commit de cierre (`git show 1b2f5f7:index.html`) y el sello del pie de ese mismo blob—:
+
+| marcador | valor |
+|---|---|
+| `SELLO_AQUI` | **`v20261211-0947`** |
+| `MD5_AQUI` | **`bcba5102`** |
+| `LINEAS_AQUI` | **205.082** |
+
+**Cómo se corrige:** reemplazar los tres marcadores por esos valores, con el formato que usan todas
+las demás secciones —`` Sello **`v20261211-0947`**, md5 **`bcba5102`**, **205.082** líneas `` —. El
+`2c61ace` de la línea base **ya está bien** y no se toca.
+
+⚠️ **No hay ningún caso de prueba que lo cace, y conviene saberlo:** `TC-753` mira `CLAUDE.md`
+—el sello, el md5 y el renglón de tamaño del lote **vigente**— y de `docs/archivo/` sólo exige que
+los archivos **existan y no estén vacíos**. Nada lee el contenido de una sección archivada, así que
+un valor falso ahí sobrevive indefinidamente. **Esto no pide un caso nuevo** —sería un caso sobre
+documentación histórica—, pero sí explica por qué el error vivió cinco lotes sin que nadie lo viera:
+lo encontró una lectura, no la batería.
+
+⚠️ **Y OJO AL CORREGIRLO: la sección del lote 33 que está en `CLAUDE.md` NO es ésta.** La vigente de
+ese lote salió al archivo en el lote 36; lo que `CLAUDE.md` conserva hoy del 33 es sólo su mención
+dentro del punto de retorno y del renglón de tamaño, y los dos **ya tienen los valores correctos**.
+El arreglo es en el archivo y en un solo lugar.
