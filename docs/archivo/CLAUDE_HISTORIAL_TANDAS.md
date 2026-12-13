@@ -40,6 +40,108 @@ escribio. Todo lo demas es texto movido byte por byte.
 ---
 
 <!-- /L1:INDICE -->
+### Lote 36 (2026-12-12) — archivado por el lote 39
+
+**El lote 36 (2026-12-12) — la EXCEPCIÓN POR DESTINO: una descartada que vuelve SÍ abre el
+cartel, y TC-964 cierra sin que se le toque una línea.** **UNA condición y un ayudante de tres
+líneas**, que es la **salida 1** de las tres que **L35-k** dejó planteadas y que Maicol eligió el
+12/12. Más el enunciado literal de los puntos **(a)** y **(c)** repuesto por él y anotado en
+**L35-a**, como **pendiente para la versión del puente con diseño de varios clientes, DESPUÉS de
+las pruebas del hospital** — o sea que **nada de eso se implementó**. Sello **`v20261212-1133`**,
+md5 **`76329e13`**, **205.356** líneas. Línea base **`91fe37e`**, el cierre del lote 35.
+**Sin push: lo corre Maicol.**
+
+**QUÉ CAMBIA, Y ES TODO EL LOTE.** En `clnkRevisarImagenes`, la supresión del punto (b) pasa de
+`!forzar && !g.idsNuevos.length` a `!forzar && !g.idsNuevos.length && !_clnkHayDescartada(g)`, y el
+ayudante pregunta por **`g.repesDonde.descartada`**, que `_clnkRepartir` **ya publicaba**. No hay
+una segunda derivación: el cartel, la nota del panel y esta excepción **leen el mismo reparto**, así
+que no pueden discrepar sobre el mismo envío.
+
+**POR QUÉ `descartada` Y NO LAS OTRAS TRES CLAVES de `CLNK_VISTA_TXT`.** Una imagen que ya está en
+un estudio, en un estudio guardado o en «Imágenes sin estudio» **no tiene nada que decidir**, y
+abrir el cartel para decirlo es el defecto que el médico reportó. Pero una descartada que vuelve es
+**la única repetida que puede ser un pedido deliberado** —«la descarté por error, mandámela de
+nuevo»— y los tres botones que permiten tomarla **viven DENTRO del cartel**: con la supresión
+puesta, la capacidad no se mudaba de lugar, **se perdía**. Con Configuración cerrada —que es como el
+médico trabaja— no veía nada, y el turno siguiente del sondeo **no vuelve a entrar** porque el grupo
+ya quedó marcado en `_clnkAvisadas`.
+
+⚠️ **Y QUIEN ESCRIBE ESA CLAVE ES UN SOLO SITIO DEL ARCHIVO**: `clnkDescartar`, con
+`_clnkVistasMarcar([id], 'descartada')` — los otros cuatro sitios escriben `estudio`, `guardado` o
+`bandeja`. Por eso TC-964, que descarta con el gesto real y después hace que el ecógrafo las mande
+de vuelta, cae justo en esta excepción.
+
+**ALCANZA CON UNA, y es una decisión declarada.** Con un envío mezclado —dos que ya estaban en un
+guardado y una descartada— el cartel sale, porque hay algo que decidir sobre esa una. Lo contrario
+dejaría la decisión **escondida detrás de las otras dos**. Lo mide **TC-1189 (C1)**, y la mutación
+**M5** —que exige que *todas* sean descartadas— cae **sólo** por esa condición.
+
+**LO QUE NO CAMBIA, que es la mitad que no se podía romper.** Con el cartel abierto por esta
+excepción, el texto y los tres botones son **los que ya existían**: el primero **apagado con su
+motivo** —sigue sin haber ninguna nueva—, «Agregar todas igual (4)» **vivo**, y el renglón de que
+«las repetidas se descartan» **retirado**, que es la regla `nR && nN` del lote 35. Y la nota del
+panel **se va** al abrirse el cartel, porque lo que decía ya lo está diciendo el cartel.
+
+**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad,
+cero bandas y **cero números**. **Nueve de los diez patrones en cero** sobre las 36 líneas
+agregadas; el décimo es el `eco-build-sello` del pie, que ya existía. **Cero campos guardados
+nuevos**, las **457** columnas quietas **por construcción**, **cero ids nuevos** —con lo que ninguno
+de los 35 barridos destructivos por sufijo o prefijo aplica—, **Semgrep 126 WARNING / 0 ERROR**,
+**sin huérfanos nuevos** y **celular 38 ALTA**: las tres, la línea base exacta.
+
+**EL A/B CONTRA `91fe37e`, aislado de los dos lados** —que es lo que descarta un efecto de lote—:
+
+| árbol | TC-964 | TC-1189 |
+|---|---|---|
+| `91fe37e` (cierre del lote 35) | **0/1 ✗** | **0/1 ✗** |
+| este lote, ya sellado | **1/1 ✓** | **1/1 ✓** |
+
+**TC-964 cae allá por SU PROPIA condición** —«con las MISMAS imagenes de vuelta, el aviso SALE» →
+`false`—, que es el rojo que el lote 35 declaró, y **TC-1189 por OCHO condiciones medidas** y no por
+su guarda, que pide sólo `_clnkRepartir` y `_clnkVistasMarcar`, presentes en los dos árboles. El
+diagnóstico de (A5) allá cita textualmente la conducta vieja: `Llegaron 4 imágenes del equipo Vinno
+a las 11:24: ninguna nueva — ya las habías descartado.`
+⚠️ **Y TC-964 NO SE TOCÓ**, que es lo que la orden pedía con todas las letras: `git diff` sobre
+`scripts/test_clinico.mjs` no muestra una sola línea dentro de su cuerpo — lo único que entra al
+archivo es el caso nuevo.
+
+**LA COBERTURA: UN caso nuevo, TC-1189**, con cuatro escenas y **DOS controles negativos**, todas
+con el **gesto real** —el turno del sondeo por `_clnkSondear`— y cada una con su denominador
+declarado:
+
+| escena | qué siembra | qué fija |
+|---|---|---|
+| **(A)** | cuatro `descartada` | el cartel **SÍ** se abre; el texto dice «0 nuevas — ya las habías descartado»; botón 1 apagado con su `(0)`; botón 2 **vivo**; la nota **no** queda puesta; el grupo **sí** queda puesto |
+| **(B CONTROL)** | cuatro `guardado` | el cartel **NO** se abre y sale la nota: la supresión del lote 35 **sigue en pie** |
+| **(C)** | dos `guardado` + una `descartada` | el cartel **SÍ** se abre: alcanza con una |
+| **(D CONTROL)** | dos `guardado` + una `bandeja` | el cartel **NO** se abre, **también con dos destinos y cero nuevas**: la condición es la clave `descartada` y no «el envío viene de más de un lugar» |
+
+**EL BARRIDO DE MUTACIONES: 6/6 MUERTAS**, con las **seis anclas verificadas ÚNICAS ANTES** de
+correr una sola —un ancla que no empareja **sobrevive siempre**, y eso se lee igual que «no hay
+cobertura»—, en un worktree aparte y **nunca** sobre el archivo vivo, cuyo md5 quedó **idéntico**
+antes y después (`76329e13`). El motor es el del lote 34: escribe con `fsync`, **relee y compara el
+md5** del mutante, y verifica que **el ancla ya no esté**; si algo de eso falla, el veredicto es
+`NO CORRIÓ` y no «sobrevivió».
+**TRES de las seis no revierten nada: aplican el arreglo DE MÁS** —el ayudante que dice siempre sí,
+el que cuenta también la bandeja, y el que exige que todas sean descartadas—, que es la mitad que un
+barrido sólo de reversiones no mide. **Y cada una cae por la condición que le toca**, no por
+carambola: **M3** pone roja **sólo (D1)** y **M5 sólo (C1)**, verificado en el diagnóstico textual.
+La sexta, **M6**, saca la guarda del camino forzado y pone rojo **sólo TC-1020**, que es el
+invariante del lote 35 que esta línea también toca.
+
+**Lo declarado, en `docs/PENDIENTES.md`**: **L36-a** con la excepción y su filo, **L35-k CERRADO**
+con la medición del A/B, y **L35-a** con el enunciado literal de **(a)** y **(c)** repuesto por
+Maicol. El mapa, en `docs/mapa/l35-nota-burbuja-pospuesta.md` **§ 1b** —el lugar donde ya vive la
+supresión que esta excepción acota—, que se midió **antes** de escribir (11,6 KB) y quedó en
+**15,7 KB**, lejos del techo; el barrido, en `scripts/_mut_l36.py`.
+⚠️ **Y ESTE LOTE HIZO LA MUDANZA DE «Estado vigente», que es la séptima**: salió el **lote 33**,
+textual y en su orden, a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: 140
+líneas, 11.536 bytes, md5 `d05d1f9b`, y el bloque que entró al archivo es el mismo que estaba acá—.
+Quedan el **36, el 35 y el 34**, que es lo que **TC-753 (D3)** exige. **Ninguna regla se movió**: lo
+que salió es la sección de tanda.
+
+---
+
 ### El catálogo de prótesis por modelo y tamaño — «PANT-19» (2026-11-06)
 
 - **SIETE commits —contados con `git log 56b868b..HEAD` AL CERRAR, y el commit que escribe este

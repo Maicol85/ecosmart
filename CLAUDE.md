@@ -186,6 +186,7 @@ grep -nE '^#{1,4} ' docs/historial/CLAUDE_historial_2026-10-01.md > /tmp/idx.txt
 | **Tocar la MINIATURA de la biblioteca del estudio** —qué archivo abre al tocarla, su ✕, su 📄, el índice `data-strip-i` con su dueño único y la guarda del enganche— | `docs/mapa/bib1-indice-miniaturas.md` |
 | **Tocar la BIBLIOTECA de imágenes o la GRILLA DEL PDF de la pestaña Imágenes** —las dos secciones, la ✕ de arriba contra la de abajo, con qué marca nace una imagen, el contador de fijas y cines, la tira que no repite lo que ya tiene casilla—, **el REPOBLADO de la reimpresión**, **la deduplicación de CINELOOPS**, **el registro de lo que ya entró y el cartel de las tres opciones**, o **la galería de «Imágenes guardadas» que se caía al marcar todo** | `docs/mapa/p9-biblioteca-pdf-duplicados.md` |
 | **Tocar la BURBUJA que queda al cerrar un cartel TERMINADO, la VENTANA DE SILENCIO de la app con su pestillo, la CADENCIA del sondeo ocioso, los CINCO botones del cartel de la tanda —los tres apagados y los dos vivos—, los NOMBRES que un dato tiene en el ecógrafo, las MINIATURAS de «Imágenes sin estudio» con el borrado de a una, o el mensaje de MEDIR una fija** | `docs/mapa/p7-burbuja-silencio-botones.md` |
+| **Tocar el CARTEL DE LLEGADA de CeiboLink** —cuándo se abre, sus botones por forma del envío, el singular y el plural de las repetidas—, **lo que el puente RETIENE** después de aceptar al estudio actual, **«Descartar» con cero nuevas**, o **la BURBUJA como bandeja de lo pendiente**: su contador, el eje `conBandeja`, la mordaza retirada del sondeo o la guarda de costo | `docs/mapa/l39-cartel-llegada-bandeja.md` |
 | **Tocar la NOTA de «llegaron N, ninguna nueva» del panel de Configuración, el RENGLÓN de que las repetidas se descartan, o la BURBUJA de un aviso POSPUESTO** —qué la distingue de la que levanta el médico, por qué el cartel entra solo al liberarse el bloqueante, el número sin un pedido con token, o el clic con el bloqueante todavía puesto— | `docs/mapa/l35-nota-burbuja-pospuesta.md` |
 | **Tocar el CARTEL que sale con la PRIMERA imagen, la BURBUJA de abajo a la derecha, el texto que cuenta imágenes, cineloops, informes y los que no se pueden ver, las imágenes REPETIDAS, el ruteo por FORMATO de la vista previa y del visor, la tarjeta de los formatos que no se ven, los DATOS PARA EL ECÓGRAFO con su rótulo de cable o Wi-Fi y su carpeta compartida, el umbral de ESPACIO del puente, los NOMBRES de la fila de Permitir, o la COMPATIBILIDAD con un puente 1.3.x** | `docs/mapa/p6-tanda-burbuja-formatos.md` |
 | **Tocar la CALIBRACIÓN DE DISTANCIA a mano** —su unidad, el cuadro que pide los milímetros, su campo sin valor puesto, la pista «1 cm = 10 mm» o la confirmación «Escala fijada»—, **el CARTEL de la vista previa de CeiboLink que tapaba el visor**, **la frase de la dirección probable**, **el mensaje de la vinculación que quedaba pegado** o **«Ir al estudio» desde una imagen de la galería** | `docs/mapa/p5-calibracion-capas-navegacion.md` |
@@ -322,7 +323,37 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,80 MB / 205.715 líneas**, medido con `wc -c` y `wc -l` el 2026-12-12 al cierre del **lote 38** (A3 gana sobre P13-b: abrir un archivo conserva los dos cajones, y la fila del área de la AI en las dos columnas), sobre el árbol ya sellado: sello **`v20261212-2350`**, md5 **`68053c19`**. Línea base **`3d3a65e`**, el cierre del lote 37.
+  sin frameworks. Hoy **14,83 MB / 206.145 líneas**, medido con `wc -c` y `wc -l` el 2026-12-13 al cierre del **lote 39** (el cartel de llegada siempre abre, la retención del puente no se re-anuncia, «Descartar» descarta de verdad y la burbuja es la bandeja de lo pendiente), sobre el árbol ya sellado: sello **`v20261213-0257`**, md5 **`cf74233c`**. Línea base **`fb0084f`**, el cierre del lote 38.
+  El diff del lote 39 son **508 líneas agregadas y 78 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `fb0084f` **sobre el árbol ya sellado**, de las que **208 son código
+  de verdad**, 257 comentario y 43 en blanco; las 508 cierran exacto, y el filtro lleva el estado
+  del comentario de bloque del ARCHIVO y no del diff suelto.
+  **OCHO DE LOS DIEZ PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria:
+  `innerHTML`, `eval(`, `new Function`, `fetch(`, `iframe`, `<input>`, `<select>` y `<textarea>`.
+  El noveno, `localStorage`, aparece **UNA** vez y es **un comentario que lo nombra** —el que explica
+  que la marca del registro de vistas vive en disco y la lista de retención no—; el décimo, `id="`,
+  también **UNA**, y es `eco-build-sello`, que **ya existía** y reaparece porque el sello cambió.
+  Así que **cero campos guardados nuevos**, las **457** columnas quietas **por construcción**, y
+  **CERO ids nuevos**: ni en el marcado ni creados por el JS —el diff no tiene una sola asignación
+  de `id`, ni un `createElement` con id, ni un `setAttribute('id')`—, con lo que **ninguno de los 35
+  barridos destructivos por sufijo o prefijo de id aplica**.
+  **Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos** y **celular 38 ALTA**: las tres, la
+  línea base exacta. Los 38 son los `input.ind-chk` de 15×15 px de los acordeones de Evidencia (el
+  **M5-n** que decide el médico), `#cfg-clnk-on` y cuatro botones del encabezado — **ninguno de este
+  lote**, y es por construcción: no agrega un solo control.
+  **Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas**: este lote no
+  toca un número clínico. Lo único que mueve es **cuándo se abre un cartel**, **qué botones trae**,
+  **qué dice su texto**, **qué se borra en el puente** y **qué número publica la burbuja**.
+  ⚠️ **Y NO AGREGA PEDIDOS: LOS SACA.** Medido A/B con ventana de 62 s y Configuración cerrada, con
+  el mismo escenario sembrado en los dos árboles: `fb0084f` pide **`/v1/imagenes` 14,5 veces por
+  minuto** con una burbuja puesta y este lote **CERO**; el `/v1/estado`, que no lleva token, queda
+  **idéntico** en 14,5 en los dos. Lo hace la guarda `_pend > _clnkEsperaN()`, y su único caso raro
+  queda declarado en **L39-a**.
+  ⚠️ **POR NONAGÉSIMA QUINTA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó de
+  las dos formas que esta casa manda: `git show fb0084f:index.html` da **205.715** líneas,
+  **14.803.773** bytes y el md5 **`68053c19`**, los tres idénticos a lo que el renglón decía, y el
+  sello del pie (`v20261212-2350`) coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: **14,80 MB / 205.715 líneas**, medido con `wc -c` y `wc -l` el 2026-12-12 al cierre del **lote 38** (A3 gana sobre P13-b: abrir un archivo conserva los dos cajones, y la fila del área de la AI en las dos columnas), sobre el árbol ya sellado: sello **`v20261212-2350`**, md5 **`68053c19`**. Línea base **`3d3a65e`**, el cierre del lote 37.
   El diff del lote 38 son **26 líneas agregadas y 22 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `3d3a65e` **sobre el árbol ya sellado**, de las que **3 son código de
   verdad** —y son **las tres del sello**: `ECO_BUILD`, `ECO_BUILD_MS` y el `<span
@@ -2545,6 +2576,45 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 39: `fb0084f`**, el cierre del **lote 38** —sello
+`v20261212-2350`, md5 `68053c19`, **205.715** líneas—. **Y ESTO CORRIGE LO QUE ESTE ARCHIVO DECÍA**:
+el lote 38 declaraba `2c5018f` con once commits sin pushear, y medido al abrir este lote con
+`git fetch`, `git rev-parse origin/main` da **`fb0084f`** — o sea que **Maicol pusheó los lotes 37 y
+38**, verificado además con `git merge-base --is-ancestor` sobre `3d3a65e`, `0fd42ab` y `327a477`,
+los tres ancestros suyos. Así que **lo que la página sirve hoy es el lote 38**.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, QUE SÓLO SE MUEVE AL HACER `fetch` O `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit fb0084f..main && git commit -m "Revertir el lote 39: volver al arbol de fb0084f" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout fb0084f -- index.html version.json && git commit -m "Volver index.html y version.json a fb0084f" && git push origin main
+```
+
+⚠️ **PERO OJO: ESTE REVERT DEVUELVE LOS CUATRO DEFECTOS QUE EL MÉDICO MIDIÓ EN EL HOSPITAL.** Volver
+a `fb0084f` deja otra vez: un envío de **todas repetidas** sin abrir cartel —el médico se enteraba
+sólo abriendo Configuración, y con el visor abierto el cartel sí salía con su primer botón apagado,
+porque el camino bloqueado se saltea el filtro—; **la app anunciando su propia retención** («0
+nuevas — ya las tenías en un estudio» sobre imágenes que el médico acababa de aceptar, medido a las
+00:53); **«Descartar» que no descarta** con cero nuevas, con el cartel volviendo; y **la burbuja
+amordazando el sondeo**, así que una tanda nueva no producía ningún aviso y el contador quedaba con
+el número de la anterior. Y se lleva el arreglo del texto de dos destinos, que salía como
+«ya las tenías: 1 tenías en un estudio y 1 habías descartado».
+**Las piezas son independientes y cada una tiene su commit**: la retención y el cartel que siempre
+abre en **`4dba513`**, los botones por forma más «Descartar» de verdad en **`18cc28f`**, y la
+bandeja con el sondeo y Configuración en **`16c669d`**.
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan
+al día. No es un defecto de la app: es el caso haciendo lo suyo.
+
+**El punto de retorno que el lote 38 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 38: `2c5018f`**, el mismo que declaró el lote 37
 —y no porque nadie lo haya medido: es que **el lote 37 no se pusheó**—. Medido al cerrar este lote
 con `git fetch`, `git rev-parse origin/main` da **`2c5018f`** y `git rev-list --count
@@ -3607,6 +3677,146 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
 
+**El lote 39 (2026-12-13) — el cartel de llegada SIEMPRE se abre, lo que el puente RETIENE no se
+re-anuncia, «Descartar» descarta de verdad y la burbuja es la BANDEJA de lo pendiente.** Los cuatro
+defectos que el médico midió en el hospital con un **VINNO 6** real y el puente **1.5.7**. Sello
+**`v20261213-0257`**, md5 **`cf74233c`**, **206.145** líneas. Línea base **`fb0084f`**, el cierre del
+lote 38. **Sin push: lo corre Maicol.**
+
+⚠️ **LAS TRES DECISIONES SE PREGUNTARON ANTES DE ESCRIBIR UNA LÍNEA**, porque las tres cambian la
+conducta: el cartel mixto cuenta **sólo lo accionable**, la burbuja cuenta **la bandeja de la app**,
+y **«Descartar» borra siempre**. Las tres quedan textuales en `docs/PENDIENTES.md`, con el riesgo de
+`VARIOS_CLIENTES` declarado al preguntar la tercera.
+
+⚠️ **Y LO PRIMERO QUE ESTE LOTE CONTESTÓ NO FUE CÓDIGO: NO HACE FALTA NINGUNA OPERACIÓN NUEVA DEL
+PUENTE.** El prompt pedía frenar si «descartar de verdad» la necesitaba. `DELETE /v1/imagenes/<id>`
+**ya existía**, `_clnkBorrarEnPuente` ya lo usaba —borra, olvida el id de `_clnkAvisadas` sólo si
+borró de verdad, y lo anota como `descartada` en el registro persistido— y el segundo cartel ya
+llamaba a `clnkDescartar`. Lo que faltaba era **llamarlo también con cero nuevas**.
+
+**PUNTO 1 · EL CARTEL SIEMPRE SE ABRE, Y SUS BOTONES SE ARMAN POR FORMA DEL ENVÍO.** Se retiran la
+supresión de cero nuevas del **lote 35** y la excepción por destino del **lote 36**, las dos con su
+lápida. La supresión existía porque el cartel **no sabía decir** «0 nuevas y 4 repetidas» con botones
+que sirvieran; hoy los dice. Mezcla: «Agregar sólo las nuevas (X)», «Agregar todas (N)», «Vista
+previa», «Descartar». Todas repetidas: «Agregar igual (Y)», «Vista previa», «Descartar», **sin botón
+de nuevas**. Todas nuevas: sin cambios, directo al cartel de destino, que es «lo clásico» —la lectura
+queda declarada en **L39-b**—.
+⚠️ **ESO REVIERTE LA DECISIÓN 2.3 DE P12** (el `(0)` más el apagado con su motivo), y conviene decir
+por qué sin tratarla de error: nació de un defecto real, y lo que cambió es que con el cartel
+abriéndose siempre «cero nuevas» pasa de ser la rareza a la que se llegaba sólo por «Ver lo que
+espera» a ser **uno de los tres envíos normales** — y un botón muerto en un cartel de todos los días
+es peor que uno que no está. El «por qué» no se pierde: lo dice el **texto**.
+⚠️ **Y LA REGLA DEL LOTE 37 SIGUE ENTERA, POR CONSTRUCCIÓN:** el botón que no puede actuar **no se
+dibuja**, así que no hay un estado que pueda quedar desincronizado. `_clnkAvBotonApagar`, su dueño
+único, no se retira.
+**«Vista previa» entra al cartel 1, que no la tenía**: con cero nuevas la única forma de ver **qué**
+son esas repetidas era agregarlas. Usa el **mismo** predicado de visibilidad que `dstPreguntar`.
+
+**PUNTO 4 · LO RETENIDO NO SE RE-ANUNCIA, y el conjunto NO es la marca persistida.** Es el caso (b),
+medido a las 00:53: después de aceptar al estudio actual CeiboLink las retiene hasta que el estudio
+se guarde, y la app las anunciaba de nuevo — avisaba de un envío que nunca existió. El conjunto es
+**`_clnkPorConfirmar`** y no la marca `estudio`, que vive en disco **para siempre**: colgar la
+supresión de ella dejaría un reenvío de tres meses después sin avisar nunca. Lo fija el **control
+negativo (C) de TC-1195**. El recorte pasa **una sola vez**, antes de contar nada, así que los seis
+contadores de abajo no tienen que repetir la decisión.
+
+**PUNTO 3 · «DESCARTAR» DESCARTA DE VERDAD** (caso c / L37-g): revierte «13-B (1e)». Borra para
+**todos** los navegadores vinculados, así que la confirmación propia no se toca, y el alcance son
+**los ids de este cartel**: lo que espera en la burbuja no se toca, por construcción.
+
+**PUNTOS 5 y 6 · LA BURBUJA ES LA BANDEJA, Y EL SONDEO DEJA DE AMORDAZARSE.** Es el caso (d),
+medido en L37-k. `_clnkEspera` con sus cinco dueños, y **`_clnkVistasMarcar` como dueño de
+«decidida»** — es la única función del archivo donde se anota un destino, y la llaman los **cuatro**
+caminos que deciden algo, así que el contador no puede quedar viejo ni el día que se agregue un
+quinto destino. Se retira `if (_clnkBur && !_clnkBur.pospuesta) return;` y las dos ramas de la tanda
+pasan a mirar la **marca** del médico y no «hay una burbuja». El eje nuevo **`conBandeja`** separa el
+cartel automático —que le **resta** la bandeja, punto 5.2— del que el médico pidió ver: el clic en la
+burbuja y «Ver lo que espera» llaman a la **misma** función con los **mismos** argumentos, que es el
+punto 6 con una sola implementación.
+
+**EL TEXTO DE DOS DESTINOS ESTABA ROTO, Y SE MIDIÓ.** `_clnkRepesTexto` recortaba la frase con
+`.replace(/^ya (las|estaban) /, '')`, que sobre «ya las tenías en un estudio» deja «tenías en un
+estudio»: contra `fb0084f` el cartel dice, literal, **«ya las tenías: 1 tenías en un estudio y 1
+habías descartado»**. Se arregla con un mapa de **lugares** en vez de recortar, más
+`CLNK_VISTA_TXT_1` para el singular.
+
+**LA SONDA, A/B EN CHROME REAL CONTRA `fb0084f`** (`scripts/_probe_l39.mjs`, el conector falso de la
+batería, diez escenarios): **33/33 acá y 16/33 allá**, con los 17 fallos por **condiciones medidas**
+—el cartel que no abre, la nota del panel anunciando la retención, el texto de dos destinos, la
+bandeja que no existe y «Descartar» que no borra—.
+
+**LA COBERTURA: CUATRO casos nuevos, TC-1194 a TC-1197**, cada uno con su denominador y con al menos
+un control negativo, y **los cuatro caen contra `fb0084f` por condiciones medidas** y no por su
+guarda, que sólo pide piezas presentes en los dos árboles. TC-1194 cae por ocho condiciones, TC-1195
+por cuatro —entre ellas la nota del panel diciendo «Llegaron 3 imágenes … ninguna nueva» sobre la
+propia retención—, y TC-1196 y TC-1197 por sus denominadores, que allá **no se pueden ni montar**
+porque el cartel no se abre: eso **es** el hallazgo.
+
+**EL BARRIDO: 14/14 MUERTAS**, con las **catorce anclas verificadas únicas ANTES** de correr una
+sola, en un worktree aparte y **nunca** sobre el archivo vivo, cuyo md5 quedó **idéntico** antes y
+después. **CINCO de las catorce no revierten nada: aplican el arreglo DE MÁS** —la retención colgada
+de la marca persistida, el primer botón que no existe nunca, el camino automático que no resta la
+bandeja, marcar un destino sin sacar de la bandeja, y la guarda de costo apretada de más—.
+⚠️ **Y EL BARRIDO ENCONTRÓ UN HUECO DE COBERTURA REAL, que es para lo que existe:** **M6** —que
+repone el `if (!nN) return` **dentro** del `fn` del botón— **sobrevivía** con TC-1196 en verde,
+porque el caso llamaba a `clnkDescartar` **directo** en vez de apretar el botón. El defecto del
+reporte es el **botón** que dice «Descartar» y no descarta, así que el caso pasó a apretar
+`clnkav-b3`. Con eso M6 murió.
+
+**Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas:** este lote no
+toca un número clínico. **Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos** y **celular 38
+ALTA**, las tres la línea base exacta, y **cero ids nuevos** —ni en el marcado ni creados por el
+JS—, con lo que ninguno de los 35 barridos destructivos aplica.
+
+⚠️ **Y NO AGREGA PEDIDOS: LOS SACA.** Retirar la mordaza dejaba `/v1/imagenes` —con token y con el
+inventario entero— corriendo en cada turno de cuatro segundos mientras hubiera una burbuja. Con la
+guarda `_pend > _clnkEsperaN()`, medido A/B con ventana de 62 s: `fb0084f` **14,5 pedidos/min** y
+este lote **CERO**, con el `/v1/estado` idéntico en 14,5. Su único caso raro —un puente 1.3.x con el
+total quieto— queda declarado en **L39-a**.
+
+**LA SUITE: 1193/1205**, medida sobre el árbol **ya sellado**, con el md5 de `index.html` idéntico
+antes y después y verificado **lote por lote** por el corredor, que publicó «lotes con el md5
+cambiado: ninguno». La pasada **completa** —61 lotes, **ninguno cortado** ni por los 900 s de pared
+ni por los 300 s sin que el log crezca— dio **1187/1205** con 18 rojos; de esos, **siete los destapó
+este lote** y los siete quedaron adaptados, verificados **re-corriendo sus cuatro lotes** (49, 51, 52
+y 60), que pasan de **73/80 a 79/80**. La cuenta está medida y no estimada: 1187 − 73 + 79 = **1193**.
+
+⚠️ **LOS DOCE ROJOS QUE QUEDAN, Y CINCO NO PRUEBAN NADA.** · **Cinco del pendrive** —`TC-187`,
+`TC-190`, `TC-191`, `TC-193` y `TC-196`—: necesitan una imagen de verdad en `DISK_IMG` y sin ella su
+denominador está vacío. · **`TC-574`**, que cae por su propio denominador: three.js por CDN con SRI
+que no bajó, o sea red y no código (**L31-g**). · **`TC-376`, `TC-406`, `TC-706`, `TC-899` y
+`TC-900`**, los conocidos de siempre. · Y **`TC-1013`**, el **intermitente** de **L31-g**: salió
+**verde** en la pasada completa y **rojo** en las dos re-corridas del lote 52, y **pasa aislado**.
+**Queda en la lista y no se da por arreglado**; la cuenta de arriba lo toma como rojo, que es el lado
+conservador — con él verde serían 1194.
+⚠️ **Y EN UNA de las tres corridas del lote 52 salieron rojos también `TC-1023` y `TC-1028`**, los dos
+**verdes aislados** y verdes en la corrida siguiente del mismo lote. Es intermitencia del lote y no
+una regresión de este trabajo —se verificó: `TC-1020`, `TC-1023` y `TC-1028` corridos juntos dan
+**3/3**—, y queda declarada en **L39-g** para que no se la lea como un arreglo.
+
+**LOS SIETE CASOS QUE LA SUITE DESTAPÓ SE ADAPTARON LOS SIETE, y en los siete el invariante se
+conserva**: lo que cambió es el mecanismo que lo garantiza o la forma en que se ve. **Tres quedaron
+más fuertes que antes** —`TC-1020` por leer los botones **antes** del clic (hoy ese botón está vivo y
+el clic avanza al cartel de destino), `TC-1188` por usar el **gesto real** en vez de pintar la burbuja
+a mano, y `TC-1189` por medir el texto de dos destinos, que estaba roto y **ningún caso lo cazaba**—.
+La tabla de los siete, con el motivo de cada uno, en `docs/PENDIENTES.md` → **L39-e**.
+
+**TRES TRAMPAS DE MÉTODO, y la primera costó una pasada entera.** (1) **Sin abrir la sesión la app
+arranca con `#login-overlay`**, `clnkAvisoHayOtraPregunta()` devuelve `'login-overlay'` y **ningún
+cartel se abre nunca**: la primera corrida de la sonda dio **10/33 con los 23 fallos por esa única
+causa**, y encima aparecía una burbuja *pospuesta* en la escena que no debía tener ninguna, o sea un
+síntoma plausible que apuntaba al código. (2) **La ventana de `clnkAgrupar` son dos minutos**: dos
+imágenes a 70 s y a 140 s son **un** grupo, así que el cartel abierto **engorda** —que es la conducta
+correcta— y la primera versión de TC-1197 (C1) medía «la tanda nueva espera» sobre un escenario sin
+dos tandas. (3) **Un `head -8` mata el proceso con SIGPIPE**: la primera corrida del barrido se
+lanzó con otra todavía en vuelo y quedó el worktree con un mutante puesto y tres procesos colgados;
+se rehízo entero después de limpiarlos y verificar el md5.
+
+⚠️ **Y ESTE LOTE HIZO LA MUDANZA DE «Estado vigente»**: salió el **lote 36**, textual y en su orden,
+a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: 97 líneas, 7.581 bytes, md5
+`5da63698`—. Quedan el **39, el 38 y el 37**, que es lo que **TC-753 (D3)** exige. **Ninguna regla se
+movió**: lo que salió es la sección de tanda.
+
 **El lote 38 (2026-12-12) — A3 gana sobre P13-b: abrir UN archivo conserva los dos cajones, y la
 fila del área de la AI sale en las dos columnas.** Las **dos decisiones** que el lote 37 dejó
 escaladas en vez de tomarlas por su cuenta, contestadas por el médico el 12/12. Sello
@@ -3907,104 +4117,6 @@ es **375 agregadas y CERO quitadas**, que es la prueba. (3) Un **`\s`** dentro d
 llega al navegador como `s`, así que una regex `/\s+/g` reemplazaba las **letras s** del texto que
 inspeccionaba; sólo se ve **corriendo** el caso. (4) Un **apóstrofo escapado** (`\'`) dentro del
 cuerpo llega como comilla y parte la cadena: tampoco lo caza `node --check`.
-
-**El lote 36 (2026-12-12) — la EXCEPCIÓN POR DESTINO: una descartada que vuelve SÍ abre el
-cartel, y TC-964 cierra sin que se le toque una línea.** **UNA condición y un ayudante de tres
-líneas**, que es la **salida 1** de las tres que **L35-k** dejó planteadas y que Maicol eligió el
-12/12. Más el enunciado literal de los puntos **(a)** y **(c)** repuesto por él y anotado en
-**L35-a**, como **pendiente para la versión del puente con diseño de varios clientes, DESPUÉS de
-las pruebas del hospital** — o sea que **nada de eso se implementó**. Sello **`v20261212-1133`**,
-md5 **`76329e13`**, **205.356** líneas. Línea base **`91fe37e`**, el cierre del lote 35.
-**Sin push: lo corre Maicol.**
-
-**QUÉ CAMBIA, Y ES TODO EL LOTE.** En `clnkRevisarImagenes`, la supresión del punto (b) pasa de
-`!forzar && !g.idsNuevos.length` a `!forzar && !g.idsNuevos.length && !_clnkHayDescartada(g)`, y el
-ayudante pregunta por **`g.repesDonde.descartada`**, que `_clnkRepartir` **ya publicaba**. No hay
-una segunda derivación: el cartel, la nota del panel y esta excepción **leen el mismo reparto**, así
-que no pueden discrepar sobre el mismo envío.
-
-**POR QUÉ `descartada` Y NO LAS OTRAS TRES CLAVES de `CLNK_VISTA_TXT`.** Una imagen que ya está en
-un estudio, en un estudio guardado o en «Imágenes sin estudio» **no tiene nada que decidir**, y
-abrir el cartel para decirlo es el defecto que el médico reportó. Pero una descartada que vuelve es
-**la única repetida que puede ser un pedido deliberado** —«la descarté por error, mandámela de
-nuevo»— y los tres botones que permiten tomarla **viven DENTRO del cartel**: con la supresión
-puesta, la capacidad no se mudaba de lugar, **se perdía**. Con Configuración cerrada —que es como el
-médico trabaja— no veía nada, y el turno siguiente del sondeo **no vuelve a entrar** porque el grupo
-ya quedó marcado en `_clnkAvisadas`.
-
-⚠️ **Y QUIEN ESCRIBE ESA CLAVE ES UN SOLO SITIO DEL ARCHIVO**: `clnkDescartar`, con
-`_clnkVistasMarcar([id], 'descartada')` — los otros cuatro sitios escriben `estudio`, `guardado` o
-`bandeja`. Por eso TC-964, que descarta con el gesto real y después hace que el ecógrafo las mande
-de vuelta, cae justo en esta excepción.
-
-**ALCANZA CON UNA, y es una decisión declarada.** Con un envío mezclado —dos que ya estaban en un
-guardado y una descartada— el cartel sale, porque hay algo que decidir sobre esa una. Lo contrario
-dejaría la decisión **escondida detrás de las otras dos**. Lo mide **TC-1189 (C1)**, y la mutación
-**M5** —que exige que *todas* sean descartadas— cae **sólo** por esa condición.
-
-**LO QUE NO CAMBIA, que es la mitad que no se podía romper.** Con el cartel abierto por esta
-excepción, el texto y los tres botones son **los que ya existían**: el primero **apagado con su
-motivo** —sigue sin haber ninguna nueva—, «Agregar todas igual (4)» **vivo**, y el renglón de que
-«las repetidas se descartan» **retirado**, que es la regla `nR && nN` del lote 35. Y la nota del
-panel **se va** al abrirse el cartel, porque lo que decía ya lo está diciendo el cartel.
-
-**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad,
-cero bandas y **cero números**. **Nueve de los diez patrones en cero** sobre las 36 líneas
-agregadas; el décimo es el `eco-build-sello` del pie, que ya existía. **Cero campos guardados
-nuevos**, las **457** columnas quietas **por construcción**, **cero ids nuevos** —con lo que ninguno
-de los 35 barridos destructivos por sufijo o prefijo aplica—, **Semgrep 126 WARNING / 0 ERROR**,
-**sin huérfanos nuevos** y **celular 38 ALTA**: las tres, la línea base exacta.
-
-**EL A/B CONTRA `91fe37e`, aislado de los dos lados** —que es lo que descarta un efecto de lote—:
-
-| árbol | TC-964 | TC-1189 |
-|---|---|---|
-| `91fe37e` (cierre del lote 35) | **0/1 ✗** | **0/1 ✗** |
-| este lote, ya sellado | **1/1 ✓** | **1/1 ✓** |
-
-**TC-964 cae allá por SU PROPIA condición** —«con las MISMAS imagenes de vuelta, el aviso SALE» →
-`false`—, que es el rojo que el lote 35 declaró, y **TC-1189 por OCHO condiciones medidas** y no por
-su guarda, que pide sólo `_clnkRepartir` y `_clnkVistasMarcar`, presentes en los dos árboles. El
-diagnóstico de (A5) allá cita textualmente la conducta vieja: `Llegaron 4 imágenes del equipo Vinno
-a las 11:24: ninguna nueva — ya las habías descartado.`
-⚠️ **Y TC-964 NO SE TOCÓ**, que es lo que la orden pedía con todas las letras: `git diff` sobre
-`scripts/test_clinico.mjs` no muestra una sola línea dentro de su cuerpo — lo único que entra al
-archivo es el caso nuevo.
-
-**LA COBERTURA: UN caso nuevo, TC-1189**, con cuatro escenas y **DOS controles negativos**, todas
-con el **gesto real** —el turno del sondeo por `_clnkSondear`— y cada una con su denominador
-declarado:
-
-| escena | qué siembra | qué fija |
-|---|---|---|
-| **(A)** | cuatro `descartada` | el cartel **SÍ** se abre; el texto dice «0 nuevas — ya las habías descartado»; botón 1 apagado con su `(0)`; botón 2 **vivo**; la nota **no** queda puesta; el grupo **sí** queda puesto |
-| **(B CONTROL)** | cuatro `guardado` | el cartel **NO** se abre y sale la nota: la supresión del lote 35 **sigue en pie** |
-| **(C)** | dos `guardado` + una `descartada` | el cartel **SÍ** se abre: alcanza con una |
-| **(D CONTROL)** | dos `guardado` + una `bandeja` | el cartel **NO** se abre, **también con dos destinos y cero nuevas**: la condición es la clave `descartada` y no «el envío viene de más de un lugar» |
-
-**EL BARRIDO DE MUTACIONES: 6/6 MUERTAS**, con las **seis anclas verificadas ÚNICAS ANTES** de
-correr una sola —un ancla que no empareja **sobrevive siempre**, y eso se lee igual que «no hay
-cobertura»—, en un worktree aparte y **nunca** sobre el archivo vivo, cuyo md5 quedó **idéntico**
-antes y después (`76329e13`). El motor es el del lote 34: escribe con `fsync`, **relee y compara el
-md5** del mutante, y verifica que **el ancla ya no esté**; si algo de eso falla, el veredicto es
-`NO CORRIÓ` y no «sobrevivió».
-**TRES de las seis no revierten nada: aplican el arreglo DE MÁS** —el ayudante que dice siempre sí,
-el que cuenta también la bandeja, y el que exige que todas sean descartadas—, que es la mitad que un
-barrido sólo de reversiones no mide. **Y cada una cae por la condición que le toca**, no por
-carambola: **M3** pone roja **sólo (D1)** y **M5 sólo (C1)**, verificado en el diagnóstico textual.
-La sexta, **M6**, saca la guarda del camino forzado y pone rojo **sólo TC-1020**, que es el
-invariante del lote 35 que esta línea también toca.
-
-**Lo declarado, en `docs/PENDIENTES.md`**: **L36-a** con la excepción y su filo, **L35-k CERRADO**
-con la medición del A/B, y **L35-a** con el enunciado literal de **(a)** y **(c)** repuesto por
-Maicol. El mapa, en `docs/mapa/l35-nota-burbuja-pospuesta.md` **§ 1b** —el lugar donde ya vive la
-supresión que esta excepción acota—, que se midió **antes** de escribir (11,6 KB) y quedó en
-**15,7 KB**, lejos del techo; el barrido, en `scripts/_mut_l36.py`.
-⚠️ **Y ESTE LOTE HIZO LA MUDANZA DE «Estado vigente», que es la séptima**: salió el **lote 33**,
-textual y en su orden, a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: 140
-líneas, 11.536 bytes, md5 `d05d1f9b`, y el bloque que entró al archivo es el mismo que estaba acá—.
-Quedan el **36, el 35 y el 34**, que es lo que **TC-753 (D3)** exige. **Ninguna regla se movió**: lo
-que salió es la sección de tanda.
 
 ## Procedencia — dónde está el origen de cada regla
 

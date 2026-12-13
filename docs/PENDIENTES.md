@@ -25126,3 +25126,210 @@ lo encontró una lectura, no la batería.
 ese lote salió al archivo en el lote 36; lo que `CLAUDE.md` conserva hoy del 33 es sólo su mención
 dentro del punto de retorno y del renglón de tamaño, y los dos **ya tienen los valores correctos**.
 El arreglo es en el archivo y en un solo lugar.
+
+---
+
+## LOTE 39 (2026-12-13) — el cartel de llegada, la retención, «Descartar» y la bandeja
+
+### Las tres decisiones del médico del 13/12, textuales
+
+Se le preguntaron **antes de escribir una línea**, porque las tres cambian la conducta y el prompt
+lo pedía con todas las letras. Las tres se contestaron con la opción recomendada:
+
+1. **Grupo mixto** — *«Llega un envío mezclado: 5 archivos, de los que 2 son nuevos y 3 ya los
+   aceptaste al estudio actual (sin guardar todavía, así que CeiboLink los sigue reteniendo). ¿Qué
+   número dice el cartel?»* → **«Sólo las 2 nuevas»**: las retenidas no se cuentan ni se nombran.
+2. **Burbuja** — *«Para que el contador siempre refleje lo real, ¿qué tiene que contar?»* → **«La
+   bandeja de la app»**: lo que quedó sin decidir, acumulado, y no el `imagenes_pendientes`.
+3. **Descartar** — *«Hoy, con cero nuevas, «Descartar» no borra nada en CeiboLink por una decisión
+   anterior. ¿Lo cambio?»* → **«Sí, borra siempre»**, con el riesgo de `VARIOS_CLIENTES` declarado
+   al preguntar.
+
+---
+
+### L39-a · la guarda de costo, y el caso raro que deja abierto (DECLARADO, no arreglado)
+
+Retirar la mordaza de `_clnkSondear` dejaba `clnkRevisarImagenes` —que pide `/v1/imagenes` **con
+token y con el inventario entero**— corriendo en **cada turno de cuatro segundos** mientras hubiera
+una burbuja puesta. La guarda es `if (_pend > _clnkEsperaN())`, y se apoya en que la bandeja es
+siempre un **subconjunto** de lo pendiente.
+
+**Medido A/B, ventana de 62 s, Configuración cerrada, el mismo escenario sembrado en los dos:**
+
+| | `/v1/estado` por minuto | `/v1/imagenes` por minuto |
+|---|---|---|
+| `fb0084f` | 14,5 | **14,5** |
+| este lote | 14,5 | **0,0** |
+
+⚠️ **EL CASO RARO QUE QUEDA ABIERTO:** contra un puente **1.3.x** —que no manda los cuatro campos
+de la tanda, así que el bloque A no corre— si en el **mismo turno** una de la bandeja se libera y
+entra otra nueva, el total queda quieto y ese turno no pide la lista. Se recupera en el turno
+siguiente en cuanto el total se mueva, o con «Ver lo que espera».
+
+**Por qué no se arregló:** contra un puente **1.4 o mayor** —el que el médico usa— una tanda nueva
+entra por el **bloque A**, que corre más arriba y no depende de esta línea, así que el caso no es
+alcanzable. Arreglarlo del todo pide un sello de versión del inventario que el contrato **no
+publica**, y pedir la lista en cada turno es el costo que esta guarda viene a evitar. **Si el
+médico quiere la lista siempre, es cambiar `>` por `>= 0` y asumir los 15 pedidos por minuto.**
+
+---
+
+### L39-b · «todas nuevas: lo clásico» — cómo se leyó, y por qué (DECLARADO)
+
+El punto 1 del pedido enumera, para la forma **todas nuevas**, *«lo clásico («Agregar todas»),
+«Vista previa», «Descartar»»*. **Se leyó como «no cambiar nada»**, o sea que un envío sin repetidas
+sigue yendo **directo al cartel de destino** (`dstPreguntar`), que es lo que hace desde P9.
+
+**El motivo:** ese cartel de destino ya **es** el cartel de llegada para ese caso —su título es
+«Llegaron imágenes del ecógrafo» y su texto lo arma `_clnkAvisoTexto`—, así que el punto 1 se
+cumple: el cartel siempre se abre. Agregar un cartel 1 para la forma «todas nuevas» sumaría **un
+clic a la llegada más frecuente** y la palabra «clásico» apunta justo a lo contrario.
+
+⚠️ **LA CONSECUENCIA VISIBLE, para que no sorprenda:** con todas nuevas **no hay** un botón
+«Agregar todas»; los botones son los cuatro destinos más vista previa y descartar. Lo fija
+**TC-1194 (A2)**. Si el médico quería el cartel intermedio también ahí, es una línea en
+`_clnkAvisoArmarAcciones` —sacarle la condición `g.nYaEstaban > 0`— y lo decide él.
+
+---
+
+### L39-c · lo que este lote RETIRÓ y las dos decisiones que REVIRTIÓ (registro)
+
+Para que una tanda futura no las reponga creyendo que faltan:
+
+| pieza | qué era | por qué se fue |
+|---|---|---|
+| `_clnkNotaPoner` | el renglón «Llegaron N … ninguna nueva» del panel | su único llamador era la supresión de cero nuevas |
+| `_clnkHayDescartada` | el predicado de la excepción por destino del lote 36 | idem; su capacidad quedó **absorbida** por el cartel que siempre abre |
+| la supresión del lote 35 | `!forzar && !g.idsNuevos.length && …` | punto 1 del 13/12 |
+| la mordaza de `_clnkSondear` | `if (_clnkBur && !_clnkBur.pospuesta) return;` | punto 5 del 13/12 (caso d) |
+
+**Dos decisiones de lotes anteriores quedan revertidas, y las dos por orden expresa:**
+- **2.3 de P12** — el `(0)` y el apagado con su motivo en el primer botón. Hoy ese botón **no se
+  dibuja** con cero nuevas. El «por qué» no se pierde: lo dice el texto del cartel.
+- **«13-B (1e)»** — «con cero nuevas Descartar no cambia nada». Hoy descarta siempre.
+
+⚠️ **LO QUE **NO** SE RETIRÓ, y conviene saberlo:** el nodo `cfg-clnk-llego` y sus dos dueños
+`_clnkNotaEscribir` / `_clnkNotaBorrar` siguen —el segundo lo llama `clnkRevisarImagenes`—, y
+`_clnkAvBotonApagar`, el dueño único del lote 37, lo siguen usando el cartel de la tanda y la
+reposición de una pregunta anidada.
+
+---
+
+### L39-d · dos trampas de método que esta tanda pagó, y una que casi
+
+1. **El `#login-overlay` es un denominador.** Sin abrir la sesión, la app arranca con ese overlay,
+   `clnkAvisoHayOtraPregunta()` devuelve `'login-overlay'` y **ningún cartel se abre nunca**. La
+   primera pasada de `_probe_l39.mjs` dio **10/33 con los 23 fallos por esa única causa**, y encima
+   aparecía una burbuja **pospuesta** en la escena que no debía tener ninguna — o sea que el
+   síntoma era plausible y apuntaba al código. Se abre por el camino de la app
+   (`sessionStorage.setItem('ett_auth','1')`), no escondiendo el nodo.
+2. **La ventana de `clnkAgrupar` son dos minutos.** Dos imágenes del mismo equipo a 70 s y a 140 s
+   caen en el **mismo** grupo, así que el cartel abierto **engorda** —que es la conducta correcta y
+   la que su propio comentario promete—. La primera versión de **TC-1197 (C1)** lo pagó: medía «la
+   tanda nueva espera» sobre un escenario donde no había dos tandas.
+3. **Y una de mi propio método, sin daño pero con costo:** la primera corrida del barrido de
+   mutaciones se lanzó con el `head -8` de una corrida anterior todavía en vuelo. `head` cierra el
+   pipe, el proceso muere con SIGPIPE **a mitad de una escritura**, y quedó el worktree con un
+   mutante puesto y tres procesos colgados. El barrido se rehízo entero después de limpiarlos y de
+   restaurar el worktree, verificando el md5 antes de empezar.
+
+---
+
+### L37-f · [CERRADO 2026-12-13 · lote 39] el cartel abierto y la tanda nueva
+
+La decisión 5 del 12/12 decía «todo queda como está hoy», y el punto 5.5 del 13/12 lo repite:
+*«Con un cartel todavía abierto, una tanda nueva espera y al resolver el cartel se abre otro — como
+hoy, sin cambios»*. **No se tocó la rama de ACTUALIZAR.** Lo que sí cambió es que hoy hay una
+pieza donde ese aviso puede caer: la **bandeja**. Lo fija **TC-1197 (C1)**, con su escenario de dos
+grupos de verdad (ver L39-d).
+
+### L37-g · [CERRADO 2026-12-13 · lote 39] «Descartar» descarta de verdad
+
+Lo que esa tabla dejaba abierto —*«que el botón diga «Descartar» y no descarte»*— lo cierra la
+decisión 3 del 13/12. Y la pregunta que la tabla no podía contestar sola queda contestada: **no
+hacía falta ninguna operación nueva del puente**, `DELETE /v1/imagenes/<id>` ya existía y
+`_clnkBorrarEnPuente` ya lo usaba. El aviso de `VARIOS_CLIENTES` se le declaró al médico **antes**
+de que decidiera.
+
+### L37-k · [CERRADO 2026-12-13 · lote 39] la burbuja es la bandeja
+
+Los cinco puntos del diseño que ese item registró están implementados, con **una diferencia
+declarada**: su punto 4 decía que «repetida» incluye *«ya esperando en la burbuja»*, y la definición
+del 13/12 **no la incluye**. Y hacía falta que no la incluyera: si lo de la burbuja fuera repetida,
+«Agregar sólo las nuevas» lo **borraría del puente**, que es lo que el punto 3 prohíbe con todas las
+letras. Lo que la burbuja tiene está **pendiente**, no tomado.
+
+Las tres cosas que ese item anticipaba que habría que tocar se tocaron las tres: la salida temprana
+de `_clnkSondear`, el contador de la burbuja —que ahora tiene estado propio— y el eje nuevo
+`conBandeja`, que es lo que separa «el cartel automático» de «lo que el médico pidió ver».
+
+---
+
+### L39-e · los SIETE casos que la suite completa destapó, y por qué los siete se adaptaron
+
+La pasada completa dio **1187/1205** con **18 rojos**: once conocidos —cinco del pendrive, TC-376,
+TC-406, TC-706, TC-899, TC-900 y TC-574— y **siete que este lote destapó**. Los siete son la conducta
+que la orden pide, no regresiones, y en los siete **el invariante que el caso protegía se conserva**:
+lo que cambió es el mecanismo que lo garantiza o la forma en que se ve.
+
+| caso | qué afirmaba | por qué cambió | cómo quedó |
+|---|---|---|---|
+| **TC-971** | su control (F) abría un cartel | **escena, no conducta**: desde este lote cerrar sin decidir acumula en la bandeja, y `clnkBurbujaOcultar` esconde la burbuja pero **no descarta lo pendiente**. Los bloques B y E cierran con el gesto del médico, así que al llegar a (F) los ids estaban en la bandeja y el camino automático se los resta | se vacía la bandeja en la escena, con el motivo escrito |
+| **TC-998** | «las TRES opciones» con «Agregar todas igual (3)»; y (D2) el botón apagado con su motivo | el cartel 1 tiene **cuatro** botones (entró «Vista previa») y el de nuevas **no se dibuja** con cero nuevas | (B2) pide los cuatro; (D2) invertido, exigiendo las **tres** mitades: que el de nuevas no exista, que el primero sea «Agregar igual» y que esté **vivo** |
+| **TC-1020** | todo el caso era P12 2.3: el `(0)`, el `disabled`, la opacidad y el `title` | **revertido por orden del 13/12** | invertido entero, y **más fuerte**: todo se lee **antes** del clic, porque hoy ese botón está vivo y el clic avanza al cartel de destino — leer después leería los botones de otro cartel |
+| **TC-1185** | la nota del panel del lote 35 | el cartel **siempre** se abre, y `_clnkNotaPoner` se fue con su único llamador | invertido; **(A8) también**, y el invariante queda igual mirado al derecho: el riesgo era un grupo **puesto** con el cartel **cerrado**, y con el cartel abierto el grupo **tiene** que estar puesto |
+| **TC-1186** | denominador: «el primer botón dice (0) y está APAGADO» | la condición del lote 35 sigue siendo `nN` en cero; lo que cambió es **cómo se ve** | el denominador pasa a «el botón de nuevas NO existe». Lo que el caso mide —que el renglón de «se descartan» no salga— es **exactamente lo mismo** |
+| **TC-1188** | su control armaba la burbuja con `clnkBurbuja(2, true)` **a mano** | eso ya no monta la escena: lo que impide que el cartel vuelva son la **marca** del médico y la **bandeja**, y una burbuja pintada a mano no deja ninguna de las dos | el control usa el **gesto real** —abrir el cartel y cerrarlo con la ✕—, así que mide el mismo invariante y **mejor**: pasa por donde pasa el médico |
+| **TC-1189** | la excepción por destino del lote 36 | queda **absorbida**: el cartel abre para los **cuatro** destinos, que es más de lo que la excepción daba | invertido; (B) y (D) pasan de controles negativos a medir que **también** abren y que el texto de dos destinos **enumera el lugar** |
+
+⚠️ **Y NINGUNA CONDICIÓN SE AFLOJÓ AL INVERTIRLA**, que es la parte que importa: tres de las siete
+quedaron **más fuertes** que antes —TC-1020 por leer antes del clic, TC-1188 por usar el gesto real, y
+TC-1189 por medir el texto de dos destinos, que hasta este lote estaba roto y ningún caso lo cazaba—.
+
+⚠️ **LOS ONCE ROJOS QUE QUEDAN NO SE TOCARON, y cinco de ellos no prueban nada:** `TC-187`, `TC-190`,
+`TC-191`, `TC-193` y `TC-196` necesitan una imagen de verdad en `DISK_IMG` y sin ella su denominador
+está vacío. `TC-574` cae por su propio denominador —three.js por CDN con SRI que no bajó: es red y no
+código, declarado en **L31-g**—. Y `TC-376`, `TC-406`, `TC-706`, `TC-899` y `TC-900` son los
+conocidos de siempre.
+
+---
+
+### L39-f · `docs/REGISTRO_TANDAS.md` viene SEIS lotes atrás (declarado, no arreglado acá)
+
+La tabla de `CLAUDE.md` lo presenta como «qué hizo cada tanda, con sus commits y lo que dejó
+pendiente», y su **última entrada es el lote 32**: los lotes **33 a 38 no agregaron ninguna**, y este
+tampoco —se sigue la práctica de los seis anteriores en vez de inaugurar una excepción—.
+
+**No es deuda que este lote cree, y se dice para que no pase otros seis sin que nadie la vea.** Lo que
+sí está al día es lo que de verdad se lee para medir: el renglón de tamaño y «Estado vigente» de
+`CLAUDE.md`, el punto de retorno, los mapas y este archivo. Ponerlo al día son siete entradas cortas
+sacadas de `CLAUDE.md` y del `git log`, igual que la puesta al día de `CEIBO_SESSION.md` del 13/12.
+**Lo decide Maicol:** si ese archivo ya no se usa, conviene decirlo en la tabla de `CLAUDE.md` en vez
+de dejarlo prometiendo algo que no cumple.
+
+---
+
+### L39-g · TC-1023 y TC-1028: intermitencia del lote 52, no una regresión (DECLARADO)
+
+En **una** de las tres corridas del lote 52 salieron rojos `TC-1013`, `TC-1023` y `TC-1028`. Medido:
+
+| | resultado |
+|---|---|
+| los tres **aislados** | **1/1 cada uno** |
+| `TC-1020`, `TC-1023` y `TC-1028` **corridos juntos** | **3/3** |
+| lote 52, pasada **completa** | 19/20 — el único rojo era `TC-1020`, ya adaptado |
+| lote 52, **primera** re-corrida | 17/20 — `TC-1013`, `TC-1023`, `TC-1028` |
+| lote 52, **segunda** re-corrida | 19/20 — sólo `TC-1013` |
+
+**No es una regresión de este lote**, y la prueba es la segunda fila: el único caso del lote 52 que
+este trabajo tocó es `TC-1020`, y los tres corridos juntos pasan. `TC-1013` es el intermitente que
+**L31-g** ya tiene declarado, verde en la pasada completa y rojo en las dos re-corridas.
+
+⚠️ **NO SE DA POR ARREGLADO NINGUNO DE LOS TRES, y la cuenta de la suite toma `TC-1013` como ROJO**,
+que es el lado conservador: con él verde el total sería 1194 en vez de 1193.
+
+**Lo que queda por hacer, y no es de este lote:** el lote 52 tiene una intermitencia que se mueve
+entre corridas y que **ningún caso explica todavía**. La vía conocida de esta casa es el A/B de
+árboles con la sonda de dos motores, o bisecar el lote corriendo prefijos de su lista; lo barato
+primero sería ver qué deja abierto el caso que precede a `TC-1013` en la lista del lote, que es
+exactamente la trampa del `role="dialog"` que esta casa ya pagó con el panel de Evidencia.

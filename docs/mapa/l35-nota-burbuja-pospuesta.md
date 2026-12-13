@@ -292,3 +292,28 @@ no se abre ningún cartel, la burbuja **no se actualiza** y su contador queda co
 tanda que se cerró —porque `_clnkSondear` devuelve temprano con la burbuja puesta, que es lo que el
 lote 35 decidió para que «no se reabra sola»—. El diseño que Maicol quiere para ese lote, con sus
 cinco puntos y lo que habrá que tocar, en `docs/PENDIENTES.md` → **L37-k**.
+
+---
+
+## ⚠️ LO QUE EL LOTE 39 RETIRÓ DE ESTE MAPA (13/12/2026)
+
+**La supresión de cero nuevas y su nota del panel YA NO EXISTEN.** Lo que este mapa describe en
+§ 1 y § 1b es el registro de lo que los lotes 35 y 36 decidieron, y queda textual, pero el árbol
+de hoy se porta distinto:
+
+- **el cartel de llegada SIEMPRE se abre** (punto 1 del 13/12), así que la condición
+  `!forzar && !g.idsNuevos.length && !_clnkHayDescartada(g)` se retiró con su lápida;
+- **`_clnkNotaPoner` se retiró** —su único llamador era esa condición— y con ella el renglón
+  «Llegaron N … ninguna nueva» del panel. El nodo `cfg-clnk-llego` y sus dos dueños
+  `_clnkNotaEscribir` / `_clnkNotaBorrar` **siguen**;
+- **`_clnkHayDescartada` se retiró** también: la excepción por destino del lote 36 queda
+  **absorbida** y no revertida, porque con el cartel abriéndose siempre la capacidad de tomar una
+  repetida está para los **cuatro** destinos y no sólo para `descartada`;
+- **la mordaza del sondeo** (`if (_clnkBur && !_clnkBur.pospuesta) return;`) se retiró, y la
+  burbuja pasó a ser **la bandeja de lo pendiente**.
+
+**Dónde está todo eso hoy: `docs/mapa/l39-cartel-llegada-bandeja.md`.**
+
+⚠️ **LA BURBUJA POSPUESTA SÍ SIGUE, y es la única de los tres modos que conserva su número de
+`imagenes_pendientes`**: dice «no te lo pude mostrar» sobre algo que todavía no pasó por ningún
+cartel, así que no está en la bandeja. El § 6.3 de ese mapa tiene la tabla de los tres modos.

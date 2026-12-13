@@ -303,3 +303,25 @@ reemplazado. El mapa es **`docs/mapa/ec3-destino-unico.md`**, y lo que cambió:
 mientras quedara un equipo pendiente ya avisado** están en
 `docs/mapa/eq-equipos-panel-borrado.md` §§ 6, 7 y 9. El `return` incondicional de `_clnkSondear`
 era la causa: la hipótesis de «sólo se dispara cuando el número aumenta» quedó desmentida.
+
+---
+
+## ⚠️ LA BURBUJA PASÓ A SER LA BANDEJA DE LO PENDIENTE (lote 39, 13/12/2026)
+
+Lo que este mapa describe sigue valiendo para el panel, el aviso y la **bandeja de imágenes sin
+estudio** —que es otra cosa: una base de IndexedDB, `ceibomed_bandeja`—. Lo que cambió es **la
+burbuja**:
+
+- su contador ya no sale de cuatro lugares distintos sino de **un solo dueño**,
+  `clnkBurbujaBandeja`, que publica el tamaño de `_clnkEspera`;
+- **acumula entre tandas**: lo que se cierra de un cartel sin decidir entra ahí;
+- el **clic en la burbuja** y **«Ver lo que espera»** de Configuración llaman a la misma función
+  con los mismos argumentos (`clnkRevisarImagenes(true, true)`), que es una sola implementación;
+- y el sondeo **ya no se amordaza** con una burbuja puesta, así que una tanda nueva abre su cartel
+  con sólo lo nuevo.
+
+**Dónde: `docs/mapa/l39-cartel-llegada-bandeja.md` § 6.**
+
+⚠️ **No confundir las dos «bandejas»:** `_clnkEspera` es la de **lo pendiente de decidir**, en
+memoria; «Imágenes sin estudio» es un **depósito en disco** y es un destino, o sea una decisión ya
+tomada —y por eso marcarla saca el id de la primera—.
