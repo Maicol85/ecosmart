@@ -199682,6 +199682,74 @@ function _clnkRepesTexto(g) {
 }
 window._clnkRepesTexto = _clnkRepesTexto;
 
+/* ══ LOTE 39 · PUNTO 4 · LO QUE EL MEDICO YA TOMO Y EL PUENTE TODAVIA RETIENE ═══════
+   EL DEFECTO QUE CIERRA, reportado con el VINNO 6 el 13/12: despues de aceptar las imagenes al
+   estudio actual, CeiboLink las SIGUE RETENIENDO hasta que el estudio se guarde --es la decision
+   5 de ECO-CONECTOR: confirmar es lo unico que borra alla, y solo cuando la imagen quedo
+   escrita en disco--. EcoSmart las volvia a ver en el sondeo siguiente, las anunciaba de nuevo
+   --burbuja «llegando»-- y el cartel decia «0 nuevas — ya las tenias en un estudio». O sea que la
+   app le avisaba al medico de un envio que nunca existio: era SU propia retencion.
+
+   ⚠️ EL CONJUNTO ES `_clnkPorConfirmar` Y **NO** LA MARCA `estudio` DEL REGISTRO DE VISTAS, y esa
+   distincion es el centro de este bloque. La marca `estudio` vive en `localStorage` y queda para
+   SIEMPRE --4.000 entradas--, asi que colgar la supresion de ella haria que un reenvio del
+   ecografo tres meses despues, que es una llegada de verdad, no avisara NUNCA. `_clnkPorConfirmar`
+   es exactamente «tomada y todavia retenida»: lo llena `dstAlActual` al aceptar, lo vacia
+   `clnkConfirmarPersistidas` cuando el guardado libera la imagen, y `imgVaciar` lo limpia con
+   «Nuevo estudio», asi que esta acotado al estudio abierto por construccion.
+
+   ⚠️ DECISION DEL MEDICO DEL 13/12 (pregunta 1 de tres): el cartel cuenta **SOLO lo que puede
+   accionar**. Con un envio mezclado --2 nuevas y 3 que el medico ya acepto al estudio abierto-- el
+   cartel dice «Llegaron 2 imagenes: 2 nuevas» y las 3 retenidas no se cuentan ni se nombran. La
+   alternativa --contar las 5 y llamar repetidas a las 3-- le diria que el ecografo reenvio algo
+   que en realidad nunca se fue, que es el ruido que el reporte pide sacar.
+
+   ⚠️ EL RECORTE PASA UNA SOLA VEZ Y SOBRE `g.ids` Y `g.imagenes`, que es lo que hace que la
+   decision no haya que repetirla en cada contador: `_clnkTipos`, `_clnkRepartir`, `_clnkNuevas`,
+   `_clnkLlegaronAhora`, el texto y los tres botones leen todos esas dos listas. Filtrar en cada
+   uno seria la receta para que el dia que se agregue el septimo, ese quede contando de mas.
+
+   ⚠️ VIVE EN MEMORIA, igual que `_clnkAvisadas` y `_clnkDescartadas`: al recargar la pagina con
+   el estudio sin guardar, esas imagenes vuelven a ofrecerse --como repetidas «ya las tenias en un
+   estudio», que es honesto y es lo que el registro persistido sabe--. Persistirla significaria
+   dejar en disco una lista de ids que el medico ya no puede decidir desde ninguna parte. */
+function _clnkRetenidasLista() {
+  try {
+    if (typeof _clnkPorConfirmar !== 'undefined' && _clnkPorConfirmar &&
+        typeof _clnkPorConfirmar.length === 'number') return _clnkPorConfirmar;
+  } catch (e) {}
+  return [];
+}
+
+/* ¿Este id es uno que el medico ya tomo y el puente todavia retiene? */
+function _clnkEstaRetenida(id) {
+  var k = String(id == null ? '' : id);
+  if (!k) return false;
+  var l = _clnkRetenidasLista();
+  for (var i = 0; i < l.length; i++) if (String(l[i]) === k) return true;
+  return false;
+}
+window._clnkEstaRetenida = _clnkEstaRetenida;
+
+/* Saca del grupo lo retenido y lo deja anotado en `g.idsRetenidas`, para poder DECIR por que un
+   envio no abrio ningun cartel sin tener que volver a derivarlo. */
+function _clnkSacarRetenidas(g) {
+  var ret = [];
+  var ids = (g.ids || []).filter(function (id) {
+    if (_clnkEstaRetenida(id)) { ret.push(String(id)); return false; }
+    return true;
+  });
+  g.idsRetenidas = ret;
+  if (ret.length) {
+    g.ids = ids;
+    g.imagenes = (g.imagenes || []).filter(function (i) {
+      return i && ret.indexOf(String(i.id)) < 0;
+    });
+  }
+  return g;
+}
+window._clnkSacarRetenidas = _clnkSacarRetenidas;
+
 /* ══════════════════════════════════════════════════════════════════════════════════════════════
    BLOQUE J · LA REGLA VIEJA: CONTRA UN PUENTE 1.3.x SE ESPERA A QUE EL LOTE CIERRE
    ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -199887,24 +199955,37 @@ var _clnkNota = null;
    ⚠️ Y NO TOCA UN CORTE, UN UMBRAL NI UN TEXTO: lo único que mueve es **si el cartel se abre**.
    Con él abierto, el texto y los tres botones son los que ya existían --el primero apagado con su
    motivo, porque sigue sin haber ninguna nueva--. */
-function _clnkHayDescartada(g) {
-  var d = g && g.repesDonde;
-  return !!(d && d.descartada);
-}
-window._clnkHayDescartada = _clnkHayDescartada;
+/* ══ LAPIDA LOTE 39 · `_clnkHayDescartada` SE RETIRO CON LA SUPRESION QUE ACOTABA ═════════
+   Devolvia `!!(g.repesDonde && g.repesDonde.descartada)` y tenia UN solo llamador: la condicion
+   de la supresion de cero nuevas, 330 lineas mas abajo. Con esa condicion retirada por el punto 1
+   del 13/12 --el cartel siempre se abre-- la funcion quedo sin ninguno.
 
-function _clnkNotaPoner(g, nom) {
-  var n = (g.ids || []).length;
-  var cu = _clnkCuando(g.primero);
-  var rp = _clnkRepesTexto(g);
-  _clnkNota = { n: n,
-    txt: 'Llegaron ' + dstCuenta(n, g.nFijas, g.nLoops, g.nInformes, g.nNoVer) +
-         ' del equipo ' + String(nom || 'el ecógrafo') + (cu ? ' ' + cu : '') +
-         ': ninguna nueva' + (rp ? ' — ' + rp : '') + '.' };
-  _clnkNotaEscribir();
-  return true;
-}
-window._clnkNotaPoner = _clnkNotaPoner;
+   ⚠️ SE VERIFICO Y NO SE SUPUSO: cero referencias en `index.html` y cero en
+   `scripts/test_clinico.mjs`. Las que quedan estan en `scripts/_mut_l36.py` --el barrido de un
+   lote ya cerrado, que no se vuelve a correr-- y en la documentacion, que es su registro.
+
+   ⚠️ Y NO SE CONFUNDA CON LO QUE EL TEXTO DEL CARTEL SIGUE DICIENDO. La frase «el ecografo las
+   volvio a mandar» NO salia de aca: sale de `g.nRepetidas`, que lo pone `_clnkRepetidas` leyendo
+   `_clnkDescartadas` --la lista EN MEMORIA de lo que el medico descarto en ESTA sesion--, y la
+   frase «ya las habias descartado» sale de `_clnkRepesTexto` leyendo el registro persistido. Son
+   tres duenos distintos y los otros dos siguen enteros. */
+
+/* ══ LAPIDA LOTE 39 · `_clnkNotaPoner` SE RETIRO ══════════════════════════════
+   Escribia en `cfg-clnk-llego` el renglon «Llegaron N del equipo X: ninguna nueva — ya las
+   tenias en un estudio», y era la mitad visible de la supresion que el lote 35 puso: con el
+   cartel sin abrirse, ese renglon era lo UNICO que el medico podia llegar a ver, y solo abriendo
+   Configuracion.
+
+   ⚠️ SU UNICO LLAMADOR ERA LA SUPRESION, Y SE FUE CON ELLA (punto 1 del 13/12). Con el cartel
+   abriendose siempre, el caso «llegaron y ninguna es nueva» se contesta en el cartel; y el unico
+   silencio que queda --un envio que es entero la retencion del puente, punto 4-- NO es una
+   llegada, asi que un renglon que empiece con «Llegaron» seria falso ahi.
+
+   ⚠️ LO QUE **NO** SE RETIRA es el nodo `cfg-clnk-llego` ni sus dos duenos `_clnkNotaEscribir` y
+   `_clnkNotaBorrar`: el segundo lo llama `clnkRevisarImagenes` cuando el cartel entra --limpia un
+   renglon que pudo quedar de una sesion anterior del panel-- y el primero lo llama `clnkRender`
+   al reponer el panel. Dejar el nodo y sus duenos cuesta tres lineas y deja la pieza lista si el
+   medico vuelve a querer un renglon ahi, que es distinto de este. */
 
 /* El dueno UNICO de ese renglon. Lo llaman el reparto --cuando no hay ninguna nueva-- y
    `clnkRender`, que es el que lo repone cuando el medico abre el panel.
@@ -200133,17 +200214,26 @@ async function clnkRevisarImagenes(forzar) {
   }
   var lista = (r.datos && Array.isArray(r.datos.imagenes)) ? r.datos.imagenes : [];
   var tandas = (r.datos && Array.isArray(r.datos.tandas)) ? r.datos.tandas : null;
-  var todos = clnkAgrupar(lista, tandas).map(_clnkTipos).map(_clnkRepetidas);
+  /* ══ LOTE 39 · PUNTO 4 · LO RETENIDO SALE DE LOS GRUPOS **ANTES** DE CONTAR NADA ══════
+     Y los grupos que quedan vacios se caen: un envio que es ENTERO la retencion del puente no
+     produce cartel, ni burbuja, ni nota. Es el punto 4 del pedido con todas las letras --«no se
+     re-anuncian ni reaparecen en burbuja aunque CeiboLink las retenga hasta guardar el estudio»--. */
+  var crudos = clnkAgrupar(lista, tandas);
+  /* ⚠️ `_clnkEnPuente` SE ARMA DE LOS GRUPOS **CRUDOS** Y ANTES DEL RECORTE, que es lo que lo deja
+     identico a como estaba: lo que el puente tiene ahora ya no «acaba de llegar», retenido o no.
+     Armado despues, una imagen retenida contaria como llegada nueva el dia que el confirmar falle
+     y vuelva a entrar al cartel. */
+  var _np0 = Object.create(null);
+  crudos.forEach(function (g0) { (g0.ids || []).forEach(function (id) { _np0[id] = true; }); });
+  var todos = crudos.map(_clnkSacarRetenidas)
+                    .filter(function (g) { return (g.ids || []).length > 0; })
+                    .map(_clnkTipos).map(_clnkRepetidas);
   /* 13-B (1a) — cuantas de cada grupo NO estaban en el sondeo anterior. Se cuenta ANTES de
      actualizar el registro, por el mismo motivo que `_clnkNuevas` se cuenta antes de marcar. */
   todos.forEach(_clnkLlegaronAhora);
   /* Y el registro se pone al dia con TODO lo que el puente tiene ahora, aunque despues no se
      abra ningun cartel: lo que esta en esta lista ya no «acaba de llegar». */
-  try {
-    var _np = Object.create(null);
-    todos.forEach(function (g0) { (g0.ids || []).forEach(function (id) { _np[id] = true; }); });
-    _clnkEnPuente = _np;
-  } catch (e) {}
+  try { _clnkEnPuente = _np0; } catch (e) {}
 
   /* ── ACTUALIZAR EL CARTEL ABIERTO ─────────────────────────────────────────────────────
      El grupo que corresponde es el del MISMO equipo que contiene alguno de los ids que el
@@ -200210,11 +200300,27 @@ async function clnkRevisarImagenes(forzar) {
      descartado si abre el cartel --`_clnkHayDescartada`, decision del 12/12, salida 1 de L35-k--,
      porque es la unica de las cuatro en la que queda algo que decidir. */
   _clnkRepartir(g);
-  if (!forzar && !g.idsNuevos.length && !_clnkHayDescartada(g)) {
-    _clnkNotaPoner(g, _clnkNombreEq[g.equipo] || g.equipo || 'el ecógrafo');
-    return false;
-  }
-  /* Y con un cartel de verdad en pantalla la nota se va: lo que decia ya esta dicho ahi. */
+  /* ══ LAPIDA LOTE 39 · PUNTO 1 · LA SUPRESION DEL LOTE 35 Y LA EXCEPCION DEL 36 SE RETIRAN ══
+     Aca vivia `if (!forzar && !g.idsNuevos.length && !_clnkHayDescartada(g))`, que con cero nuevas
+     no abria el cartel y dejaba una nota en el panel de Configuracion; el lote 36 le agrego la
+     excepcion por destino para que una DESCARTADA que vuelve si abriera.
+
+     ⚠️ LAS DOS CAEN POR LA MISMA ORDEN DEL MEDICO (13/12, punto 1): «el cartel de llegada SIEMPRE
+     se abre cuando llegan imagenes, y dice cuantas son nuevas y cuantas repetidas». La supresion
+     existia PORQUE el cartel no sabia decir «0 nuevas y 4 repetidas» con botones que sirvieran:
+     hoy los dice --«Agregar igual (4)» esta vivo y el boton de nuevas ni se dibuja-- asi que
+     taparle la pantalla ya no es el precio de no mentirle.
+
+     ⚠️ Y LA EXCEPCION DEL LOTE 36 QUEDA ABSORBIDA, no revertida: su razon era que los botones
+     para tomar una descartada viven DENTRO del cartel, asi que suprimirlo perdia la capacidad.
+     Con el cartel abriendose siempre, esa capacidad esta para los CUATRO destinos y no solo para
+     `descartada`, que es mas de lo que esa excepcion daba. `_clnkHayDescartada` se retiro con su
+     lapida porque esta linea era su UNICO llamador --verificado, no supuesto--; lo que dice que
+     el ecografo las volvio a mandar es `g.nRepetidas`, que tiene otro dueno y sigue entero.
+
+     ⚠️ EL UNICO SILENCIO QUE QUEDA es el del punto 4, y pasa ARRIBA: lo retenido sale de los
+     grupos y un envio que es entero retencion no llega hasta aca. La nota del panel
+     (`_clnkNotaPoner`) se retira por eso: su unico llamador era esta linea. */
   _clnkNotaBorrar();
   /* ══ LOTE 35 · (d) · EL CARTEL ENTRO: LA BURBUJA DEL AVISO POSPUESTO SE VA ═══════════
      SOLO la pospuesta. La que el medico levanto cerrando el cartel la saca su propio clic --es
