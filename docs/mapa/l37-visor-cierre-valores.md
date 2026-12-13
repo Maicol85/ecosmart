@@ -128,13 +128,30 @@ ella salieron sí sobreviven, porque ya están en los cajones. Ver `docs/PENDIEN
 
 Las **dos áreas del VD** sí viajan, así que el **FAC** sobrevive.
 
-### 3.5 · ⚠️ El choque con la decisión P13-b, sin resolver
+### 3.5 · El choque con P13-b, RESUELTO en el lote 38: A3 gana
 
-`_cineSoltarAlAbrir` vacía los dos cajones cuando `puerta === 'bib'` —vista previa, biblioteca,
-«Imágenes guardadas»—, y eso es la decisión **P13-b** del lote 13. A3 pediría conservarlos también
-por ese camino. **Este lote no tocó `_cineSoltarAlAbrir`** y el caso nuevo mide el camino que
-acumula, con la decisión declarada en su comentario. **Lo decide Maicol:**
-`docs/PENDIENTES.md` → **L37-e**, con el precio de cada lado.
+⚠️ **Hasta el lote 37** `_cineSoltarAlAbrir` vaciaba los dos cajones cuando `puerta === 'bib'`
+—vista previa, biblioteca del estudio, «Imágenes guardadas»—, que es la decisión **P13-b** del lote
+13, y A3 pedía conservarlos también por ahí. El lote 37 **no lo tocó** y escaló la decisión.
+
+**El médico decidió el 12/12 que gana A3**, así que el **lote 38 retiró ese bloque** —tres líneas,
+con lápida en su lugar—. Hoy **ninguna puerta vacía los cajones**: el valor se borra sólo al abrir
+un estudio nuevo, por `cineSoltarTodo` (§ 3.3).
+
+`puerta` **queda en la firma** aunque ya no decida nada acá: es la marca de por dónde entró el
+archivo, la pasan diez llamadores y una veintena de casos, y un argumento que los llamadores siguen
+mandando a una firma que no lo declara se lee peor que un parámetro declarado y sin uso. Lo que la
+función sigue haciendo es salir temprano si es el **mismo** cineloop (por `_cineClave`) y cerrar la
+vista B.
+
+**Las calibraciones siguen sin viajar, y no hubo que hacer nada para eso:** las suelta
+`medCambioDeImagen` —el observador de `#cine-cual`—, junto con líneas, áreas **dibujadas**,
+velocidades, tiempos, VTI y el almacén por cuadro. Esta función nunca las tocó.
+
+Cobertura: **TC-1024** `(1j)` invertido con su denominador y su control de calibración, y el bloque
+**(B3)/(B4)** nuevo de **TC-1191**. Mutaciones **M1**, **M2** y **M5** de `scripts/_mut_l38.py`.
+Medido en Chrome real con `scripts/_probe_l38.mjs` (A/B: 5/8 contra `3d3a65e`, 8/8 acá).
+→ `docs/PENDIENTES.md` → **L37-e**.
 
 ### 3.6 · El cartel de confirmación se retiró
 
@@ -144,6 +161,24 @@ nada. Las dos ✕ del cartelito llaman a `cineDescartar` directo, y sus dos `tit
 
 Cobertura: **TC-1191** (seis bloques + el control negativo), **TC-1135** adaptado, **TC-270**.
 Mutaciones **M7** a **M11**.
+
+### 3.7 · La fila del área de la AI sale en LAS DOS columnas (lote 38, L37-l)
+
+Consecuencia directa de A3, y **decisión del médico del 12/12**: el valor de un área vive a nivel de
+estudio, así que `_medAreaDeEst` lo contesta **con cualquier prefijo** —la consulta al almacén va
+*después* del dibujo y *antes* del aporte de la AI, y se hace **sin** `pfxSoloAporte`, porque un
+valor guardado no tiene columna—. Resultado: con dos vistas, la fila «Área de AI» sale en las dos
+con **el mismo número**.
+
+⚠️ Eso **revierte** la decisión del lote 26 (TAREA 3), que la había puesto a vivir en la columna de
+su vista (`docs/mapa/l25-tablas-area-pmad-decimales.md`). Lo que **sigue** acotado por prefijo es el
+**aporte** del trazo del volumen de la AI, que es otra cosa y tiene su propio parámetro.
+
+**Cero líneas de `index.html`**: la conducta ya era ésta. Lo que el lote 38 hizo fue adaptar
+**TC-1144** —su bloque `(D)`— para que la fije en vez de exigir la contraria, y **sin aflojarla**:
+`(D1)` pide la fila en las dos columnas y `(D2)` pide que el **número** sea el mismo, que la versión
+anterior no podía medir. Mutación **M3** de `scripts/_mut_l38.py`.
+→ `docs/PENDIENTES.md` → **L37-l**.
 
 ---
 

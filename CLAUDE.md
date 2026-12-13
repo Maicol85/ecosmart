@@ -172,7 +172,7 @@ grep -nE '^#{1,4} ' docs/historial/CLAUDE_historial_2026-10-01.md > /tmp/idx.txt
 | **Tocar CUÁNDO SE VE una tabla del visor** —la regla de que cada tabla vive sólo en su botón, `_dopVisible` y `_d2Visible`—, **el COLAPSO DE LA VCI** con sus tres dueños y su nota en la tricúspide, **una FILA DE LA HERRAMIENTA ÁREA** —la que aparece al tocar el botón, el `f[11]` que le saca el círculo estando vacía, la escritura a mano, su ✕ que pregunta o el FAC—, **el AUTO-ARMADO de un grupo de una sola fila**, **la ✕ única del visor**, **la letra chica de las aurículas o el aviso de la AD en una A2C**, **la velocidad de ALIASING sin «Medir»**, o **la frase de la tabla del SIMPSON guardada con el estudio** | `docs/mapa/l28-tablas-por-boton.md` · las fichas en `docs/mapa/tests-fichas-1151.md` |
 | **Tocar el VISOR de «Imágenes guardadas» con VIDEO, el PPT con el cuadro fijo y sus dos avisos, el MOTOR DE TERCIOS de las hojas de diagramas del PDF —el registro, el empaquetador, la CIA debajo del texto de congénitas y las capturas al final—, la CÁPSULA de la coartación sin guía, las dos citas que salieron del papel o el PODADOR del PPT de congénitas** | `docs/mapa/img3-visor-tercios.md` |
 | **Visor de cineloop, medición, calibración, IndexedDB** | `docs/mapa/imagenes-visor.md` |
-| **Tocar los DOS CIERRES del visor** —el «—» que achica un paso y la «X» que cierra definitivamente, con el botón «Cerrar» retirado—, **el nivel «solo imagen» y sus dos salidas**, **el rótulo «Ampliar visor» / «Reducir visor»**, **ADJUNTAR desde CeiboLink sin abrir el visor**, **dónde vive el VALOR de cada medida** —los dos cajones, las sesiones y `_medAreaVal`, con `cineDescartar` partido de `cineSoltarTodo`— o **el dueño único del APAGADO de un botón del cartel de CeiboLink** | `docs/mapa/l37-visor-cierre-valores.md` |
+| **Tocar los DOS CIERRES del visor** —el «—» que achica un paso y la «X» que cierra definitivamente, con el botón «Cerrar» retirado—, **el nivel «solo imagen» y sus dos salidas**, **el rótulo «Ampliar visor» / «Reducir visor»**, **ADJUNTAR desde CeiboLink sin abrir el visor**, **dónde vive el VALOR de cada medida** —los dos cajones, las sesiones y `_medAreaVal`, con `cineDescartar` partido de `cineSoltarTodo`— **el dueño único del APAGADO de un botón del cartel de CeiboLink**, **los DOS CAJONES al abrir UN archivo de la vista previa, la biblioteca o «Imágenes guardadas»** —y por qué la calibración sí se va— o **la fila del ÁREA DE LA AI en las dos columnas** | `docs/mapa/l37-visor-cierre-valores.md` |
 | **Tocar el TRIV del VD en las referencias de VD/AD o de Doppler tricúspide, el ÍNDICE DE TAMAÑO AÓRTICO del síndrome de Turner, el iDA de la raíz con su decimal, o lo que la AORTOPATÍA HEREDITARIA publica en el informe y en el EN SUMA** | `docs/mapa/noc-b-aorta.md` |
 | **Tocar el ESQUEMA DE LA OREJUELA del ETE —su lugar al lado de los campos, los rótulos que se pisaban, el movimiento del latido, el chorro leído de Válvulas, el contraste espontáneo o los tres controles—, el ⓘ de «Orejuela izquierda», o el BORRADO de los videos y cineloops de un estudio** | `docs/mapa/noc-a-orejuela.md` |
 | **Tocar la pantalla «IMÁGENES GUARDADAS» de Guardados, la ESTRELLA DE IMAGEN con su nota, el PPT armado desde ahí o la FUNCIÓN COMÚN que guarda un esquema de la app como imagen —con su primer uso en la orejuela—**: los dos botones, los meses plegados, el índice sin `dataURL`, las dos listas del registro (`imgs` y `esqs`), el límite de 24, el cuadrado de tapar datos o por qué pintar y guardar son dos funciones | `docs/mapa/img-guardadas.md` |
@@ -322,7 +322,36 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,80 MB / 205.711 líneas**, medido con `wc -c` y `wc -l` el 2026-12-12 al cierre del **lote 37** (el visor: adjuntar, los dos cierres, los tres niveles y el valor a nivel de estudio), sobre el árbol ya sellado: sello **`v20261212-2207`**, md5 **`99e0fc6a`**.
+  sin frameworks. Hoy **14,80 MB / 205.715 líneas**, medido con `wc -c` y `wc -l` el 2026-12-12 al cierre del **lote 38** (A3 gana sobre P13-b: abrir un archivo conserva los dos cajones, y la fila del área de la AI en las dos columnas), sobre el árbol ya sellado: sello **`v20261212-2350`**, md5 **`68053c19`**. Línea base **`3d3a65e`**, el cierre del lote 37.
+  El diff del lote 38 son **26 líneas agregadas y 22 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `3d3a65e` **sobre el árbol ya sellado**, de las que **3 son código de
+  verdad** —y son **las tres del sello**: `ECO_BUILD`, `ECO_BUILD_MS` y el `<span
+  id="eco-build-sello">`—, 23 comentario y 0 en blanco; las 26 cierran exacto, y el filtro lleva el
+  estado del comentario de bloque del ARCHIVO y no del diff suelto.
+  ⚠️ **O SEA QUE EL LOTE 38 NO AGREGA UNA SOLA LÍNEA DE CÓDIGO: QUITA CUATRO.** El cambio de
+  `index.html` es una **remoción** —el `if (puerta === 'bib') {`, sus dos `try` de `_dopLimpiar` y
+  `_d2Limpiar`, y su `}`— y lo que entra en su lugar es la lápida que dice por qué. El otro cambio
+  del lote, **L37-l**, es de **cero líneas**: la conducta ya era la que el médico eligió y lo que se
+  adaptó fue el caso.
+  **NUEVE DE LOS DIEZ PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria:
+  `innerHTML`, `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>` y
+  `<textarea>`. El décimo, `id="`, aparece **UNA** vez y es `eco-build-sello`, que **ya existía** y
+  reaparece porque el sello cambió.
+  Así que **cero campos guardados nuevos**, las **457** columnas quietas **por construcción** y
+  **CERO ids nuevos**, con lo que **ninguno de los 35 barridos destructivos por sufijo o prefijo de
+  id aplica**.
+  **Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos** y **celular 38 ALTA**: las tres, la
+  línea base exacta. Los 38 son los `input.ind-chk` de 15×15 px de los acordeones de Evidencia (el
+  **M5-n** que decide el médico), `#cfg-clnk-on` y cuatro botones del encabezado — **ninguno de este
+  lote**, y es por construcción: no agrega un solo control.
+  **Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas**: lo único que
+  este lote mueve es **cuándo se borra un valor medido** —y la respuesta pasa a ser una sola, «al
+  abrir un estudio nuevo»— y **en qué columna se dibuja una fila**.
+  ⚠️ **POR NONAGÉSIMA CUARTA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó de
+  las dos formas que esta casa manda: `git show 3d3a65e:index.html` da **205.711** líneas,
+  **14.803.219** bytes y el md5 **`99e0fc6a`**, los tres idénticos a lo que el renglón decía, y el
+  sello del pie (`v20261212-2207`) coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: **14,80 MB / 205.711 líneas**, medido el 2026-12-12 al cierre del **lote 37** (el visor: adjuntar, los dos cierres, los tres niveles y el valor a nivel de estudio), sobre el árbol ya sellado: sello **`v20261212-2207`**, md5 **`99e0fc6a`**.
   ⚠️ **ES EL SEGUNDO SELLO DEL LOTE Y EL PRIMERO NO VALE COMO LÍNEA BASE**: el primero,
   `v20261212-1959` con md5 `8ed1d50c` y 205.701 líneas, es el del árbol con el que corrió la
   pasada completa de la suite. Después entró **un comentario que esa pasada dejó al descubierto**:
@@ -2516,6 +2545,45 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 38: `2c5018f`**, el mismo que declaró el lote 37
+—y no porque nadie lo haya medido: es que **el lote 37 no se pusheó**—. Medido al cerrar este lote
+con `git fetch`, `git rev-parse origin/main` da **`2c5018f`** y `git rev-list --count
+origin/main..main` daba **ONCE** antes de este lote: los once commits del lote 37, que ese lote ya
+declaró como «sin push: lo corre Maicol». Así que **lo que la página sirve hoy sigue siendo el lote
+36** (sello `v20261212-1133`, md5 `76329e13`, 205.356 líneas), más el commit del corredor de lotes
+que otra sesión hizo sobre él (`scripts/_lotes_l34.sh`).
+⚠️ **O SEA QUE UN REVERT A `2c5018f` SE LLEVA LOS LOTES 37 Y 38 PUESTOS.** Si lo que hay que volver
+atrás es sólo **este** lote, es un `git revert` de su commit de código —el único que toca
+`index.html`— y no de este rango.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, QUE SÓLO SE MUEVE AL HACER `fetch` O `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit 2c5018f..main && git commit -m "Revertir los lotes 37 y 38: volver al arbol de 2c5018f" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout 2c5018f -- index.html version.json && git commit -m "Volver index.html y version.json a 2c5018f" && git push origin main
+```
+
+⚠️ **PERO OJO: REVERTIR SÓLO EL LOTE 38 DEVUELVE LA PÉRDIDA QUE EL MÉDICO DECIDIÓ CERRAR.** Sacarle
+la lápida y reponer el `if (puerta === 'bib')` deja otra vez que elegir **un** archivo a mano —la
+vista previa, la biblioteca del estudio o «Imágenes guardadas»— **vacíe las dos tablas de medidas
+enteras**: medido en Chrome real, `vmax 4,2 → null`, `diam 21 → null`, `ddvi 48 → null` y la tabla
+pasando de dos filas con valor a **cero**, sobre el mismo paciente y sin ninguna señal. Y pone en
+rojo `TC-1024` y `TC-1191`, que es lo que la mutación **M1** mide.
+**El otro cambio del lote no se puede revertir**: **L37-l** no tocó `index.html`, así que lo único
+que hay que volver atrás ahí es el bloque `(D)` de `TC-1144`.
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan
+al día. No es un defecto de la app: es el caso haciendo lo suyo.
+
+**El punto de retorno que el lote 37 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 37: `2c5018f`**, que es **`3cecfa2`** —el
 cierre del **lote 36**, sello `v20261212-1133`, md5 `76329e13`, 205.356 líneas— **más el commit
 del corredor de lotes que otra sesión hizo sobre él** (`scripts/_lotes_l34.sh`).
@@ -3539,6 +3607,138 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
 
+**El lote 38 (2026-12-12) — A3 gana sobre P13-b: abrir UN archivo conserva los dos cajones, y la
+fila del área de la AI sale en las dos columnas.** Las **dos decisiones** que el lote 37 dejó
+escaladas en vez de tomarlas por su cuenta, contestadas por el médico el 12/12. Sello
+**`v20261212-2350`**, md5 **`68053c19`**, **205.715** líneas. Línea base **`3d3a65e`**, el cierre del
+lote 37. **Sin push: lo corre Maicol.**
+
+⚠️ **EL LOTE NO AGREGA UNA SOLA LÍNEA DE CÓDIGO: QUITA CUATRO.** El diff de `index.html` son **26
+agregadas y 22 quitadas**, de las que **3 son código de verdad — y son las tres del sello**. El
+cambio real es una **remoción**: el `if (puerta === 'bib') {`, sus dos `try` y su `}`. Lo que entra
+en su lugar es la lápida que dice por qué.
+
+**L37-e · A3 GANA, y la decisión es textual:** *«que gane A3 sobre P13-b. Hacé que abrir UN archivo
+desde la vista previa, la biblioteca o «Imágenes guardadas» conserve los dos cajones de medidas. Las
+calibraciones siguen sin viajar.»* Hasta el lote 37, `_cineSoltarAlAbrir` vaciaba las dos tablas
+enteras con `puerta === 'bib'` —la decisión **P13-b** del lote 13, puesta porque el médico reportó
+«apareció SIVd 9,1 mm sin dibujo y sin escala»—. A3 hizo que el valor viva a nivel de **estudio**, y
+con eso ese «número sin dibujo» dejó de ser un defecto: es lo que la regla promete. Hoy **ninguna
+puerta vacía los cajones** y el valor se borra sólo al abrir un estudio nuevo, por `cineSoltarTodo`.
+
+⚠️ **LAS CALIBRACIONES SIGUEN SIN VIAJAR, Y NO HUBO QUE HACER NADA PARA ESO**, que es la mitad que la
+decisión conserva: las suelta `medCambioDeImagen` —el observador de `#cine-cual`—, junto con líneas,
+áreas **dibujadas**, velocidades, tiempos, VTI y el almacén por cuadro. Esta función nunca las tocó,
+así que el criterio del lote 37 —una escala es de su imagen, y reusarla da «un número plausible y
+equivocado, sin ningún síntoma»— queda intacto **por construcción**. Medido como **control** en los
+dos árboles de la sonda y en los dos casos.
+
+⚠️ **Y `puerta` QUEDA EN LA FIRMA AUNQUE YA NO DECIDA NADA**, a propósito: es la marca de por dónde
+entró el archivo, la pasan diez llamadores de `index.html` y quince casos, y un argumento que los
+llamadores siguen mandando a una firma que no lo declara se lee peor que un parámetro declarado y sin
+uso. Lo que la función sigue haciendo es salir temprano si es el **mismo** cineloop (por
+`_cineClave`) y cerrar la vista B.
+
+**MEDIDO EN CHROME REAL, A/B contra `3d3a65e` en un worktree aparte** (`scripts/_probe_l38.mjs`):
+
+| | árbol `3d3a65e` | árbol nuevo |
+|---|---|---|
+| antes de abrir | `vmax 4,2 · diam 21 · ddvi 48 · calib 0,4321 · 2 filas` | idéntico |
+| **tras abrir otro por `'bib'`** | **`null · null · null · 0 filas`** | **`4,2 · 21 · 48 · 2 filas`** |
+| calibración tras abrir | `null` | `null` ← **no viaja, en los dos** |
+| control: tras importar | acumula | acumula |
+| | **5/8** | **8/8** |
+
+Los dos controles pasan en los **dos** árboles, que es lo que prueba que la sonda discrimina en vez de
+decir sí a todo.
+⚠️ **Y SU DENOMINADOR HUBO QUE ARREGLARLO**: la primera corrida contaba filas con valor y daba
+**cero en los dos lados**, porque la tabla del cajón Doppler **sólo se dibuja** con la medición
+prendida y el grupo Doppler abierto —desde el lote 28, cada tabla vive en su botón—. Un cero sobre un
+contenedor que no existe se lee igual que «el valor se perdió». Es la trampa del denominador que este
+archivo tiene escrita, pagada otra vez.
+
+**L37-l · LA FILA EN LAS DOS COLUMNAS, y la decisión es textual:** *«dejá TC-1144 como está hoy
+(opción 1): la fila sale en las dos columnas con el mismo valor.»* **Cero líneas de `index.html`**: la
+conducta ya era ésa —consecuencia directa de A3, porque `_medAreaDeEst` consulta el almacén **sin**
+`pfxSoloAporte`, ya que un valor guardado no tiene columna—. Lo que faltaba era que el caso la fijara
+en vez de exigir la contraria. Eso **revierte** la decisión de la TAREA 3 del lote 26; lo que **sigue**
+acotado por prefijo es el **aporte** del trazo del volumen de la AI, que es otra cosa.
+
+**COBERTURA: ningún caso nuevo —1201 sigue siendo 1201— y TRES adaptados**, que es lo que esta
+decisión pedía. `TC-1024` **(1j)** invertido, con un **denominador** nuevo (la calibración sembrada) y
+un **control** nuevo (que la calibración sí se fue); `TC-1144` con su bloque **(D)** reescrito; y
+`TC-1191` con un bloque **(B3)/(B4)** nuevo que mide la puerta `'bib'` con los **tres** cajones —el
+(B) que ya existía entra por la importación, que es otro dueño—.
+⚠️ **Y NINGUNA CONDICIÓN SE AFLOJÓ AL INVERTIRLA.** `TC-1144` **(D2)** pasó a exigir que el **número**
+sea el mismo con los dos prefijos, que es la mitad que de verdad fija la decisión («con el mismo
+valor») y que la versión anterior no tenía forma de medir. `TC-1024` ganó dos condiciones. Y el rótulo
+de `TC-1144` **(A2)** se matizó **sin tocar su medición**: decía «la fila no sale ahí», y eso quedó
+falso desde A3 cuando el almacén tiene valor (→ **L38-c**).
+⚠️ **El control de la calibración exige que YA NO SEA LA SEMBRADA, no que sea `null`**:
+`medCambioDeImagen` la pone en `null` y **después** llama a `_medAutoCalibrar`, que con un loop con
+regiones DICOM —los de estos casos— pone la escala propia de la imagen nueva. Exigir `null` daría
+rojo sobre un producto correcto.
+
+**EL BARRIDO: 5/5 MUERTAS**, con las **cinco anclas verificadas únicas ANTES** de correr una sola, en
+un worktree aparte y **nunca** sobre el archivo vivo, cuyo md5 quedó **idéntico** antes y después.
+**DOS de las cinco no revierten nada: aplican el arreglo DE MÁS** —vaciar los dos cajones por
+**todas** las puertas, y dejar que el valor guardado le gane al dibujo que el médico tiene a la
+vista—. Y cada una cae por la condición que le toca: **M1** (repone el vaciado) pone rojos `TC-1024`
+y `TC-1191`; **M3** (el dueño deja de consultar el almacén) pone rojos `TC-1144` y `TC-1191`; **M4**
+(el almacén le gana al dibujo) pone rojo `TC-1191` **(G1)**.
+⚠️ **Y EL BARRIDO ENCONTRÓ UNA AFIRMACIÓN FALSA DEL LOTE 13, que es para lo que existe.** El
+comentario de `_cineSoltarAlAbrir` decía que vaciar también en la importación *«pone en rojo a
+TC-249, TC-251 y TC-256»*. Medido con **M2** y **M5**: `TC-251` y `TC-256` **sí** caen, y **`TC-249`
+queda VERDE** —repone el visor **antes** de escribir, que es el arreglo del lote 24 que cerró L20-k,
+así que la mutación no lo alcanza—. Declarado en **L38-b**; `TC-249` **no se tocó**, porque su
+condición mide lo que dice medir: lo que quedaba falso era su comentario.
+
+**LA SUITE: 1191/1201**, medido re-corriendo **los lotes afectados** en serie, que es lo que la orden
+pedía. Los afectados se **calcularon y no se estimaron**: los lotes que contienen los casos tocados y
+**todos** los que usan la puerta `'bib'` de `_cineAbrir` (quince casos), más los dos que **M5**
+encontró sensibles. Son los lotes **11, 15, 52, 55, 56, 58 y 60**, más el **39** por `TC-753`
+—que baja `CLAUDE.md` y `docs/PENDIENTES.md` por `fetch`, así que este lote lo afecta aunque no toque
+un caso suyo, y que por eso se corrió **al final**, con la sección del lote 38 ya escrita—:
+**160/160 en los ocho, cero rojos**, con el md5 de `index.html` idéntico antes y después, verificado
+**lote por lote** por el corredor, que publicó «lotes con el md5 cambiado: ninguno».
+**De los 12 rojos de la pasada completa del lote 37, dos caían en estos lotes y los dos salieron
+VERDES**: `TC-1144` (adaptado) y `TC-1013` —el intermitente de **L31-g**, verde en las dos pasadas,
+que **queda en la lista y no se da por arreglado**—. Los otros diez no se re-corrieron y siguen rojos
+por su motivo conocido: **cinco del pendrive** —`TC-187`, `TC-190`, `TC-191`, `TC-193` y `TC-196`, con
+`DISK_IMG` montado pero `GEMS_IMG` en **cero archivos**, verificado hoy, así que **no prueban nada**—,
+`TC-376`, `TC-406`, `TC-706`, `TC-899` y `TC-900`, y `TC-574`, que cae por su propio denominador
+(three.js por CDN con SRI que no bajó: es red y no código, **L31-g**).
+
+⚠️ **UN ERROR MÍO EN EL MÉTODO, Y SE DECLARA EN VEZ DE DEJARLO PASAR: EDITÉ EL CORREDOR MIENTRAS
+CORRÍA.** Agregué un comentario a `scripts/_lotes_l38.sh` con la pasada en curso, y bash lee un script
+por **offset**: el desfase lo hizo volver a entrar desde el principio, con un `ta:: command not found`
+en el medio, así que **los 7 lotes corrieron dos veces**. El dato vale —las dos pasadas dieron
+`140/140` con el md5 de `index.html` **idéntico** antes, después y entre las dos— y encima quedó
+replicado, pero costó el doble de tiempo. **Un script en ejecución no se toca.**
+
+**SEMGREP 126 WARNING / 0 ERROR, sin huérfanos nuevos y celular 38 ALTA**: las tres, la línea base
+exacta, y las tres **por construcción** —el lote quita código y no agrega ningún control—. **Nueve de
+los diez patrones en cero** sobre las líneas agregadas; el décimo, `id="`, aparece **UNA** vez y es
+`eco-build-sello`, que ya existía. **Cero campos guardados nuevos**, las **457** columnas quietas y
+**CERO ids nuevos**, con lo que ninguno de los 35 barridos destructivos por sufijo o prefijo aplica.
+**Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas**: lo único que
+este lote mueve es **cuándo se borra un valor medido** —y la respuesta pasa a ser una sola, «al abrir
+un estudio nuevo»— y **en qué columna se dibuja una fila**.
+
+**UNA TRAMPA NUEVA, cazada por mirar el archivo y no por una herramienta (→ L38-a):** al corregir un
+comentario que había quedado falso dentro de `TC-1191`, el reemplazo quedó **sin su `*/`**, y el
+comentario se comió las **tres líneas siguientes** —el `_cineAbrir`, su `await` y el `const B =
+foto();`—. **`node --check` pasó en verde**, porque el archivo sigue siendo JS válido: lo que cambia
+es *qué* código hay. Y el guardián de acentos graves tampoco lo ve. El síntoma habría sido una
+condición **verde sobre la nada**. La regla: cuando se reemplaza el **interior** de un comentario de
+bloque, el reemplazo lleva el mismo cierre, y después se mira con `sed` la línea siguiente.
+
+⚠️ **Y ESTE LOTE HIZO LA MUDANZA DE «Estado vigente»**: salió el **lote 35**, textual y en su orden, a
+`docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: 164 líneas, 13.797 bytes, md5
+`6335747f`, y el bloque que entró al archivo es el mismo que estaba acá—. Quedan el **38, el 37 y el
+36**, que es lo que **TC-753 (D3)** exige. **Ninguna regla se movió**: lo que salió es la sección de
+tanda.
+
 **El lote 37 (2026-12-12) — el visor: adjuntar sin abrirlo, los dos cierres, los tres niveles, y
 el valor de cada medida a nivel de ESTUDIO.** Seis cambios de la Parte A y uno de la B, sobre lo
 que el médico probó en el hospital con CeiboLink 1.5.7 y un VINNO 6 real. Sello
@@ -3805,171 +4005,6 @@ textual y en su orden, a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado
 líneas, 11.536 bytes, md5 `d05d1f9b`, y el bloque que entró al archivo es el mismo que estaba acá—.
 Quedan el **36, el 35 y el 34**, que es lo que **TC-753 (D3)** exige. **Ninguna regla se movió**: lo
 que salió es la sección de tanda.
-
-**El lote 35 (2026-12-11) — con cero nuevas no se abre el cartel, y postergar deja de ser
-callado.** DOS piezas, las que el médico pidió el 11/12: el punto **(b)** —el reparto en cero
-nuevas se dice en una nota del panel en vez de abrir un cartel, y el renglón de que las repetidas
-se descartan se retira cuando el botón que lo haría está apagado— y la **pieza 1 del punto (d)**
-—el aviso bloqueado por otra pregunta en pantalla levanta la burbuja y el cartel entra solo al
-liberarse el bloqueante—. Los puntos **(a)** y **(c)** **no se hicieron, por orden expresa**:
-quedan declarados con su análisis en **L35-g**. Sello **`v20261211-1641`**, md5 **`0211158b`**,
-**205.325** líneas. Línea base **`68c5c57`**, el cierre del lote 34. **Sin push: lo corre Maicol.**
-
-⚠️ **Y EL PUNTO DE RETORNO SE MOVIÓ RESPECTO DE LO QUE ESTE ARCHIVO DECÍA: hoy es `68c5c57`.** El
-lote 34 declaró `2c61ace` con dos commits sin pushear; medido al abrir este lote con `git fetch`,
-`git rev-parse origin/main` da **`68c5c57`**, o sea que **Maicol pushó los lotes 33 y 34** y lo que
-la página sirve es el **lote 34**. Está arriba con sus dos comandos.
-
-⚠️ **EL TEXTO LITERAL DE LOS PUNTOS (a) Y (c) NO ESTÁ EN NINGÚN ARCHIVO DE ESTE REPOSITORIO, y es
-lo primero que hay que decir.** La orden nombra cuatro puntos y cuatro casos «3, 5, 6 y 7» que
-salieron de la investigación de la sesión **anterior**, y esa investigación **no se volcó a
-disco**: no está en `docs/PENDIENTES.md` —que terminaba en L34-e—, ni en `CEIBO_SESSION.md`, ni en
-`docs/REGISTRO_TANDAS.md`, ni en ningún `docs/**`, buscados uno por uno. Así que **(b)** y **(d)**
-se midieron **de nuevo en el código** —que es lo que esta casa manda igual— y los cuatro casos se
-numeraron **TC-1185 a TC-1188**, uno por conducta nueva, **sin reconstruir** la numeración
-original. **(a) y (c) no se inventaron**: lo que **L35-g** declara es el problema estructural
-**medido** que una ruta «tomar» resolvería, y el enunciado exacto lo tiene que reponer Maicol.
-Declarado en **L35-a**.
-
-**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad,
-cero bandas y **cero números clínicos**. **Nueve de los diez patrones en cero** sobre las 164
-líneas agregadas; el décimo, `innerHTML`, aparece **UNA** vez y es **el comentario que declara que
-NO se usa**. **Cero campos guardados nuevos**, las **457** columnas quietas **por construcción**
-—cero `<input>`, `<select>` y `<textarea>` en el diff—, **Semgrep 126 WARNING / 0 ERROR**, **sin
-huérfanos nuevos** y **celular 38 ALTA**: las tres, la línea base exacta.
-**UN id nuevo**, `cfg-clnk-llego`, un `div` y no un control, con prefijo `cfg-` —que lo deja fuera
-del censo del estudio y del Excel por las **dos** listas— y verificado uno por uno contra los
-**35** barridos destructivos por sufijo o prefijo: **no cae en ninguno**.
-⚠️ **Y CERO PEDIDOS NUEVOS**: el número de la burbuja sale del `/v1/estado` que el turno del sondeo
-ya trajo —que no lleva token— y la nota no pide nada. Lo mide **TC-1187 (B7)**: cero pedidos a
-`/v1/imagenes` en el turno bloqueado.
-
-**(b) · LA SUPRESIÓN, Y DÓNDE VA.** En `clnkRevisarImagenes`, **después** de marcar
-`_clnkAvisadas` y **antes** de poner `_clnkAvisoGrupo`. Las dos cosas importan: sin lo primero el
-turno siguiente vuelve a entrar cada cuatro segundos; con lo segundo quedaría un grupo puesto **sin
-cartel en pantalla**, y el próximo sondeo entraría por la rama de **ACTUALIZAR** un cartel que no
-existe —el médico no vería un aviso nuevo en toda la sesión, que es el defecto que
-`clnkAvisoCerrar` ya tenía escrito en su comentario—. Lo mide **TC-1185 (A8)**, y la mutación **M5**
-—que deja el grupo puesto— cae **sólo** por esa condición.
-**Y sólo en el camino automático**: con `forzar` el médico apretó «Ver lo que espera», así que el
-cartel es lo que pidió. Por eso **TC-1020 sigue en verde sin tocarlo** —usa el camino forzado— y la
-mutación **M4**, que suprime también con `forzar`, lo pone **rojo junto con TC-1186**.
-
-**(b) · LA NOTA ES UN ESTADO Y NO UNA ESCRITURA**, por el mismo motivo que el aviso del corte del
-lote 34: el reparto corre con **Configuración CERRADA**, así que escribir el nodo una vez no
-alcanza —el médico no lo está mirando— y `clnkRender` lo **repone** en cada repintado por
-`_clnkNotaEscribir`, su dueño único. En memoria, con la hora para que envejezca, y por
-`textContent` porque el nombre del equipo es el **apodo** y lo escribe una persona.
-No podía vivir en `cfg-clnk-estado` —`clnkLeerEstado` lo reescribe entero— ni en `cfg-clnk-vmsg`
-—`_clnkVmsgLimpiar` lo vacía **al abrir el panel**, que es justo cuando el médico iría a leerlo—.
-Lo mide **TC-1185 (B1)**, que borra el nodo a mano y pide que el repintado lo devuelva.
-⚠️ **Y LA CUENTA NO SE DERIVA DE NUEVO**: sale del MISMO `_clnkRepartir` y de los mismos
-`dstCuenta` y `_clnkRepesTexto` que el cartel, así que el panel y el cartel no pueden decir números
-distintos del mismo envío.
-
-**(b) · EL RENGLÓN SIGUE AL BOTÓN.** La condición pasa a `ok && nR && nN`, y `nN` en cero es
-**exactamente** la condición con la que doce líneas más abajo se apaga el primer botón: con el
-botón muerto, «Si elegís «sólo las nuevas», las 4 repetidas se descartan» promete un gesto que el
-médico **no puede hacer**. **Se mira el botón y no el camino**, porque atarlo a `forzar` lo dejaría
-saliendo el día que otro camino abra el cartel con el botón apagado.
-⚠️ **ESTO REVIERTE, PARA EL CAMINO AUTOMÁTICO, LA DECISIÓN «13-B (1a)» DE P13-B** —que hizo que el
-cartel saliera aunque no hubiera ninguna nueva—. La mitad que se mantiene es que el médico **se
-entera**; lo que cambia es **por dónde**. Y **TC-1028 sigue en verde con el título engañoso**: mide
-`_clnkAvisoTexto`, que sigue siendo el texto correcto del camino forzado, y no la salida del
-cartel. Declarado en **L35-b**.
-
-**(d) pieza 1 · LAS DOS BURBUJAS SE DIBUJAN IGUAL Y SIGNIFICAN LO CONTRARIO.** La del médico dice
-«no me tapes la pantalla» —y el cartel **no** vuelve solo, que es la mitad que importa—; la
-**pospuesta** dice «no te lo pude mostrar», así que el cartel **entra solo** en cuanto se libere el
-bloqueante. Las separa la marca `_clnkBur.pospuesta`, y **la marca se repone en cada turno** porque
-`clnkBurbuja` reemplaza `_clnkBur` por un objeto nuevo.
-**La decisión vive en `_clnkSondear` y no dentro de `clnkRevisarImagenes`**, y es por el número: la
-guarda de esa función devuelve **antes** de pedir la lista, así que ahí no se sabe cuántas son,
-mientras el turno ya tiene `imagenes_pendientes` del `/v1/estado`, que no lleva token.
-**La lista de bloqueantes NO se tocó**: sigue con sus seis, el «¿guardás antes de cerrar?» y el
-visor incluidos, y lo fija **TC-1187 (C1)**.
-⚠️ **LA IMPRECISIÓN DECLARADA**: `imagenes_pendientes` suma **todos** los equipos autorizados y el
-cartel ofrece **un grupo por vez**, así que con dos equipos esperando la burbuja puede prometer más
-de lo que el cartel va a ofrecer. Afinarlo costaría un pedido con token **por turno** mientras el
-bloqueante esté abierto. **L35-c**.
-⚠️ **Y LA BURBUJA SE OCULTA EN `clnkRevisarImagenes` Y NO EN `clnkAvisoAbrir`**, que sería el dueño
-«natural»: `clnkAvisarEquipoNuevo` llega **antes** en el turno del sondeo, así que un cartel de
-equipo nuevo le borraría al médico la burbuja que levantó cerrando el cartel —su única puerta a los
-archivos—. Sólo se oculta la **pospuesta**.
-
-**UN DEFECTO PREEXISTENTE QUE SE CERRÓ DE PASO, y es de las DOS burbujas: el clic decía una
-mentira.** Con un bloqueante en pantalla, `clnkBurbujaAbrir` apagaba la burbuja y el toast decía
-«CeiboLink ya no tiene esas imágenes esperando» —falso, y con las imágenes esperando—. Hoy repone
-la burbuja con su número y dice lo que `clnkVerLoQueEspera` ya dice en ese caso. **L35-h**, medido
-por **TC-1188 (C1 a C3)**.
-
-**LA COBERTURA: CUATRO casos nuevos, TC-1185 a TC-1188**, cada uno con su denominador declarado y
-al menos un control negativo, y todos con el **gesto real** —el turno del sondeo por
-`_clnkSondear`, el visor abierto por `_cineAbrir`, el clic por `clnkBurbujaAbrir`—.
-**A/B contra `68c5c57` en un worktree aparte: los CUATRO CAEN**, y por **condiciones medidas** y no
-por su guarda —que pide sólo ayudantes que existen en los dos árboles—: en el árbol anterior el
-cartel se abría con cero nuevas (`abierto=true`) con el grupo colgado, el renglón salía textual
-(«las 4 repetidas se descartan» con el botón apagado), no había **ninguna** burbuja al postergar y
-el clic no decía nada.
-
-**TRES TRAMPAS PAGADAS.** (1) **Los acentos graves, por quincuagésima primera tanda seguida**: los
-escribí en los **comentarios** de mis propios casos —`` `_clnkAvisadas` ``— y eso **cierra el
-template literal**. Los cazó el guardián del insertador **antes** de escribir: cuenta los acentos
-graves, rechaza cualquier barra invertida y corre `node --check` sobre una **copia** del archivo
-fusionado. (2) **Una expresión regular con barra invertida no sobrevive** al cuerpo de un caso
-—`/\.\d+Z$/` llega como `/.d+Z$/`—, así que la hora de las escenas se arma sin regex. (3) **Un
-`| head` sobre el barrido lo mata**: el `head -24` del primer intento cierra el pipe y la salida se
-trunca, así que los veredictos se reconstruyeron de los catorce `_sal_M*.txt` que el barrido guarda
-—que es evidencia más fuerte que la línea de resumen—.
-
-**Lo declarado, en `docs/PENDIENTES.md` → L35-a a L35-k**, con **(a) y (c)** y su análisis en
-**L35-g**, el cartel de la **tanda** bloqueado que **sigue callado** en **L35-d** —fuera del
-alcance de la orden—, el aviso bloqueado por otro cartel de CeiboLink en **L35-e**, la tanda nueva
-que pisa la marca en **L35-f** y el defecto que encontré **leyendo mi propio diff** en **L35-j** —la
-nota sobrevive a desvincular—, que **no se tocó** porque el barrido ya estaba corriendo sobre este
-árbol, y **la decisión que este lote le deja a Maicol en L35-k**, que es la que la suite completa
-destapó. El mapa, en `docs/mapa/l35-nota-burbuja-pospuesta.md` (11,6 KB, nació chico), más los
-punteros en `p7-burbuja-silencio-botones.md` (18,2 KB antes de escribir),
-`p12-carteles-escala-repetidas.md` (16,4) y `ceibolink-panel.md` (33,0 → **33,9: la próxima tanda
-que lo toque tiene que partirlo**), los tres medidos **antes**.
-
-**EL BARRIDO DE MUTACIONES: 14/14 MUERTAS**, con las **catorce anclas verificadas ÚNICAS ANTES**
-de correr una sola —un ancla que no empareja **sobrevive siempre**, y eso se lee igual que «no hay
-cobertura»—, en un worktree aparte y **nunca** sobre el archivo vivo, cuyo md5 quedó **idéntico**
-antes y después (`0211158b`). **CUATRO de las catorce no revierten nada: aplican el arreglo DE
-MÁS** —suprimir también con `forzar`, el renglón invertido, la guarda del sondeo sacada entera, y
-la burbuja marcada sin condición—, que es la mitad que un barrido sólo de reversiones no mide.
-**Y cada una cae por la condición que le toca**, no por carambola: M3 —la nota deja de ser un
-estado— pone roja **sólo (B1)**; M5 —el grupo colgado— **sólo (A8)**; M6 —el renglón de vuelta—
-**sólo (A1)**, con el texto literal en el diagnóstico. El motor es el del lote 34: escribe con
-`fsync`, **relee y compara el md5** del mutante, y verifica que **el ancla ya no esté** en lo que se
-midió; si algo de eso falla, el veredicto es `NO CORRIÓ` y no «sobrevivió».
-
-**LA SUITE COMPLETA: 1184/1196**, en **60** lotes y **EN SERIE**, sobre el árbol **ya sellado**
-—que es el que queda commiteado—, con **ningún lote cortado** —ni por los 900 s de pared ni por los
-300 s sin que el log crezca— y el md5 de `index.html` **idéntico** antes y después (`0211158b`),
-verificado **lote por lote** por el corredor, que publicó «lotes con el md5 cambiado: ninguno».
-**Los cuatro casos nuevos salieron VERDES dentro de la suite entera**, no sólo aislados.
-
-⚠️ **DE LOS 12 ROJOS, ONCE SON CONOCIDOS Y UNO LO CAUSÓ ESTE LOTE — y eso se dice primero.**
-· **TC-964**, el bloque D del prompt 6: **verde en `68c5c57` y rojo acá, aislado de los dos lados**,
-  o sea **mi cambio y no un efecto de lote**. `descartada` es uno de los cuatro destinos de
-  `CLNK_VISTA_TXT`, así que unas descartadas que el ecógrafo manda de vuelta son **todas repetidas**
-  y el reparto da **cero nuevas** — la condición exacta con la que este lote no abre el cartel. Es
-  **la única escena de cero nuevas en la que sí hay algo que decidir**, y con Configuración cerrada
-  el médico **no ve nada**: la nota vive dentro del panel y la supresión devuelve antes de la
-  burbuja. **Queda ROJO a propósito y NO adaptado**: adaptarlo sería tomar por mí una decisión de
-  conducta. Las tres salidas, con la recomendación, en **L35-k**.
-· **CINCO del pendrive** —TC-187, TC-190, TC-191, TC-193 y TC-196—: `DISK_IMG` montado con el
-  `DICOMDIR` legible pero **`GEMS_IMG` con CERO archivos**, así que los que necesitan una imagen de
-  verdad caen y **no prueban nada**. La misma situación de los lotes 32, 33 y 34.
-· **TC-376, TC-406, TC-706, TC-899 y TC-900**, los conocidos de siempre.
-· **TC-574**, que cae por su propio denominador —three.js por CDN con SRI que no bajó—: es red y no
-  código, declarado en **L31-g**.
-⚠️ **Y DOS QUE VENÍAN SALIENDO ROJOS SALIERON VERDES**: **TC-1013**, el intermitente de **L31-g**
-—queda en la lista y no se da por arreglado—, y **TC-753**, que salió verde porque este lote
-**selló y puso al día `CLAUDE.md` ANTES de correr la suite**, que es la diferencia entre medir el
-árbol commiteado o uno intermedio.
 
 ## Procedencia — dónde está el origen de cada regla
 

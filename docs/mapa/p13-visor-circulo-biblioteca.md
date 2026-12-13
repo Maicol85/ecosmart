@@ -152,3 +152,22 @@ que reflowa todo lo que está debajo de los videos y hace imposible desplazar.
 | `scripts/_probe_p13b.mjs` | la traba con dos cineloops y el alto a 1920 |
 | `scripts/_probe_p13dos.mjs` | los dos motores |
 | `scripts/_insertar_p13.py` | el insertador de casos, con su guardián de acentos graves |
+
+---
+
+## ⚠️ Lo que el lote 38 dio vuelta de esta tanda: P13 (1j) ya NO vacía los cajones
+
+La decisión **P13-b** —que abrir **un** archivo por la vista previa, la biblioteca del estudio o
+«Imágenes guardadas» (`_cineAbrir(..., 'bib')`) vaciara los dos cajones de medidas— **se retiró el
+2026-12-12**, por decisión del médico, en el lote 38. El motivo es que el lote 37 (A3) hizo que el
+valor de una medida viva a nivel de **estudio** y no de imagen, con lo que el «número sin dibujo y
+sin escala» que motivó P13-b dejó de ser un defecto: es lo que la regla nueva promete.
+
+Lo que **sí se conserva** de esta tanda: la salida temprana cuando es el **mismo** cineloop (por
+`_cineClave`), el cierre de la vista B, que las **cuatro sesiones** no se suelten, y que lo
+**dibujado** y las **dos calibraciones** las suelte `medCambioDeImagen` —o sea que una escala sigue
+siendo de su imagen—.
+
+El mapa de la conducta de hoy, con su A/B medido: `docs/mapa/l37-visor-cierre-valores.md` § 3.5.
+La decisión y su precio: `docs/PENDIENTES.md` → **L37-e**. El caso que la fija es **TC-1024** `(1j)`,
+invertido, más el bloque **(B3)/(B4)** de **TC-1191**.

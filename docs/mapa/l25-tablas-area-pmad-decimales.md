@@ -470,3 +470,19 @@ escrita desde que un barrido reportó siete falsos.
 - **Los sub-botones de estructura del Área** (punto 2).
 - **«Rehacer»** del volumen de la AI.
 - **El primer descargo de la tricúspide**, que cita la ESC/ERS 2022.
+
+---
+
+## ⚠️ Lo que el lote 38 dio vuelta: el área de la AI sale en LAS DOS columnas
+
+La decisión de la **TAREA 3 del lote 26** —que la fila «Área de AI» viva en la columna de **su**
+vista— quedó revertida el **2026-12-12** por decisión del médico (lote 38, **L37-l**): el valor de
+un área pasó a vivir a nivel de **estudio** con el lote 37 (A3), así que `_medAreaDeEst` lo contesta
+con cualquier prefijo y la fila sale en las **dos** columnas, con **el mismo número**.
+
+Lo que **sigue** acotado por prefijo es el **aporte** del trazo del volumen de la AI, que es otra
+cosa y tiene su propio parámetro (`pfxSoloAporte`): esa parte del lote 26 no se tocó.
+
+**Cero líneas de `index.html`**: lo que cambió fue el caso. **TC-1144** `(D1)`/`(D2)` se adaptaron
+—sin aflojarse: hoy exigen la fila en las dos columnas **y** que el número sea el mismo—.
+Mapa: `docs/mapa/l37-visor-cierre-valores.md` § 3.7 · decisión: `docs/PENDIENTES.md` → **L37-l**.

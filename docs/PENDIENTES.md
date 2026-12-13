@@ -24722,9 +24722,47 @@ Se fue con él `cineDescartarPedir`, con lápida. Y los dos `title` de las ✕ d
 
 ---
 
-### L37-e · ⚠️ DECISIÓN DEL MÉDICO PENDIENTE: A3 choca con la decisión P13-b del lote 13
+### L37-e · [CERRADO 2026-12-12 · lote 38] A3 gana sobre P13-b: abrir UN archivo conserva los dos cajones
 
-**ESTO NO SE RESOLVIÓ EN NINGÚN SENTIDO Y LO DECIDE MAICOL.**
+⚠️ **DECISIÓN DEL MÉDICO DEL 12/12, textual:** *«que gane A3 sobre P13-b. Hacé que abrir UN archivo
+desde la vista previa, la biblioteca o «Imágenes guardadas» conserve los dos cajones de medidas.
+Las calibraciones siguen sin viajar.»*
+
+**Qué se tocó:** el bloque `if (puerta === 'bib') { _dopLimpiar(); _d2Limpiar(); }` de
+`_cineSoltarAlAbrir` se **retiró**, con lápida declarada en su lugar. Son **tres líneas de código**
+—la función conserva lo demás: la salida temprana si es el MISMO cineloop, y el cierre de la vista B—.
+
+**Las calibraciones siguen sin viajar, y no hubo que hacer nada para eso:** las suelta
+`medCambioDeImagen`, que el observador de `#cine-cual` dispara al cargar el loop nuevo, junto con
+líneas, áreas **dibujadas**, velocidades, tiempos, VTI y el almacén por cuadro. Esa función nunca
+pasó por acá. Medido como **control** en la sonda y en los dos casos.
+
+**Medido en Chrome real** (`scripts/_probe_l38.mjs`, A/B contra `3d3a65e` en un worktree aparte,
+con la medición prendida y el grupo Doppler abierto para que la tabla exista — sin ese denominador
+la sonda contaba filas sobre un contenedor que no se dibuja):
+
+| | árbol `3d3a65e` (lote 37) | árbol nuevo |
+|---|---|---|
+| antes de abrir | `vmax 4,2 · diam 21 · ddvi 48 · calib 0,4321 · 2 filas` | idéntico |
+| **tras abrir otro por `'bib'`** | **`vmax null · diam null · ddvi null · 0 filas`** | **`4,2 · 21 · 48 · 2 filas`** |
+| calibración tras abrir | `null` | `null` ← **no viaja, en los dos** |
+| control: tras importar | acumula | acumula |
+| | **5/8** | **8/8** |
+
+Los dos controles pasan en los **dos** árboles, que es lo que prueba que la sonda discrimina en vez
+de decir sí a todo.
+
+**Cobertura:** `TC-1024` invertido (su condición `(1j)` fijaba el vaciado; hoy exige que conserve,
+más un **denominador** de la calibración sembrada y un **control** de que la calibración sí se fue) y
+un bloque **(B3)/(B4)** nuevo en `TC-1191`, que mide la puerta `'bib'` con los **tres** cajones —el
+bloque (B) que ya existía entra por la importación, que es otro dueño—. Mutaciones **M1** (repone el
+vaciado) y **M2** (vacía por todas las puertas) en `scripts/_mut_l38.py`.
+
+**El análisis con que se escaló la decisión queda abajo, textual, como registro.**
+
+---
+
+### L37-e (registro) · el choque tal como se declaró en el lote 37
 
 A3 dice que el valor *«se conserva al cerrar el visor, al minimizar, **al cambiar de imagen** y
 entre A y B»*. Pero `_cineSoltarAlAbrir` **vacía los dos cajones** cuando el médico abre un archivo
@@ -24905,7 +24943,39 @@ el punto 4 le agrega un quinto: **«ya esperando en la burbuja»**.
 
 ---
 
-### L37-l · ⚠️ SEGUNDA DECISIÓN DEL MÉDICO PENDIENTE, y un rojo declarado: **TC-1144**
+### L37-l · [CERRADO 2026-12-12 · lote 38] la fila sale en las DOS columnas, y TC-1144 se adaptó
+
+⚠️ **DECISIÓN DEL MÉDICO DEL 12/12, textual:** *«dejá TC-1144 como está hoy (opción 1): la fila sale
+en las dos columnas con el mismo valor. Adaptá el caso a esa conducta y dejá el motivo anotado en
+docs/PENDIENTES.md.»*
+
+**Qué se tocó: CERO líneas de `index.html`.** La conducta ya era la de la opción 1 —es la
+consecuencia directa de A3— y lo único que faltaba era que el caso la fijara en vez de exigir la
+contraria.
+
+**Qué se tocó en el caso:** el bloque `(D)` de `TC-1144`.
+
+| | antes (lote 26) | hoy |
+|---|---|---|
+| `(D1)` | la fila sale **SÓLO** en la columna del trazo | la fila sale en **las DOS** columnas |
+| `(D2)` | el texto del aporte no se repite en la otra columna | **y con el MISMO valor**: el dueño publica lo mismo con los dos prefijos |
+
+⚠️ **La condición no se aflojó al invertirla**, que es la parte que importa: `(D2)` pasó a exigir que
+el **número** sea el mismo —`_medAreaDeEst('ai', pA)` contra `_medAreaDeEst('ai', pB)`—, que es la
+mitad que de verdad fija la decisión («con el mismo valor») y que la versión anterior no tenía forma
+de medir. El título del caso y el rótulo de `(A2)` también se ajustaron: `(A2)` sigue midiendo lo
+mismo —el **aporte** del trazo del volumen de la AI, que sí se acota por prefijo— pero decía «la fila
+no sale ahí», y eso quedó falso desde A3 cuando el almacén tiene valor.
+
+**Mutación que lo cubre: `M3`** de `scripts/_mut_l38.py` —el dueño del área deja de consultar el
+almacén de A3, o sea que la fila vuelve a vivir en la columna de su vista—. Con ella, `TC-1144` y
+`TC-1191` tienen que ponerse rojos.
+
+**El análisis con que se escaló la decisión queda abajo, textual, como registro.**
+
+---
+
+### L37-l (registro) · la segunda decisión tal como se declaró en el lote 37
 
 **La suite completa lo destapó, no la lectura.** A3 hace que el valor de un área viva a nivel de
 estudio y se comparta entre la vista A y la B, y la orden dice además que **no se recuerda de qué
@@ -24952,3 +25022,63 @@ conserva y lo que cambió lo ordena la regla del médico de forma explícita:
   `cineDescartar` garantizaba y hoy no. Sin soltar las sesiones a mano, lo que se veía era la tabla
   de la sesión y el titular no salía: **un denominador vacío que se lee igual que «la frase no
   está»**.
+
+---
+
+### L38-a · ⚠️ TRAMPA NUEVA: un comentario de bloque sin cerrar dentro del cuerpo de un caso, y `node --check` NO lo caza
+
+**Pagada en este lote, y la salvé por mirar el archivo y no por una herramienta.** Al corregir un
+comentario que había quedado falso dentro de `TC-1191`, el texto de reemplazo se escribió **sin el
+`*/` de cierre**. Resultado: el comentario siguió abierto y se comió las **tres líneas siguientes**
+—`_cineAbrir([mk('L37b.dcm', 6)]);`, el `await` y `const B = foto();`— hasta el próximo `*/`.
+
+**`node --check scripts/test_clinico.mjs` pasó en verde**, porque el archivo sigue siendo JavaScript
+válido: lo que cambia es *qué* código hay. Y `scripts/_guardia_backticks.py` tampoco lo ve, porque no
+hay ningún acento grave de más.
+
+**El síntoma que habría tenido:** el caso declarando una variable `B` con el valor de `A`, o un
+`ReferenceError` sobre `B` — o sea una condición **verde sobre la nada**, que es la peor forma de
+fallar. En este lote se vio al releer el archivo con `sed` justo después del reemplazo.
+
+**La regla:** cuando se reemplaza el texto **interior** de un comentario de bloque, el reemplazo
+tiene que llevar el mismo cierre que el original. Después de cualquier edición de ese tipo, se mira
+con `sed -n` la línea siguiente al reemplazo y se confirma que el `*/` está. Dos chequeos cuestan
+diez segundos y ninguna de las dos herramientas de esta casa lo detecta.
+
+---
+
+### L38-b · TC-249 ya NO protege la acumulación del cajón por la puerta de la importación
+
+**Medido, no supuesto.** El comentario que el lote 13 dejó en `_cineSoltarAlAbrir` afirmaba que
+*«vaciar también en la importación pone en rojo a TC-249, TC-251 y TC-256»*. La mutación **M2** de
+este lote es exactamente eso —vaciar los dos cajones por **todas** las puertas— y el resultado fue:
+
+| caso | con M2 aplicada |
+|---|---|
+| **TC-249** | **verde** ← ya no lo protege |
+| TC-251 | **ROJO** (mutación **M5**) |
+| TC-256 | **ROJO** (mutación **M5**) |
+| TC-1191 | **ROJO** |
+
+**Por qué:** `TC-249` **repone el visor antes** de escribir las dos mediciones —lo dice su propio
+comentario, y es el arreglo del lote 24 que cerró **L20-k**—, así que su escenario no vuelve a pasar
+por el camino de abrir después de sembrar, y la mutación no lo alcanza. El enunciado del lote 13
+sigue siendo cierto para **dos de los tres**.
+
+**No se tocó `TC-249`**: su condición mide lo que dice medir y pasa por el motivo correcto. Lo que
+quedaba falso era su **comentario**, que se matizó. La acumulación por la importación la fijan hoy
+`TC-251`, `TC-256` y `TC-1191` (B1), los tres verificados en rojo por mutación.
+
+---
+
+### L38-c · El rótulo `(A2)` de TC-1144 se matizó, y conviene saber por qué
+
+`(A2)` mide que `_medAreaDeEst('ai', 'z-')` devuelva `null` con el prefijo de otra vista, y eso
+**sigue siendo cierto en ese punto del caso** — pero sólo porque ahí el almacén de A3 está **vacío**:
+el trazo que el bloque (A) hace es de la herramienta `aivol`, que no escribe un área. Con un área en
+el almacén, el dueño contesta con **cualquier** prefijo, que es lo que el bloque (D) mide.
+
+El rótulo decía *«la fila no sale ahí»*, y eso quedó falso desde A3. Hoy dice *«el APORTE no se
+acredita (almacén vacío acá)»*. **La medición no se tocó.** Es el mismo criterio con que esta casa
+corrige un comentario que dejó de ser verdad: un rótulo falso en una condición verde es peor que no
+tener la condición.

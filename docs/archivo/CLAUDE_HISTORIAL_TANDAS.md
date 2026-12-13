@@ -20878,3 +20878,175 @@ líneas, 18.210 bytes, y el bloque que entró al archivo es el mismo que estaba 
 el 33 y el 32**, que es lo que **TC-753 (D3)** exige. **Ninguna regla se movió**: lo que salió es la
 sección de tanda.
 
+---
+
+### Archivado en el lote 38 (2026-12-12)
+
+La mudanza que sigue a la del lote 37, que saco el **lote 34**; la del lote 36 saco el **lote 33** y
+se declaro «la septima». Salio el **lote 35**, textual y en su orden, para que «Estado vigente»
+vuelva a tener EXACTAMENTE tres secciones de tanda, que es lo que **TC-753 (D3)** exige.
+
+**El lote 35 (2026-12-11) — con cero nuevas no se abre el cartel, y postergar deja de ser
+callado.** DOS piezas, las que el médico pidió el 11/12: el punto **(b)** —el reparto en cero
+nuevas se dice en una nota del panel en vez de abrir un cartel, y el renglón de que las repetidas
+se descartan se retira cuando el botón que lo haría está apagado— y la **pieza 1 del punto (d)**
+—el aviso bloqueado por otra pregunta en pantalla levanta la burbuja y el cartel entra solo al
+liberarse el bloqueante—. Los puntos **(a)** y **(c)** **no se hicieron, por orden expresa**:
+quedan declarados con su análisis en **L35-g**. Sello **`v20261211-1641`**, md5 **`0211158b`**,
+**205.325** líneas. Línea base **`68c5c57`**, el cierre del lote 34. **Sin push: lo corre Maicol.**
+
+⚠️ **Y EL PUNTO DE RETORNO SE MOVIÓ RESPECTO DE LO QUE ESTE ARCHIVO DECÍA: hoy es `68c5c57`.** El
+lote 34 declaró `2c61ace` con dos commits sin pushear; medido al abrir este lote con `git fetch`,
+`git rev-parse origin/main` da **`68c5c57`**, o sea que **Maicol pushó los lotes 33 y 34** y lo que
+la página sirve es el **lote 34**. Está arriba con sus dos comandos.
+
+⚠️ **EL TEXTO LITERAL DE LOS PUNTOS (a) Y (c) NO ESTÁ EN NINGÚN ARCHIVO DE ESTE REPOSITORIO, y es
+lo primero que hay que decir.** La orden nombra cuatro puntos y cuatro casos «3, 5, 6 y 7» que
+salieron de la investigación de la sesión **anterior**, y esa investigación **no se volcó a
+disco**: no está en `docs/PENDIENTES.md` —que terminaba en L34-e—, ni en `CEIBO_SESSION.md`, ni en
+`docs/REGISTRO_TANDAS.md`, ni en ningún `docs/**`, buscados uno por uno. Así que **(b)** y **(d)**
+se midieron **de nuevo en el código** —que es lo que esta casa manda igual— y los cuatro casos se
+numeraron **TC-1185 a TC-1188**, uno por conducta nueva, **sin reconstruir** la numeración
+original. **(a) y (c) no se inventaron**: lo que **L35-g** declara es el problema estructural
+**medido** que una ruta «tomar» resolvería, y el enunciado exacto lo tiene que reponer Maicol.
+Declarado en **L35-a**.
+
+**NADA CLÍNICO SE MOVIÓ, y es medible**: cero cortes, cero umbrales, cero fórmulas de severidad,
+cero bandas y **cero números clínicos**. **Nueve de los diez patrones en cero** sobre las 164
+líneas agregadas; el décimo, `innerHTML`, aparece **UNA** vez y es **el comentario que declara que
+NO se usa**. **Cero campos guardados nuevos**, las **457** columnas quietas **por construcción**
+—cero `<input>`, `<select>` y `<textarea>` en el diff—, **Semgrep 126 WARNING / 0 ERROR**, **sin
+huérfanos nuevos** y **celular 38 ALTA**: las tres, la línea base exacta.
+**UN id nuevo**, `cfg-clnk-llego`, un `div` y no un control, con prefijo `cfg-` —que lo deja fuera
+del censo del estudio y del Excel por las **dos** listas— y verificado uno por uno contra los
+**35** barridos destructivos por sufijo o prefijo: **no cae en ninguno**.
+⚠️ **Y CERO PEDIDOS NUEVOS**: el número de la burbuja sale del `/v1/estado` que el turno del sondeo
+ya trajo —que no lleva token— y la nota no pide nada. Lo mide **TC-1187 (B7)**: cero pedidos a
+`/v1/imagenes` en el turno bloqueado.
+
+**(b) · LA SUPRESIÓN, Y DÓNDE VA.** En `clnkRevisarImagenes`, **después** de marcar
+`_clnkAvisadas` y **antes** de poner `_clnkAvisoGrupo`. Las dos cosas importan: sin lo primero el
+turno siguiente vuelve a entrar cada cuatro segundos; con lo segundo quedaría un grupo puesto **sin
+cartel en pantalla**, y el próximo sondeo entraría por la rama de **ACTUALIZAR** un cartel que no
+existe —el médico no vería un aviso nuevo en toda la sesión, que es el defecto que
+`clnkAvisoCerrar` ya tenía escrito en su comentario—. Lo mide **TC-1185 (A8)**, y la mutación **M5**
+—que deja el grupo puesto— cae **sólo** por esa condición.
+**Y sólo en el camino automático**: con `forzar` el médico apretó «Ver lo que espera», así que el
+cartel es lo que pidió. Por eso **TC-1020 sigue en verde sin tocarlo** —usa el camino forzado— y la
+mutación **M4**, que suprime también con `forzar`, lo pone **rojo junto con TC-1186**.
+
+**(b) · LA NOTA ES UN ESTADO Y NO UNA ESCRITURA**, por el mismo motivo que el aviso del corte del
+lote 34: el reparto corre con **Configuración CERRADA**, así que escribir el nodo una vez no
+alcanza —el médico no lo está mirando— y `clnkRender` lo **repone** en cada repintado por
+`_clnkNotaEscribir`, su dueño único. En memoria, con la hora para que envejezca, y por
+`textContent` porque el nombre del equipo es el **apodo** y lo escribe una persona.
+No podía vivir en `cfg-clnk-estado` —`clnkLeerEstado` lo reescribe entero— ni en `cfg-clnk-vmsg`
+—`_clnkVmsgLimpiar` lo vacía **al abrir el panel**, que es justo cuando el médico iría a leerlo—.
+Lo mide **TC-1185 (B1)**, que borra el nodo a mano y pide que el repintado lo devuelva.
+⚠️ **Y LA CUENTA NO SE DERIVA DE NUEVO**: sale del MISMO `_clnkRepartir` y de los mismos
+`dstCuenta` y `_clnkRepesTexto` que el cartel, así que el panel y el cartel no pueden decir números
+distintos del mismo envío.
+
+**(b) · EL RENGLÓN SIGUE AL BOTÓN.** La condición pasa a `ok && nR && nN`, y `nN` en cero es
+**exactamente** la condición con la que doce líneas más abajo se apaga el primer botón: con el
+botón muerto, «Si elegís «sólo las nuevas», las 4 repetidas se descartan» promete un gesto que el
+médico **no puede hacer**. **Se mira el botón y no el camino**, porque atarlo a `forzar` lo dejaría
+saliendo el día que otro camino abra el cartel con el botón apagado.
+⚠️ **ESTO REVIERTE, PARA EL CAMINO AUTOMÁTICO, LA DECISIÓN «13-B (1a)» DE P13-B** —que hizo que el
+cartel saliera aunque no hubiera ninguna nueva—. La mitad que se mantiene es que el médico **se
+entera**; lo que cambia es **por dónde**. Y **TC-1028 sigue en verde con el título engañoso**: mide
+`_clnkAvisoTexto`, que sigue siendo el texto correcto del camino forzado, y no la salida del
+cartel. Declarado en **L35-b**.
+
+**(d) pieza 1 · LAS DOS BURBUJAS SE DIBUJAN IGUAL Y SIGNIFICAN LO CONTRARIO.** La del médico dice
+«no me tapes la pantalla» —y el cartel **no** vuelve solo, que es la mitad que importa—; la
+**pospuesta** dice «no te lo pude mostrar», así que el cartel **entra solo** en cuanto se libere el
+bloqueante. Las separa la marca `_clnkBur.pospuesta`, y **la marca se repone en cada turno** porque
+`clnkBurbuja` reemplaza `_clnkBur` por un objeto nuevo.
+**La decisión vive en `_clnkSondear` y no dentro de `clnkRevisarImagenes`**, y es por el número: la
+guarda de esa función devuelve **antes** de pedir la lista, así que ahí no se sabe cuántas son,
+mientras el turno ya tiene `imagenes_pendientes` del `/v1/estado`, que no lleva token.
+**La lista de bloqueantes NO se tocó**: sigue con sus seis, el «¿guardás antes de cerrar?» y el
+visor incluidos, y lo fija **TC-1187 (C1)**.
+⚠️ **LA IMPRECISIÓN DECLARADA**: `imagenes_pendientes` suma **todos** los equipos autorizados y el
+cartel ofrece **un grupo por vez**, así que con dos equipos esperando la burbuja puede prometer más
+de lo que el cartel va a ofrecer. Afinarlo costaría un pedido con token **por turno** mientras el
+bloqueante esté abierto. **L35-c**.
+⚠️ **Y LA BURBUJA SE OCULTA EN `clnkRevisarImagenes` Y NO EN `clnkAvisoAbrir`**, que sería el dueño
+«natural»: `clnkAvisarEquipoNuevo` llega **antes** en el turno del sondeo, así que un cartel de
+equipo nuevo le borraría al médico la burbuja que levantó cerrando el cartel —su única puerta a los
+archivos—. Sólo se oculta la **pospuesta**.
+
+**UN DEFECTO PREEXISTENTE QUE SE CERRÓ DE PASO, y es de las DOS burbujas: el clic decía una
+mentira.** Con un bloqueante en pantalla, `clnkBurbujaAbrir` apagaba la burbuja y el toast decía
+«CeiboLink ya no tiene esas imágenes esperando» —falso, y con las imágenes esperando—. Hoy repone
+la burbuja con su número y dice lo que `clnkVerLoQueEspera` ya dice en ese caso. **L35-h**, medido
+por **TC-1188 (C1 a C3)**.
+
+**LA COBERTURA: CUATRO casos nuevos, TC-1185 a TC-1188**, cada uno con su denominador declarado y
+al menos un control negativo, y todos con el **gesto real** —el turno del sondeo por
+`_clnkSondear`, el visor abierto por `_cineAbrir`, el clic por `clnkBurbujaAbrir`—.
+**A/B contra `68c5c57` en un worktree aparte: los CUATRO CAEN**, y por **condiciones medidas** y no
+por su guarda —que pide sólo ayudantes que existen en los dos árboles—: en el árbol anterior el
+cartel se abría con cero nuevas (`abierto=true`) con el grupo colgado, el renglón salía textual
+(«las 4 repetidas se descartan» con el botón apagado), no había **ninguna** burbuja al postergar y
+el clic no decía nada.
+
+**TRES TRAMPAS PAGADAS.** (1) **Los acentos graves, por quincuagésima primera tanda seguida**: los
+escribí en los **comentarios** de mis propios casos —`` `_clnkAvisadas` ``— y eso **cierra el
+template literal**. Los cazó el guardián del insertador **antes** de escribir: cuenta los acentos
+graves, rechaza cualquier barra invertida y corre `node --check` sobre una **copia** del archivo
+fusionado. (2) **Una expresión regular con barra invertida no sobrevive** al cuerpo de un caso
+—`/\.\d+Z$/` llega como `/.d+Z$/`—, así que la hora de las escenas se arma sin regex. (3) **Un
+`| head` sobre el barrido lo mata**: el `head -24` del primer intento cierra el pipe y la salida se
+trunca, así que los veredictos se reconstruyeron de los catorce `_sal_M*.txt` que el barrido guarda
+—que es evidencia más fuerte que la línea de resumen—.
+
+**Lo declarado, en `docs/PENDIENTES.md` → L35-a a L35-k**, con **(a) y (c)** y su análisis en
+**L35-g**, el cartel de la **tanda** bloqueado que **sigue callado** en **L35-d** —fuera del
+alcance de la orden—, el aviso bloqueado por otro cartel de CeiboLink en **L35-e**, la tanda nueva
+que pisa la marca en **L35-f** y el defecto que encontré **leyendo mi propio diff** en **L35-j** —la
+nota sobrevive a desvincular—, que **no se tocó** porque el barrido ya estaba corriendo sobre este
+árbol, y **la decisión que este lote le deja a Maicol en L35-k**, que es la que la suite completa
+destapó. El mapa, en `docs/mapa/l35-nota-burbuja-pospuesta.md` (11,6 KB, nació chico), más los
+punteros en `p7-burbuja-silencio-botones.md` (18,2 KB antes de escribir),
+`p12-carteles-escala-repetidas.md` (16,4) y `ceibolink-panel.md` (33,0 → **33,9: la próxima tanda
+que lo toque tiene que partirlo**), los tres medidos **antes**.
+
+**EL BARRIDO DE MUTACIONES: 14/14 MUERTAS**, con las **catorce anclas verificadas ÚNICAS ANTES**
+de correr una sola —un ancla que no empareja **sobrevive siempre**, y eso se lee igual que «no hay
+cobertura»—, en un worktree aparte y **nunca** sobre el archivo vivo, cuyo md5 quedó **idéntico**
+antes y después (`0211158b`). **CUATRO de las catorce no revierten nada: aplican el arreglo DE
+MÁS** —suprimir también con `forzar`, el renglón invertido, la guarda del sondeo sacada entera, y
+la burbuja marcada sin condición—, que es la mitad que un barrido sólo de reversiones no mide.
+**Y cada una cae por la condición que le toca**, no por carambola: M3 —la nota deja de ser un
+estado— pone roja **sólo (B1)**; M5 —el grupo colgado— **sólo (A8)**; M6 —el renglón de vuelta—
+**sólo (A1)**, con el texto literal en el diagnóstico. El motor es el del lote 34: escribe con
+`fsync`, **relee y compara el md5** del mutante, y verifica que **el ancla ya no esté** en lo que se
+midió; si algo de eso falla, el veredicto es `NO CORRIÓ` y no «sobrevivió».
+
+**LA SUITE COMPLETA: 1184/1196**, en **60** lotes y **EN SERIE**, sobre el árbol **ya sellado**
+—que es el que queda commiteado—, con **ningún lote cortado** —ni por los 900 s de pared ni por los
+300 s sin que el log crezca— y el md5 de `index.html` **idéntico** antes y después (`0211158b`),
+verificado **lote por lote** por el corredor, que publicó «lotes con el md5 cambiado: ninguno».
+**Los cuatro casos nuevos salieron VERDES dentro de la suite entera**, no sólo aislados.
+
+⚠️ **DE LOS 12 ROJOS, ONCE SON CONOCIDOS Y UNO LO CAUSÓ ESTE LOTE — y eso se dice primero.**
+· **TC-964**, el bloque D del prompt 6: **verde en `68c5c57` y rojo acá, aislado de los dos lados**,
+  o sea **mi cambio y no un efecto de lote**. `descartada` es uno de los cuatro destinos de
+  `CLNK_VISTA_TXT`, así que unas descartadas que el ecógrafo manda de vuelta son **todas repetidas**
+  y el reparto da **cero nuevas** — la condición exacta con la que este lote no abre el cartel. Es
+  **la única escena de cero nuevas en la que sí hay algo que decidir**, y con Configuración cerrada
+  el médico **no ve nada**: la nota vive dentro del panel y la supresión devuelve antes de la
+  burbuja. **Queda ROJO a propósito y NO adaptado**: adaptarlo sería tomar por mí una decisión de
+  conducta. Las tres salidas, con la recomendación, en **L35-k**.
+· **CINCO del pendrive** —TC-187, TC-190, TC-191, TC-193 y TC-196—: `DISK_IMG` montado con el
+  `DICOMDIR` legible pero **`GEMS_IMG` con CERO archivos**, así que los que necesitan una imagen de
+  verdad caen y **no prueban nada**. La misma situación de los lotes 32, 33 y 34.
+· **TC-376, TC-406, TC-706, TC-899 y TC-900**, los conocidos de siempre.
+· **TC-574**, que cae por su propio denominador —three.js por CDN con SRI que no bajó—: es red y no
+  código, declarado en **L31-g**.
+⚠️ **Y DOS QUE VENÍAN SALIENDO ROJOS SALIERON VERDES**: **TC-1013**, el intermitente de **L31-g**
+—queda en la lista y no se da por arreglado—, y **TC-753**, que salió verde porque este lote
+**selló y puso al día `CLAUDE.md` ANTES de correr la suite**, que es la diferencia entre medir el
+árbol commiteado o uno intermedio.
