@@ -199293,7 +199293,16 @@ function clnkAvisoCerrar(porMedico) {
        incluye lo que esta en cuarentena, y lo que la burbuja promete al tocarla es exactamente
        lo que el cartel va a ofrecer. Es el mismo criterio que el bloque B ya aplica al cerrar la
        tanda con la burbuja puesta. */
-    try { clnkBurbuja(_clnkAvisoGrupo.ids.length, true); } catch (e) {}
+    /* ══ LOTE 39 · PUNTO 5.3 · LO QUE SE CIERRA SIN DECIDIR **SE SUMA** A LA BANDEJA ═════
+       Hasta hoy la burbuja se pintaba con `_clnkAvisoGrupo.ids.length`, o sea con el numero de
+       ESTE cartel, y el de la tanda anterior se perdia: dos tandas cerradas con la equis dejaban
+       la burbuja diciendo el numero de la segunda. Ahora los ids se ACUMULAN y el numero sale de
+       la bandeja, que es su unico dueno.
+       ⚠️ LA GUARDA `porMedico === true` NO SE TOCA: los botones que deciden algo no pasan por aca
+       --es la TAREA A, medida-- asi que la bandeja no puede quedarse con un envio ya adjuntado. Y
+       lo que el medico decida despues sale de la bandeja por `_clnkVistasMarcar`, que es el dueno
+       de «decidida». */
+    try { _clnkEsperaPoner(_clnkAvisoGrupo.ids); clnkBurbujaBandeja(); } catch (e) {}
   }
   _clnkAvisoAbierto = false;
   /* ⚠️ Y SE OLVIDA EL GRUPO. Sin esta línea, el próximo sondeo creería que todavía hay un aviso
@@ -199591,6 +199600,76 @@ var _clnkAvisadas = Object.create(null);
    medico que descarto algo el lunes seguiria leyendo «ya las habias descartado» un mes despues. */
 var _clnkDescartadas = Object.create(null);
 
+/* ══ LOTE 39 · PUNTO 5 · LA BANDEJA DE LO PENDIENTE: LO QUE LA BURBUJA CUENTA ═══════════
+   EL DEFECTO QUE CIERRA (caso d del reporte, L37-k): con una burbuja puesta, una tanda nueva no
+   producia ningun aviso y el contador quedaba viejo. Medido en el lote 37: la burbuja decia
+   «Llegaron 3 archivos» --el numero de la PRIMERA tanda-- mientras el conector tenia 2 esperando,
+   los de la segunda. La causa era la salida temprana de `_clnkSondear` con `_clnkBur` puesto, que
+   el lote 35 dejo a proposito para que «no se reabra sola».
+
+   ⚠️ DECISION DEL MEDICO DEL 13/12 (pregunta 2 de tres): la burbuja cuenta **la bandeja de la
+   app** --lo que quedo sin decidir, acumulado-- y no el `imagenes_pendientes` del estado. El
+   motivo es que ese numero suma TODOS los equipos autorizados e incluye la cuarentena, asi que al
+   tocar la burbuja el cartel podia ofrecer un numero distinto del que la burbuja decia. La bandeja
+   es, por definicion, exactamente lo que el cartel va a ofrecer.
+
+   ⚠️ Y CONVERGE A TODO LO QUE ESPERA, que es lo que hace que «la bandeja» no sea menos que «lo
+   que el puente tiene»: con la mordaza retirada, cualquier llegada abre su cartel, y lo que el
+   medico cierre sin decidir cae aca. Ya no queda nada esperando en silencio que la bandeja no
+   sepa.
+
+   ⚠️ EN MEMORIA, igual que `_clnkAvisadas`, `_clnkDescartadas` y `_clnkEnPuente`, y por el mismo
+   motivo: en disco, el medico que cerro un cartel el lunes no volveria a ver esas imagenes nunca
+   --y siguen esperando en el conector--. Al recargar, la bandeja arranca vacia y lo que espera
+   vuelve a ofrecerse como una llegada, que es la conducta de siempre.
+
+   ⚠️ SE PODA CONTRA LO QUE EL PUENTE TIENE, en cada vuelta de `clnkRevisarImagenes` y cuando el
+   estado dice que no hay nada pendiente. Sin eso, una imagen que el medico descarta desde el panel
+   --o que se vence-- dejaria el contador mintiendo, que es justo el defecto que este bloque cierra. */
+var _clnkEspera = Object.create(null);
+
+function _clnkEsperaIds() { return Object.keys(_clnkEspera); }
+window._clnkEsperaIds = _clnkEsperaIds;
+
+function _clnkEsperaN() { return _clnkEsperaIds().length; }
+window._clnkEsperaN = _clnkEsperaN;
+
+function _clnkEsperaPoner(ids) {
+  var n = 0;
+  (ids || []).forEach(function (id) {
+    var k = String(id == null ? '' : id);
+    if (!k || _clnkEspera[k]) return;
+    _clnkEspera[k] = true; n++;
+  });
+  return n;
+}
+window._clnkEsperaPoner = _clnkEsperaPoner;
+
+/* Sale de la bandeja lo que el medico YA decidio. Su dueno es `_clnkVistasMarcar`, que es el
+   unico lugar del archivo donde se anota un destino: marcar un destino ES decidir. */
+function _clnkEsperaSacar(ids) {
+  var n = 0;
+  (ids || []).forEach(function (id) {
+    var k = String(id == null ? '' : id);
+    if (k && _clnkEspera[k]) { delete _clnkEspera[k]; n++; }
+  });
+  return n;
+}
+window._clnkEsperaSacar = _clnkEsperaSacar;
+
+/* Deja en la bandeja solo lo que el puente todavia tiene. `vivos` es un objeto-conjunto de ids. */
+function _clnkEsperaPodar(vivos) {
+  var n = 0;
+  _clnkEsperaIds().forEach(function (k) {
+    if (!vivos || !vivos[k]) { delete _clnkEspera[k]; n++; }
+  });
+  return n;
+}
+window._clnkEsperaPodar = _clnkEsperaPodar;
+
+function _clnkEsperaVaciar() { _clnkEspera = Object.create(null); return true; }
+window._clnkEsperaVaciar = _clnkEsperaVaciar;
+
 /* ══ P9 · 3.2 · LO QUE YA ENTRO, RECONOCIDO CONTRA **TODO** LO GUARDADO ════════════════════
    EL DEFECTO QUE CIERRA. Hasta hoy la unica memoria de lo que ya habia pasado por el cartel
    eran `_clnkAvisadas` y `_clnkDescartadas`, las dos EN MEMORIA: el medico reenvio desde el
@@ -199675,6 +199754,18 @@ function _clnkVistasMarcar(ids, destino) {
     claves.slice(0, claves.length - CLNK_VISTAS_MAX).forEach(function (k) { delete o[k]; });
   }
   try { localStorage.setItem(CLNK_VISTAS_KEY, JSON.stringify(o)); } catch (e) {}
+  /* ══ LOTE 39 · PUNTO 5 · MARCAR UN DESTINO **ES** DECIDIR, ASI QUE SALE DE LA BANDEJA ════
+     Esta es la unica funcion del archivo donde se anota un destino, y la llaman los CUATRO
+     caminos que deciden algo: `dstAlActual` (`estudio`), el estudio guardado (`guardado`),
+     `dstABandeja` (`bandeja`) y `_clnkBorrarEnPuente` (`descartada`). Colgar el vaciado de la
+     bandeja de aca y no de cada camino es lo que hace que el contador no pueda quedar viejo: el
+     dia que se agregue un quinto destino, su id sale de la bandeja sin que nadie se acuerde.
+     ⚠️ CON `typeof` AUNQUE LA BANDEJA SE DEFINA MAS ARRIBA EN EL MISMO BLOQUE: este archivo
+     tiene DIECISIETE bloques `<script>` inline y lo que esta en uno no existe en el otro --es la
+     trampa que `oaiEsqOlvidarManual` y `clnkOlvidarPendientes` ya pagaron, con una asignacion que
+     creo una global distinta sin un solo error--. El `typeof` cuesta nada y deja esta linea sana
+     el dia que una de las dos piezas se mude de bloque. */
+  try { if (typeof _clnkEsperaSacar === 'function') _clnkEsperaSacar(ids); } catch (e) {}
   return n;
 }
 window._clnkVistasMarcar = _clnkVistasMarcar;
@@ -199782,6 +199873,39 @@ function _clnkSacarRetenidas(g) {
   return g;
 }
 window._clnkSacarRetenidas = _clnkSacarRetenidas;
+
+/* ══ LOTE 39 · PUNTO 5.2 · UN CARTEL NUEVO MUESTRA **SOLO LO NUEVO** ═════════════════
+   ORDEN DEL MEDICO, textual: «si llega una tanda nueva con la burbuja presente, se abre un cartel
+   nuevo con SOLO lo nuevo». Lo que ya espera en la bandeja no entra a ese cartel: ya tiene su
+   propia puerta --la burbuja-- y repetirlo ahi haria que el cartel de «lo nuevo» creciera con cada
+   tanda hasta ser otra vez el inventario entero.
+
+   ⚠️ SE SACA SOLO EN EL CAMINO AUTOMATICO, y por eso `clnkRevisarImagenes` lleva `conBandeja`:
+   tocando la burbuja --o «Ver lo que espera» de Configuracion-- lo que el medico pide es
+   justamente eso, asi que ahi la bandeja SI entra. Es un eje aparte de `forzar`, que significa
+   otra cosa («ignora lo ya avisado y rearma el cartel abierto») y que `clnkTandaCerrar` usa para
+   rearmar sin querer la bandeja.
+
+   ⚠️ NO BORRA NI DECIDE NADA: solo recorta lo que ESTE cartel ofrece. Los ids siguen en la
+   bandeja y en el puente, que es lo que el punto 3 exige --«NO descartes las que estan esperando
+   en la burbuja»-- y lo que `VARIOS_CLIENTES` hace delicado. */
+function _clnkSacarEspera(g) {
+  var fuera = [];
+  var ids = (g.ids || []).filter(function (id) {
+    var k = String(id == null ? '' : id);
+    if (k && _clnkEspera[k]) { fuera.push(k); return false; }
+    return true;
+  });
+  g.idsEnEspera = fuera;
+  if (fuera.length) {
+    g.ids = ids;
+    g.imagenes = (g.imagenes || []).filter(function (i) {
+      return i && fuera.indexOf(String(i.id)) < 0;
+    });
+  }
+  return g;
+}
+window._clnkSacarEspera = _clnkSacarEspera;
 
 /* ══════════════════════════════════════════════════════════════════════════════════════════════
    BLOQUE J · LA REGLA VIEJA: CONTRA UN PUENTE 1.3.x SE ESPERA A QUE EL LOTE CIERRE
@@ -200221,7 +200345,7 @@ function _clnkTipos(g) {
    Lo que NO cambia: la guarda de no superponerse a otra pregunta sigue valiendo —un aviso encima
    del «¿guardás antes de cerrar?» le tapa al médico la pregunta que decide si pierde un estudio—
    y la cuarentena sigue afuera, porque la lista del contrato §3.8 no la expone. */
-async function clnkRevisarImagenes(forzar) {
+async function clnkRevisarImagenes(forzar, conBandeja) {
   /* ⚠️ CON EL AVISO ABIERTO NO SE SALE SIEMPRE: si lo que está en pantalla es ESTE aviso de
      imágenes, se intenta ACTUALIZARLO. Lo que no se hace nunca es abrir un segundo cartel
      encima del primero. */
@@ -200258,9 +200382,15 @@ async function clnkRevisarImagenes(forzar) {
      y vuelva a entrar al cartel. */
   var _np0 = Object.create(null);
   crudos.forEach(function (g0) { (g0.ids || []).forEach(function (id) { _np0[id] = true; }); });
-  var todos = crudos.map(_clnkSacarRetenidas)
-                    .filter(function (g) { return (g.ids || []).length > 0; })
-                    .map(_clnkTipos).map(_clnkRepetidas);
+  /* ══ LOTE 39 · PUNTO 5 · LA BANDEJA SE PODA CONTRA LO QUE EL PUENTE TIENE AHORA ════════
+     Aca y no en otro lado porque esta es la unica ruta que pide la lista con token. Lo que el
+     medico descarto desde el panel, o lo que se vencio, sale de la bandeja y el contador deja de
+     mentir: es la mitad del punto 5 que dice «el contador siempre refleja lo real». */
+  try { _clnkEsperaPodar(_np0); } catch (e) {}
+  var todos = crudos.map(_clnkSacarRetenidas);
+  if (!conBandeja) todos = todos.map(_clnkSacarEspera);
+  todos = todos.filter(function (g) { return (g.ids || []).length > 0; })
+               .map(_clnkTipos).map(_clnkRepetidas);
   /* 13-B (1a) — cuantas de cada grupo NO estaban en el sondeo anterior. Se cuenta ANTES de
      actualizar el registro, por el mismo motivo que `_clnkNuevas` se cuenta antes de marcar. */
   todos.forEach(_clnkLlegaronAhora);
@@ -201097,6 +201227,33 @@ function clnkBurbuja(n, cerrada) {
 }
 window.clnkBurbuja = clnkBurbuja;
 
+/* ══ LOTE 39 · PUNTO 5 · LA BURBUJA DE LA BANDEJA: UN SOLO DUENO DEL NUMERO ════════════
+   Hasta hoy el numero de la burbuja salia de CUATRO lugares distintos --`T.n` de la tanda, los
+   ids del cartel que el medico cerro, el `imagenes_pendientes` del estado y el ultimo grupo de la
+   lista-- y por eso quedaba viejo (caso d). Este es el dueno del modo «hay cosas sin decidir»: el
+   numero es el tamanio de la bandeja y nada mas.
+
+   ⚠️ CON LA BANDEJA VACIA SE **OCULTA**, que es lo que impide una burbuja en cero: el dia que el
+   medico decida lo ultimo que quedaba, la puerta se va con el contenido.
+
+   ⚠️ NO SE TOCA EL MODO «estan llegando…» (`cerrada` en falso), que sigue contando `T.n`: ese es
+   el numero del puente mientras la tanda esta abierta, no hay lista todavia y lo que dice es
+   «espera, siguen entrando». Son dos mensajes distintos del mismo cacho de pantalla.
+
+   ⚠️ NI EL DE LA **POSPUESTA**, que sigue en `imagenes_pendientes`: ese dice «no te lo pude
+   mostrar» sobre algo que todavia no paso por ningun cartel, asi que no esta en la bandeja. Su
+   imprecision conocida --suma todos los equipos e incluye la cuarentena-- ya estaba declarada, y
+   pedir la lista con token para afinarla costaria quince pedidos por minuto por algo que el
+   medico no puede ver. */
+function clnkBurbujaBandeja() {
+  var n = _clnkEsperaN();
+  if (!n) return clnkBurbujaOcultar();
+  clnkBurbuja(n, true);
+  if (_clnkBur) _clnkBur.bandeja = true;
+  return true;
+}
+window.clnkBurbujaBandeja = clnkBurbujaBandeja;
+
 function clnkBurbujaOcultar() {
   var b = document.getElementById(CLNK_BUR_ID);
   _clnkBur = null;
@@ -201153,9 +201310,17 @@ async function clnkBurbujaAbrir() {
      ⚠️ VALE PARA LAS DOS BURBUJAS y no solo para la pospuesta: la del cartel cerrado por el
      medico tenia la misma mentira, y es el mismo arreglo. */
   var _nPrev = _clnkBur ? _clnkBur.n : 0;
+  /* ══ LOTE 39 · PUNTO 5 · ¿ESTA BURBUJA ES LA BANDEJA? ════════════════════════════
+     Se pregunta ANTES de ocultarla, que es lo que borra `_clnkBur`. */
+  var _eraBandeja = !!(_clnkBur && _clnkBur.bandeja);
   clnkBurbujaOcultar();
   if (cerrada && !_clnkAvisoAbierto && clnkAvisoHayOtraPregunta()) {
-    _clnkBurPospuesta(_nPrev);
+    /* ⚠️ LA DE LA BANDEJA SE REPONE COMO BANDEJA Y **NO** COMO POSPUESTA, y la diferencia no es
+       de prolijidad: la marca `pospuesta` hace que el cartel entre SOLO en cuanto el bloqueante se
+       libere, y ese camino es el automatico --que le RESTA la bandeja al grupo--, asi que entraria
+       un cartel sin lo que el medico acaba de pedir ver. Con la bandeja repuesta, su proximo clic
+       pide lo mismo otra vez, que es lo que el toast le dice. */
+    if (_eraBandeja) clnkBurbujaBandeja(); else _clnkBurPospuesta(_nPrev);
     if (typeof toast === 'function')
       toast('ℹ Cerrá primero la pregunta que está en pantalla y volvé a tocar');
     return false;
@@ -201164,9 +201329,24 @@ async function clnkBurbujaAbrir() {
   if (cerrada) {
     _clnkTanda = null;
     var ok = false;
-    try { ok = await clnkRevisarImagenes(true); } catch (e) { ok = false; }
-    if (!ok && typeof toast === 'function') {
-      toast('ℹ CeiboLink ya no tiene esas imágenes esperando');
+    /* ⚠️ `conBandeja` EN VERDADERO: tocar la burbuja es pedir ver exactamente lo que quedo sin
+       decidir, asi que aca la bandeja SI entra al grupo --al contrario del camino automatico, que
+       la resta para que un cartel nuevo muestre solo lo nuevo (punto 5.2)--. */
+    try { ok = await clnkRevisarImagenes(true, true); } catch (e) { ok = false; }
+    if (!ok) {
+      /* ══ LOTE 39 · Y SI NO ABRIO PERO LA BANDEJA SIGUE TENIENDO ALGO, NO SE MIENTE ══════
+         El toast decia «CeiboLink ya no tiene esas imagenes esperando», y con la bandeja puesta eso
+         es verdad SOLO si el pedido llego a contestar: `clnkRevisarImagenes` tambien devuelve falso
+         con el puente caido o con el vinculo cortado, y ahi las imagenes siguen alla. La poda
+         contra lo que el puente tiene es la que vacia la bandeja de verdad, asi que si quedo algo
+         se repone la burbuja y se dice lo que de veras pasa. */
+      if (_clnkEsperaN()) {
+        clnkBurbujaBandeja();
+        if (typeof toast === 'function')
+          toast('⚠️ No se pudo mirar qué espera en CeiboLink: probá de nuevo en un rato');
+      } else if (typeof toast === 'function') {
+        toast('ℹ CeiboLink ya no tiene esas imágenes esperando');
+      }
     }
     return ok;
   }
@@ -201203,7 +201383,11 @@ async function clnkVerLoQueEspera() {
     return false;
   }
   var abrio = false;
-  try { abrio = await clnkRevisarImagenes(true); } catch (e) { abrio = false; }
+  /* ══ LOTE 39 · PUNTO 6 · UNA SOLA IMPLEMENTACION Y UN SOLO CARTEL ══════════════════
+     «Lo que quede esperando se puede decidir desde ahi y usa EL MISMO mecanismo y el mismo cartel»:
+     este boton del panel y el clic en la burbuja llaman a la MISMA funcion con los MISMOS dos
+     argumentos. No hay un segundo camino que pueda quedar viejo. */
+  try { abrio = await clnkRevisarImagenes(true, true); } catch (e) { abrio = false; }
   if (abrio) return true;
   /* No abrió: hay que decir POR QUÉ, y eso se sabe del estado —que no lleva token y es barato—.
      Se pregunta DESPUÉS y no antes para no gastar un pedido en el caso normal, que es que abra. */
@@ -203503,7 +203687,13 @@ async function _clnkSondear(forzado) {
       if (_abierta) {
         /* ══ BLOQUE B · CON EL CARTEL CERRADO POR EL MEDICO, EL NUMERO SUBE EN LA BURBUJA ══
            Y el cartel NO vuelve: es lo que «no se reabre sola» quiere decir. */
-        if (_clnkTandaCerradaPorMedico || _clnkBur) {
+        /* ══ LOTE 39 · PUNTO 5 · LA CONDICION ES LA **MARCA** Y YA NO «hay una burbuja» ═════
+           `_clnkTandaCerradaPorMedico` es «el medico cerro el cartel de ESTA tanda», que es lo que
+           «no se reabre sola» quiere decir y lo que hay que respetar. `_clnkBur` era un proxy de
+           eso, y con la bandeja acumulando dejo de serlo: la burbuja puede estar puesta por un
+           envio ANTERIOR que el medico dejo pendiente, y en ese caso la tanda que esta entrando
+           ahora tiene que sacar su cartel. Es el caso (d). */
+        if (_clnkTandaCerradaPorMedico) {
           _clnkTanda = T;                     // la cadencia rapida sigue valiendo
           clnkBurbuja(T.n, false);
           return;
@@ -203513,12 +203703,14 @@ async function _clnkSondear(forzado) {
       }
       if (_clnkTanda) {
         /* La tanda que el cartel —o la burbuja— estaba mostrando acaba de cerrar. */
-        if (_clnkTandaCerradaPorMedico || _clnkBur) {
+        /* Misma correccion que la rama de arriba: decide la MARCA del medico, no la burbuja. */
+        if (_clnkTandaCerradaPorMedico) {
           /* ══ BLOQUE B · LA BURBUJA PASA A SU FORMA FINAL Y LATE ═════════════════════════
              Sin reabrir el cartel. El numero final sale de la lista y no de `tanda_imagenes`:
              el conteo del estado incluye lo que esta en cuarentena, y lo que la burbuja promete
              al tocarla es lo que el cartel va a ofrecer. */
           var nFin = T.n;
+          var _gsFin = null;
           try {
             var rl = await clnkPedir('/v1/imagenes', { conToken: true, espera: 8000 });
             /* L34 - la cuarta ruta de fondo. Es el camino mas angosto de los cuatro --solo
@@ -203529,9 +203721,27 @@ async function _clnkSondear(forzado) {
               var gs = clnkAgrupar(rl.datos.imagenes,
                         Array.isArray(rl.datos.tandas) ? rl.datos.tandas : null);
               if (gs.length) nFin = gs[gs.length - 1].ids.length;
+              _gsFin = gs;
             }
           } catch (e) {}
           _clnkTanda = null;
+          /* ══ LOTE 39 · PUNTO 5 · LOS IDS DE LA TANDA CERRADA ENTRAN A LA BANDEJA ═════════
+             Es el unico camino donde el medico cerro un cartel que NO tenia lista --el de la tanda
+             abierta sale de `/v1/estado`, que no dice que ids son-- asi que sus imagenes no habian
+             podido entrar a la bandeja al cerrarse. Aca ya se pidio la lista para saber `nFin`, asi
+             que se aprovecha la misma respuesta y el contador queda exacto en vez de ser un numero
+             paralelo. Si la lista no se pudo pedir, se cae a `nFin` como antes. */
+          var _idsFin = null;
+          try {
+            if (_gsFin && _gsFin.length) _idsFin = (_gsFin[_gsFin.length - 1].ids || []).slice();
+          } catch (e) { _idsFin = null; }
+          if (_idsFin && _idsFin.length) {
+            try {
+              _clnkEsperaPoner(_idsFin.filter(function (id) { return !_clnkEstaRetenida(id); }));
+              clnkBurbujaBandeja();
+              return;
+            } catch (e) {}
+          }
           clnkBurbuja(nFin, true);
           return;
         }
@@ -203555,7 +203765,27 @@ async function _clnkSondear(forzado) {
        del aviso POSPUESTO significa lo contrario: el cartel no pudo entrar, y tiene que entrar en
        cuanto el bloqueante se libere. Sin esta distincion levantar la burbuja al postergar
        dejaria al cartel sin volver NUNCA por su cuenta, que es peor que el silencio. */
-    if (_clnkBur && !_clnkBur.pospuesta) return;
+    var _pendHay = (Number(d.imagenes_pendientes) || 0) > 0;
+    /* ══ LAPIDA LOTE 39 · PUNTO 5 · LA MORDAZA DE LA BURBUJA SE RETIRA ═══════════════
+       Aca estaba `if (_clnkBur && !_clnkBur.pospuesta) return;`, y era el caso (d) entero: con la
+       burbuja puesta el turno volvia temprano, asi que una tanda NUEVA no producia ningun aviso y
+       el contador se quedaba con el numero de la anterior. Lo medio el lote 37 y esta en L37-k.
+
+       ⚠️ LO QUE ESA LINEA PROTEGIA SIGUE PROTEGIDO, Y POR OTRA PIEZA: «no se reabre sola» es que
+       el cartel que el medico cerro no vuelva, y eso lo garantizan las dos marcas que quedan
+       --`_clnkTandaCerradaPorMedico` para el cartel de la tanda, y `_clnkAvisadas` mas la resta de
+       la bandeja para el de siempre--. Lo que esa linea hacia de mas era callar lo que NO habia
+       mostrado nunca.
+
+       ⚠️ Y LO QUE ESTA EN LA BANDEJA NO VUELVE A ABRIR UN CARTEL, que es la otra mitad: el camino
+       automatico le resta la bandeja al grupo (`_clnkSacarEspera`), asi que si no llego nada nuevo
+       no queda ningun grupo y el turno se va en silencio, con la burbuja quieta. */
+    /* La bandeja se vacia si el puente dejo de tener algo pendiente: es el camino barato --el
+       estado no lleva token-- y cierra el caso de que el medico descarte todo desde el panel. */
+    if (!_pendHay && _clnkEsperaN()) {
+      try { _clnkEsperaVaciar(); } catch (e) {}
+      if (_clnkBur && _clnkBur.bandeja) { try { clnkBurbujaOcultar(); } catch (e) {} }
+    }
     var _pend = Number(d.imagenes_pendientes) || 0;
     /* La burbuja pospuesta se va sola si lo que esperaba dejo de estar: el medico pudo
        descartarlo desde el panel mientras la pregunta estaba abierta. */
@@ -203569,7 +203799,21 @@ async function _clnkSondear(forzado) {
          no cuesta un pedido. La guarda de la funcion se conserva --protege a sus otros tres
          llamadores, que son gestos del medico-- y con esto no se llega a ella bloqueado. */
       if (!_clnkAvisoAbierto && clnkAvisoHayOtraPregunta()) { _clnkBurPospuesta(_pend); return; }
-      await clnkRevisarImagenes();
+      /* ══ LOTE 39 · CON LA BANDEJA AL DIA NO SE PIDE EL INVENTARIO ═══════════════════
+         EL COSTO QUE ESTE LOTE PODRIA HABER INTRODUCIDO, y por eso esta la linea: retirar la
+         mordaza de la burbuja deja este `await` corriendo en CADA turno mientras haya una burbuja
+         puesta, y `/v1/imagenes` SI lleva token y trae el inventario entero. Son quince pedidos
+         por minuto por algo que el medico ya tiene en pantalla --el mismo argumento con el que
+         `_clnkBurPospuesta` no afina su numero--.
+         ⚠️ LA BANDEJA ES SIEMPRE UN SUBCONJUNTO DE LO PENDIENTE, asi que `_pend === _clnkEsperaN()`
+         significa «lo que el puente tiene es exactamente lo que ya esta en la burbuja»: no hay
+         nada que avisar y el pedido no cambiaria nada. En cuanto entra algo, `_pend` sube y el
+         turno pide la lista. Medido: la cadencia en reposo queda IDENTICA.
+         ⚠️ Y NO SE PIERDE UNA LLEGADA CONTRA UN PUENTE 1.4, que es el que el medico usa: una tanda
+         nueva entra por el BLOQUE A, que corre mas arriba y no depende de esta linea. El caso raro
+         --un puente 1.3.x donde una de la bandeja se libera y entra otra en el MISMO turno, con el
+         total quieto-- queda declarado en PENDIENTES. */
+      if (_pend > _clnkEsperaN()) await clnkRevisarImagenes();
     }
   } catch (e) {
     /* Un sondeo que lanza no puede matar al temporizador ni llegarle al médico como un error:
