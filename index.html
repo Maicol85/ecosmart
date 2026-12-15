@@ -148514,6 +148514,318 @@ function _dcmImgRegionEn(regs, x, y) {
   return hit;
 }
 
+/* ══════════════════════════════════════════════════════════════════════════════════════
+   EL GRUPO PRIVADO DE MOVIMIENTO DE GE — «GEMS_Ultrasound_MovieGroup_001» (lote 40)
+   ══════════════════════════════════════════════════════════════════════════════════════
+
+   QUÉ PROBLEMA CIERRA. Los cineloops del GE Vivid iq declaran SOP Class «US Image» —la clase
+   MONOCUADRO—, no traen `NumberOfFrames` y su pixel data estándar trae UNA sola imagen quieta
+   de 1016×708. Hasta este lote EcoSmart mostraba esa quieta y no decía nada: el médico creía
+   que el ecógrafo había mandado una foto. Los cuadros de verdad están en un grupo privado.
+
+   LA ESTRUCTURA, MEDIDA EN LOS 273 ARCHIVOS DEL EQUIPO (no la que suponía el pedido, que tenía
+   un nivel de menos):
+
+     (7FE1,1001) SQ ─ ítem
+       (7FE1,1002)  nombre del grupo («2D+Trace», «2D+Flow+Trace»…)
+       (7FE1,1008)  lista clave/valor del estudio
+       (7FE1,1010) SQ ─ un ítem por MOVIE
+         (7FE1,1012)  nombre del movie: «2DMovie» · «2DFlow» · «DopplerPWMovie» ·
+                      «DopplerCWMovie» · «MMode» · «TraceMovie»
+         (7FE1,1020) SQ ─ un ítem por DATO
+           (7FE1,1024)  tipo del dato: «2D» · «CF» · «PW» · «CW» · «MM» · «Trace»
+           (7FE1,1026) SQ  lista clave/valor del dato → acá vive (7FE1,1086) SL[4] = ancho,
+                           alto, 0, 2 — LA GEOMETRÍA
+           (7FE1,1036) SQ ─ ítem
+             (7FE1,1037) UL  CUÁNTOS CUADROS
+             (7FE1,1043) OB  un `double` por cuadro: el instante de cada uno, en segundos
+             (7FE1,1060) OB  el bloque de píxeles, 8 bits, un byte por muestra
+
+   ⚠️ LA COMPUERTA ES EL CONTADOR (7FE1,1037), NO LA PRESENCIA DEL GRUPO, y esto fue un cambio
+   de criterio del médico sobre el pedido original porque la medición lo desmintió: las 154
+   imágenes QUIETAS del equipo TAMBIÉN traen el grupo privado, con `1037 = 1`. Detectar por
+   presencia marcaría las 99 imágenes 2D como cineloops. Sigue sin mirarse el nombre del
+   archivo ni su extensión: lo que decide es un número que el propio grupo privado declara.
+
+   ⚠️ LA GEOMETRÍA NO SE FACTORIZA, SE LEE, Y DESPUÉS SE COMPRUEBA. Dividir 4.945.152 bytes por
+   47 cuadros da 105.216, que es 548×192 pero también 1096×96 y 274×384: elegir uno es adivinar,
+   y adivinar mal no se ve como un error sino como un eco raro —la imagen sale cortada en
+   diagonal—. El ancho y el alto salen de (7FE1,1086) y la regla es
+   `ancho × alto × cuadros === bytes del bloque`. Medido: CIERRA en los 60 cineloops, con el
+   ancho variando entre 548 y 542 y el alto entre 192 (2D), 180 (modo M) y 123 (con color).
+   Si no cierra, no se reproduce: sale el aviso de «parece un loop y no pude leerlo».
+
+   ⚠️ LOS CUADROS SALEN RECTANGULARES Y SIN ABANICO, Y HAY QUE DECIRLO. El bloque es el dato
+   ANTES de la conversión de barrido: 192 líneas de 548 muestras, o sea la adquisición cruda y
+   no la imagen en forma de sector. Los datos para rearmar el abanico están en el mismo grupo
+   —(7FE1,1077) y vecinos— y NO están decodificados, así que no se intenta: se muestra lo que
+   hay con la etiqueta «Vista sin forma de abanico». Primera versión, por pedido expreso.
+
+   ⚠️ Y LAS REGIONES DE ESCALA SE SUELTAN. (0018,6011) describe la imagen ESTÁNDAR de 1016×708,
+   que es la que se descarta; aplicarla a un cuadro de 548×192 daría una calibración plausible y
+   equivocada, que es el peor modo de falla de esta app. Sin regiones, el visor pide calibrar.
+
+   ESTA TANDA SÓLO REPRODUCE EL DATO «2D» (y el «2D» de un movie «2DFlow», que es el mismo dato
+   en gris de un cineloop con color). El Doppler pulsado, el continuo y el modo M quedan como
+   imagen quieta con su etiqueta: su dato espectral tiene su propia geometría —(7FE1,1086) trae
+   el alto en CERO, así que la regla de arriba no cierra por construcción— y qué se dibuja con
+   él es una decisión clínica que no se toma sin preguntar. */
+const GE_MOVIE_CREADOR = 'GEMS_Ultrasound_MovieGroup_001';
+/* Los tipos de dato que son un espectro o un barrido, no una imagen, con su nombre en criollo.
+   ⚠️ ALCANZA CON QUE ESTÉN, SIN MIRAR CUÁNTOS CUADROS TIENEN, y esto se midió: el modo M del
+   Vivid declara `MM × 1` —un solo barrido— y al lado un `2D × 30`, así que exigirle varios
+   cuadros al espectro dejaba los 25 archivos de modo M clasificados como cineloop 2D, que es
+   justo lo que la orden del médico del 14/12 dice que no. Medido sobre los 273: con esta regla
+   quedan como quieta los 62 de Doppler pulsado, los 20 de continuo y 25 de los 27 de modo M, y
+   ninguno de los 60 cineloops cae acá —ninguno trae un dato PW, CW ni MM—. */
+const GE_TIPOS_ESPECTRO = { PW:'Doppler pulsado', CW:'Doppler continuo', MM:'modo M' };
+/* Techo de ítems y de elementos por nivel. No es paranoia abstracta: un byte cambiado en una
+   longitud convierte este recorrido en un bucle que no termina y deja la pestaña colgada sin un
+   solo mensaje. Los máximos reales medidos son 2 movies, 2 datos y ~450 pares clave/valor. */
+const GE_TOPE_NODOS = 5000;
+
+/* Los ítems `(FFFE,E000)` de una secuencia de longitud DEFINIDA. Lanza si encuentra uno de
+   longitud indefinida: en los 273 archivos no hay ninguno, y seguir de largo sobre una
+   estructura que no es la medida es exactamente cómo se leen longitudes donde hay datos. */
+function _dcmGeItems(dv, o, fin) {
+  const res = [];
+  while (o + 8 <= fin && res.length < GE_TOPE_NODOS) {
+    const g = dv.getUint16(o, true), e = dv.getUint16(o + 2, true);
+    const ln = dv.getUint32(o + 4, true);
+    if (g !== 0xFFFE) break;
+    if (e === 0xE0DD) break;                                   // fin de la secuencia
+    if (e !== 0xE000) { o += 8; continue; }                    // delimitador de ítem
+    if (ln === 0xFFFFFFFF) throw new Error('item de longitud indefinida en el grupo privado');
+    if (o + 8 + ln > fin) throw new Error('un item del grupo privado se pasa del final');
+    res.push({ a: o + 8, b: o + 8 + ln });
+    o = o + 8 + ln;
+  }
+  return res;
+}
+
+/* Los elementos de un ítem. Explícito o implícito según el dataset, igual que el lector grande:
+   el grupo privado vive adentro del mismo dataset y hereda su sintaxis. */
+function _dcmGeEls(dv, u8, o, fin, impl) {
+  const res = [];
+  while (o + 8 <= fin && res.length < GE_TOPE_NODOS) {
+    const g = dv.getUint16(o, true), e = dv.getUint16(o + 2, true);
+    if (g === 0xFFFE) {                                        // un ítem anidado: se saltea entero
+      const ln0 = dv.getUint32(o + 4, true);
+      o += 8;
+      if (ln0 !== 0xFFFFFFFF && e === 0xE000) o += ln0;
+      continue;
+    }
+    let vr = 'UN', ln, val;
+    if (impl) { ln = dv.getUint32(o + 4, true); val = o + 8; }
+    else {
+      vr = _dcmImgAscii(u8, o + 4, 2);
+      if (!/^[A-Z]{2}$/.test(vr)) throw new Error('VR inesperado dentro del grupo privado');
+      if (_DCMIMG_VR4[vr]) { ln = dv.getUint32(o + 8, true); val = o + 12; }
+      else                 { ln = dv.getUint16(o + 6, true); val = o + 8; }
+    }
+    if (ln === 0xFFFFFFFF) throw new Error('elemento de longitud indefinida en el grupo privado');
+    if (val + ln > fin) throw new Error('un elemento del grupo privado se pasa del final');
+    res.push({ g: g, e: e, vr: vr, ln: ln, val: val });
+    o = val + ln;
+    if (ln % 2) o++;
+  }
+  return res;
+}
+
+/* El ancho y el alto del dato, de (base|0x86) SL[4]. Es el ÚNICO lugar del archivo donde están:
+   se recorrió el grupo entero buscando los dos números y aparecen acá, en la lista clave/valor
+   del propio dato, y en (7FE1,1070), que describe otra cosa. */
+function _dcmGeDim(dv, u8, o, fin, base, impl) {
+  let dim = null;
+  _dcmGeItems(dv, o, fin).forEach(function (it) {
+    _dcmGeEls(dv, u8, it.a, it.b, impl).forEach(function (el) {
+      if (el.g === 0x7FE1 && el.e === (base | 0x86) && el.ln === 16)
+        dim = { w: dv.getInt32(el.val, true), h: dv.getInt32(el.val + 4, true) };
+    });
+  });
+  return dim;
+}
+
+/* El tiempo por cuadro, de (base|0x43): un `double` por cuadro con el instante de cada uno, en
+   segundos. Se devuelve el promedio de los saltos POSITIVOS y no `(último − primero) / (n − 1)`:
+   con un solo salto raro —el archivo podría traer uno— el promedio se mueve poco y la resta se
+   va entera. Si no hay al menos dos instantes no se devuelve nada, y entonces el visor dice que
+   el archivo no declara la velocidad en vez de inventarle una. */
+function _dcmGeMs(dv, el) {
+  if (!el || el.ln < 16 || (el.ln % 8)) return 0;
+  const n = el.ln / 8;
+  let suma = 0, cuenta = 0, prev = dv.getFloat64(el.val, true);
+  for (let i = 1; i < n; i++) {
+    const t = dv.getFloat64(el.val + i * 8, true);
+    const dt = t - prev;
+    if (isFinite(dt) && dt > 0) { suma += dt; cuenta++; }
+    prev = t;
+  }
+  if (!cuenta) return 0;
+  const ms = (suma / cuenta) * 1000;
+  return (isFinite(ms) && ms > 0 && ms < 10000) ? ms : 0;
+}
+
+/* Recorre la secuencia privada y devuelve la lista de movies con sus datos. No toca un solo byte
+   del bloque de píxeles: de él guarda nada más el offset y el tamaño. */
+function _dcmGeLeer(dv, u8, o, fin, base, impl) {
+  const movies = [];
+  _dcmGeItems(dv, o, fin).forEach(function (raiz) {
+    _dcmGeEls(dv, u8, raiz.a, raiz.b, impl).forEach(function (el) {
+      if (el.g !== 0x7FE1 || el.e !== (base | 0x10)) return;
+      _dcmGeItems(dv, el.val, el.val + el.ln).forEach(function (mi) {
+        const mv = { nombre: '', datos: [] };
+        _dcmGeEls(dv, u8, mi.a, mi.b, impl).forEach(function (me) {
+          if (me.g !== 0x7FE1) return;
+          if (me.e === (base | 0x12)) { mv.nombre = _dcmImgAscii(u8, me.val, me.ln); return; }
+          if (me.e !== (base | 0x20)) return;
+          _dcmGeItems(dv, me.val, me.val + me.ln).forEach(function (di) {
+            const dato = { tipo: '', n: 0, w: 0, h: 0, off: 0, bytes: 0, ms: 0 };
+            _dcmGeEls(dv, u8, di.a, di.b, impl).forEach(function (de) {
+              if (de.g !== 0x7FE1) return;
+              if (de.e === (base | 0x24)) dato.tipo = _dcmImgAscii(u8, de.val, de.ln);
+              if (de.e === (base | 0x26)) {
+                const dm = _dcmGeDim(dv, u8, de.val, de.val + de.ln, base, impl);
+                if (dm) { dato.w = dm.w; dato.h = dm.h; }
+              }
+              if (de.e === (base | 0x36)) {
+                _dcmGeItems(dv, de.val, de.val + de.ln).forEach(function (fi) {
+                  _dcmGeEls(dv, u8, fi.a, fi.b, impl).forEach(function (fe) {
+                    if (fe.g !== 0x7FE1) return;
+                    if (fe.e === (base | 0x37) && fe.ln === 4) dato.n = dv.getUint32(fe.val, true);
+                    if (fe.e === (base | 0x60)) { dato.off = fe.val; dato.bytes = fe.ln; }
+                    if (fe.e === (base | 0x43)) dato.ms = _dcmGeMs(dv, fe);
+                  });
+                });
+              }
+            });
+            mv.datos.push(dato);
+          });
+        });
+        movies.push(mv);
+      });
+    });
+  });
+  return movies;
+}
+
+/* ══ EL VEREDICTO, EN UN SOLO LUGAR ══════════════════════════════════════════════════════
+   Devuelve una de cuatro cosas, y el orden de las reglas ES la decisión:
+     · `{ clase:'espectro' }`   — el archivo trae un dato PW, CW o MM con más de un cuadro: se
+                                  queda como imagen quieta, con su etiqueta. Por orden expresa.
+     · `{ clase:'privado', dato }` — hay un dato 2D de más de un cuadro y su geometría CIERRA.
+     · `{ clase:'duda', motivo }`  — dice tener varios cuadros y no se pudo leer: aviso.
+     · `null`                      — no hay nada privado que cambie lo que esta app ya hacía. */
+function _dcmGeVeredicto(d) {
+  const multi = String(d.tipoImagen || '').toUpperCase().indexOf('GEMSMULTIFRAME') >= 0;
+  if (d.geError) return { clase: 'duda', motivo: d.geError };
+  const movies = d.ge || [];
+  if (!movies.length) {
+    /* El archivo se declara multicuadro en (0008,0008) y no se encontró ningún movie que lo
+       sostenga. No se muestra la quieta en silencio: se avisa. */
+    return multi ? { clase: 'duda',
+                     motivo: 'dice ser multicuadro y no se encontro el grupo de movimiento del fabricante' } : null;
+  }
+  let espectro = null;
+  let dos = null, dudoso = '';
+  movies.forEach(function (mv) {
+    (mv.datos || []).forEach(function (x) {
+      const t = String(x.tipo || '').toUpperCase();
+      if (GE_TIPOS_ESPECTRO[t] && (!espectro || x.n > espectro.n)) espectro = { tipo: t, n: x.n };
+      if (t !== '2D' || x.n <= 1) return;
+      const cierra = x.bytes > 0 && x.w > 0 && x.h > 0 && (x.w * x.h * x.n) === x.bytes;
+      if (cierra) { if (!dos) dos = x; return; }
+      if (!dudoso) {
+        dudoso = !x.bytes ? ('el cineloop de ' + x.n + ' cuadros no trae su bloque de pixeles')
+               : (!x.w || !x.h) ? ('el cineloop de ' + x.n + ' cuadros no dice de que tamano es cada cuadro')
+               : ('el cineloop dice ' + x.n + ' cuadros de ' + x.w + '×' + x.h + ', que son ' +
+                  (x.w * x.h * x.n) + ' bytes, y el bloque trae ' + x.bytes);
+      }
+    });
+  });
+  if (espectro) return { clase: 'espectro', espectro: espectro, cuadros2D: dos ? dos.n : 0 };
+  if (dos) return { clase: 'privado', dato: dos };
+  if (dudoso) return { clase: 'duda', motivo: dudoso };
+  return multi ? { clase: 'duda',
+                   motivo: 'dice ser multicuadro y su grupo de movimiento declara un solo cuadro' } : null;
+}
+window._dcmGeVeredicto = _dcmGeVeredicto;
+
+/* Deja el descriptor como si los cuadros del grupo privado fueran el pixel data SIN COMPRIMIR
+   del archivo. No hay un decodificador nuevo ni un reproductor nuevo: lo que sigue es
+   `_dcmCrudoAFrags`, el mismo convertidor que abre un DICOM nativo desde ECO-CONECTOR-3, y
+   después `_dcmClasificar`, que ve un multicuadro normal. Un camino menos que pueda desviarse.
+
+   ⚠️ `subarray` NO COPIA BYTES: es una vista sobre el mismo ArrayBuffer, así que acá no se
+   duplican los 4,9 MB del bloque. */
+function _dcmGePreparar(dv, u8, d) {
+  const v = _dcmGeVeredicto(d);
+  if (!v) return;
+  if (v.clase === 'duda')     { d.geDuda = v.motivo; return; }
+  if (v.clase === 'espectro') { d.geEspectro = { tipo: v.espectro.tipo, n: v.espectro.n, n2d: v.cuadros2D }; return; }
+  const x = v.dato;
+  if (x.off + x.bytes > u8.length) { d.geDuda = 'el bloque de pixeles se pasa del final del archivo'; return; }
+  d.crudo    = { px: u8.subarray(x.off, x.off + x.bytes), bytes: x.bytes };
+  d.filas    = x.h;
+  d.cols     = x.w;
+  d.muestras = 1;
+  d.bits     = 8;
+  d.consigno = 0;
+  d.planar   = 0;
+  d.foto     = 'MONOCHROME2';
+  d.nFrames  = x.n;
+  d.offsets  = 0;
+  d.frags    = [];                 // la quieta estándar se descarta: lo que se reproduce es esto
+  d.wc = d.ww = NaN;               // la ventana de 16 bits no aplica a 8 bits
+  d.regiones = [];                 // ver la nota del módulo: describen la imagen que se descartó
+  if (x.ms) { d.msCuadro = x.ms; d.msFuente = 'privado'; }
+  else      { d.msCuadro = 0; }    // sin (7FE1,1043) el visor dice que no está declarada
+  d.geVista = 'Vista sin forma de abanico';
+}
+
+/* ══ LA COLA DEL DATASET, DESPUÉS DEL PIXEL DATA ═════════════════════════════════════════
+   En los 273 archivos del Vivid el grupo privado vive DESPUÉS de (7FE0,0010) —en QCEABNO0, el
+   pixel data arranca en el byte 143.350 y el grupo privado en el 262.438—, y el recorrido del
+   lector grande CORTA al llegar al pixel data. Sin esta pasada, el grupo privado no se ve nunca.
+
+   ⚠️ ES UNA PASADA APARTE Y PROTEGIDA, Y NO «SEGUIR DE LARGO» EN EL BUCLE PRINCIPAL. Quitar
+   aquel `break` haría que TODOS los archivos que hoy andan sigan recorriéndose después del pixel
+   data; cualquier cola malformada —que hoy no molesta porque nadie la mira— pasaría a lanzar «el
+   dataset del DICOM no se pudo recorrer» sobre un archivo que hasta ayer se abría bien. Acá, en
+   cambio, lo peor que puede pasar es que no se encuentre el grupo privado: se vuelve y el archivo
+   sigue su camino de siempre. Por eso se SALE en vez de lanzar ante el primer byte que no cuadra. */
+function _dcmGeCola(dv, u8, fin, o, d, impl) {
+  let base = d.geBase || 0, vueltas = 0;
+  while (o + 8 <= fin && vueltas++ < GE_TOPE_NODOS) {
+    const g = dv.getUint16(o, true), e = dv.getUint16(o + 2, true);
+    let vr = 'UN', ln, val;
+    if (impl) { ln = dv.getUint32(o + 4, true); val = o + 8; }
+    else {
+      vr = _dcmImgAscii(u8, o + 4, 2);
+      if (!/^[A-Z]{2}$/.test(vr)) return;        // basura: se deja de mirar, sin romper nada
+      if (_DCMIMG_VR4[vr]) { ln = dv.getUint32(o + 8, true); val = o + 12; }
+      else                 { ln = dv.getUint16(o + 6, true); val = o + 8; }
+    }
+    if (ln === 0xFFFFFFFF || val + ln > fin) return;
+    if (g === 0x7FE1 && e >= 0x0010 && e <= 0x00FF && !base &&
+        _dcmImgAscii(u8, val, ln) === GE_MOVIE_CREADOR) {
+      /* El bloque privado se deriva del NÚMERO del creador, que es lo que el estándar manda:
+         un creador en (7FE1,0010) reserva los tags (7FE1,10xx). En los 273 archivos es siempre
+         0x0010, pero leerlo del archivo cuesta una línea y no depende de que siga siendo así. */
+      base = (e & 0xFF) << 8;
+      d.geBase = base;
+      d.geCreador = GE_MOVIE_CREADOR;
+    }
+    if (g === 0x7FE1 && base && e === (base | 0x01)) {
+      try { d.ge = _dcmGeLeer(dv, u8, val, val + ln, base, impl); }
+      catch (err) { d.geError = 'el grupo de movimiento del fabricante no se pudo recorrer (' + err.message + ')'; }
+      return;
+    }
+    o = val + ln;
+    if (ln % 2) o++;
+  }
+}
+
 /* Lector PLANO y mínimo, a propósito separado de `_dcmLeerP10` del importador de
    mediciones: aquel arma el árbol recursivo de un SR con sus secuencias, y acá hacen falta
    ocho tags sueltos y los fragmentos del pixel data. Son trabajos distintos, y además ese
@@ -148540,7 +148852,11 @@ function _dcmImgLeer(buf) {
   if (!ts) throw new Error('el archivo no declara sintaxis de transferencia (0002,0010)');
 
   const d = { ts, sop, nFrames: 1, fabricante: '', modelo: '', foto: '', filas: 0, cols: 0, frags: [],
+              tipoImagen: '', ge: null, geBase: 0,
               dicomdir: sop === '1.2.840.10008.1.3.10' };   // Media Storage Directory (el DICOMDIR)
+  /* Dónde sigue el dataset después del pixel data. El recorrido de abajo corta ahí, y el grupo
+     privado del Vivid vive más adelante — ver `_dcmGeCola`. */
+  let geCola = 0;
   const CONOCIDA = DCMIMG_TS[ts];
   /* Las sintaxis comprimidas son todas Explicit VR LE; las no comprimidas pueden ser
      implícitas. Se rechazan antes de recorrer el dataset, así que de acá en adelante se
@@ -148578,6 +148894,7 @@ function _dcmImgLeer(buf) {
         if (val + ln > buf.byteLength)
           throw new Error('el pixel data apunta más allá del final del archivo');
         d.crudo = { px: u8.subarray(val, val + ln), bytes: ln };
+        geCola = val + ln;
         break;
       }
       if (ln !== 0xFFFFFFFF)
@@ -148597,6 +148914,7 @@ function _dcmImgLeer(buf) {
         else d.frags.push(u8.subarray(q + 8, q + 8 + fl));
         q += 8 + fl;
       }
+      geCola = q + 8;                      // `q` quedó sobre (FFFE,E0DD), que mide 8 bytes
       break;
     }
     /* (0018,6011) Sequence of Ultrasound Regions. ACÁ VIVE LA ESCALA de un eco, y no en
@@ -148614,6 +148932,22 @@ function _dcmImgLeer(buf) {
       o = IMPL ? _dcmSaltarSQImpl(dv, val, buf.byteLength)
                : _dcmImgSaltarSQ(dv, u8, val, buf.byteLength);
       continue;
+    }
+    /* (0008,0008) ImageType. El Vivid escribe ahí «GEMSMULTIFRAME» o «GEMSSINGLEFRAME», y es
+       lo que permite avisar cuando un archivo SE DECLARA multicuadro y su grupo privado no lo
+       sostiene — ver `_dcmGeVeredicto`. No decide por sí solo: la compuerta es el contador. */
+    if (g === 0x0008 && e === 0x0008) d.tipoImagen = _dcmImgAscii(u8, val, ln);
+    /* El grupo privado, si viniera ANTES del pixel data. En los 273 archivos del Vivid viene
+       después, así que en la práctica lo encuentra `_dcmGeCola`; estas dos líneas son las que
+       hacen que el orden de los elementos no sea una condición. */
+    if (g === 0x7FE1 && e >= 0x0010 && e <= 0x00FF && !d.geBase &&
+        _dcmImgAscii(u8, val, ln) === GE_MOVIE_CREADOR) {
+      d.geBase = (e & 0xFF) << 8;
+      d.geCreador = GE_MOVIE_CREADOR;
+    }
+    if (g === 0x7FE1 && d.geBase && e === (d.geBase | 0x01) && ln !== 0xFFFFFFFF && !d.ge) {
+      try { d.ge = _dcmGeLeer(dv, u8, val, val + ln, d.geBase, IMPL); }
+      catch (err) { d.geError = 'el grupo de movimiento del fabricante no se pudo recorrer (' + err.message + ')'; }
     }
     if (g === 0x0008 && e === 0x0070) d.fabricante = _dcmImgAscii(u8, val, ln);
     if (g === 0x0008 && e === 0x1090) d.modelo     = _dcmImgAscii(u8, val, ln);
@@ -148658,6 +148992,17 @@ function _dcmImgLeer(buf) {
     o = val + ln;
     if (ln % 2) o++;                       // los elementos van a longitud par
   }
+  /* ── EL GRUPO PRIVADO DEL FABRICANTE, AL FINAL Y EN DOS PASOS ──────────────────────────
+     Primero se busca (puede estar después del pixel data, donde el bucle de arriba ya cortó) y
+     después se decide qué es el archivo. Los dos pasos van protegidos: una estructura privada
+     que no se entienda no puede dejar sin imagen a un archivo que hoy se abre — lo peor que
+     puede pasar es que salga el aviso de «parece un loop y no pude leerlo». */
+  if (!d.ge && !d.geError && geCola) {
+    try { _dcmGeCola(dv, u8, buf.byteLength, geCola, d, IMPL); }
+    catch (err) { d.geError = 'el grupo de movimiento del fabricante no se pudo recorrer (' + err.message + ')'; }
+  }
+  try { _dcmGePreparar(dv, u8, d); }
+  catch (err) { d.geDuda = 'no se pudo preparar el cineloop del grupo privado (' + err.message + ')'; }
   return d;
 }
 
@@ -149254,6 +149599,39 @@ window._dcmCrudoAFrags = _dcmCrudoAFrags;
    varios fragmentos y ahí hace falta leer la tabla para saber dónde empieza cada uno. No hay
    ningún archivo así con qué probarlo, así que se dice en vez de adivinar el reparto: adivinar mal
    muestra cuadros mezclados, que no se ven como un error sino como un eco raro. */
+/* ══ LA NOTA DE UN ARCHIVO QUE NO SE PUDO RESOLVER DEL TODO (lote 40) ════════════════════
+   Un solo dueño para los dos textos, porque los emiten CUATRO puertas distintas —el importador
+   de la pestaña Imágenes, `dstLeer`, la vista previa de CeiboLink y el convertidor— y con el
+   texto escrito cuatro veces el mismo archivo se describiría de cuatro formas.
+
+   DESCRIBE Y NO INDICA, como todo texto de esta app: dice qué llegó y por qué no se ve. El
+   fabricante y el modelo salen del propio archivo y van en la nota por pedido expreso: sin ellos
+   el médico no sabe a qué ecógrafo volver. Van por `textContent` / `toast`, nunca como HTML. */
+function _dcmGeNota(d, nom) {
+  if (!d) return '';
+  const equipo = [d.fabricante, d.modelo].filter(Boolean).join(' ');
+  if (d.geDuda) {
+    return nom + ': este archivo parece un loop y no pude leerlo — ' + d.geDuda +
+           '. Se muestra la imagen quieta que trae' + (equipo ? '. Equipo: ' + equipo : '') + '.';
+  }
+  if (d.geEspectro) {
+    /* ⚠️ LA FRASE SE ADAPTA A LO QUE EL ARCHIVO TRAE DE VERDAD, y no es un capricho: la orden
+       del médico escribe «tiene varios cuadros de espectro», que es exacto para el Doppler
+       —pulsado 42 a 95 cuadros, continuo 6 a 7— y FALSO para el modo M del Vivid, que declara un
+       solo barrido (`MM × 1`) y al lado un cineloop 2D de 30. Decirle «varios cuadros de
+       espectro» a un archivo que trae uno sería escribir un número que el archivo desmiente. */
+    const e = d.geEspectro;
+    const modo = GE_TIPOS_ESPECTRO[String(e.tipo || '').toUpperCase()] || 'espectro';
+    return nom + ': es un ' + modo +
+           (e.n > 1 ? ' y tiene varios cuadros de espectro (' + e.n + ')' : '') +
+           (e.n2d > 1 ? ', y trae además un cineloop 2D de ' + e.n2d + ' cuadros' : '') +
+           '; no se reproduce. Se muestra la imagen quieta que trae' +
+           (equipo ? '. Equipo: ' + equipo : '') + '.';
+  }
+  return '';
+}
+window._dcmGeNota = _dcmGeNota;
+
 function _dcmClasificar(d, nombre) {
   const nom = String(nombre || 'imagen');
   const nCuadros = Math.max(d.nFrames, d.offsets || 0);
@@ -149281,7 +149659,12 @@ function _dcmClasificar(d, nombre) {
   if (!(jpeg[0] === 0xFF && jpeg[1] === 0xD8)) {
     return { rechazo: nom + ': el archivo dice JPEG Baseline pero los píxeles no arrancan con la marca de un JPEG' };
   }
-  return { fija: { nombre: nom, jpeg, d } };
+  /* ⚠️ LA NOTA VIAJA CON LA FIJA Y NO EN LUGAR DE ELLA (lote 40). Un archivo que dice ser un
+     loop y no se pudo leer, o uno cuyo espectro tiene varios cuadros, ENTRA igual: perder una
+     imagen que se ve bien es peor que mostrarla con un aviso al lado, y lo que la orden prohíbe
+     es mostrarla EN SILENCIO. Quien llama decide cómo la dice —resumen, nota o toast—, pero el
+     texto es siempre el mismo. */
+  return { fija: { nombre: nom, jpeg, d }, nota: _dcmGeNota(d, nom) };
 }
 window._dcmClasificar = _dcmClasificar;
 
@@ -149328,6 +149711,12 @@ async function dcmImgImportar(fileList, slotPreferido, origen, tanda) {
   try { if (typeof _d2ImagenesNuevas === 'function') _d2ImagenesNuevas(); } catch (e) {}
 
   const listos = [], fallos = [], loops = [];
+  /* ⚠️ LOS AVISOS DEL LOTE 40 NO SON FALLOS, Y VAN APARTE. Un archivo que dice ser un loop y no
+     se pudo leer, o uno cuyo espectro trae varios cuadros, ENTRA como imagen quieta: ponerlo en
+     `fallos` diría «no se pudo importar» sobre una imagen que está en el slot. `duda` se separa
+     de `espectro` porque sólo la primera abre un cartel: el espectro es la conducta esperada de
+     un Doppler o un modo M y avisarlo con un diálogo por cada uno sería un clic por archivo. */
+  const avisos = [], avisosDuda = [];
   /* ⚠️ EL MISMO CONTRATO QUE `mediosImportar` (ECO-CONECTOR-4, decisión 1): `res[i]` dice si
      `files[i]` ENTRÓ, con su motivo si no. Las dos puertas tienen que devolver lo mismo, porque
      la de arriba delega en ésta y le reenvía el resultado a quien confirma. */
@@ -149394,6 +149783,7 @@ async function dcmImgImportar(fileList, slotPreferido, origen, tanda) {
       fallos.push(cl.rechazo); continue;
     }
     if (cl.loop) { cl.loop._i = _i; loops.push(cl.loop); continue; }
+    if (cl.nota) { avisos.push(cl.nota); if (d.geDuda) avisosDuda.push(cl.nota); }
     cl.fija._i = _i;
     listos.push(cl.fija);
   }
@@ -149467,13 +149857,18 @@ async function dcmImgImportar(fileList, slotPreferido, origen, tanda) {
   const resumen = (listos.length ? listos.length + ' imagen(es)' : '') +
                   (listos.length && loops.length ? ' y ' : '') +
                   (loops.length ? loops.length + ' cineloop(s)' : '');
+  const avisoTxt = avisos.length ? '\n\nAvisos:\n\n' + detalle(avisos) : '';
   if (nEnt && !fallos.length) {
-    toast('✅ ' + resumen + (equipos.length ? ' · ' + equipos.join(' · ') : ''));
+    toast('✅ ' + resumen + (equipos.length ? ' · ' + equipos.join(' · ') : '') +
+          (avisos.length ? ' · ' + avisos.length + ' con aviso' : ''));
+    /* El cartel SÓLO si hay una duda de verdad —un archivo que parece un loop y no se pudo
+       leer—. Con el espectro alcanza el renglón del toast: es lo esperado de un Doppler. */
+    if (avisosDuda.length) _dstAviso('Se leyeron ' + resumen + '.' + avisoTxt);
   } else if (nEnt) {
     toast('⚠️ ' + nEnt + ' de ' + files.length + ' — mirá el detalle');
     _dstAviso('Se leyeron ' + resumen + ', de ' + files.length + ' archivo(s) elegido(s)' +
           (equipos.length ? '\nEquipo: ' + equipos.join(' · ') : '') +
-          '\n\nNo se pudieron importar ' + fallos.length + ':\n\n' + detalle(fallos));
+          '\n\nNo se pudieron importar ' + fallos.length + ':\n\n' + detalle(fallos) + avisoTxt);
   } else {
     toast('❌ No se importó ninguna imagen');
     _dstAviso('No se pudo importar ningún archivo (' + files.length + ' elegido/s).\n\n' + detalle(fallos));
@@ -150038,7 +150433,12 @@ function _cineFps(d) {
   /* El archivo manda. FrameTime está en ms por cuadro; RecommendedDisplayFrameRate, en
      cuadros por segundo. Los 25 fps son el ÚLTIMO recurso, no el valor por omisión: en el
      pendrive el rango real va de 12,8 a 56 cuadros/s. */
-  if (d.msCuadro)     return { fps: 1000 / d.msCuadro, ms: d.msCuadro, fuente: 'del archivo' };
+  /* ⚠️ LA FUENTE DISTINGUE EL GRUPO PRIVADO (lote 40): la velocidad de un cineloop de GE no sale
+     de (0018,1063) sino de (7FE1,1043), un instante por cuadro dentro del grupo del fabricante.
+     Decir «del archivo» a secas sería cierto pero menos útil: lo que el médico necesita saber es
+     que el número NO está inventado, y de dónde salió. */
+  if (d.msCuadro)     return { fps: 1000 / d.msCuadro, ms: d.msCuadro,
+                               fuente: d.msFuente === 'privado' ? 'del grupo privado del archivo' : 'del archivo' };
   if (d.fpsDeclarado) return { fps: d.fpsDeclarado, ms: 1000 / d.fpsDeclarado, fuente: 'del archivo' };
   return { fps: 25, ms: 40, fuente: 'por omisión — el archivo no la declara' };
 }
@@ -155179,13 +155579,27 @@ function _cineCargarLoop() {
   const sl = q('cine-slider');
   if (sl) { sl.max = String(L.cuadros - 1); sl.value = '0'; }
   const cual = q('cine-cual');
+  /* ⚠️ LA ETIQUETA DEL LOTE 40 VA EN EL ENCABEZADO Y NO SÓLO EN LA AYUDA, y es por lo que la
+     orden pide: «etiqueta visible». La línea de ayuda es larga y se lee una vez; el encabezado
+     está siempre a la vista, al lado del nombre del archivo. Entra por `textContent`, igual que
+     el nombre, así que ni la etiqueta ni el nombre pueden inyectar marcado. */
+  const etiq = String((L.d && L.d.geVista) || '');
   if (cual) cual.textContent =
-    (D.loops.length > 1 ? 'Cineloop ' + (D.i + 1) + ' de ' + D.loops.length + '  ·  ' : '') + L.nombre;
+    (D.loops.length > 1 ? 'Cineloop ' + (D.i + 1) + ' de ' + D.loops.length + '  ·  ' : '') + L.nombre +
+    (etiq ? '  ·  ⚠ ' + etiq : '');
   const ay = q('cine-ayuda');
   if (ay) ay.textContent =
     L.cuadros + ' cuadros — navegá y capturá el cuadro que querés incluir en el informe. ' +
     'Arranca en pausa. Sólo el cuadro que captures va al PDF; el cineloop no se guarda. ' +
-    'Velocidad: ' + v.fps.toFixed(1) + ' cuadros/s (' + v.fuente + ').';
+    'Velocidad: ' + v.fps.toFixed(1) + ' cuadros/s (' + v.fuente + ').' +
+    /* ⚠️ Y SE DICE QUE LOS CUADROS SE RECOMPRIMEN. La orden del médico es «no convertir con
+       pérdida en silencio»: el bloque del grupo privado viene SIN COMPRIMIR y esta app lo
+       recomprime a JPEG para poder mostrarlo, con la misma calidad con la que abre cualquier
+       DICOM nativo. Es una conversión con pérdida y el médico tiene que enterarse. */
+    (etiq ? ' ' + etiq + ': los cuadros salen del grupo privado del fabricante, que los guarda ' +
+            'sin la forma de abanico y sin comprimir; para mostrarlos se recomprimen a JPEG ' +
+            '(calidad ' + Math.round(DCM_CRUDO_CAL * 100) + ' %). La escala del archivo no ' +
+            'aplica a estos cuadros, así que para medir hay que calibrar.' : '');
   /* ⚠️ UNA CALIBRACION A MEDIO HACER ES DE LA IMAGEN QUE SE DEJA, Y SE SUELTA ACA Y DE FORMA
      SINCRONICA. `medCambioDeImagen` ya lo hacia, pero lo dispara el observador de `#cine-cual`,
      que es un MutationObserver: llega un turno DESPUES de que esta funcion vuelva. Lo destapo la
@@ -195489,8 +195903,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261213-0257';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797141420860;                 /* eco-build-ms */
+const ECO_BUILD    = '20261214-2127';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797294452757;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -195576,7 +195990,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261213-0257</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261214-2127</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
@@ -201986,6 +202400,8 @@ async function clnkPrevAbrir(id, nombre, fila) {
   var cl = _dcmClasificar(d, String(nombre || 'imagen'));
   if (cl.rechazo) { if (typeof toast === 'function') toast('❌ ' + cl.rechazo); return false; }
   if (cl.loop) { _cineAbrir([cl.loop], 'bib'); _clnkPrevTapar(); return true; }
+  /* La vista previa habla por `toast`, igual que sus otros cinco mensajes. */
+  if (cl.nota && typeof toast === 'function') toast('⚠ ' + cl.nota);
   var du = '';
   try { du = await dstDataURL(cl.fija.jpeg, 'image/jpeg'); } catch (e) { du = ''; }
   if (!du) { if (typeof toast === 'function') toast('❌ No se pudo mostrar esa imagen'); return false; }
@@ -204051,6 +204467,11 @@ async function dstLeer(file, ctx) {
     out.clase = 'dicomfija';
     out.jpeg = cl.fija.jpeg;
     out.d = d;
+    /* ⚠️ POR `_dstNota` Y NO POR UN CARTEL: acá adentro el modal de CeiboLink ya está abierto
+       mostrando el progreso, y esta función corre una vez por archivo de la tanda. `_dstNota`
+       junta los renglones y los publica en el mensaje ÚNICO del final, que es la regla de esta
+       puerta desde ECO-CONECTOR-4. */
+    if (cl.nota) _dstNota(cl.nota);
     return out;
   }
   if (_MEDIO_MIME[t]) {
