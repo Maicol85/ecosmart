@@ -991,6 +991,56 @@
      que el modal volviera a desplazarse sin que nadie supiera cual de los tres mentia. */
   #cine-ov { --cine-h: 94vh; --cine-imgh: 66vh; }
   #cine-ov.cine-max { --cine-h: 100vh; }
+  /* ══ LOTE 43 · B — EL NIVEL «CHICO»: UN CINELOOP DE LA GALERIA ABRE DEL TAMANIO DE UNA FIJA
+     Decision del medico (2026-12-15): «al tocar un loop se abre CHICO, como las imagenes fijas;
+     el visor grande se abre recien cuando toco Medir».
+
+     ⚠️ NO ES UN REPRODUCTOR NUEVO: es un NIVEL DE TAMANIO del visor que ya existe, igual que
+     `cine-max` y `cine-fs`. Un segundo reproductor —cuadros dibujados dentro de `#ig-imgv-ov`—
+     habria duplicado el play, el paso por cuadro, la velocidad y el decodificado, que es
+     exactamente lo que este archivo evita desde que el `<video>` del visor chico se resolvio
+     con el elemento nativo «y no hay un segundo reproductor que mantener».
+
+     POR QUE 520 px Y 345 px DE ALTO: son los del visor chico de una FIJA, medidos en Chrome real
+     antes de escribir esto —`.ig-img-md` 492 x 531 con su imagen en 460 x 345—. El pedido dice
+     «como las imagenes fijas», asi que el numero sale de medirlas y no de elegirlo.
+
+     ⚠️ EL `!important` DEL ANCHO ES OBLIGATORIO: el tope de `#cine-modal` vive en un estilo EN
+     LINEA (`max-width:1500px`) y un estilo en linea le gana a cualquier selector sin el. Es la
+     misma razon que ya declaran las dos reglas de 1920 y 2560 px.
+
+     ⚠️ Y LOS TRES NIVELES NO SE PISAN: `cine-max` (tamanio grande) y `cine-fs` (pantalla
+     completa del sistema) GANAN sobre chico por el `:not()`, que es explicito y no depende del
+     orden de las reglas —con la misma especificidad ganaria la ultima que empareja, y eso es
+     justo lo que no se quiere dejar librado al orden del archivo—. */
+  /* ⚠️ EL QUE MANDA ES EL ANCHO Y NO EL ALTO, Y ESO LO CORRIGIO LA MEDICION. La primera version
+     ponia `min(40vh, 345px)` y en una ventana baja —la del banco de pruebas, 468 px de alto— el
+     cuadro quedaba en 250 px mientras la FIJA de al lado, en la misma ventana, media 460: el
+     visor chico de una imagen no se acota por `vh`, se acota por el ancho de su modal y se
+     desplaza si no entra. Con el alto mandando, «como las imagenes fijas» dejaba de ser cierto
+     justo en las pantallas bajas, que es donde el visor se usa. El tope de alto se queda para
+     que una pantalla muy ancha y muy baja no estire el cuadro, pero no es el que decide. */
+  #cine-ov.cine-chico:not(.cine-max):not(.cine-fs) { --cine-imgh: min(70vh, 390px); }
+  #cine-ov.cine-chico:not(.cine-max):not(.cine-fs) > #cine-modal { max-width: 520px !important; }
+  /* ⚠️ Y LA RANURA DE LA TABLA TIENE QUE DEJAR DE OCUPAR ANCHO, QUE NO ES LO MISMO QUE ESTAR
+     VACIA — ESTO LO ENCONTRO LA MEDICION Y NO LA LECTURA. `cine-min` ya esconde la columna de
+     medidas y los dos cajones, pero `cine-der-slot` queda con sus 380 px de ancho y alto CERO; y
+     a partir de 1100 px la fila es `flex-wrap: nowrap !important`, asi que con el modal en 520
+     esos 380 px salen del ancho de la imagen: medido, la columna de la imagen quedaba en 98 px y
+     el cuadro en 98 x 74 dentro de un marco que le ofrecia 460 x 345. Un elemento de alto cero
+     que igual reserva ancho es invisible en una lectura del codigo y evidente en una regla. */
+  /* ⚠️ LO QUE HAY QUE ESCONDER ES `.cine-col` Y NO SU RANURA, y eso lo dijo la medicion
+     despues de que esconder `cine-der-slot` NO cambiara un pixel: la ranura vive DENTRO de la
+     columna, asi que vaciarla la deja con sus 380 px igual. Los hijos de `.cine-fila`,
+     medidos: la columna de la imagen en 98 x 295 y `cine-col` en 380 x 295.
+     ⚠️ Y SE ALCANZA POR SUFIJO DE ID Y NO POR CLASE: `cine-col` es un ID y va PREFIJADO POR
+     VISTA —`cine-col` en la A y `b-cine-col` en la B—, que es como la plantilla unica de panel
+     emite todo lo suyo. Escrito como `.cine-col` la regla no empareja con nada y no cambia un
+     pixel, que es lo que la medicion devolvio antes de corregirlo.
+     ⚠️ Y ES COHERENTE CON `cine-min`, que ya esconde `cine-side`, los dos cajones y el bloque
+     de calculados: en chico no se mide, asi que la columna de medidas no tiene que mostrar
+     nada. Al tocar «Medir» la clase se va y la columna vuelve entera. */
+  #cine-ov.cine-chico:not(.cine-max):not(.cine-fs) [id$="cine-col"] { display: none !important; }
   /* ══ P11 (1.1 y 1.2) — EL ALTO DISPONIBLE DE LA IMAGEN, EN UNA SOLA VARIABLE ══════════════
      ⚠️ ESTE ES EL NUMERO QUE DECIDE EL TAMANIO DE LA IMAGEN, y hasta esta tanda vivia escrito
      en CUATRO lugares con TRES valores distintos: `66vh` en el estilo en linea del canvas,
@@ -28716,6 +28766,13 @@ setTimeout(()=>{ eeBullInited.basal=true; eeRenderBull('basal'); eeImgRender(); 
         <button type="button" class="btn btn-ghost" id="ig-imgv-cerrar" style="min-height:44px;">Cerrar</button>
       </div>
       <div class="ig-img-pi" id="ig-imgv-info"></div>
+      <!-- LOTE 43 · C — EL CAMBIO DE DIA. Nace oculto y lo muestra `_igVisorDiaSync`, su dueño
+           unico, SOLO cuando la imagen a la que se acaba de pasar es de otra fecha que la
+           anterior. No es cosmetico: la lista de la galeria mezcla estudios —o sea PACIENTES—, y
+           pasar de uno a otro con un triangulo tiene que verse. Entra por `textContent`. -->
+      <div id="ig-imgv-dia" style="display:none;margin:0 0 7px;padding:6px 9px;border-radius:8px;
+           border:1px solid var(--accent, #2f6fe0);background:rgba(47,111,224,.12);
+           font-size:11px;font-weight:600;line-height:1.5;"></div>
       <div class="ig-img-vw" id="ig-imgv-vw">
         <img id="ig-imgv-img" alt="Imagen guardada del estudio">
         <!-- El <video> NATIVO, como el reproductor del formulario (`videoAbrir`): los controles,
@@ -132697,6 +132754,12 @@ function igImgVisorCerrar() {
   });
   const eraTapa = !!(_igVisor && _igVisor.tapa);
   _igVisor = null;
+  /* LOTE 43 · C — y la fecha de la imagen anterior se suelta con el visor: ver la nota de
+     `_igVisorDiaSync`. Sin esto, la primera imagen de la proxima apertura nace con el cartel de
+     un cambio de dia que nadie hizo. */
+  _igVisorDia = '';
+  try { const _d = document.getElementById('ig-imgv-dia');
+        if (_d) { _d.textContent = ''; _d.style.display = 'none'; } } catch (e) {}
   /* Volver de tapar repinta la columna: el botón de esa fila pasa a decir «Editar tapa» y
      aparece «Sin tapa». Sin esto, el médico tapa y la columna sigue ofreciendo tapar. */
   if (eraTapa && typeof renderInformesGuardados === 'function') renderInformesGuardados();
@@ -132722,6 +132785,8 @@ function igImgVisorAbrir(uuid, idx, numero, modoTapa) {
          (inf.fecha_estudio ? inf.fecha_estudio.split('-').reverse().join('/') : '—'))
       : 'El estudio de esta imagen ya no está guardado.';
   }
+  /* LOTE 43 · C — y el aviso de cambio de dia, con la fecha del estudio de ESTA imagen. */
+  try { _igVisorDiaSync(inf ? inf.fecha_estudio : ''); } catch (e) {}
   /* ⚠️ EN MODO TAPA UN VIDEO SE TRATA COMO IMAGEN, y eso deja ese camino idéntico a HEAD. Tapar
      datos es un paso de la exportación del PPT y lo que se tapa es el cuadro que va a la
      diapositiva: un reproductor con un rectángulo negro encima arriba del cual el cuadro cambia
@@ -132789,6 +132854,15 @@ function igImgVisorAbrirBandeja(idEnvio, k) {
      `igBandOrigenTxt`, que devuelve cadena vacía cuando el registro no lo distingue. */
   const org = (typeof igBandOrigenTxt === 'function') ? igBandOrigenTxt(_igBandOrigenDe(idEnvio)) : '';
   if (info) info.textContent = 'Sin estudio' + (org ? ' · ' + org : '');
+  /* LOTE 43 · C — un envio sin estudio no tiene fecha de estudio: lo que la app sabe es CUANDO
+     LLEGO, que es con lo que la galeria lo agrupa (`x.recibida || x.ts`). Se usa esa, que es la
+     unica fecha real que tiene, y se toma del indice —ya cargado— y no del registro, que llega
+     por un `then` posterior: el cartel tiene que estar antes de que el medico mire. */
+  try {
+    const _b = (Array.isArray(_igBandIndice) ? _igBandIndice : [])
+                 .filter(x => x && String(x.id) === String(idEnvio))[0] || null;
+    _igVisorDiaSync(_b ? String(_b.recibida || _b.ts || '').slice(0, 10) : '');
+  } catch (e) {}
   if (pie) pie.textContent = 'No pertenece a ningún paciente y no sale en ningún informe ni PDF. ' +
     'Con «📎 Asignar a un estudio» la mandás a uno; con «📏 Medir» se mide acá mismo.';
   /* Lo del visor anterior se suelta ANTES de pedir lo nuevo, igual que en el otro camino. */
@@ -132995,6 +133069,39 @@ window._igGalPosLoop = _igGalPosLoop;
 
 /* La estrella del visor y su nota. El cuadrado de tapar datos lo agrega el commit 4; hasta
    entonces queda escondido. */
+/* ══ LOTE 43 · C — «AL CAMBIAR DE DIA QUE SE VEA CLARO LA FECHA» ═════════════════════════════
+   La navegacion entre dias YA funcionaba antes de este lote, y esta medido: la caminata entera
+   por la lista de la galeria —dos estudios de diciembre, dos envios sin estudio y uno de
+   noviembre, diez entradas— pasa de una a otra en orden y se apaga sola en la ultima, igual en
+   el arbol del lote 41 y en el del 42. Lo que faltaba es ESTO: que el salto de dia se vea.
+
+   ⚠️ POR QUE IMPORTA Y NO ES UN ADORNO: la lista mezcla estudios, o sea PACIENTES —el propio
+   pedido lo nombra como riesgo—. La fecha ya salia en la franja de arriba en TODAS las imagenes,
+   asi que lo que se agrega no es el dato sino el AVISO de que cambio; sin el, la franja se ve
+   igual antes y despues del salto y hay que leerla para notarlo.
+
+   ⚠️ LA FECHA ANTERIOR ES HISTORIA, ASI QUE ES UNA VARIABLE Y NO UN DERIVADO —no hay de donde
+   derivar «la de antes»—, y por eso se SUELTA al cerrar el visor: con la fecha vieja puesta, la
+   primera imagen de la proxima apertura naceria con el cartel de un cambio que nadie hizo. Es la
+   misma trampa que `_clnkPorConfirmar` y `V.esFija` ya pagaron en este archivo.
+   ⚠️ Y NO SALE EN LA PRIMERA: sin fecha anterior no hay cambio que anunciar. */
+let _igVisorDia = '';
+
+function _igVisorDiaSync(fecha) {
+  const e = document.getElementById('ig-imgv-dia');
+  const f = String(fecha || '');
+  const hubo = !!(f && _igVisorDia && f !== _igVisorDia);
+  if (e) {
+    if (hubo) {
+      e.textContent = '📅 Otro día: ' + f.split('-').reverse().join('/');
+      e.style.display = '';
+    } else { e.textContent = ''; e.style.display = 'none'; }
+  }
+  _igVisorDia = f || _igVisorDia;
+  return hubo;
+}
+window._igVisorDiaSync = _igVisorDiaSync;
+
 function igImgVisorExtender(uuid, idx, meta) {
   const bs = document.getElementById('ig-imgv-star');
   const box = document.getElementById('ig-imgv-nota-box');
@@ -156371,11 +156478,54 @@ window._vActivarMedicion = _vActivarMedicion;
    de una vista distinta de la otra sin que nada en la pantalla lo explique. */
 function _vModoMidiendo() { return _vTodas().some(V => V && V.medOn === true); }
 
+/* ══ LOTE 43 · B — ¿ESTE VISOR SE ABRIO PARA MIRAR O PARA MEDIR? ════════════════════════════
+   La respuesta sale de `_cineNav`, que es el contexto que el lote 41 puso como TERCER ARGUMENTO
+   de `_cineAbrir` y que esa funcion reescribe en CADA apertura — asi que la marca no puede
+   quedarse pegada de un cineloop al siguiente, que es la trampa que `_clnkPorConfirmar`,
+   `data-pop-mano` y `V.esFija` ya pagaron en este archivo.
+
+   ⚠️ LA CONDICION ES `tipo === 'galeria'` Y NO `sinEstudio`, y la diferencia importa: el «📏
+   Medir» de una imagen SIN ESTUDIO del lote 41 abre el visor con `{ tipo: 'guardados',
+   sinEstudio: true }` —y ese gesto es justamente «medir», asi que tiene que abrir GRANDE—.
+   Con `sinEstudio` como condicion, el boton que el medico aprieta para medir abriria chico.
+
+   ⚠️ Y UN CINELOOP DE UN ESTUDIO ABRE COMO SIEMPRE: en la pestaña Imagenes el gesto es medir,
+   y ahi `_cineNav` es `null` o `{tipo:'estudio'}`. El pedido habla de la galeria. */
+function _cineChicoPide() {
+  try { return !!(typeof _cineNav !== 'undefined' && _cineNav && _cineNav.tipo === 'galeria'); }
+  catch (e) { return false; }
+}
+window._cineChicoPide = _cineChicoPide;
+
 function _vModoSync() {
   const ov = document.getElementById('cine-ov');
   if (!ov) return;
   const midiendo = _vModoMidiendo();
   ov.classList.toggle('cine-min', !midiendo);
+  /* ══ LOTE 43 · B — EL NIVEL «CHICO» SE DERIVA ACA, DEL MISMO `midiendo` ════════════════════
+     ⚠️ DERIVADO Y NO GUARDADO, por la misma razon que `cine-min` tres lineas mas arriba: un
+     booleano paralelo puede quedar en desacuerdo con lo que la pantalla muestra. Asi las dos
+     mitades del pedido salen de un solo lugar y no pueden discrepar:
+       · «el visor grande se abre recien cuando toco Medir» -> midiendo => NO hay chico;
+       · «al salir de medir vuelve al chico» -> !midiendo => chico otra vez.
+     Y «en el mismo lugar de la lista» es por construccion: medir no toca `_cineNav`, que es
+     quien sabe en que posicion esta parado el visor.
+     ⚠️ Y NO SE REENCAJA ACA, aunque `--cine-imgh` cambie con esta clase. Este renglon llego a
+     estar escrito —un `_vReencajar()` cuando la clase cambiaba— y SE RETIRO porque esta medido
+     que no hacia nada, con una mutacion que no hubo forma de matar:
+       · la caja de la imagen se encaja con FORMULAS —el envoltorio lleva
+         `calc(var(--cine-imgh) * proporcion)` y `max-height: var(--cine-imgh)` en linea—, asi
+         que se resuelve sola al cambiar la clase, sin una pasada de dibujo;
+       · lo unico que `_vReencajar` escribe en PIXELES es la capa de marcas (`_medPintar` la
+         calza contra la caja del canvas), y en la UNICA transicion que existe hoy —entrar y
+         salir de medicion— esa capa la repinta `medToggle`/`_medEstado`, que es lo que mueve
+         `midiendo` en primer lugar. Medido: `cine-med` vuelve del grande con su ancho en linea
+         ya recalzado al chico, con el renglon y sin el.
+     ⚠️ SI ALGUIEN AGREGA UN CAMINO QUE CAMBIE EL CHICO SIN TOCAR LA MEDICION —otro nivel, o un
+     `_cineNav` que cambie de tipo con el visor abierto— ESE camino tiene que reencajar: aca no
+     hay red. Lo fija TC-1217 (C3c), que mide la capa de marcas al volver del grande. */
+  const chico = !midiendo && _cineChicoPide();
+  ov.classList.toggle('cine-chico', chico);
   /* El botón muestra el estado por TEXTO y por COLOR, no sólo por color: la columna se usa con
      el dedo y en modo mínimo el resto de los botones es `btn-ghost` transparente, así que un
      matiz de fondo solo no se lee. `aria-pressed` lo dice para el lector de pantalla. */
@@ -168826,6 +168976,29 @@ function _cineRegistro(uuid, loop, poster, idFijo) {
     regiones: (loop.d.regiones || []).map(r => ({ tipo:r.tipo, x0:r.x0, y0:r.y0, x1:r.x1, y1:r.y1,
                                                   ux:r.ux, uy:r.uy, dx:r.dx, dy:r.dy,
                                                   rx0:r.rx0, ry0:r.ry0, rvx:r.rvx, rvy:r.rvy })),
+    /* ══ LOTE 43 · A — LA ETIQUETA DEL CINELOOP VIAJA AL DISCO ══════════════════════════════
+       ⚠️ ESTO LO ENCONTRO LA MEDICION DEL PUNTO A Y NO LA LECTURA. Hasta este lote esta lista no
+       llevaba `geVista`, asi que un cineloop del grupo privado de GE —rearmado en abanico desde
+       el lote 42— se guardaba, se reabria desde «Archivos del estudio» y el visor NO DECIA NADA:
+       medido en Chrome real, la etiqueta pasaba de «⚠ Vista de abanico reconstruida e
+       interpolada» a solo el nombre del archivo, y la linea de ayuda perdia las tres cosas que
+       la orden manda decir —que NO es la imagen original del equipo, que se recomprime a JPEG y
+       que para medir hay que calibrar—. O sea: los cuadros seguian siendo una reconstruccion
+       interpolada y la pantalla los presentaba como la imagen del ecografo. Es exactamente el
+       modo de falla que esta casa prohibe, y por el camino que el pedido sospechaba (el de
+       APERTURA del visor, no el de importacion).
+
+       ⚠️ LO QUE VIAJA ES LO QUE EL TEXTO NECESITA, NO EL PLAN DEL REMAPEO. Los cuadros ya estan
+       rearmados en `datos`: el plan —`cx`, `ay`, `R0`, `R1`, `semi`— no se usa nunca mas y
+       guardarlo seria prometer que se puede volver a rearmar desde el registro, que es falso.
+       Los cuatro numeros que siguen son los que `_cineGeAyuda` lee para escribir la frase.
+
+       ⚠️ SON NUMEROS Y UNA CADENA DE LA PROPIA APP: ni un dato del paciente. `geVista` sale de
+       las dos constantes de `_dcmGePreparar` y entra al DOM por `textContent`. */
+    geVista: String(loop.d.geVista || ''),
+    geAba: loop.d.geAba ? { ns: loop.d.geAba.ns, nl: loop.d.geAba.nl,
+                            gradosSector: loop.d.geAba.gradosSector,
+                            profMM: loop.d.geAba.profMM } : null,
     poster: poster || '', datos, offs, bytes: total, ts: new Date().toISOString()
   };
 }
@@ -168838,9 +169011,21 @@ function _cineDesdeRegistro(r) {
     const fin = (i + 1 < r.offs.length) ? r.offs[i + 1] : r.datos.length;
     frags.push(r.datos.subarray(r.offs[i], fin));
   }
-  return { nombre: r.nombre, cuadros: r.cuadros,
-           d: { frags, cols: r.cols, filas: r.filas, msCuadro: r.ms, fabricante:'', modelo:'',
-                regiones: Array.isArray(r.regiones) ? r.regiones : [] } };
+  /* ══ LOTE 43 · A — Y LA ETIQUETA VUELVE CON EL. Ver la nota de `_cineRegistro`: sin estas dos
+     claves el visor reabria un abanico reconstruido sin decir que lo era.
+     ⚠️ UN REGISTRO ESCRITO ANTES DE ESTE LOTE NO LAS TRAE, y entonces queda como hoy: sin
+     etiqueta. No hay migracion posible ni se inventa una —de `cols`/`filas` no se puede deducir
+     si un cuadro es un rectangulo del equipo o un abanico rearmado—, y el lado seguro es no
+     afirmar nada. Un cineloop viejo recupera su etiqueta en cuanto se vuelva a guardar. Queda
+     declarado en PENDIENTES como L43-b.
+     ⚠️ `geAba` SE REPONE SOLO SI HAY ALGO QUE REPONER: con `null` el texto es el del lote 40 —el
+     del rectangulo— y con el objeto es el del abanico. Lo decide `_cineGeAyuda`, que es su dueño
+     unico, asi que no hay una segunda regla que pueda discrepar. */
+  const d = { frags, cols: r.cols, filas: r.filas, msCuadro: r.ms, fabricante:'', modelo:'',
+              regiones: Array.isArray(r.regiones) ? r.regiones : [] };
+  if (r.geVista) d.geVista = String(r.geVista);
+  if (r.geAba && typeof r.geAba === 'object') d.geAba = r.geAba;
+  return { nombre: r.nombre, cuadros: r.cuadros, d: d };
 }
 
 /* Las DOS condiciones para que guardar signifique algo, explicadas por separado: el toggle
@@ -197436,8 +197621,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261215-1304';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797350699986;                 /* eco-build-ms */
+const ECO_BUILD    = '20261215-1920';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797373213734;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -197504,6 +197689,41 @@ function ecoChequearVersion(){
 }
 window.ecoChequearVersion = ecoChequearVersion;
 
+/* ══ LOTE 43 · A — Y SE VUELVE A MIRAR: UNA PESTAÑA ABIERTA NO SE ENTERA SOLA ════════════════
+   ⚠️ ESTA ES LA CAUSA REAL DEL PUNTO A DEL LOTE 43, Y ESTA MEDIDA. El medico probo el abanico
+   contra `ecosmart.ceibomed.com` y le salio rectangular; el pie de su pantalla decia
+   `v20261214-2257`, que es el sello del lote 41. El archivo publicado era el correcto —medido:
+   el `index.html` que sirve el sitio tiene el md5 del lote 42 y su pie dice `v20261215-1304`, y
+   el abanico se aplica por el camino real en Chrome real sobre ese mismo sitio—, asi que lo que
+   corria en su pestaña era codigo viejo. Y el guardia que existe para avisarlo se disparaba UNA
+   sola vez, en el `DOMContentLoaded`: una pestaña abierta desde antes del despliegue no volvia
+   a preguntar nunca.
+   No hay service worker ni appcache en esta app —medido: cero apariciones—, asi que lo unico que
+   sostiene la copia vieja es la pestaña abierta mas el `max-age=600` de GitHub Pages.
+
+   ⚠️ DEVUELVE SI DISPARO O NO, y eso es lo que deja probar el acelerador por los DOS lados sin
+   red y sin fingir un fetch — el mismo corte decision/red que `ecoVersionMasNueva` ya tiene, y
+   por el mismo motivo: `ecoChequearVersion` sale temprano fuera de https, asi que sin esto la
+   ventana no se podria medir.
+   ⚠️ Y SI EL AVISO YA ESTA PUESTO NO SE PREGUNTA MAS: no hay nada nuevo que aprender, y el
+   medico ya lo tiene a la vista. Cerrarlo lo calla por la sesion, que es lo que ya hacia. */
+const ECO_VER_VENTANA_MS = 10 * 60 * 1000;   /* no se vuelve a preguntar antes de esto */
+const ECO_VER_CADA_MS    = 30 * 60 * 1000;   /* y cada tanto, con la pestaña al frente */
+let _ecoVerUltimo = 0;
+
+function ecoVersionRechequear(){
+  try {
+    const b = document.getElementById('eco-ver-banner');
+    if (b && b.hidden === false) return false;            // ya se esta avisando
+    const ahora = Date.now();
+    if (_ecoVerUltimo && (ahora - _ecoVerUltimo) < ECO_VER_VENTANA_MS) return false;
+    _ecoVerUltimo = ahora;
+    ecoChequearVersion();
+    return true;
+  } catch (e) { return false; }                            // nunca bloquear la app
+}
+window.ecoVersionRechequear = ecoVersionRechequear;
+
 (function(){
   function init(){
     /* EL SELLO DEL PIE NO LO ESCRIBE JS. Está en el HTML como texto, puesto por el mismo script
@@ -197513,7 +197733,21 @@ window.ecoChequearVersion = ecoChequearVersion;
        parsear, y el sello existe JUSTAMENTE para esos momentos. Un sello que necesita que la app
        funcione para decir qué versión es no sirve para diagnosticar una app que no funciona.
        Lo que queda acá es sólo la comprobación de red, que sí es opcional. */
+    _ecoVerUltimo = Date.now();
     ecoChequearVersion();
+    /* ══ LOTE 43 · A — LOS DOS DISPARADORES QUE FALTABAN ═══════════════════════════════════
+       VOLVER A LA PESTAÑA es el gesto que importa: el medico deja EcoSmart abierta, trabaja en
+       otra cosa, vuelve, y ahi es cuando conviene enterarse. Y el intervalo cubre la pestaña
+       que se queda al frente horas, que es como se usa en el hospital.
+       Los dos pasan por el mismo acelerador, asi que volver a la pestaña diez veces en un minuto
+       pide `version.json` UNA vez — son treinta bytes, pero el habito de pedir sin ventana es lo
+       que despues hay que venir a sacar (ver la mordaza del sondeo de CeiboLink). */
+    try {
+      document.addEventListener('visibilitychange', function(){
+        if (document.visibilityState === 'visible') ecoVersionRechequear();
+      });
+    } catch (e) {}
+    try { setInterval(function(){ ecoVersionRechequear(); }, ECO_VER_CADA_MS); } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
@@ -197523,7 +197757,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261215-1304</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261215-1920</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

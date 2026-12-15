@@ -186903,6 +186903,515 @@ caso('TC-1201', 'Lote 40: las tres imagenes quietas del GE entran como imagenes 
   })();
 `);
 
+/* ══ LOTE 43 — LA CAUSA REAL DEL ABANICO, EL VISOR CHICO Y EL CAMBIO DE DIA ══════════════════
+   A · el abanico SI se aplica por el camino real (TC-1214, el caso que faltaba), la etiqueta
+       VIAJA al disco (TC-1215) y el guardia de version vuelve a preguntar (TC-1216).
+   B · un cineloop de la galeria abre CHICO y el grande sale al tocar Medir (TC-1217).
+   C · el cambio de dia se ve, y la navegacion entre dias sigue cruzando (TC-1218).
+   ══════════════════════════════════════════════════════════════════════════════════════════ */
+
+caso('TC-1214', 'Lote 43 (A): un cineloop 2D del GE importado POR EL CAMINO REAL --el mismo dcmImgImportar que cuelga del input de «Archivos del estudio»-- abre el visor con el abanico REARMADO: el plan puesto, el lienzo del tamanio del abanico y la etiqueta de vista reconstruida a la vista', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const L = ${JSON.stringify(GE40.loop)};
+    if (!L) return { extra: [[
+      'hace falta el cineloop del GE en ' + ${JSON.stringify(GE40.raiz)},
+      false, 'no se encontro: quedo SIN verificar con archivos del ecografo']] };
+    /* La guarda pide SOLO el importador, que existe en los DOS arboles: asi lo que falla alla es
+       una CONDICION MEDIDA y no la guarda.
+       /!\ ESTE CASO NO CAE CONTRA 7f78bbd, Y SE DECLARA: ahi el abanico YA se aplica por el
+       camino real --medido en Chrome real contra el sitio publicado--. Cae contra ad73473 (el
+       lote 41), que es el arbol que el medico tenia en su pestaña. Lo que este caso cubre es el
+       hueco de METODO: la sonda del lote 42 llamaba a _dcmImgLeer y a _dcmCrudoAFrags a mano, y
+       ninguna prueba recorria el importador de verdad. */
+    if (typeof window.dcmImgImportar !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae el importador de DICOM', false, 'falta dcmImgImportar']] };
+    const aFile = x => { const bin = atob(x.b64); const u = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new File([u], x.nombre); };
+    const alertOrig = window.alert, toastOrig = window.toast;
+    window.alert = () => {}; window.toast = () => {};
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(200);
+      showTab('imagenes');
+      await esp(200);
+      await dcmImgImportar([aFile(L)]);
+      await esp(900);
+      const D = window._cineDatos;
+      ex.push(['(A1) DENOMINADOR: el importador abrio el visor con el cineloop',
+        !!(D && D.loops && D.loops.length), 'loops=' + (D && D.loops ? D.loops.length : 0)]);
+      if (!D || !D.loops || !D.loops.length) return { extra: ex };
+      const d = D.loops[0].d;
+      ex.push(['(B1) el plan del abanico esta puesto, con su sector y su profundidad',
+        !!(d.geAba && d.geAba.w > 16 && d.geAba.h > 16 && d.geAba.gradosSector > 10 && d.geAba.profMM > 10),
+        'aba=' + JSON.stringify(d.geAba ? { w: d.geAba.w, h: d.geAba.h,
+          gr: Math.round(d.geAba.gradosSector), prof: Math.round(d.geAba.profMM) } : null)]);
+      ex.push(['(B2) y el cuadro mide lo del ABANICO y no lo del rectangulo de muestras',
+        !!(d.geAba && d.cols === d.geAba.w && d.filas === d.geAba.h && d.cols > d.geAba.ns),
+        'cols=' + d.cols + ' filas=' + d.filas + ' ns=' + (d.geAba ? d.geAba.ns : '?')]);
+      ex.push(['(B3) la etiqueta dice que la vista es RECONSTRUIDA e interpolada',
+        /reconstruida e interpolada/.test(String(d.geVista || '')), 'etq=' + d.geVista]);
+      const cv = g('cine-cv');
+      ex.push(['(B4) y el LIENZO del visor tiene el tamanio del abanico',
+        !!(cv && d.geAba && cv.width === d.geAba.w && cv.height === d.geAba.h),
+        'lienzo=' + (cv ? cv.width + 'x' + cv.height : 'no hay')]);
+      const cual = g('cine-cual');
+      ex.push(['(B5) el encabezado del visor muestra la etiqueta al lado del nombre',
+        !!(cual && String(cual.textContent || '').indexOf('reconstruida e interpolada') > -1),
+        'cual=' + (cual ? String(cual.textContent).slice(0, 90) : 'no hay')]);
+      /* (C) NO SE PROMETE ESCALA: es el punto del pedido que no se toca. */
+      ex.push(['(C1) y NO se promete escala: el cineloop viene sin regiones',
+        (d.regiones || []).length === 0, 'regiones=' + (d.regiones || []).length]);
+    } finally {
+      window.alert = alertOrig; window.toast = toastOrig;
+      try { __t.resetVisor(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1215', 'Lote 43 (A): la etiqueta del cineloop VIAJA al disco y vuelve con el: un abanico guardado y reabierto sigue diciendo que NO es la imagen original, que se recomprime y que hay que calibrar; y un registro viejo --sin la clave-- queda sin etiqueta en vez de inventar una', `
+  return (async () => {
+    const ex = [];
+    if (typeof _cineRegistro !== 'function' || typeof _cineDesdeRegistro !== 'function' ||
+        typeof _cineGeAyuda !== 'function' || typeof _dcmGeAbanicoPlan !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae el registro del cineloop y el texto del visor',
+                        false, 'falta _cineRegistro/_cineDesdeRegistro/_cineGeAyuda']] };
+    const J = new Uint8Array([255, 216, 255, 217]);
+    const flat = { w: 548, h: 192, geo: { sup: 'FlatSurface', rango: [0.0008, 0.14080000059604644],
+                   vert: [0, -0.0071460000000000004, 0, 3], ang: 1.2217304763960308 } };
+    const P = _dcmGeAbanicoPlan(flat);
+    ex.push(['(A1) DENOMINADOR: el plan del abanico sale de la geometria de prueba',
+      !!(P && P.ns === 548 && P.nl === 192), 'plan=' + JSON.stringify(P ? { ns: P.ns, nl: P.nl } : null)]);
+    if (!P) return { extra: ex };
+    const loop = { nombre: 'l.dcm', cuadros: 2,
+                   d: { frags: [J, J], cols: P.w, filas: P.h, msCuadro: 40, regiones: [],
+                        geAba: P, geVista: 'Vista de abanico reconstruida e interpolada' } };
+    const rec = _cineRegistro('11111111-2222-4333-8444-555555555555', loop, '');
+    ex.push(['(B1) el registro que va al disco LLEVA la etiqueta',
+      String(rec.geVista || '') === 'Vista de abanico reconstruida e interpolada', 'geVista=' + rec.geVista]);
+    ex.push(['(B2) y los cuatro numeros que el texto necesita, sin el plan del remapeo',
+      !!(rec.geAba && rec.geAba.ns === 548 && rec.geAba.nl === 192 &&
+         rec.geAba.gradosSector > 69 && rec.geAba.gradosSector < 71 &&
+         rec.geAba.R0 === undefined && rec.geAba.semi === undefined),
+      'geAba=' + JSON.stringify(rec.geAba)]);
+    const vuelta = _cineDesdeRegistro(rec);
+    const dv = vuelta.d;
+    ex.push(['(C1) al volver del disco la etiqueta esta', String(dv.geVista || '') === rec.geVista,
+      'geVista=' + dv.geVista]);
+    const txt = _cineGeAyuda(dv, dv.geVista);
+    ex.push(['(C2) y el texto del visor dice que NO es la imagen original',
+      /NO es la imagen original/.test(txt), 'txt=' + txt.slice(0, 90)]);
+    ex.push(['(C3) dice que se recomprime a JPEG y que para medir hay que calibrar',
+      /recomprim\\w* a JPEG/.test(txt) && /hay que calibrar/.test(txt), '']);
+    ex.push(['(C4) y nombra el sector y la profundidad que el archivo declaraba',
+      /70/.test(txt) && /140 mm/.test(txt), '']);
+    /* (D) CONTROL NEGATIVO: un registro VIEJO no trae las claves, y entonces NO hay etiqueta.
+       No se inventa ninguna: de cols/filas no se puede deducir si un cuadro es un rectangulo del
+       equipo o un abanico rearmado, y afirmarlo seria peor que callarlo. */
+    const viejo = { nombre: 'v.dcm', cuadros: 2, cols: 548, filas: 192, ms: 40, regiones: [],
+                    datos: new Uint8Array([255, 216, 255, 217, 255, 216, 255, 217]),
+                    offs: new Int32Array([0, 4]) };
+    const dViejo = _cineDesdeRegistro(viejo).d;
+    ex.push(['(D1) CONTROL: un registro de antes de este lote vuelve SIN etiqueta y sin plan',
+      !dViejo.geVista && !dViejo.geAba, 'etq=' + dViejo.geVista + ' aba=' + !!dViejo.geAba]);
+    ex.push(['(D2) CONTROL: y sus cuadros vuelven igual, que es lo que no se puede perder',
+      dViejo.frags.length === 2 && dViejo.cols === 548 && dViejo.filas === 192,
+      'frags=' + dViejo.frags.length + ' ' + dViejo.cols + 'x' + dViejo.filas]);
+    /* (E) CONTROL: un cineloop SIN abanico --un rectangulo del lote 40-- viaja con SU etiqueta */
+    const recR = _cineRegistro('11111111-2222-4333-8444-555555555555',
+      { nombre: 'r.dcm', cuadros: 2, d: { frags: [J, J], cols: 548, filas: 192, msCuadro: 40,
+        regiones: [], geAba: null, geVista: 'Vista sin forma de abanico' } }, '');
+    const dR = _cineDesdeRegistro(recR).d;
+    ex.push(['(E1) CONTROL: el rectangulo del lote 40 vuelve con SU etiqueta y sin plan',
+      String(dR.geVista || '') === 'Vista sin forma de abanico' && !dR.geAba,
+      'etq=' + dR.geVista + ' aba=' + !!dR.geAba]);
+    ex.push(['(E2) CONTROL: y su texto NO dice reconstruida',
+      !/reconstruida/.test(_cineGeAyuda(dR, dR.geVista)), '']);
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1216', 'Lote 43 (A): el guardia de version vuelve a preguntar --no una sola vez al cargar--, con una ventana que impide pedir de mas, y se calla cuando el aviso ya esta puesto', `
+  return (async () => {
+    const ex = [];
+    /* /!\ LA GUARDA PIDE SOLO ecoVersionMasNueva, QUE EXISTE EN LOS DOS ARBOLES, y la presencia
+       del rechequeo pasa a ser una CONDICION MEDIDA. Con el rechequeo en la guarda, este caso
+       caia contra 7f78bbd POR LA GUARDA --medido: «falta ecoVersionRechequear»-- y eso no prueba
+       nada: es la diferencia que esta casa exige entre «el arbol es viejo» y «la conducta es
+       otra». */
+    if (typeof ecoVersionMasNueva !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae la decision de version', false,
+                        'falta ecoVersionMasNueva']] };
+    const b = document.getElementById('eco-ver-banner');
+    ex.push(['(A0) A: el guardia tiene con que volver a preguntar, y no solo al cargar la pagina',
+      typeof ecoVersionRechequear === 'function' && typeof ECO_VER_VENTANA_MS === 'number',
+      'rechequeo=' + (typeof ecoVersionRechequear)]);
+    if (typeof ecoVersionRechequear !== 'function') return { extra: ex };
+    ex.push(['(A1) DENOMINADOR: el aviso de version existe y arranca oculto',
+      !!b && b.hidden !== false, 'hay=' + !!b + ' hidden=' + (b ? b.hidden : '?')]);
+    /* El acelerador se mide por los DOS lados SIN RED: ecoChequearVersion sale temprano fuera
+       de https, asi que lo unico observable es si el rechequeo DISPARO o no. Es el mismo corte
+       decision/red que ecoVersionMasNueva ya tenia. */
+    const guardado = window._ecoVerUltimo;
+    try {
+      _ecoVerUltimo = 0;
+      ex.push(['(B1) sin haber preguntado nunca, el rechequeo DISPARA', ecoVersionRechequear() === true, '']);
+      ex.push(['(B2) y enseguida NO vuelve a disparar: la ventana lo frena',
+        ecoVersionRechequear() === false, '']);
+      _ecoVerUltimo = Date.now() - (ECO_VER_VENTANA_MS + 1000);
+      ex.push(['(B3) pasada la ventana vuelve a disparar', ecoVersionRechequear() === true,
+        'ventana=' + ECO_VER_VENTANA_MS]);
+      ex.push(['(B4) la ventana y el intervalo son de minutos, no de segundos',
+        ECO_VER_VENTANA_MS >= 60000 && ECO_VER_CADA_MS >= ECO_VER_VENTANA_MS,
+        'ventana=' + ECO_VER_VENTANA_MS + ' cada=' + ECO_VER_CADA_MS]);
+      /* (C) CON EL AVISO PUESTO NO SE PREGUNTA MAS: no hay nada nuevo que aprender. */
+      if (b) {
+        _ecoVerUltimo = 0;
+        b.hidden = false;
+        ex.push(['(C1) con el aviso a la vista, el rechequeo NO dispara',
+          ecoVersionRechequear() === false, '']);
+        b.hidden = true;
+      }
+      /* (D) Y LA DECISION NO SE TOCO: el umbral sigue siendo «el publicado es mas nuevo». */
+      /* /!\ ECO_BUILD_MS NO ESTA EN window: es un const de nivel de script, asi que vive en el
+         ambito lexico global y se alcanza POR SU NOMBRE PELADO. Con window.ECO_BUILD_MS la
+         expresion caia en Date.now() y el control (D2) salia rojo sobre un umbral que esta bien
+         -- es la misma trampa que este archivo ya documenta para _cm3d. */
+      const _base = ECO_BUILD_MS;
+      ex.push(['(D0) DENOMINADOR: el sello en milisegundos existe y es un numero',
+        typeof _base === 'number' && isFinite(_base) && _base > 0, 'ms=' + _base]);
+      ex.push(['(D1) CONTROL: una version mas nueva por mas de un minuto SI avisa',
+        ecoVersionMasNueva({ ms: _base + 120000 }) === true, '']);
+      ex.push(['(D2) CONTROL: la misma version, o una mas vieja, NO avisa',
+        ecoVersionMasNueva({ ms: _base }) === false &&
+        ecoVersionMasNueva({ ms: 1 }) === false, '']);
+    } finally {
+      try { _ecoVerUltimo = guardado || 0; } catch (e) {}
+      try { const bb = document.getElementById('eco-ver-banner');
+            if (bb) { bb.hidden = true; bb.style.display = 'none'; } } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1217', 'Lote 43 (B): un cineloop tocado en la galeria de Imagenes guardadas abre CHICO --del tamanio del visor de una fija, con sus triangulos y su reproduccion--, el visor grande sale recien al tocar Medir, y al salir de medicion vuelve al chico en el MISMO lugar de la lista', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const vis = e => !!(e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0);
+    const anc = e => e ? Math.round(e.getBoundingClientRect().width) : 0;
+    /* La guarda pide SOLO piezas que existen en los DOS arboles. Lo que falla contra 7f78bbd son
+       (B1), (B2), (C2) y (D2), que son conducta medida. */
+    if (typeof igImgPintar !== 'function' || typeof cineAbrirGuardado !== 'function' ||
+        typeof _cineAbrir !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae la galeria y el visor de cineloop', false,
+                        'falta igImgPintar/cineAbrirGuardado']] };
+    const uuid = 'c0ffee43-0000-4000-8000-000000001217';
+    const idInf = 'TC1217-' + Date.now().toString(36);
+    const cv0 = document.createElement('canvas'); cv0.width = 160; cv0.height = 120;
+    const c2 = cv0.getContext('2d'); c2.fillStyle = '#345'; c2.fillRect(0, 0, 160, 120);
+    const url = cv0.toDataURL('image/jpeg', 0.7);
+    const bin = atob(url.slice(url.indexOf(',') + 1));
+    const J = new Uint8Array(bin.length);
+    for (let k2 = 0; k2 < bin.length; k2++) J[k2] = bin.charCodeAt(k2);
+    const NC = 4, tot = J.length * NC;
+    const datos = new Uint8Array(tot), offs = new Int32Array(NC);
+    for (let i = 0; i < NC; i++) { offs[i] = i * J.length; datos.set(J, i * J.length); }
+    let guard = null;
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(200);
+      showTab('guardados'); igVistaCambiar('img'); igElegirModo(false);
+      await esp(200);
+      guard = getInformes().slice();
+      await saveInformesChunked(guard.concat([{ id: idInf, uuid: uuid, nombre: 'TC1217', ci: '3-3',
+        fecha_estudio: '2026-12-14', fecha_guardado: '2026-12-14T10:00:00.000Z' }]));
+      await CeiboImg.agregar(uuid, [{ dataURL: url, calidad: 'media', origen: 'estudio' }]);
+      await CeiboCine.guardar({ id: 'cine_tc1217', uuid: uuid, nombre: 'l.dcm', cuadros: NC,
+        tipo: 'loop', ms: 40, cols: 160, filas: 120, regiones: [], poster: url,
+        datos: datos, offs: offs, bytes: tot, ts: new Date().toISOString() });
+      igImgInvalidar();
+      await igImgIndiceCargar();
+      igImgPintar(getInformes());
+      await esp(400);
+      document.querySelectorAll('#ig-img-lista .ig-mes-grupo').forEach(gp => {
+        gp.classList.remove('cerrado');
+        try { igImgMesesAbiertos.add(gp.dataset.mes); } catch (e) {}
+        try { igImgLlenarMes(gp); } catch (e) {}
+      });
+      await esp(300);
+      const th = Array.from(document.querySelectorAll('#ig-img-lista .ig-img-th'));
+      const celdaFija = th.filter(x => x.dataset.igUuid === uuid && !x.dataset.igCine)[0] || null;
+      const celdaLoop = th.filter(x => x.dataset.igCine === 'cine_tc1217')[0] || null;
+      ex.push(['(A1) DENOMINADOR: la fija y el cineloop del estudio estan en la galeria',
+        !!celdaFija && !!celdaLoop, 'fija=' + !!celdaFija + ' loop=' + !!celdaLoop]);
+      if (!celdaFija || !celdaLoop) return { extra: ex };
+      /* ══ (A) EL TAMANIO DE REFERENCIA: el visor chico de una FIJA ════════════════════════ */
+      celdaFija.click();
+      await esp(600);
+      const ovF = g('ig-imgv-ov');
+      const anchoFija = anc(ovF ? ovF.querySelector('.ig-img-md') : null);
+      const imgFija = anc(g('ig-imgv-img'));
+      ex.push(['(A2) DENOMINADOR: el visor de la fija abrio y es chico (menos de 600 px)',
+        !!(ovF && ovF.classList.contains('open')) && anchoFija > 0 && anchoFija < 600,
+        'ancho=' + anchoFija]);
+      try { igImgVisorCerrar(); } catch (e) {}
+      await esp(400);
+      /* ══ (B) EL CINELOOP, TOCADO EN LA GALERIA ══════════════════════════════════════════ */
+      celdaLoop.click();
+      await esp(2200);
+      const ov = g('cine-ov');
+      const abierto = !!(ov && ov.style.display !== 'none');
+      ex.push(['(B0) DENOMINADOR: el toque abrio el visor de cineloop con el contexto de la galeria',
+        abierto && typeof _cineNav !== 'undefined' && _cineNav && _cineNav.tipo === 'galeria',
+        'abierto=' + abierto + ' nav=' + (typeof _cineNav !== 'undefined' && _cineNav ? _cineNav.tipo : 'no')]);
+      if (!abierto) return { extra: ex };
+      const anchoChico = anc(g('cine-modal'));
+      ex.push(['(B1) B: abre CHICO -- la clase esta puesta y el modal no pasa de 600 px',
+        ov.classList.contains('cine-chico') && anchoChico > 0 && anchoChico < 600,
+        'clases=' + Array.from(ov.classList).join(' ') + ' ancho=' + anchoChico]);
+      const cvv = g('cine-cv');
+      /* /!\ LA CONDICION ES UNA PROPORCION Y NO UN NUMERO DE PIXELES, y eso lo enseño la
+         medicion: el alto disponible sale de 40vh, asi que en una ventana mas baja la imagen
+         mide menos y un umbral fijo en 300 px sale rojo sobre un visor que esta perfecto. Lo
+         que hay que probar es que la imagen NO QUEDA APLASTADA, y el patron honesto es la imagen
+         de una FIJA medida en LA MISMA ventana, que es lo que el pedido dice («como las imagenes
+         fijas»). Antes de este lote eran 98 px de un modal de 520, el 19 %. */
+      const anchoImg = Math.round(cvv ? cvv.getBoundingClientRect().width : 0);
+      /* El TOPE DE ALTO del nivel chico se guarda aca para (C5b). /!\ NO es el alto medido de
+         la imagen, y eso lo enseño la medicion: en la ventana del banco -756 px de ancho, asi
+         que la media de 1100 px NI SIQUIERA APLICA- el tope del chico son 70vh = 328 px y el
+         del maximizado son 66vh = 309, o sea que maximizar deja la imagen MAS BAJA y un
+         "tiene que crecer" sale rojo sobre un visor que esta perfecto. Lo que hay que probar
+         es otra cosa: que el tope del chico NO es el que manda cuando esta maximizado, y eso lo
+         dice la variable misma. /!\ SE LEE DEL OVERLAY Y NO DEL max-height DEL CANVAS: medido,
+         ese max-height computa none -el tope vive en el envoltorio, que lleva prefijo por vista-
+         y comparar dos none da iguales siempre. */
+      const topeChico = String(getComputedStyle(ov).getPropertyValue('--cine-imgh') || '').trim();
+      ex.push(['(B2) B: y la IMAGEN no queda aplastada: mide como la de una FIJA en esta misma ventana',
+        !!cvv && imgFija > 0 && anchoImg >= imgFija * 0.8 && !vis(g('cine-col')),
+        'imagen=' + anchoImg + ' fija=' + imgFija + ' modal=' + anchoChico +
+        ' col=' + vis(g('cine-col'))]);
+      const ant = g('cine-imgant'), sig = g('cine-imgsig');
+      ex.push(['(B3) B: los dos triangulos se ven, y siguen midiendo 32 px',
+        vis(ant) && vis(sig) && Math.round(ant.getBoundingClientRect().width) === 32 &&
+        Math.round(sig.getBoundingClientRect().height) === 32,
+        'ant=' + Math.round(ant ? ant.getBoundingClientRect().width : 0) +
+        ' sig=' + Math.round(sig ? sig.getBoundingClientRect().width : 0)]);
+      ex.push(['(B4) B: y la reproduccion esta a mano -- play, barra y Medir',
+        vis(g('cine-play')) && vis(g('cine-slider')) && vis(g('cine-medir')),
+        'play=' + vis(g('cine-play')) + ' barra=' + vis(g('cine-slider')) +
+        ' medir=' + vis(g('cine-medir'))]);
+      /* ══ (C) MEDIR ABRE EL GRANDE, Y SALIR VUELVE AL CHICO ══════════════════════════════ */
+      const posAntes = _cineNav ? _cineNav.i : -1;
+      const med = g('cine-medir');
+      med.click();
+      await esp(900);
+      const anchoGrande = anc(g('cine-modal'));
+      ex.push(['(C1) B: al tocar Medir se va el chico y el visor crece',
+        !ov.classList.contains('cine-chico') && anchoGrande > anchoChico + 200,
+        'ancho=' + anchoGrande + ' clases=' + Array.from(ov.classList).join(' ')]);
+      ex.push(['(C2) B: y vuelve la columna de medidas, que en chico no estaba',
+        vis(g('cine-col')), 'col=' + vis(g('cine-col'))]);
+      med.click();
+      await esp(900);
+      ex.push(['(C3) B: al salir de medicion vuelve al CHICO',
+        ov.classList.contains('cine-chico') && anc(g('cine-modal')) < 600,
+        'ancho=' + anc(g('cine-modal'))]);
+      /* (C3b) /!\ ES LA CONDICION QUE MIDE EL REENCAJE, y existe porque una mutacion
+         sobrevivio sin ella: sacarle el _vReencajar() al cambio de nivel dejaba la clase y el
+         ancho del modal perfectos -(C3) pasaba- con el LIENZO todavia del tamaño del grande,
+         o sea desbordando su propio modal. Las dos mitades son necesarias: que no desborde, y
+         que no quede aplastado. Las dos son PROPORCIONES y no pixeles. */
+      const imgVuelta = Math.round(cvv ? cvv.getBoundingClientRect().width : 0);
+      const modalVuelta = anc(g('cine-modal'));
+      ex.push(['(C3b) B: y la imagen se REENCAJA al chico -- ni desborda su modal ni queda aplastada',
+        !!cvv && imgVuelta > 0 && imgVuelta <= modalVuelta && imgFija > 0 &&
+        imgVuelta >= imgFija * 0.8,
+        'imagen=' + imgVuelta + ' modal=' + modalVuelta + ' fija=' + imgFija]);
+      /* (C3c) /!\ LA QUE DE VERDAD MIDE EL REENCAJE, y existe porque (C3b) NO alcanzo: el
+         envoltorio se encaja con FORMULAS -calc(var(--cine-imgh) * proporcion)-, asi que se
+         resuelve solo al cambiar la clase y la caja de la imagen sale bien aunque nadie
+         reencaje. Lo unico que _vReencajar escribe en PIXELES es la capa de marcas de
+         medicion, que _medPintar calza contra la caja del canvas. Sin la llamada esa capa se
+         queda con el tamanio del GRANDE, o sea las reglas del medico dibujadas corridas sobre
+         la imagen. Se lee su estilo EN LINEA y no su caja medida: volviendo del grande sin
+         nada medido la capa esta en display:none -medido: 0x0- y dos ceros comparan iguales
+         siempre. */
+      const capa = (typeof _medEl === 'function' ? _medEl('cine-med') : g('cine-med'));
+      const capaW = capa ? parseFloat(capa.style.width || '0') : -1;
+      ex.push(['(C3c) B: y la capa de marcas se recalza al chico -- no se queda del tamanio del grande',
+        capaW > 0 && imgVuelta > 0 && Math.abs(capaW - imgVuelta) <= 2,
+        'capa=' + capaW + ' imagen=' + imgVuelta]);
+      ex.push(['(C4) B: y en el MISMO lugar de la lista -- medir no mueve la navegacion',
+        !!(_cineNav && _cineNav.i === posAntes) && vis(g('cine-imgsig')),
+        'antes=' + posAntes + ' ahora=' + (_cineNav ? _cineNav.i : -1)]);
+      /* ══ (C5) Y MAXIMIZAR DESDE CHICO GANA: los tres niveles no se pisan ════════════════
+         El :not(.cine-max) de la hoja es lo que lo decide, y es explicito a proposito: con la
+         misma especificidad ganaria la ultima regla que empareja, y eso no se deja librado al
+         orden del archivo. */
+      if (typeof cineMaxToggle === 'function') {
+        cineMaxToggle();
+        await esp(700);
+        /* /!\ EL UMBRAL ES RELATIVO AL CHICO Y NO UN NUMERO: maximizado el modal mide el ANCHO
+           DE LA VENTANA, que en el banco de pruebas son 756 px y en la pantalla del medico son
+           1400. Un 900 fijo salia rojo sobre un visor maximizado de verdad. */
+        ex.push(['(C5) B: maximizar desde chico GANA -- el visor se hace grande de verdad',
+          ov.classList.contains('cine-max') && anc(g('cine-modal')) > anchoChico + 200,
+          'clases=' + Array.from(ov.classList).join(' ') + ' ancho=' + anc(g('cine-modal')) +
+          ' chico=' + anchoChico]);
+        /* (C5b) /!\ EL ANCHO SOLO NO ALCANZA, y lo enseño una mutacion que sobrevivio: si el
+           tope de alto del chico se aplicara TAMBIEN maximizado, el modal se iria a todo el
+           ancho de la ventana -(C5) pasaba- con la imagen gobernada por el tope del chico. Lo
+           que decide es el :not(.cine-max) de la hoja, y esta condicion lo mide donde se ve:
+           el tope vigente del canvas, que maximizado tiene que ser OTRO. */
+        const topeMax = String(getComputedStyle(ov).getPropertyValue('--cine-imgh') || '').trim();
+        ex.push(['(C5b) B: y maximizado el tope de alto del chico YA NO gobierna la imagen',
+          topeChico.length > 0 && topeMax.length > 0 && topeMax !== topeChico,
+          'tope=' + topeMax + ' chico=' + topeChico]);
+        cineMaxToggle();
+        await esp(700);
+        ex.push(['(C6) B: y al salir de maximizado vuelve al chico',
+          ov.classList.contains('cine-chico') && !ov.classList.contains('cine-max') &&
+          anc(g('cine-modal')) < 600, 'ancho=' + anc(g('cine-modal')) +
+          ' clases=' + Array.from(ov.classList).join(' ')]);
+      }
+      /* ══ (D) CONTROL NEGATIVO: el MISMO cineloop abierto SIN la galeria sigue como siempre ═ */
+      try { cineDescartar(); } catch (e) {}
+      await esp(500);
+      await cineAbrirGuardado('cine_tc1217');
+      await esp(1800);
+      ex.push(['(D1) DENOMINADOR: el control abrio el mismo cineloop sin contexto de lista',
+        !!(ov.style.display !== 'none') && !(typeof _cineNav !== 'undefined' && _cineNav),
+        'nav=' + (typeof _cineNav !== 'undefined' && _cineNav ? 'hay' : 'no')]);
+      ex.push(['(D2) CONTROL: sin galeria NO hay chico -- un cineloop de un estudio abre como siempre',
+        !ov.classList.contains('cine-chico') && anc(g('cine-modal')) > 600 && vis(g('cine-col')),
+        'clases=' + Array.from(ov.classList).join(' ') + ' ancho=' + anc(g('cine-modal'))]);
+    } finally {
+      try { cineDescartar(); } catch (e) {}
+      try { igImgVisorCerrar(); } catch (e) {}
+      try { await CeiboCine.borrar('cine_tc1217'); } catch (e) {}
+      try { if (guard) await saveInformesChunked(guard); } catch (e) {}
+      try { __t.resetVisor(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1218', 'Lote 43 (C): la navegacion de la galeria SIGUE cruzando de un dia al siguiente --no se traba en el ultimo de su dia-- y el cambio de dia AHORA SE VE: sale la fecha del dia nuevo, y no sale ni en la primera imagen ni moviendose dentro del mismo dia', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const vis = e => !!(e && e.style.display !== 'none' && String(e.textContent || '').length > 0);
+    if (typeof igImgPintar !== 'function' || typeof igImgVisorAbrir !== 'function' ||
+        typeof igVisorIr !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae la galeria y sus triangulos', false,
+                        'falta igImgPintar/igImgVisorAbrir/igVisorIr']] };
+    const A = 'c0ffee43-0000-4000-8000-00000000121a';
+    const Bu = 'c0ffee43-0000-4000-8000-00000000121b';
+    const cv0 = document.createElement('canvas'); cv0.width = 100; cv0.height = 80;
+    const c2 = cv0.getContext('2d'); c2.fillStyle = '#262'; c2.fillRect(0, 0, 100, 80);
+    const url = cv0.toDataURL('image/jpeg', 0.7);
+    let guard = null;
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(200);
+      showTab('guardados'); igVistaCambiar('img'); igElegirModo(false);
+      await esp(200);
+      guard = getInformes().slice();
+      await saveInformesChunked(guard.concat([
+        { id: 'TC1218a', uuid: A, nombre: 'DIA14', ci: '4-4',
+          fecha_estudio: '2026-12-14', fecha_guardado: '2026-12-14T10:00:00.000Z' },
+        { id: 'TC1218b', uuid: Bu, nombre: 'DIA15', ci: '5-5',
+          fecha_estudio: '2026-12-15', fecha_guardado: '2026-12-15T10:00:00.000Z' }]));
+      for (const u of [A, Bu]) {
+        await CeiboImg.agregar(u, [{ dataURL: url, calidad: 'media', origen: 'estudio' },
+                                   { dataURL: url, calidad: 'media', origen: 'estudio' }]);
+      }
+      igImgInvalidar();
+      await igImgIndiceCargar();
+      igImgPintar(getInformes());
+      await esp(400);
+      document.querySelectorAll('#ig-img-lista .ig-mes-grupo').forEach(gp => {
+        gp.classList.remove('cerrado');
+        try { igImgMesesAbiertos.add(gp.dataset.mes); } catch (e) {}
+        try { igImgLlenarMes(gp); } catch (e) {}
+      });
+      await esp(300);
+      const L = (typeof _igGalOrden !== 'undefined' && _igGalOrden) ? _igGalOrden : [];
+      const mios = L.map((t, i) => ({ t, i })).filter(x => x.t.uuid === A || x.t.uuid === Bu);
+      ex.push(['(A1) DENOMINADOR: las cuatro imagenes de los dos dias estan en la lista, agrupadas por estudio',
+        mios.length === 4 && mios[0].t.uuid === mios[1].t.uuid && mios[2].t.uuid === mios[3].t.uuid &&
+        mios[1].t.uuid !== mios[2].t.uuid,
+        'n=' + mios.length + ' orden=' + mios.map(x => String(x.t.uuid).slice(-4) + ':' + x.t.idx).join(',')]);
+      if (mios.length !== 4) return { extra: ex };
+      const ult = mios[1], prim = mios[0];
+      /* ══ (B) LA PRIMERA NO AVISA NADA ══════════════════════════════════════════════════ */
+      igImgVisorAbrir(prim.t.uuid, prim.t.idx, prim.t.n, false);
+      await esp(600);
+      const dia = g('ig-imgv-dia');
+      ex.push(['(B0) DENOMINADOR: el renglon del cambio de dia existe', !!dia, 'hay=' + !!dia]);
+      ex.push(['(B1) C: en la PRIMERA imagen no se avisa ningun cambio -- no hay anterior',
+        !vis(dia), 'texto=' + (dia ? String(dia.textContent || '') : '')]);
+      /* ══ (C) MOVERSE DENTRO DEL MISMO DIA TAMPOCO AVISA ════════════════════════════════ */
+      igVisorIr(1);
+      await esp(900);
+      ex.push(['(C1) DENOMINADOR: el triangulo movio a la segunda imagen del MISMO estudio',
+        (typeof _igVisorPos === 'function' ? _igVisorPos() : -1) === ult.i, 'pos=' +
+        (typeof _igVisorPos === 'function' ? _igVisorPos() : -1) + ' esperada=' + ult.i]);
+      ex.push(['(C2) C: dentro del mismo dia NO sale el aviso',
+        !vis(dia), 'texto=' + (dia ? String(dia.textContent || '') : '')]);
+      /* ══ (D) Y AL CRUZAR DE DIA: NO SE TRABA, Y LA FECHA SE VE ═════════════════════════ */
+      const sig = g('ig-imgv-sig');
+      ex.push(['(D0) DENOMINADOR: en la ultima imagen de su dia el triangulo sigue ENCENDIDO',
+        !!sig && sig.style.display !== 'none' && sig.getAttribute('aria-disabled') !== 'true',
+        'apagado=' + (sig ? sig.getAttribute('aria-disabled') : '?')]);
+      igVisorIr(1);
+      await esp(900);
+      ex.push(['(D1) C: NO se traba -- pasa al PRIMER elemento del dia siguiente',
+        (typeof _igVisorPos === 'function' ? _igVisorPos() : -1) === mios[2].i,
+        'pos=' + (typeof _igVisorPos === 'function' ? _igVisorPos() : -1) + ' esperada=' + mios[2].i]);
+      ex.push(['(D2) C: y el cambio de dia SE VE, con la fecha del dia al que se paso',
+        vis(dia) && String(dia.textContent).indexOf('14/12/2026') > -1,
+        'texto=' + (dia ? String(dia.textContent || '') : '')]);
+      /* ══ (E) HACIA ATRAS IGUAL ═════════════════════════════════════════════════════════ */
+      igVisorIr(-1);
+      await esp(900);
+      ex.push(['(E1) C: hacia atras tambien cruza, y vuelve a la ultima del dia anterior',
+        (typeof _igVisorPos === 'function' ? _igVisorPos() : -1) === ult.i,
+        'pos=' + (typeof _igVisorPos === 'function' ? _igVisorPos() : -1)]);
+      ex.push(['(E2) C: y avisa la fecha de ESE dia',
+        vis(dia) && String(dia.textContent).indexOf('15/12/2026') > -1,
+        'texto=' + (dia ? String(dia.textContent || '') : '')]);
+      /* ══ (F) CERRAR SUELTA LA FECHA: la proxima apertura no avisa un cambio que nadie hizo ═ */
+      igImgVisorCerrar();
+      await esp(400);
+      /* /!\ SE REABRE UNA DE OTRO DIA QUE LA ULTIMA VISTA, y eso lo enseño una mutacion que
+         sobrevivio: reabriendo la del MISMO dia en que quedo (E1), la fecha pegada y la fecha
+         nueva coinciden y la condicion pasa con el arreglo puesto Y sin el. Aca (E1) dejo el
+         visor en el 15/12, asi que se reabre una del 14/12: si cerrar no soltara la fecha, esta
+         apertura avisaria un cambio de dia que NADIE hizo -es la primera de una sesion nueva-. */
+      igImgVisorAbrir(mios[2].t.uuid, mios[2].t.idx, mios[2].t.n, false);
+      await esp(600);
+      ex.push(['(F1) C: cerrar SUELTA la fecha -- al reabrir, una de otro dia no avisa ningun cambio',
+        !vis(dia), 'texto=' + (dia ? String(dia.textContent || '') : '')]);
+    } finally {
+      try { igImgVisorCerrar(); } catch (e) {}
+      try { if (guard) await saveInformesChunked(guard); } catch (e) {}
+      try { __t.resetVisor(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
 
 
 try {
