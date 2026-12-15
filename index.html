@@ -362,6 +362,40 @@
   #cine-ov .cine-imgbtns-tr { top: 0; right: 0; flex-direction: column; }
   #cine-ov .cine-imgbtns-br { bottom: 0; right: 0; }
   #cine-ov .cine-imgbtns-bl { bottom: 0; left: 0; }
+  /* ══ LOTE 41 · PUNTO 5 — LOS TRIANGULOS DE ATRAS Y ADELANTE, DENTRO DE LA IMAGEN ══════════
+     A media altura y a los costados, medio transparentes, y se marcan al pasar el cursor: es el
+     pedido literal. Van DENTRO de `cine-recorte` por lo mismo que los otros tres racimos —el
+     lienzo es la COLUMNA y es mas ancho que la imagen, asi que un racimo anclado al lienzo queda
+     flotando en el negro— y el recorte tiene el tamanio de la imagen por construccion.
+     ⚠️ EL PRECIO, DECLARADO: son 44x44 px de area de BOTON a media altura de cada costado, o sea
+     3.872 px² que mientras se mide no son area de medicion. P11 ya declaro el mismo precio para
+     las cuatro esquinas; aca cae peor, porque el costado a media altura si lleva anatomia. La
+     alternativa —sacarlos afuera de la imagen— es justo lo que el pedido no quiere. Queda en
+     PENDIENTES como L41-a.
+     ⚠️ EN LOS EXTREMOS NO HAY VUELTA AL PRINCIPIO: el boton se APAGA. El apagado va en la
+     opacidad Y en `aria-disabled`, nunca solo en el color. */
+  #cine-ov .cine-imgbtns-ml { top: 50%; left: 0; transform: translateY(-50%); }
+  #cine-ov .cine-imgbtns-mr { top: 50%; right: 0; transform: translateY(-50%); }
+  #cine-ov .cine-imgb.cine-b-nav > span {
+    background: rgba(0,0,0,.40); font-size: 16px; line-height: 23px;
+  }
+  #cine-ov .cine-imgb.cine-b-nav:hover > span,
+  #cine-ov .cine-imgb.cine-b-nav:focus-visible > span { background: rgba(0,0,0,.90); }
+  #cine-ov .cine-imgb.cine-b-nav[aria-disabled="true"] { cursor: default; }
+  #cine-ov .cine-imgb.cine-b-nav[aria-disabled="true"] > span { opacity: .30; }
+  /* ══ LOTE 41 · PUNTO 6 — EL BOTON «PDF» TIENE COLOR PROPIO POR SU ESTADO ══════════════════
+     Verde con tilde cuando la imagen esta en el PDF, y el contorno punteado del acento cuando
+     no, que son los DOS MISMOS colores de la pastilla «＋ PDF» de la miniatura: el medico no
+     tiene que aprender un segundo codigo. El estado va ademas en el `title` y en el
+     `aria-pressed`, que es la regla de esta casa — un estado que vive solo en un color no lo lee
+     un lector de pantalla ni un medico con un deficit de rojo-verde. */
+  #cine-ov .cine-imgb.cine-b-pdf > span {
+    font-size: 11px; font-weight: 700; line-height: 24px;
+    background: rgba(17,24,39,.80); border-color: rgba(255,255,255,.55);
+  }
+  #cine-ov .cine-imgb.cine-b-pdf[aria-pressed="true"] > span {
+    background: var(--green); color: #06130c; border-color: var(--green);
+  }
   #cine-ov .cine-imgb {
     width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0;
     background: none; border: none; cursor: pointer;
@@ -2561,6 +2595,22 @@
   /* El VIDEO comparte la caja del visor, con `contain` y no `cover`: un clip del ecógrafo
      recortado por el borde pierde justo la escala, que es lo que se mira. */
   .ig-img-vw video{ display:block; width:100%; height:100%; object-fit:contain; background:#000; }
+  /* ══ LOTE 41 · PUNTO 5 — LOS TRIANGULOS, A MEDIA ALTURA DE CADA COSTADO ════════════════════
+     Los mismos 44 px de area tactil y el mismo circulo de 26 px que los del visor de cineloop:
+     son el mismo gesto en las dos pantallas y el medico no tiene que aprender dos cosas. El
+     apagado de los extremos va en la opacidad Y en `aria-disabled`, nunca solo en el color. */
+  .ig-img-nav{ position:absolute; top:50%; transform:translateY(-50%); width:44px; height:44px;
+    min-width:44px; min-height:44px; padding:0; background:none; border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; z-index:3;
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .ig-img-nav.ant{ left:0; }
+  .ig-img-nav.sig{ right:0; }
+  .ig-img-nav > span{ display:block; width:26px; height:26px; border-radius:50%;
+    background:rgba(0,0,0,.40); border:1px solid rgba(255,255,255,.38); color:#fff;
+    font-size:16px; line-height:24px; text-align:center; }
+  .ig-img-nav:hover > span, .ig-img-nav:focus-visible > span{ background:rgba(0,0,0,.90); }
+  .ig-img-nav[aria-disabled="true"]{ cursor:default; }
+  .ig-img-nav[aria-disabled="true"] > span{ opacity:.30; }
   /* Tamaño GRANDE: la mayor parte de la ventana y NO pantalla completa, así que el encabezado
      con el nombre del paciente y los botones quedan arriba y a la vista, que es la condición
      del pedido. A 430 px o menos el botón que lo activa no se muestra: el visor ya ocupa el
@@ -28653,6 +28703,12 @@ setTimeout(()=>{ eeBullInited.basal=true; eeRenderBull('basal'); eeImgRender(); 
         <video id="ig-imgv-vid" loop muted playsinline preload="metadata"
                style="display:none;" aria-label="Video guardado del estudio"></video>
         <div class="ig-img-msk" id="ig-imgv-msk" style="display:none;"><div class="ig-img-hdl" id="ig-imgv-hdl"></div></div>
+        <!-- LOTE 41 · PUNTO 5 — atrás y adelante, dentro de la imagen. Nacen ocultos: los
+             muestra `igVisorNavSync`, que es su dueño único, y sólo cuando hay lista. -->
+        <button type="button" class="ig-img-nav ant" id="ig-imgv-ant" style="display:none;"
+                title="Imagen anterior de la lista" aria-label="Imagen anterior de la lista"><span>&#9664;</span></button>
+        <button type="button" class="ig-img-nav sig" id="ig-imgv-sig" style="display:none;"
+                title="Imagen siguiente de la lista" aria-label="Imagen siguiente de la lista"><span>&#9654;</span></button>
       </div>
       <!-- Controles del video. Sólo se muestran con un video abierto. El estado va en el TEXTO
            del botón y en `aria-pressed`, nunca sólo en el color. -->
@@ -28675,8 +28731,22 @@ setTimeout(()=>{ eeBullInited.basal=true; eeRenderBull('basal'); eeImgRender(); 
              en ningún estudio» y ahí terminaba: no había forma de mandarla a ninguna parte. -->
         <button type="button" class="btn btn-ghost" id="ig-imgv-adj" style="min-height:44px;"
                 title="Copiar esta imagen a un estudio">📎 Adjuntar a…</button>
+        <!-- LOTE 41 · PUNTO 1 — para una imagen SIN ESTUDIO, «Ir al estudio» se reemplaza por
+             esto. Y es EL MISMO que ya existe en la bandeja: llama a `clnkbAsignarPreguntar`,
+             el dueño que el renglón de 🗂 Sin estudio usa, así que no hay un segundo camino de
+             asignación que pueda divergir. Los dos botones nunca se ven a la vez: lo decide
+             `igImgVisorExtender`. -->
+        <button type="button" class="btn btn-ghost" id="ig-imgv-asig" style="min-height:44px;display:none;"
+                title="Asignar este envío a un estudio guardado o al abierto">📎 Asignar a un estudio</button>
       </div>
       <p id="ig-imgv-pie" style="font-size:11px;color:var(--text2);line-height:1.5;margin:7px 0 0;"></p>
+      <!-- LOTE 41 · PUNTO 1 — el cartel azul de «esto no corresponde a un estudio». Nace oculto
+           y sólo lo muestra el camino de «Ir al estudio» sobre una imagen sin estudio: es el
+           respaldo por si ese botón se alcanza igual —por teclado, por un repintado a medias o
+           por una puerta futura—. Dice QUÉ pasó y QUÉ se puede hacer en su lugar. -->
+      <div id="ig-imgv-az" style="display:none;margin:7px 0 0;padding:8px 10px;border-radius:8px;
+           border:1px solid var(--accent, #2f6fe0);background:rgba(47,111,224,.12);
+           font-size:11px;line-height:1.5;"></div>
     </div>
   </div>
 
@@ -130452,6 +130522,7 @@ window.igSelRes = igSelRes;
 function igImgInvalidar() {
   _igImgIndice = null;
   _igLoopIndice = null;
+  _igBandIndice = null;
   _igImgCargando = null;
   _igImgBlobs.clear();
 }
@@ -130464,21 +130535,46 @@ window.igImgInvalidar = igImgInvalidar;
    cineloop. */
 let _igLoopIndice = null;
 
+/* ══ LOTE 41 · PUNTO 1 — EL INDICE DE «SIN ESTUDIO» VIAJA CON LOS OTROS DOS ══════════════════
+   Por el mismo motivo que el de cineloops: la grilla se pinta cuando el indice esta, y con tres
+   cargas independientes un repintado podria dibujarse con las imagenes de una lectura y la
+   bandeja de otra. `clnkbListar` ya devuelve SOLO metadata y miniaturas —los megas de los
+   cineloops se descartan en el cursor—, asi que pintar esto no materializa un solo cuadro. */
+let _igBandIndice = null;
+
+/* ══ LOTE 41 · PUNTO 5 — LA LISTA PLANA DE LA GALERIA, EN EL ORDEN EN QUE SE PINTA ══════════
+   Es «la lista tal como está filtrada» que los triángulos del visor de Guardados recorren. La
+   escribe `igImgPintar` —su dueño único— en el mismo recorrido con que arma los grupos de mes,
+   así que no puede discrepar con lo que hay en pantalla.
+   ⚠️ NO LLEVA LOS CINELOOPS, y es una decisión declarada: este visor no los muestra —los abre
+   `cineAbrirGuardado`, que es OTRO visor—, así que un triángulo que cayera en uno sacaría al
+   médico de la pantalla en la que está navegando, sin forma de volver a la lista. Y es la
+   lectura que la propia app sostiene: su pie los cuenta aparte («N imágenes y K cineloops»), o
+   sea que «la imagen siguiente» no los nombra. Queda en PENDIENTES como L41-d. */
+let _igGalOrden = [];
+
 function igImgIndiceCargar() {
   if (_igImgCargando) return _igImgCargando;
   if (typeof CeiboImg === 'undefined' || !CeiboImg.indice) {
     _igImgIndice = [];
     _igLoopIndice = [];
+    _igBandIndice = [];
     return Promise.resolve([]);
   }
   const pL = (typeof CeiboCine !== 'undefined' && CeiboCine.indice)
     ? CeiboCine.indice().catch(() => []) : Promise.resolve([]);
-  _igImgCargando = Promise.all([CeiboImg.indice(), pL]).then(([r, rl]) => {
+  /* LOTE 41 · PUNTO 1 — la bandeja, en la MISMA lectura. Falla devolviendo lista vacia: sin
+     «Sin estudio» la galeria es exactamente la de antes de este lote. */
+  const pB = (typeof clnkbListar === 'function')
+    ? clnkbListar().catch(() => []) : Promise.resolve([]);
+  _igImgCargando = Promise.all([CeiboImg.indice(), pL, pB]).then(([r, rl, rb]) => {
     _igImgIndice = Array.isArray(r) ? r : [];
     _igLoopIndice = Array.isArray(rl) ? rl : [];
+    _igBandIndice = Array.isArray(rb) ? rb : [];
     _igImgCargando = null;
     return _igImgIndice;
-  }).catch(() => { _igImgIndice = []; _igLoopIndice = []; _igImgCargando = null; return []; });
+  }).catch(() => { _igImgIndice = []; _igLoopIndice = []; _igBandIndice = [];
+                   _igImgCargando = null; return []; });
   return _igImgCargando;
 }
 
@@ -130507,6 +130603,49 @@ function igImgBlobs(uuid) {
     _igImgBlobs.set(uuid, imgs);
     return imgs;
   }).catch(() => null);
+}
+
+/* ══ LOTE 41 · PUNTO 1 — DE DONDE SALIO UNA IMAGEN SIN ESTUDIO, EN PALABRAS ═════════════════
+   ⚠️ SOLO DICE LO QUE LA APP SABE, que es el pedido literal. Medido sobre el archivo: `origen`
+   toma EXACTAMENTE dos valores —`'pendrive'`, que pone `dstDesdePendrive`, y `'ceibolink'`, que
+   pone `clnkRevisarImagenes`— mas el vacio de un registro guardado antes de que ese campo
+   existiera. «Desde una carpeta» NO tiene valor propio: el mismo `<input>` del pendrive acepta
+   una carpeta y se guarda como `'pendrive'`, asi que decir «desde una carpeta» seria afirmar un
+   origen que el registro no distingue.
+   Sin origen conocido devuelve cadena vacia y la franja dice solo «Sin estudio». */
+function igBandOrigenTxt(origen) {
+  var o = String(origen || '');
+  if (o === 'pendrive')  return 'agregada desde el pendrive';
+  if (o === 'ceibolink') return 'agregada desde el ecógrafo';
+  return '';
+}
+window.igBandOrigenTxt = igBandOrigenTxt;
+
+/* Las celdas de «Sin estudio» de UN envio, con la forma que la grilla de la galeria consume.
+   ⚠️ `idx: -2` Y NO `-1`: el `-1` ya significa «cineloop de un estudio» en esta misma grilla, y
+   dos cosas distintas con el mismo numero es como una de las dos termina abriendo a la otra. */
+function _igBandItems(x) {
+  var out = [];
+  if (!x || !x.id) return out;
+  var fe = String(x.recibida || x.ts || '');
+  var fTxt = /^\d{4}-\d{2}-\d{2}/.test(fe) ? fe.slice(0, 10).split('-').reverse().join('/') : '—';
+  var eq = String(x.equipo || '');
+  var k;
+  for (k = 0; k < (x.n || 0); k++) {
+    out.push({ uuid: '', idx: -2, n: 0, band: String(x.id), bandK: k, bandClase: 'img',
+               thumb: String((x.thumbs || [])[k] || ''), origen: String(x.origen || ''),
+               equipo: eq, nombre: 'Sin estudio', fecha: fTxt, mes: fe,
+               video: false, esquema: false, star: false, nota: '', loop: false,
+               cuadros: 0, bytes: 0 });
+  }
+  for (k = 0; k < (x.nLoops || 0); k++) {
+    out.push({ uuid: '', idx: -2, n: 0, band: String(x.id), bandK: k, bandClase: 'loop',
+               thumb: String((x.posters || [])[k] || ''), origen: String(x.origen || ''),
+               equipo: eq, nombre: 'Sin estudio', fecha: fTxt, mes: fe,
+               video: true, esquema: false, star: false, nota: '', loop: true,
+               cuadros: ((x.cuadros || [])[k] || 0), bytes: ((x.bytesPorLoop || [])[k] || 0) });
+  }
+  return out;
 }
 
 function igImgPasaTipo(meta) {
@@ -130594,6 +130733,58 @@ function igImgLlenarMes(grupo) {
     b.dataset.igIdx  = String(it.idx);
     b.dataset.igN    = String(it.n);
     const quien = it.nombre + ' · ' + it.fecha;
+    /* ══ LOTE 41 · PUNTO 1 — LA CELDA DE UNA IMAGEN «SIN ESTUDIO» ════════════════════════════
+       Va ANTES de la rama del cineloop a proposito: un cineloop de la bandeja tiene `loop:true`
+       igual que el de un estudio, y con la otra rama arriba se pintaria como si tuviera uno.
+       ⚠️ SE DIBUJA DE SU MINIATURA, QUE YA VINO EN EL INDICE: ni un byte de cineloop ni un
+       `dataURL` de calidad media se materializa para pintar esto. Es la misma regla por la que
+       existen `CeiboImg.indice` y los `thumb` de `clnkbListar`.
+       ⚠️ NO LLEVA ESTRELLA NI ENTRA A «Elegir» NI AL MAZO DEL PPT, y no es un olvido: la
+       estrella se guarda por SLOT (`CeiboImg.marcar(uuid, idx, …)`) y esto no tiene slot; y las
+       tres acciones de «Elegir» —eliminar, copiar a un estudio, exportar— y el mazo del PPT
+       leen `CeiboImg` por `uuid`, que acá es vacío. El motivo se dice al tocarla, no se calla.
+       ⚠️ Y LA MARCA «sin estudio» VA EN LA FRANJA, no en el `title`: es lo que el pedido pide
+       ver sin pasar el cursor. Por `textContent`, como todo lo de esta grilla. */
+    if (it.band) {
+      b.dataset.igBand = String(it.band);
+      b.dataset.igBandK = String(it.bandK);
+      b.dataset.igBandClase = String(it.bandClase || 'img');
+      const org = (typeof igBandOrigenTxt === 'function') ? igBandOrigenTxt(it.origen) : '';
+      const quePasa = it.loop
+        ? ('Cineloop sin estudio · ' + (it.cuadros || 0) + ' cuadros' +
+           (it.bytes ? ' · ' + dstMB(it.bytes) : ''))
+        : 'Imagen sin estudio';
+      b.title = quePasa + ' · ' + it.fecha + (org ? ' · ' + org : '') +
+                (it.equipo ? ' · ' + it.equipo : '') +
+                ' · No pertenece a ningún paciente y no sale en ningún informe ni PDF.';
+      b.setAttribute('aria-label', 'Abrir la ' + (it.loop ? 'cineloop' : 'imagen') +
+                     ' sin estudio del ' + it.fecha);
+      if (it.thumb) b.dataset.igPoster = String(it.thumb);
+      else b.classList.add('vacia');
+      const etb = document.createElement('span');
+      etb.className = 'ig-img-n';
+      etb.textContent = it.loop ? '🎞' : '🗂';
+      b.appendChild(etb);
+      const pieb = document.createElement('span');
+      pieb.className = 'ig-img-pie';
+      const izqb = document.createElement('span');
+      const derb = document.createElement('span');
+      if (it.loop) {
+        const vbb = document.createElement('span');
+        vbb.className = 'ig-img-vb';
+        vbb.textContent = '▶';
+        izqb.appendChild(vbb);
+      }
+      const mkb = document.createElement('span');
+      mkb.className = 'ig-img-eq';
+      mkb.textContent = 'sin estudio';
+      derb.appendChild(mkb);
+      pieb.appendChild(izqb); pieb.appendChild(derb);
+      b.appendChild(pieb);
+      grid.appendChild(b);
+      if (io) io.observe(b); else igImgPintarMiniatura(b);
+      return;
+    }
     /* ⚠️ UN CINELOOP SE PINTA DE SU `poster` Y NO PASA POR `igImgBlobs` (ECO-CONECTOR-4): esa
        función lee los `dataURL` de un ESTUDIO, y un cineloop no es un slot de ese estudio. El
        poster ya vino en el índice, así que la miniatura se dibuja sin leer un solo cuadro —que
@@ -130830,6 +131021,11 @@ function igImgPintar(estudios) {
 
   const vis = (Array.isArray(estudios) ? estudios : []).slice().sort(igCmpFecha);
   const grupos = new Map();
+  /* LOTE 41 · PUNTO 1 — la CLAVE DE ORDEN de cada mes («2026-12»), que el rotulo no tiene:
+     «Diciembre 2026» no ordena como texto. Hace falta porque las imagenes sin estudio se empujan
+     DESPUES del recorrido de los estudios, y un mes que solo ellas tengan quedaria al final del
+     Map en vez de en su lugar cronologico — «mezcladas con las demas por mes» no se cumpliria. */
+  const mesOrden = new Map();
   let mostradas = 0;
   /* ⚠️ LOS CINELOOPS SE CUENTAN APARTE Y NO SUMAN A `totalImgs` NI A `mostradas`, y es una
      decisión: `n` es el número que identifica a UNA imagen en el visor y en el PPT, y correrlo
@@ -130839,6 +131035,7 @@ function igImgPintar(estudios) {
     const r = porUuid.get(inf && inf.uuid);
     const ls = loopsPorUuid.get(inf && inf.uuid) || [];
     const kMes = igMesLbl(inf && inf.fecha_estudio);
+    if (!mesOrden.has(kMes)) mesOrden.set(kMes, String((inf && inf.fecha_estudio) || '').slice(0, 7));
     /* Los cineloops van DESPUÉS de las imágenes de su propio estudio, así que se empujan al
        terminar sus slots — y también cuando el estudio no tiene ninguna imagen fija, que es el
        caso que hace falta nombrar: un estudio puede tener sólo un cineloop. */
@@ -130870,11 +131067,65 @@ function igImgPintar(estudios) {
     _empujarLoops();
   });
 
+  /* ══ LOTE 41 · PUNTO 1 — LAS IMAGENES «SIN ESTUDIO», MEZCLADAS POR MES ════════════════════
+     Entran en el grupo del mes en que LLEGARON, que es la unica fecha que tienen: no pertenecen
+     a ningun estudio ni a ningun paciente, asi que no hay fecha de estudio de la cual colgarlas.
+     ⚠️ NO LAS FILTRA NINGUN FILTRO DE ESTUDIO, y es por construccion: el buscador, las dos
+     fechas, el antecedente y los siete avanzados filtran ESTUDIOS, y estas no son de ninguno.
+     Lo que si las filtra es el tipo —la columna «Mostrar»—, igual que a todo lo demas.
+     ⚠️ Y NO SUMAN A `mostradas` NI A `totalImgs`: `n` es el numero que identifica a UNA imagen
+     guardada en el visor y en el PPT, y correrlo cambiaria el numero de todas las del medico. Es
+     el mismo motivo por el que los cineloops se cuentan aparte desde ECO-CONECTOR-4. El pie dice
+     las tres cosas. */
+  let mostradasBand = 0;
+  (Array.isArray(_igBandIndice) ? _igBandIndice : []).forEach(x => {
+    const its = _igBandItems(x);
+    if (!its.length) return;
+    const kb = igMesLbl(String(x.recibida || x.ts || ''));
+    if (!mesOrden.has(kb)) mesOrden.set(kb, String(x.recibida || x.ts || '').slice(0, 7));
+    its.forEach(it => {
+      /* Una fija pasa «Todas» e «Imagenes»; un cineloop pasa «Todas» y «Videos». La estrella
+         queda afuera de las dos, por lo mismo que la de un cineloop: se guarda por SLOT con
+         `CeiboImg.marcar(uuid, idx, …)` y esto no tiene slot donde escribirla. */
+      if (it.loop ? !igLoopPasaTipo() : !igImgPasaTipo({ video: false, star: false })) return;
+      if (!grupos.has(kb)) grupos.set(kb, []);
+      grupos.get(kb).push(it);
+      mostradasBand++;
+    });
+  });
+
+  /* Y los meses se reordenan por su clave, de la mas nueva a la mas vieja, con «Sin fecha» al
+     final. Sin esto, un mes que solo tengan las imagenes sin estudio aparece despues de todos
+     los demas por el orden de insercion del Map. */
+  if (mostradasBand) {
+    const ks = Array.from(grupos.keys()).sort((a, b) => {
+      const va = mesOrden.get(a) || '', vb = mesOrden.get(b) || '';
+      if (!va && !vb) return 0;
+      if (!va) return 1;
+      if (!vb) return -1;
+      return va < vb ? 1 : (va > vb ? -1 : 0);
+    });
+    const orden = new Map();
+    ks.forEach(k2 => orden.set(k2, grupos.get(k2)));
+    grupos.clear();
+    orden.forEach((v2, k2) => grupos.set(k2, v2));
+  }
+
+  /* LOTE 41 · PUNTO 5 — y la lista plana, en el mismo orden en que se va a pintar. */
+  _igGalOrden = [];
+  grupos.forEach(items => {
+    items.forEach(it => {
+      if (it.loop) return;
+      _igGalOrden.push({ uuid: it.uuid || '', idx: it.idx, n: it.n || 0,
+                         band: it.band || '', bandK: it.bandK | 0 });
+    });
+  });
+
   cont.textContent = '';
   /* ⚠️ EL CARTEL DE «no hay imágenes» NO PUEDE SALIR SOBRE UNA GALERÍA QUE SÍ TIENE CINELOOPS:
      un estudio puede tener un cineloop y ninguna imagen fija, y sin esto el médico vería «No
      hay imágenes guardadas» con sus cineloops ahí mismo, sin pintar. */
-  if (!totalImgs && !mostradosLoops) {
+  if (!totalImgs && !mostradosLoops && !mostradasBand) {
     const v = document.createElement('div');
     v.className = 'ig-img-vac';
     /* Se dice POR QUÉ puede no haber ninguna: el toggle «Guardar imágenes con los estudios»
@@ -130936,7 +131187,9 @@ function igImgPintar(estudios) {
   pie.style.cssText = 'font-size:.78rem;color:var(--text2);margin:6px 0 2px;';
   pie.id = 'ig-img-contador';
   pie.textContent = 'Mostrando ' + mostradas + ' de ' + totalImgs + ' ' + (totalImgs === 1 ? 'imagen' : 'imágenes') +
-    (mostradosLoops ? ' y ' + mostradosLoops + ' cineloop' + (mostradosLoops === 1 ? '' : 's') : '');
+    (mostradosLoops ? ' y ' + mostradosLoops + ' cineloop' + (mostradosLoops === 1 ? '' : 's') : '') +
+    /* LOTE 41 · PUNTO 1 — y lo de «Sin estudio», contado aparte y nombrado. */
+    (mostradasBand ? ' · ' + mostradasBand + ' sin estudio' : '');
   cont.appendChild(pie);
   /* Los meses que el médico tenía abiertos se llenan ahora; el resto, al abrirlos. */
   cont.querySelectorAll('.ig-mes-grupo:not(.cerrado)').forEach(g => igImgLlenarMes(g));
@@ -131195,6 +131448,37 @@ function igImgStarClic(boton) {
 function igImgThClic(th) {
   const uuid = th.dataset.igUuid, idx = parseInt(th.dataset.igIdx, 10);
   const n = parseInt(th.dataset.igN, 10);
+  /* ══ LOTE 41 · PUNTO 1 — UNA CELDA «SIN ESTUDIO» SE RUTEA PRIMERO ════════════════════════
+     Va arriba de todo, antes del modo elegir y antes de la rama del cineloop: no pertenece a
+     ningún estudio, así que ninguno de los dos modos puede hacer nada con ella y la rama del
+     cineloop la abriría como si fuera de un estudio.
+     ⚠️ EN LOS DOS MODOS SE DICE POR QUE NO, y no se la marca en silencio: las tres acciones de
+     «Elegir» y el mazo del PPT leen `CeiboImg` por `uuid`, que acá es vacío. Un toque que no
+     hace nada y no explica nada es lo que el médico reportó del cineloop sin estrella. */
+  const bId = th.dataset.igBand || '';
+  if (bId) {
+    const bK = parseInt(th.dataset.igBandK, 10) || 0;
+    const bCl = th.dataset.igBandClase === 'loop' ? 'loop' : 'img';
+    if (_igElegir) {
+      igSelRes('Las imágenes sin estudio no entran en «Elegir»: no pertenecen a ningún estudio. ' +
+               'Se asignan a uno desde 🗂 Sin estudio o desde el propio visor.');
+      return;
+    }
+    if (_igImgPpt) {
+      igImgRes('Una imagen sin estudio no entra al mazo del PPT: ese mazo se arma con las ' +
+               'imágenes de los estudios guardados.');
+      return;
+    }
+    /* Un cineloop va al visor que YA existe —`clnkbVer` lo reconstruye y abre `_cineAbrir`— y
+       una fija al visor de esta pantalla, que es lo que el pedido pide: «se abren en el mismo
+       visor». No hay un tercer lector. */
+    if (bCl === 'loop') {
+      if (typeof clnkbVer === 'function') clnkbVer(bId, 'loop', bK);
+      return;
+    }
+    igImgVisorAbrirBandeja(bId, bK);
+    return;
+  }
   /* ⚠️ EL MODO ELEGIR SE MIRA PRIMERO, ANTES DE LA RAMA DEL CINELOOP: en este modo un cineloop SÍ
      se puede elegir —se elimina, se copia y se exporta igual que una fija—, al contrario del modo
      PPT, que lo rechaza con su motivo. Con la rama del cineloop arriba, tocar uno abriría su
@@ -131309,6 +131593,8 @@ function igSelSidePintar(cont) {
     ay.textContent = 'Al prenderlo, cada toque sobre una miniatura la marca. Después podés ' +
                      'eliminarlas, copiarlas a otro estudio o exportarlas.';
     cont.appendChild(ay);
+    /* LOTE 41 · PUNTO 4 — «Datos» también con el modo elegir apagado. */
+    _igDatosSidePintar(cont);
     return;
   }
   /* Los dos de lote, ARRIBA del contador: son lo primero que se busca con veintidos miniaturas
@@ -131363,30 +131649,72 @@ function igSelSidePintar(cont) {
   /* El aviso vuelve a su lugar: la columna se reconstruye entera en cada pintado. */
   if (_igSelHint) { res.textContent = _igSelHint; res.style.display = ''; }
   cont.appendChild(res);
-  /* ══ «DATOS»: Importar y Exportar, lo que Informes guardados ya tenía (decisión 8) ═══════
-     ⚠️ VAN EN ESTA COLUMNA Y NO EN LA FILA DEL CONTADOR, donde están los de Informes guardados:
-     esa fila —`#ig-io-acciones`— se ESCONDE al entrar a esta vista, medido en `igImgSync`, y es
-     por eso que la galería no los tenía. Ponerlos ahí obligaría a mostrarla con sus dos
-     desplegables, que hablan de estudios y no de imágenes. Esta columna es la de esta pantalla.
-     ⚠️ Y «Importar» NO ESCRIBE UNA TERCERA COPIA DE LA PREGUNTA DE DESTINO: llama a
-     `mediosPick(true)`, exactamente lo mismo que la opción del menú de Guardados, así que la
-     pregunta —al estudio actual, a uno guardado, a «Sin estudio», Cancelar— es LA MISMA función y
-     no puede divergir. Es la decisión 8 al pie de la letra. */
+  _igDatosSidePintar(cont);
+}
+window.igSelSidePintar = igSelSidePintar;
+
+/* ══ «DATOS»: Importar y Exportar, lo que Informes guardados ya tenía (decisión 8) ═══════════
+   ⚠️ VAN EN ESTA COLUMNA Y NO EN LA FILA DEL CONTADOR, donde están los de Informes guardados:
+   esa fila —`#ig-io-acciones`— se ESCONDE al entrar a esta vista, medido en `igImgSync`, y es
+   por eso que la galería no los tenía. Ponerlos ahí obligaría a mostrarla con sus dos
+   desplegables, que hablan de estudios y no de imágenes. Esta columna es la de esta pantalla.
+   ⚠️ Y «Importar» NO ESCRIBE UNA TERCERA COPIA DE LA PREGUNTA DE DESTINO: llama a
+   `mediosPick(true)`, exactamente lo mismo que la opción del menú de Guardados, así que la
+   pregunta —al estudio actual, a uno guardado, a «Sin estudio», Cancelar— es LA MISMA función y
+   no puede divergir. Es la decisión 8 al pie de la letra.
+
+   ══ LOTE 41 · PUNTO 4 — SE PINTA SIEMPRE, CON «Elegir imágenes» PRENDIDO O APAGADO ══════════
+   ⚠️ ESTE BLOQUE VIVIA DENTRO DE `igSelSidePintar`, DESPUES DE SU SALIDA TEMPRANA: con el modo
+   elegir apagado esa funcion hacia `return` y los dos botones NO SE DIBUJABAN. O sea que para
+   importar un pendrive el medico tenia que prender un modo que no tiene nada que ver con
+   importar. Sale a su propia funcion y la llaman las DOS salidas: con el bloque copiado en cada
+   rama, el dia que cambie un rotulo se queda viejo en una.
+   ⚠️ «Importar» SIEMPRE ACTIVO; «Exportar» SIEMPRE VISIBLE y activo solo con imagenes elegidas,
+   que es el pedido literal. El apagado va con `aria-disabled` y NO con `disabled`, por la misma
+   razon que `_anahiBoton`: un boton deshabilitado no emite click, y entonces el unico control
+   que puede EXPLICAR por que esta bloqueado no haria nada al tocarlo. */
+function _igDatosSidePintar(cont) {
+  if (!cont) return null;
   const h2 = document.createElement('h4');
   h2.textContent = 'Datos';
   cont.appendChild(h2);
   _igSelBtn(cont, '📥 Importar imágenes y videos',
             'Desde un pendrive o una carpeta. Pregunta a dónde van.',
             () => { if (typeof mediosPick === 'function') mediosPick(true); });
-  _igSelBtn(cont, '📤 Exportar las elegidas',
-            'Genera un archivo con sólo lo que elegiste arriba',
-            () => igSelExportar());
+  let hay = 0;
+  try { hay = (igSelCuenta() || {}).total || 0; } catch (e) { hay = 0; }
+  /* ⚠️ LA AYUDA CORTA TIENE UN SOLO DUEÑO, y lo leen las TRES superficies: el globo del botón, el
+     renglón que queda debajo y el aviso del toque. Con el texto escrito tres veces, el día que
+     cambie una de las tres queda diciendo otra cosa sobre la misma regla. */
+  const AY_EXP = 'Para exportar, prendé «Elegir imágenes» arriba y tocá las que querés llevarte.';
+  const be = _igSelBtn(cont, '📤 Exportar las elegidas',
+            hay ? 'Genera un archivo con sólo lo que elegiste arriba' : AY_EXP,
+            () => {
+              if (hay) { igSelExportar(); return; }
+              /* ⚠️ EL AVISO VA POR `toast` Y NO SOLO POR `igSelRes`, y lo destapó TC-1206 (B3):
+                 `#ig-sel-res` lo pinta `igSelSidePintar` DENTRO de su rama del modo elegir, así
+                 que con el modo apagado —que es justo cuando este botón está apagado— ese nodo
+                 NO EXISTE y el mensaje no tenía dónde salir: el médico tocaba el único control
+                 que podía explicarle el bloqueo y no pasaba nada. Se escribe en los dos: el
+                 renglón cuando está, y el toast siempre. */
+              try { igSelRes(AY_EXP); } catch (e) {}
+              if (typeof toast === 'function') toast('ℹ ' + AY_EXP);
+            });
+  if (be && !hay) { be.setAttribute('aria-disabled', 'true'); be.style.opacity = '.62'; }
+  if (!hay) {
+    const ay3 = document.createElement('div');
+    ay3.id = 'ig-datos-ayuda-exp';
+    ay3.style.cssText = 'font-size:10px;line-height:1.45;margin:-2px 0 8px;color:var(--text2);';
+    ay3.textContent = AY_EXP;
+    cont.appendChild(ay3);
+  }
   /* MEDIR-2 punto 8(b): va PEGADO a Exportar, que es el gesto con el que se confunde —los dos
      sacan imagenes de acá— y por eso tiene que verse bloqueado en el mismo lugar. La clase
      `anahi-btn` es la que lo engancha al unico oyente delegado del documento. */
   _anahiBoton(cont);
+  return cont;
 }
-window.igSelSidePintar = igSelSidePintar;
+window._igDatosSidePintar = _igDatosSidePintar;
 
 /* Los `dataURL` de lo elegido de UN estudio, por índice. Sale de `igImgBlobs`, que es el mismo
    lector que usa el visor, con su caché: no hay una segunda lectura del almacén. */
@@ -131910,8 +132238,38 @@ function igImgVisorCablear() {
   });
   const adj = document.getElementById('ig-imgv-adj');
   if (adj) adj.addEventListener('click', () => igVisorAdjuntar());
+  const asig = document.getElementById('ig-imgv-asig');
+  if (asig) asig.addEventListener('click', () => {
+    /* LOTE 41 · PUNTO 1 — el MISMO dueño que el renglón de la bandeja. El visor se cierra antes:
+       `clnkbAsignarPreguntar` abre su propio cartel y los dos superpuestos competirían. */
+    if (!_igVisor || !_igVisor.band) return;
+    const id = _igVisor.band;
+    igImgVisorCerrar();
+    if (typeof clnkbAsignarPreguntar === 'function') clnkbAsignarPreguntar(id);
+  });
+  /* LOTE 41 · PUNTO 5 — los dos triángulos. Los dos pasan por `igVisorIr`, su dueño único. */
+  const bAnt = document.getElementById('ig-imgv-ant');
+  if (bAnt) bAnt.addEventListener('click', () => igVisorIr(-1));
+  const bSig = document.getElementById('ig-imgv-sig');
+  if (bSig) bSig.addEventListener('click', () => igVisorIr(1));
   const ir = document.getElementById('ig-imgv-ir');
   if (ir) ir.addEventListener('click', () => {
+    /* ══ LOTE 41 · PUNTO 1 — SI SE LLEGA IGUAL ACA CON UNA IMAGEN SIN ESTUDIO, SE DICE ═══════
+       El botón está escondido en ese modo (`igImgVisorExtender`), así que este camino es el
+       respaldo: por teclado, por un repintado a medias o por una puerta futura. Antes de este
+       lote la línea de abajo salía por `_igVisor.id == null` y no pasaba NADA — el médico
+       apretaba y el visor se quedaba quieto, sin una palabra. */
+    if (_igVisor && _igVisor.band) {
+      const az = document.getElementById('ig-imgv-az');
+      if (az) {
+        az.textContent = 'Esta imagen no corresponde a ningún estudio: llegó sin paciente y vive ' +
+          'en «Sin estudio». Para mandarla a uno, tocá «📎 Asignar a un estudio».';
+        az.style.display = '';
+      } else if (typeof toast === 'function') {
+        toast('ℹ Esta imagen no corresponde a ningún estudio');
+      }
+      return;
+    }
     if (!_igVisor || _igVisor.id == null) return;
     /* ⚠️ EL ID SE COPIA ANTES DE CERRAR, Y ERA **EL** DEFECTO DE «Ir al estudio».
        `igImgVisorCerrar` pone `_igVisor` en null, asi que la linea de abajo leia `null.id` y
@@ -131989,7 +132347,10 @@ function igImgVisorCablear() {
    protege. Se pregunta acá y se limpia por `neContinuarSinGuardar`, que es el embudo de los dos
    caminos de ese modal. */
 function igVisorAdjuntar() {
-  if (!_igVisor) return false;
+  /* LOTE 41 · PUNTO 1 — una imagen sin estudio no entra por acá: esta función arma una entrada
+     `{uuid, idx}` para `igSelAlAbierto`, que lee `CeiboImg` por uuid. Su botón está escondido en
+     ese modo; esto es la guarda. */
+  if (!_igVisor || _igVisor.band) return false;
   const meta = igImgMeta(_igVisor.uuid, _igVisor.idx) || {};
   const uno = [{ uuid: _igVisor.uuid, idx: _igVisor.idx, cineId: '', n: _igVisor.n || 0,
                  video: !!meta.video, esquema: !!meta.esquema, nombre: '' }];
@@ -132058,6 +132419,14 @@ function igImgVisorCerrar() {
   /* El tamaño vuelve al normal. No se recuerda a propósito: el visor se abre desde una grilla
      de miniaturas y cada imagen empieza en el mismo estado, que es lo predecible. */
   igImgVisorGrande(false);
+  /* LOTE 41 · PUNTO 1 — y el cartel azul de «esto no corresponde a un estudio» se va con él: es
+     la respuesta a UN gesto, no un estado de la imagen. */
+  { const _az = document.getElementById('ig-imgv-az'); if (_az) { _az.textContent = ''; _az.style.display = 'none'; } }
+  /* LOTE 41 · PUNTO 5 — y los dos triángulos, que dependen de que haya una imagen abierta. */
+  ['ig-imgv-ant', 'ig-imgv-sig'].forEach(function (id) {
+    const e = document.getElementById(id);
+    if (e) e.style.display = 'none';
+  });
   const eraTapa = !!(_igVisor && _igVisor.tapa);
   _igVisor = null;
   /* Volver de tapar repinta la columna: el botón de esa fila pasa a decir «Editar tapa» y
@@ -132121,9 +132490,138 @@ function igImgVisorAbrir(uuid, idx, numero, modoTapa) {
     else if (pie) pie.textContent = 'No se pudo leer esta imagen.';
   });
   igImgVisorExtender(uuid, idx, meta);
+  /* LOTE 41 · PUNTO 5 — los dos triángulos, al día con la lista que hay en pantalla. */
+  try { igVisorNavSync(); } catch (e) {}
   ov.classList.add('open');
 }
 window.igImgVisorAbrir = igImgVisorAbrir;
+
+/* ══ LOTE 41 · PUNTO 1 — ABRIR UNA IMAGEN «SIN ESTUDIO» EN ESTE MISMO VISOR ══════════════════
+   ⚠️ MIRAR NO MODIFICA NADA, igual que `clnkbVer`: esta función LEE el registro de la bandeja y
+   no escribe en ninguna base, no toca `imgSlots`, no encola nada y no confirma ni un id a
+   CeiboLink. Lo único que cambia algo —asignar a un estudio— es un botón aparte y pide su
+   confirmación.
+   ⚠️ EL REGISTRO SE LEE ENTERO (`clnkbLeer`) Y NO DEL INDICE: el índice trae el `thumb` de ~4 KB
+   para pintar la grilla, y acá hace falta el `dataURL` de verdad. Es la misma división que ya
+   existe entre `CeiboImg.indice` y `CeiboImg.leer`.
+   ⚠️ Y LA GUARDA VA DESPUES DEL `await`: entre el toque y la lectura el médico puede haber
+   cerrado el visor o pasado a otra imagen con un triángulo, y pintar entonces mostraría una
+   imagen con la ficha de otra. Es la misma trampa que `igImgVisorVideoCargar` ya declara. */
+function igImgVisorAbrirBandeja(idEnvio, k) {
+  const ov = document.getElementById('ig-imgv-ov');
+  if (!ov || !idEnvio) return false;
+  const kk = k | 0;
+  _igVisor = { uuid: '', idx: -2, n: 0, id: null, tapa: false,
+               band: String(idEnvio), bandK: kk };
+  const tit = document.getElementById('ig-imgv-tit');
+  const info = document.getElementById('ig-imgv-info');
+  const pie = document.getElementById('ig-imgv-pie');
+  if (tit) tit.textContent = 'Imagen sin estudio';
+  /* La franja gris de arriba. Dice lo que la app SABE y nada más: el origen sale de
+     `igBandOrigenTxt`, que devuelve cadena vacía cuando el registro no lo distingue. */
+  const org = (typeof igBandOrigenTxt === 'function') ? igBandOrigenTxt(_igBandOrigenDe(idEnvio)) : '';
+  if (info) info.textContent = 'Sin estudio' + (org ? ' · ' + org : '');
+  if (pie) pie.textContent = 'No pertenece a ningún paciente y no sale en ningún informe ni PDF. ' +
+    'Con «📎 Asignar a un estudio» la mandás a uno; con «📏 Medir» se mide acá mismo.';
+  /* Lo del visor anterior se suelta ANTES de pedir lo nuevo, igual que en el otro camino. */
+  igImgVisorVideoSoltar();
+  const im = document.getElementById('ig-imgv-img');
+  if (im) { im.removeAttribute('src'); im.style.display = ''; }
+  const vdn = document.getElementById('ig-imgv-vid');
+  if (vdn) vdn.style.display = 'none';
+  const ctl = document.getElementById('ig-imgv-vctl');
+  if (ctl) ctl.style.display = 'none';
+  const msk = document.getElementById('ig-imgv-msk');
+  if (msk) msk.style.display = 'none';
+  igImgVisorPlaySync();
+  igImgVisorExtender('', -2, null);
+  try { igVisorNavSync(); } catch (e) {}
+  ov.classList.add('open');
+  if (typeof clnkbLeer === 'function') {
+    clnkbLeer(idEnvio).then(reg => {
+      if (!_igVisor || _igVisor.band !== String(idEnvio) || _igVisor.bandK !== kk) return;
+      const sl = (reg && (reg.imgs || [])[kk]) || null;
+      if (sl && sl.dataURL && im) im.src = sl.dataURL;
+      else if (pie) pie.textContent = 'No se pudo leer esta imagen.';
+    }).catch(() => {
+      if (!_igVisor || _igVisor.band !== String(idEnvio) || _igVisor.bandK !== kk) return;
+      if (pie) pie.textContent = 'No se pudo leer esta imagen.';
+    });
+  }
+  return true;
+}
+window.igImgVisorAbrirBandeja = igImgVisorAbrirBandeja;
+
+/* El `origen` de un envío, del índice que la galería ya tiene en la mano: no se vuelve a leer la
+   base para una palabra. Devuelve cadena vacía si el envío no está en el índice. */
+function _igBandOrigenDe(idEnvio) {
+  const l = Array.isArray(_igBandIndice) ? _igBandIndice : [];
+  for (let i = 0; i < l.length; i++) {
+    if (l[i] && String(l[i].id) === String(idEnvio)) return String(l[i].origen || '');
+  }
+  return '';
+}
+
+/* En qué posición de la lista plana está la imagen abierta. −1 si no está —una imagen abierta
+   desde otra pantalla, o una lista repintada que ya no la contiene—, y ahí no hay triángulos. */
+function _igVisorPos() {
+  if (!_igVisor) return -1;
+  const L = Array.isArray(_igGalOrden) ? _igGalOrden : [];
+  for (let i = 0; i < L.length; i++) {
+    const t = L[i];
+    if (_igVisor.band) { if (t.band === _igVisor.band && t.bandK === (_igVisor.bandK | 0)) return i; }
+    else if (!t.band && t.uuid === _igVisor.uuid && t.idx === _igVisor.idx) return i;
+  }
+  return -1;
+}
+
+/* El dueño único de si los triángulos se ven y de cuál está apagado. */
+function igVisorNavSync() {
+  const a = document.getElementById('ig-imgv-ant');
+  const b = document.getElementById('ig-imgv-sig');
+  if (!a || !b) return 0;
+  const L = Array.isArray(_igGalOrden) ? _igGalOrden : [];
+  const pos = _igVisorPos();
+  /* En modo TAPA no se navega: es un paso de la exportación del PPT sobre UNA imagen elegida, y
+     pasar a otra ahí dejaría el rectángulo negro de ésta sobre aquélla. */
+  const hay = !(_igVisor && _igVisor.tapa) && pos >= 0 && L.length > 1;
+  a.style.display = hay ? '' : 'none';
+  b.style.display = hay ? '' : 'none';
+  if (!hay) return 0;
+  const off = (e, o, rot) => {
+    e.setAttribute('aria-disabled', o ? 'true' : 'false');
+    e.title = o ? 'No hay más imágenes de este lado' : rot;
+    e.setAttribute('aria-label', e.title);
+  };
+  off(a, pos <= 0, 'Imagen anterior de la lista');
+  off(b, pos >= L.length - 1, 'Imagen siguiente de la lista');
+  return L.length;
+}
+window.igVisorNavSync = igVisorNavSync;
+
+/* Pasa a la imagen anterior o siguiente de la lista tal como está filtrada.
+   ⚠️ EN LOS EXTREMOS NO HAY VUELTA AL PRINCIPIO: devuelve `false` y el triángulo ya se veía
+   apagado, así que el gesto no promete nada que no vaya a pasar.
+   ⚠️ LA NOTA TIPEADA SE GUARDA ANTES DE MOVERSE: el `blur` del textarea no dispara cuando se
+   cambia de imagen con un botón de la misma pantalla, y es la misma razón por la que
+   `igImgVisorCerrar` la guarda. Sin esto, escribir una nota y tocar el triángulo la perdía.
+   ⚠️ Y EL TAMAÑO VUELVE AL NORMAL, que es el punto 3 del pedido: «al cerrar o cambiar de imagen,
+   vuelve a tamaño normal». */
+function igVisorIr(d) {
+  if (!_igVisor || _igVisor.tapa) return false;
+  const L = Array.isArray(_igGalOrden) ? _igGalOrden : [];
+  const pos = _igVisorPos();
+  if (pos < 0 || L.length < 2) return false;
+  const n = pos + (d < 0 ? -1 : 1);
+  if (n < 0 || n >= L.length) return false;
+  try { igImgNotaGuardar(); } catch (e) {}
+  igImgVisorGrande(false);
+  const t = L[n];
+  if (t.band) return igImgVisorAbrirBandeja(t.band, t.bandK);
+  igImgVisorAbrir(t.uuid, t.idx, t.n, false);
+  return true;
+}
+window.igVisorIr = igVisorIr;
 
 /* La estrella del visor y su nota. El cuadrado de tapar datos lo agrega el commit 4; hasta
    entonces queda escondido. */
@@ -132141,12 +132639,43 @@ function igImgVisorExtender(uuid, idx, meta) {
       igImgTapaPintar();
     } else m.style.display = 'none';
   }
+  /* ══ LOTE 41 · PUNTO 1 — EL MODO «SIN ESTUDIO» ════════════════════════════════════════════
+     ⚠️ ESTO REVIERTE LA DECISION EC4-d, Y LO HACE POR ORDEN EXPRESA DEL MEDICO. Aquella decia
+     que a este visor NO se le enhebraba un modo —«esta atado a `uuid` + `idx` de un estudio
+     guardado … y la bandeja, por definicion, no tiene estudio»— y mandaba la fija de la bandeja
+     al lightbox de `_docVer`. El pedido de este lote dice «se abren en el MISMO visor», asi que
+     el modo entra. Lo que lo hace barato es que el visor ya tenia un segundo modo —la tapa del
+     PPT— con su propia salida temprana acá: este es el tercero y se escribe igual.
+     ⚠️ LO QUE SE ESCONDE NO ES COSMETICO, es que no hay dónde escribir. La estrella y la nota se
+     guardan por SLOT con `CeiboImg.marcar(uuid, idx, …)`; «📎 Adjuntar a…» arma una entrada
+     `{uuid, idx}` para `igSelAlAbierto`, que lee `CeiboImg` por uuid. Con uuid vacío los tres
+     apuntan a la nada, y un control que promete lo que el método no hace es peor que no
+     ofrecerlo —es la misma regla por la que «Medir» no aparece sobre un video—.
+     ⚠️ «Asignar a un estudio» ES EL REEMPLAZO DE «Ir al estudio», que es el pedido literal, y
+     cubre lo que «Adjuntar a…» haría: las dos mandan la imagen a un estudio, y la de la bandeja
+     es la que sabe hacerlo sin un uuid. Queda declarado en PENDIENTES como L41-c.
+     ⚠️ «📏 Medir» SI SE MUESTRA: el punto 2 lo pide con todas las letras para las imágenes sin
+     estudio, y lo que se mide no se escribe en ningún estudio (ver `igImgVisorMedir`). */
+  if (_igVisor && _igVisor.band) {
+    ['ig-imgv-ir', 'ig-imgv-adj', 'ig-imgv-star', 'ig-imgv-nota-box'].forEach(id => {
+      const e = document.getElementById(id);
+      if (e) e.style.display = 'none';
+    });
+    ['ig-imgv-grande', 'ig-imgv-asig', 'ig-imgv-medir'].forEach(id => {
+      const e = document.getElementById(id);
+      if (e) e.style.display = '';
+    });
+    return null;
+  }
   /* En modo tapa se esconden los controles que no son de tapar: la estrella, la nota, «Medir»,
      «Ir al estudio» y «Agrandar». Es un paso de una exportación, no la ficha de la imagen. */
   ['ig-imgv-ir', 'ig-imgv-grande', 'ig-imgv-adj'].forEach(id => {
     const e = document.getElementById(id);
     if (e) e.style.display = tapa ? 'none' : '';
   });
+  /* Y «Asignar a un estudio» se esconde SIEMPRE fuera del modo sin estudio: los dos botones no
+     pueden verse a la vez, porque uno lleva al estudio de la imagen y el otro dice que no tiene. */
+  { const _ba = document.getElementById('ig-imgv-asig'); if (_ba) _ba.style.display = 'none'; }
   /* ⚠️ «📏 Medir» NO APARECE SOBRE UN VIDEO, y sobre una imagen queda exactamente igual. No se
      mide sobre video —`medFijaClic` exige `slot._dcmId`, que un video no tiene— así que el botón
      llevaba al médico a un visor que iba a rechazarlo: un control que promete lo que el método
@@ -132263,7 +132792,7 @@ window.igImgVisorGrande = igImgVisorGrande;
 /* La nota se guarda al SALIR del campo y al cerrar el visor, no en cada tecla: son una escritura
    a IndexedDB por letra, y además el médico puede estar a mitad de una palabra. */
 function igImgNotaGuardar() {
-  if (!_igVisor) return Promise.resolve(null);
+  if (!_igVisor || _igVisor.band) return Promise.resolve(null);
   const ta = document.getElementById('ig-imgv-nota');
   if (!ta) return Promise.resolve(null);
   const meta = igImgMeta(_igVisor.uuid, _igVisor.idx);
@@ -132287,7 +132816,9 @@ function igImgNotaGuardar() {
 /* El toggle del visor. Comparte el escritor con la estrella de la grilla —`CeiboImg.marcar`— así
    que las dos no pueden discrepar. */
 function igImgVisorStar() {
-  if (!_igVisor) return;
+  /* LOTE 41 · PUNTO 1 — una imagen sin estudio no tiene slot donde escribir la estrella. Su
+     botón está escondido en ese modo; esto es la guarda. */
+  if (!_igVisor || _igVisor.band) return;
   const uuid = _igVisor.uuid, idx = _igVisor.idx;
   const meta = igImgMeta(uuid, idx);
   if (!meta) return;
@@ -132747,18 +133278,84 @@ window.igImgPptExportar = igImgPptExportar;
    medición (`medImagenAbrir` trabaja sobre `imgSlots`, o sea sobre el estudio CARGADO). Abrir el
    visor de medición sobre un slot que no está en el formulario mediría una imagen que la app no
    tiene abierta, y la medición se guarda contra el estudio en pantalla. */
-function igImgVisorMedir() {
-  if (!_igVisor || _igVisor.id == null) {
+/* ══ LOTE 41 · PUNTO 2 — «📏 Medir» MIDE ACA MISMO Y NO SALTEA AL ESTUDIO ════════════════════
+   ⚠️ ESTO ES LO QUE EL MEDICO REPORTO. Hasta este lote esta función cerraba el visor, abría el
+   detalle del estudio y dejaba un `toast` con instrucciones —«entrá a 🖼️ Imágenes: ahí la imagen
+   N se mide»—: o sea que el botón que dice «Medir» no medía, pedía que el médico fuera a medir a
+   otro lado. Ahora abre el MISMO visor de medición que la app ya tiene —el panel 2D /
+   Doppler-M / Estructura, «Recalibrar», «Borrar», la etiqueta y «Capturar»— sobre la imagen que
+   se está mirando, y vale para las dos clases: las de un estudio guardado y las sin estudio.
+
+   ⚠️ LA ESCALA SALE DEL ARCHIVO CUANDO EXISTE, y por eso se busca el ORIGINAL DICOM: el slot
+   lleva su `_dcmId` —viaja en la lista blanca de `CeiboImg.guardar`— y `CeiboCine.leer` devuelve
+   el registro con sus regiones. Es EXACTAMENTE lo que hace `medFijaClic` dentro del estudio, por
+   el mismo par de dueños; lo único que cambia es que acá el estudio no está abierto, así que
+   `_medFijas` —que es memoria de la sesión— no lo tiene y hay que leerlo del disco.
+   Sin original, se cae al camino de la imagen sin escala, que abre para calibrar a mano: es la
+   decisión de Maicol del 2026-09-22 y el mismo respaldo que la tira del estudio ya usa. Una
+   imagen de la bandeja SIEMPRE va por ahí —`dstABandeja` guarda el JPEG y no el DICOM—, así que
+   el visor pide calibrar, que es lo honesto y no una escala inventada.
+
+   ⚠️ LO MEDIDO NO SE GUARDA EN LA IMAGEN, igual que dentro de un estudio: queda al usar
+   «Capturar». Y lo que «Capturar» hace desde acá lo decide `_medAjeno` — no escribe en ningún
+   estudio. Ver ese dueño.
+
+   ⚠️ TODO SE LEE ANTES DE CERRAR: `igImgVisorCerrar` pone `_igVisor` en null, así que leerlo
+   después mide `undefined`. Es la misma trampa que esta función ya tenía declarada. */
+async function igImgVisorMedir() {
+  if (!_igVisor) return false;
+  const band = _igVisor.band || '';
+  const bandK = _igVisor.bandK | 0;
+  const uuid = _igVisor.uuid, idx = _igVisor.idx;
+  if (!band && _igVisor.id == null) {
     if (typeof toast === 'function') toast('⚠️ El estudio de esta imagen ya no está guardado');
-    return;
+    return false;
   }
-  /* El id y el índice se copian ANTES de cerrar: `igImgVisorCerrar` pone `_igVisor` en null, así
-     que leerlo después abre el detalle de `undefined`. */
-  const id = _igVisor.id, idx = _igVisor.idx;
+  let fija = null, url = '', nombre = '';
+  if (band) {
+    nombre = 'Imagen sin estudio';
+    try {
+      const reg = (typeof clnkbLeer === 'function') ? await clnkbLeer(band) : null;
+      const sl = (reg && (reg.imgs || [])[bandK]) || null;
+      url = (sl && sl.dataURL) ? sl.dataURL : '';
+    } catch (e) { url = ''; }
+  } else {
+    nombre = 'Imagen guardada del estudio';
+    let sl = null;
+    try { const imgs = await igImgBlobs(uuid); sl = (imgs && imgs[idx]) || null; } catch (e) { sl = null; }
+    if (!sl || !sl.dataURL) {
+      if (typeof toast === 'function') toast('❌ No se pudo leer esta imagen');
+      return false;
+    }
+    url = sl.dataURL;
+    if (sl._dcmId && typeof CeiboCine !== 'undefined' && CeiboCine.leer) {
+      try {
+        const r = await CeiboCine.leer(sl._dcmId);
+        if (r && typeof _cineDesdeRegistro === 'function') fija = _cineDesdeRegistro(r);
+      } catch (e) { fija = null; }
+    }
+  }
+  if (!fija) {
+    if (!url) {
+      if (typeof toast === 'function') toast('❌ No se pudo leer esta imagen');
+      return false;
+    }
+    if (typeof _medLoopDeDataURL !== 'function') return false;
+    const r2 = await _medLoopDeDataURL(url, nombre + ' · sin escala DICOM');
+    if (!r2.loop) {
+      if (typeof toast === 'function') toast('❌ ' + r2.motivo);
+      return false;
+    }
+    fija = r2.loop;
+  }
+  /* El visor de medición es OTRO modal: éste se cierra, y con él el tamaño vuelve al normal —que
+     es el punto 3 del pedido, «al tocar Medir se pasa al visor de mediciones normal»—. Lo hace
+     `igImgVisorCerrar`, que ya llamaba a `igImgVisorGrande(false)` desde que existe. */
   igImgVisorCerrar();
-  if (typeof verDetalleInforme === 'function') verDetalleInforme(id);
-  if (typeof toast === 'function')
-    toast('Abrí el estudio y entrá a 🖼️ Imágenes: ahí la imagen ' + (idx + 1) + ' se mide con «📏 Medir»');
+  if (typeof _cineAbrir !== 'function') return false;
+  _cineAbrir([fija], 'bib', { tipo: 'guardados', sinEstudio: true,
+                              origen: band ? 'band' : 'estudio' });
+  return true;
 }
 
 /* ⚠️ REPINTAR NO PUEDE TIRAR LOS FILTROS QUE EL MÉDICO TIENE PUESTOS.
@@ -150696,12 +151293,39 @@ function _vPanelHTML(p, esB) {
                    ahi el visor conserva su layout -la columna, las herramientas, el capturar- y
                    aca no queda nada mas que el video y cuatro controles. */
                 ibtn('cine-solo', '', 'Solo el video, a pantalla entera', 'cine-b-solo') +
+                /* ══ LOTE 41 · PUNTO 6 — «PDF», EN LA COLUMNA DE BOTONES CUADRADOS ═══════════
+                   Mismo comportamiento y MISMO ESTADO que el «＋ PDF» de la miniatura, y eso es
+                   literal y no una promesa: el estado lo LEE `_imgEnPdf` y lo CAMBIA
+                   `imgTogglePdf`, los dos dueños que la pastilla de la celda ya usa. No hay un
+                   segundo booleano que pueda discrepar, y por eso la miniatura acompaña sola
+                   —`infMinQuitarCaptura` / `infMinReincluir` repintan la grilla—.
+                   ⚠️ SOLO SE DIBUJA CON EL VISOR ABIERTO DESDE LA GRILLA DEL ESTUDIO: sin
+                   `_cineNav` no hay slot al que referirse, asi que en el visor de Guardados no
+                   aparece —«ahi no hay PDF», que es el pedido—. Lo decide `_cineNavSync`, que es
+                   su dueño unico. Nace oculto por eso mismo. */
+                ibtn('cine-pdfb', '', 'Incluir esta imagen en el PDF', 'cine-b-pdf') +
               '</div>' +
               '<div class="cine-imgbtns cine-imgbtns-br" id="' + p + 'cine-imgbr">' +
                 ibtn('cine-fprev', '&#8249;', 'Cuadro anterior', '') +
                 ibtn('cine-fnext', '&#8250;', 'Cuadro siguiente', '') +
               '</div>' +
               '<div class="cine-imgbtns cine-imgbtns-bl" id="' + p + 'cine-imgbl"></div>' +
+              /* ══ LOTE 41 · PUNTO 5 — LOS DOS TRIANGULOS, A MEDIA ALTURA DE CADA COSTADO ════
+                 Un racimo por lado y UN boton en cada uno. Nacen ocultos: los muestra
+                 `_cineNavSync` y solo con el visor abierto desde la grilla del estudio, que es
+                 el unico caso en que «la imagen anterior de la lista» significa algo.
+                 ⚠️ EL GLIFO ES UN TRIANGULO LLENO (◀ ▶) Y NO EL CHEVRON de las flechas de
+                 CUADRO (‹ ›), que viven en el racimo de abajo a la derecha: son dos
+                 navegaciones distintas —una cambia de IMAGEN y la otra de cuadro dentro del
+                 mismo loop— y con el mismo dibujo en los dos el medico no podria distinguirlas.
+                 Y las FLECHAS DEL TECLADO siguen siendo SOLO de los cuadros: este lote no
+                 agrega un solo atajo de teclado, que es el pedido. */
+              '<div class="cine-imgbtns cine-imgbtns-ml" id="' + p + 'cine-imgml" style="display:none;">' +
+                ibtn('cine-imgant', '&#9664;', 'Imagen anterior del estudio', 'cine-b-nav') +
+              '</div>' +
+              '<div class="cine-imgbtns cine-imgbtns-mr" id="' + p + 'cine-imgmr" style="display:none;">' +
+                ibtn('cine-imgsig', '&#9654;', 'Imagen siguiente del estudio', 'cine-b-nav') +
+              '</div>' +
             '</div>' +
           '</div>' +
           /* LOTE POST-PR13 · GRUPO H: esta fila no tenia `id` y la pantalla completa la necesita
@@ -152178,6 +152802,30 @@ function _medCircRotApp(campo) {
 }
 window._medCircRotApp = _medCircRotApp;
 
+/* ══ LOTE 41 · PUNTO 2 — EL CIRCULO APAGADO, CON SU MOTIVO ══════════════════════════════════
+   Midiendo desde «Imágenes guardadas» el círculo no puede escribir en ningún informe: el
+   formulario abierto puede ser el de otro paciente. Se dibuja igual —gris y apagado— en vez de
+   desaparecer, que es la decisión del médico del 2026-12-14: un hueco donde el médico espera un
+   control no explica nada, y este control es el único lugar donde se le puede decir por qué.
+   ⚠️ CONSERVA `data-med-circ`, O SEA QUE EL CLIC LLEGA: con `disabled` el botón no emitiría
+   evento y el médico tocaría el único control que puede explicarle el bloqueo sin que pase nada.
+   Es la misma razón por la que `_anahiBoton` usa `aria-disabled`. El que refuse —y el que diga el
+   motivo— es `medCircTocar`, su dueño.
+   ⚠️ Y LO USAN LAS DOS FAMILIAS DE CIRCULO, la de una fila sola y la del Simpson: con el marcado
+   copiado, el día que cambie el gris una de las dos se queda con el viejo. */
+function _medCircAjenoHTML(campo, rot) {
+  const tip = (typeof _medAjenoMotivo === 'function') ? _medAjenoMotivo()
+            : 'Lo que se mide acá no se carga en ningún informe.';
+  return '<button type="button" class="btn btn-ghost med-fbot" ' +
+    'style="padding:0 2px;background:none;border:none;opacity:.55;cursor:default;" ' +
+    'data-med-circ="' + escHtml(campo) + '" data-med-circ-v="" ' +
+    'aria-pressed="false" aria-disabled="true" ' +
+    'title="' + escHtml(tip) + '" aria-label="' + escHtml(rot + ' — ' + tip) + '">' +
+    '<span style="display:block;width:14px;height:14px;border-radius:50%;background:var(--text2);' +
+    'border:1px solid var(--border);"></span></button>';
+}
+window._medCircAjenoHTML = _medCircAjenoHTML;
+
 /* El circulo, como boton. Se ve de 14 px y se toca en 44 por la clase `med-fbot`, que ya trae
    esa area medida con su `::after` absoluto —asi la fila sigue midiendo 44 px de alto y dos
    areas de filas consecutivas no se encimAN (la cuenta de MEDIR-3)—. El color va en el relleno
@@ -152187,6 +152835,8 @@ function _medCircHTML(campo, visorVal) {
   const e = _medCircEstado(campo, visorVal);
   if (!e) return '';
   const rot = _medCircRot(campo);
+  /* LOTE 41 · PUNTO 2 — midiendo desde Guardados, apagado y con su motivo. */
+  if (typeof _medAjeno === 'function' && _medAjeno()) return _medCircAjenoHTML(campo, rot);
   /* LOTE 25 - TAREA 5: los textos dicen el MISMO numero que se escribe. Con `toFixed(1)` fijo, un
      area de 42,56 cm² se ofrecia como «cargar 42.6» y despues el campo quedaba en 42.56. */
   const _dt = (typeof _medDecDe === 'function') ? _medDecDe(campo) : 1;
@@ -152316,6 +152966,16 @@ try {
    el cartel propio de P12 —no un `confirm` nativo: el visor es un modal y un dialogo del
    navegador encima de el es lo que esta casa ya retiro de 65 lugares—. */
 async function medCircTocar(campo, pintado) {
+  /* ══ LOTE 41 · PUNTO 2 — LA GUARDA DURA: ACA NO SE ESCRIBE EN NINGUN INFORME ═══════════════
+     Va ARRIBA DE TODO y no en el dibujo: el dibujo decide cómo se ve, y esto decide qué se
+     escribe. Con la guarda sólo en `_medCircHTML`, un círculo pintado ANTES de abrir desde
+     Guardados —o alcanzado por teclado, o por una llamada a mano— seguiría escribiendo. */
+  if (typeof _medAjeno === 'function' && _medAjeno()) {
+    const _m = (typeof _medAjenoMotivo === 'function') ? _medAjenoMotivo() : '';
+    if (typeof avisoProp === 'function') avisoProp('Esta medición no va a ningún informe', _m);
+    else if (typeof toast === 'function') toast('ℹ ' + _m);
+    return;
+  }
   const e = _medCircEstado(campo, _medCircValDe(campo));
   if (!e) return;
   const rot = _medCircRot(campo);
@@ -153491,6 +154151,15 @@ function _vCablear(V) {
      envueltas en `_vBind`: mueven el cuadro de SU vista y `cineCuadro` resuelve contra `_V`. */
   on('cine-fprev',   () => cineCuadro(-1));
   on('cine-fnext',   () => cineCuadro(1));
+  /* LOTE 41 · PUNTO 5 — los triangulos de IMAGEN anterior y siguiente. Van por `on`, igual que
+     las flechas de cuadro, pero lo que mueven es la imagen y no el cuadro. Los dos pasan por
+     `_cineNavIr`, que es su dueño unico y el que decide si hay vecino.
+     ⚠️ NO LLEVAN `_vRepetirCuadro`: mantener apretado pasa CUADROS de seguido, que es barato;
+     pasar IMAGENES de seguido reabriria el visor decenas de veces. */
+  on('cine-imgant',  () => _cineNavIr(-1));
+  on('cine-imgsig',  () => _cineNavIr(1));
+  /* LOTE 41 · PUNTO 6 — el boton «PDF» de la columna de la derecha. */
+  on('cine-pdfb',    () => _cineNavPdfTocar());
   /* P13 (1l) — y pasan los cuadros de seguido mientras se las mantenga apretadas. */
   _vRepetirCuadro(q('cine-fprev'), V);
   _vRepetirCuadro(q('cine-fnext'), V);
@@ -154570,9 +155239,16 @@ function _cineSoltarAlAbrir(loops, puerta) {
 }
 window._cineSoltarAlAbrir = _cineSoltarAlAbrir;
 
-function _cineAbrir(loops, puerta) {
+function _cineAbrir(loops, puerta, nav) {
   _V = _vistaA;
   _cineDetener();
+  /* ══ LOTE 41 · PUNTO 5 — EL CONTEXTO DE NAVEGACION, COMO TERCER ARGUMENTO ════════════════
+     Dice de QUE LISTA salio esta imagen, que es lo unico que los triangulos necesitan saber.
+     Va como argumento y no como una variable que el llamador escriba antes: esta funcion
+     SUELTA el estado de la apertura anterior, asi que una marca puesta de afuera se perderia
+     o —peor— sobreviviria a una apertura que no la puso. Las doce puertas que llaman con dos
+     argumentos lo dejan en `null`, o sea sin triangulos, que es la conducta de siempre. */
+  _cineNav = nav || null;
   /* P13 (1j) — un video nuevo arranca limpio. Va ANTES de cargar los datos nuevos: adentro se
      cierra la vista B, y cerrarla despues de cargar dejaria el cineloop nuevo montado sobre un
      panel que se esta por quitar. Recibe los loops para poder preguntar si es OTRO video. */
@@ -155655,11 +156331,174 @@ function _cineCargarLoop() {
      la esquina de la imagen, que es un blanco que invita a tocar y no hace nada. */
   const _br = q('cine-imgbr');
   if (_br) _br.style.display = _unCuadro ? 'none' : '';
+  /* LOTE 41 · PUNTOS 5 y 6 — los triangulos y el boton de PDF, al dia. Va ACA porque esta
+     funcion es el unico lugar que corre en los dos caminos en que la imagen cambia. */
+  try { _cineNavSync(); } catch (e) {}
   /* ⚠️ EL `cineIr(0)` VIVE ADENTRO DE `_cineRecorteMedir`, y no acá. Es quien decide CUÁNDO se
      pinta el primer cuadro: en cuanto el recorte esté, o al vencer el plazo. Dejar además uno
      acá pintaría dos veces —una sin recorte y otra con— que es justo el salto que esto evita. */
   _cineRecorteMedir(V);
 }
+
+/* ══ LOTE 41 · PUNTOS 5 Y 6 — LA NAVEGACION POR IMAGEN DEL VISOR DE LA BIBLIOTECA ═══════════
+   `_cineNav` dice de QUE LISTA salio la imagen que el visor tiene abierta. Hoy tiene un solo
+   valor —`{tipo:'estudio', i:<indice del slot>}`, que ponen las dos puertas de la grilla del
+   estudio— y con cualquier otra puerta queda en `null`, o sea sin triangulos y sin boton de PDF.
+   ⚠️ VA CON `var` Y NO CON `let`, A PROPOSITO: a esta variable la escribe `_cineAbrir` y la leen
+   `_vCablear` y `medFijaClic`, que viven en otros bloques `<script>`. Un `let` de nivel de script
+   vive en la zona muerta hasta que su linea CORRE, y este archivo ya pago dos veces que una zona
+   muerta aborta el bloque entero con el sintoma apareciendo en otra funcion 60.000 lineas mas
+   abajo. `var` se iza y no tiene zona muerta. */
+var _cineNav = null;
+
+/* ══ LOTE 41 · PUNTO 2 — «ESTA MEDICION NO ESCRIBE EN NINGUN ESTUDIO» ════════════════════════
+   Decision de Maicol del 2026-12-14, preguntada antes de escribir una linea: midiendo desde
+   «Imagenes guardadas» NO SE TOCA NINGUN ESTUDIO. «Capturar» deja la imagen en Guardados sin
+   estudio, y los circulos que escriben un valor medido al informe quedan APAGADOS con su motivo
+   a la vista.
+   ⚠️ POR QUE SE PREGUNTO: `_capturaALaBiblioteca` escribe en el estudio ABIERTO —su biblioteca
+   de archivos, y si no entra, en `imgSlots`, que sale en el PDF—, y los circulos escriben en los
+   CAMPOS del formulario abierto. Midiendo desde Guardados la imagen de un estudio guardado, el
+   estudio abierto puede ser el de OTRO PACIENTE: la captura y la medida de uno entraban al
+   informe del otro sin una sola pregunta.
+   ⚠️ LA MARCA VIVE DENTRO DE `_cineNav` Y NO EN UNA VARIABLE PROPIA, y de eso depende que no se
+   quede pegada: `_cineAbrir` reescribe `_cineNav` en CADA apertura, asi que abrir cualquier otra
+   cosa la suelta por construccion. Una bandera aparte es exactamente la trampa que
+   `_clnkPorConfirmar`, `data-pop-mano` y `V.esFija` ya pagaron en este archivo.
+   ⚠️ Y FALLA CERRADO en el unico sentido que importa: si `_cineNav` no se pudo leer, devuelve
+   `false`, o sea «esto SI es de un estudio» — que es la conducta de siempre y no una escritura
+   nueva. El riesgo de un `true` espurio seria apagar un circulo legitimo; el de un `false`
+   espurio, escribir donde no corresponde, y por eso la marca se pone EXPLICITA en las dos
+   puertas de Guardados y en ninguna otra. */
+function _medAjeno() {
+  try { return !!(_cineNav && _cineNav.sinEstudio); } catch (e) { return false; }
+}
+window._medAjeno = _medAjeno;
+
+/* El motivo, en UNA sola frase y con UN solo dueño: lo leen el globo del circulo apagado y el
+   aviso del toque. Con el texto escrito en los dos lugares, el dia que cambie uno el otro queda
+   diciendo otra cosa sobre la misma regla. */
+function _medAjenoMotivo() {
+  return 'Esta imagen se abrió desde «Imágenes guardadas»: lo que se mide acá no se carga en ' +
+         'ningún informe, porque el estudio abierto puede ser el de otro paciente. Abrí el ' +
+         'estudio de esta imagen y medí desde ahí.';
+}
+window._medAjenoMotivo = _medAjenoMotivo;
+
+/* Los indices de los slots del estudio que este visor PUEDE abrir, en el orden de la grilla.
+   ⚠️ ES «todas las del estudio, esten o no en el PDF», que es el pedido literal: `imgSlots` ES la
+   biblioteca del estudio y la grilla de arriba (`#img-pdf-grid`) es un SUBCONJUNTO suyo —el que
+   no tiene `noPdf`—, asi que recorrer `imgSlots` ya cumple sin mirar esa marca.
+   ⚠️ LOS VIDEOS QUEDAN AFUERA, y no es un olvido: un MP4 no se abre en este visor —`medFijaClic`
+   lo rechaza con su motivo, porque no trae escala— asi que un triangulo que llevara a uno
+   prometeria lo que el metodo no hace.
+   ⚠️ Y SE LEE `imgSlots` CON GUARDA: vive en otro bloque `<script>`. */
+function _cineNavLista() {
+  if (!_cineNav || _cineNav.tipo !== 'estudio') return [];
+  var out = [];
+  try {
+    (imgSlots || []).forEach(function (sl, i) {
+      if (sl && sl.dataURL && !sl.videoId) out.push(i);
+    });
+  } catch (e) { out = []; }
+  return out;
+}
+window._cineNavLista = _cineNavLista;
+
+/* El dueño unico de si los triangulos y el boton de PDF se ven, y de como se ven. Lo llama
+   `_cineCargarLoop` —el unico lugar que corre en los DOS caminos en que la imagen cambia— y
+   `_vAccionesSync`, que es el unico que corre al montar y al quitar un panel.
+   ⚠️ CON DOS VISTAS ABIERTAS LOS TRIANGULOS NO SE DIBUJAN, y es una decision declarada: con dos
+   imagenes lado a lado «la imagen anterior de la lista» no dice cual de las dos se mueve, y el
+   camino de reabrir cierra la vista B de todas formas (`_cineSoltarAlAbrir`). Queda en
+   PENDIENTES como L41-b. */
+function _cineNavSync() {
+  var ov = document.getElementById('cine-ov');
+  if (!ov) return 0;
+  var dos = false;
+  try { dos = !!(_vistaB && _vistaB.datos); } catch (e) { dos = false; }
+  var lista = _cineNavLista();
+  var pos = _cineNav ? lista.indexOf(_cineNav.i) : -1;
+  var hay = !dos && pos >= 0 && lista.length > 1;
+  ov.querySelectorAll('[id$="cine-imgml"], [id$="cine-imgmr"]').forEach(function (r) {
+    r.style.display = hay ? '' : 'none';
+  });
+  /* El apagado de cada extremo. `aria-disabled` y NO `disabled`: un boton deshabilitado no
+     emite click, y el dia que el apagado tenga que explicarse el medico tocaria el unico control
+     que podria decirselo y no pasaria nada. Es el mismo criterio que `_anahiBoton`. */
+  /* ⚠️ EL ROTULO DE VUELTA SE PASA, NO SE RECUERDA. La primera version ponia
+     `b.getAttribute('data-nav-tip') || b.title` para volver al titulo original, y con ese atributo
+     sin escribir nunca eso es `b.title = b.title`: una vez que el boton habia estado en un extremo
+     se quedaba diciendo «No hay más imágenes de este lado» para siempre, sobre un boton que ya
+     funcionaba. Lo cazo la revision del propio diff y no una prueba — TC-1205 mira el
+     `aria-disabled`, que si estaba bien—. El rotulo es una constante de cada lado: se pasa. */
+  var apagar = function (sel, off, rot) {
+    ov.querySelectorAll(sel).forEach(function (b) {
+      b.setAttribute('aria-disabled', off ? 'true' : 'false');
+      b.title = off ? 'No hay más imágenes de este lado' : rot;
+      b.setAttribute('aria-label', b.title);
+    });
+  };
+  if (hay) {
+    apagar('[id$="cine-imgant"]', pos <= 0, 'Imagen anterior del estudio');
+    apagar('[id$="cine-imgsig"]', pos >= lista.length - 1, 'Imagen siguiente del estudio');
+  }
+  /* ══ EL BOTON «PDF» — MISMO ESTADO QUE LA PASTILLA DE LA MINIATURA ════════════════════════
+     Se pregunta a `_imgEnPdf`, que es el dueño que la celda ya usa. Sin contexto de estudio no
+     se dibuja: en el visor de Guardados no hay PDF al que mandar nada. */
+  var slot = null;
+  try { slot = (_cineNav && _cineNav.tipo === 'estudio') ? (imgSlots || [])[_cineNav.i] : null; } catch (e) { slot = null; }
+  var puedePdf = false;
+  try { puedePdf = !!(slot && slot.dataURL && !slot.videoId && !slot.esquema); } catch (e) { puedePdf = false; }
+  var enPdf = false;
+  try { enPdf = puedePdf && typeof _imgEnPdf === 'function' && _imgEnPdf(slot); } catch (e) { enPdf = false; }
+  ov.querySelectorAll('[id$="cine-pdfb"]').forEach(function (b) {
+    b.style.display = (puedePdf && !dos) ? '' : 'none';
+    b.setAttribute('aria-pressed', enPdf ? 'true' : 'false');
+    var t = enPdf ? 'Sale en el PDF. Tocá para sacarla; no se borra.'
+                  : 'Sólo en la biblioteca. Tocá para que salga en el PDF.';
+    b.title = t;
+    b.setAttribute('aria-label', t);
+    var sp = b.querySelector('span');
+    if (sp) sp.textContent = enPdf ? '\u2713' : '+';
+  });
+  return hay ? lista.length : 0;
+}
+window._cineNavSync = _cineNavSync;
+
+/* Pasa a la imagen anterior o siguiente de la lista. REABRE por la misma puerta que el medico
+   uso para llegar —`medFijaAbrirIdx`—, asi que lo que pasa con lo medido sin capturar es
+   exactamente lo que ya pasaba al abrir otra imagen: los dos cajones se conservan (lote 38) y la
+   calibracion se suelta, porque es de su imagen. No hay un aviso nuevo, que es el pedido.
+   ⚠️ EN LOS EXTREMOS NO VUELVE AL PRINCIPIO: devuelve `false` y no hace nada. `cineLoop`, que es
+   la navegacion por CINELOOP de una importacion, si da la vuelta (`% D.loops.length`) — son dos
+   navegaciones distintas y el pedido pide cosas distintas de cada una. */
+function _cineNavIr(d) {
+  var lista = _cineNavLista();
+  if (!_cineNav || lista.length < 2) return false;
+  var pos = lista.indexOf(_cineNav.i);
+  if (pos < 0) return false;
+  var n = pos + (d < 0 ? -1 : 1);
+  if (n < 0 || n >= lista.length) return false;
+  try {
+    if (typeof medFijaAbrirIdx === 'function') return !!medFijaAbrirIdx(lista[n]);
+  } catch (e) {}
+  return false;
+}
+window._cineNavIr = _cineNavIr;
+
+/* Un toque sobre el boton «PDF». Delega en `imgTogglePdf`, que es el dueño de la marca y el que
+   repinta la grilla, asi que la miniatura acompaña sin que esto la toque. */
+function _cineNavPdfTocar() {
+  if (!_cineNav || _cineNav.tipo !== 'estudio') return false;
+  try {
+    if (typeof imgTogglePdf !== 'function') return false;
+    imgTogglePdf(null, _cineNav.i);
+  } catch (e) { return false; }
+  try { _cineNavSync(); } catch (e) {}
+  return true;
+}
+window._cineNavPdfTocar = _cineNavPdfTocar;
 
 function cineLoop(paso) {
   const D = _cineDatos; if (!D || D.loops.length < 2) return;
@@ -155761,7 +156600,56 @@ function cineToggle() {
    eligió a mano. Así que si la biblioteca no puede escribir, el cuadro va al slot como
    siempre y el toast DICE por qué — sin eso, el mismo gesto tendría dos resultados distintos
    sin ninguna señal de cuál ocurrió. */
+/* ══ LOTE 41 · PUNTO 2 — UNA CAPTURA QUE NO TIENE ESTUDIO AL QUE IR ══════════════════════════
+   Queda en «Imágenes guardadas» como una imagen nueva SIN ESTUDIO, que es la decisión del médico
+   del 2026-12-14 y lo que el pedido pide para una imagen sin estudio.
+   ⚠️ ESCRIBE EN LA MISMA BASE Y CON LA MISMA FORMA QUE `dstABandeja`: un registro con su `id` de
+   prefijo `clnkb_`, su `recibida` y un `imgs` de una entrada con su `dataURL` y su `thumb`. No
+   hay un segundo almacén ni un segundo formato: la galería y el cajón «Sin estudio» la ven sin
+   una línea más.
+   ⚠️ `origen: 'medicion'` NO ES UNO DE LOS DOS QUE `igBandOrigenTxt` conoce, y es a propósito:
+   esta imagen no vino del pendrive ni del ecógrafo, la hizo la app. Con un origen que esa
+   función no reconoce, la franja del visor dice sólo «Sin estudio», que es lo que corresponde
+   —decir «agregada desde el pendrive» sobre una captura sería afirmar un origen falso—.
+   ⚠️ Y NO CONFIRMA NI UN ID A CeiboLink NI BORRA NADA DE ALLA: no vino de ahí. */
+async function _capturaASinEstudio(bytes, nombre) {
+  try {
+    if (typeof dstDataURL !== 'function' || typeof clnkbGuardar !== 'function') return false;
+    const url = await dstDataURL(bytes, 'image/jpeg');
+    if (!url || (typeof _imgSrcOK === 'function' && !_imgSrcOK(url))) return false;
+    let th = '';
+    try { if (typeof dstThumb === 'function') th = await dstThumb(url); } catch (e) { th = ''; }
+    const ahora = new Date().toISOString();
+    const reg = { id: _clnkbId(), origen: 'medicion',
+                  equipo: 'Medición en el visor',
+                  recibida: ahora, ts: ahora,
+                  imgs: [{ dataURL: url, thumb: th, clnkId: '' }], loops: [] };
+    const ok = await clnkbGuardar(reg);
+    if (!ok) return false;
+    /* La galería y el cajón se repintan: el índice que las dos leen quedó viejo. */
+    try { if (typeof igImgInvalidar === 'function') igImgInvalidar(); } catch (e) {}
+    try { if (typeof igBandejaRender === 'function') igBandejaRender(); } catch (e) {}
+    try { if (typeof renderInformesGuardados === 'function') renderInformesGuardados(); } catch (e) {}
+    return true;
+  } catch (e) { return false; }
+}
+window._capturaASinEstudio = _capturaASinEstudio;
+
 async function _capturaALaBiblioteca(bytes, cols, filas, nombre, posterURL) {
+  /* ══ LOTE 41 · PUNTO 2 — SIN ESTUDIO AL QUE ESCRIBIR, LA CAPTURA VA A «SIN ESTUDIO» ════════
+     Va ANTES de todo lo demás y es la única puerta de la captura —los dos botones del visor
+     terminan acá, `cineCapturar` y `medCapturarConMedicion`—, así que la decisión se escribe una
+     vez. Sin esto, medir desde Guardados la imagen de un paciente dejaba la captura en el
+     estudio ABIERTO, que puede ser el de otro. */
+  if (typeof _medAjeno === 'function' && _medAjeno()) {
+    const okse = await _capturaASinEstudio(bytes, nombre);
+    if (typeof toast === 'function') {
+      toast(okse
+        ? ('🖼 ' + nombre + ' → «Imágenes guardadas», sin estudio. No entra a ningún informe ni PDF.')
+        : '❌ No se pudo guardar la captura en «Imágenes guardadas»');
+    }
+    return okse ? 'sinestudio' : '';
+  }
   const r = await _bibGuardarJpeg(bytes, cols, filas, nombre, posterURL);
   if (r.ok) { toast('🗂️ ' + nombre + ' → archivos del estudio. Con 📄 lo mandás al PDF');
               return 'bib'; }
@@ -156093,6 +156981,15 @@ let _cineVolverReb = null;
    MutationObserver, que es asincrono y que una excepcion anterior puede dejar sin registrar. Es la
    misma leccion que `cerrarSesionReal` dejo escrita al llamar a `_dopLimpiar` por su cuenta. */
 function cineDescartar() {
+  /* ══ LOTE 41 · PUNTO 2 — EL CONTEXTO DE NAVEGACION SE SUELTA CON LA SESION ════════════════
+     ⚠️ LO ENCONTRO EL CONTROL NEGATIVO DE TC-1204 Y NO LA LECTURA. `_cineAbrir` reescribe
+     `_cineNav` en cada apertura, asi que no se puede quedar pegado entre aperturas; pero
+     DESCARTAR la sesion no abre nada, y la marca `sinEstudio` sobrevivia al visor que la puso.
+     Hoy no hace daño —sin `_cineDatos` la captura sale antes y sin tabla no hay circulo que
+     dibujar— y por eso se arregla ahora: es exactamente la clase de bandera que
+     `_clnkPorConfirmar`, `data-pop-mano` y `V.esFija` ya pagaron en este archivo, y el dia que
+     una tercera puerta lea `_medAjeno` sin preguntar por el visor, el defecto es mudo. */
+  _cineNav = null;
   const ov = document.getElementById('cine-ov');
   /* Primero se sale del modo solo video y de la pantalla completa, con el mismo orden y los
      mismos motivos que `cineOcultar`. Se llama a mano y no a `cineOcultar`: aquella funcion
@@ -157420,6 +158317,12 @@ function _simpCircHTML(clave, m, bi) {
   const e = _simpCircEstado(m);
   if (!e) return '';
   const rot = (bi ? 'Biplano' : String(clave).toUpperCase());
+  /* LOTE 41 · PUNTO 2 — el mismo apagado que el círculo de una fila sola, por el mismo dueño.
+     ⚠️ LLEVA `data-med-circ` Y NO `data-simp-circ`, que es lo que lo deja inerte para el oyente
+     del Simpson: la refusa la da `medCircTocar`, que es a donde ese atributo lleva, y así no hay
+     que repetir la guarda en el segundo oyente. `medSimpCircTocar` la tiene igual, porque esta
+     marca no es la única puerta a esa función. */
+  if (typeof _medAjeno === 'function' && _medAjeno()) return _medCircAjenoHTML('simpson', rot);
   const tip = e.ok
     ? ('En el informe: los dos volúmenes, la FEVI y el método. Tocá para SACARLOS (los números quedan acá).')
     : (e.caso === 'cargar'
@@ -157497,6 +158400,14 @@ function _simpPisarTernaOK(e, m, met) {
 window._simpPisarTernaOK = _simpPisarTernaOK;
 
 async function medSimpCircTocar(clave, pintado) {
+  /* LOTE 41 · PUNTO 2 — la misma guarda dura que `medCircTocar`, por el mismo motivo: son dos
+     escritores distintos del mismo informe y la refusa tiene que estar en los dos. */
+  if (typeof _medAjeno === 'function' && _medAjeno()) {
+    const _m2 = (typeof _medAjenoMotivo === 'function') ? _medAjenoMotivo() : '';
+    if (typeof avisoProp === 'function') avisoProp('Esta medición no va a ningún informe', _m2);
+    else if (typeof toast === 'function') toast('ℹ ' + _m2);
+    return;
+  }
   const f = _simpCircFila(clave);
   if (!f) return;
   const m = f.m, bi = !f.mono;
@@ -165470,6 +166381,9 @@ function _vAccionesSync() {
   /* P13 (1c) — la letra sigue a la posicion, y esta funcion es el unico lugar que corre en los
      DOS momentos en que la posicion puede cambiar: al montar un panel y al quitarlo. */
   try { _vRotularPorPosicion(); } catch (e) {}
+  /* LOTE 41 · PUNTO 5 — y por lo mismo, los triangulos: con dos vistas no se dibujan, y esta es
+     la unica funcion que corre al montar Y al quitar un panel. */
+  try { if (typeof _cineNavSync === 'function') _cineNavSync(); } catch (e) {}
   /* ⚠️ SI EL LAYOUT SE MOVIÓ, HAY QUE RECALZAR LAS MEDICIONES. `_medPintar` calza el canvas de
      trazos leyendo el rect de la imagen EN EL MOMENTO de pintar, así que todo lo que cambie el
      ancho mostrado deja los contornos fuera de lugar hasta el próximo repintado. Poner o sacar
@@ -166211,6 +167125,23 @@ function medFijaClic(ev) {
           'DICOM del mismo plano.');
     return;
   }
+  medFijaAbrirIdx(idx);
+}
+
+/* ══ LOTE 41 · PUNTO 5 — LA PUERTA UNICA PARA ABRIR EL SLOT `idx` EN EL VISOR ══════════════
+   Es la cola que `medFijaClic` tenia escrita adentro, sacada a su propio nombre para que el
+   TRIANGULO y el CLIC abran por el mismo camino. Con el cuerpo copiado, el dia que cambie uno
+   —el aviso de la escala, el respaldo sin DICOM— el otro se queda viejo, que es el modo de falla
+   que este archivo persigue.
+   ⚠️ SE QUEDA LA GUARDA DEL VIDEO aunque el triangulo nunca le pase uno: `_cineNavLista` ya los
+   excluye, pero esta funcion esta expuesta y la proxima puerta que la llame no tiene por que
+   saberlo. Falla cerrado.
+   ⚠️ Y DEVUELVE `true`/`false`: el triangulo necesita saber si abrio para no mover el contexto
+   sobre una imagen que no se abrio. */
+function medFijaAbrirIdx(idx) {
+  var slot = null;
+  try { slot = imgSlots[idx]; } catch (e) { slot = null; }
+  if (!slot || !slot.dataURL || slot.videoId) return false;
   const fija = _medFijaDe(slot);
   /* ⚠️ UNA IMAGEN SIN ESCALA YA NO SE RECHAZA: SE ABRE PARA CALIBRAR A MANO.
      Antes acá salía «cualquier número sería inventado», y desde que la tira deja medir un JPG
@@ -166221,15 +167152,18 @@ function medFijaClic(ev) {
      la regla de profundidad que el ecógrafo quema en los píxeles. Decisión de Maicol
      (2026-09-22). El visor lo declara: con cero regiones la barra dice que la calibración es
      manual, que es lo que separa esto de afirmar una escala que no está. */
-  if (!fija) { medImagenAbrir(idx); return; }
+  if (!fija) { medImagenAbrir(idx); return true; }
   if (!(fija.d.regiones || []).filter(_dcmImgRegionMedible).length) {
     avisoProp('El archivo no declara la escala',
           'Esta imagen viene de un DICOM pero el archivo no declara la escala.\n\n' +
           'Se abre igual: en el visor podés calibrar la escala de distancia a mano con ' +
           '«Recalibrar».\n\n' + MED_COMO_CALIBRAR_VEL);
   }
-  _cineAbrir([fija], 'bib');
+  /* El contexto de navegacion: de que lista salio esta imagen. */
+  _cineAbrir([fija], 'bib', { tipo: 'estudio', i: idx });
+  return true;
 }
+window.medFijaAbrirIdx = medFijaAbrirIdx;
 
 /* ── Medir sobre una imagen SIN escala (JPG, PNG, BMP) ──────────────────────────────────
    Decisión de Maicol (2026-09-22): una imagen exportada por el ecógrafo es una imagen
@@ -166260,22 +167194,40 @@ function _bytesDeDataURL(u) {
   } catch (e) { return null; }
 }
 
-async function medImagenAbrir(idx) {
-  const slot = imgSlots[idx];
-  if (!slot || !slot.dataURL || slot.videoId) return false;
-  const url = (typeof slot._orig === 'string' && _imgSrcOK(slot._orig)) ? slot._orig : slot.dataURL;
+/* ══ LOTE 41 · PUNTO 2 — EL «LOOP» DE UN CUADRO, CON UN SOLO CONSTRUCTOR ════════════════════
+   Era el cuerpo de `medImagenAbrir` y sale a su propio nombre porque el visor de Guardados abre
+   por este mismo camino: una imagen de la bandeja no tiene slot ni `_dcmId`, así que lo único
+   que hay de ella es su `dataURL`. Con el cuerpo copiado, el día que cambie el armado —las cero
+   regiones, el `msCuadro`— una de las dos puertas se queda vieja.
+   ⚠️ DEVUELVE EL MOTIVO Y NO AVISA EL SOLO: los dos llamadores dicen cosas distintas al médico
+   —uno habla de «esta imagen» y el otro de la imagen sin estudio— y un `toast` acá adentro sería
+   el mismo texto para los dos. */
+async function _medLoopDeDataURL(url, nombre) {
   const bytes = _bytesDeDataURL(url);
-  if (!bytes) { toast('❌ No se pudo leer esta imagen'); return false; }
+  if (!bytes) return { loop: null, motivo: 'No se pudo leer esta imagen' };
   const dim = await new Promise(r => {
     const im = new Image();
     im.onload = () => r({ w: im.naturalWidth || 0, h: im.naturalHeight || 0 });
     im.onerror = () => r({ w: 0, h: 0 });
     im.src = url;
   });
-  if (!dim.w || !dim.h) { toast('❌ Este navegador no pudo abrir la imagen'); return false; }
-  _cineAbrir([{ nombre: 'Imagen del estudio · sin escala DICOM', cuadros: 1,
-                d: { frags: [bytes], cols: dim.w, filas: dim.h, msCuadro: 0,
-                     fabricante: '', modelo: '', regiones: [] } }], 'bib');
+  if (!dim.w || !dim.h) return { loop: null, motivo: 'Este navegador no pudo abrir la imagen' };
+  return { loop: { nombre: String(nombre || 'Imagen sin escala DICOM'), cuadros: 1,
+                   d: { frags: [bytes], cols: dim.w, filas: dim.h, msCuadro: 0,
+                        fabricante: '', modelo: '', regiones: [] } }, motivo: '' };
+}
+window._medLoopDeDataURL = _medLoopDeDataURL;
+
+async function medImagenAbrir(idx) {
+  const slot = imgSlots[idx];
+  if (!slot || !slot.dataURL || slot.videoId) return false;
+  const url = (typeof slot._orig === 'string' && _imgSrcOK(slot._orig)) ? slot._orig : slot.dataURL;
+  const _r = await _medLoopDeDataURL(url, 'Imagen del estudio · sin escala DICOM');
+  if (!_r.loop) { toast('❌ ' + _r.motivo); return false; }
+  _cineAbrir([_r.loop], 'bib',
+              /* LOTE 41 · PUNTO 5 — el mismo contexto que `medFijaAbrirIdx`: esta es la otra
+                 puerta de la grilla del estudio, la de una imagen SIN original DICOM. */
+              { tipo: 'estudio', i: idx });
   return true;
 }
 window.medImagenAbrir = medImagenAbrir;
@@ -195903,8 +196855,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261214-2127';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797294452757;                 /* eco-build-ms */
+const ECO_BUILD    = '20261214-2257';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797299872810;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -195990,7 +196942,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261214-2127</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261214-2257</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

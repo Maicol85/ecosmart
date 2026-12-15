@@ -6182,3 +6182,49 @@ que 254 son código. Cero ids nuevos, cero campos guardados nuevos, cero cortes 
 **`471ff44`** el código, **`b7caa85`** la cobertura y la sonda, y el último la documentación de
 cierre —el mapa `docs/mapa/l40-dicom-ge.md`, lo declarado en `PENDIENTES.md`, el archivado del lote
 37 y esta entrada—. **Tres en total, sin push: lo corre Maicol.**
+
+---
+
+## Lote 41 — los dos visores de imágenes (2026-12-14)
+
+**Qué se pidió.** Siete puntos sobre **el visor de «Imágenes guardadas»** y **el visor de la
+biblioteca del estudio**, con prohibición expresa de tocar el lector de loops del GE (lote 40),
+`ecosmart-conector` y cualquier regla clínica.
+
+**Qué se hizo.**
+1. Las imágenes de 🗂 **Sin estudio** aparecen dentro de la galería, mezcladas por mes y con su
+   marca «sin estudio», y se abren en el **mismo** visor —con la franja gris que dice de dónde
+   salieron y «📎 Asignar a un estudio» en lugar de «Ir al estudio»—. El cajón de arriba **no se
+   tocó**; su redundancia queda declarada en **L41-f**.
+2. **«📏 Medir» mide ahí mismo** en vez de cerrar el visor y mandar al médico al estudio con un
+   `toast` de instrucciones. La escala sale del original DICOM cuando existe, y si no, se abre
+   para calibrar a mano.
+3. «Agrandar» vuelve al tamaño normal al medir, al cerrar y al cambiar de imagen.
+4. **«Importar» y «Exportar» siempre visibles** en la columna «Datos», sin prender «Elegir
+   imágenes»: el bloque vivía después de la salida temprana de `igSelSidePintar`.
+5. **Triángulos de atrás y adelante en los dos visores**, dentro de la imagen, con los extremos
+   apagados y sin vuelta al principio. Las flechas del teclado quedan sólo para los cuadros.
+6. **Botón «PDF» en el visor de la biblioteca**, con el mismo estado y los mismos dueños que la
+   pastilla de la miniatura.
+7. Las miniaturas no se tocaron, y está medido.
+
+**La decisión del médico (2026-12-14).** El punto 2 mandaba parar y preguntar si había duda de
+adónde se escribe, y la había: `_capturaALaBiblioteca` escribe en el estudio **abierto** y los
+círculos en los **campos del formulario abierto**, que pueden ser los de otro paciente. Respuesta:
+**no se toca ningún estudio** — la captura queda en «Imágenes guardadas» sin estudio y los círculos
+quedan apagados con su motivo.
+
+**Qué se verificó.** Sonda A/B en Chrome real (`scripts/_probe_l41.mjs`) sobre los nueve puntos de
+la verificación, con tres controles idénticos a los dos lados —el censo, las miniaturas y las
+flechas del teclado—; cinco casos nuevos **TC-1202 a TC-1206**, los cinco cayendo contra la línea
+base por conducta medida; barrido de **17 mutaciones dirigidas** en un worktree, con el árbol vivo
+intacto —tres sobrevivieron en la primera pasada: dos eran mutaciones mal escritas que no
+revertían nada y la tercera destapó un hueco de cobertura real, que la captura hecha **dentro** de
+un estudio siguiera yendo al estudio—; **batería completa en 1188/1214** —61 lotes, ninguno cortado, md5 idéntico lote por lote, 26 rojos y
+ninguno nuevo—; Semgrep 126 WARNING / 0 ERROR; sin huérfanos nuevos; celular 38 ALTA. Sello
+`v20261214-2257`, md5 `d6765a35`, 207.518 líneas; diff de 996 líneas agregadas y 44 quitadas, de las
+que 564 son código. **Diez ids nuevos**, ninguno cayendo en los 35 barridos destructivos; cero
+campos guardados nuevos; cero cortes clínicos.
+
+**Lo que revirtió, y por orden expresa.** La decisión **EC4-d**, que decía que a este visor no se le
+enhebraba un modo y mandaba la fija de la bandeja al lightbox de `_docVer`.

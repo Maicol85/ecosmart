@@ -185492,6 +185492,532 @@ caso('TC-1200', 'Lote 40: un archivo que DICE ser un cineloop y cuya geometria n
   })();
 `);
 
+/* ══ LOTE 41 — LOS DOS VISORES DE IMAGENES (TC-1202 a TC-1206) ═══════════════════════════════
+   Los cinco casos siembran su propia escena y la DESARMAN en su finally: la bandeja vive en
+   IndexedDB, asi que un registro que sobreviva al caso se lo lleva puesto el siguiente --y la
+   galeria de Imagenes guardadas la miran otros seis casos--. Es la misma leccion que el panel de
+   Evidencia dejo escrita con TC-955. */
+caso('TC-1202', 'Lote 41 (punto 1): una imagen SIN ESTUDIO aparece DENTRO de la galeria de Imagenes guardadas, mezclada por mes y con su marca chica, y se abre en el MISMO visor -con la franja gris que dice de donde salio, con Asignar a un estudio en lugar de Ir al estudio, y sin los tres controles que no tendrian donde escribir-', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const vis = e => !!(e && e.style.display !== 'none');
+    if (typeof clnkbGuardar !== 'function' || typeof igImgVisorAbrirBandeja !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae la bandeja y el modo sin estudio', false,
+                        'faltan clnkbGuardar o igImgVisorAbrirBandeja']] };
+    const cv = document.createElement('canvas'); cv.width = 120; cv.height = 90;
+    const ctx2 = cv.getContext('2d');
+    ctx2.fillStyle = '#0a6'; ctx2.fillRect(0, 0, 120, 90);
+    const url = cv.toDataURL('image/jpeg', 0.7);
+    const idE = 'clnkb_tc1202_' + Date.now().toString(36);
+    const ahora = new Date().toISOString();
+    try {
+      __t.resetVisor();
+      showTab('guardados');
+      igVistaCambiar('img');
+      igElegirModo(false);
+      /* ANTES de sembrar: el denominador. Sin esto, contar celdas despues no dice nada. */
+      igImgInvalidar();
+      await igImgIndiceCargar();
+      igImgPintar(getInformes());
+      await esp(300);
+      const antes = document.querySelectorAll('#ig-img-lista .ig-img-th[data-ig-band]').length;
+      ex.push(['(A1) DENOMINADOR: sin sembrar nada, la galeria no tiene ninguna celda sin estudio',
+        antes === 0, 'celdasBand=' + antes]);
+      await clnkbGuardar({ id: idE, origen: 'pendrive', equipo: 'Del pendrive',
+                           recibida: ahora, ts: ahora,
+                           imgs: [{ dataURL: url, thumb: url, clnkId: '' },
+                                  { dataURL: url, thumb: url, clnkId: '' }], loops: [] });
+      igImgInvalidar();
+      await igImgIndiceCargar();
+      igImgPintar(getInformes());
+      await esp(300);
+      document.querySelectorAll('#ig-img-lista .ig-mes-grupo').forEach(gp => {
+        gp.classList.remove('cerrado');
+        try { igImgMesesAbiertos.add(gp.dataset.mes); } catch (e) {}
+        try { igImgLlenarMes(gp); } catch (e) {}
+      });
+      await esp(200);
+      const celdas = Array.from(document.querySelectorAll('#ig-img-lista .ig-img-th[data-ig-band]'));
+      ex.push(['(A2) las DOS imagenes sembradas aparecen en la galeria',
+        celdas.length === 2, 'celdasBand=' + celdas.length]);
+      const marcas = celdas.map(b => { const e = b.querySelector('.ig-img-eq'); return e ? e.textContent : ''; });
+      ex.push(['(A3) cada una lleva su marca chica, y dice sin estudio',
+        marcas.length === 2 && marcas.every(m => m === 'sin estudio'),
+        'marcas=' + JSON.stringify(marcas)]);
+      const pie = g('ig-img-contador');
+      ex.push(['(A4) y el pie las cuenta APARTE, sin tocar el numero de las imagenes de estudios',
+        !!(pie && pie.textContent.indexOf('2 sin estudio') > -1),
+        'pie=' + (pie ? pie.textContent : '-')]);
+      /* ══ (B) EL VISOR ════════════════════════════════════════════════════════════════════ */
+      igImgThClic(celdas[0]);
+      await esp(700);
+      const ov = g('ig-imgv-ov');
+      ex.push(['(B1) se abre el MISMO visor de Imagenes guardadas',
+        !!(ov && ov.classList.contains('open')), 'open=' + !!(ov && ov.classList.contains('open'))]);
+      ex.push(['(B2) la franja gris dice Sin estudio y de donde salio',
+        (g('ig-imgv-info') || {}).textContent === 'Sin estudio · agregada desde el pendrive',
+        'franja=' + (g('ig-imgv-info') || {}).textContent]);
+      ex.push(['(B3) Ir al estudio NO se ve, y Asignar a un estudio SI',
+        vis(g('ig-imgv-asig')) === true && vis(g('ig-imgv-ir')) === false,
+        'asig=' + vis(g('ig-imgv-asig')) + ' ir=' + vis(g('ig-imgv-ir'))]);
+      ex.push(['(B4) y los tres controles que no tendrian donde escribir quedan afuera: la estrella, su nota y Adjuntar a',
+        vis(g('ig-imgv-star')) === false && vis(g('ig-imgv-nota-box')) === false &&
+        vis(g('ig-imgv-adj')) === false,
+        'star=' + vis(g('ig-imgv-star')) + ' nota=' + vis(g('ig-imgv-nota-box')) + ' adj=' + vis(g('ig-imgv-adj'))]);
+      ex.push(['(B5) Medir SI se ve: una imagen sin estudio se mide (punto 2)',
+        vis(g('ig-imgv-medir')) === true, 'medir=' + vis(g('ig-imgv-medir'))]);
+      /* Si se llega igual al boton escondido, se dice en vez de no hacer nada. */
+      g('ig-imgv-ir').click();
+      ex.push(['(B6) y si se alcanza Ir al estudio igual, sale el cartel azul que dice que no corresponde a un estudio',
+        vis(g('ig-imgv-az')) === true && g('ig-imgv-az').textContent.indexOf('no corresponde a ningún estudio') > -1,
+        'az=' + vis(g('ig-imgv-az')) + ' txt=' + (g('ig-imgv-az') || {}).textContent.slice(0, 50)]);
+      /* ══ (C) CONTROL NEGATIVO: una imagen de un ESTUDIO no entra en este modo ══════════════ */
+      igImgVisorCerrar();
+      await esp(200);
+      ex.push(['(C1) CONTROL: cerrado el visor, el cartel azul se va con el',
+        vis(g('ig-imgv-az')) === false, 'az=' + vis(g('ig-imgv-az'))]);
+    } finally {
+      try { igImgVisorCerrar(); } catch (e) {}
+      try { await clnkbBorrar(idE); } catch (e) {}
+      try { igImgInvalidar(); } catch (e) {}
+      try { await igBandejaRender(); } catch (e) {}
+      try { __t.resetVisor(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1203', 'Lote 41 (puntos 2 y 3): Medir dentro del visor de Guardados NO saltea al estudio -abre el visor de medicion ahi mismo, sobre la imagen que se esta mirando-, el formato agrandado vuelve al normal, y los circulos que escriben al informe quedan APAGADOS con su motivo', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const vis = e => !!(e && e.style.display !== 'none');
+    if (typeof igImgVisorAbrirBandeja !== 'function' || typeof _medAjeno !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae el modo sin estudio y su dueño', false, 'faltan funciones']] };
+    const cv = document.createElement('canvas'); cv.width = 200; cv.height = 150;
+    const c2 = cv.getContext('2d'); c2.fillStyle = '#318'; c2.fillRect(0, 0, 200, 150);
+    const url = cv.toDataURL('image/jpeg', 0.8);
+    const idE = 'clnkb_tc1203_' + Date.now().toString(36);
+    const ahora = new Date().toISOString();
+    /* el campo del informe que el circulo escribiria: se elige uno que _medAppCampo reconozca */
+    let campo = '';
+    try { for (const k in _DOP_BANDA_DE) { campo = k; break; } } catch (e) {}
+    try {
+      __t.resetVisor();
+      /* OJO: showTab de guardados ES PARTE DE LA ESCENA Y NO UN ADORNO. Los oyentes del visor
+         -Medir, Agrandar, Asignar y los dos triangulos- los cablea igImgVisorCablear, y a esa la
+         llama igImgCablear, y a esa la llama showTab al entrar a Guardados. Sin esta linea el
+         visor se abre, se pinta y NINGUN boton responde: el caso mediria los oyentes en vez de
+         la conducta. Medido: sin ella (B1), (B3), (B5), (C1), (C2) y (C4) salen rojos. */
+      showTab('guardados');
+      igVistaCambiar('img');
+      await esp(200);
+      await clnkbGuardar({ id: idE, origen: '', equipo: '', recibida: ahora, ts: ahora,
+                           imgs: [{ dataURL: url, thumb: url, clnkId: '' }], loops: [] });
+      /* DENOMINADOR del circulo: fuera de este modo, el mismo campo SI dibuja un circulo vivo */
+      const h0 = campo ? _medCircHTML(campo, 48) : '';
+      ex.push(['(A1) DENOMINADOR: fuera de Guardados el circulo de ese campo se dibuja y NO esta apagado',
+        !!h0 && h0.indexOf('aria-disabled="true"') < 0, 'campo=' + campo + ' hay=' + !!h0]);
+      igImgVisorAbrirBandeja(idE, 0);
+      await esp(600);
+      /* el origen SIN origen conocido dice solo Sin estudio, que es lo que el pedido pide */
+      ex.push(['(A2) sin origen conocido, la franja dice SOLO Sin estudio y no inventa de donde vino',
+        (g('ig-imgv-info') || {}).textContent === 'Sin estudio',
+        'franja=' + (g('ig-imgv-info') || {}).textContent]);
+      /* PUNTO 3: se agranda ANTES de medir */
+      g('ig-imgv-grande').click();
+      const md = () => document.querySelector('#ig-imgv-ov .ig-img-md');
+      ex.push(['(B1) DENOMINADOR: el visor quedo en el formato AGRANDADO',
+        !!(md() && md().classList.contains('grande')), 'grande=' + !!(md() && md().classList.contains('grande'))]);
+      g('ig-imgv-medir').click();
+      await esp(1500);
+      ex.push(['(B2) PUNTO 2: NO se saltea al estudio -el detalle del informe no se abrio-',
+        vis(g('ig-detalle-view')) === false, 'detalle=' + vis(g('ig-detalle-view'))]);
+      ex.push(['(B3) y el visor de MEDICION si quedo abierto, sobre esa imagen',
+        vis(g('cine-ov')) === true, 'cine=' + vis(g('cine-ov'))]);
+      ex.push(['(B4) PUNTO 3: el visor de Guardados se cerro y su formato volvio al NORMAL',
+        !(md() && md().classList.contains('grande')),
+        'grande=' + !!(md() && md().classList.contains('grande'))]);
+      ex.push(['(B5) y la app sabe que esta midiendo algo que no es de ningun estudio',
+        _medAjeno() === true, 'ajeno=' + _medAjeno()]);
+      /* ══ (C) LOS CIRCULOS ════════════════════════════════════════════════════════════════ */
+      const h1 = campo ? _medCircHTML(campo, 48) : '';
+      ex.push(['(C1) el circulo se SIGUE dibujando -no desaparece- y queda apagado',
+        !!h1 && h1.indexOf('aria-disabled="true"') > -1, 'apagado=' + (h1.indexOf('aria-disabled="true"') > -1)]);
+      ex.push(['(C2) con su motivo a la vista, y en gris y no en rojo ni en verde',
+        h1.indexOf('no se carga en ning') > -1 && h1.indexOf('var(--text2)') > -1,
+        'motivo=' + (h1.indexOf('no se carga en ning') > -1) + ' gris=' + (h1.indexOf('var(--text2)') > -1)]);
+      /* y tocarlo NO escribe en el informe: la guarda dura */
+      const idCampo = _medAppCampo(campo);
+      const elC = idCampo ? g(idCampo) : null;
+      const vAntes = elC ? String(elC.value || '') : '';
+      const apOrig = window.avisoProp; let dicho = '';
+      window.avisoProp = (t) => { dicho = String(t || ''); };
+      try { await medCircTocar(campo, false); } finally { window.avisoProp = apOrig; }
+      ex.push(['(C3) y tocarlo NO escribe nada en el campo del informe',
+        (elC ? String(elC.value || '') : '') === vAntes,
+        'antes=' + JSON.stringify(vAntes) + ' despues=' + JSON.stringify(elC ? String(elC.value || '') : '')]);
+      ex.push(['(C4) y lo DICE en vez de no hacer nada',
+        dicho.indexOf('no va a ning') > -1, 'dicho=' + JSON.stringify(dicho).slice(0, 70)]);
+    } finally {
+      try { cineDescartar(); } catch (e) {}
+      try { igImgVisorCerrar(); } catch (e) {}
+      try { await clnkbBorrar(idE); } catch (e) {}
+      try { igImgInvalidar(); } catch (e) {}
+      try { await igBandejaRender(); } catch (e) {}
+      try { __t.resetVisor(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1204', 'Lote 41 (punto 2): Capturar midiendo una imagen abierta desde Guardados deja la captura en Imagenes guardadas SIN estudio y NO escribe una sola imagen en el estudio que esta abierto -que puede ser el de otro paciente-', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    if (typeof _capturaASinEstudio !== 'function' || typeof igImgVisorAbrirBandeja !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae la captura sin estudio', false, 'faltan funciones']] };
+    const cv = document.createElement('canvas'); cv.width = 180; cv.height = 140;
+    const c2 = cv.getContext('2d'); c2.fillStyle = '#731'; c2.fillRect(0, 0, 180, 140);
+    const url = cv.toDataURL('image/jpeg', 0.8);
+    const idE = 'clnkb_tc1204_' + Date.now().toString(36);
+    const ahora = new Date().toISOString();
+    const nuevos = [];
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      /* Lo mismo que TC-1203: sin entrar a Guardados, los oyentes del visor no existen. */
+      showTab('guardados');
+      igVistaCambiar('img');
+      await esp(300);
+      await clnkbGuardar({ id: idE, origen: 'ceibolink', equipo: 'Eco de prueba',
+                           recibida: ahora, ts: ahora,
+                           imgs: [{ dataURL: url, thumb: url, clnkId: '' }], loops: [] });
+      const antesB = (await clnkbListar()).reduce((a, x) => a + (x.n || 0), 0);
+      ex.push(['(A1) DENOMINADOR: la bandeja arranca con la imagen sembrada',
+        antesB >= 1, 'bandeja=' + antesB]);
+      ex.push(['(A2) DENOMINADOR: el estudio abierto arranca sin ninguna imagen en su grilla',
+        imgSlots.filter(Boolean).length === 0, 'slots=' + imgSlots.filter(Boolean).length]);
+      igImgVisorAbrirBandeja(idE, 0);
+      await esp(600);
+      document.getElementById('ig-imgv-medir').click();
+      await esp(1600);
+      ex.push(['(A3) DENOMINADOR: el visor de medicion quedo abierto sobre esa imagen',
+        document.getElementById('cine-ov').style.display !== 'none' && _medAjeno() === true,
+        'cine=' + (document.getElementById('cine-ov').style.display !== 'none') + ' ajeno=' + _medAjeno()]);
+      medCapturar();
+      await esp(2200);
+      const l2 = await clnkbListar();
+      const despB = l2.reduce((a, x) => a + (x.n || 0), 0);
+      l2.forEach(x => { if (x && x.id !== idE && String(x.id).slice(0, 6) === 'clnkb_') nuevos.push(x.id); });
+      ex.push(['(B1) la captura quedo en Imagenes guardadas, como una imagen MAS sin estudio',
+        despB === antesB + 1, 'antes=' + antesB + ' despues=' + despB]);
+      ex.push(['(B2) y NO entro una sola imagen al estudio que estaba abierto',
+        imgSlots.filter(Boolean).length === 0, 'slots=' + imgSlots.filter(Boolean).length]);
+      const reg = nuevos.length ? await clnkbLeer(nuevos[0]) : null;
+      ex.push(['(B3) la captura se guardo con su imagen de verdad y sin estudio',
+        !!(reg && (reg.imgs || []).length === 1 && String(reg.imgs[0].dataURL || '').slice(0, 11) === 'data:image/'),
+        'reg=' + (reg ? ((reg.imgs || []).length + ' imgs · origen=' + reg.origen) : 'no esta')]);
+      /* ══ (C) CONTROL NEGATIVO: fuera de este modo, la captura SI va al estudio ═════════════
+         Se suelta la marca abriendo el MISMO visor por la puerta del estudio, que es lo unico
+         que la cambia, y se mide que el ruteo vuelve a ser el de siempre. */
+      cineDescartar();
+      await esp(300);
+      ex.push(['(C1) CONTROL: soltada la sesion, la app vuelve a decir que lo que se mida SI es de un estudio',
+        _medAjeno() === false, 'ajeno=' + _medAjeno()]);
+      /* ══ (D) CONTROL NEGATIVO DE VERDAD: LA CAPTURA DESDE UN ESTUDIO SIGUE YENDO AL ESTUDIO ══
+         Lo destapo el barrido: la mutacion que manda TODA captura a «sin estudio» -tambien la de
+         adentro de un estudio- SOBREVIVIA, porque ninguna condicion medía el camino normal. Un
+         arreglo que se aplica de mas es tan defecto como uno que falta. */
+      const cv2 = document.createElement('canvas'); cv2.width = 120; cv2.height = 90;
+      const g2 = cv2.getContext('2d'); g2.fillStyle = '#153'; g2.fillRect(0, 0, 120, 90);
+      imgSlots.length = 0;
+      imgSlots.push({ dataURL: cv2.toDataURL('image/jpeg', 0.7), calidad: 'media', origen: 'estudio' });
+      imgRender();
+      await esp(400);
+      const bAntes2 = (await clnkbListar()).reduce((a, x) => a + (x.n || 0), 0);
+      medFijaAbrirIdx(0);
+      await esp(1700);
+      ex.push(['(D1) DENOMINADOR: abierto desde la grilla del estudio, la app dice que SI es de un estudio',
+        _medAjeno() === false && document.getElementById('cine-ov').style.display !== 'none',
+        'ajeno=' + _medAjeno()]);
+      medCapturar();
+      await esp(2200);
+      const bDesp2 = (await clnkbListar()).reduce((a, x) => a + (x.n || 0), 0);
+      ex.push(['(D2) la captura NO va a «sin estudio»: la bandeja no se movio',
+        bDesp2 === bAntes2, 'antes=' + bAntes2 + ' despues=' + bDesp2]);
+      ex.push(['(D3) y SI quedo en el estudio: la grilla de imagenes tiene una mas',
+        imgSlots.filter(Boolean).length === 2,
+        'slots=' + imgSlots.filter(Boolean).length]);
+    } finally {
+      try { cineDescartar(); } catch (e) {}
+      try { igImgVisorCerrar(); } catch (e) {}
+      try { await clnkbBorrar(idE); } catch (e) {}
+      for (const n of nuevos) { try { await clnkbBorrar(n); } catch (e) {} }
+      try { igImgInvalidar(); } catch (e) {}
+      try { await igBandejaRender(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+      try { __t.resetVisor(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1205', 'Lote 41 (puntos 5 y 6): los triangulos del visor de la biblioteca pasan a la imagen anterior y siguiente de TODAS las del estudio -esten o no en el PDF-, en los extremos se APAGAN sin dar la vuelta, siguen con Medir prendido, el boton PDF del visor cambia el mismo estado que la pastilla de la miniatura, y las flechas del teclado siguen moviendo CUADROS', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const vis = e => !!(e && e.style.display !== 'none');
+    if (typeof medFijaAbrirIdx !== 'function' || typeof _cineNavLista !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae la navegacion por imagen', false, 'faltan funciones']] };
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(200);
+      const cv = document.createElement('canvas'); cv.width = 120; cv.height = 90;
+      const c2 = cv.getContext('2d');
+      /* OJO: imgSlots se VACIA por longitud y no con push sobre lo que haya. imgVaciar deja un
+         arreglo de ranuras VACIAS -nulls-, asi que empujar al final deja la imagen en el indice 8
+         y no en el 0: medido, medFijaAbrirIdx(1) devolvia false sobre una ranura nula y el caso
+         moria con un TypeError que apuntaba al boton y no a su propia escena. */
+      imgSlots.length = 0;
+      for (let i = 0; i < 5; i++) {
+        c2.fillStyle = ['#124', '#241', '#412', '#142', '#421'][i];
+        c2.fillRect(0, 0, 120, 90);
+        imgSlots.push({ dataURL: cv.toDataURL('image/jpeg', 0.7), calidad: 'media', origen: 'estudio' });
+      }
+      /* la tercera NO va al PDF: asi la lista de los triangulos tiene que incluirla igual */
+      imgSlots[2].noPdf = true;
+      imgRender();
+      await esp(400);
+      ex.push(['(A1) DENOMINADOR: el estudio tiene cinco imagenes y una fuera del PDF',
+        imgSlots.filter(Boolean).length === 5 && imgSlots[2].noPdf === true,
+        'slots=' + imgSlots.filter(Boolean).length]);
+      medFijaAbrirIdx(1);
+      await esp(1500);
+      ex.push(['(A2) DENOMINADOR: el visor abrio sobre la imagen 2 y conoce de que lista salio',
+        vis(g('cine-ov')) && window._cineNav && window._cineNav.i === 1,
+        'nav=' + JSON.stringify(window._cineNav)]);
+      ex.push(['(A3) la lista son las CINCO del estudio, con la que no va al PDF adentro',
+        _cineNavLista().length === 5 && _cineNavLista().indexOf(2) > -1,
+        'lista=' + JSON.stringify(_cineNavLista())]);
+      ex.push(['(A4) y los dos triangulos se ven, dentro de la imagen',
+        vis(g('cine-imgml')) && vis(g('cine-imgmr')),
+        'ml=' + vis(g('cine-imgml')) + ' mr=' + vis(g('cine-imgmr'))]);
+      g('cine-imgsig').click();
+      await esp(1200);
+      ex.push(['(B1) el triangulo de adelante pasa a la imagen SIGUIENTE -la que no va al PDF-',
+        window._cineNav && window._cineNav.i === 2, 'nav=' + (window._cineNav || {}).i]);
+      g('cine-imgant').click();
+      await esp(1200);
+      ex.push(['(B2) y el de atras vuelve a la anterior',
+        window._cineNav && window._cineNav.i === 1, 'nav=' + (window._cineNav || {}).i]);
+      g('cine-imgant').click();
+      await esp(1200);
+      ex.push(['(B3) en el PRIMER extremo el triangulo de atras queda APAGADO',
+        window._cineNav && window._cineNav.i === 0 &&
+        g('cine-imgant').getAttribute('aria-disabled') === 'true',
+        'nav=' + (window._cineNav || {}).i + ' off=' + g('cine-imgant').getAttribute('aria-disabled')]);
+      g('cine-imgant').click();
+      await esp(900);
+      ex.push(['(B4) y NO hay vuelta al principio: tocarlo otra vez no lleva a la ultima',
+        window._cineNav && window._cineNav.i === 0, 'nav=' + (window._cineNav || {}).i]);
+      /* y el rotulo VUELVE al salir del extremo. Lo cazo la revision del propio diff: la primera
+         version ponia el titulo de vuelta leyendo un atributo que nunca se escribia, o sea
+         b.title = b.title, y el boton se quedaba diciendo «No hay mas imagenes de este lado» para
+         siempre sobre un boton que ya funcionaba. El aria-disabled si volvia, que es lo que esta
+         condicion NO alcanzaba a ver. */
+      g('cine-imgsig').click();
+      await esp(1200);
+      ex.push(['(B5) y al salir del extremo el triangulo de atras se PRENDE y su rotulo vuelve al normal',
+        g('cine-imgant').getAttribute('aria-disabled') === 'false' &&
+        g('cine-imgant').title.indexOf('No hay') < 0,
+        'off=' + g('cine-imgant').getAttribute('aria-disabled') + ' tit=' + JSON.stringify(g('cine-imgant').title)]);
+      /* ══ (C) EL BOTON PDF, CON LA MINIATURA ACOMPAÑANDO ═══════════════════════════════════
+         /!\ LA MINIATURA SE RESUELVE POR LA IMAGEN QUE EL VISOR TIENE ABIERTA, NO POR UN INDICE
+         ESCRITO A MANO, y esto lo pago una pasada entera de la bateria. La primera version
+         miraba [data-img-pdf="0"] fijo; al agregarse la condicion (B5) --que mueve el visor a la
+         imagen siguiente-- el boton empezo a tocar el slot 1 mientras el caso leia la miniatura
+         del 0: salia «btn=false mini=true noPdf=undefined», rojo EN EL LOTE y verde AISLADO,
+         porque corriendo solo el orden de los clics no cambia. Peor: con el caso ya rojo, TODA
+         mutacion que lo use sale «MUERTA» sin probar nada. El indice sale de _cineNav, que es el
+         dueño de que imagen esta abierta. */
+      const iPdf = () => (window._cineNav || {}).i;
+      const mini = () => { const b = document.querySelector('#img-grid [data-img-pdf="' + iPdf() + '"]');
+                           return b ? b.getAttribute('aria-pressed') : '?'; };
+      const slotPdf = () => { const sl = imgSlots[iPdf()]; return sl ? !!sl.noPdf : null; };
+      ex.push(['(C1) DENOMINADOR: el boton PDF del visor se ve y arranca diciendo que SI esta en el PDF, igual que su miniatura',
+        vis(g('cine-pdfb')) && g('cine-pdfb').getAttribute('aria-pressed') === 'true' &&
+        mini() === 'true' && slotPdf() === false,
+        'i=' + iPdf() + ' btn=' + g('cine-pdfb').getAttribute('aria-pressed') + ' mini=' + mini() + ' noPdf=' + slotPdf()]);
+      g('cine-pdfb').click();
+      await esp(500);
+      ex.push(['(C2) un toque la SACA del PDF, y la miniatura acompaña',
+        g('cine-pdfb').getAttribute('aria-pressed') === 'false' && mini() === 'false' &&
+        slotPdf() === true,
+        'i=' + iPdf() + ' btn=' + g('cine-pdfb').getAttribute('aria-pressed') + ' mini=' + mini() + ' noPdf=' + slotPdf()]);
+      g('cine-pdfb').click();
+      await esp(500);
+      ex.push(['(C3) y otro la vuelve a poner, en las dos superficies',
+        g('cine-pdfb').getAttribute('aria-pressed') === 'true' && mini() === 'true' &&
+        slotPdf() === false,
+        'i=' + iPdf() + ' btn=' + g('cine-pdfb').getAttribute('aria-pressed') + ' mini=' + mini() + ' noPdf=' + slotPdf()]);
+      /* ══ (D) CON MEDIR PRENDIDO LOS TRIANGULOS SIGUEN ═════════════════════════════════════ */
+      _vModoToggle();
+      await esp(600);
+      ex.push(['(D1) DENOMINADOR: la medicion quedo prendida',
+        (typeof _medOn !== 'undefined') && !!_medOn, 'medOn=' + (typeof _medOn !== 'undefined' ? _medOn : '-')]);
+      ex.push(['(D2) y los triangulos siguen a la vista',
+        vis(g('cine-imgml')) && vis(g('cine-imgmr')),
+        'ml=' + vis(g('cine-imgml')) + ' mr=' + vis(g('cine-imgmr'))]);
+      /* ══ (E) CONTROL NEGATIVO: sin lista, los triangulos NO se dibujan ════════════════════
+         Un loop abierto por otra puerta -la bandeja, la tira de archivos, el pendrive- no tiene
+         de que lista salio, asi que la pregunta no significa nada y el control no aparece. */
+      const frags = [];
+      for (let i = 0; i < 3; i++) {
+        c2.fillStyle = ['#246', '#462', '#624'][i]; c2.fillRect(0, 0, 120, 90);
+        const u = cv.toDataURL('image/jpeg', 0.7);
+        const bin = atob(u.slice(u.indexOf(',') + 1));
+        const a2 = new Uint8Array(bin.length);
+        for (let k = 0; k < bin.length; k++) a2[k] = bin.charCodeAt(k);
+        frags.push(a2);
+      }
+      _cineAbrir([{ nombre: 'Loop de tres cuadros', cuadros: 3,
+                    d: { frags: frags, cols: 120, filas: 90, msCuadro: 100,
+                         fabricante: '', modelo: '', regiones: [] } }], 'bib');
+      await esp(1400);
+      ex.push(['(E1) CONTROL: abierto sin lista, los triangulos NO se dibujan',
+        vis(g('cine-imgml')) === false && vis(g('cine-imgmr')) === false,
+        'ml=' + vis(g('cine-imgml')) + ' mr=' + vis(g('cine-imgmr'))]);
+      ex.push(['(E2) CONTROL: y el boton PDF tampoco, porque no hay slot al que referirse',
+        vis(g('cine-pdfb')) === false, 'pdf=' + vis(g('cine-pdfb'))]);
+      /* ══ (F) LAS FLECHAS DEL TECLADO SIGUEN SIENDO DE LOS CUADROS ════════════════════════
+         El aviso legal de arranque es fixed por encima de 400, asi que con el abierto el oyente
+         de las flechas del visor le cede el paso: se cierra antes de medir. */
+      try { if (typeof cerrarAvisoEco === 'function') cerrarAvisoEco(); } catch (e) {}
+      try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+      const c0 = _cineDatos ? _cineDatos.cuadro : -1;
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      await esp(500);
+      ex.push(['(F1) la flecha derecha mueve el CUADRO del loop',
+        _cineDatos && _cineDatos.cuadro === c0 + 1,
+        'antes=' + c0 + ' despues=' + (_cineDatos ? _cineDatos.cuadro : '-')]);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+      await esp(500);
+      ex.push(['(F2) y la izquierda vuelve, sin tocar de que imagen se trata',
+        _cineDatos && _cineDatos.cuadro === c0 && _cineDatos.i === 0,
+        'cuadro=' + (_cineDatos ? _cineDatos.cuadro : '-') + ' i=' + (_cineDatos ? _cineDatos.i : '-')]);
+    } finally {
+      try { cineDescartar(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+      try { __t.resetVisor(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1206', 'Lote 41 (puntos 4 y 9): Importar y Exportar se ven en la columna Datos de Imagenes guardadas SIN prender Elegir imagenes -Importar activo y Exportar apagado con su ayuda-, y nada de lo sin estudio entra al censo del estudio, al Excel ni al PDF', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    if (typeof _igDatosSidePintar !== 'function')
+      return { extra: [['DENOMINADOR: este arbol pinta Datos aparte', false, 'falta _igDatosSidePintar']] };
+    const cv = document.createElement('canvas'); cv.width = 100; cv.height = 80;
+    const c2 = cv.getContext('2d'); c2.fillStyle = '#505'; c2.fillRect(0, 0, 100, 80);
+    const url = cv.toDataURL('image/jpeg', 0.7);
+    const idE = 'clnkb_tc1206_' + Date.now().toString(36);
+    const ahora = new Date().toISOString();
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(200);
+      /* OJO: showTab va ANTES de cualquier await de este caso, y no es un gusto de orden.
+         showTab lee el EVENTO AMBIENTE del navegador para marcar la pestania activa, y con un
+         await en el medio ese ambiente puede traer uno cuyo target es el documento, que no tiene
+         classList: el caso moria con un TypeError DENTRO de showTab, o sea apuntando a la app y
+         no a su propia escena. Es un filo preexistente y queda declarado en PENDIENTES, L41-e. */
+      showTab('guardados');
+      igVistaCambiar('img');
+      igElegirModo(false);
+      await esp(200);
+      /* el censo ANTES de sembrar nada, con los dos visores cerrados */
+      const censo = () => ({ c: document.querySelectorAll('input[id], select[id], textarea[id]').length,
+                             i: document.querySelectorAll('input[id]').length,
+                             x: (typeof LAB_XLS_MAP !== 'undefined') ? Object.keys(LAB_XLS_MAP).length : -1,
+                             p: document.querySelectorAll('#img-pdf-grid > div[data-idx]').length });
+      const a0 = censo();
+      await clnkbGuardar({ id: idE, origen: 'pendrive', equipo: 'Del pendrive',
+                           recibida: ahora, ts: ahora,
+                           imgs: [{ dataURL: url, thumb: url, clnkId: '' },
+                                  { dataURL: url, thumb: url, clnkId: '' },
+                                  { dataURL: url, thumb: url, clnkId: '' }], loops: [] });
+      igImgInvalidar();
+      await igImgIndiceCargar();
+      igImgPintar(getInformes());
+      await esp(400);
+      document.querySelectorAll('#ig-img-lista .ig-mes-grupo').forEach(gp => {
+        gp.classList.remove('cerrado');
+        try { igImgMesesAbiertos.add(gp.dataset.mes); } catch (e) {}
+        try { igImgLlenarMes(gp); } catch (e) {}
+      });
+      await esp(200);
+      ex.push(['(A1) DENOMINADOR: las tres sin estudio estan en la galeria',
+        document.querySelectorAll('#ig-img-lista .ig-img-th[data-ig-band]').length === 3,
+        'celdas=' + document.querySelectorAll('#ig-img-lista .ig-img-th[data-ig-band]').length]);
+      const chk = document.getElementById('ig-elegir-on');
+      ex.push(['(A2) DENOMINADOR: Elegir imagenes esta APAGADO',
+        !!(chk && !chk.checked), 'chk=' + (chk ? chk.checked : 'no esta')]);
+      const bots = Array.from(document.querySelectorAll('#ig-img-side-ppt button'));
+      const imp = bots.filter(b => b.textContent.indexOf('Importar') > -1);
+      const exp = bots.filter(b => b.textContent.indexOf('Exportar') > -1);
+      ex.push(['(B1) PUNTO 4: Importar se ve sin prender nada, y activo',
+        imp.length === 1 && imp[0].getAttribute('aria-disabled') !== 'true',
+        'imp=' + imp.length + ' off=' + (imp.length ? imp[0].getAttribute('aria-disabled') : '-')]);
+      ex.push(['(B2) PUNTO 4: Exportar tambien se ve, y queda APAGADO porque no hay nada elegido',
+        exp.length === 1 && exp[0].getAttribute('aria-disabled') === 'true',
+        'exp=' + exp.length + ' off=' + (exp.length ? exp[0].getAttribute('aria-disabled') : '-')]);
+      /* la ayuda corta que el pedido pide, en pantalla sin tocar nada */
+      const ay = document.getElementById('ig-datos-ayuda-exp');
+      ex.push(['(B3) y debajo queda la ayuda corta que dice como elegir',
+        !!(ay && ay.textContent.indexOf('Elegir im') > -1),
+        'ayuda=' + (ay ? ay.textContent.slice(0, 60) : 'no esta')]);
+      /* y el toque lo DICE, que es la otra mitad: con el modo elegir apagado el renglon
+         #ig-sel-res no existe -lo pinta la rama de ese modo- asi que sin el toast el unico
+         control que puede explicar el bloqueo no haria nada. Medido: eso era lo que pasaba. */
+      const toastOrig = window.toast; let dichoT = '';
+      window.toast = m => { dichoT = String(m || ''); };
+      try { exp[0].click(); await esp(200); } finally { window.toast = toastOrig; }
+      ex.push(['(B4) y tocarlo lo DICE, en vez de no hacer nada',
+        dichoT.indexOf('Elegir im') > -1, 'dicho=' + JSON.stringify(dichoT).slice(0, 70)]);
+      /* ══ (C) PUNTO 9: NADA DE ESTO TOCA EL CENSO, EL EXCEL NI EL PDF ══════════════════════ */
+      const a1 = censo();
+      ex.push(['(C1) el censo de controles con id no se movio',
+        a1.c === a0.c && a1.i === a0.i, 'antes=' + a0.c + '/' + a0.i + ' despues=' + a1.c + '/' + a1.i]);
+      ex.push(['(C2) el Excel del Laboratorio sigue con las mismas columnas',
+        a1.x === a0.x && a1.x > 0, 'antes=' + a0.x + ' despues=' + a1.x]);
+      ex.push(['(C3) y la grilla del PDF del estudio sigue vacia: una imagen sin estudio no entra a ningun PDF',
+        a1.p === 0 && a0.p === 0 && imgSlots.filter(Boolean).length === 0,
+        'pdfGrid=' + a1.p + ' slots=' + imgSlots.filter(Boolean).length]);
+      /* ══ (D) CONTROL NEGATIVO: con Elegir prendido, Datos sigue estando UNA sola vez ═══════ */
+      igElegirModo(true);
+      await esp(400);
+      const bots2 = Array.from(document.querySelectorAll('#ig-img-side-ppt button'));
+      ex.push(['(D1) CONTROL: con Elegir prendido, Importar sigue estando y una sola vez',
+        bots2.filter(b => b.textContent.indexOf('Importar') > -1).length === 1,
+        'imp=' + bots2.filter(b => b.textContent.indexOf('Importar') > -1).length]);
+    } finally {
+      try { igElegirModo(false); } catch (e) {}
+      try { await clnkbBorrar(idE); } catch (e) {}
+      try { igImgInvalidar(); } catch (e) {}
+      try { await igBandejaRender(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+      try { __t.resetVisor(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
 caso('TC-1201', 'Lote 40: las tres imagenes quietas del GE entran como imagenes --ninguna se marca como cineloop-- y el clasificador es UNO SOLO: la pestaña Imagenes y la puerta de CeiboLink dan la MISMA clase para el mismo archivo', `
   return (async () => {
     const ex = [];

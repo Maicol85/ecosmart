@@ -39,6 +39,139 @@ escribio. Todo lo demas es texto movido byte por byte.
 
 ---
 
+**El lote 38 (2026-12-12) — A3 gana sobre P13-b: abrir UN archivo conserva los dos cajones, y la
+fila del área de la AI sale en las dos columnas.** Las **dos decisiones** que el lote 37 dejó
+escaladas en vez de tomarlas por su cuenta, contestadas por el médico el 12/12. Sello
+**`v20261212-2350`**, md5 **`68053c19`**, **205.715** líneas. Línea base **`3d3a65e`**, el cierre del
+lote 37. **Sin push: lo corre Maicol.**
+
+⚠️ **EL LOTE NO AGREGA UNA SOLA LÍNEA DE CÓDIGO: QUITA CUATRO.** El diff de `index.html` son **26
+agregadas y 22 quitadas**, de las que **3 son código de verdad — y son las tres del sello**. El
+cambio real es una **remoción**: el `if (puerta === 'bib') {`, sus dos `try` y su `}`. Lo que entra
+en su lugar es la lápida que dice por qué.
+
+**L37-e · A3 GANA, y la decisión es textual:** *«que gane A3 sobre P13-b. Hacé que abrir UN archivo
+desde la vista previa, la biblioteca o «Imágenes guardadas» conserve los dos cajones de medidas. Las
+calibraciones siguen sin viajar.»* Hasta el lote 37, `_cineSoltarAlAbrir` vaciaba las dos tablas
+enteras con `puerta === 'bib'` —la decisión **P13-b** del lote 13, puesta porque el médico reportó
+«apareció SIVd 9,1 mm sin dibujo y sin escala»—. A3 hizo que el valor viva a nivel de **estudio**, y
+con eso ese «número sin dibujo» dejó de ser un defecto: es lo que la regla promete. Hoy **ninguna
+puerta vacía los cajones** y el valor se borra sólo al abrir un estudio nuevo, por `cineSoltarTodo`.
+
+⚠️ **LAS CALIBRACIONES SIGUEN SIN VIAJAR, Y NO HUBO QUE HACER NADA PARA ESO**, que es la mitad que la
+decisión conserva: las suelta `medCambioDeImagen` —el observador de `#cine-cual`—, junto con líneas,
+áreas **dibujadas**, velocidades, tiempos, VTI y el almacén por cuadro. Esta función nunca las tocó,
+así que el criterio del lote 37 —una escala es de su imagen, y reusarla da «un número plausible y
+equivocado, sin ningún síntoma»— queda intacto **por construcción**. Medido como **control** en los
+dos árboles de la sonda y en los dos casos.
+
+⚠️ **Y `puerta` QUEDA EN LA FIRMA AUNQUE YA NO DECIDA NADA**, a propósito: es la marca de por dónde
+entró el archivo, la pasan diez llamadores de `index.html` y quince casos, y un argumento que los
+llamadores siguen mandando a una firma que no lo declara se lee peor que un parámetro declarado y sin
+uso. Lo que la función sigue haciendo es salir temprano si es el **mismo** cineloop (por
+`_cineClave`) y cerrar la vista B.
+
+**MEDIDO EN CHROME REAL, A/B contra `3d3a65e` en un worktree aparte** (`scripts/_probe_l38.mjs`):
+
+| | árbol `3d3a65e` | árbol nuevo |
+|---|---|---|
+| antes de abrir | `vmax 4,2 · diam 21 · ddvi 48 · calib 0,4321 · 2 filas` | idéntico |
+| **tras abrir otro por `'bib'`** | **`null · null · null · 0 filas`** | **`4,2 · 21 · 48 · 2 filas`** |
+| calibración tras abrir | `null` | `null` ← **no viaja, en los dos** |
+| control: tras importar | acumula | acumula |
+| | **5/8** | **8/8** |
+
+Los dos controles pasan en los **dos** árboles, que es lo que prueba que la sonda discrimina en vez de
+decir sí a todo.
+⚠️ **Y SU DENOMINADOR HUBO QUE ARREGLARLO**: la primera corrida contaba filas con valor y daba
+**cero en los dos lados**, porque la tabla del cajón Doppler **sólo se dibuja** con la medición
+prendida y el grupo Doppler abierto —desde el lote 28, cada tabla vive en su botón—. Un cero sobre un
+contenedor que no existe se lee igual que «el valor se perdió». Es la trampa del denominador que este
+archivo tiene escrita, pagada otra vez.
+
+**L37-l · LA FILA EN LAS DOS COLUMNAS, y la decisión es textual:** *«dejá TC-1144 como está hoy
+(opción 1): la fila sale en las dos columnas con el mismo valor.»* **Cero líneas de `index.html`**: la
+conducta ya era ésa —consecuencia directa de A3, porque `_medAreaDeEst` consulta el almacén **sin**
+`pfxSoloAporte`, ya que un valor guardado no tiene columna—. Lo que faltaba era que el caso la fijara
+en vez de exigir la contraria. Eso **revierte** la decisión de la TAREA 3 del lote 26; lo que **sigue**
+acotado por prefijo es el **aporte** del trazo del volumen de la AI, que es otra cosa.
+
+**COBERTURA: ningún caso nuevo —1201 sigue siendo 1201— y TRES adaptados**, que es lo que esta
+decisión pedía. `TC-1024` **(1j)** invertido, con un **denominador** nuevo (la calibración sembrada) y
+un **control** nuevo (que la calibración sí se fue); `TC-1144` con su bloque **(D)** reescrito; y
+`TC-1191` con un bloque **(B3)/(B4)** nuevo que mide la puerta `'bib'` con los **tres** cajones —el
+(B) que ya existía entra por la importación, que es otro dueño—.
+⚠️ **Y NINGUNA CONDICIÓN SE AFLOJÓ AL INVERTIRLA.** `TC-1144` **(D2)** pasó a exigir que el **número**
+sea el mismo con los dos prefijos, que es la mitad que de verdad fija la decisión («con el mismo
+valor») y que la versión anterior no tenía forma de medir. `TC-1024` ganó dos condiciones. Y el rótulo
+de `TC-1144` **(A2)** se matizó **sin tocar su medición**: decía «la fila no sale ahí», y eso quedó
+falso desde A3 cuando el almacén tiene valor (→ **L38-c**).
+⚠️ **El control de la calibración exige que YA NO SEA LA SEMBRADA, no que sea `null`**:
+`medCambioDeImagen` la pone en `null` y **después** llama a `_medAutoCalibrar`, que con un loop con
+regiones DICOM —los de estos casos— pone la escala propia de la imagen nueva. Exigir `null` daría
+rojo sobre un producto correcto.
+
+**EL BARRIDO: 5/5 MUERTAS**, con las **cinco anclas verificadas únicas ANTES** de correr una sola, en
+un worktree aparte y **nunca** sobre el archivo vivo, cuyo md5 quedó **idéntico** antes y después.
+**DOS de las cinco no revierten nada: aplican el arreglo DE MÁS** —vaciar los dos cajones por
+**todas** las puertas, y dejar que el valor guardado le gane al dibujo que el médico tiene a la
+vista—. Y cada una cae por la condición que le toca: **M1** (repone el vaciado) pone rojos `TC-1024`
+y `TC-1191`; **M3** (el dueño deja de consultar el almacén) pone rojos `TC-1144` y `TC-1191`; **M4**
+(el almacén le gana al dibujo) pone rojo `TC-1191` **(G1)**.
+⚠️ **Y EL BARRIDO ENCONTRÓ UNA AFIRMACIÓN FALSA DEL LOTE 13, que es para lo que existe.** El
+comentario de `_cineSoltarAlAbrir` decía que vaciar también en la importación *«pone en rojo a
+TC-249, TC-251 y TC-256»*. Medido con **M2** y **M5**: `TC-251` y `TC-256` **sí** caen, y **`TC-249`
+queda VERDE** —repone el visor **antes** de escribir, que es el arreglo del lote 24 que cerró L20-k,
+así que la mutación no lo alcanza—. Declarado en **L38-b**; `TC-249` **no se tocó**, porque su
+condición mide lo que dice medir: lo que quedaba falso era su comentario.
+
+**LA SUITE: 1191/1201**, medido re-corriendo **los lotes afectados** en serie, que es lo que la orden
+pedía. Los afectados se **calcularon y no se estimaron**: los lotes que contienen los casos tocados y
+**todos** los que usan la puerta `'bib'` de `_cineAbrir` (quince casos), más los dos que **M5**
+encontró sensibles. Son los lotes **11, 15, 52, 55, 56, 58 y 60**, más el **39** por `TC-753`
+—que baja `CLAUDE.md` y `docs/PENDIENTES.md` por `fetch`, así que este lote lo afecta aunque no toque
+un caso suyo, y que por eso se corrió **al final**, con la sección del lote 38 ya escrita—:
+**160/160 en los ocho, cero rojos**, con el md5 de `index.html` idéntico antes y después, verificado
+**lote por lote** por el corredor, que publicó «lotes con el md5 cambiado: ninguno».
+**De los 12 rojos de la pasada completa del lote 37, dos caían en estos lotes y los dos salieron
+VERDES**: `TC-1144` (adaptado) y `TC-1013` —el intermitente de **L31-g**, verde en las dos pasadas,
+que **queda en la lista y no se da por arreglado**—. Los otros diez no se re-corrieron y siguen rojos
+por su motivo conocido: **cinco del pendrive** —`TC-187`, `TC-190`, `TC-191`, `TC-193` y `TC-196`, con
+`DISK_IMG` montado pero `GEMS_IMG` en **cero archivos**, verificado hoy, así que **no prueban nada**—,
+`TC-376`, `TC-406`, `TC-706`, `TC-899` y `TC-900`, y `TC-574`, que cae por su propio denominador
+(three.js por CDN con SRI que no bajó: es red y no código, **L31-g**).
+
+⚠️ **UN ERROR MÍO EN EL MÉTODO, Y SE DECLARA EN VEZ DE DEJARLO PASAR: EDITÉ EL CORREDOR MIENTRAS
+CORRÍA.** Agregué un comentario a `scripts/_lotes_l38.sh` con la pasada en curso, y bash lee un script
+por **offset**: el desfase lo hizo volver a entrar desde el principio, con un `ta:: command not found`
+en el medio, así que **los 7 lotes corrieron dos veces**. El dato vale —las dos pasadas dieron
+`140/140` con el md5 de `index.html` **idéntico** antes, después y entre las dos— y encima quedó
+replicado, pero costó el doble de tiempo. **Un script en ejecución no se toca.**
+
+**SEMGREP 126 WARNING / 0 ERROR, sin huérfanos nuevos y celular 38 ALTA**: las tres, la línea base
+exacta, y las tres **por construcción** —el lote quita código y no agrega ningún control—. **Nueve de
+los diez patrones en cero** sobre las líneas agregadas; el décimo, `id="`, aparece **UNA** vez y es
+`eco-build-sello`, que ya existía. **Cero campos guardados nuevos**, las **457** columnas quietas y
+**CERO ids nuevos**, con lo que ninguno de los 35 barridos destructivos por sufijo o prefijo aplica.
+**Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas**: lo único que
+este lote mueve es **cuándo se borra un valor medido** —y la respuesta pasa a ser una sola, «al abrir
+un estudio nuevo»— y **en qué columna se dibuja una fila**.
+
+**UNA TRAMPA NUEVA, cazada por mirar el archivo y no por una herramienta (→ L38-a):** al corregir un
+comentario que había quedado falso dentro de `TC-1191`, el reemplazo quedó **sin su `*/`**, y el
+comentario se comió las **tres líneas siguientes** —el `_cineAbrir`, su `await` y el `const B =
+foto();`—. **`node --check` pasó en verde**, porque el archivo sigue siendo JS válido: lo que cambia
+es *qué* código hay. Y el guardián de acentos graves tampoco lo ve. El síntoma habría sido una
+condición **verde sobre la nada**. La regla: cuando se reemplaza el **interior** de un comentario de
+bloque, el reemplazo lleva el mismo cierre, y después se mira con `sed` la línea siguiente.
+
+⚠️ **Y ESTE LOTE HIZO LA MUDANZA DE «Estado vigente»**: salió el **lote 35**, textual y en su orden, a
+`docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: 164 líneas, 13.797 bytes, md5
+`6335747f`, y el bloque que entró al archivo es el mismo que estaba acá—. Quedan el **38, el 37 y el
+36**, que es lo que **TC-753 (D3)** exige. **Ninguna regla se movió**: lo que salió es la sección de
+tanda.
+
+
 <!-- /L1:INDICE -->
 ### Lote 36 (2026-12-12) — archivado por el lote 39
 

@@ -25366,3 +25366,114 @@ entre corridas y que **ningún caso explica todavía**. La vía conocida de esta
 árboles con la sonda de dos motores, o bisecar el lote corriendo prefijos de su lista; lo barato
 primero sería ver qué deja abierto el caso que precede a `TC-1013` en la lista del lote, que es
 exactamente la trampa del `role="dialog"` que esta casa ya pagó con el panel de Evidencia.
+
+---
+
+## LOTE 41 (2026-12-14) — los dos visores de imágenes
+
+Sello **`v20261214-2257`**, md5 **`d6765a35`**, **207.518** líneas. Línea base **`ed8109b`**, el
+cierre del lote 40. **Sin push.**
+
+### La decisión que se preguntó antes de escribir una línea
+
+⚠️ **ADÓNDE ESCRIBE LO QUE SE MIDE DESDE «IMÁGENES GUARDADAS» — DECISIÓN DE MAICOL, 2026-12-14.**
+El punto 2 del pedido lo anticipa con todas las letras («si ahí hay duda de adónde se escribe (es
+el estudio de otro paciente), parás y preguntás»), y la duda era real y está medida:
+`_capturaALaBiblioteca` escribe en el estudio **ABIERTO** —su biblioteca de archivos, y si no
+entra, en `imgSlots`, que sale en el PDF— y los círculos del panel de medición escriben en los
+**campos del formulario abierto**. Midiendo desde Guardados la imagen de un estudio guardado, el
+estudio abierto puede ser el de **otro paciente**.
+
+**Respuesta: no se toca ningún estudio.** «Capturar» deja la imagen en «Imágenes guardadas» SIN
+estudio, y los círculos que escriben al informe quedan **apagados con su motivo a la vista**.
+
+⚠️ **Y SE APLICA TAMBIÉN CUANDO LA IMAGEN ES DEL ESTUDIO QUE ESTÁ ABIERTO**, que es una
+consecuencia que conviene decir: ahí escribir sería escribir en el paciente correcto, pero la
+regla queda **una sola** —«medir desde Guardados nunca escribe en un estudio»— en vez de dos
+caminos que dependen de comparar uuid. Un segundo camino es lo que termina divergiendo. Si el
+médico quiere que ese caso sí cargue, es una decisión suya y entra como **L41-g**.
+
+### El barrido de mutaciones
+
+**17/17 muertas**, en un worktree y nunca sobre el árbol vivo. **Tres sobrevivieron en la primera
+pasada**: dos eran mutaciones mal escritas —una que «escondía Medir» sólo dejaba de forzarlo visible
+y el botón ya venía visible, y la de `cineDescartar` ponía un `if (false) {}` **antes** del
+comentario, con la asignación corriendo igual— y la tercera destapó un **hueco de cobertura real**:
+que la captura hecha **dentro** de un estudio siguiera yendo al estudio no lo medía nadie. Hoy lo
+fija el bloque (D) de TC-1204.
+
+⚠️ **Y UN DEFECTO QUE ENCONTRÓ LA REVISIÓN DEL PROPIO DIFF, NO UNA PRUEBA:** el rótulo del triángulo
+del visor de la biblioteca **no volvía** al salir de un extremo. La primera versión lo reponía con
+`b.getAttribute('data-nav-tip') || b.title`, y con ese atributo sin escribir nunca eso es
+`b.title = b.title`: el botón se quedaba diciendo «No hay más imágenes de este lado» para siempre,
+sobre un botón que ya funcionaba. El `aria-disabled` sí volvía, que es lo que TC-1205 (B3) miraba.
+Hoy lo fija TC-1205 **(B5)** y lo mata la mutación 17.
+
+### La batería
+
+**1188/1214**, 61 lotes, ninguno cortado, md5 de `index.html` idéntico lote por lote. **26 rojos,
+ninguno nuevo**: 17 del pendrive (`TC-181` a `TC-197`, con `/Volumes/DISK_IMG` **sin montar**, o sea
+denominador vacío) y nueve conocidos (`TC-376`, `TC-406`, `TC-574`, `TC-706`, `TC-899`, `TC-900`,
+`TC-957`, `TC-958`, `TC-1004`). `TC-1013` salió **verde**.
+
+⚠️ **LA BATERÍA ENCONTRÓ UN DEFECTO DE MI PROPIO CASO**: `TC-1205` salía rojo en su lote y verde
+aislado, porque su bloque (C) leía la miniatura del índice **0 escrito a mano** mientras el botón
+tocaba el slot que `_cineNav` tuviera abierto —y la condición (B5), agregada al final, mueve el
+visor—. **Y con el caso ya rojo, toda mutación que lo use sale «MUERTA» sin probar nada**: los cinco
+veredictos de `TC-1205` del barrido completo no valían y se volvieron a correr, 5/5 muertas, contra
+un caso verde.
+
+### Lo declarado y no arreglado
+
+- **L41-a · Los triángulos comen área de medición.** Son 44×44 px de área de **botón** a media
+  altura de cada costado **dentro** de la imagen —3.872 px² en total—, y mientras se mide esos
+  píxeles no son área de medición. Es el pedido literal («triángulos dentro de la imagen, a los
+  costados, a media altura») y el mismo precio que P11 declaró para las cuatro esquinas, pero acá
+  cae peor: el costado a media altura **sí** lleva anatomía en una ecografía. La alternativa
+  —sacarlos afuera, al negro del lienzo— es justo lo que el pedido no quiere. **Decide el médico**
+  si prefiere que se escondan mientras la medición está prendida.
+- **L41-b · Con DOS vistas abiertas los triángulos del visor de la biblioteca no se dibujan.** Con
+  dos imágenes lado a lado «la imagen anterior de la lista» no dice cuál de las dos se mueve, y el
+  camino de reabrir cierra la vista B de todas formas (`_cineSoltarAlAbrir`). Se eligió no
+  dibujarlos en vez de mover una de las dos sin decir cuál.
+- **L41-c · En modo «sin estudio» el visor esconde «📎 Adjuntar a…».** No es cosmético: esa
+  función arma una entrada `{uuid, idx}` para `igSelAlAbierto`, que lee `CeiboImg` por uuid, y acá
+  el uuid es vacío. Lo que el pedido manda reemplazar es «Ir al estudio» por «Asignar a un
+  estudio», y ésa **hace lo mismo** que «Adjuntar a…» —mandar la imagen a un estudio— sin
+  necesitar un uuid. La diferencia que queda: «Asignar» mueve el **envío entero** y «Adjuntar»
+  copiaba **una** imagen. **Decide el médico** si hace falta asignar de a una.
+- **L41-d · `_igGalOrden` no lleva los cineloops.** Los triángulos del visor de Guardados saltean
+  las celdas de cineloop porque ese visor **no los muestra**: los abre `cineAbrirGuardado`, que es
+  otro visor, y un triángulo que cayera en uno sacaría al médico de la pantalla en la que está
+  navegando sin forma de volver a la lista. Se apoya en que la propia app los cuenta aparte
+  («Mostrando N de M imágenes y K cineloops»), o sea que «la imagen siguiente» no los nombra.
+  **Decide el médico** si prefiere que el triángulo los abra igual.
+- **L41-e · `showTab` lee el evento AMBIENTE del navegador** para marcar la pestaña activa
+  (`if (typeof event !== 'undefined' && event && event.target) event.target.classList.add(...)`).
+  Con un `await` entre medio, ese ambiente puede traer un evento cuyo `target` es el **documento**,
+  que no tiene `classList`, y `showTab` lanza un `TypeError`. **Es preexistente y no de este
+  lote**; lo destapó TC-1206, que moría adentro de esa función. El arreglo —mirar que el target
+  tenga `classList`— es de una línea y **no se hizo**: toca `showTab`, que es la puerta de todas
+  las pestañas, y este lote tiene orden de no salirse de los dos visores.
+- **L41-f · El cajón 🗂 «Sin estudio» de arriba quedó redundante PARA MIRAR, y no para actuar.**
+  El pedido manda no tocarlo y avisar si quedaba redundante: lo es para **ver** qué hay —ahora la
+  galería lo muestra— y **no** lo es para lo demás, porque el modo elegir de la bandeja, «Asignar»
+  y «Borrar» por envío, y el borrado de a varios viven sólo ahí. **No se tocó.**
+
+- **L41-h · El lector de la bandeja no pasa el `dataURL` por `_imgSrcOK` antes de ponerlo en el
+  `src`.** `igImgVisorAbrirBandeja` hace `im.src = sl.dataURL` sin la guarda, igual que
+  `igImgVisorAbrir` para una imagen de un estudio: las dos leen de IndexedDB y ninguna valida. **Hoy
+  no hay hueco**, y está verificado: los **dos** únicos escritores de ese almacén —`dstABandeja` y
+  `_capturaASinEstudio`— validan con `_imgSrcOK` **antes** de guardar, y `clnkbGuardar` no lo llama
+  nadie más. Lo que falta es la segunda capa, que es la regla de esta casa para un `src`
+  (`escImgSrc` con allowlist de esquema, que CardioSalud pagó en su momento). **No se agregó en este
+  lote** porque habría que tocar también el camino del estudio —si no, quedan dos lectores
+  contestando distinto sobre el mismo riesgo— y eso es más que los dos visores. Una línea en cada
+  uno, cuando se decida.
+
+### Lo que este lote NO tocó, y era parte de la orden
+
+El lector de loops del GE (lote 40), la carpeta `ecosmart-conector`, las reglas clínicas, los
+cortes, los umbrales y las fórmulas: **cero**. Medido — el diff no toca una sola constante
+clínica, y la sonda confirma el censo del estudio, las 457 columnas del Excel y los 177 globos
+**idénticos** en los dos árboles.
