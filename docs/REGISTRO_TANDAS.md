@@ -6143,3 +6143,42 @@ Uno por TAREA con código —**`49b82d5`** la 2, **`5b0c16f`** la 3, **`3c3c40c`
 **`d4a6ef0`** el escenario de borde, **`9c00b74`** el filo de L32-g, **`c2b194e`** los dos
 sobrevivientes del barrido, **`c22836b`** el sello, y el último la documentación de cierre.
 **Once en total, sin push** — el commit que corrige este número entra en su propia cuenta.
+
+## Lote 40 (2026-12-14) — clasificar cada DICOM que entra, y los cineloops del GE Vivid iq
+
+**Qué hizo.** Un solo dueño —`_dcmGeVeredicto`— que le pone clase a cada DICOM que entra por
+cualquiera de las cuatro puertas: loop normal, loop en un formato que el navegador no abre (reusa
+el cartel y el botón «Convertir para ver» de HOSP-d), loop con los cuadros en la zona privada del
+fabricante, quieta de verdad, y «no se sabe» con aviso. Y la lectura del grupo privado
+`GEMS_Ultrasound_MovieGroup_001` del **GE Vivid iq**, que es donde viven los cuadros de sus 62
+cineloops: hasta este lote entraban como una foto de un cuadro, en silencio.
+
+**Lo que la medición desmintió del pedido, y se paró a preguntar:** detectar por la **presencia**
+del grupo privado marcaba las 99 imágenes 2D como cineloops, porque **las 154 quietas también lo
+traen**, con su contador en 1. La compuerta pasó a ser el contador `(7FE1,1037) > 1`, con el cambio
+de criterio aprobado por Maicol el 14/12. Y la estructura real tiene un nivel más que la del pedido.
+
+**Lo que se midió.** 273 archivos del equipo: 62 cineloops (se reproducen), 104 quietas, 62 Doppler
+pulsado, 20 continuo y 25 modo M (quietas con etiqueta), más 2 archivos llamados «ModoM» que por su
+propio contenido son cineloops 2D (declarado en L40-c). La geometría de `(7FE1,1086)` **cierra en
+los 60 cineloops** contra el tamaño del bloque. Tres cineloops reales se reproducen con 47, 53 y 9
+cuadros a 53,2 y 9,6 cuadros/s, con el canvas dibujando 548×192 y 548×123.
+
+**Lo que quedó sin saberse, declarado:** el abanico (los datos están en `(7FE1,1077)` y no se
+decodifican), el `TraceMovie`, el dato `CF` de un cineloop con color, y los otros fabricantes —que
+ahora al menos caen en «no se sabe» en vez de mostrar una quieta muda—. Todo en `docs/PENDIENTES.md`
+→ **L40-a** a **L40-f**.
+
+**Cómo se verificó.** Cuatro casos nuevos (TC-1198 a TC-1201), los cuatro cayendo contra `3cd99d6`
+por condiciones medidas; **barrido de 10/10 mutaciones muertas** con el árbol vivo intacto, dos de
+ellas sobrevivientes en la primera pasada que destaparon dos huecos reales de cobertura; los **56**
+casos de la suite que tocan alguna función cambiada con el **mismo conjunto de rojos en los dos
+árboles**; Semgrep 126 WARNING / 0 ERROR; sin huérfanos nuevos; celular 38 ALTA. Sello
+`v20261214-2127`, md5 `5bf1ace7`, 206.566 líneas; diff de 430 líneas agregadas y 9 quitadas, de las
+que 254 son código. Cero ids nuevos, cero campos guardados nuevos, cero cortes clínicos.
+
+### Los commits
+
+**`471ff44`** el código, **`b7caa85`** la cobertura y la sonda, y el último la documentación de
+cierre —el mapa `docs/mapa/l40-dicom-ge.md`, lo declarado en `PENDIENTES.md`, el archivado del lote
+37 y esta entrada—. **Tres en total, sin push: lo corre Maicol.**

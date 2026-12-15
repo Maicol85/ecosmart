@@ -1,6 +1,39 @@
 # EcoSmart — pendientes vivos
 <!-- L1:INDICE -->
 
+## Lote 40 (2026-12-14) — clasificar un DICOM y el grupo privado de GE
+
+- **L40-a · El abanico no se rearma, y los cuadros salen rectangulares.** Es lo que la orden pedía
+  para esta primera versión —«mostrar los cuadros TAL COMO SALEN, con una etiqueta visible»— y queda
+  abierto como trabajo futuro. Los datos de geometría están en el mismo grupo privado,
+  `(7FE1,1077)` y vecinos, y **no están decodificados**: son listas de `double` cuyo significado no
+  se conoce. **Antes de intentarlo hay que decidir qué se hace con la medición**: un cuadro
+  rearmado tiene una escala que hoy no se publica, y una escala inventada es peor que ninguna.
+  Mientras tanto la etiqueta lo dice y el visor pide calibrar.
+- **L40-b · El `TraceMovie` (posible ECG) sigue sin decodificar**, por orden expresa de no tocarlo
+  en esta tanda. Está presente en los 273 archivos del equipo.
+- **L40-c · DOS de los 27 archivos de la carpeta «Modo M» son, por su propio contenido, cineloops
+  2D, y hoy se reproducen como tales.** `20261214-2_05_ModoM_QCEAJT08` y `20261214-3_27_ModoM_QCEB1APK`: **no traen ningún
+  dato `MM`** en el grupo privado —sólo un `2DMovie` con su `2D` de 34 y 36 cuadros— y su código de
+  modo en `ImageType` es `\0001\`, el mismo de un 2D, no `\0003\`. Lo único que dice «modo M» de
+  ellos es **el nombre del archivo**, y la orden del 14/12 prohíbe clasificar por el nombre.
+  **Decisión de Maicol**: si los quiere como imagen quieta, el único discriminador disponible sería
+  el nombre, que es justo lo que la regla descarta. Se declara y se deja como está.
+- **L40-d · La etiqueta del espectro no está SOBRE la imagen.** La orden pide «una etiqueta»; hoy
+  vive en el renglón del resumen de la importación, en el mensaje único de la tanda de CeiboLink y
+  en el `toast` de la vista previa, pero **no en el slot de la grilla de Imágenes**. Ponerla ahí
+  pide un rótulo por slot que esa grilla no tiene, y el nombre del slot sale al PDF: no se tocó sin
+  preguntar. **Decisión de Maicol** si la quiere pegada a la miniatura.
+- **L40-e · De un cineloop con color se reproduce sólo su parte en gris.** El dato `CF` declara sus
+  cuadros —hasta 95— y **no trae bloque de píxeles** por el camino de `(7FE1,1036)`, así que lo que
+  se ve son los cuadros del dato `2D`, que son menos: medido, **9 contra 16** en
+  `20261214-3_13_2Dcolor_QCEASP0O` y **12 contra 24** en `20261214-1_21_2Dcolor_QCEAF1P8`. La
+  etiqueta dice que no hay forma de abanico; **no dice que falta el color**. Queda abierto.
+- **L40-f · Otros fabricantes.** Philips, Siemens, Canon, Mindray y el SonoScape del hospital no
+  tienen un grupo privado reconocido. Lo que este lote les da es el **aviso**: un archivo suyo que
+  se declare multicuadro sin cuadros legibles cae en «no se sabe» en vez de mostrar una quieta en
+  silencio. Para reproducirlos hace falta un archivo real de cada uno.
+
 ## Donde esta cada cosa — indice de la tanda LIMPIEZA-1 (2026-11-08)
 
 **Este archivo tiene lo ABIERTO.** Lo cerrado salio a `docs/archivo/`, textual y en su

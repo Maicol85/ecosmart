@@ -21152,3 +21152,172 @@ verificado **lote por lote** por el corredor, que publicó «lotes con el md5 ca
 —queda en la lista y no se da por arreglado—, y **TC-753**, que salió verde porque este lote
 **selló y puso al día `CLAUDE.md` ANTES de correr la suite**, que es la diferencia entre medir el
 árbol commiteado o uno intermedio.
+
+**El lote 37 (2026-12-12) — el visor: adjuntar sin abrirlo, los dos cierres, los tres niveles, y
+el valor de cada medida a nivel de ESTUDIO.** Seis cambios de la Parte A y uno de la B, sobre lo
+que el médico probó en el hospital con CeiboLink 1.5.7 y un VINNO 6 real. Sello
+**`v20261212-2207`**, md5 **`99e0fc6a`**, **205.711** líneas. Línea base **`3cecfa2`**, el cierre
+del lote 36. **Sin push: lo corre Maicol.**
+
+⚠️ **Y LO PRIMERO QUE ESTE LOTE ENCONTRÓ NO ESTABA EN LA ORDEN: EL LOTE 36 ESTABA SIN COMMITEAR.**
+`CLAUDE.md` lo declaraba cerrado y sellado, y el árbol vivo coincidía **byte por byte** con lo que
+declaraba —md5 `76329e13`, 205.356 líneas, sello `v20261212-1133`— pero `HEAD` era `91fe37e`, el
+cierre del lote 35. Se commiteó tal como estaba, **sin tocar una línea**, porque medir un diff
+contra un árbol sucio mezcla dos lotes: es la trampa que este mismo archivo tiene declarada en su
+renglón de tamaño, y cuatro lotes la pagaron.
+
+**A1 · ADJUNTAR DESDE CeiboLink YA NO ABRE EL VISOR, y la conducta está DATADA.**
+`git log -S'_cineAbrir(loops);' -- index.html` devuelve **un solo commit**: `ad8d48d`, 2026-09-19,
+el que creó el reproductor. **No fueron los lotes 33/34**; lo que CeiboLink agregó fue un camino
+**automático** que llega hasta ahí, y en ese camino el gesto fue «adjuntar al estudio», no «mirar».
+La compuerta es `origen !== 'ceibolink'` por decisión expresa del médico: esa misma función es la
+puerta del `<input>` del pendrive, donde abrir el visor sí es lo esperado. **El guardado no se
+toca**: `_cineEncolar`, `_cinePendientesPersistir` y `cineStripRender` viven en el mismo `if` y
+ninguno depende del visor abierto — lo mide **TC-1190 (A3)** como denominador del arreglo.
+
+**A2 · LA REGLA ÚNICA: «—» ACHICA UN PASO, «X» CIERRA DEFINITIVAMENTE.** El médico reportó **tres
+cierres que hacían dos cosas distintas**: la ✕ de arriba y el botón «Cerrar» minimizaban, y sólo la
+✕ del cartelito cerraba de verdad. Hoy hay **dos** botones arriba a la derecha, cada uno con **una**
+conducta y **un** dueño: `cine-minimizar` → `cineOcultar`, y `cine-cerrar-todo` → `cineDescartar`.
+El botón «Cerrar» **se retiró**, con lápida. **El id `cine-cerrar-todo` se conserva y pasa a la X**,
+y no es inercia: ese nombre describe el cierre definitivo, que es lo que el botón hace desde hoy
+—hasta este lote se llamaba «cerrar todo» y **minimizaba**, o sea que el id mentía—.
+
+**A3 · EL VALOR DE CADA MEDIDA VIVE A NIVEL DE ESTUDIO.** Regla del médico (decisión 2 del 12/12):
+el valor vive en el botón de la medida, hay **un único valor vigente por botón**, no se recuerda de
+qué imagen salió, **el dibujo no viaja**, y se borra **sólo** al abrir un estudio nuevo.
+⚠️ **MEDIDO ANTES DE TOCAR, TRES CUARTAS PARTES YA ESTABAN**: `_dop` y `_d2` acumulan entre imágenes
+**a propósito** —lo declara `_dopNuevo` en su primer comentario, porque la ecuación de continuidad
+exige medir el VTI del TSVI y el de la válvula en planos distintos—, son **globales** y escriben con
+asignación directa; y las cuatro sesiones sobreviven a `medCerrarVisor` desde el 2026-09-20. Lo que
+las borraba a todas era `cineDescartar`, por **tres líneas**.
+Así que `cineDescartar` se partió: **cierra el visor** y sigue liberando los píxeles del paciente
+—el invariante de privacidad, intacto— y **`cineSoltarTodo`** es el borrado total, que empieza por
+`cineDescartar` y lo llaman las dos puertas del estudio nuevo. **El único hueco eran las cuatro
+áreas**, que viven en `V.medAreas` —dibujo y por vista—: su valor pasó a `_medAreaVal`, global, con
+el **dibujo de esta vista ganándole al almacén** en `_medAreaDeEst`, y con el borrado del área
+borrando también su valor, que es la mitad que hace que **borrar borre**.
+**Las dos calibraciones NO viajan, y es criterio propio declarado**: no son medidas con botón, son
+la **escala de una imagen**, y este archivo ya tiene medido que reusarla da «un número plausible y
+equivocado, sin ningún síntoma» (0,046 a 0,926 mm/px entre archivos del mismo pendrive).
+
+⚠️ **Y A3 CHOCA CON LA DECISIÓN P13-b DEL LOTE 13, SIN RESOLVER.** `_cineSoltarAlAbrir` vacía los dos
+cajones cuando el médico abre **un** archivo a mano (`puerta === 'bib'`), y eso se decidió en el lote
+13 porque el médico reportó «apareció SIVd 9,1 mm sin dibujo y sin escala». **Este lote no tocó esa
+función** y el caso nuevo mide el camino que acumula, con la decisión declarada en su comentario.
+**Lo decide Maicol**: `docs/PENDIENTES.md` → **L37-e**, con la tabla de los dos caminos y el precio
+de cada lado.
+
+**DECISIÓN 3 · EL CARTEL «¿Cerrar el visor y descartar lo medido?» SE RETIRÓ**, porque su premisa
+cayó: decía «lo que no cargaste al informe se pierde» y «esto no se puede deshacer», y desde A3 no
+se pierde nada. Un cartel que miente cuesta más que el clic que ahorra.
+
+**A5 · «Ampliar visor» / «Reducir visor», y SÓLO en el encabezado** (decisión 4). El `title` se
+reescribe en el bloque que ya escribía el rótulo y **no** en el barrido de `#cine-ov [id$="cine-fs"]`,
+que son los **dos** botones: el de la imagen conserva «Pantalla completa». Y no alcanzaba con
+cambiar el texto —el barrido ya le había escrito el `title` y el `aria-label` viejos—, así que el
+botón habría dicho una cosa con un globo del sistema diciendo otra.
+
+**A6 · «SOLO IMAGEN»: DOS SALIDAS, UNA POR NIVEL.** El «—» llama a `cineSoloSalir` **y nada más**,
+que es literalmente «lo mismo que Esc» —el oyente de teclado llama a esa misma función—, y «vuelve
+al nivel desde el que se entró» **sale solo**: `cineSoloSalir` pide salir de la pantalla completa
+sólo si el modo la había pedido él. La ✕ llama a `cineDescartar`, que **ya** sale del modo primero y
+de la pantalla completa después, con su motivo escrito. El cuadradito que entra al modo y el
+**aspecto** de la ✕ no se tocaron.
+⚠️ **Y A6 ABRIÓ UN FILO QUE LA ORDEN NO NOMBRA**: el foco entraba en la ✕, inofensivo mientras esa ✕
+salía del modo; con la ✕ cerrando el visor, un **Enter** sin mirar se llevaba la sesión. El espacio
+**no** llega a ser un problema y se verificó leyendo el oyente —corre en captura y hace
+`preventDefault`—; el Enter no está ahí. El foco pasó al «—», que es la salida reversible.
+
+**A4 · UN VISOR MINIMIZADO NO BLOQUEA LOS AVISOS — MEDIDO, NO LEÍDO.** Con el visor **abierto** el
+bloqueante es `'cine-ov'`; **minimizado**, `clnkAvisoHayOtraPregunta` devuelve **cadena vacía**, el
+cartel **sale** y su primer botón **responde**. **No hubo que cambiar nada.**
+
+**B2/B3 · EL BOTÓN DESHABILITADO QUE SE PINTABA DE AZUL, y son EL MISMO DEFECTO.** Lo cerró la
+**medición**, no la lectura: mi hipótesis de lectura era otra y era equivocada. Medido antes y
+después de ir y volver de una pregunta anidada:
+`antes -> disabled=true, off=true, aria-disabled="true", title="No hay ninguna nueva…", opacidad 0,45`
+`después -> disabled=true, off=FALSE, aria-disabled=null, title="", opacidad 1`.
+O sea **azul y al tocarlo no hace nada**; y «a veces gris» es el mismo botón por otro camino. **La
+causa:** el estado apagado se escribía en **cuatro** campos desde **tres** funciones y
+`_clnkAvisoGuardar` guardaba **uno**. **El arreglo:** un dueño único —`_clnkAvBotonApagar`,
+`_clnkAvBotonEncender`, `_clnkAvBotonApagado`— usado por los cuatro sitios, con el **motivo viajando
+con el apagado** porque un botón que no puede actuar tiene que decir por qué.
+**Y B2 no era el visor**, que es lo que A4 cierra. **B1 y B4 quedan como están**, por decisión 5:
+su investigación completa, con la causa raíz del `return false` sin salida y la tabla botón → puente
+→ texto, en `docs/PENDIENTES.md` → **L37-f** y **L37-g**.
+
+**UN DEFECTO GRAVE CAZADO ANTES DE PAGARLO:** el reset del arnés usa `cineDescartar` **justamente
+porque** necesita que se vayan también «sus medidas en el cajón» —lo dice su propio comentario—. Con
+A3 eso dejó de pasar, así que la batería se habría contaminado **entre casos y de forma
+intermitente**. Hoy llama a `cineSoltarTodo`, con tres escalones de respaldo para los A/B.
+
+**COBERTURA: CUATRO casos nuevos, TC-1190 a TC-1193**, cada uno con su denominador declarado y al
+menos un control negativo, y **cinco adaptados** —TC-1107 con su bloque (D) reescrito entero,
+TC-1110 (con una condición nueva que protege la decisión 4, que nada protegía), TC-1090, TC-1135 y
+los asserts de TC-236, TC-892 y TC-1023—.
+**A/B contra `3cecfa2` en un worktree aparte: los CUATRO CAEN, y por CONDICIONES MEDIDAS** y no por
+su guarda: TC-1190 por `ovVis=true` —el visor se abría—; TC-1191 por cuatro, entre ellas
+`vmax:null, diam:null, ddvi:null, area:null` al cerrar el visor, que es la firma exacta del defecto;
+TC-1192 porque la capa trae la ✕ pero no el «—»; y TC-1193 por `dis=true, off=false, opacidad=1`,
+que es la descripción literal del botón azul.
+
+**EL BARRIDO DE MUTACIONES: 17/17 MUERTAS**, con las **19 anclas verificadas únicas ANTES** de correr
+una sola, en un worktree aparte y **nunca** sobre el archivo vivo, cuyo md5 quedó **idéntico** antes
+y después. **CINCO de las diecisiete no revierten nada: aplican el arreglo DE MÁS.**
+⚠️ **Y EL BARRIDO ENCONTRÓ UN HUECO DE COBERTURA REAL, que es para lo que existe**: la mutación **M8**
+—`cineDescartar` vuelve a soltar las cuatro sesiones— **sobrevivía** con TC-270 en verde, porque
+ningún caso medía que el Simpson, el strain, el LARS y el strain del VD sigan vivos después de
+cerrar. Entró **TC-1191 (D3)** y M8 murió.
+⚠️ **Y DOS DEFECTOS DE MI PROPIO BARRIDO, cazados por su guarda:** M7 y M10 salieron «NO CORRIÓ» con
+«el ancla sigue ahí». La guarda tenía razón **por la mitad**: una **reversión** hace desaparecer su
+ancla, pero una mutación que **inserta** conserva el texto original dentro de su propio reemplazo —es
+legítimo—, y exigirle la ausencia del ancla la declaraba NO CORRIÓ sin que nada estuviera mal. Hoy la
+guarda tiene las dos formas.
+⚠️ **Y LA PRIMERA CORRIDA SE CORTÓ EN LA TERCERA MUTACIÓN SIN IMPRIMIR SU RESUMEN, Y NO SE LE
+CREYÓ**: tres líneas y un código de salida 0 no son 17/17. Se volvió a correr con `python3 -u` y
+`nohup`, a un archivo propio. Es la lección que este archivo ya tiene escrita —«exigir `RESULTADO` en
+la salida antes de puntuar»— aplicada al barrido en vez de al suite.
+
+**LA SUITE COMPLETA: 1189/1201**, en **61** lotes y **EN SERIE**, sobre el árbol **ya sellado**,
+con **ningún lote cortado** —ni por los 900 s de pared ni por los 300 s sin que el log crezca— y
+el md5 de `index.html` **idéntico** antes y después, verificado **lote por lote** por el corredor,
+que publicó «lotes con el md5 cambiado: ninguno». **Los cuatro casos nuevos salieron VERDES dentro
+de la suite entera**, no sólo aislados.
+La pasada completa dio **1187/1201**; los dos que suben son **TC-1108** y **TC-1159**, adaptados
+después y **re-medidos en sus lotes** —los lotes 56 a 59 dieron **79/80** con el md5 del árbol
+idéntico antes y después—, así que el total está **medido por lotes y no estimado**.
+
+⚠️ **DE LOS 12 ROJOS, ONCE SON CONOCIDOS Y UNO LO DEJÓ ESTE LOTE A PROPÓSITO.**
+· **TC-1144**, el único nuevo: **queda ROJO y NO se adaptó**. A3 hace que el valor de un área viva
+  a nivel de estudio y se comparta entre A y B —y la orden dice que **no** se recuerda de qué
+  imagen salió—, así que la fila sale en las **dos** columnas con el mismo número; ese caso, del
+  lote 26, exige que salga **sólo** en la columna del trazo. Adaptarlo sería tomar por el médico
+  una decisión de **pantalla** que su orden no nombra. Las dos salidas, con su precio medido y una
+  recomendación, en `docs/PENDIENTES.md` → **L37-l**. Es el mismo criterio con que el lote 35 dejó
+  **TC-964** en rojo.
+· **CINCO del pendrive** —TC-187, TC-190, TC-191, TC-193 y TC-196—: necesitan una imagen de verdad
+  de `DISK_IMG` y **no prueban nada** sin ella. La misma situación de los lotes 32 a 36.
+· **TC-376, TC-406, TC-706, TC-899 y TC-900**, los conocidos de siempre.
+· **TC-574**, que cae por su propio denominador —three.js por CDN con SRI que no bajó—: es red y no
+  código, declarado en **L31-g**.
+⚠️ **Y DOS CASOS MÁS QUE LA SUITE DESTAPÓ, ÉSTOS SÍ ADAPTADOS**, porque en los dos el invariante
+se conserva y lo que cambió lo ordena la regla del médico de forma explícita: **TC-1108 (E1)**
+—el dueño del soltado de sesiones se mudó de `cineDescartar` a `cineSoltarTodo`, y el caso quedó
+**más fuerte** midiendo las dos mitades con **(E2)** nuevo— y **TC-1159 (B2)** —afirmaba que lo
+medido en el cajón 2D **no** vuelve, que es lo contrario de la regla, así que se **invirtió**—.
+Y el bloque del titular de TC-1159 necesitó un ajuste de **escena**: el titular sale sólo con la
+tabla **persistida** a la vista, y `_simpFilasTabla` cae a ella únicamente **sin sesiones vivas**
+—que hasta el lote 36 `cineDescartar` garantizaba y hoy no—, así que sin soltarlas a mano lo que
+se medía era **un denominador vacío que se lee igual que «la frase no está»**. En
+`docs/PENDIENTES.md` → **L37-l**.
+
+**CUATRO TRAMPAS DE ESTA CASA, PAGADAS OTRA VEZ.** (1) Los **acentos graves** en mis comentarios
+dentro del cuerpo de un caso —que es un template literal—: **nueve veces en una sola sesión**. De ahí
+sale `scripts/_guardia_backticks.py`. (2) ⚠️ **Y SU PRIMERA VERSIÓN HIZO DAÑO**: no distinguía los
+**escapados** —que son JS válido y que 24 casos ajenos usan a propósito— y les cambió el texto. Se
+revirtió con `git checkout` y se re-insertaron sólo los casos nuevos; el diff del commit de cobertura
+es **375 agregadas y CERO quitadas**, que es la prueba. (3) Un **`\s`** dentro del cuerpo de un caso
+llega al navegador como `s`, así que una regex `/\s+/g` reemplazaba las **letras s** del texto que
+inspeccionaba; sólo se ve **corriendo** el caso. (4) Un **apóstrofo escapado** (`\'`) dentro del
+cuerpo llega como comilla y parte la cadena: tampoco lo caza `node --check`.
