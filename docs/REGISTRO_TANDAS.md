@@ -1,3 +1,61 @@
+## Lote 42 · PARTE B — el abanico de los loops 2D del GE Vivid iq (2026-12-15)
+
+**Sello** `v20261215-1304` · **md5** `722d7336` · **208.163** líneas · línea base `db407ab`
+(sello `v20261215-1212`, md5 `7e5a29da`, 207.983 líneas), que es la Parte A de este mismo lote.
+`origin/main` sigue en `ad73473` —el lote 41—, así que **las dos partes quedan sin pushear**.
+**Sin push: lo corre Maicol.**
+
+Cierra **L40-a**. Cinco puntos: B1 investigar (sólo lectura), B2 comprobar contra la verdad, B3
+implementar si cierra, B4 la etiqueta, B5 parar si no están los datos. **Los datos estaban y la
+comprobación cerró**, así que B5 no aplicó.
+
+**B1** · La geometría está en la lista de `(7FE1,1026)` de cada dato. ⚠️ La clave `(7FE1,1048)` es
+un **contador global del archivo** y no un identificador, y la lista **tampoco** es posicional
+(169 ítems, uno trae 170, los `CF` 150 y 155). Se lee **por elemento y longitud**, con cada firma
+verificada **única en los 60**: rango `(7FE1,1077)` FD[2], vértice `(7FE1,1087)` FD[4], superficie
+`(7FE1,1057)` LT, dimensiones `(7FE1,1086)` SL[4]. ⚠️ El **ángulo no tiene firma propia** —42 y 87
+candidatos— y se resuelve por **comprobación cruzada** radián × grado, que da **uno en los 60**.
+**548 = muestras por línea (profundidad), 192 = líneas (ángulo)**, medido por dos perfiles con
+firmas físicas distintas.
+
+**B2** · La comprobación **corrigió el modelo**: la profundidad útil es la **resta** del rango. Con
+`rango[1]` crudo el fondo salía 4,4 px largo; con la resta, **−2,0 px idéntico en las nueve
+geometrías planas**. Bordes laterales con mediana de **0,29 a 1,16 px**, y perfil radial del
+rearmado contra el abanico dibujado con **correlación 0,955 a 0,998** en cinco loops. ⚠️ La quieta
+**no es ninguno de los cuadros** del loop (correlación de contenido 0,15 a 0,29), así que el eje
+angular lo prueban los bordes y no el perfil.
+
+**B3 y B4** · Se rearma **sólo `FlatSurface`**; `CurvedSurface` queda en rectángulo porque su radio
+exterior erra por 337 a 432 px (**L42-d**). `_cineGeAyuda` es el dueño único de los **dos** textos:
+el de abanico dice que **NO es la imagen original**, que es **reconstruida** e **interpolada**, y
+los dos siguen diciendo que se recomprime y que para medir hay que calibrar. **No se promete
+escala** y **no hay botones nuevos**.
+
+**El diff** son **190 líneas agregadas y 10 quitadas**, de las que **116 son código de verdad**, 69
+comentario y 5 en blanco — las 190 cierran exacto, con el filtro llevando el estado del comentario
+de bloque del archivo. **Nueve de los diez patrones en cero**; **cero ids nuevos** y **cero
+controles nuevos**; cero campos guardados y las **457** columnas quietas.
+**Semgrep 126 WARNING / 0 ERROR**, sin huérfanos nuevos, 17 bloques de JS inline parseando y
+celular **38 ALTA**: las cuatro, la línea base exacta. **Y cero cortes clínicos.**
+
+**Cobertura**: **TC-1211** a **TC-1213**, que miden funciones puras con los valores medidos en los
+archivos reales; el archivo de verdad lo mide `scripts/_probe_l42b.mjs`, que lo lee del disco.
+**Barrido**: **16/16 muertas**, con las anclas únicas verificadas antes. Tres sobrevivieron en la
+primera pasada **por huecos reales** —las dos guardas de tamaño se cubrían mutuamente y el objeto
+`geo` siempre estaba presente—, y las cerraron (E5), (E6) y (E7).
+
+**Batería**: **1195/1221**, 63 lotes, ninguno cortado y ninguno con el md5 cambiado. Los 26
+rojos son los 17 del pendrive sin montar y los 9 conocidos: **cero nuevos**. La primera pasada
+destapó `TC-1198` y `TC-1201`, que afirmaban la conducta del lote 40 que esta parte cambió a
+propósito; se adaptaron dejándolos **más fuertes**, y la pasada entera se rehízo con ellos.
+
+**Lo declarado**: **L42-d** (la convexa), **L42-e** (el dato `CF` del color sigue sin leerse),
+**L42-f** (los 2,0 px constantes del fondo), **L42-g** (lo que queda sin decodificar del grupo
+privado) y **L42-h** (la quieta no sirve para comprobar el contenido).
+**Mapa**: `docs/mapa/l42-abanico-ge.md`.
+
+---
+
 ## Lote 42 · PARTE A — los triángulos y las imágenes sin estudio de la galería (2026-12-15)
 
 **Sello** `v20261215-1212` · **md5** `7e5a29da` · **207.983** líneas · línea base `ad73473`

@@ -149613,6 +149613,131 @@ function _dcmGeDim(dv, u8, o, fin, base, impl) {
   return dim;
 }
 
+/* ══ LA GEOMETRIA DEL SECTOR, DEL MISMO (base|0x26) QUE LAS DIMENSIONES (lote 42, PARTE B) ══
+   La lista de `(base|0x26)` es un diccionario clave/valor, pero ⚠️ LA CLAVE `(base|0x48)` NO ES
+   UN IDENTIFICADOR: es un contador global del archivo. Medido sobre los 60 loops del Vivid iq:
+   `FlatSurface` aparece con la clave 273 en un archivo, 274 en otro y 291 en un tercero, y toda
+   la lista acompaña. Leer por numero de clave da basura en casi todos. Tampoco se lee por
+   POSICION: un archivo trae 170 items en vez de 169, y los dos datos `CF` traen 150 y 155.
+   Se lee POR ELEMENTO Y LONGITUD, y cada firma se verifico UNICA en los 60:
+     · (base|0x77) FD de 16 bytes → el rango radial [r0, r1] en metros   — unica en 60/60
+     · (base|0x87) FD de 32 bytes → la posicion del vertice, en metros   — unica en 60/60
+     · (base|0x57) LT 'FlatSurface' | 'CurvedSurface' → el tipo          — unica en 60/60
+     · (base|0x86) SL de 16 bytes → [muestras, lineas, 0, 2]             — unica en 60/60 (arriba)
+   ⚠️ EL ANGULO NO TIENE FIRMA PROPIA: `(base|0x52)` FD de 8 bytes aparece 42 veces en un solo
+   dato y `(base|0x51)` FL 87 veces. Se resuelve por COMPROBACION CRUZADA —el unico radian que
+   tiene un grado que le corresponda dentro de 0,05— y eso da EXACTAMENTE UNO en los 60. El
+   unico otro par que cruzaba era 0,0 rad con 0,0 grados, que el rango de un sector real excluye.
+   El lector de Python con el que se investigo acertaba el angulo POR ACCIDENTE, quedandose con
+   el ultimo candidato; esto no. */
+const GE_ANG_MIN = 0.17;   /* ~10 grados, en radianes */
+const GE_ANG_MAX = 2.10;   /* ~120 grados */
+
+function _dcmGeGeo(dv, u8, o, fin, base, impl) {
+  const g = { sup: '', rango: null, vert: null, ang: 0 };
+  const rads = [], degs = [];
+  _dcmGeItems(dv, o, fin).forEach(function (it) {
+    _dcmGeEls(dv, u8, it.a, it.b, impl).forEach(function (el) {
+      if (el.g !== 0x7FE1) return;
+      const e = el.e & 0xFF;
+      if (e === 0x77 && el.ln === 16 && !g.rango) {
+        const a = dv.getFloat64(el.val, true), b = dv.getFloat64(el.val + 8, true);
+        if (isFinite(a) && isFinite(b) && b > a && a > 0 && a < 0.10 && b > 0.02 && b < 0.40)
+          g.rango = [a, b];
+      }
+      if (e === 0x87 && el.ln === 32 && !g.vert)
+        g.vert = [dv.getFloat64(el.val, true), dv.getFloat64(el.val + 8, true)];
+      if (e === 0x57 && !g.sup) {
+        const t = _dcmImgAscii(u8, el.val, el.ln);
+        if (t === 'FlatSurface' || t === 'CurvedSurface') g.sup = t;
+      }
+      if (e === 0x52 && el.ln === 8) {
+        const v = dv.getFloat64(el.val, true);
+        if (isFinite(v) && v > GE_ANG_MIN && v < GE_ANG_MAX) rads.push(v);
+      }
+      if (e === 0x51 && el.ln === 4) {
+        const v = dv.getFloat32(el.val, true);
+        if (isFinite(v) && v >= 10 && v <= 120) degs.push(v);
+      }
+    });
+  });
+  for (let i = 0; i < rads.length && !g.ang; i++)
+    for (let j = 0; j < degs.length; j++)
+      if (Math.abs(rads[i] * 180 / Math.PI - degs[j]) < 0.05) { g.ang = rads[i]; break; }
+  return g;
+}
+
+/* ══ EL PLAN DEL ABANICO — un dueño único, y SOLO para `FlatSurface` ═════════════════════
+   Devuelve el tamaño de salida y los parámetros del remapeo, en unidades de MUESTRA RADIAL
+   (una muestra = un píxel de salida), o `null` si la geometría no permite rearmarlo.
+
+   ⚠️ LA PROFUNDIDAD UTIL ES LA **RESTA** `rango[1] - rango[0]`, Y ESO LO FIJO LA COMPROBACION
+   CONTRA LA IMAGEN QUIETA DEL PROPIO EQUIPO, no una lectura. Con `rango[1]` crudo el fondo del
+   sector salia 4,4 px largo; con la resta sale **2,0 px corto, IDENTICO en las nueve geometrias
+   planas de las muestras** —nueve profundidades distintas, de 120,8 a 200,8 mm, y nueve escalas
+   distintas—, o sea un offset de convencion de borde y no un error de modelo, que variaria con
+   la profundidad. Y la resta da exactamente la profundidad declarada en los 52 datos planos.
+
+   ⚠️ `CurvedSurface` NO SE REARMA, y es medido: sus bordes laterales cierran igual de bien
+   (mediana 1,0 a 1,35 px) pero su radio exterior queda mal por 337 a 432 px, porque ahi el
+   rango arranca en el radio de curvatura del transductor (38 a 47 mm) y el vertice vale otra
+   cosa (-0,8 mm contra -7,146). Siete datos de las muestras. Se quedan en rectangulo, con su
+   etiqueta de siempre: la orden es no estimar lo que no cierra. */
+function _dcmGeAbanicoPlan(dato) {
+  const g = dato && dato.geo;
+  if (!g || g.sup !== 'FlatSurface' || !g.rango || !g.vert || !g.ang) return null;
+  const ns = dato.w | 0, nl = dato.h | 0;
+  if (ns < 16 || nl < 8) return null;
+  const util = (g.rango[1] - g.rango[0]) * 1000;        /* mm utiles */
+  const off  = -g.vert[1] * 1000;                       /* mm del apex a la profundidad 0 */
+  if (!(util > 0) || !(off >= 0) || off > util) return null;
+  const paso = util / ns;
+  const R0 = off / paso, R1 = R0 + ns;
+  const semi = g.ang / 2;
+  const w = Math.round(2 * R1 * Math.sin(semi));
+  const h = Math.round(R1 - R0 * Math.cos(semi));
+  if (!(w > 16) || !(h > 16) || w > 4096 || h > 4096) return null;
+  return { w: w, h: h, cx: w / 2, ay: -R0 * Math.cos(semi), R0: R0, R1: R1,
+           semi: semi, ns: ns, nl: nl, gradosSector: g.ang * 180 / Math.PI,
+           profMM: util, apexMM: off };
+}
+
+/* El remapeo en sí: para cada píxel de salida, (r, θ) desde el vértice → (muestra, línea) del
+   rectángulo, con interpolación bilineal entre las cuatro vecinas. Fuera del sector, negro.
+
+   ⚠️ EL EJE X DEL BLOQUE ES LA PROFUNDIDAD Y EL Y ES EL ANGULO, y se midió en vez de suponerlo:
+   el perfil de brillo medio por columna cae de 124 a 55 con el índice (atenuación, o sea 548
+   muestras a lo largo del haz) y el perfil por fila es simétrico con los extremos bajos
+   (apodización lateral, o sea 192 líneas de barrido). Al revés, el abanico saldría girado 90°. */
+function _dcmGeAbanicoPintar(out, px, base, cols, P, inv) {
+  const w = P.w, h = P.h, cx = P.cx, ay = P.ay, R0 = P.R0, R1 = P.R1, semi = P.semi;
+  const ns = P.ns, nl = P.nl;
+  const ks = (ns - 1) / (R1 - R0), kl = (nl - 1) / (2 * semi);
+  for (let py = 0; py < h; py++) {
+    const dy = py - ay, fila = py * w;
+    for (let pxx = 0; pxx < w; pxx++) {
+      const k = (fila + pxx) * 4;
+      out[k + 3] = 255;
+      const dx = pxx - cx;
+      const r = Math.sqrt(dx * dx + dy * dy);
+      if (r < R0 || r > R1) continue;
+      const th = Math.atan2(dx, dy);
+      if (th < -semi || th > semi) continue;
+      const fs = (r - R0) * ks, fl = (th + semi) * kl;
+      let i0 = fs | 0, j0 = fl | 0;
+      if (i0 > ns - 2) i0 = ns - 2;
+      if (j0 > nl - 2) j0 = nl - 2;
+      const a = fs - i0, b = fl - j0;
+      const o0 = base + j0 * cols + i0, o1 = o0 + cols;
+      let v = (px[o0] * (1 - a) + px[o0 + 1] * a) * (1 - b) +
+              (px[o1] * (1 - a) + px[o1 + 1] * a) * b;
+      if (inv) v = 255 - v;
+      v = v < 0 ? 0 : (v > 255 ? 255 : v);
+      out[k] = out[k + 1] = out[k + 2] = v;
+    }
+  }
+}
+
 /* El tiempo por cuadro, de (base|0x43): un `double` por cuadro con el instante de cada uno, en
    segundos. Se devuelve el promedio de los saltos POSITIVOS y no `(último − primero) / (n − 1)`:
    con un solo salto raro —el archivo podría traer uno— el promedio se mueve poco y la resta se
@@ -149647,13 +149772,15 @@ function _dcmGeLeer(dv, u8, o, fin, base, impl) {
           if (me.e === (base | 0x12)) { mv.nombre = _dcmImgAscii(u8, me.val, me.ln); return; }
           if (me.e !== (base | 0x20)) return;
           _dcmGeItems(dv, me.val, me.val + me.ln).forEach(function (di) {
-            const dato = { tipo: '', n: 0, w: 0, h: 0, off: 0, bytes: 0, ms: 0 };
+            const dato = { tipo: '', n: 0, w: 0, h: 0, off: 0, bytes: 0, ms: 0, geo: null };
             _dcmGeEls(dv, u8, di.a, di.b, impl).forEach(function (de) {
               if (de.g !== 0x7FE1) return;
               if (de.e === (base | 0x24)) dato.tipo = _dcmImgAscii(u8, de.val, de.ln);
               if (de.e === (base | 0x26)) {
                 const dm = _dcmGeDim(dv, u8, de.val, de.val + de.ln, base, impl);
                 if (dm) { dato.w = dm.w; dato.h = dm.h; }
+                /* La geometría sale de la MISMA lista, en la misma pasada: un recorrido y no dos. */
+                dato.geo = _dcmGeGeo(dv, u8, de.val, de.val + de.ln, base, impl);
               }
               if (de.e === (base | 0x36)) {
                 _dcmGeItems(dv, de.val, de.val + de.ln).forEach(function (fi) {
@@ -149747,7 +149874,11 @@ function _dcmGePreparar(dv, u8, d) {
   d.regiones = [];                 // ver la nota del módulo: describen la imagen que se descartó
   if (x.ms) { d.msCuadro = x.ms; d.msFuente = 'privado'; }
   else      { d.msCuadro = 0; }    // sin (7FE1,1043) el visor dice que no está declarada
-  d.geVista = 'Vista sin forma de abanico';
+  /* ⚠️ EL ABANICO SE DECIDE ACA Y SE DIBUJA EN `_dcmCrudoAFrags`: acá no se toca un píxel. El
+     plan es un objeto de números; si es `null`, todo sigue exactamente como en el lote 40. */
+  d.geAba = _dcmGeAbanicoPlan(x);
+  d.geVista = d.geAba ? 'Vista de abanico reconstruida e interpolada'
+                      : 'Vista sin forma de abanico';
 }
 
 /* ══ LA COLA DEL DATASET, DESPUÉS DEL PIXEL DATA ═════════════════════════════════════════
@@ -150461,10 +150592,18 @@ async function _dcmCrudoAFrags(d, info) {
   }
   const esc = (bits === 16) ? (255 / Math.max(1, alto - lo)) : 1;
 
+  /* El plan del abanico (lote 42, PARTE B). Cuando es `null` —que es TODO lo que no sea un 2D
+     `FlatSurface` del grupo privado de GE— este bloque no cambia una sola línea del camino de
+     siempre: el lienzo mide lo que medía y el bucle llena el rectángulo como antes. */
+  /* ⚠️ Y SE PIDEN LOS 8 BITS Y LA MUESTRA UNICA EXPLICITAMENTE, aunque `_dcmGePreparar` los
+     escriba siempre junto con el plan: el remapeo lee `px[o]` como un byte, así que con 16 bits
+     o con tres muestras leería basura con forma de imagen. Una guarda de una línea contra un
+     cambio futuro que separe las dos escrituras. */
+  const ABA = (d.geAba && (d.bits | 0) === 8 && (d.muestras || 1) === 1) ? d.geAba : null;
   let cv = null, ctx = null;
   try {
     cv = document.createElement('canvas');
-    cv.width = cols; cv.height = filas;
+    cv.width = ABA ? ABA.w : cols; cv.height = ABA ? ABA.h : filas;
     ctx = cv.getContext('2d');
   } catch (e) { d.crudo = null; return { ok:false, err:'este navegador no pudo preparar el lienzo' }; }
   if (!ctx) { d.crudo = null; return { ok:false, err:'este navegador no pudo preparar el lienzo' }; }
@@ -150484,6 +150623,14 @@ async function _dcmCrudoAFrags(d, info) {
     if (window.__dcmFallaMemoriaTest) throw new RangeError('Array buffer allocation failed');
     const base = f * porCuadro;
     if (base + porCuadro > px.length) break;
+    if (ABA) {
+      /* La rama del abanico: un solo `createImageData` del tamaño de salida y el remapeo. No
+         pasa por el bucle de abajo —no habría de dónde— y comparte todo lo que sigue: el
+         `toDataURL`, el respiro por cuadro y el manejo de falta de memoria. */
+      const imgA = ctx.createImageData(ABA.w, ABA.h);
+      _dcmGeAbanicoPintar(imgA.data, px, base, cols, ABA, inv);
+      ctx.putImageData(imgA, 0, 0);
+    } else {
     const img = ctx.createImageData(cols, filas);
     const o = img.data;
     let p = 0;
@@ -150510,6 +150657,7 @@ async function _dcmCrudoAFrags(d, info) {
       o[k + 3] = 255;
     }
     ctx.putImageData(img, 0, 0);
+    }
     let url = '';
     try { url = cv.toDataURL('image/jpeg', DCM_CRUDO_CAL); } catch (e) { url = ''; }
     if (!url || url.indexOf('data:image/jpeg;base64,') !== 0) {
@@ -150537,6 +150685,12 @@ async function _dcmCrudoAFrags(d, info) {
                  ' de píxeles). No se guardó nada y no se borró nada.' };
   }
   if (!frags.length) { d.crudo = null; return { ok:false, err:'no se pudo dibujar ningún cuadro' }; }
+  /* ⚠️ CON ABANICO, LO QUE EXISTE A PARTIR DE ACA SON LOS FRAGS, Y MIDEN OTRA COSA. `d.cols` y
+     `d.filas` traían el rectángulo porque el bucle los necesitaba para leer `px`; de acá en
+     adelante los lee `_cineCargarLoop` para dimensionar el lienzo del visor, así que tienen que
+     ser los del abanico o la imagen saldría estirada. Se escriben DESPUES del bucle a propósito:
+     `porCuadro` y los dos topes de memoria se calculan con los del rectángulo. */
+  if (ABA) { d.cols = ABA.w; d.filas = ABA.h; }
   d.frags = frags;
   /* `offsets` es lo que `_dcmClasificar` cruza contra `nFrames` para saber si el reparto de
      cuadros cierra. Acá cierra por construcción: se produjo un cuadro por cuadro declarado. */
@@ -156610,6 +156764,35 @@ function _cineRecorteMedir(V) {
   }).catch(e => { console.error('recorte', e); clearTimeout(plazo); pintar(); });
 }
 
+/* ══ LO QUE EL VISOR DICE DE UN CUADRO DEL GRUPO PRIVADO DE GE — UN SOLO DUEÑO ═══════════
+   Dos textos, porque con el abanico rearmado la frase del lote 40 —«los guarda sin la forma de
+   abanico»— pasaría a ser FALSA de la imagen que el médico está viendo. Los dos dicen las dos
+   cosas que la orden manda decir: que se recomprime con pérdida, y que la escala del archivo no
+   aplica, así que para medir hay que calibrar.
+   ⚠️ CON ABANICO EL TEXTO DICE QUE NO ES LA IMAGEN ORIGINAL, en esas palabras: lo que se ve es
+   una reconstrucción interpolada a partir de los datos del equipo. Y NO SE PROMETE ESCALA: el
+   rearmado conserva la proporción del sector pero `d.regiones` queda vacío a propósito —las
+   regiones del archivo describen la imagen quieta de 1016×708 que se descartó, y aplicarlas a un
+   cuadro rearmado daría una calibración plausible y equivocada, que es el peor modo de falla de
+   esta app—. */
+function _cineGeAyuda(d, etiq) {
+  const cal = Math.round(DCM_CRUDO_CAL * 100);
+  const A = d && d.geAba;
+  if (A) {
+    return etiq + ': el equipo guarda estos cuadros como un rectángulo de ' + A.ns + ' muestras ' +
+      'por cada una de sus ' + A.nl + ' líneas de barrido, sin la forma de abanico y sin ' +
+      'comprimir. Lo que se ve acá NO es la imagen original del equipo: es una vista ' +
+      'reconstruida, interpolando esos datos con la geometría que el propio archivo declara ' +
+      '(sector de ' + A.gradosSector.toFixed(0) + '°, ' + A.profMM.toFixed(0) + ' mm de ' +
+      'profundidad). Además se recomprime a JPEG (calidad ' + cal + ' %). La escala del archivo ' +
+      'no aplica a estos cuadros, así que para medir hay que calibrar.';
+  }
+  return etiq + ': los cuadros salen del grupo privado del fabricante, que los guarda ' +
+    'sin la forma de abanico y sin comprimir; para mostrarlos se recomprimen a JPEG ' +
+    '(calidad ' + cal + ' %). La escala del archivo no aplica a estos cuadros, así que para ' +
+    'medir hay que calibrar.';
+}
+
 function _cineCargarLoop() {
   const V = _V, D = V.datos; if (!D) return;
   const L = D.loops[D.i];
@@ -156642,10 +156825,7 @@ function _cineCargarLoop() {
        pérdida en silencio»: el bloque del grupo privado viene SIN COMPRIMIR y esta app lo
        recomprime a JPEG para poder mostrarlo, con la misma calidad con la que abre cualquier
        DICOM nativo. Es una conversión con pérdida y el médico tiene que enterarse. */
-    (etiq ? ' ' + etiq + ': los cuadros salen del grupo privado del fabricante, que los guarda ' +
-            'sin la forma de abanico y sin comprimir; para mostrarlos se recomprimen a JPEG ' +
-            '(calidad ' + Math.round(DCM_CRUDO_CAL * 100) + ' %). La escala del archivo no ' +
-            'aplica a estos cuadros, así que para medir hay que calibrar.' : '');
+    (etiq ? ' ' + _cineGeAyuda(L.d, etiq) : '');
   /* ⚠️ UNA CALIBRACION A MEDIO HACER ES DE LA IMAGEN QUE SE DEJA, Y SE SUELTA ACA Y DE FORMA
      SINCRONICA. `medCambioDeImagen` ya lo hacia, pero lo dispara el observador de `#cine-cual`,
      que es un MutationObserver: llega un turno DESPUES de que esta funcion vuelva. Lo destapo la
@@ -197256,8 +197436,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261215-1212';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797347533868;                 /* eco-build-ms */
+const ECO_BUILD    = '20261215-1304';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797350699986;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -197343,7 +197523,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261215-1212</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261215-1304</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

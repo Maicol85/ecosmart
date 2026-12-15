@@ -39,6 +39,141 @@ escribio. Todo lo demas es texto movido byte por byte.
 
 ---
 
+### Lote 40 (2026-12-14) — archivado por la PARTE B del lote 42
+
+**El lote 40 (2026-12-14) — un solo lugar que dice QUÉ ES cada DICOM que entra, y los cineloops
+del GE Vivid iq que viven fuera del pixel data.** Sello **`v20261214-2127`**, md5 **`5bf1ace7`**,
+**206.566** líneas. Línea base **`3cd99d6`**, el cierre del lote 39. **Sin push: lo corre Maicol.**
+
+⚠️ **LO PRIMERO QUE ESTE LOTE MIDIÓ DESMINTIÓ LA REGLA QUE EL PEDIDO TRAÍA, Y SE PARÓ A PREGUNTAR.**
+El pedido decía detectar el caso «por la presencia del grupo privado». Medido sobre los **273**
+archivos del equipo: **las 154 imágenes QUIETAS también traen el grupo privado**, con su contador en
+**1**. Detectar por presencia marcaba las 99 imágenes 2D de la carpeta «2D» como cineloops, que es
+justo lo que la verificación del pedido prohíbe. El médico aprobó el cambio de criterio el 14/12:
+**la compuerta es el contador `(7FE1,1037) > 1`**, que sigue siendo «por el grupo privado» y no por
+el nombre ni la extensión del archivo.
+
+⚠️ **Y LA ESTRUCTURA REAL TIENE UN NIVEL MÁS QUE LA DEL PEDIDO.** No es
+`1001 → 1020 → 1036 → 1060`, sino `(7FE1,1001) → ítem → (7FE1,1010)` —un ítem por **movie**, con su
+nombre en `(7FE1,1012)`— `→ (7FE1,1020)` —un ítem por **dato**, con su tipo en `(7FE1,1024)`—
+`→ (7FE1,1026)` y `(7FE1,1036)`. Los nombres de movie medidos son `2DMovie`, `2DFlow`,
+`DopplerPWMovie`, `DopplerCWMovie`, `MMode` y `TraceMovie`; los tipos de dato, `2D`, `CF`, `PW`,
+`CW`, `MM` y `Trace`. El mapa entero, con la tabla de qué se reconoce y qué no, está en
+`docs/mapa/l40-dicom-ge.md`.
+
+⚠️ **LA GEOMETRÍA NO SE FACTORIZA: SE LEE Y DESPUÉS SE COMPRUEBA.** Está en `(7FE1,1086)` SL[4] —
+ancho, alto, 0, 2 — y la regla es `ancho × alto × cuadros === bytes del bloque`. **CIERRA en los 60
+cineloops**, con el ancho entre 542 y 548 y el alto en 192 (2D), 180 (modo M) y 123 (con color).
+Dividir el total habría sido adivinar: 105.216 es 548×192, pero también 1096×96 y 274×384, y
+adivinar mal no se ve como un error sino como un eco raro. **Si no cierra, no se reproduce**: sale
+el aviso «este archivo parece un loop y no pude leerlo», con el motivo medido, el fabricante y el
+modelo. Lo fija **TC-1200**, cuyo archivo se fabrica en memoria cambiando **un** número de uno real.
+
+**LAS CUATRO CLASES, CON UN SOLO DUEÑO.** `_dcmGeVeredicto` decide y las **cuatro** puertas que
+clasifican un DICOM lo heredan sin tocarse —`dcmImgImportar`, `dstLeer`, `clnkPrevAbrir` y
+`clnkCineConvertir`—, porque el trabajo entró en `_dcmImgLeer`, que es el lector que las cuatro
+comparten. **(a)** loop normal; **(b)** loop completo en un formato que el navegador no abre, que
+**reusa el cartel y el botón «Convertir para ver» de HOSP-d** sin duplicarlos; **(c)** loop con los
+cuadros en la zona privada del fabricante; **(d)** quieta de verdad; y **«no se sabe»** cuando el
+archivo dice tener varios cuadros y no se pudo leer. **Nunca una quieta en silencio.**
+
+**NO HAY UN DECODIFICADOR NUEVO NI UN REPRODUCTOR NUEVO.** `_dcmGePreparar` deja el descriptor como
+si el bloque privado fuera el pixel data **sin comprimir** del archivo, y lo que sigue es
+`_dcmCrudoAFrags` —el mismo convertidor que abre un DICOM nativo desde ECO-CONECTOR-3— y después
+`_dcmClasificar`, que ve un multicuadro normal. El precio está declarado y **se dice en pantalla**:
+ese convertidor recomprime cada cuadro a **JPEG al 92 %**, y el bloque venía sin comprimir, así que
+es una conversión con pérdida — la orden del médico es no hacerla en silencio.
+
+⚠️ **Y LAS REGIONES DE ESCALA SE SUELTAN.** `(0018,6011)` describe la imagen estándar de 1016×708,
+que es la que se descarta; dejarla aplicaría la escala de otra imagen a un cuadro de 548×192 y daría
+una calibración **plausible y equivocada**, que es el peor modo de falla de esta app. Sin regiones,
+el visor pide calibrar, y la línea de ayuda lo dice. Lo mide **TC-1198 (A6)**.
+
+**EL DOPPLER Y EL MODO M QUEDAN COMO IMAGEN QUIETA, POR ORDEN EXPRESA**, con su etiqueta. Y la regla
+es **la presencia** de un dato `PW`, `CW` o `MM`, sin mirar cuántos cuadros tenga, porque eso también
+se midió: el modo M del Vivid declara **`MM × 1`** —un solo barrido— al lado de un `2D × 30`, así que
+exigirle varios cuadros al espectro dejaba los **25** modos M clasificados como cineloop 2D.
+⚠️ **ESA REGLA LA DESTAPÓ EL BARRIDO DE MUTACIONES, no la lectura**: la primera versión pedía
+`x.n > 1`, la sonda la daba por buena —el Doppler pulsado trae 42 a 95 cuadros de espectro— y el
+modo M salía como cineloop. Lo fija **TC-1199 (C1)** con un control **(C2)** que, sacándole el dato
+de modo M al mismo descriptor, vuelve a dar cineloop de 30.
+⚠️ **Y LA FRASE SE ADAPTA A LO QUE EL ARCHIVO TRAE**: la orden escribe «tiene varios cuadros de
+espectro», que es exacto para el Doppler y **falso** para un modo M de un solo barrido. Decirle
+«varios cuadros» a un archivo que trae uno sería escribir un número que el archivo desmiente.
+
+**LA TABLA DE VERIFICACIÓN, MEDIDA EN CHROME REAL** (`scripts/_probe_l40ge.mjs`, que lee las
+muestras y no las toca):
+
+| archivo | clase | cuadros | geometría | velocidad medida |
+|---|---|---|---|---|
+| `…1_01_2D_QCEABNO0` | **(c) loop privado** | **47** | 548×192 ✓ cierra | 53,2 c/s (18,80 ms, del grupo privado) |
+| `…1_14_2D_QCEADDOQ` | **(c) loop privado** | **53** | 548×192 ✓ cierra | 53,2 c/s (18,80 ms) |
+| `…3_13_2Dcolor_QCEASP0O` | **(c) loop privado** | **9** | 548×123 ✓ cierra | 9,6 c/s (104,40 ms) |
+| `…1_02_2D_QCEABS02` | (d) quieta | 1 | — | — |
+| `…1_03_2D_QCEABT04` | (d) quieta | 1 | — | — |
+| `…1_04_2D_QCEAC086` | (d) quieta | 1 | — | — |
+| `…1_13_PW_QCEAD7GO` | (d) quieta + etiqueta | PW×43 | — | — |
+| `…1_17_PW_QCEADSP0` | (d) quieta + etiqueta | PW×42 (y 2D×95) | — | — |
+| `…1_06_ModoM_QCEAC60A` | (d) quieta + etiqueta | MM×1 (y 2D×30) | — | — |
+| `LOOP_ROTO_SINTETICO` | **«no se sabe»** | dice 48, trae 47 | **no cierra** | — |
+
+Los tres cineloops **se reproducen de verdad**: visor abierto, contador «1 / 47», «1 / 53» y «1 / 9»,
+el cuadro dibujado en el canvas midiendo **548×192** y **548×123** —o sea el del grupo privado y no
+la quieta de 1016×708—, con la etiqueta **a la vista** en el encabezado y la ayuda declarando la
+recompresión. Los tres Doppler y el modo M abren **como imagen, sin un solo cartel de error**.
+
+⚠️ **DOS DE LOS 27 ARCHIVOS DE LA CARPETA «Modo M» SON, POR SU PROPIO CONTENIDO, CINELOOPS 2D**, y
+queda declarado en `docs/PENDIENTES.md` → **L40-c** (`20261214-2_05_ModoM_QCEAJT08` y
+`20261214-3_27_ModoM_QCEB1APK`): no traen ningún dato `MM` y su código de modo en
+`ImageType` es el mismo de un 2D. Lo único que dice «modo M» de ellos es el nombre del archivo, y la
+orden prohíbe clasificar por el nombre.
+
+**LA COBERTURA: cuatro casos nuevos, TC-1198 a TC-1201**, cada uno con su denominador declarado y al
+menos un control negativo, y **los cuatro caen contra `3cd99d6` por condiciones medidas** y no por su
+guarda, que sólo pide piezas presentes en los dos árboles: contra el árbol anterior el cineloop sale
+`n=1 1016x708` y ocupa un slot de imagen, que es exactamente el defecto que el médico reportó.
+⚠️ **EL MODO M NO VIAJA POR CDP**: los 27 pesan 14 MB cada uno (19 en base64) y lo que hay que medir
+es **una regla**, no un decodificador, así que **TC-1199 (C1)** la mide sobre un descriptor con la
+forma exacta del archivo real y el archivo de verdad queda medido en la sonda.
+
+**EL BARRIDO: 10/10 MUERTAS**, en un worktree aparte y **nunca** sobre el archivo vivo, cuyo md5
+quedó **idéntico** antes y después. **DOS sobrevivieron en la primera pasada y destaparon dos huecos
+de cobertura reales** —la rama de «se declara multicuadro y no se encontró el grupo» y la guarda de
+límites del bloque de píxeles, las dos en el código y ninguna medida por nadie—, que hoy fijan
+**TC-1200 (C1)** y **(C3)**. Es para lo que el barrido existe.
+
+**SIN REGRESIONES, medido y no supuesto**: los **56** casos de la suite que tocan alguna de las
+funciones cambiadas corrieron en los dos árboles y **el conjunto de rojos es IDÉNTICO** — 16 del
+pendrive sin montar (TC-181 a TC-197, el denominador vacío de siempre) y TC-957, TC-958 y TC-1004,
+los tres rojos en `3cd99d6` también.
+
+El diff del lote 40 son **430 líneas agregadas y 9 quitadas** en `index.html`, medido con
+`git diff --numstat` contra `3cd99d6` **sobre el árbol ya sellado**, de las que **254 son código de
+verdad**, 155 comentario y 21 en blanco; las 430 cierran exacto, y el filtro lleva el estado del
+comentario de bloque del ARCHIVO y no del diff suelto.
+**NUEVE DE LOS DIEZ PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria:
+`innerHTML`, `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>` y
+`<textarea>`. El décimo, `id="`, aparece **UNA** vez y es `eco-build-sello`, que **ya existía** y
+reaparece porque el sello cambió. Así que **cero campos guardados nuevos**, las **457** columnas
+quietas **por construcción** y **CERO ids nuevos**, con lo que **ninguno de los 35 barridos
+destructivos por sufijo o prefijo de id aplica**.
+**Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos** y **celular 38 ALTA**: las tres, la línea
+base exacta.
+**Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas**: este lote no
+toca un número clínico. Lo único que mueve es **qué clase le pone la app a un archivo**, **de dónde
+saca los cuadros**, **a qué velocidad los pasa** y **qué dice de lo que no pudo leer**.
+⚠️ **POR NONAGÉSIMA SEXTA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó de las
+dos formas que esta casa manda: `git show 3cd99d6:index.html` da **206.145** líneas, **14.830.520**
+bytes y el md5 **`cf74233c`**, los tres idénticos a lo que el renglón decía, y el sello del pie
+(`v20261213-0257`) coincidía con el que `CLAUDE.md` publicaba.
+
+⚠️ **Y ESTE LOTE HIZO LA MUDANZA DE «Estado vigente»**: salió el **lote 37**, textual y en su orden,
+a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: 168 líneas, 14.167 bytes, md5
+`bfc18397`—. Quedan el **40, el 39 y el 38**, que es lo que **TC-753 (D3)** exige. **Ninguna regla se
+movió**: lo que salió es la sección de tanda.
+
+---
+
 ### Lote 39 (2026-12-13) — archivado por el lote 42
 
 **El lote 39 (2026-12-13) — el cartel de llegada SIEMPRE se abre, lo que el puente RETIENE no se

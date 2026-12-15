@@ -1,6 +1,81 @@
 # EcoSmart — pendientes vivos
 <!-- L1:INDICE -->
 
+## Lote 42 · PARTE B (2026-12-15) — el abanico de los loops 2D del GE Vivid iq
+
+Línea base: la Parte A de este mismo lote. **Sin push: lo corre Maicol.**
+
+### Lo que se cerró
+
+- **[CERRADO L42-B] L40-a**, con su texto corregido arriba: los datos de geometría **sí** estaban y
+  se decodificaron, y el abanico se rearma para los 2D `FlatSurface`.
+
+### Lo declarado y no arreglado
+
+- **L42-d · `CurvedSurface` NO se rearma, y es una decisión medida.** Siete de los 59 datos 2D de
+  las muestras son de sonda convexa. Sus **bordes laterales cierran igual de bien** que los planos
+  —mediana 1,0 a 1,35 px—, pero su **radio exterior queda mal por 337 a 432 px** con el mismo
+  modelo: ahí el rango arranca en el radio de curvatura del transductor (38,5 a 47,2 mm) y el
+  vértice vale −0,8 mm en vez de −7,146. Se quedan en **rectángulo** con la etiqueta del lote 40,
+  que es lo que la orden manda («si no cierra, se queda en rectángulo»). **Lo que falta para
+  cerrarlo** es entender qué significa el rango en una convexa —probablemente radio del centro de
+  curvatura y no profundidad desde la piel— y volver a comprobarlo contra su propia quieta.
+- **L42-e · El dato `CF` del color no se decodifica, y esto NO cambió.** Los dos archivos `2Dcolor`
+  de las muestras traen un movie `2DFlow` con **dos** datos: un `2D` en escala de grises —que es el
+  que esta app reproduce, y que **sí** se rearma, porque es `FlatSurface`— y un `CF` con el mapa de
+  velocidades, que tiene su propia geometría (ángulo 25° o 39,3°, grilla de 150×52 y 163×34) y
+  **sigue sin leerse**, igual que en el lote 40. O sea: un loop con color se ve rearmado **en blanco
+  y negro**, sin el color encima. El pedido lo contempla («el 2D con color si cierra con la misma
+  regla»): el 2D cierra y es lo que se muestra.
+- **L42-f · El fondo del sector queda 2,0 px corto, y se deja así a propósito.** El error es
+  **idéntico en las nueve geometrías planas** medidas —nueve profundidades, de 120,8 a 200,8 mm, y
+  nueve escalas distintas—, o sea un offset de **convención de borde** y no un error de modelo, que
+  variaría con la profundidad. Corregirlo sería sumar una constante de 2 px sin saber de dónde sale,
+  que es exactamente lo que esta casa no hace. **Decide el médico** si quiere que se investigue.
+- **L42-g · El resto del grupo privado sigue sin decodificar**: `(7FE1,1077)` de 80 bytes (10
+  doubles iguales, probablemente una tabla de ganancia) y de 2048 (256 doubles de 0 a 1, una curva
+  de transferencia que **explica** por qué el brillo del rearmado no coincide con el de la quieta),
+  más el `TraceMovie` (**L40-b**, sigue abierta).
+### Lo que la batería completa destapó, y que la lectura no
+
+**Dos casos del lote 40 salieron rojos, y los dos tenían razón**: `TC-1198` y `TC-1201` afirmaban
+la etiqueta y el tamaño del **rectángulo**, que es la conducta que esta parte cambió a propósito.
+**No se relajaron: quedaron más fuertes.** `TC-1198` (A3) sigue afirmando que el cuadro sale del
+grupo privado —537×192 y explícitamente **no** 1016×708— y **ahora además** que el plan del abanico
+está y es mayor; (C2) afirma que el lienzo del visor mide **lo que el plan dice**; (C4) suma que la
+ayuda diga que **no es la imagen original**. `TC-1201` (B3) sigue fijando que la etiqueta está
+puesta.
+⚠️ **Y MI PRIMERA ADAPTACIÓN DE (A3) SALIÓ ROJA CON RAZÓN**: exigía que `d.cols` ya fuera el del
+abanico, y ese bloque corre **antes** de la conversión, donde todavía es el rectángulo. El número
+no estaba mal en el código: estaba mal en mi condición.
+
+### Tres errores de método propios, declarados
+
+- ⚠️ **UN ACENTO GRAVE DENTRO DE MIS PROPIOS COMENTARIOS, TRES VECES EN ESTE LOTE.** El cuerpo de
+  un caso es un template literal, así que un backtick lo cierra y el archivo deja de parsear con un
+  `SyntaxError` que apunta decenas de líneas antes. Es la sexta vez que esta casa lo paga. **Y lo
+  peor: `scripts/_guardia_backticks.py` YA EXISTE** y lo caza en un segundo; correrlo antes de cada
+  edición habría ahorrado las tres vueltas. **La regla, ahora explícita: después de tocar
+  `test_clinico.mjs`, correr `_guardia_backticks.py` ANTES que `node --check`.**
+- ⚠️ **UN `head` MATÓ EL BARRIDO CON SIGPIPE**, que es una trampa que este archivo ya tiene escrita
+  desde la tanda EQ. Hubo que rehacerlo entero, verificando antes que el worktree hubiera quedado
+  limpio.
+- ⚠️ **LA SONDA SE CORRIÓ PRIMERO CON UNA RUTA RELATIVA** y Playwright pidió `dex.html`, porque
+  `dirname('index.html')` es `.` y el recorte del nombre se come dos caracteres. Cuesta un minuto y
+  el mensaje no dice qué pasó: la sonda quiere la ruta **absoluta**.
+
+**Lo que SÍ se respetó, y conviene decirlo porque es la regla que el lote 41 pagó**: en este lote
+nada tocó `index.html` ni `test_clinico.mjs` mientras una batería los estaba leyendo. La Parte A
+esperó a que terminara la suya —la documentación, que la batería no lee, se escribió mientras
+tanto— y la Parte B esperó a la propia.
+
+- **L42-h · La quieta no sirve para comprobar el CONTENIDO, y se midió.** No es ninguno de los
+  cuadros del loop: la correlación con los 47 va de 0,15 a 0,29, con un máximo suave en los 18-25
+  (la fase del ciclo). Por eso la comprobación de B2 se hizo con **la geometría** —los bordes, en
+  píxeles— y con **el perfil radial**, que no depende del cuadro. El perfil **angular** sale
+  disperso (0,29 a 0,86) por la misma razón, y no se usa como prueba: ese eje lo prueban los bordes
+  laterales.
+
 ## Lote 42 · PARTE A (2026-12-15) — los ajustes del visor que cierran tres declaraciones del lote 41
 
 Sello **`v20261215-1212`**, md5 **`7e5a29da`**, **207.983** líneas. Línea base **`ad73473`**, el
@@ -69,13 +144,16 @@ dos visores cerrados da 1138 controles con id, 812 `input[id]`, 297 `select[id]`
 
 ## Lote 40 (2026-12-14) — clasificar un DICOM y el grupo privado de GE
 
-- **L40-a · El abanico no se rearma, y los cuadros salen rectangulares.** Es lo que la orden pedía
-  para esta primera versión —«mostrar los cuadros TAL COMO SALEN, con una etiqueta visible»— y queda
-  abierto como trabajo futuro. Los datos de geometría están en el mismo grupo privado,
-  `(7FE1,1077)` y vecinos, y **no están decodificados**: son listas de `double` cuyo significado no
-  se conoce. **Antes de intentarlo hay que decidir qué se hace con la medición**: un cuadro
-  rearmado tiene una escala que hoy no se publica, y una escala inventada es peor que ninguna.
-  Mientras tanto la etiqueta lo dice y el visor pide calibrar.
+- **[CERRADO L42-B] L40-a · El abanico se rearma, y sólo donde la comprobación cierra.** Esta
+  entrada decía que los datos de geometría están en `(7FE1,1077)` «y vecinos» y que **no estaban
+  decodificados**: tenía razón a medias y queda corregida por la medición. `(7FE1,1077)` es el
+  elemento de los **arrays FD**, y el de 16 bytes **es** el rango radial; el vértice está en
+  `(7FE1,1087)`, el tipo de superficie en `(7FE1,1057)` y el ángulo sale de cruzar `(7FE1,1052)`
+  con `(7FE1,1051)`. Las cuatro firmas y su unicidad, en `docs/mapa/l42-abanico-ge.md`.
+  La duda que esta entrada planteaba —«un cuadro rearmado tiene una escala que hoy no se publica»—
+  se resolvió **no publicándola**: `d.regiones` sigue vacío y el texto del visor dice que la escala
+  del archivo no aplica y que para medir hay que calibrar. **`CurvedSurface` sigue en rectángulo**,
+  porque su radio exterior no cierra: ver **L42-d**.
 - **L40-b · El `TraceMovie` (posible ECG) sigue sin decodificar**, por orden expresa de no tocarlo
   en esta tanda. Está presente en los 273 archivos del equipo.
 - **L40-c · DOS de los 27 archivos de la carpeta «Modo M» son, por su propio contenido, cineloops

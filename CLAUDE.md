@@ -173,6 +173,7 @@ grep -nE '^#{1,4} ' docs/historial/CLAUDE_historial_2026-10-01.md > /tmp/idx.txt
 | **Saber QUÉ CLASE le pone la app a un DICOM que entra** —las cuatro, más el «no se sabe»—, **de qué fabricante se reconoce un cineloop guardado FUERA del pixel data estándar** (hoy: GE Vivid iq, grupo `GEMS_Ultrasound_MovieGroup_001`), la compuerta del contador `(7FE1,1037)`, la geometría de `(7FE1,1086)` con su comprobación, la velocidad de `(7FE1,1043)`, la etiqueta «Vista sin forma de abanico», o **qué quedó sin decodificar** (el abanico, el `TraceMovie` y el dato `CF`) | `docs/mapa/l40-dicom-ge.md` |
 | **Tocar uno de los DOS VISORES DE IMÁGENES** —las imágenes «sin estudio» dentro de la galería y su modo en el visor de Guardados, «Medir» que mide ahí mismo sin saltar al estudio, adónde va una captura hecha desde ahí, los círculos apagados, «Importar»/«Exportar» siempre visibles, los TRIÁNGULOS de atrás y adelante de los dos visores o el botón PDF del visor de la biblioteca— | `docs/mapa/l41-visores-imagenes.md` |
 | **Tocar la LISTA DE NAVEGACIÓN de la galería de Guardados** —que lleve los cineloops, el dueño único `_igGalIr` del salto, qué visor abre cada entrada, el contexto como tercer argumento de `_cineAbrir` o los extremos sin vuelta al principio—, **las IMÁGENES SIN ESTUDIO en «Elegir imágenes»** —su clave de tres partes, que se MUEVEN y no se copian, por qué no entran en «Exportar»— , **el ALCANCE de «Asignar a un estudio»**, o **el ÁREA de 32 px de un triángulo** | `docs/mapa/l42-galeria-triangulos.md` |
+| **Tocar el ABANICO de un cineloop del GE** —dónde está cada dato de la geometría y por qué no se lee ni por clave ni por posición, cuál eje del bloque es la profundidad, por qué la profundidad útil es la RESTA del rango, el plan, el remapeo bilineal, por qué `CurvedSurface` se queda en rectángulo, o los DOS textos del visor— | `docs/mapa/l42-abanico-ge.md` |
 | **Tocar el VISOR de «Imágenes guardadas» con VIDEO, el PPT con el cuadro fijo y sus dos avisos, el MOTOR DE TERCIOS de las hojas de diagramas del PDF —el registro, el empaquetador, la CIA debajo del texto de congénitas y las capturas al final—, la CÁPSULA de la coartación sin guía, las dos citas que salieron del papel o el PODADOR del PPT de congénitas** | `docs/mapa/img3-visor-tercios.md` |
 | **Visor de cineloop, medición, calibración, IndexedDB** | `docs/mapa/imagenes-visor.md` |
 | **Tocar los DOS CIERRES del visor** —el «—» que achica un paso y la «X» que cierra definitivamente, con el botón «Cerrar» retirado—, **el nivel «solo imagen» y sus dos salidas**, **el rótulo «Ampliar visor» / «Reducir visor»**, **ADJUNTAR desde CeiboLink sin abrir el visor**, **dónde vive el VALOR de cada medida** —los dos cajones, las sesiones y `_medAreaVal`, con `cineDescartar` partido de `cineSoltarTodo`— **el dueño único del APAGADO de un botón del cartel de CeiboLink**, **los DOS CAJONES al abrir UN archivo de la vista previa, la biblioteca o «Imágenes guardadas»** —y por qué la calibración sí se va— o **la fila del ÁREA DE LA AI en las dos columnas** | `docs/mapa/l37-visor-cierre-valores.md` |
@@ -326,7 +327,30 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,95 MB / 207.983 líneas**, medido con `wc -c` y `wc -l` el 2026-12-15 al cierre de la **PARTE A del lote 42** (los triángulos que no saltean los cineloops, las imágenes sin estudio en «Elegir imágenes», y el área de 32 px), sobre el árbol ya sellado: sello **`v20261215-1212`**, md5 **`7e5a29da`**. Línea base **`ad73473`**, el cierre del lote 41.
+  sin frameworks. Hoy **14,96 MB / 208.163 líneas**, medido con `wc -c` y `wc -l` el 2026-12-15 al cierre de la **PARTE B del lote 42** (el abanico de los loops 2D del GE: la geometría leída, comprobada contra el propio equipo y rearmada), sobre el árbol ya sellado: sello **`v20261215-1304`**, md5 **`722d7336`**. Línea base **`db407ab`**, la Parte A de este mismo lote.
+  El diff de la Parte B son **190 líneas agregadas y 10 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `db407ab` **sobre el árbol ya sellado**, de las que **116 son código
+  de verdad**, 69 comentario y 5 en blanco; las 190 cierran exacto, y el filtro lleva el estado del
+  comentario de bloque del ARCHIVO y no del diff suelto.
+  **NUEVE DE LOS DIEZ PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria:
+  `innerHTML`, `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>` y
+  `<textarea>`. El décimo, `id="`, aparece **UNA** vez y es `eco-build-sello`, que **ya existía** y
+  reaparece porque el sello cambió.
+  Así que **cero campos guardados nuevos**, las **457** columnas quietas **por construcción** y
+  **CERO ids nuevos** —ni en el marcado ni creados por el JS—, con lo que **ninguno de los 35
+  barridos destructivos por sufijo o prefijo de id del archivo aplica**. **Y cero controles nuevos**:
+  el punto B4 pide expresamente que no haya botones nuevos, y no los hay.
+  **Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos**, **17 bloques de JS inline parseando**
+  y **celular 38 ALTA**: las cuatro, la línea base exacta.
+  **Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas**: esta parte no
+  toca un número clínico. Lo que mueve son **las coordenadas con las que se dibuja un cuadro** y
+  **qué dice el visor de él**. ⚠️ **Y NO PROMETE ESCALA**: `d.regiones` sigue vacío, así que el
+  visor sigue pidiendo calibrar para medir — que es lo que el punto B4 ordena.
+  ⚠️ **POR CENTÉSIMA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó de las dos
+  formas que esta casa manda: `git show db407ab:index.html` da **207.983** líneas, **14.950.088**
+  bytes y el md5 **`7e5a29da`**, los tres idénticos a lo que el renglón decía, y el sello del pie
+  (`v20261215-1212`) coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: **14,95 MB / 207.983 líneas**, medido con `wc -c` y `wc -l` el 2026-12-15 al cierre de la **PARTE A del lote 42** (los triángulos que no saltean los cineloops, las imágenes sin estudio en «Elegir imágenes», y el área de 32 px), sobre el árbol ya sellado: sello **`v20261215-1212`**, md5 **`7e5a29da`**. Línea base **`ad73473`**, el cierre del lote 41.
   El diff de la Parte A son **531 líneas agregadas y 66 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `ad73473` **sobre el árbol ya sellado**, de las que **308 son código
   de verdad**, 217 comentario y 6 en blanco; las 531 cierran exacto, y el filtro lleva el estado del
@@ -2674,6 +2698,43 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR LA PARTE B DEL LOTE 42: `ad73473`**, el cierre del
+**lote 41** —sello `v20261214-2257`, md5 `d6765a35`, **207.518** líneas—. **Es el MISMO que declaró
+la Parte A, y no porque nadie lo haya medido: es que la Parte A no se pusheó.** Medido con
+`git fetch` al abrir este lote, `git rev-parse origin/main` daba **`ad73473`** y
+`git rev-list --count origin/main..main` daba **CERO**; los commits de las dos partes quedan en
+`main` local **sin pushear**, así que lo que la página sirve hoy sigue siendo el **lote 41**.
+⚠️ **O SEA QUE UN REVERT A `ad73473` SE LLEVA LAS DOS PARTES PUESTAS.** Si lo que hay que volver
+atrás es **sólo la Parte B**, es un `git revert` de su commit de código y no de este rango.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, QUE SÓLO SE MUEVE AL HACER `fetch` O `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit ad73473..main && git commit -m "Revertir el lote 42 entero: volver al arbol de ad73473" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout ad73473 -- index.html version.json && git commit -m "Volver index.html y version.json a ad73473" && git push origin main
+```
+
+⚠️ **PERO OJO: REVERTIR SÓLO LA PARTE B DEVUELVE LA QUIETA RECTANGULAR.** Los 52 loops planos del
+Vivid vuelven a verse como el **rectángulo de muestras por línea** que el equipo guarda —medido:
+548×192 con las cuatro esquinas con señal, contra 661×553 con las cuatro en cero—, que es lo que el
+lote 40 dejó declarado en **L40-a** y lo que el médico pidió cerrar. No se pierde nada que la app
+tuviera antes: el abanico es **aditivo**, y con el plan en `null` el camino del lote 40 corre línea
+por línea igual.
+⚠️ **Y NO DEVUELVE NINGUNA ESCALA, porque nunca se prometió una**: `d.regiones` queda vacío a los
+dos lados y el visor pide calibrar en los dos.
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan al
+día. No es un defecto de la app: es el caso haciendo lo suyo.
+
+**El punto de retorno que la Parte A declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR LA PARTE A DEL LOTE 42: `ad73473`**, el cierre del
 **lote 41** —sello `v20261214-2257`, md5 `d6765a35`, **207.518** líneas—. **Es lo último que hay en
 `main`, y a la vez `origin/main`**: medido al cerrar con `git fetch`, `git rev-parse origin/main` da
@@ -3888,6 +3949,154 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
 
+**El lote 42 · PARTE B (2026-12-15) — el abanico de los loops 2D del GE Vivid iq: la geometría
+estaba en el archivo, se leyó, se comprobó contra el propio equipo y se rearma.** Cierra **L40-a**.
+Sello **`v20261215-1304`**, md5 **`722d7336`**, **208.163** líneas. Línea base **`db407ab`**, la
+Parte A de este mismo lote. **Sin push: lo corre Maicol.**
+
+⚠️ **B1 DESMINTIÓ DOS COSAS ANTES DE ESCRIBIR UNA LÍNEA, Y LAS DOS SE MIDIERON.** Primera: la
+clave `(7FE1,1048)` del diccionario **NO es un identificador, es un contador global del archivo** —
+`FlatSurface` aparece con la clave **273** en un archivo, **274** en otro y **291** en un tercero, y
+toda la lista acompaña, así que leer por número de clave da basura en casi todos: la clave 426
+devuelve la profundidad en uno y el **frame rate** en otro—. Segunda: **tampoco se lee por
+posición** —el molde es de 169 ítems, un archivo trae 170 y los dos datos `CF` traen 150 y 155—.
+Se lee **por elemento y longitud**, y las cuatro firmas se verificaron **únicas en los 60**:
+el rango en `(7FE1,1077)` FD de 16 bytes, el vértice en `(7FE1,1087)` FD de 32, la superficie en
+`(7FE1,1057)` LT y las dimensiones en `(7FE1,1086)` SL de 16.
+⚠️ **Y EL ÁNGULO NO TIENE FIRMA PROPIA**: `(7FE1,1052)` FD de 8 bytes aparece **42** veces en un
+solo dato y `(7FE1,1051)` FL **87**. Se resuelve por **comprobación cruzada** —el único radián que
+tiene un grado que le corresponda dentro de 0,05—, y eso da **exactamente uno en los 60**; el único
+otro par que cruzaba era 0,0 rad con 0,0 grados, que el rango de un sector real excluye. **El
+lector de Python con el que se investigó acertaba el ángulo POR ACCIDENTE**, quedándose con el
+último candidato. `_dcmGeGeo` no.
+
+**CUÁL EJE ES CUÁL, MEDIDO Y NO SUPUESTO.** El perfil de brillo medio **por columna** cae de **124
+a 55** con el índice —atenuación, o sea 548 **muestras a lo largo del haz**— y el **por fila** es
+**simétrico con los extremos bajos**, 61 → 97 → 64 —apodización lateral, o sea 192 **líneas de
+barrido**—. Al revés el abanico saldría girado 90°, y una comparación de geometría no lo vería. Y
+la cuenta cierra exacto: **548 × 192 × 47 = 4.945.152** bytes.
+
+**B2 · LA COMPROBACIÓN CONTRA LA VERDAD CORRIGIÓ EL MODELO, que es para lo que existe.** La
+profundidad útil es la **RESTA** `rango[1] − rango[0]` y no `rango[1]` crudo: con el crudo el fondo
+del sector salía **4,4 px largo** y con la resta sale **2,0 px corto, IDÉNTICO en las nueve
+geometrías planas** —nueve profundidades, de 120,8 a 200,8 mm, y nueve escalas distintas—. Que el
+error sea **el mismo** en las nueve es la prueba de que es un offset de **convención de borde** y no
+un error de modelo, que variaría con la profundidad; y la resta da **exactamente** la profundidad
+declarada en los 52 datos planos. Queda en **L42-f**.
+
+Los bordes, medidos en píxeles sobre la imagen quieta que el propio equipo dibuja (decodificada a
+BMP con `sips`, sin dependencias) y comparados con lo que la geometría predice:
+
+| geometría | prof mm | izq med/p90 | der med/p90 | arco med/p90 | fondo |
+|---|---|---|---|---|---|
+| Flat 70° 548×192 | 140,8 | 0,81 / 2,95 | 0,33 / 0,83 | 5,12 / 7,39 | **−2,0** |
+| Flat 70° 548×192 | 120,8 | 1,09 / 1,86 | 0,32 / 0,85 | 7,22 / 11,77 | **−2,0** |
+| Flat 70° 542×192 | 150,8 | 1,06 / 6,50 | 0,54 / 2,99 | 12,58 / 19,81 | **−2,0** |
+| Flat 70° 548×192 | 180,8 | 1,15 / 12,23 | 0,45 / 1,42 | 3,29 / 15,58 | **−2,0** |
+| Flat 70° 548×123 | 200,8 | 1,16 / 4,67 | 0,37 / 1,27 | 2,60 / 17,69 | **−2,0** |
+| Flat 70° 548×192 | 160,8 | 0,30 / 5,42 | 0,94 / 9,07 | 2,99 / 10,63 | **−2,0** |
+| Flat 70° 548×192 | 130,8 | 0,29 / 1,05 | 0,85 / 1,28 | 4,70 / 9,81 | **−2,0** |
+| Flat 70° 546×192 | 170,8 | 1,11 / 10,76 | 0,38 / 1,79 | 2,27 / 9,47 | **−2,0** |
+| **Curved 70° 548×126** | 80,0 | 1,12 / 1,73 | 0,33 / 0,93 | **22,55** | **+432,5** |
+
+Y una verificación **independiente del cuadro**: el perfil radial del rearmado —promediando los 47
+cuadros— contra el de la quieta, sobre el mismo (r, θ), da **correlación 0,955 a 0,998** en cinco
+loops, con error medio de 0,031 a 0,092 sobre 24 bandas de profundidad. Una banda corrida
+desalinearía la curva entera.
+⚠️ **LA QUIETA NO ES NINGUNO DE LOS CUADROS DEL LOOP, y eso se midió**: la correlación de contenido
+con los 47 va de 0,15 a 0,29, con un máximo suave en los cuadros 18-25, que es la fase del ciclo.
+Por eso el perfil **angular** sale disperso (0,29 a 0,86) y **no se usa como prueba**: ese eje lo
+prueban los bordes laterales. Queda en **L42-h**.
+
+**B3 · SE REARMA, Y SÓLO DONDE CIERRA.** `_dcmGeAbanicoPlan` devuelve el plan o `null`, y cuando es
+`null` **no cambia una sola línea** del camino del lote 40. `_dcmGeAbanicoPintar` hace el remapeo
+bilineal (r, θ) → (muestra, línea) dentro de una **rama** de `_dcmCrudoAFrags` que comparte el
+`toDataURL`, el respiro por cuadro y el manejo de falta de memoria. **No hay un decodificador nuevo
+ni un reproductor nuevo.**
+⚠️ **`CurvedSurface` NO SE REARMA, y es una decisión medida**: sus bordes laterales cierran igual
+de bien (mediana 1,0 a 1,35 px) pero su radio exterior queda mal por **337 a 432 px**, porque ahí
+el rango arranca en el radio de curvatura del transductor (38,5 a 47,2 mm) y el vértice vale −0,8 mm
+en vez de −7,146. Siete datos de las muestras, que **se quedan en rectángulo** con la etiqueta del
+lote 40 — la orden es no estimar lo que no cierra. Queda en **L42-d**.
+⚠️ **Y EL «2D CON COLOR» SE REARMA EN BLANCO Y NEGRO**: lo que esta app reproduce de esos archivos
+es su dato `2D`, que es `FlatSurface` y cierra; el dato `CF` con el mapa de velocidades tiene su
+propia geometría y **sigue sin leerse**, igual que en el lote 40. Queda en **L42-e**.
+
+**B4 · LA ETIQUETA Y EL TEXTO DICEN QUÉ ES, con un dueño único.** `_cineGeAyuda` tiene **dos**
+textos, porque con el abanico rearmado la frase del lote 40 —«los guarda sin la forma de abanico»—
+pasaría a ser **falsa de la imagen que el médico está viendo**. El de abanico dice, en esas
+palabras, que **NO es la imagen original del equipo**, que es una vista **reconstruida**
+**interpolando** los datos con la geometría que el archivo declara, y nombra el sector y la
+profundidad; los **dos** siguen diciendo que se recomprime a JPEG y que la escala del archivo no
+aplica. **Y NO SE PROMETE ESCALA**: `d.regiones` sigue vacío, porque las del archivo describen la
+quieta de 1016×708 que se descarta y aplicarlas a un cuadro rearmado daría una calibración
+**plausible y equivocada**. **Sin botones nuevos**: cero controles en el diff.
+
+**LA SONDA, A/B EN CHROME REAL CON LOS ARCHIVOS DE VERDAD** (`scripts/_probe_l42b.mjs`, que los lee
+del disco y **nada más**):
+
+| | Parte B | base `db407ab` |
+|---|---|---|
+| geometría leída | FlatSurface, 70°, [0,8 ; 140,8] mm, −7,146 mm | **nada**: `sup ""`, `ang 0`, `rango null`, `vert null` |
+| plan | 661×553, R0 27,97, R1 575,97, prof 140 | **null** |
+| los frags | **661×553** | 548×192 |
+| las cuatro esquinas | **0, 0, 0, 0** | **143,3 / 29,4 / 118,5 / 26** (con señal: rectángulo) |
+| borde lateral medido | pred 82,0 · medido 82 · **error 0,0 px** | — |
+| etiqueta | «Vista de abanico reconstruida e interpolada» | «Vista sin forma de abanico» |
+| texto del visor | el nuevo, completo | **vacío** (`_cineGeAyuda` no existe) |
+| regiones (escala) | **0** | 0 |
+
+Y los **tres controles** en el árbol nuevo: un `CurvedSurface` sale en **rectángulo** (548×126, con
+las cuatro esquinas con señal y la etiqueta del lote 40), un **2D con color** sí se rearma (651×552,
+200 mm, error 0,5 px) y un **espectro** sigue saliendo como quieta, intacto.
+
+**LA SUITE: 1195/1221**, medida sobre el árbol **ya sellado**, con el md5 de `index.html`
+**idéntico** antes y después y verificado **lote por lote** por el corredor, que publicó «lotes con
+el md5 cambiado: ninguno» y «lotes cortados: ninguno» sobre los **63** lotes.
+⚠️ **LOS 26 ROJOS QUE QUEDAN, Y 17 NO PRUEBAN NADA.** · **Diecisiete del pendrive** —`TC-181` a
+`TC-197`—: `/Volumes/DISK_IMG` **no está montado**, verificado al cerrar, así que su denominador
+está vacío y no son cobertura. · **Nueve conocidos**: `TC-376`, `TC-406`, `TC-574` —que cae por su
+propio denominador, three.js por CDN con SRI que no bajó: es red y no código (**L31-g**)—, `TC-706`,
+`TC-899`, `TC-900`, `TC-957`, `TC-958` y `TC-1004`. **Ninguno nuevo**, y los tres intermitentes de
+**L39-g** y **L31-g** —`TC-1013`, `TC-1023` y `TC-1028`— salieron **verdes** en esta pasada.
+
+**LA BATERÍA COMPLETA DESTAPÓ DOS CASOS DEL LOTE 40, Y LOS DOS TENÍAN RAZÓN.** `TC-1198` y
+`TC-1201` afirmaban la etiqueta y el tamaño del **rectángulo**, que es exactamente lo que esta
+parte cambió a propósito. **No se relajaron: quedaron más fuertes.** `TC-1198` (A3) sigue
+afirmando que el cuadro sale del grupo privado —537×192, y explícitamente **no** 1016×708— y
+**ahora además** que el plan del abanico está y es mayor; (C2) afirma que el lienzo del visor mide
+**lo que el plan dice**; (C4) suma que la ayuda diga que **no es la imagen original**.
+⚠️ **Y MI PRIMERA ADAPTACIÓN DE (A3) SALIÓ ROJA CON RAZÓN**: exigía que `d.cols` ya fuera el del
+abanico, y ese bloque corre **antes** de la conversión, donde todavía es el rectángulo. El número
+no estaba mal en el código: estaba mal en mi condición.
+⚠️ **Y UN ACENTO GRAVE DENTRO DE MIS PROPIOS COMENTARIOS COSTÓ TRES VUELTAS EN ESTA PARTE, con
+`scripts/_guardia_backticks.py` ya escrito y a mano.** Es la sexta vez que esta casa paga esa
+trampa. **La regla, ahora explícita: después de tocar `test_clinico.mjs`, correr ese guardia ANTES
+que `node --check`** — lo caza en un segundo y dice la línea, mientras que el `SyntaxError` de Node
+apunta decenas de líneas antes del culpable.
+
+**LA COBERTURA: tres casos nuevos, TC-1211 a TC-1213**, que miden **funciones puras** con los
+valores de geometría medidos en los archivos reales —los loops pesan 14 MB y lo que hay que fijar
+es una **regla**, no un decodificador—. Los tres caen contra `db407ab` por su **denominador**, que
+acá **es** el hallazgo: allá las funciones no existen y el abanico no se rearma.
+
+**EL BARRIDO: 16/16 MUERTAS**, con las 16 anclas verificadas **únicas antes** de correr una sola,
+en un worktree aparte y con el md5 del árbol vivo **idéntico** antes y después. **Dos de las 16 no
+revierten nada: aplican el arreglo DE MÁS.**
+⚠️ **Y TRES SOBREVIVIERON EN LA PRIMERA PASADA, LAS TRES POR HUECOS REALES DE COBERTURA, no por
+estar mal escritas.** Las dos guardas de tamaño **se cubrían mutuamente** —un bloque de 8×4 cae por
+el tope de salida **y** por el de bloque chico, así que ninguna mutación sola cambiaba nada— y
+(E1)/(E2)/(E3) ponían las claves en `null` con el objeto `geo` **presente**, así que el valor por
+omisión de la tercera nunca actuaba. Se agregaron **(E5)**, **(E6)** y **(E7)**, cada una aislando
+**una** guarda, y las tres murieron.
+
+
+⚠️ **Y ESTA PARTE HIZO LA MUDANZA DE «Estado vigente»**: salió el **lote 40**, textual y en su
+orden, a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: 130 líneas, 10.365
+bytes, md5 `27e8c3dd`, y el bloque que entró al archivo es el mismo que estaba acá—. Quedan la
+**PARTE B, la PARTE A y el 41**, que es lo que **TC-753 (D3)** exige. **Ninguna regla se movió**:
+lo que salió es la sección de tanda.
+
 **El lote 42 · PARTE A (2026-12-15) — los triángulos no saltean los cineloops, las imágenes sin
 estudio se pueden elegir, y el área del triángulo baja a 32 px.** Las **tres declaraciones** que el
 lote 41 dejó escaladas —**L41-d**, **L41-c** y **L41-a**—, contestadas por el médico. Sello
@@ -4198,136 +4407,6 @@ a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: 131 lí
 `f61ab708`—. Quedan el **41, el 40 y el 39**, que es lo que **TC-753 (D3)** exige. **Ninguna regla se
 movió**: lo que salió es la sección de tanda.
 
-**El lote 40 (2026-12-14) — un solo lugar que dice QUÉ ES cada DICOM que entra, y los cineloops
-del GE Vivid iq que viven fuera del pixel data.** Sello **`v20261214-2127`**, md5 **`5bf1ace7`**,
-**206.566** líneas. Línea base **`3cd99d6`**, el cierre del lote 39. **Sin push: lo corre Maicol.**
-
-⚠️ **LO PRIMERO QUE ESTE LOTE MIDIÓ DESMINTIÓ LA REGLA QUE EL PEDIDO TRAÍA, Y SE PARÓ A PREGUNTAR.**
-El pedido decía detectar el caso «por la presencia del grupo privado». Medido sobre los **273**
-archivos del equipo: **las 154 imágenes QUIETAS también traen el grupo privado**, con su contador en
-**1**. Detectar por presencia marcaba las 99 imágenes 2D de la carpeta «2D» como cineloops, que es
-justo lo que la verificación del pedido prohíbe. El médico aprobó el cambio de criterio el 14/12:
-**la compuerta es el contador `(7FE1,1037) > 1`**, que sigue siendo «por el grupo privado» y no por
-el nombre ni la extensión del archivo.
-
-⚠️ **Y LA ESTRUCTURA REAL TIENE UN NIVEL MÁS QUE LA DEL PEDIDO.** No es
-`1001 → 1020 → 1036 → 1060`, sino `(7FE1,1001) → ítem → (7FE1,1010)` —un ítem por **movie**, con su
-nombre en `(7FE1,1012)`— `→ (7FE1,1020)` —un ítem por **dato**, con su tipo en `(7FE1,1024)`—
-`→ (7FE1,1026)` y `(7FE1,1036)`. Los nombres de movie medidos son `2DMovie`, `2DFlow`,
-`DopplerPWMovie`, `DopplerCWMovie`, `MMode` y `TraceMovie`; los tipos de dato, `2D`, `CF`, `PW`,
-`CW`, `MM` y `Trace`. El mapa entero, con la tabla de qué se reconoce y qué no, está en
-`docs/mapa/l40-dicom-ge.md`.
-
-⚠️ **LA GEOMETRÍA NO SE FACTORIZA: SE LEE Y DESPUÉS SE COMPRUEBA.** Está en `(7FE1,1086)` SL[4] —
-ancho, alto, 0, 2 — y la regla es `ancho × alto × cuadros === bytes del bloque`. **CIERRA en los 60
-cineloops**, con el ancho entre 542 y 548 y el alto en 192 (2D), 180 (modo M) y 123 (con color).
-Dividir el total habría sido adivinar: 105.216 es 548×192, pero también 1096×96 y 274×384, y
-adivinar mal no se ve como un error sino como un eco raro. **Si no cierra, no se reproduce**: sale
-el aviso «este archivo parece un loop y no pude leerlo», con el motivo medido, el fabricante y el
-modelo. Lo fija **TC-1200**, cuyo archivo se fabrica en memoria cambiando **un** número de uno real.
-
-**LAS CUATRO CLASES, CON UN SOLO DUEÑO.** `_dcmGeVeredicto` decide y las **cuatro** puertas que
-clasifican un DICOM lo heredan sin tocarse —`dcmImgImportar`, `dstLeer`, `clnkPrevAbrir` y
-`clnkCineConvertir`—, porque el trabajo entró en `_dcmImgLeer`, que es el lector que las cuatro
-comparten. **(a)** loop normal; **(b)** loop completo en un formato que el navegador no abre, que
-**reusa el cartel y el botón «Convertir para ver» de HOSP-d** sin duplicarlos; **(c)** loop con los
-cuadros en la zona privada del fabricante; **(d)** quieta de verdad; y **«no se sabe»** cuando el
-archivo dice tener varios cuadros y no se pudo leer. **Nunca una quieta en silencio.**
-
-**NO HAY UN DECODIFICADOR NUEVO NI UN REPRODUCTOR NUEVO.** `_dcmGePreparar` deja el descriptor como
-si el bloque privado fuera el pixel data **sin comprimir** del archivo, y lo que sigue es
-`_dcmCrudoAFrags` —el mismo convertidor que abre un DICOM nativo desde ECO-CONECTOR-3— y después
-`_dcmClasificar`, que ve un multicuadro normal. El precio está declarado y **se dice en pantalla**:
-ese convertidor recomprime cada cuadro a **JPEG al 92 %**, y el bloque venía sin comprimir, así que
-es una conversión con pérdida — la orden del médico es no hacerla en silencio.
-
-⚠️ **Y LAS REGIONES DE ESCALA SE SUELTAN.** `(0018,6011)` describe la imagen estándar de 1016×708,
-que es la que se descarta; dejarla aplicaría la escala de otra imagen a un cuadro de 548×192 y daría
-una calibración **plausible y equivocada**, que es el peor modo de falla de esta app. Sin regiones,
-el visor pide calibrar, y la línea de ayuda lo dice. Lo mide **TC-1198 (A6)**.
-
-**EL DOPPLER Y EL MODO M QUEDAN COMO IMAGEN QUIETA, POR ORDEN EXPRESA**, con su etiqueta. Y la regla
-es **la presencia** de un dato `PW`, `CW` o `MM`, sin mirar cuántos cuadros tenga, porque eso también
-se midió: el modo M del Vivid declara **`MM × 1`** —un solo barrido— al lado de un `2D × 30`, así que
-exigirle varios cuadros al espectro dejaba los **25** modos M clasificados como cineloop 2D.
-⚠️ **ESA REGLA LA DESTAPÓ EL BARRIDO DE MUTACIONES, no la lectura**: la primera versión pedía
-`x.n > 1`, la sonda la daba por buena —el Doppler pulsado trae 42 a 95 cuadros de espectro— y el
-modo M salía como cineloop. Lo fija **TC-1199 (C1)** con un control **(C2)** que, sacándole el dato
-de modo M al mismo descriptor, vuelve a dar cineloop de 30.
-⚠️ **Y LA FRASE SE ADAPTA A LO QUE EL ARCHIVO TRAE**: la orden escribe «tiene varios cuadros de
-espectro», que es exacto para el Doppler y **falso** para un modo M de un solo barrido. Decirle
-«varios cuadros» a un archivo que trae uno sería escribir un número que el archivo desmiente.
-
-**LA TABLA DE VERIFICACIÓN, MEDIDA EN CHROME REAL** (`scripts/_probe_l40ge.mjs`, que lee las
-muestras y no las toca):
-
-| archivo | clase | cuadros | geometría | velocidad medida |
-|---|---|---|---|---|
-| `…1_01_2D_QCEABNO0` | **(c) loop privado** | **47** | 548×192 ✓ cierra | 53,2 c/s (18,80 ms, del grupo privado) |
-| `…1_14_2D_QCEADDOQ` | **(c) loop privado** | **53** | 548×192 ✓ cierra | 53,2 c/s (18,80 ms) |
-| `…3_13_2Dcolor_QCEASP0O` | **(c) loop privado** | **9** | 548×123 ✓ cierra | 9,6 c/s (104,40 ms) |
-| `…1_02_2D_QCEABS02` | (d) quieta | 1 | — | — |
-| `…1_03_2D_QCEABT04` | (d) quieta | 1 | — | — |
-| `…1_04_2D_QCEAC086` | (d) quieta | 1 | — | — |
-| `…1_13_PW_QCEAD7GO` | (d) quieta + etiqueta | PW×43 | — | — |
-| `…1_17_PW_QCEADSP0` | (d) quieta + etiqueta | PW×42 (y 2D×95) | — | — |
-| `…1_06_ModoM_QCEAC60A` | (d) quieta + etiqueta | MM×1 (y 2D×30) | — | — |
-| `LOOP_ROTO_SINTETICO` | **«no se sabe»** | dice 48, trae 47 | **no cierra** | — |
-
-Los tres cineloops **se reproducen de verdad**: visor abierto, contador «1 / 47», «1 / 53» y «1 / 9»,
-el cuadro dibujado en el canvas midiendo **548×192** y **548×123** —o sea el del grupo privado y no
-la quieta de 1016×708—, con la etiqueta **a la vista** en el encabezado y la ayuda declarando la
-recompresión. Los tres Doppler y el modo M abren **como imagen, sin un solo cartel de error**.
-
-⚠️ **DOS DE LOS 27 ARCHIVOS DE LA CARPETA «Modo M» SON, POR SU PROPIO CONTENIDO, CINELOOPS 2D**, y
-queda declarado en `docs/PENDIENTES.md` → **L40-c** (`20261214-2_05_ModoM_QCEAJT08` y
-`20261214-3_27_ModoM_QCEB1APK`): no traen ningún dato `MM` y su código de modo en
-`ImageType` es el mismo de un 2D. Lo único que dice «modo M» de ellos es el nombre del archivo, y la
-orden prohíbe clasificar por el nombre.
-
-**LA COBERTURA: cuatro casos nuevos, TC-1198 a TC-1201**, cada uno con su denominador declarado y al
-menos un control negativo, y **los cuatro caen contra `3cd99d6` por condiciones medidas** y no por su
-guarda, que sólo pide piezas presentes en los dos árboles: contra el árbol anterior el cineloop sale
-`n=1 1016x708` y ocupa un slot de imagen, que es exactamente el defecto que el médico reportó.
-⚠️ **EL MODO M NO VIAJA POR CDP**: los 27 pesan 14 MB cada uno (19 en base64) y lo que hay que medir
-es **una regla**, no un decodificador, así que **TC-1199 (C1)** la mide sobre un descriptor con la
-forma exacta del archivo real y el archivo de verdad queda medido en la sonda.
-
-**EL BARRIDO: 10/10 MUERTAS**, en un worktree aparte y **nunca** sobre el archivo vivo, cuyo md5
-quedó **idéntico** antes y después. **DOS sobrevivieron en la primera pasada y destaparon dos huecos
-de cobertura reales** —la rama de «se declara multicuadro y no se encontró el grupo» y la guarda de
-límites del bloque de píxeles, las dos en el código y ninguna medida por nadie—, que hoy fijan
-**TC-1200 (C1)** y **(C3)**. Es para lo que el barrido existe.
-
-**SIN REGRESIONES, medido y no supuesto**: los **56** casos de la suite que tocan alguna de las
-funciones cambiadas corrieron en los dos árboles y **el conjunto de rojos es IDÉNTICO** — 16 del
-pendrive sin montar (TC-181 a TC-197, el denominador vacío de siempre) y TC-957, TC-958 y TC-1004,
-los tres rojos en `3cd99d6` también.
-
-El diff del lote 40 son **430 líneas agregadas y 9 quitadas** en `index.html`, medido con
-`git diff --numstat` contra `3cd99d6` **sobre el árbol ya sellado**, de las que **254 son código de
-verdad**, 155 comentario y 21 en blanco; las 430 cierran exacto, y el filtro lleva el estado del
-comentario de bloque del ARCHIVO y no del diff suelto.
-**NUEVE DE LOS DIEZ PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria:
-`innerHTML`, `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>` y
-`<textarea>`. El décimo, `id="`, aparece **UNA** vez y es `eco-build-sello`, que **ya existía** y
-reaparece porque el sello cambió. Así que **cero campos guardados nuevos**, las **457** columnas
-quietas **por construcción** y **CERO ids nuevos**, con lo que **ninguno de los 35 barridos
-destructivos por sufijo o prefijo de id aplica**.
-**Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos** y **celular 38 ALTA**: las tres, la línea
-base exacta.
-**Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas**: este lote no
-toca un número clínico. Lo único que mueve es **qué clase le pone la app a un archivo**, **de dónde
-saca los cuadros**, **a qué velocidad los pasa** y **qué dice de lo que no pudo leer**.
-⚠️ **POR NONAGÉSIMA SEXTA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó de las
-dos formas que esta casa manda: `git show 3cd99d6:index.html` da **206.145** líneas, **14.830.520**
-bytes y el md5 **`cf74233c`**, los tres idénticos a lo que el renglón decía, y el sello del pie
-(`v20261213-0257`) coincidía con el que `CLAUDE.md` publicaba.
-
-⚠️ **Y ESTE LOTE HIZO LA MUDANZA DE «Estado vigente»**: salió el **lote 37**, textual y en su orden,
-a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: 168 líneas, 14.167 bytes, md5
-`bfc18397`—. Quedan el **40, el 39 y el 38**, que es lo que **TC-753 (D3)** exige. **Ninguna regla se
-movió**: lo que salió es la sección de tanda.
 
 
 

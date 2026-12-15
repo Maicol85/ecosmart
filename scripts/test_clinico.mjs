@@ -185249,9 +185249,22 @@ caso('TC-1198', 'Lote 40: un cineloop del GE Vivid iq --que se declara MONOCUADR
       ex.push(['(A2) el grupo privado del fabricante se encontro y trae su movie 2D',
         Array.isArray(d.ge) && d.ge.length > 0 && d.ge.some(m => (m.datos || []).some(x => x.tipo === '2D' && x.n > 1)),
         'movies=' + JSON.stringify((d.ge || []).map(m => m.nombre + ':' + (m.datos || []).map(x => x.tipo + 'x' + x.n).join('+')))]);
-      ex.push(['(A3) quedo preparado como cineloop: 6 cuadros de 537x192, con su etiqueta',
-        d.nFrames === 6 && d.cols === 537 && d.filas === 192 && d.geVista === 'Vista sin forma de abanico',
-        'n=' + d.nFrames + ' ' + d.cols + 'x' + d.filas + ' etq=' + d.geVista]);
+      /* ⚠️ ADAPTADO POR LA PARTE B DEL LOTE 42, y el invariante QUEDO MAS FUERTE, no mas debil.
+         Este bloque corre ANTES de la conversion a cuadros, asi que d.cols y d.filas son todavia el
+         RECTANGULO del grupo privado -537x192- y eso se sigue afirmando igual que antes, con el
+         «no es la quieta de 1016x708» explicito. Lo que se AGREGA es el plan del abanico, leido
+         en vez de escrito a mano. Lo unico que cambio de valor es la ETIQUETA.
+         ⚠️ La primera version de esta adaptacion exigia que d.cols ya fuera el del abanico y
+         salia roja con razon: el tamanio se reescribe al final de la conversion, que todavia no
+         corrio. El numero no estaba mal en el codigo, estaba mal en mi condicion. */
+      const ABA = d.geAba || null;
+      ex.push(['(A3) quedo preparado como cineloop: 6 cuadros de 537x192 del grupo privado, con su plan de abanico y su etiqueta',
+        d.nFrames === 6 && d.cols === 537 && d.filas === 192 &&
+        d.cols !== 1016 && d.filas !== 708 &&
+        !!ABA && ABA.w > 537 && ABA.h > 192 &&
+        d.geVista === 'Vista de abanico reconstruida e interpolada',
+        'n=' + d.nFrames + ' ' + d.cols + 'x' + d.filas + ' plan=' + (ABA ? ABA.w + 'x' + ABA.h : '-') +
+        ' etq=' + d.geVista]);
       ex.push(['(A4) LA GEOMETRIA CIERRA contra el tamanio del bloque: ancho x alto x cuadros = bytes',
         !!d.crudo && (d.cols * d.filas * d.nFrames) === d.crudo.bytes,
         'calc=' + (d.cols * d.filas * d.nFrames) + ' bloque=' + (d.crudo ? d.crudo.bytes : 'sin crudo')]);
@@ -185286,15 +185299,22 @@ caso('TC-1198', 'Lote 40: un cineloop del GE Vivid iq --que se declara MONOCUADR
         g('cine-num').textContent.indexOf('/ 6') > -1,
         'ovVis=' + vis(g('cine-ov')) + ' num=' + ((g('cine-num') || {}).textContent || '')]);
       const cv = g('cine-cv');
-      ex.push(['(C2) y el cuadro dibujado mide 537x192, o sea el del grupo privado y no el de la quieta de 1016x708',
-        !!cv && cv.width === 537 && cv.height === 192,
+      /* ⚠️ ADAPTADO POR LA PARTE B: el lienzo mide el ABANICO y no el rectangulo. Lo que el
+         bloque fija es lo mismo -que el cuadro sale del grupo privado y no de la quieta-, y
+         ademas que el visor dimensiona con lo que el plan dice. */
+      ex.push(['(C2) y el cuadro dibujado mide lo que el plan del abanico dice, no la quieta de 1016x708',
+        !!cv && !!ABA && cv.width === ABA.w && cv.height === ABA.h && cv.width !== 1016,
         'cv=' + (cv ? cv.width + 'x' + cv.height : 'sin canvas')]);
       const rot = (g('cine-cual') || {}).textContent || '';
       ex.push(['(C3) LA ETIQUETA ESTA A LA VISTA en el encabezado, al lado del nombre',
-        rot.indexOf('sin forma de abanico') > -1, 'rotulo=' + rot]);
+        rot.indexOf('reconstruida e interpolada') > -1, 'rotulo=' + rot]);
       const ayuda = (g('cine-ayuda') || {}).textContent || '';
       ex.push(['(C4) y la ayuda declara la recompresion con perdida, que es lo que la orden pide no callar',
-        ayuda.indexOf('recomprimen a JPEG') > -1 && ayuda.indexOf('calibrar') > -1,
+        /* ⚠️ ADAPTADO POR LA PARTE B: con abanico el texto dice «se recomprime» -singular- y no
+           «se recomprimen». Lo que el bloque fija -que la recompresion con perdida se DECLARA, y
+           que se pide calibrar- no se toco, y se agrega que diga que NO es la imagen original. */
+        ayuda.indexOf('recomprime a JPEG') > -1 && ayuda.indexOf('calibrar') > -1 &&
+        ayuda.indexOf('NO es la imagen original') > -1,
         'ayuda=' + ayuda.slice(0, 200)]);
       /* El cineloop no ocupa slot: lo que sale al PDF es el cuadro que se capture. */
       ex.push(['(C5) el cineloop no ocupo un slot de imagen',
@@ -186018,6 +186038,184 @@ caso('TC-1206', 'Lote 41 (puntos 4 y 9): Importar y Exportar se ven en la column
   })();
 `);
 
+/* ══ LOTE 42 · PARTE B — EL ABANICO DE LOS LOOPS 2D DEL GE (TC-1211 a TC-1213) ═══════════════
+   Los tres miden FUNCIONES PURAS —`_dcmGeAbanicoPlan`, `_dcmGeAbanicoPintar` y `_cineGeAyuda`—
+   con los valores de geometria MEDIDOS en los archivos reales del Vivid iq. No cargan un DICOM:
+   los loops pesan 14 MB y lo que hay que fijar es una REGLA, no un decodificador. El archivo de
+   verdad lo mide `scripts/_probe_l42b.mjs`, que los lee del disco. */
+
+caso('TC-1211', 'Lote 42 (PARTE B): el plan del abanico sale de la geometria que el archivo declara, la profundidad util es la RESTA del rango -no rango[1] crudo-, y un CurvedSurface NO se rearma', `
+  return (async () => {
+    const ex = [];
+    /* ⚠️ LA GUARDA PIDE SOLO LA PIEZA NUEVA, porque contra la linea base el caso tiene que caer
+       por el DENOMINADOR y no por la guarda: alla la funcion no existe y eso ES el hallazgo. */
+    if (typeof _dcmGeAbanicoPlan !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae el plan del abanico', false,
+                        'falta _dcmGeAbanicoPlan']] };
+    /* Los valores son los MEDIDOS en 20261214-1_01_2D_QCEABNO0.dcm: 548 muestras x 192 lineas,
+       FlatSurface, rango [0,0008 0,1408] m, vertice -0,007146 m, 70 grados. */
+    const flat = { w: 548, h: 192, geo: { sup: 'FlatSurface', rango: [0.0008, 0.14080000059604644],
+                   vert: [0, -0.0071460000000000004, 0, 3], ang: 1.2217304763960308 } };
+    const p = _dcmGeAbanicoPlan(flat);
+    ex.push(['(A1) DENOMINADOR: un 2D FlatSurface devuelve plan', !!p, 'plan=' + (p ? 'si' : 'no')]);
+    if (!p) return { extra: ex };
+    const r1 = x => Math.round(x * 10) / 10;
+    ex.push(['(B1) la profundidad util es la RESTA del rango: 140,0 mm y no 140,8',
+      r1(p.profMM) === 140, 'profMM=' + r1(p.profMM)]);
+    ex.push(['(B2) el apex esta a -vertice[1] de la profundidad 0: 7,146 mm',
+      Math.round(p.apexMM * 1000) === 7146, 'apexMM=' + p.apexMM]);
+    ex.push(['(B3) el sector mide los grados que el archivo declara', Math.round(p.gradosSector) === 70,
+      'grados=' + p.gradosSector.toFixed(3)]);
+    ex.push(['(B4) el radio interior sale del vertice y del paso: 27,97 muestras',
+      Math.abs(p.R0 - 27.97) < 0.01, 'R0=' + p.R0.toFixed(3)]);
+    ex.push(['(B5) el radio exterior es el interior MAS las muestras del bloque',
+      Math.abs((p.R1 - p.R0) - 548) < 0.001, 'R1-R0=' + (p.R1 - p.R0).toFixed(3)]);
+    ex.push(['(B6) el semiangulo es la MITAD del angulo declarado',
+      Math.abs(p.semi - 1.2217304763960308 / 2) < 1e-9, 'semi=' + p.semi.toFixed(6)]);
+    ex.push(['(C1) el ancho de salida se deriva: 2 R1 sen(semi)',
+      p.w === Math.round(2 * p.R1 * Math.sin(p.semi)), 'w=' + p.w]);
+    ex.push(['(C2) el alto de salida se deriva: R1 - R0 cos(semi)',
+      p.h === Math.round(p.R1 - p.R0 * Math.cos(p.semi)), 'h=' + p.h]);
+    ex.push(['(C3) un sector de 70 grados sale mas ancho que alto', p.w > p.h, p.w + 'x' + p.h]);
+    /* (D) CONTROL NEGATIVO — los valores son los medidos en 20261214-6_01_2D_QCEBNEO0.dcm: su
+       rango arranca en el radio de curvatura del transductor (38,5 mm) y su vertice vale -0,8 mm,
+       y por eso el modelo plano le deja el radio exterior mal por cientos de pixeles. Se queda
+       en rectangulo A PROPOSITO: la orden es no estimar lo que no cierra. */
+    const curv = { w: 548, h: 126, geo: { sup: 'CurvedSurface',
+                   rango: [0.03847836899287926, 0.07999999821186066],
+                   vert: [0, -0.0008, 0, 3], ang: 1.2217304763960308 } };
+    ex.push(['(D1) CONTROL: un CurvedSurface NO devuelve plan', _dcmGeAbanicoPlan(curv) === null,
+      'plan=' + JSON.stringify(_dcmGeAbanicoPlan(curv))]);
+    /* (E) CONTROLES de las piezas: sin una sola de las cuatro no hay abanico */
+    const sin = k => { const o = { w: 548, h: 192, geo: {
+      sup: flat.geo.sup, rango: flat.geo.rango, vert: flat.geo.vert, ang: flat.geo.ang } };
+      o.geo[k] = (k === 'ang') ? 0 : null; return _dcmGeAbanicoPlan(o); };
+    ex.push(['(E1) sin rango no hay plan', sin('rango') === null, '']);
+    ex.push(['(E2) sin vertice no hay plan', sin('vert') === null, '']);
+    ex.push(['(E3) sin angulo no hay plan -y el angulo sale de un cruce, no de una firma propia-',
+      sin('ang') === null, '']);
+    ex.push(['(E4) un bloque demasiado chico no devuelve plan',
+      _dcmGeAbanicoPlan({ w: 8, h: 4, geo: flat.geo }) === null, '']);
+    /* ⚠️ (E5) A (E7) LAS PIDIO EL BARRIDO, y cada una aisla UNA guarda. (E4) no alcanzaba: un
+       bloque de 8x4 cae por el tope de tamanio de salida Y por el de bloque chico a la vez, asi
+       que las dos guardas se cubrian mutuamente y ninguna mutacion sola cambiaba nada. */
+    ex.push(['(E5) con pocas LINEAS no hay plan -y aca el tope de salida no actua: 661x553-',
+      _dcmGeAbanicoPlan({ w: 548, h: 4, geo: flat.geo }) === null, '']);
+    ex.push(['(E6) con un bloque absurdo tampoco, para no reventar la memoria del navegador',
+      _dcmGeAbanicoPlan({ w: 4000, h: 192, geo: flat.geo }) === null, '']);
+    ex.push(['(E7) sin el objeto de geometria no hay plan -ni uno por omision-',
+      _dcmGeAbanicoPlan({ w: 548, h: 192 }) === null, '']);
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1212', 'Lote 42 (PARTE B): el remapeo deja las CUATRO esquinas fuera del sector y el centro con senial, el borde lateral cae donde la geometria dice, y el alfa se escribe tambien afuera', `
+  return (async () => {
+    const ex = [];
+    if (typeof _dcmGeAbanicoPlan !== 'function' || typeof _dcmGeAbanicoPintar !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae el remapeo', false,
+                        'falta _dcmGeAbanicoPlan/_dcmGeAbanicoPintar']] };
+    const flat = { w: 548, h: 192, geo: { sup: 'FlatSurface', rango: [0.0008, 0.14080000059604644],
+                   vert: [0, -0.0071460000000000004, 0, 3], ang: 1.2217304763960308 } };
+    const P = _dcmGeAbanicoPlan(flat);
+    if (!P) return { extra: [['DENOMINADOR: hay plan', false, 'plan nulo']] };
+    /* Un rectangulo PAREJO de 200: asi lo unico que puede dejar negro un pixel de salida es la
+       forma del sector y no el contenido. Es el denominador del caso. */
+    const src = new Uint8Array(548 * 192).fill(200);
+    const out = new Uint8ClampedArray(P.w * P.h * 4);
+    _dcmGeAbanicoPintar(out, src, 0, 548, P, false);
+    const g = (x, y) => out[((y * P.w + x) | 0) * 4];
+    const caja = (x0, y0, w, h) => { let s = 0, n = 0;
+      for (let yy = y0; yy < y0 + h; yy++) for (let xx = x0; xx < x0 + w; xx++) { s += g(xx, yy); n++; }
+      return n ? s / n : -1; };
+    const k = 20;
+    const cen = caja(((P.w / 2) | 0) - k, ((P.h / 2) | 0) - k, 2 * k, 2 * k);
+    ex.push(['(A1) DENOMINADOR: el centro del sector tiene la senial del rectangulo',
+      Math.round(cen) === 200, 'centro=' + cen.toFixed(1)]);
+    const e1 = caja(0, P.h - k, k, k), e2 = caja(P.w - k, P.h - k, k, k);
+    const e3 = caja(0, 0, k, k), e4 = caja(P.w - k, 0, k, k);
+    ex.push(['(B1) esquina inferior izquierda, fuera del sector', Math.round(e1) === 0, 'v=' + e1.toFixed(1)]);
+    ex.push(['(B2) esquina inferior derecha, fuera del sector', Math.round(e2) === 0, 'v=' + e2.toFixed(1)]);
+    ex.push(['(B3) esquina superior izquierda, fuera del sector', Math.round(e3) === 0, 'v=' + e3.toFixed(1)]);
+    ex.push(['(B4) esquina superior derecha, fuera del sector', Math.round(e4) === 0, 'v=' + e4.toFixed(1)]);
+    const py = Math.round(P.h * 0.6), dy = py - P.ay;
+    const pred = P.cx - dy * Math.tan(P.semi);
+    let vis = -1;
+    for (let x = 0; x < P.w - 2; x++) if (g(x, py) > 8 && g(x + 1, py) > 8 && g(x + 2, py) > 8) { vis = x; break; }
+    ex.push(['(C1) el borde lateral cae dentro de 2 px de lo que la geometria predice',
+      vis >= 0 && Math.abs(vis - pred) <= 2, 'pred=' + pred.toFixed(1) + ' medido=' + vis]);
+    /* El alfa se escribe SIEMPRE: un pixel con alfa 0 se veria transparente sobre lo que hubiera
+       debajo del lienzo en vez de negro, o sea el sector con el fondo de la pagina adentro. */
+    ex.push(['(D1) el alfa de una esquina esta escrito', out[((P.h - 1) * P.w) * 4 + 3] === 255,
+      'alfa=' + out[((P.h - 1) * P.w) * 4 + 3]]);
+    /* (E) CONTROL NEGATIVO: con \`inv\` el centro se invierte y la esquina NO —o sea que lo que
+       B1..B4 miden es de verdad el recorrido del sector y no un lienzo en blanco. */
+    const out2 = new Uint8ClampedArray(P.w * P.h * 4);
+    _dcmGeAbanicoPintar(out2, src, 0, 548, P, true);
+    const g2 = (x, y) => out2[((y * P.w + x) | 0) * 4];
+    ex.push(['(E1) CONTROL con inv: el centro se invierte a 55',
+      Math.round(g2((P.w / 2) | 0, (P.h / 2) | 0)) === 55, 'v=' + g2((P.w / 2) | 0, (P.h / 2) | 0)]);
+    ex.push(['(E2) CONTROL con inv: la esquina sigue fuera del sector',
+      Math.round(g2(2, P.h - 2)) === 0, 'v=' + g2(2, P.h - 2)]);
+    /* (F) CONTROL DE EJES: un bloque con gradiente POR COLUMNA -la profundidad- tiene que salir
+       oscureciendose del apex hacia el arco. Con los ejes invertidos sale oscureciendose de un
+       costado al otro, y la diferencia se mide. */
+    const grad = new Uint8Array(548 * 192);
+    for (let li = 0; li < 192; li++) for (let mu = 0; mu < 548; mu++)
+      grad[li * 548 + mu] = Math.round(255 - mu * 255 / 547);
+    const out3 = new Uint8ClampedArray(P.w * P.h * 4);
+    _dcmGeAbanicoPintar(out3, grad, 0, 548, P, false);
+    const g3 = (x, y) => out3[((y * P.w + x) | 0) * 4];
+    const cerca = g3((P.w / 2) | 0, Math.round(P.h * 0.08));
+    const lejos = g3((P.w / 2) | 0, Math.round(P.h * 0.95));
+    ex.push(['(F1) CONTROL DE EJES: con un gradiente por profundidad, el campo cercano sale claro y el lejano oscuro',
+      cerca > 180 && lejos < 60, 'cerca=' + cerca + ' lejos=' + lejos]);
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1213', 'Lote 42 (PARTE B): con abanico el visor dice que la vista es RECONSTRUIDA e interpolada y que NO es la imagen original, sigue diciendo que se recomprime y que para medir hay que calibrar, y NO promete escala', `
+  return (async () => {
+    const ex = [];
+    if (typeof _cineGeAyuda !== 'function' || typeof _dcmGeAbanicoPlan !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae el texto del visor', false,
+                        'falta _cineGeAyuda/_dcmGeAbanicoPlan']] };
+    const flat = { w: 548, h: 192, geo: { sup: 'FlatSurface', rango: [0.0008, 0.14080000059604644],
+                   vert: [0, -0.0071460000000000004, 0, 3], ang: 1.2217304763960308 } };
+    const P = _dcmGeAbanicoPlan(flat);
+    const dCon = { geAba: P, geVista: 'Vista de abanico reconstruida e interpolada', regiones: [] };
+    const dSin = { geAba: null, geVista: 'Vista sin forma de abanico', regiones: [] };
+    const tCon = _cineGeAyuda(dCon, dCon.geVista);
+    const tSin = _cineGeAyuda(dSin, dSin.geVista);
+    ex.push(['(A1) DENOMINADOR: los dos textos salen, son largos y son DISTINTOS',
+      tCon.length > 80 && tSin.length > 80 && tCon !== tSin,
+      'con=' + tCon.length + ' sin=' + tSin.length]);
+    ex.push(['(B1) con abanico dice que NO es la imagen original', /NO es la imagen original/.test(tCon), '']);
+    ex.push(['(B2) con abanico dice que es reconstruida', /reconstruida/.test(tCon), '']);
+    ex.push(['(B3) con abanico dice que interpola', /interpol/.test(tCon), '']);
+    ex.push(['(B4) con abanico SIGUE diciendo que se recomprime a JPEG', /recomprim\\w* a JPEG/.test(tCon), '']);
+    ex.push(['(B5) con abanico dice que para medir hay que calibrar', /hay que calibrar/.test(tCon), '']);
+    ex.push(['(B6) con abanico nombra los grados y la profundidad que el archivo declara',
+      /70/.test(tCon) && /140 mm/.test(tCon), '']);
+    ex.push(['(B7) con abanico nombra las muestras y las lineas del rectangulo de origen',
+      /548/.test(tCon) && /192/.test(tCon), '']);
+    /* B4 del pedido: NO se promete escala. \`regiones\` queda vacio a proposito, porque las del
+       archivo describen la quieta de 1016x708 que se descarto, y aplicarlas a un cuadro rearmado
+       daria una calibracion plausible y equivocada. */
+    ex.push(['(C1) NO se promete una escala en cm o mm por pixel',
+      !/cm\\/px|cm por p|mm\\/px|mm por p/.test(tCon), '']);
+    ex.push(['(C2) el texto dice que la escala del archivo NO aplica',
+      /escala del archivo[\\s\\S]{0,20}no[\\s\\S]{0,14}aplica/.test(tCon), '']);
+    /* (D) CONTROL NEGATIVO: sin abanico sale el texto del lote 40, que NO dice reconstruida */
+    ex.push(['(D1) CONTROL sin abanico: dice que el equipo los guarda sin la forma de abanico',
+      /sin la forma de abanico/.test(tSin), '']);
+    ex.push(['(D2) CONTROL sin abanico: NO dice que sea reconstruida', !/reconstruida/.test(tSin), '']);
+    ex.push(['(D3) CONTROL sin abanico: tambien dice que se recomprime y que hay que calibrar',
+      /recomprim\\w* a JPEG/.test(tSin) && /hay que calibrar/.test(tSin), '']);
+    return { extra: ex };
+  })();
+`);
+
 /* ══ LOTE 42 · PARTE A — LOS TRES AJUSTES DEL VISOR (TC-1207 a TC-1210) ══════════════════════
    A1 · los triangulos NO saltean los cineloops, y el visor de cineloop trae los MISMOS
         triangulos y la MISMA lista (cierra L41-d).
@@ -186690,8 +186888,11 @@ caso('TC-1201', 'Lote 40: las tres imagenes quietas del GE entran como imagenes 
       ex.push(['(B2) y el cineloop del grupo privado, por esa misma puerta, es un LOOP de 6 cuadros',
         rl.clase === 'loop' && rl.loop && rl.loop.cuadros === 6,
         'clase=' + rl.clase + ' cuadros=' + (rl.loop ? rl.loop.cuadros : '-')]);
+      /* ⚠️ ADAPTADO POR LA PARTE B DEL LOTE 42: el loop de las muestras es de superficie plana
+         se rearma, asi que su etiqueta es la del abanico. Lo que el bloque fija -que la etiqueta
+         esta PUESTA, porque es lo que el visor muestra despues- no se toco. */
       ex.push(['(B3) con su etiqueta puesta, que es lo que el visor muestra despues',
-        !!(rl.loop && rl.loop.d && rl.loop.d.geVista === 'Vista sin forma de abanico'),
+        !!(rl.loop && rl.loop.d && rl.loop.d.geVista === 'Vista de abanico reconstruida e interpolada'),
         'etq=' + (rl.loop && rl.loop.d ? rl.loop.d.geVista : '-')]);
     } finally {
       window.alert = alertOrig;
