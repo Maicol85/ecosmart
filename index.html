@@ -376,6 +376,17 @@
      opacidad Y en `aria-disabled`, nunca solo en el color. */
   #cine-ov .cine-imgbtns-ml { top: 50%; left: 0; transform: translateY(-50%); }
   #cine-ov .cine-imgbtns-mr { top: 50%; right: 0; transform: translateY(-50%); }
+  /* ══ LOTE 42 · A3 — EL AREA DEL TRIANGULO SON 32 px Y NO LOS 44 DE `.cine-imgb` ═══════════
+     DECISION DEL MEDICO (2026-12-15), que cierra L41-a. Va en una regla propia y NO tocando
+     `.cine-imgb`: esa clase la comparten los botones de tamaño, columna, pantalla completa,
+     solo-video y PDF, y achicarla los achicaria a todos —el pedido dice «cada triangulo»—.
+     ⚠️ GANA POR ESPECIFICIDAD y no por orden: `#cine-ov .cine-imgb.cine-b-nav` es 1-2-0 contra
+     el 1-1-0 de `#cine-ov .cine-imgb`, asi que la regla de abajo no hace falta moverla de lugar.
+     Y le gana al piso tactil global del archivo (0-0-1) por el mismo motivo.
+     ⚠️ EL CIRCULO VISIBLE SIGUE EN 26 px: lo que se achica es el area. */
+  #cine-ov .cine-imgb.cine-b-nav {
+    width: 32px; height: 32px; min-width: 32px; min-height: 32px;
+  }
   #cine-ov .cine-imgb.cine-b-nav > span {
     background: rgba(0,0,0,.40); font-size: 16px; line-height: 23px;
   }
@@ -2596,11 +2607,23 @@
      recortado por el borde pierde justo la escala, que es lo que se mira. */
   .ig-img-vw video{ display:block; width:100%; height:100%; object-fit:contain; background:#000; }
   /* ══ LOTE 41 · PUNTO 5 — LOS TRIANGULOS, A MEDIA ALTURA DE CADA COSTADO ════════════════════
-     Los mismos 44 px de area tactil y el mismo circulo de 26 px que los del visor de cineloop:
-     son el mismo gesto en las dos pantallas y el medico no tiene que aprender dos cosas. El
-     apagado de los extremos va en la opacidad Y en `aria-disabled`, nunca solo en el color. */
-  .ig-img-nav{ position:absolute; top:50%; transform:translateY(-50%); width:44px; height:44px;
-    min-width:44px; min-height:44px; padding:0; background:none; border:none; cursor:pointer;
+     La misma area tactil y el mismo circulo de 26 px que los del visor de cineloop: son el mismo
+     gesto en las dos pantallas y el medico no tiene que aprender dos cosas. El apagado de los
+     extremos va en la opacidad Y en `aria-disabled`, nunca solo en el color.
+     ══ LOTE 42 · A3 — Y ESA AREA SON 32 px Y NO 44 ═══════════════════════════════════════════
+     DECISION DEL MEDICO (2026-12-15), que cierra L41-a: los triangulos se QUEDAN dentro de la
+     imagen —no se esconden al medir— y lo que se achica es su area, de 44 a 32 px. Lo que eso
+     devuelve esta medido: de 3.872 px² de area de boton por visor a 2.048, o sea 1.824 px²
+     menos de imagen tapada mientras se mide.
+     ⚠️ EL CIRCULO VISIBLE SIGUE EN 26 px, a proposito: lo que el pedido achica es el AREA, y
+     bajar el disco ademas haria el control mas dificil de ver sin devolver un solo pixel de
+     imagen —el disco ya cabia holgado en los 44—.
+     ⚠️ Y 32 ESTA POR DEBAJO DEL PISO TACTIL GLOBAL DE ESTE ARCHIVO (`button,…{min-width:44px;
+     min-height:44px}`), asi que hay que GANARLE con especificidad y no sacarla: `.ig-img-nav`
+     (0-1-0) le gana al selector de elemento (0-0-1). `check_mobile.js` los va a listar como
+     ALTA y esta bien que lo haga — es una decision del medico, no un olvido. */
+  .ig-img-nav{ position:absolute; top:50%; transform:translateY(-50%); width:32px; height:32px;
+    min-width:32px; min-height:32px; padding:0; background:none; border:none; cursor:pointer;
     display:flex; align-items:center; justify-content:center; z-index:3;
     user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
   .ig-img-nav.ant{ left:0; }
@@ -130382,9 +130405,25 @@ function _igImgSelPos(uuid, idx) {
 let _igElegir = false;                    /* el modo «Elegir imágenes» */
 let _igSel = [];                          /* [{uuid, idx, cineId, n, video, esquema, nombre}] */
 
-function _igSelPos(uuid, idx, cineId) {
+/* ══ LOTE 42 · A2 — LA TERCERA CLASE DE ENTRADA: «SIN ESTUDIO» ══════════════════════════════
+   DECISION DEL MEDICO (2026-12-15), que cierra L41-c en su mitad de «Elegir»: las imagenes sin
+   estudio se pueden elegir en la galeria y usan las mismas acciones que las demas.
+   ⚠️ SU CLAVE ES `envio + clase + indice`, LAS TRES. Es la misma clave que `_clnkbClave` usa en
+   la bandeja, y por el mismo motivo medido: sin el envio, el archivo 0 de un envio y el 0 de
+   otro serian el mismo elegido; y sin la CLASE, la fija 0 y el cineloop 0 del MISMO envio
+   tambien —los dos llevan `bandK` 0—.
+   ⚠️ Y NO SE REUSA `uuid`/`idx` PARA ESTO: una entrada sin estudio no tiene uuid, y meterla con
+   uuid vacio la haria colisionar con cualquier otra sin estudio e, peor, la dejaria entrar a los
+   caminos que leen `CeiboImg` por uuid. La clase se mira primero, en los cuatro lectores. */
+function _igSelPos(uuid, idx, cineId, band, bandClase, bandK) {
   for (let i = 0; i < _igSel.length; i++) {
     const e = _igSel[i];
+    if (band) {
+      if (e.band === band && String(e.bandClase || 'img') === String(bandClase || 'img') &&
+          (e.bandK | 0) === (bandK | 0)) return i;
+      continue;
+    }
+    if (e.band) continue;
     if (cineId) { if (e.cineId === cineId) return i; }
     else if (!e.cineId && e.uuid === uuid && e.idx === idx) return i;
   }
@@ -130432,6 +130471,19 @@ function igSelTodas(on) {
   ths.forEach(th => {
     const uuid = th.dataset.igUuid, idx = parseInt(th.dataset.igIdx, 10);
     const cine = th.dataset.igCine || '';
+    /* LOTE 42 · A2 — una celda sin estudio entra por su propia clave y con su propia forma.
+       Sin esto, «Todas» marcaria todo MENOS las sin estudio, que es justo lo que el medico vio
+       como «no se pueden elegir». */
+    const bd = th.dataset.igBand || '';
+    if (bd) {
+      const bk = parseInt(th.dataset.igBandK, 10) || 0;
+      const bc = th.dataset.igBandClase === 'loop' ? 'loop' : 'img';
+      if ((_igSelPos('', -1, '', bd, bc, bk) >= 0) === !!on) return;
+      igSelToggle({ band: bd, bandK: bk, bandClase: bc, loop: bc === 'loop',
+                    nombre: 'sin estudio' }, true);
+      n++;
+      return;
+    }
     const ya = _igSelPos(uuid, idx, cine) >= 0;
     if (ya === !!on) return;
     /* ⚠️ `true` = SIN REPINTAR. Ver la nota de `igSelToggle`: el repintado va UNA sola vez,
@@ -130458,11 +130510,19 @@ window.igSelTodas = igSelTodas;
    `sinPintar` deja mover la seleccion sin tocar el DOM; el que llama repinta UNA vez al final. */
 function igSelToggle(it, sinPintar) {
   if (!it) return false;
-  const pos = _igSelPos(it.uuid, it.idx, it.cineId);
+  const pos = _igSelPos(it.uuid, it.idx, it.cineId, it.band, it.bandClase, it.bandK);
   if (pos >= 0) _igSel.splice(pos, 1);
-  else {
+  else if (it.band) {
+    /* LOTE 42 · A2 — una entrada sin estudio: lleva el envio, la clase y el indice, y NO lleva
+       uuid ni idx, que es lo que la deja fuera de los caminos que leen `CeiboImg` por uuid. */
+    _igSel.push({ uuid: '', idx: -1, cineId: '', n: 0, video: !!it.loop, esquema: false,
+                  nombre: String(it.nombre || ''),
+                  band: String(it.band), bandClase: (it.bandClase === 'loop' ? 'loop' : 'img'),
+                  bandK: it.bandK | 0 });
+  } else {
     _igSel.push({ uuid: it.uuid, idx: it.idx, cineId: it.cineId || '', n: it.n || 0,
-                  video: !!it.video, esquema: !!it.esquema, nombre: String(it.nombre || '') });
+                  video: !!it.video, esquema: !!it.esquema, nombre: String(it.nombre || ''),
+                  band: '', bandClase: '', bandK: 0 });
   }
   if (sinPintar === true) return true;
   igSelRes('');
@@ -130476,13 +130536,26 @@ window.igSelToggle = igSelToggle;
    en un cartel y «2 imágenes y 1 cineloop» en el otro sobre la misma selección. */
 function igSelCuenta(lista) {
   const L = Array.isArray(lista) ? lista : _igSel;
-  let fijas = 0, loops = 0, esqs = 0;
-  L.forEach(e => { if (e.cineId) loops++; else if (e.esquema) esqs++; else fijas++; });
+  let fijas = 0, loops = 0, esqs = 0, sinEst = 0, sinEstLoops = 0;
+  L.forEach(e => {
+    /* LOTE 42 · A2 — las sin estudio se cuentan APARTE y se nombran aparte: «3 imágenes» sobre
+       una selección que mezcla dos de un paciente y una que no es de nadie es una confirmación
+       que no protege, que es la misma regla por la que `igSelOrigenes` existe. */
+    if (e.band) { sinEst++; if (e.bandClase === 'loop') sinEstLoops++; return; }
+    if (e.cineId) loops++; else if (e.esquema) esqs++; else fijas++;
+  });
   const p = [];
   if (fijas) p.push(fijas + (fijas === 1 ? ' imagen' : ' imágenes'));
   if (esqs) p.push(esqs + (esqs === 1 ? ' esquema' : ' esquemas'));
   if (loops) p.push(loops + (loops === 1 ? ' cineloop' : ' cineloops'));
-  return { fijas, loops, esqs, total: L.length,
+  if (sinEst) {
+    const sf = sinEst - sinEstLoops;
+    const q = [];
+    if (sf) q.push(sf + (sf === 1 ? ' imagen' : ' imágenes'));
+    if (sinEstLoops) q.push(sinEstLoops + (sinEstLoops === 1 ? ' cineloop' : ' cineloops'));
+    p.push(q.join(' y ') + ' sin estudio');
+  }
+  return { fijas, loops, esqs, sinEst, sinEstLoops, total: L.length,
            txt: p.length ? p.join(' y ') : 'nada' };
 }
 window.igSelCuenta = igSelCuenta;
@@ -130495,6 +130568,9 @@ function igSelOrigenes(lista) {
   let todos = [];
   try { todos = getInformes(); } catch (e) { todos = []; }
   L.forEach(e => {
+    /* LOTE 42 · A2 — una entrada sin estudio no tiene origen que nombrar, y buscarla por su uuid
+       vacio devolveria «un estudio que ya no está», que es falso: nunca tuvo uno. */
+    if (e.band) return;
     if (vistos.has(e.uuid)) return;
     const inf = todos.filter(i => i && i.uuid === e.uuid)[0];
     vistos.set(e.uuid, inf ? String(inf.nombre || 'Sin nombre') : 'un estudio que ya no está');
@@ -130502,6 +130578,35 @@ function igSelOrigenes(lista) {
   return Array.from(vistos.values());
 }
 window.igSelOrigenes = igSelOrigenes;
+
+/* ══ LOTE 42 · A2 — LO ELEGIDO SIN ESTUDIO, AGRUPADO POR ENVIO ══════════════════════════════
+   Las tres acciones de la bandeja —borrar, asignar al abierto y asignar a uno guardado— trabajan
+   POR ENVIO, porque esa es la unidad del registro de la bandeja y la de sus dos dueños
+   (`clnkbBorrarVarias` y `clnkbAsignar`). Agruparlo en un solo lugar es lo que hace que las tres
+   pidan lo mismo: con el bucle escrito tres veces, la que se olvide de deduplicar o de ordenar
+   termina borrando otro archivo.
+   Devuelve un `Map` de id de envio → `[{clase, k}]`, en el orden en que se eligieron. */
+function _igSelBandPorEnvio(lista) {
+  const L = Array.isArray(lista) ? lista : _igSel;
+  const m = new Map();
+  L.forEach(e => {
+    if (!e || !e.band) return;
+    if (!m.has(e.band)) m.set(e.band, []);
+    m.get(e.band).push({ clase: (e.bandClase === 'loop' ? 'loop' : 'img'), k: e.bandK | 0 });
+  });
+  return m;
+}
+window._igSelBandPorEnvio = _igSelBandPorEnvio;
+
+/* Los largos que `clnkbBorrarVarias` exige como `esperados`, leidos del registro vivo. Sin
+   ellos esa funcion no borra nada —y hace bien—: los indices son POSICIONES que esta pantalla
+   saco de una lectura anterior. */
+async function _igSelBandLargos(id) {
+  let reg = null;
+  try { reg = await clnkbLeer(id); } catch (e) { reg = null; }
+  if (!reg) return null;
+  return { n: (reg.imgs || []).length, nLoops: (reg.loops || []).length };
+}
 
 /* ⚠️ EL AVISO SE GUARDA ADEMÁS DE ESCRIBIRSE, Y ESO NO ES REDUNDANCIA: `#ig-sel-res` lo
    RECONSTRUYE la columna derecha en cada pintado, y el pintado de esta pantalla es ASÍNCRONO
@@ -130546,11 +130651,20 @@ let _igBandIndice = null;
    Es «la lista tal como está filtrada» que los triángulos del visor de Guardados recorren. La
    escribe `igImgPintar` —su dueño único— en el mismo recorrido con que arma los grupos de mes,
    así que no puede discrepar con lo que hay en pantalla.
-   ⚠️ NO LLEVA LOS CINELOOPS, y es una decisión declarada: este visor no los muestra —los abre
-   `cineAbrirGuardado`, que es OTRO visor—, así que un triángulo que cayera en uno sacaría al
-   médico de la pantalla en la que está navegando, sin forma de volver a la lista. Y es la
-   lectura que la propia app sostiene: su pie los cuenta aparte («N imágenes y K cineloops»), o
-   sea que «la imagen siguiente» no los nombra. Queda en PENDIENTES como L41-d. */
+   ══ LOTE 42 · A1 — Y AHORA SI LLEVA LOS CINELOOPS ═════════════════════════════════════════
+   DECISION DEL MEDICO (2026-12-15), que cierra L41-d: «los triangulos NO saltean los cineloops».
+   El lote 41 los habia dejado afuera porque este visor no los muestra —los abre el visor de
+   cineloop— y un triangulo que cayera en uno sacaba al medico de la pantalla en la que estaba
+   navegando SIN FORMA DE VOLVER A LA LISTA. Lo que hace que hoy entren es que ese problema se
+   resolvio y no que se haya decidido ignorarlo: el visor de cineloop recibe LOS MISMOS
+   triangulos y LA MISMA lista (ver `_cineNav` con `tipo:'galeria'`), asi que la navegacion
+   sigue de un visor al otro sin salir.
+   ⚠️ CADA ENTRADA DICE DE QUE CLASE ES, y hace falta de verdad: un envio de la bandeja con una
+   fija y un cineloop tiene las dos con `bandK` 0, asi que sin `loop` el buscador de posicion
+   del visor de imagenes emparejaria la fija con el cineloop. Es el mismo motivo por el que la
+   celda lleva `bandClase`.
+   ⚠️ EL PIE SIGUE CONTANDOLOS APARTE («N imagenes y K cineloops») y `n` sigue sin correrse:
+   esta lista es el ORDEN DE NAVEGACION y no la numeracion de las imagenes del medico. */
 let _igGalOrden = [];
 
 function igImgIndiceCargar() {
@@ -130781,6 +130895,10 @@ function igImgLlenarMes(grupo) {
       derb.appendChild(mkb);
       pieb.appendChild(izqb); pieb.appendChild(derb);
       b.appendChild(pieb);
+      /* LOTE 42 · A2 — y el adorno del modo elegir, que hasta el lote 41 esta rama no llamaba
+         porque la celda no se podia elegir. Va DESPUES del pie, como en las otras dos ramas: la
+         tilde se cuelga del primer `<span>` de ese pie. */
+      igSelAdornar(b, it);
       grid.appendChild(b);
       if (io) io.observe(b); else igImgPintarMiniatura(b);
       return;
@@ -130905,7 +131023,10 @@ function igSelAdornar(boton, it) {
   boton.dataset.igVideo = it.video ? '1' : '0';
   boton.dataset.igEsq = it.esquema ? '1' : '0';
   boton.dataset.igNom = String(it.nombre || '');
-  if (_igSelPos(it.uuid, it.idx, it.cineId || '') >= 0) {
+  /* LOTE 42 · A2 — la celda sin estudio se adorna por su propia clave (envio, clase, indice): la
+     de arriba la buscaria por un uuid vacio. */
+  if (_igSelPos(it.uuid, it.idx, it.cineId || '',
+                it.band || '', it.bandClase || 'img', it.bandK | 0) >= 0) {
     boton.classList.add('sel');
     const o2 = document.createElement('span');
     o2.className = 'ig-img-ord';
@@ -131111,13 +131232,15 @@ function igImgPintar(estudios) {
     orden.forEach((v2, k2) => grupos.set(k2, v2));
   }
 
-  /* LOTE 41 · PUNTO 5 — y la lista plana, en el mismo orden en que se va a pintar. */
+  /* LOTE 41 · PUNTO 5 — y la lista plana, en el mismo orden en que se va a pintar.
+     LOTE 42 · A1 — con los cineloops adentro, «en el mismo orden en que se ven en la galeria»,
+     que es literal: este recorrido ES el que arma las celdas. */
   _igGalOrden = [];
   grupos.forEach(items => {
     items.forEach(it => {
-      if (it.loop) return;
       _igGalOrden.push({ uuid: it.uuid || '', idx: it.idx, n: it.n || 0,
-                         band: it.band || '', bandK: it.bandK | 0 });
+                         band: it.band || '', bandK: it.bandK | 0,
+                         loop: !!it.loop, cineId: String(it.cineId || '') });
     });
   });
 
@@ -131459,9 +131582,14 @@ function igImgThClic(th) {
   if (bId) {
     const bK = parseInt(th.dataset.igBandK, 10) || 0;
     const bCl = th.dataset.igBandClase === 'loop' ? 'loop' : 'img';
+    /* ══ LOTE 42 · A2 — EN MODO ELEGIR, UNA CELDA SIN ESTUDIO SE ELIGE ══════════════════════
+       DECISION DEL MEDICO (2026-12-15): «se pueden elegir en la galeria y usan las mismas
+       acciones que ya tienen las demas». Hasta el lote 41 esta rama explicaba por que no.
+       ⚠️ EL MAZO DEL PPT SIGUE RECHAZANDOLAS, que es la orden literal («el mazo del PPT sigue
+       sin aceptarlas»), y por el mismo motivo de siempre: lee `CeiboImg` por uuid. */
     if (_igElegir) {
-      igSelRes('Las imágenes sin estudio no entran en «Elegir»: no pertenecen a ningún estudio. ' +
-               'Se asignan a uno desde 🗂 Sin estudio o desde el propio visor.');
+      igSelToggle({ band: bId, bandK: bK, bandClase: bCl, loop: bCl === 'loop',
+                    nombre: 'sin estudio' });
       return;
     }
     if (_igImgPpt) {
@@ -131473,7 +131601,11 @@ function igImgThClic(th) {
        una fija al visor de esta pantalla, que es lo que el pedido pide: «se abren en el mismo
        visor». No hay un tercer lector. */
     if (bCl === 'loop') {
-      if (typeof clnkbVer === 'function') clnkbVer(bId, 'loop', bK);
+      /* LOTE 42 · A1 — con su posicion en la lista, para que traiga los triangulos. */
+      const _pl = _igGalPosLoop('', bId, bK);
+      if (typeof clnkbVer === 'function') {
+        clnkbVer(bId, 'loop', bK, _pl >= 0 ? { tipo: 'galeria', i: _pl, sinEstudio: true } : null);
+      }
       return;
     }
     igImgVisorAbrirBandeja(bId, bK);
@@ -131506,7 +131638,11 @@ function igImgThClic(th) {
       igImgRes('Un cineloop no entra al mazo desde acá. El PPT del estudio los convierte a video.');
       return;
     }
-    if (typeof cineAbrirGuardado === 'function') cineAbrirGuardado(cine);
+    /* LOTE 42 · A1 — idem: su posicion en la lista de la galeria. */
+    const _pl2 = _igGalPosLoop(cine, '', 0);
+    if (typeof cineAbrirGuardado === 'function') {
+      cineAbrirGuardado(cine, _pl2 >= 0 ? { tipo: 'galeria', i: _pl2, sinEstudio: true } : null);
+    }
     return;
   }
   /* Armando un mazo, el toque ELIGE; fuera de ese modo, ABRE. Es lo que hace la demo aprobada, y
@@ -131749,10 +131885,17 @@ async function igSelEliminar(lista) {
   }
   const c = igSelCuenta(L);
   const orig = igSelOrigenes(L);
-  const quien = (orig.length === 1)
-    ? ('el estudio de ' + orig[0])
-    : (orig.length + ' estudios distintos (' + orig.slice(0, 3).join(', ') +
-       (orig.length > 3 ? ' y más' : '') + ')');
+  /* ══ LOTE 42 · A2 — EL «DE QUIEN» CON ENTRADAS SIN ESTUDIO ════════════════════════════════
+     `igSelOrigenes` ya no las cuenta —no tienen origen que nombrar—, asi que una seleccion de
+     SOLO sin-estudio deja `orig` vacio: sin esta rama el cartel diria «0 estudios distintos ()»,
+     que es peor que no decir nada. Lo que se nombra entonces es lo que son: nada de nadie. */
+  const quien = !orig.length
+    ? '«Sin estudio»'
+    : ((orig.length === 1)
+        ? ('el estudio de ' + orig[0])
+        : (orig.length + ' estudios distintos (' + orig.slice(0, 3).join(', ') +
+           (orig.length > 3 ? ' y más' : '') + ')')) +
+      (c.sinEst ? ' y de «Sin estudio»' : '');
   /* ⚠️ P12 · T1.2 · ÉSTE ES EL CARTEL QUE EL MÉDICO NOMBRÓ: «borrar varias imágenes». */
   if (!(await borrConfirmar('¿Borrar ' + c.txt + ' de ' + quien + '?',
       ['Se borra SOLO lo que elegiste. No se toca el estudio, ni sus datos, ni su informe, ni sus ' +
@@ -131812,6 +131955,29 @@ async function igSelEliminar(lista) {
     try { ok = await CeiboCine.borrar(cines[j].cineId); } catch (e) { ok = false; }
     if (ok) nL++; else fallos++;
   }
+  /* ══ LOTE 42 · A2 — Y LAS SIN ESTUDIO, POR ENVIO Y EN UNA TRANSACCION CADA UNO ════════════
+     `clnkbBorrarVarias` es el dueño: deduplica, borra de mayor a menor indice —asi ningun
+     `splice` mueve a los que faltan— y exige los largos esperados, que es lo que impide tirar el
+     archivo equivocado si el envio cambio desde que se pinto la galeria. Si el envio queda vacio
+     el propio borrado elimina el registro.
+     ⚠️ ESTO NO TOCA NINGUN ESTUDIO, por construccion: esa base no tiene una sola ruta hacia
+     `imgSlots`. Es la invariante que las dos funciones de la bandeja declaran. */
+  let nB = 0, bDesf = 0;
+  const _bm = _igSelBandPorEnvio(L);
+  const _bids = Array.from(_bm.keys());
+  for (let q = 0; q < _bids.length; q++) {
+    const esp = await _igSelBandLargos(_bids[q]);
+    if (!esp) { fallos += _bm.get(_bids[q]).length; continue; }
+    let r3 = null;
+    try { r3 = await clnkbBorrarVarias(_bids[q], _bm.get(_bids[q]), esp); } catch (e) { r3 = null; }
+    if (r3 && r3.ok) nB += (r3.borradas | 0);
+    else { fallos += _bm.get(_bids[q]).length; if (r3 && r3.desfasado) bDesf++; }
+  }
+  if (nB || bDesf) {
+    try { await igBandejaRender(); } catch (e) {}
+    try { await clnkbRender(); } catch (e) {}
+  }
+  nL += nB;
   _igSel = [];
   _igImgTapas.clear();
   igImgInvalidar();
@@ -131827,6 +131993,14 @@ async function igSelEliminar(lista) {
     igSelRes(desf + (desf === 1 ? ' imagen no se borró' : ' imágenes no se borraron') +
       ' porque la lista de esta pantalla estaba vieja: el estudio cambió desde que la abriste. ' +
       'NO se borró ninguna otra en su lugar. La pantalla ya está al día — volvé a elegirla.');
+  }
+  /* LOTE 42 · A2 — el mismo desfase, del lado de la bandeja: `clnkbBorrarVarias` rechaza el
+     envio entero cuando sus largos no coinciden, y eso hay que decirlo con la misma claridad. */
+  if (bDesf) {
+    igSelRes('No se borró lo que elegiste de «Sin estudio» porque ' +
+      (bDesf === 1 ? 'ese envío cambió' : 'esos envíos cambiaron') +
+      ' desde que se pintó esta pantalla: llegaron o se quitaron archivos. NO se borró ningún ' +
+      'otro en su lugar. La pantalla ya está al día — volvé a elegirlo.');
   }
   /* ⚠️ SE DICE QUÉ PASÓ CON UN ESTUDIO QUE SE QUEDÓ SIN IMÁGENES: el ESTUDIO sigue guardado con
      todos sus datos, lo que se fue es su registro de imágenes. Sin esta frase, el médico que
@@ -131896,8 +132070,39 @@ async function _igSelJuntar(lista) {
 async function igSelAlAbierto(lista) {
   const L = Array.isArray(lista) ? lista : _igSel;
   if (!L.length) { igSelRes('Primero elegí al menos una imagen.'); return 0; }
+  /* ══ LOTE 42 · A2 — LAS SIN ESTUDIO VAN POR SU PROPIA PUERTA, Y SE MUEVEN ══════════════════
+     DECISION DEL MEDICO (2026-12-15): «una imagen sin estudio que se asigna a un estudio se
+     MUEVE», al reves que una imagen de otro estudio, que se COPIA. Son dos reglas distintas
+     sobre el mismo boton y por eso el texto de abajo las dice por separado: lo que el medico ve
+     despues de apretar tiene que corresponder con lo que paso.
+     ⚠️ SE DELEGA EN `clnkbAsignar`, QUE ES EL UNICO ESCRITOR DE LA BANDEJA HACIA UN ESTUDIO: las
+     fijas entran por `imgCompressLoad` y los cineloops por la cola, que son las mismas dos
+     puertas de la asignacion por envio. Aca no se escribe nada a mano.
+     ⚠️ VA PRIMERO, ANTES DE JUNTAR LO DEMAS: `_igSelJuntar` lee de `CeiboImg` por uuid y estas
+     no tienen, asi que mezclarlas ahi no haria nada y el resultado diria «no se pudo leer». */
+  let nBand = 0;
+  const _bm = _igSelBandPorEnvio(L);
+  const _bids = Array.from(_bm.keys());
+  for (let q = 0; q < _bids.length; q++) {
+    let r4 = 0;
+    try {
+      r4 = (typeof clnkbAsignar === 'function')
+        ? await clnkbAsignar(_bids[q], null, _bm.get(_bids[q])) : 0;
+    } catch (e) { r4 = 0; }
+    nBand += (r4 | 0);
+  }
+  const soloBand = L.every(e => e && e.band);
+  if (soloBand) {
+    _igSel = [];
+    igSelRes(nBand
+      ? ('Se MOVIERON al estudio abierto: salieron de «Sin estudio». Guardá este estudio para ' +
+         'que queden. No se cambió ningún dato del paciente.')
+      : 'No se pudo mover nada: eso ya no está en «Sin estudio».');
+    if (typeof renderInformesGuardados === 'function') renderInformesGuardados();
+    return nBand;
+  }
   const j = await _igSelJuntar(L);
-  if (!j.fijas.length && !j.loops.length) {
+  if (!j.fijas.length && !j.loops.length && !nBand) {
     igSelRes('No se pudo leer nada de lo elegido' + (j.esqs ? ' (los esquemas no se copian).' : '.'));
     return 0;
   }
@@ -131945,13 +132150,20 @@ async function igSelAlAbierto(lista) {
     try { if (typeof cineStripRender === 'function') await cineStripRender(); } catch (e) {}
   }
   if (typeof toast === 'function') {
-    toast('📎 ' + (nF + nL) + ' copiada(s) al estudio abierto' +
+    toast('📎 ' + (nF + nL + nBand) + ' al estudio abierto' +
           (nL ? (' · ' + nL + ' cineloop(s), ' + dstMB(mb)) : '') +
+          (nBand ? (' · ' + nBand + ' movido(s) de «Sin estudio»') : '') +
           (j.esqs ? (' · ' + j.esqs + ' esquema(s) no se copian') : ''));
   }
+  /* LOTE 42 · A2 — lo que se MOVIO ya no existe en «Sin estudio», asi que sale de la seleccion:
+     dejarlo marcado haria que el gesto siguiente apuntara a un indice que ya no esta. Lo de los
+     estudios se queda elegido, que es la conducta de siempre —se copio, no se movio—. */
+  if (nBand) _igSel = _igSel.filter(e => !(e && e.band));
   igSelRes('Lo original NO se movió: sigue en su estudio. Guardá este estudio para que la copia quede.' +
-           (j.esqs ? ' Los esquemas no se copian: los dibuja la app con los datos de su propio estudio.' : ''));
-  return nF + nL;
+           (j.esqs ? ' Los esquemas no se copian: los dibuja la app con los datos de su propio estudio.' : '') +
+           /* LOTE 42 · A2 — y lo sin estudio, que NO se copió sino que se movió. */
+           (nBand ? ' Lo que estaba sin estudio SÍ se movió: salió de «Sin estudio».' : ''));
+  return nF + nL + nBand;
 }
 window.igSelAlAbierto = igSelAlAbierto;
 
@@ -131996,11 +132208,41 @@ async function igSelAGuardado(lista) {
     }
     const cual = String(inf.nombre || 'ese estudio');
     const fech = inf.fecha_estudio ? String(inf.fecha_estudio).split('-').reverse().join('/') : 'sin fecha';
-    const de = (orig.length === 1) ? ('el estudio de ' + orig[0]) : (orig.length + ' estudios');
-    if (!(await preguntaProp('¿Copiar al estudio de ' + cual + ' (' + fech + ')?',
-        ['De ' + de + ': ' + c.txt + '.',
-         'Se COPIAN: el original queda donde está. Se agregan al final y no se cambia ningún dato ' +
-         'del paciente de ese estudio.'], 'Copiar', 'btn-primary'))) return;
+    /* LOTE 42 · A2 — con `orig` vacio no hay estudio de origen que nombrar: la seleccion es toda
+       de «Sin estudio». «0 estudios» seria literalmente falso. */
+    const de = !orig.length ? '' : ((orig.length === 1) ? ('el estudio de ' + orig[0])
+                                                        : (orig.length + ' estudios'));
+    /* ══ LOTE 42 · A2 — LA CONFIRMACION DICE QUE SE COPIA Y QUE SE MUEVE, POR SEPARADO ══════
+       Es la ultima pantalla antes de escribir en el estudio de otro paciente, y con entradas de
+       las dos clases pasan las dos cosas: lo de un estudio se COPIA y lo sin estudio se MUEVE.
+       Una sola frase para las dos seria falsa para una mitad. */
+    const _moveTxt = c.sinEst
+      ? ('Lo que está sin estudio se MUEVE: sale de «Sin estudio» y queda en ese estudio.')
+      : '';
+    const _copyTxt = (c.total - c.sinEst)
+      ? ('Lo de otros estudios se COPIA: el original queda donde está.')
+      : '';
+    if (!(await preguntaProp('¿Agregar al estudio de ' + cual + ' (' + fech + ')?',
+        [(de ? 'De ' + de + ': ' : '') + c.txt + '.',
+         [_copyTxt, _moveTxt].filter(Boolean).join(' ') +
+         ' Se agregan al final y no se cambia ningún dato del paciente de ese estudio.'],
+        'Agregar', 'btn-primary'))) return;
+    /* LOTE 42 · A2 — y las sin estudio, por el unico escritor de la bandeja hacia un estudio.
+       Va con `inf`, o sea por la rama de estudio GUARDADO: ahi se escribe en disco con
+       `CeiboImg.agregar`, porque su formulario no esta abierto. Esa decision ya estaba tomada en
+       `clnkbAsignar` y no se repite aca. */
+    let nBand = 0;
+    const _bm = _igSelBandPorEnvio(L);
+    const _bids = Array.from(_bm.keys());
+    for (let q = 0; q < _bids.length; q++) {
+      let r5 = 0;
+      try {
+        r5 = (typeof clnkbAsignar === 'function')
+          ? await clnkbAsignar(_bids[q], inf, _bm.get(_bids[q])) : 0;
+      } catch (e) { r5 = 0; }
+      nBand += (r5 | 0);
+    }
+    if (nBand) _igSel = _igSel.filter(e => !(e && e.band));
     const j = await _igSelJuntar(L);
     let nF = 0, nL = 0, mb = 0;
     const fallos = [];
@@ -132026,15 +132268,20 @@ async function igSelAGuardado(lista) {
     }
     if (j.esqs) fallos.push(j.esqs + ' esquema(s) no se copian: los dibuja la app con los datos de su propio estudio');
     if (j.fallos) fallos.push(j.fallos + ' no se pudieron leer de su estudio de origen');
+    if (c.sinEst && nBand < c.sinEst) {
+      fallos.push((c.sinEst - nBand) + ' de «Sin estudio» no se pudo asignar y sigue ahí');
+    }
     igImgInvalidar();
     if (typeof toast === 'function') {
-      toast((nF + nL)
-        ? ('🗂 ' + (nF + nL) + ' copiada(s) a «' + cual + '»' + (nL ? (' · ' + nL + ' cineloop(s), ' + dstMB(mb)) : ''))
-        : '❌ No se pudo copiar nada');
+      toast((nF + nL + nBand)
+        ? ('🗂 ' + (nF + nL + nBand) + ' a «' + cual + '»' + (nL ? (' · ' + nL + ' cineloop(s), ' + dstMB(mb)) : '') +
+           (nBand ? (' · ' + nBand + ' movido(s) de «Sin estudio»') : ''))
+        : '❌ No se pudo agregar nada');
     }
-    dstResumen({ titulo: 'Qué se copió al estudio elegido', total: c.total, ok: nF + nL,
+    dstResumen({ titulo: 'Qué se agregó al estudio elegido', total: c.total, ok: nF + nL + nBand,
                  esperando: 0, origen: 'galeria', lineas: fallos });
-    igSelRes('Lo original NO se movió: sigue en su estudio.');
+    igSelRes((c.total - c.sinEst ? 'Lo de otros estudios NO se movió: sigue en su estudio. ' : '') +
+             (nBand ? 'Lo que estaba sin estudio SÍ se movió: salió de «Sin estudio».' : ''));
     if (typeof renderInformesGuardados === 'function') renderInformesGuardados();
   });
 }
@@ -132080,6 +132327,25 @@ async function igSelExportar(lista) {
     return false;
   }
   const c = igSelCuenta(L);
+  /* ══ LOTE 42 · A2 — EXPORTAR NO PUEDE LLEVAR LAS SIN ESTUDIO, Y SE DICE EN VEZ DE CALLARSE ══
+     El pedido lo pone como condicional —«si es simple de cumplir; si no, avisame»— y NO lo es:
+     este exportador arma el sobre `_ecosmart_backup`, cuyo mapa `medios` esta indexado POR UUID
+     DE ESTUDIO, y el importador adjunta cada bloque al estudio que esta importando. Una imagen
+     sin estudio no tiene uuid, asi que en ese sobre no hay donde ponerla: el archivo saldria con
+     un bloque que no pertenece a nada y el importador lo descartaria en silencio. Hacerlo
+     «simple» seria inventar un segundo formato que el importador del medico no entiende, y ese
+     importador es el mismo que restaura sus backups. Queda declarado en PENDIENTES como L42-a.
+     ⚠️ SE EXPORTA LO DEMAS Y SE DICE QUE FALTO, que es lo que esta casa hace con lo que no entra;
+     y con una seleccion de SOLO sin estudio no se genera nada, porque no habria nada adentro. */
+  if (c.sinEst) {
+    igSelRes(c.sinEst + (c.sinEst === 1 ? ' archivo sin estudio no entra' : ' archivos sin estudio no entran') +
+      ' en el archivo de exportación: ese archivo se arma por estudio y lo que no tiene estudio ' +
+      'no se podría volver a importar. Asignalos primero a un estudio y después exportá.');
+    if (c.sinEst === c.total) {
+      if (typeof toast === 'function') toast('ℹ Nada de lo elegido se puede exportar todavía');
+      return false;
+    }
+  }
   const j = await _igSelJuntar(L);
   if (!j.fijas.length && !j.loops.length) {
     igSelRes('No se pudo leer nada de lo elegido' + (j.esqs ? ' (los esquemas no se exportan).' : '.'));
@@ -132241,11 +132507,13 @@ function igImgVisorCablear() {
   const asig = document.getElementById('ig-imgv-asig');
   if (asig) asig.addEventListener('click', () => {
     /* LOTE 41 · PUNTO 1 — el MISMO dueño que el renglón de la bandeja. El visor se cierra antes:
-       `clnkbAsignarPreguntar` abre su propio cartel y los dos superpuestos competirían. */
+       `clnkbAsignarPreguntar` abre su propio cartel y los dos superpuestos competirían.
+       LOTE 42 · A2 — y antes de eso se pregunta el ALCANCE. */
     if (!_igVisor || !_igVisor.band) return;
     const id = _igVisor.band;
+    const k = _igVisor.bandK | 0;
     igImgVisorCerrar();
-    if (typeof clnkbAsignarPreguntar === 'function') clnkbAsignarPreguntar(id);
+    igVisorAsignarAlcance(id, k);
   });
   /* LOTE 41 · PUNTO 5 — los dos triángulos. Los dos pasan por `igVisorIr`, su dueño único. */
   const bAnt = document.getElementById('ig-imgv-ant');
@@ -132569,6 +132837,16 @@ function _igVisorPos() {
   const L = Array.isArray(_igGalOrden) ? _igGalOrden : [];
   for (let i = 0; i < L.length; i++) {
     const t = L[i];
+    /* ══ LOTE 42 · A1 — Y ESTA CONDICION ES DEFENSIVA, QUE NO ES LO QUE PENSE PRIMERO ════════
+       La escribi diciendo que era NECESARIA —«un envio con una fija y un cineloop tiene las dos
+       con `bandK` 0, asi que sin esto abrir la fija encontraria la posicion del cineloop»— y al
+       buscarle un caso que la matara result6 que HOY NO ES ALCANZABLE: `_igBandItems` pone las
+       fijas ANTES que los cineloops de su envio, asi que la fija 0 se encuentra primero y la
+       entrada del cineloop 0 nunca se llega a mirar. O sea que sacarla no cambia la conducta.
+       Se queda igual —cuesta una linea y la colision es real si alguna vez ese orden cambia—,
+       pero queda dicho que **ninguna prueba la cubre** en vez de afirmar que una la cubre.
+       Declarado en PENDIENTES como L42-b. */
+    if (t.loop) continue;
     if (_igVisor.band) { if (t.band === _igVisor.band && t.bandK === (_igVisor.bandK | 0)) return i; }
     else if (!t.band && t.uuid === _igVisor.uuid && t.idx === _igVisor.idx) return i;
   }
@@ -132615,13 +132893,105 @@ function igVisorIr(d) {
   const n = pos + (d < 0 ? -1 : 1);
   if (n < 0 || n >= L.length) return false;
   try { igImgNotaGuardar(); } catch (e) {}
+  return _igGalIr(n);
+}
+window.igVisorIr = igVisorIr;
+
+/* ══ LOTE 42 · A1 — «IR A LA POSICION n DE LA LISTA DE LA GALERIA», CON UN SOLO DUEÑO ════════
+   Lo llaman los triangulos de los DOS visores: `igVisorIr` desde el de imagenes y `_cineNavIr`
+   desde el de cineloop. Con un camino por visor, el dia que cambie que es «la imagen siguiente»
+   —una clase nueva, otro ruteo— uno de los dos quedaria abriendo otra cosa; y como este es el
+   paso que SALTA de un visor al otro, la divergencia seria justamente en el borde.
+   ⚠️ CIERRA EL VISOR QUE NO CORRESPONDE ANTES DE ABRIR EL OTRO, y eso es lo que hace que la
+   navegacion no «pierda el lugar»: los dos visores son modales distintos —`#ig-imgv-ov` y
+   `#cine-ov`— y dejar el de salida abierto lo pondria encima del de llegada.
+   ⚠️ AL CINELOOP SE ENTRA POR LAS MISMAS DOS PUERTAS QUE YA TENIA —`cineAbrirGuardado` para el
+   de un estudio y `clnkbVer` para el de la bandeja—, con el contexto como argumento. No hay un
+   tercer lector de cineloops. */
+function _igGalIr(n) {
+  const L = Array.isArray(_igGalOrden) ? _igGalOrden : [];
+  const t = L[n | 0];
+  if (!t) return false;
+  const nav = { tipo: 'galeria', i: n | 0, sinEstudio: true };
+  if (t.loop) {
+    /* El de imagenes se cierra; el de cineloop, si ya estaba abierto, lo suelta `_cineAbrir`. */
+    try { if (_igVisor) igImgVisorCerrar(); } catch (e) {}
+    if (t.band) {
+      if (typeof clnkbVer !== 'function') return false;
+      clnkbVer(t.band, 'loop', t.bandK, nav);
+      return true;
+    }
+    if (!t.cineId || typeof cineAbrirGuardado !== 'function') return false;
+    cineAbrirGuardado(t.cineId, nav);
+    return true;
+  }
+  /* Y al reves: viniendo del visor de cineloop hay que cerrarlo de verdad. `cineDescartar` es
+     el cierre definitivo —la «X», no el «—»—, que es el que corresponde: se esta SALIENDO del
+     cineloop, no guardandolo para volver. Lo que se suelta ahi es la sesion de medicion de ese
+     cineloop, y midiendo desde Guardados eso no se escribe en ningun estudio (`_medAjeno`). */
+  try {
+    const _ov = document.getElementById('cine-ov');
+    if (_ov && _ov.style.display !== 'none' && typeof cineDescartar === 'function') cineDescartar();
+  } catch (e) {}
   igImgVisorGrande(false);
-  const t = L[n];
   if (t.band) return igImgVisorAbrirBandeja(t.band, t.bandK);
   igImgVisorAbrir(t.uuid, t.idx, t.n, false);
   return true;
 }
-window.igVisorIr = igVisorIr;
+window._igGalIr = _igGalIr;
+
+/* ══ LOTE 42 · A2 — «¿SOLO ESTA IMAGEN O TODO EL ENVIO?» ════════════════════════════════════
+   DECISION DEL MEDICO (2026-12-15), que cierra la otra mitad de L41-c. Hasta el lote 41 «Asignar
+   a un estudio» movia el ENVIO ENTERO, y un envio del pendrive mezcla pacientes distintos: el
+   gesto de asignar la imagen que se esta mirando se llevaba puestas las demas.
+   ⚠️ CON UN SOLO ARCHIVO EN EL ENVIO NO SE PREGUNTA, y no es un atajo: «sólo esta» y «todo el
+   envío» son literalmente lo mismo ahi, y una pregunta cuyas dos respuestas hacen lo mismo
+   enseña a apretar sin leer. Se va derecho al destino, que es la conducta del lote 41.
+   ⚠️ «SOLO ESTA IMAGEN» USA EL MISMO CAMINO QUE LA ELECCION MULTIPLE, que es el pedido literal:
+   los dos terminan en `clnkbAsignar(id, destino, [{clase,k}])`, el unico escritor de la bandeja
+   hacia un estudio. No hay un camino para una y otro para varias.
+   ⚠️ EL VISOR SOLO ABRE FIJAS DE LA BANDEJA —los cineloops van al visor de cineloop—, asi que la
+   clase es siempre `img`. Se escribe igual y no se da por sabido. */
+async function igVisorAsignarAlcance(id, k) {
+  if (!id) return false;
+  const uno = [{ clase: 'img', k: k | 0 }];
+  let reg = null;
+  try { reg = await clnkbLeer(id); } catch (e) { reg = null; }
+  if (!reg) {
+    if (typeof toast === 'function') toast('❌ Ese envío ya no está');
+    return false;
+  }
+  const tot = (reg.imgs || []).length + (reg.loops || []).length;
+  if (tot <= 1) return clnkbAsignarPreguntar(id, uno);
+  return clnkAvisoAbrir('Asignar a un estudio',
+    'Este envío tiene ' + dstCuenta(tot, (reg.imgs || []).length, (reg.loops || []).length) +
+    ', y puede mezclar pacientes distintos. ¿Qué querés asignar?',
+    [{ txt: '🖼 Sólo esta imagen', fn: function () { clnkbAsignarPreguntar(id, uno); } },
+     { txt: '🗂 Todo el envío', fn: function () { clnkbAsignarPreguntar(id); } },
+     { txt: 'Cancelar', fn: function () { clnkAvisoCerrar(); } }]);
+}
+window.igVisorAsignarAlcance = igVisorAsignarAlcance;
+
+/* Cuantas entradas tiene la lista de la galeria y en cual esta parado el visor de cineloop.
+   Lo lee `_cineNavSync`, que vive en otro bloque `<script>`. */
+function _igGalLargo() { return (Array.isArray(_igGalOrden) ? _igGalOrden : []).length; }
+window._igGalLargo = _igGalLargo;
+
+/* En que posicion de la lista esta un CINELOOP. Es la contraparte de `_igVisorPos`, que resuelve
+   lo mismo para una fija: la usa el toque sobre una celda de cineloop, que es la otra puerta por
+   la que se entra a navegar. Con la celda abriendo sin posicion, el visor de cineloop saldria
+   sin triangulos y el medico tendria navegacion segun por donde entro. */
+function _igGalPosLoop(cineId, band, bandK) {
+  const L = Array.isArray(_igGalOrden) ? _igGalOrden : [];
+  for (let i = 0; i < L.length; i++) {
+    const t = L[i];
+    if (!t.loop) continue;
+    if (band) { if (t.band === band && t.bandK === (bandK | 0)) return i; }
+    else if (!t.band && cineId && t.cineId === cineId) return i;
+  }
+  return -1;
+}
+window._igGalPosLoop = _igGalPosLoop;
 
 /* La estrella del visor y su nota. El cuadrado de tapar datos lo agrega el commit 4; hasta
    entonces queda escondido. */
@@ -156394,6 +156764,23 @@ window._medAjenoMotivo = _medAjenoMotivo;
    prometeria lo que el metodo no hace.
    ⚠️ Y SE LEE `imgSlots` CON GUARDA: vive en otro bloque `<script>`. */
 function _cineNavLista() {
+  /* ══ LOTE 42 · A1 — LA SEGUNDA LISTA: LA GALERIA DE «IMAGENES GUARDADAS» ══════════════════
+     DECISION DEL MEDICO (2026-12-15), que cierra L41-d. Este visor abre los cineloops de
+     Guardados, asi que para que los triangulos «no salteen los cineloops» tiene que tener LA
+     MISMA lista que el visor de imagenes: la de la galeria, en el orden en que se pinta.
+     ⚠️ LA CLAVE ES LA POSICION Y NO EL ID, al reves que en el modo estudio: `_igGalOrden` mezcla
+     fijas de estudio, fijas de la bandeja, cineloops de estudio y cineloops de la bandeja, y
+     ninguna clave sirve para las cuatro. Asi `lista.indexOf(_cineNav.i)` de abajo sigue siendo
+     la misma linea en los dos modos — con un segundo camino de busqueda, el apagado de los
+     extremos y el movimiento podrian discrepar.
+     ⚠️ Y SE LEE `_igGalOrden` POR SU AYUDANTE, con guarda: vive en otro bloque `<script>`. */
+  if (_cineNav && _cineNav.tipo === 'galeria') {
+    var n = 0;
+    try { n = (typeof _igGalLargo === 'function') ? (_igGalLargo() | 0) : 0; } catch (e) { n = 0; }
+    var g = [];
+    for (var q = 0; q < n; q++) g.push(q);
+    return g;
+  }
   if (!_cineNav || _cineNav.tipo !== 'estudio') return [];
   var out = [];
   try {
@@ -156440,8 +156827,11 @@ function _cineNavSync() {
     });
   };
   if (hay) {
-    apagar('[id$="cine-imgant"]', pos <= 0, 'Imagen anterior del estudio');
-    apagar('[id$="cine-imgsig"]', pos >= lista.length - 1, 'Imagen siguiente del estudio');
+    /* LOTE 42 · A1 — el rotulo dice DE QUE lista: en el modo galeria la vecina puede ser de otro
+       paciente, asi que llamarla «del estudio» seria falso. */
+    var _deQ = (_cineNav && _cineNav.tipo === 'galeria') ? ' de la lista' : ' del estudio';
+    apagar('[id$="cine-imgant"]', pos <= 0, 'Anterior' + _deQ);
+    apagar('[id$="cine-imgsig"]', pos >= lista.length - 1, 'Siguiente' + _deQ);
   }
   /* ══ EL BOTON «PDF» — MISMO ESTADO QUE LA PASTILLA DE LA MINIATURA ════════════════════════
      Se pregunta a `_imgEnPdf`, que es el dueño que la celda ya usa. Sin contexto de estudio no
@@ -156480,6 +156870,14 @@ function _cineNavIr(d) {
   if (pos < 0) return false;
   var n = pos + (d < 0 ? -1 : 1);
   if (n < 0 || n >= lista.length) return false;
+  /* LOTE 42 · A1 — en el modo galeria reabre por `_igGalIr`, que es el dueño unico del salto y
+     el que sabe cual de los dos visores corresponde. Aca no se decide nada de eso. */
+  if (_cineNav.tipo === 'galeria') {
+    try {
+      if (typeof _igGalIr === 'function') return !!_igGalIr(lista[n]);
+    } catch (e) {}
+    return false;
+  }
   try {
     if (typeof medFijaAbrirIdx === 'function') return !!medFijaAbrirIdx(lista[n]);
   } catch (e) {}
@@ -172577,10 +172975,13 @@ async function _cineLoopDeDisco(id) {
 }
 window._cineLoopDeDisco = _cineLoopDeDisco;
 
-async function cineAbrirGuardado(id) {
+/* ⚠️ LOTE 42 · A1 — `nav` ES OPCIONAL Y SE PASA TAL CUAL A `_cineAbrir`. Sin el —que es como
+   llaman la tira del estudio y el selector de la vista B— el visor abre sin triangulos, que es
+   la conducta de siempre. Con el, los trae: es el contexto de la galeria de Guardados. */
+async function cineAbrirGuardado(id, nav) {
   const loop = await _cineLoopDeDisco(id);
   if (!loop) { toast('❌ No se pudo leer el cineloop guardado'); return; }
-  _cineAbrir([loop], 'bib');
+  _cineAbrir([loop], 'bib', nav || null);
 }
 window.cineAbrirGuardado = cineAbrirGuardado;
 
@@ -196855,8 +197256,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261214-2257';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797299872810;                 /* eco-build-ms */
+const ECO_BUILD    = '20261215-1212';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797347533868;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -196942,7 +197343,7 @@ window.ecoChequearVersion = ecoChequearVersion;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261214-2257</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261215-1212</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
@@ -204540,7 +204941,10 @@ function _igBandMini(idEnvio, clase, k, src, pie, bytes) {
    estudio», para una ventana de mirar, es el mismo cambio que ECO-CONECTOR-3 decidió NO hacer
    con `igItemHTML`. Lo que se usa es el molde de `_docVer`, que es el lightbox que esta app ya
    tiene para mirar una imagen suelta. Queda declarado en PENDIENTES → EC4-d. */
-async function clnkbVer(idEnvio, clase, k) {
+/* ⚠️ LOTE 42 · A1 — `nav` OPCIONAL, igual que en `cineAbrirGuardado` y por el mismo motivo: la
+   galeria de Guardados lo pasa para que el cineloop de la bandeja traiga sus triangulos, y las
+   demas puertas —el cajon «Sin estudio» y la vista previa— lo dejan sin pasar. */
+async function clnkbVer(idEnvio, clase, k, nav) {
   var reg = null;
   try { reg = await clnkbLeer(idEnvio); } catch (e) { reg = null; }
   if (!reg) { if (typeof toast === 'function') toast('❌ Ese envío ya no está'); return false; }
@@ -204553,7 +204957,7 @@ async function clnkbVer(idEnvio, clase, k) {
       if (typeof toast === 'function') toast('❌ No se pudo leer ese cineloop');
       return false;
     }
-    _cineAbrir([loop], 'bib');
+    _cineAbrir([loop], 'bib', nav || null);
     return true;
   }
   var im = (reg.imgs || [])[k];
@@ -204694,30 +205098,44 @@ if (!window._clnkbVerCableado) {
 
 /* La pregunta de destino, adaptada: un envío de la bandeja no se puede mandar a la bandeja, así
    que las salidas son tres —al estudio actual, a uno guardado, descartar— con el mismo modal. */
-async function clnkbAsignarPreguntar(id) {
+/* ⚠️ LOTE 42 · A2 — `items` OPCIONAL: EL MISMO CARTEL PARA UNA SOLA O PARA EL ENVIO ENTERO.
+   Lo pasa el visor cuando el medico eligio «sólo esta imagen». Lo unico que cambia es la CUENTA
+   que el texto nombra y el tercer argumento de `clnkbAsignar`; el destino —actual o guardado—, su
+   confirmacion y la regla de que lo asignado sale de «Sin estudio» son los mismos. */
+async function clnkbAsignarPreguntar(id, items) {
   var reg = null;
   try { reg = await clnkbLeer(id); } catch (e) { reg = null; }
   if (!reg) { if (typeof toast === 'function') toast('❌ Ese envío ya no está'); return false; }
   var nI = (reg.imgs || []).length, nL = (reg.loops || []).length;
-  var cuenta = dstCuenta(nI + nL, nI, nL);
+  var parcial = Array.isArray(items) && items.length;
+  var nSelI = 0, nSelL = 0;
+  if (parcial) {
+    items.forEach(function (it) { if (String(it && it.clase) === 'loop') nSelL++; else nSelI++; });
+  }
+  var cuenta = parcial ? dstCuenta(nSelI + nSelL, nSelI, nSelL) : dstCuenta(nI + nL, nI, nL);
+  var enc = parcial ? ('De este envío se va a asignar ' + cuenta + ', de ' +
+                       dstCuenta(nI + nL, nI, nL) + '. ')
+                    : ('Este envío tiene ' + cuenta + '. ');
+  var _its = parcial ? items : undefined;
   return clnkAvisoAbrir('Asignar a un estudio',
-    'Este envío tiene ' + cuenta + '. ¿A qué estudio va? Lo que se asigne sale de «Sin estudio».',
-    [{ txt: '📎 Al estudio actual', fn: function () { clnkbAsignar(id, null); } },
+    enc + '¿A qué estudio va? Lo que se asigne sale de «Sin estudio».',
+    [{ txt: '📎 Al estudio actual', fn: function () { clnkbAsignar(id, null, _its); } },
      { txt: '🗂 A un estudio guardado',
        fn: function () {
          dstElegirEstudio(function (inf) {
            var abierto = (typeof _imgUuidActual !== 'undefined') ? _imgUuidActual : null;
            if (inf && abierto && _uuidValido(abierto) && String(inf.uuid) === String(abierto)) {
              if (typeof toast === 'function') toast('ℹ Ese es el estudio que tenés abierto: se asigna acá.');
-             clnkbAsignar(id, null);
+             clnkbAsignar(id, null, _its);
              return;
            }
            var cual = String((inf && inf.nombre) || 'ese estudio');
            var fech = (inf && inf.fecha_estudio)
              ? String(inf.fecha_estudio).split('-').reverse().join('/') : 'sin fecha';
            preguntaProp('¿Agregar ' + cuenta + ' al estudio de ' + cual + ' (' + fech + ')?',
-             ['Se agregan al final. No se cambia ningún dato del paciente de ese estudio.'],
-             'Agregar', 'btn-primary').then(function (si) { if (si) clnkbAsignar(id, inf); });
+             ['Se MUEVE: sale de «Sin estudio» y queda en ese estudio.',
+              'Se agregan al final. No se cambia ningún dato del paciente de ese estudio.'],
+             'Agregar', 'btn-primary').then(function (si) { if (si) clnkbAsignar(id, inf, _its); });
          });
        } },
      { txt: 'Cancelar', fn: function () { clnkAvisoCerrar(); } }]);
@@ -204730,11 +205148,41 @@ window.clnkbAsignarPreguntar = clnkbAsignarPreguntar;
    desaparecer en el próximo guardado, cuando `CeiboImg.guardar` reemplace la lista con lo que
    haya en pantalla. A un estudio GUARDADO, al revés: se escribe en disco, porque su formulario
    no está abierto. Son las mismas dos reglas que usa la pregunta de destino. */
-async function clnkbAsignar(id, inf) {
+async function clnkbAsignar(id, inf, items) {
   var reg = null;
   try { reg = await clnkbLeer(id); } catch (e) { reg = null; }
   if (!reg) { clnkAvisoCerrar(); if (typeof toast === 'function') toast('❌ Ese envío ya no está'); return 0; }
+  /* ══ LOTE 42 · A2 — `items` OPCIONAL: ASIGNAR ALGUNOS Y NO EL ENVIO ENTERO ═════════════════
+     DECISION DEL MEDICO (2026-12-15), que cierra L41-c: «un envio del pendrive mezcla pacientes
+     distintos, y eso es un riesgo real». Entra como argumento de ESTA funcion y no como una
+     funcion nueva, a proposito: asi hay UN SOLO escritor hacia un estudio desde la bandeja. Con
+     dos, el dia que cambie como entra una fija —la puerta, el orden, el aviso— uno de los dos
+     quedaria escribiendo distinto, y el que escribe en el estudio de un paciente no puede ser el
+     que se olvida.
+     ⚠️ LOS INDICES SE RESUELVEN CONTRA EL REGISTRO QUE SE ACABA DE LEER, y los largos de ese
+     mismo registro son los `esperados` con que el borrado de abajo comprueba que no se corrio
+     nada entre medio: es la misma guarda que `clnkbBorrarVarias` ya exige.
+     ⚠️ Y SE DEDUPLICAN: dos entradas con el mismo indice escribirian la imagen dos veces y el
+     conteo de «entro entero» daria mal. */
   var imgs = reg.imgs || [], loops = reg.loops || [];
+  var nI0 = imgs.length, nL0 = loops.length;
+  var selI = null, selL = null;
+  if (Array.isArray(items) && items.length) {
+    selI = []; selL = [];
+    items.forEach(function (it) {
+      var k = Number(it && it.k);
+      if (!(k >= 0)) return;
+      if (String(it.clase) === 'loop') { if (k < nL0 && selL.indexOf(k) < 0) selL.push(k); }
+      else if (k < nI0 && selI.indexOf(k) < 0) selI.push(k);
+    });
+    if (!selI.length && !selL.length) {
+      clnkAvisoCerrar();
+      if (typeof toast === 'function') toast('❌ Eso ya no está en el envío');
+      return 0;
+    }
+    imgs = selI.map(function (k) { return reg.imgs[k]; });
+    loops = selL.map(function (k) { return reg.loops[k]; });
+  }
   var alAbierto = !inf;
   var n = 0, fallos = [];
   clnkAvisoProgreso('Asignando…');
@@ -204793,11 +205241,28 @@ async function clnkbAsignar(id, inf) {
      envío partido entre la bandeja y un estudio es peor que uno entero en el lugar equivocado,
      que al menos se puede volver a asignar. */
   var entero = (n === imgs.length + loops.length) && !fallos.length;
-  if (entero) { try { await clnkbBorrar(id); } catch (e) {} }
+  /* ⚠️ LO QUE ENTRO SALE DE «Sin estudio» —SE MUEVE, NO SE COPIA—, que es la regla de esta
+     puerta desde que existe y lo que el medico volvio a pedir para la asignacion de a una.
+     LOTE 42 · A2 — con `items`, se saca SOLO lo que se asigno, por `clnkbBorrarVarias`: es el
+     dueño de quitar varias entradas de un envio en UNA transaccion y el que exige los largos
+     esperados. Llamar N veces a `clnkbBorrarUna` borraria otro archivo, que es el defecto que esa
+     funcion declara. Si el envio queda vacio, el propio borrado elimina el registro y la fila
+     desaparece — asi que no hace falta decidirlo aca. */
+  if (entero) {
+    try {
+      if (selI || selL) {
+        var _it = [];
+        (selI || []).forEach(function (k) { _it.push({ clase: 'img', k: k }); });
+        (selL || []).forEach(function (k) { _it.push({ clase: 'loop', k: k }); });
+        await clnkbBorrarVarias(id, _it, { n: nI0, nLoops: nL0 });
+      } else await clnkbBorrar(id);
+    } catch (e) {}
+  }
   if (typeof toast === 'function') {
     toast(entero
       ? ('✅ ' + n + ' archivo(s) asignados' + (alAbierto ? ' al estudio abierto' : ' a «' + String(inf.nombre || '') + '»'))
-      : ('⚠️ Entraron ' + n + ' de ' + (imgs.length + loops.length) + ' — el envío se queda en «Sin estudio»'));
+      : ('⚠️ Entraron ' + n + ' de ' + (imgs.length + loops.length) + ' — ' +
+         ((selI || selL) ? 'eso se queda en «Sin estudio»' : 'el envío se queda en «Sin estudio»')));
   }
   if (fallos.length) {
     avisoProp('No se pudo asignar todo',

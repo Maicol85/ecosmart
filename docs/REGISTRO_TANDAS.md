@@ -1,3 +1,42 @@
+## Lote 42 · PARTE A — los triángulos y las imágenes sin estudio de la galería (2026-12-15)
+
+**Sello** `v20261215-1212` · **md5** `7e5a29da` · **207.983** líneas · línea base `ad73473`
+(sello `v20261214-2257`, md5 `d6765a35`, 207.518 líneas), que es a la vez `origin/main` —medido con
+`git fetch` al cerrar: el lote 41 **ya está publicado** y no había nada sin pushear—.
+**Sin push: lo corre Maicol.**
+
+Tres puntos, que cierran las tres declaraciones que el lote 41 dejó escaladas: **A1** cierra
+**L41-d** (los triángulos saltean los cineloops), **A2** cierra **L41-c** (asignar de a una) y
+**A3** cierra **L41-a** (el área de 44 px).
+
+**El diff** son **531 líneas agregadas y 66 quitadas**, medido con `git diff --numstat` contra
+`ad73473` **sobre el árbol ya sellado**, de las que **308 son código de verdad**, 217 comentario y
+6 en blanco — las 531 cierran exacto, con el filtro llevando el estado del comentario de bloque
+**del archivo**. ⚠️ Contado sobre el diff aislado daría **339**, 31 de más: la trampa que los lotes
+29, 30, 32 y 33 ya pagaron con este mismo número.
+**NUEVE de los diez patrones en CERO** sobre las líneas agregadas —`innerHTML`, `eval(`,
+`new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>`, `<textarea>`—; el
+décimo, `id="`, aparece **una** vez y es `eco-build-sello`. **CERO ids nuevos**, ni en el marcado
+ni creados por el JS, así que **ninguno de los 35 barridos destructivos aplica**; **cero campos
+guardados nuevos** y las **457** columnas quietas.
+**Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos**, **17 bloques de JS inline parseando**
+y **celular 38 ALTA**: las cuatro, la línea base exacta.
+**Y cero cortes clínicos, cero umbrales, cero fórmulas y cero bandas.**
+
+**Cobertura**: **TC-1207** a **TC-1210**, los cuatro cayendo contra la línea base por **conducta
+medida** —no por su guarda, que es como salieron al principio y hubo que reescribirlas—.
+**Barrido**: **22/22 muertas**, con las anclas verificadas únicas antes de correr una sola, en un
+worktree aparte. Cuatro de las 22 aplican el arreglo **de más** para que los controles negativos
+tengan algo que las rompa. Una sobrevivió en la primera pasada y destapó un hueco real de
+cobertura, que hoy fijan (CC2)/(CC3) de TC-1207.
+
+**Lo declarado**: **L42-a** (exportar no incluye las sin estudio, y lo dice), **L42-b** (una
+condición sin cobertura posible, y se dice por qué) y **L42-c** (medir desde Guardados ya no
+escribe en un estudio tampoco por el visor de cineloop — cambia una conducta del lote 41).
+**Mapa**: `docs/mapa/l42-galeria-triangulos.md`.
+
+---
+
 ## Lote 17 — las ventanas del Simpson, su panel, y el volumen de la AI (2026-11-29)
 
 **Sello** `v20261129-1248` · **md5** `2224da23` · **199.814** líneas · línea base `c7a87a2`

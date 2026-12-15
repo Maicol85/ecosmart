@@ -1,6 +1,72 @@
 # EcoSmart — pendientes vivos
 <!-- L1:INDICE -->
 
+## Lote 42 · PARTE A (2026-12-15) — los ajustes del visor que cierran tres declaraciones del lote 41
+
+Sello **`v20261215-1212`**, md5 **`7e5a29da`**, **207.983** líneas. Línea base **`ad73473`**, el
+cierre del lote 41. **Sin push: lo corre Maicol.**
+
+### Lo que se cerró del lote 41
+
+- **[CERRADO L42] L41-d · los triángulos ya no saltean los cineloops.** `_igGalOrden` los lleva, en
+  el mismo orden en que se ven en la galería, y como se abren en **otro** visor
+  (`cineAbrirGuardado` / `clnkbVer`), ese visor recibe los **mismos** triángulos y la **misma**
+  lista: `_cineAbrir(loops, puerta, nav)` acepta el contexto como tercer argumento —y no como una
+  variable que el llamador escriba antes, porque esa función **suelta** el estado de la apertura
+  anterior—, y `_cineNavLista` contesta con la lista de la galería cuando `_cineNav.tipo` es
+  `'galeria'`. El salto tiene un **dueño único**, `_igGalIr(n)`, que es el que decide qué visor
+  abre cada entrada; `igVisorIr` y `_cineNavIr` los dos delegan en él, así que no hay dos
+  implementaciones que puedan divergir. **Las flechas del teclado siguen moviendo sólo los cuadros
+  de un loop**: el diff no agrega un solo `keydown`, medido en los dos árboles.
+- **[CERRADO L42] L41-c · «Asignar a un estudio» pregunta el alcance.** El visor de una imagen sin
+  estudio abre «🖼 Sólo esta imagen» / «🗂 Todo el envío» / «Cancelar» (`igVisorAsignarAlcance`), y
+  con un solo archivo en el envío va derecho al destino sin preguntar nada. **«Sólo esta imagen»
+  usa el mismo camino que la elección múltiple** —`clnkbAsignar(id, inf, items)` con la lista de
+  índices—, que es lo que impide que «de a una» y «de a varias» se separen.
+- **[CERRADO L42] L41-a · los triángulos miden 32 px**, en los dos visores, por decisión del médico.
+  Siguen a media altura, medio transparentes y marcándose al pasar el cursor, y **no se esconden al
+  medir**, también por decisión suya. El área de botón baja de 3.872 a **2.048 px²**. Las dos reglas
+  ganan por especificidad al piso táctil global (`button,…{min-height:44px}`, 0-0-1); el botón PDF y
+  los demás de `.cine-imgb` se quedan en 44, y lo fija el control (C3) de TC-1210.
+
+### Lo declarado y no arreglado
+
+- **L42-a · «Exportar las elegidas» no incluye las imágenes sin estudio, y lo dice.** El sobre
+  `_ecosmart_backup` que arma `igSelExportar` está indexado **por uuid de estudio** —cada imagen
+  viaja dentro del estudio al que pertenece— y una imagen sin estudio no tiene uuid: no hay dónde
+  ponerla sin inventar un estudio. El pedido lo anticipa («también si es simple de cumplir; si no,
+  avisame»): **no es simple**, porque exige un segundo formato de sobre y un importador que lo
+  entienda, o sea tocar el round-trip, que esta casa no toca sin orden expresa. Hoy el botón avisa
+  cuáles quedan afuera y, si **toda** la selección es sin estudio, no genera nada en vez de bajar un
+  archivo vacío. **Decide el médico** si quiere el segundo formato.
+- **L42-b · `if (t.loop) continue` de `_igVisorPos` no tiene cobertura, y es honesto decir por qué.**
+  Esa línea saltea las entradas de cineloop al buscar la posición de una imagen fija en la lista.
+  Buscándole una mutación resultó que **hoy no es alcanzable**: las fijas de un envío se pintan
+  **antes** que sus cineloops, así que ninguna fija cae después de un loop en la lista y sacarla no
+  cambia la conducta. Queda porque el día que el orden de pintado cambie sí hace falta, pero
+  **ninguna prueba la cubre** y no se afirma lo contrario. (El comentario del código decía «NO ES
+  DEFENSIVO, ES NECESARIO» y era falso: se reescribió.)
+- **L42-c · Medir desde Guardados ya no escribe en un estudio, TAMPOCO por el visor de cineloop, y
+  esto cambia una conducta del lote 41.** La nav de galería lleva `sinEstudio: true`, así que el
+  visor de cineloop abierto desde Guardados hereda la decisión del médico del 14/12 —captura a
+  «Imágenes guardadas» sin estudio y círculos apagados con su motivo a la vista—. En el lote 41 esa
+  ruta **sí** escribía en el estudio abierto, que podía ser el de otro paciente: es la misma razón
+  por la que la decisión se tomó, aplicada al visor que faltaba. **No es un arreglo pedido**: es la
+  consecuencia de que el triángulo ahora abra ese visor desde la galería, y se declara en vez de
+  dejarla pasar en silencio. Abrir el **mismo** cineloop desde el estudio sigue escribiendo en el
+  estudio, como siempre.
+- **L41-b, L41-e, L41-f y L41-h siguen abiertas y no se tocaron**, por orden expresa del pedido.
+
+### Lo que este lote NO tocó, y era parte de la orden
+
+Las miniaturas (`＋ PDF`, Calidad, tacho), el cajón 🗂 «Sin estudio» de arriba, el mazo del PPT
+—que sigue rechazando las sin estudio, y lo fija el control (C1) de TC-1208—, «Para Anahí», la
+carpeta `ecosmart-conector`, las muestras, las reglas clínicas, los cortes, los umbrales y las
+fórmulas: **cero**. Medido con el mismo denominador en los dos árboles: 42 celdas, 42 pastillas, 42
+tachos, 126 radios de calidad y 42 entradas en `#img-pdf-grid`, **idénticos**; y el censo con los
+dos visores cerrados da 1138 controles con id, 812 `input[id]`, 297 `select[id]`, 29 `textarea[id]`,
+381 claves de `LAB_XLS_MAP` y 177 globos, **los seis idénticos**.
+
 ## Lote 40 (2026-12-14) — clasificar un DICOM y el grupo privado de GE
 
 - **L40-a · El abanico no se rearma, y los cuadros salen rectangulares.** Es lo que la orden pedía
@@ -25425,7 +25491,8 @@ un caso verde.
 
 ### Lo declarado y no arreglado
 
-- **L41-a · Los triángulos comen área de medición.** Son 44×44 px de área de **botón** a media
+- **[CERRADO por la PARTE A del lote 42 · pasaron a 32 px, y NO se esconden al medir]**
+  **L41-a · Los triángulos comen área de medición.** Eran 44×44 px de área de **botón** a media
   altura de cada costado **dentro** de la imagen —3.872 px² en total—, y mientras se mide esos
   píxeles no son área de medición. Es el pedido literal («triángulos dentro de la imagen, a los
   costados, a media altura») y el mismo precio que P11 declaró para las cuatro esquinas, pero acá
@@ -25436,13 +25503,17 @@ un caso verde.
   dos imágenes lado a lado «la imagen anterior de la lista» no dice cuál de las dos se mueve, y el
   camino de reabrir cierra la vista B de todas formas (`_cineSoltarAlAbrir`). Se eligió no
   dibujarlos en vez de mover una de las dos sin decir cuál.
-- **L41-c · En modo «sin estudio» el visor esconde «📎 Adjuntar a…».** No es cosmético: esa
+- **[CERRADO por la PARTE A del lote 42 · «Asignar» pregunta el alcance y «sólo esta» usa el mismo
+  camino que la elección múltiple]**
+  **L41-c · En modo «sin estudio» el visor esconde «📎 Adjuntar a…».** No es cosmético: esa
   función arma una entrada `{uuid, idx}` para `igSelAlAbierto`, que lee `CeiboImg` por uuid, y acá
   el uuid es vacío. Lo que el pedido manda reemplazar es «Ir al estudio» por «Asignar a un
   estudio», y ésa **hace lo mismo** que «Adjuntar a…» —mandar la imagen a un estudio— sin
   necesitar un uuid. La diferencia que queda: «Asignar» mueve el **envío entero** y «Adjuntar»
   copiaba **una** imagen. **Decide el médico** si hace falta asignar de a una.
-- **L41-d · `_igGalOrden` no lleva los cineloops.** Los triángulos del visor de Guardados saltean
+- **[CERRADO por la PARTE A del lote 42 · la lista los lleva, y el visor de cineloop recibe los
+  mismos triángulos y la misma lista]**
+  **L41-d · `_igGalOrden` no llevaba los cineloops.** Los triángulos del visor de Guardados salteaban
   las celdas de cineloop porque ese visor **no los muestra**: los abre `cineAbrirGuardado`, que es
   otro visor, y un triángulo que cayera en uno sacaría al médico de la pantalla en la que está
   navegando sin forma de volver a la lista. Se apoya en que la propia app los cuenta aparte

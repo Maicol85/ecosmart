@@ -186018,6 +186018,627 @@ caso('TC-1206', 'Lote 41 (puntos 4 y 9): Importar y Exportar se ven en la column
   })();
 `);
 
+/* ══ LOTE 42 · PARTE A — LOS TRES AJUSTES DEL VISOR (TC-1207 a TC-1210) ══════════════════════
+   A1 · los triangulos NO saltean los cineloops, y el visor de cineloop trae los MISMOS
+        triangulos y la MISMA lista (cierra L41-d).
+   A2 · las imagenes sin estudio se eligen en la galeria y usan las mismas acciones; «Asignar»
+        del visor pregunta «solo esta imagen» o «todo el envio»; lo asignado SE MUEVE (L41-c).
+   A3 · el area de cada triangulo son 32 px y no 44, en los dos visores (cierra L41-a).
+   ══════════════════════════════════════════════════════════════════════════════════════════ */
+
+caso('TC-1207', 'Lote 42 (A1): la lista de navegacion de Imagenes guardadas LLEVA los cineloops en el orden en que se ven, el triangulo de una fija abre el visor de cineloop con los MISMOS triangulos y la MISMA lista, y de ahi se vuelve a la imagen sin perder el lugar; las flechas del teclado siguen moviendo CUADROS', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const vis = e => !!(e && e.style.display !== 'none');
+    /* ⚠️ LA GUARDA PIDE SOLO PIEZAS QUE EXISTEN EN LOS DOS ARBOLES —el visor de Guardados, el
+       de cineloop y su lista—, a proposito: con la guarda puesta sobre lo que este lote agrega,
+       el caso caeria contra el arbol anterior POR LA GUARDA y no por conducta medida, que es lo
+       unico que prueba algo. Lo que falla alla son (A2), (A3) y (B2). */
+    if (typeof igImgVisorAbrir !== 'function' || typeof _cineNavLista !== 'function' ||
+        typeof igImgPintar !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae los dos visores y su lista', false,
+                        'falta igImgVisorAbrir/_cineNavLista/igImgPintar']] };
+    const uuid = 'c0ffee42-0000-4000-8000-000000001207';
+    const idInf = 'TC1207-' + Date.now().toString(36);
+    const idEnv = 'clnkb_tc1207_' + Date.now().toString(36);
+    const cv = document.createElement('canvas'); cv.width = 120; cv.height = 90;
+    const c2 = cv.getContext('2d'); c2.fillStyle = '#226'; c2.fillRect(0, 0, 120, 90);
+    const url = cv.toDataURL('image/jpeg', 0.7);
+    const bin = atob(url.slice(url.indexOf(',') + 1));
+    const J = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) J[k] = bin.charCodeAt(k);
+    const NC = 3, tot = J.length * NC;
+    const datos = new Uint8Array(tot), offs = new Int32Array(NC);
+    for (let i = 0; i < NC; i++) { offs[i] = i * J.length; datos.set(J, i * J.length); }
+    let guard = null;
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(200);
+      showTab('guardados');
+      igVistaCambiar('img');
+      igElegirModo(false);
+      await esp(200);
+      guard = getInformes().slice();
+      const inf = { id: idInf, uuid: uuid, nombre: 'TC1207', ci: '1-1',
+                    fecha_estudio: '2026-12-10', fecha_guardado: '2026-12-10T10:00:00.000Z' };
+      await saveInformesChunked(guard.concat([inf]));
+      await CeiboImg.agregar(uuid, [{ dataURL: url, calidad: 'media', origen: 'estudio' },
+                                    { dataURL: url, calidad: 'media', origen: 'estudio' }]);
+      await CeiboCine.guardar({ id: 'cine_tc1207', uuid: uuid, nombre: 'l.dcm', cuadros: NC,
+        tipo: 'loop', ms: 40, cols: 120, filas: 90, regiones: [], poster: url,
+        datos: datos, offs: offs, bytes: tot, ts: new Date().toISOString() });
+      /* y un envio SIN ESTUDIO con una fija Y un cineloop: es la otra puerta de la navegacion
+         —la del cineloop de la bandeja, que abre clnkbVer— y el unico escenario donde el envio,
+         la clase y el indice tienen que distinguirse los tres. */
+      await clnkbGuardar({ id: idEnv, origen: 'pendrive', equipo: 'Del pendrive',
+        recibida: new Date().toISOString(), ts: new Date().toISOString(),
+        imgs: [{ dataURL: url, thumb: url, clnkId: '' }],
+        loops: [{ nombre: 'se.dcm', cuadros: NC, ms: 40, cols: 120, filas: 90, poster: url,
+                  datos: datos, offs: offs, bytes: tot, clnkId: '' }] });
+      igImgInvalidar();
+      await igImgIndiceCargar();
+      igImgPintar(getInformes());
+      await esp(400);
+      document.querySelectorAll('#ig-img-lista .ig-mes-grupo').forEach(gp => {
+        gp.classList.remove('cerrado');
+        try { igImgMesesAbiertos.add(gp.dataset.mes); } catch (e) {}
+        try { igImgLlenarMes(gp); } catch (e) {}
+      });
+      await esp(250);
+      /* ══ (A) DENOMINADOR Y ORDEN ══════════════════════════════════════════════════════════
+         Sin las tres celdas en pantalla no hay nada que contar, y una lista vacia da «mismo
+         orden» por vacuidad: las dos condiciones van juntas. */
+      const th = Array.from(document.querySelectorAll('#ig-img-lista .ig-img-th'));
+      const mias = th.filter(b => b.dataset.igUuid === uuid || b.dataset.igCine === 'cine_tc1207');
+      const band = th.filter(b => b.dataset.igBand === idEnv);
+      ex.push(['(A1) DENOMINADOR: las dos fijas y el cineloop del estudio estan en la galeria',
+        mias.length === 3 && mias.filter(b => b.dataset.igCine).length === 1,
+        'celdas=' + mias.length + ' loops=' + mias.filter(b => b.dataset.igCine).length]);
+      ex.push(['(A1b) DENOMINADOR: y la fija y el cineloop SIN ESTUDIO tambien',
+        band.length === 2 && band.filter(b => b.dataset.igBandClase === 'loop').length === 1,
+        'sinEstudio=' + band.length + ' loops=' +
+        band.filter(b => b.dataset.igBandClase === 'loop').length]);
+      const L = (typeof _igGalOrden !== 'undefined' && _igGalOrden) ? _igGalOrden : [];
+      ex.push(['(A2) A1: la lista de navegacion LLEVA el cineloop',
+        L.filter(t => t.loop && t.cineId === 'cine_tc1207').length === 1,
+        'loopsEnLista=' + L.filter(t => t.loop).length + ' de ' + L.length]);
+      const clav = b => b.dataset.igBand
+        ? ('B:' + (b.dataset.igBandClase === 'loop' ? 'loop' : 'img') + ':' + b.dataset.igBandK)
+        : (b.dataset.igCine ? ('C:' + b.dataset.igCine) : ('I:' + b.dataset.igUuid + ':' + b.dataset.igIdx));
+      const clavL = t => t.band
+        ? ('B:' + (t.loop ? 'loop' : 'img') + ':' + t.bandK)
+        : (t.loop ? ('C:' + t.cineId) : ('I:' + t.uuid + ':' + t.idx));
+      const enCeldas = th.map(clav).join(','), enLista = L.map(clavL).join(',');
+      ex.push(['(A3) A1: y en el MISMO orden en que se ven en la galeria',
+        L.length === th.length && enCeldas === enLista && L.length >= 3,
+        'celdas=' + th.length + ' lista=' + L.length + ' igual=' + (enCeldas === enLista)]);
+      /* ══ (B) EL SALTO DE UNA FIJA AL CINELOOP, Y LA VUELTA ════════════════════════════════ */
+      let p = -1;
+      for (let i = 0; i + 1 < L.length; i++) if (!L[i].loop && L[i + 1].loop) { p = i; break; }
+      ex.push(['(B0) DENOMINADOR: hay una fija seguida de un cineloop en la lista', p >= 0, 'p=' + p]);
+      if (p >= 0) {
+        const t0 = L[p];
+        igImgVisorAbrir(t0.uuid, t0.idx, t0.n, false);
+        await esp(500);
+        const sig = g('ig-imgv-sig');
+        ex.push(['(B1) el visor de imagenes abre con su triangulo de adelante a la vista',
+          !!(g('ig-imgv-ov') && g('ig-imgv-ov').classList.contains('open')) && vis(sig),
+          'abierto=' + !!(g('ig-imgv-ov') && g('ig-imgv-ov').classList.contains('open')) + ' sig=' + vis(sig)]);
+        if (sig) sig.click();
+        await esp(1500);
+        ex.push(['(B2) A1: el triangulo NO saltea el cineloop: abre el visor de cineloop',
+          vis(g('cine-ov')) && !(g('ig-imgv-ov') && g('ig-imgv-ov').classList.contains('open')),
+          'cine=' + vis(g('cine-ov')) + ' img=' + !!(g('ig-imgv-ov') && g('ig-imgv-ov').classList.contains('open'))]);
+        ex.push(['(B3) A1: y ese visor trae los MISMOS triangulos, con la MISMA lista',
+          vis(g('cine-imgml')) && vis(g('cine-imgmr')) &&
+          typeof _cineNavLista === 'function' && _cineNavLista().length === L.length,
+          'ml=' + vis(g('cine-imgml')) + ' listaCine=' +
+          (typeof _cineNavLista === 'function' ? _cineNavLista().length : -1) + ' listaGal=' + L.length]);
+        ex.push(['(B4) parado en la posicion del cineloop, no en otra',
+          !!(window._cineNav && window._cineNav.tipo === 'galeria' && (window._cineNav.i | 0) === (p + 1)),
+          'nav=' + JSON.stringify(window._cineNav || null)]);
+        /* el rotulo dice DE QUE lista: en galeria la vecina puede ser de otro paciente */
+        const ant = g('cine-imgant');
+        ex.push(['(B5) y el rotulo dice «de la lista» y no «del estudio»',
+          !!(ant && String(ant.title || '').indexOf('de la lista') > -1),
+          'title=' + JSON.stringify(ant ? ant.title : '')]);
+        /* ══ (C) LA VUELTA, SIN SALIR Y SIN PERDER EL LUGAR ═════════════════════════════════ */
+        if (ant) ant.click();
+        await esp(1500);
+        ex.push(['(C1) A1: se vuelve a la imagen anterior sin salir de la navegacion',
+          !!(g('ig-imgv-ov') && g('ig-imgv-ov').classList.contains('open')) && !vis(g('cine-ov')),
+          'img=' + !!(g('ig-imgv-ov') && g('ig-imgv-ov').classList.contains('open')) + ' cine=' + vis(g('cine-ov'))]);
+        ex.push(['(C2) y en la MISMA posicion de la que habia salido',
+          (typeof _igVisorPos === 'function') && _igVisorPos() === p,
+          'pos=' + (typeof _igVisorPos === 'function' ? _igVisorPos() : -99) + ' esperada=' + p]);
+        try { igImgVisorCerrar(); } catch (e) {}
+        await esp(200);
+      }
+      /* ══ (CC) EL CINELOOP SIN ESTUDIO, POR SU PROPIA PUERTA ══════════════════════════════
+         Un cineloop de la bandeja lo abre clnkbVer y no cineAbrirGuardado: son dos puertas y
+         las dos tienen que traer la lista, o el medico tendria navegacion segun por donde entro. */
+      const bl = Array.from(document.querySelectorAll('#ig-img-lista .ig-img-th[data-ig-band]'))
+        .filter(b => b.dataset.igBand === idEnv && b.dataset.igBandClase === 'loop');
+      ex.push(['(CC0) DENOMINADOR: la celda del cineloop sin estudio esta a la vista', bl.length === 1,
+        'celdas=' + bl.length]);
+      if (bl.length === 1) {
+        igImgThClic(bl[0]);
+        await esp(1600);
+        ex.push(['(CC1) A1: el cineloop SIN ESTUDIO tambien abre con los triangulos y con la lista',
+          vis(g('cine-ov')) && vis(g('cine-imgml')) &&
+          !!(window._cineNav && window._cineNav.tipo === 'galeria') &&
+          typeof _cineNavLista === 'function' && _cineNavLista().length === L.length,
+          'cine=' + vis(g('cine-ov')) + ' ml=' + vis(g('cine-imgml')) +
+          ' nav=' + JSON.stringify(window._cineNav || null) +
+          ' lista=' + (typeof _cineNavLista === 'function' ? _cineNavLista().length : -1)]);
+        try { cineDescartar(); } catch (e) {}
+        await esp(300);
+      }
+      /* ⚠️ Y LA CELDA DEL CINELOOP DE UN ESTUDIO, QUE ES LA TERCERA PUERTA. Esto lo destapo el
+         BARRIDO y no la lectura: la mutacion que le saca la lista a cineAbrirGuardado SOBREVIVIA,
+         porque el bloque (B) llega a ese cineloop por el TRIANGULO —o sea por _igGalIr— y nadie
+         medía el toque sobre su propia celda. Un camino que ninguna prueba recorre es un camino
+         que se deshace sin que nadie se entere. */
+      const cl = Array.from(document.querySelectorAll('#ig-img-lista .ig-img-th'))
+        .filter(b => b.dataset.igCine === 'cine_tc1207');
+      ex.push(['(CC2) DENOMINADOR: la celda del cineloop del estudio esta a la vista', cl.length === 1,
+        'celdas=' + cl.length]);
+      if (cl.length === 1) {
+        igImgThClic(cl[0]);
+        await esp(1600);
+        ex.push(['(CC3) A1: el cineloop de un ESTUDIO, tocado en su celda, tambien abre con la lista',
+          vis(g('cine-ov')) && vis(g('cine-imgml')) &&
+          !!(window._cineNav && window._cineNav.tipo === 'galeria') &&
+          typeof _cineNavLista === 'function' && _cineNavLista().length === L.length,
+          'cine=' + vis(g('cine-ov')) + ' ml=' + vis(g('cine-imgml')) +
+          ' nav=' + JSON.stringify(window._cineNav || null) +
+          ' lista=' + (typeof _cineNavLista === 'function' ? _cineNavLista().length : -1)]);
+        try { cineDescartar(); } catch (e) {}
+        await esp(300);
+      }
+      /* ══ (D) CONTROL NEGATIVO: SIN CINELOOPS, LA LISTA NO INVENTA NINGUNO ═════════════════
+         El filtro «Imagenes» de la columna «Mostrar» deja los cineloops fuera de la grilla. Si
+         la lista los trajera igual, el triangulo abriria algo que no esta en pantalla. */
+      const bt = document.querySelector('[data-ig-imgf="img"]');
+      if (bt) { bt.click(); await esp(500);
+        document.querySelectorAll('#ig-img-lista .ig-mes-grupo').forEach(gp => {
+          gp.classList.remove('cerrado'); try { igImgLlenarMes(gp); } catch (e) {} });
+        await esp(200); }
+      const L2 = (typeof _igGalOrden !== 'undefined' && _igGalOrden) ? _igGalOrden : [];
+      ex.push(['(D1) CONTROL: con el filtro en «Imagenes» la lista NO trae ningun cineloop',
+        !!bt && L2.length > 0 && L2.filter(t => t.loop).length === 0,
+        'boton=' + !!bt + ' lista=' + L2.length + ' loops=' + L2.filter(t => t.loop).length]);
+      const bt2 = document.querySelector('[data-ig-imgf="all"]');
+      if (bt2) { bt2.click(); await esp(400); }
+      /* ══ (E) CONTROL: LAS FLECHAS DEL TECLADO SIGUEN MOVIENDO CUADROS ═════════════════════
+         Este lote no agrega un solo atajo de teclado, que es el pedido literal. */
+      const frags = [J, J, J];
+      _cineAbrir([{ nombre: 'TC1207 loop', cuadros: 3,
+                    d: { frags: frags, cols: 120, filas: 90, msCuadro: 100,
+                         fabricante: '', modelo: '', regiones: [] } }], 'bib');
+      /* ⚠️ SE ESPERA POR CONDICION Y NO POR RELOJ, y esto lo encontro la corrida contra el arbol
+         anterior: alla el bloque (B) se saltea, asi que esta es la PRIMERA apertura del visor de
+         cineloop de todo el caso y tarda mas que una con el visor ya tibio — con una espera fija
+         de 1200 ms el control del teclado salia rojo en un arbol y verde en el otro por el orden
+         de las escenas y no por la app. Un control que depende de eso no es un control. */
+      for (let w = 0; w < 40; w++) {
+        if (_cineDatos && _cineDatos.loops && _cineDatos.loops.length &&
+            vis(g('cine-ov')) && g('cine-slider')) break;
+        await esp(100);
+      }
+      await esp(300);
+      try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+      const cu0 = _cineDatos ? _cineDatos.cuadro : -1;
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      await esp(500);
+      ex.push(['(E1) CONTROL: la flecha derecha mueve el CUADRO del loop y no la imagen',
+        _cineDatos && _cineDatos.cuadro === cu0 + 1 && vis(g('cine-ov')),
+        'cuadro ' + cu0 + ' -> ' + (_cineDatos ? _cineDatos.cuadro : -1)]);
+      ex.push(['(E2) CONTROL: y ese visor, abierto sin lista, NO dibuja triangulos',
+        !vis(g('cine-imgml')) && !vis(g('cine-imgmr')),
+        'ml=' + vis(g('cine-imgml')) + ' mr=' + vis(g('cine-imgmr'))]);
+    } finally {
+      try { cineDescartar(); } catch (e) {}
+      try { igImgVisorCerrar(); } catch (e) {}
+      try { await CeiboCine.borrar('cine_tc1207'); } catch (e) {}
+      try { await clnkbBorrar(idEnv); } catch (e) {}
+      try { await igBandejaRender(); } catch (e) {}
+      try { await CeiboImg.borrar(uuid); } catch (e) {}
+      try { if (guard) await saveInformesChunked(guard); } catch (e) {}
+      try { igImgInvalidar(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+      try { __t.resetVisor(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1208', 'Lote 42 (A2): una imagen sin estudio SE ELIGE en la galeria de Imagenes guardadas -con su tilde y contada aparte-, «Todas» tambien la alcanza, y el mazo del PPT la sigue rechazando con su motivo', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    /* La guarda pide el modo elegir y su cuenta, que existen en los dos arboles: lo que falla
+       contra el anterior es (B1) —cero elegidas— y no esta linea. */
+    if (typeof igSelToggle !== 'function' || typeof igSelCuenta !== 'function' ||
+        typeof igImgThClic !== 'function')
+      return { extra: [['DENOMINADOR: este arbol tiene el modo elegir de la galeria', false,
+                        'falta igSelToggle/igSelCuenta/igImgThClic']] };
+    const cv = document.createElement('canvas'); cv.width = 100; cv.height = 80;
+    const c2 = cv.getContext('2d'); c2.fillStyle = '#143'; c2.fillRect(0, 0, 100, 80);
+    const url = cv.toDataURL('image/jpeg', 0.7);
+    const idE = 'clnkb_tc1208_' + Date.now().toString(36);
+    const ahora = new Date().toISOString();
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(200);
+      showTab('guardados');
+      igVistaCambiar('img');
+      igElegirModo(false);
+      await esp(200);
+      await clnkbGuardar({ id: idE, origen: 'pendrive', equipo: 'Del pendrive',
+                           recibida: ahora, ts: ahora,
+                           imgs: [{ dataURL: url, thumb: url, clnkId: '' },
+                                  { dataURL: url, thumb: url, clnkId: '' }], loops: [] });
+      igImgInvalidar();
+      await igImgIndiceCargar();
+      igElegirModo(true);
+      await esp(500);
+      const abrirMeses = () => document.querySelectorAll('#ig-img-lista .ig-mes-grupo').forEach(gp => {
+        gp.classList.remove('cerrado');
+        try { igImgMesesAbiertos.add(gp.dataset.mes); } catch (e) {}
+        try { igImgLlenarMes(gp); } catch (e) {}
+      });
+      abrirMeses();
+      await esp(250);
+      const band = () => Array.from(document.querySelectorAll('#ig-img-lista .ig-img-th[data-ig-band]'))
+        .filter(b => b.dataset.igBand === idE);
+      ex.push(['(A1) DENOMINADOR: las dos sin estudio estan en la galeria y el modo elegir esta prendido',
+        band().length === 2 && !!(document.getElementById('ig-elegir-on') || {}).checked,
+        'celdas=' + band().length]);
+      /* ══ (B) EL TOQUE LA ELIGE, EN VEZ DE EXPLICAR QUE NO SE PUEDE ════════════════════════ */
+      igImgThClic(band()[0]);
+      await esp(500);
+      const sel = window._igSelLista();
+      ex.push(['(B1) A2: el toque la ELIGE', sel.length === 1 && !!sel[0].band,
+        'elegidas=' + sel.length + ' band=' + (sel[0] ? !!sel[0].band : '-')]);
+      ex.push(['(B2) A2: y su clave lleva el envio, la clase y el indice -las tres-',
+        sel.length === 1 && sel[0].band === idE && sel[0].bandClase === 'img' && (sel[0].bandK | 0) === 0 &&
+        !sel[0].uuid && !sel[0].cineId,
+        'e=' + JSON.stringify(sel[0] || null).slice(0, 140)]);
+      abrirMeses();
+      await esp(200);
+      ex.push(['(B3) A2: y la celda queda con su tilde de elegida',
+        !!(band()[0] && band()[0].classList.contains('sel')),
+        'sel=' + (band()[0] ? band()[0].className : 'no esta')]);
+      const c = igSelCuenta();
+      ex.push(['(B4) A2: la cuenta la nombra APARTE, como «sin estudio»',
+        (c.sinEst | 0) === 1 && String(c.txt).indexOf('sin estudio') > -1,
+        'txt=' + JSON.stringify(c.txt) + ' sinEst=' + c.sinEst]);
+      /* y «Todas» tambien la alcanza: sin esto marcaria todo MENOS las sin estudio */
+      igSelTodas(true);
+      await esp(400);
+      const sel2 = window._igSelLista();
+      ex.push(['(B5) A2: «Todas» alcanza tambien a las sin estudio',
+        sel2.filter(e => e.band === idE).length === 2,
+        'deEsteEnvio=' + sel2.filter(e => e.band === idE).length + ' total=' + sel2.length]);
+      igSelTodas(false);
+      await esp(400);
+      ex.push(['(B6) y «Ninguna» las desmarca',
+        window._igSelLista().filter(e => e.band === idE).length === 0,
+        'quedan=' + window._igSelLista().filter(e => e.band === idE).length]);
+      /* ══ (C) CONTROL: EL MAZO DEL PPT LA SIGUE RECHAZANDO, QUE ES LA ORDEN LITERAL ════════ */
+      igElegirModo(false);
+      await esp(200);
+      if (typeof igImgPptModo === 'function') igImgPptModo(true);
+      else { try { _igImgPpt = true; } catch (e) {} }
+      await esp(400);
+      abrirMeses();
+      await esp(200);
+      let dicho = '';
+      const resOrig = window.igImgRes;
+      window.igImgRes = m => { dicho = String(m || ''); };
+      try { if (band()[0]) igImgThClic(band()[0]); await esp(300); }
+      finally { window.igImgRes = resOrig; }
+      ex.push(['(C1) CONTROL: con el mazo del PPT prendido la sigue rechazando, con su motivo',
+        dicho.indexOf('PPT') > -1 || dicho.indexOf('mazo') > -1,
+        'dicho=' + JSON.stringify(dicho).slice(0, 100)]);
+    } finally {
+      try { if (typeof igImgPptModo === 'function') igImgPptModo(false); } catch (e) {}
+      try { igElegirModo(false); } catch (e) {}
+      try { await clnkbBorrar(idE); } catch (e) {}
+      try { igImgInvalidar(); } catch (e) {}
+      try { await igBandejaRender(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+      try { __t.resetVisor(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1209', 'Lote 42 (A2): pasar una imagen sin estudio al estudio abierto la MUEVE -sale de Sin estudio y no queda duplicada-, eliminarla la saca del envio sin tocar ningun estudio, y lo de un estudio sigue COPIANDOSE', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    /* Idem: las tres acciones existen en los dos arboles. Contra el anterior fallan (A1) y las
+       cuatro de (B), porque alla una celda sin estudio no se puede ni elegir. */
+    if (typeof igSelAlAbierto !== 'function' || typeof igSelEliminar !== 'function' ||
+        typeof igImgThClic !== 'function')
+      return { extra: [['DENOMINADOR: este arbol tiene las tres acciones de la galeria', false,
+                        'falta igSelAlAbierto/igSelEliminar/igImgThClic']] };
+    const cv = document.createElement('canvas'); cv.width = 100; cv.height = 80;
+    const c2 = cv.getContext('2d'); c2.fillStyle = '#731'; c2.fillRect(0, 0, 100, 80);
+    const url = cv.toDataURL('image/jpeg', 0.7);
+    const idE = 'clnkb_tc1209_' + Date.now().toString(36);
+    const ahora = new Date().toISOString();
+    const cuantas = async () => { const l = await clnkbListar();
+      return l.reduce((a, x) => a + (x.n | 0) + (x.nLoops | 0), 0); };
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(200);
+      showTab('guardados');
+      igVistaCambiar('img');
+      await esp(200);
+      await clnkbGuardar({ id: idE, origen: 'pendrive', equipo: 'Del pendrive',
+                           recibida: ahora, ts: ahora,
+                           imgs: [{ dataURL: url, thumb: url, clnkId: '' },
+                                  { dataURL: url, thumb: url, clnkId: '' },
+                                  { dataURL: url, thumb: url, clnkId: '' }], loops: [] });
+      igImgInvalidar();
+      await igImgIndiceCargar();
+      igElegirModo(true);
+      await esp(500);
+      const abrirMeses = () => document.querySelectorAll('#ig-img-lista .ig-mes-grupo').forEach(gp => {
+        gp.classList.remove('cerrado');
+        try { igImgMesesAbiertos.add(gp.dataset.mes); } catch (e) {}
+        try { igImgLlenarMes(gp); } catch (e) {}
+      });
+      abrirMeses();
+      await esp(250);
+      const band = () => Array.from(document.querySelectorAll('#ig-img-lista .ig-img-th[data-ig-band]'))
+        .filter(b => b.dataset.igBand === idE);
+      const n0 = await cuantas();
+      ex.push(['(A1) DENOMINADOR: el envio tiene sus tres y estan en la galeria',
+        n0 >= 3 && band().length === 3, 'enBandeja=' + n0 + ' celdas=' + band().length]);
+      ex.push(['(A2) DENOMINADOR: el formulario arranca sin una sola imagen',
+        imgSlots.filter(s => s && s.dataURL).length === 0,
+        'slots=' + imgSlots.filter(s => s && s.dataURL).length]);
+      /* ══ (B) AL ESTUDIO ABIERTO: SE MUEVE ═════════════════════════════════════════════════ */
+      igImgThClic(band()[0]);
+      await esp(400);
+      await igSelAlAbierto();
+      await esp(2200);
+      const n1 = await cuantas();
+      const sl1 = imgSlots.filter(s => s && s.dataURL).length;
+      ex.push(['(B1) A2: entro UNA al estudio abierto', sl1 === 1, 'slots=' + sl1]);
+      ex.push(['(B2) A2: y SALIO de «Sin estudio» -se movio, no se copio-',
+        n1 === n0 - 1, 'bandeja ' + n0 + ' -> ' + n1]);
+      ex.push(['(B3) A2: no queda duplicada: lo que entro mas lo que quedo da lo de antes',
+        sl1 + n1 === n0, 'slots=' + sl1 + ' bandeja=' + n1 + ' antes=' + n0]);
+      ex.push(['(B4) y deja de estar elegida: lo que se movio ya no existe ahi',
+        window._igSelLista().filter(e => e.band === idE).length === 0,
+        'quedanElegidas=' + window._igSelLista().filter(e => e.band === idE).length]);
+      /* ══ (C) ELIMINARLA: SALE DEL ENVIO Y NO TOCA NINGUN ESTUDIO ══════════════════════════ */
+      igImgInvalidar();
+      await igImgIndiceCargar();
+      igImgPintar(getInformes());
+      await esp(400);
+      abrirMeses();
+      await esp(250);
+      ex.push(['(C0) DENOMINADOR: quedan celdas sin estudio para elegir', band().length === n1,
+        'celdas=' + band().length + ' bandeja=' + n1]);
+      igImgThClic(band()[0]);
+      await esp(400);
+      let cartel = null;
+      const bcOrig = window.borrConfirmar;
+      window.borrConfirmar = (t, cu) => { cartel = { t: String(t), cu: (cu || []).map(String) };
+                                         return Promise.resolve(true); };
+      const slAntes = imgSlots.filter(s => s && s.dataURL).length;
+      try { await igSelEliminar(); await esp(1600); } finally { window.borrConfirmar = bcOrig; }
+      const n2 = await cuantas();
+      ex.push(['(C1) A2: la confirmacion sale y nombra «Sin estudio» en vez de un estudio inventado',
+        !!cartel && cartel.t.indexOf('Sin estudio') > -1 && cartel.t.indexOf('0 estudios') < 0,
+        'titulo=' + JSON.stringify(cartel ? cartel.t : null)]);
+      ex.push(['(C2) A2: y sale del envio', n2 === n1 - 1, 'bandeja ' + n1 + ' -> ' + n2]);
+      ex.push(['(C3) sin tocar el estudio abierto: la imagen que se habia movido sigue ahi',
+        imgSlots.filter(s => s && s.dataURL).length === slAntes && slAntes === 1,
+        'slots ' + slAntes + ' -> ' + imgSlots.filter(s => s && s.dataURL).length]);
+      /* ══ (D) CONTROL: UNA IMAGEN DE UN ESTUDIO SE COPIA Y NO SE MUEVE ═════════════════════
+         Son dos reglas distintas sobre el mismo boton, y sin esta condicion una mutacion que
+         moviera TODO —o que copiara todo— pasaria igual. */
+      const uuid = 'c0ffee42-0000-4000-8000-000000001209';
+      const guard = getInformes().slice();
+      try {
+        await saveInformesChunked(guard.concat([{ id: 'TC1209-' + Date.now().toString(36), uuid: uuid,
+          nombre: 'TC1209', ci: '2-2', fecha_estudio: '2026-12-09',
+          fecha_guardado: '2026-12-09T10:00:00.000Z' }]));
+        await CeiboImg.agregar(uuid, [{ dataURL: url, calidad: 'media', origen: 'estudio' }]);
+        igImgInvalidar();
+        await igImgIndiceCargar();
+        igImgPintar(getInformes());
+        await esp(400);
+        abrirMeses();
+        await esp(250);
+        const deEst = Array.from(document.querySelectorAll('#ig-img-lista .ig-img-th'))
+          .filter(b => b.dataset.igUuid === uuid && !b.dataset.igBand);
+        ex.push(['(D0) DENOMINADOR: la imagen del estudio esta en la galeria', deEst.length === 1,
+          'celdas=' + deEst.length]);
+        if (deEst.length === 1) {
+          igImgThClic(deEst[0]);
+          await esp(400);
+          const sl2 = imgSlots.filter(s => s && s.dataURL).length;
+          await igSelAlAbierto();
+          await esp(2200);
+          const ix = await CeiboImg.indice();
+          const r = (ix || []).filter(x => x && x.uuid === uuid)[0];
+          ex.push(['(D1) CONTROL: entro al estudio abierto', imgSlots.filter(s => s && s.dataURL).length === sl2 + 1,
+            'slots ' + sl2 + ' -> ' + imgSlots.filter(s => s && s.dataURL).length]);
+          ex.push(['(D2) CONTROL: y el ORIGINAL sigue en su estudio -se copio, no se movio-',
+            !!r && (r.slots || []).length === 1, 'enOrigen=' + (r ? (r.slots || []).length : -1)]);
+        }
+      } finally {
+        try { await CeiboImg.borrar(uuid); } catch (e) {}
+        try { await saveInformesChunked(guard); } catch (e) {}
+      }
+    } finally {
+      try { igElegirModo(false); } catch (e) {}
+      try { await clnkbBorrar(idE); } catch (e) {}
+      try { igImgInvalidar(); } catch (e) {}
+      try { await igBandejaRender(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+      try { __t.resetVisor(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1210', 'Lote 42 (A2 y A3): «Asignar a un estudio» del visor pregunta «solo esta imagen» o «todo el envio» y lo primero mueve SOLO esa; y el area de cada triangulo son 32 px en los dos visores, con «Medir» prendido, mientras el boton de PDF se queda en 44', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const vis = e => !!(e && e.style.display !== 'none');
+    const caja = e => { if (!e) return null; const r = e.getBoundingClientRect();
+                        return { w: Math.round(r.width), h: Math.round(r.height) }; };
+    /* La guarda pide «Asignar a un estudio» del visor y el cartel de destino, que el lote 41 ya
+       tenia. Contra ese arbol fallan (B1), (B2), (B4), (B6), (C2) y (C4) por conducta medida: no
+       hay pregunta de alcance y el envio entero se va de una. */
+    if (typeof clnkbAsignarPreguntar !== 'function' ||
+        typeof igImgVisorAbrirBandeja !== 'function' || !document.getElementById('ig-imgv-asig'))
+      return { extra: [['DENOMINADOR: este arbol tiene «Asignar» en el visor y su cartel de destino',
+                        false, 'falta clnkbAsignarPreguntar/igImgVisorAbrirBandeja/ig-imgv-asig']] };
+    const cv = document.createElement('canvas'); cv.width = 100; cv.height = 80;
+    const c2 = cv.getContext('2d'); c2.fillStyle = '#315'; c2.fillRect(0, 0, 100, 80);
+    const url = cv.toDataURL('image/jpeg', 0.7);
+    const idE = 'clnkb_tc1210_' + Date.now().toString(36);
+    const ahora = new Date().toISOString();
+    const cuantas = async () => { const l = await clnkbListar();
+      return l.reduce((a, x) => a + (x.n | 0) + (x.nLoops | 0), 0); };
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(200);
+      showTab('guardados');
+      igVistaCambiar('img');
+      igElegirModo(false);
+      await esp(200);
+      await clnkbGuardar({ id: idE, origen: 'pendrive', equipo: 'Del pendrive',
+                           recibida: ahora, ts: ahora,
+                           imgs: [{ dataURL: url, thumb: url, clnkId: '' },
+                                  { dataURL: url, thumb: url, clnkId: '' },
+                                  { dataURL: url, thumb: url, clnkId: '' }], loops: [] });
+      igImgInvalidar();
+      await igImgIndiceCargar();
+      /* ⚠️ LA GALERIA SE PINTA ANTES DE ABRIR EL VISOR, Y NO ES DECORADO: los triangulos salen
+         de _igGalOrden, que escribe igImgPintar, y igVisorNavSync los esconde cuando la
+         imagen abierta no esta en esa lista o la lista tiene menos de dos entradas. Sin esto el
+         caso media un boton escondido y su caja da 0x0 — o sea «no miden 32» sobre un
+         CSS que esta bien. Lo pago este mismo caso en su primera corrida. */
+      igImgPintar(getInformes());
+      await esp(400);
+      document.querySelectorAll('#ig-img-lista .ig-mes-grupo').forEach(gp => {
+        gp.classList.remove('cerrado');
+        try { igImgMesesAbiertos.add(gp.dataset.mes); } catch (e) {}
+        try { igImgLlenarMes(gp); } catch (e) {}
+      });
+      await esp(300);
+      const n0 = await cuantas();
+      ex.push(['(A1) DENOMINADOR: el envio tiene TRES archivos -con uno solo no se pregunta-',
+        n0 === 3, 'enBandeja=' + n0]);
+      ex.push(['(A3) DENOMINADOR: y las tres estan en la lista de navegacion de la galeria',
+        (typeof _igGalOrden !== 'undefined' && _igGalOrden)
+          ? _igGalOrden.filter(t => t.band === idE).length === 3 : false,
+        'enLista=' + ((typeof _igGalOrden !== 'undefined' && _igGalOrden)
+          ? _igGalOrden.filter(t => t.band === idE).length : -1)]);
+      ex.push(['(A2) DENOMINADOR: el formulario arranca sin una sola imagen',
+        imgSlots.filter(s => s && s.dataURL).length === 0,
+        'slots=' + imgSlots.filter(s => s && s.dataURL).length]);
+      /* ══ (B) EL VISOR PREGUNTA EL ALCANCE ═════════════════════════════════════════════════ */
+      igImgVisorAbrirBandeja(idE, 0);
+      await esp(700);
+      const asig = g('ig-imgv-asig');
+      ex.push(['(B0) DENOMINADOR: el visor abre en modo sin estudio, ofrece «Asignar» y sus triangulos se VEN',
+        !!(g('ig-imgv-ov') && g('ig-imgv-ov').classList.contains('open')) && vis(asig) &&
+        vis(g('ig-imgv-ant')) && vis(g('ig-imgv-sig')),
+        'abierto=' + !!(g('ig-imgv-ov') && g('ig-imgv-ov').classList.contains('open')) +
+        ' asig=' + vis(asig) + ' ant=' + vis(g('ig-imgv-ant')) + ' sig=' + vis(g('ig-imgv-sig'))]);
+      /* A3: el area del triangulo del visor de Guardados, antes de salir de el */
+      const tAnt = caja(g('ig-imgv-ant')), tSig = caja(g('ig-imgv-sig'));
+      ex.push(['(B1) A3: los triangulos del visor de Guardados miden 32 px y no 44',
+        !!tAnt && !!tSig && tAnt.w === 32 && tAnt.h === 32 && tSig.w === 32 && tSig.h === 32,
+        'ant=' + JSON.stringify(tAnt) + ' sig=' + JSON.stringify(tSig)]);
+      if (asig) asig.click();
+      await esp(900);
+      const bot = () => [1, 2, 3, 4, 5].map(k => { const b = g('clnkav-b' + k);
+        return (b && b.style.display !== 'none') ? b.textContent.trim() : ''; }).filter(Boolean);
+      const b1 = bot();
+      ex.push(['(B2) A2: sale la pregunta de ALCANCE, con sus dos opciones',
+        vis(g('clnkav-ov')) && b1.length === 3 &&
+        b1[0].indexOf('esta imagen') > -1 && b1[1].indexOf('envio') + b1[1].indexOf('envío') > -2,
+        'botones=' + JSON.stringify(b1)]);
+      ex.push(['(B3) y el texto dice que el envio puede mezclar pacientes distintos',
+        String((g('clnkav-txt') || {}).textContent || '').indexOf('pacientes distintos') > -1,
+        'txt=' + JSON.stringify(String((g('clnkav-txt') || {}).textContent || '').slice(0, 90))]);
+      /* «Solo esta imagen» → el cartel de destino, con la cuenta de UNA */
+      if (g('clnkav-b1')) g('clnkav-b1').click();
+      await esp(900);
+      const b2 = bot();
+      ex.push(['(B4) A2: «solo esta imagen» lleva al cartel de destino, que dice que va UNA de las tres',
+        b2.length === 3 && b2[0].indexOf('actual') > -1 &&
+        String((g('clnkav-txt') || {}).textContent || '').indexOf('1 imagen') > -1,
+        'botones=' + JSON.stringify(b2) + ' txt=' +
+        JSON.stringify(String((g('clnkav-txt') || {}).textContent || '').slice(0, 90))]);
+      /* y «Al estudio actual» mueve SOLO esa */
+      if (g('clnkav-b1')) g('clnkav-b1').click();
+      await esp(2400);
+      const n1 = await cuantas();
+      const sl1 = imgSlots.filter(s => s && s.dataURL).length;
+      ex.push(['(B5) A2: entro UNA sola al estudio abierto', sl1 === 1, 'slots=' + sl1]);
+      ex.push(['(B6) A2: y del envio salio UNA sola: las otras dos siguen en «Sin estudio»',
+        n1 === 2, 'bandeja ' + n0 + ' -> ' + n1]);
+      /* ══ (C) A3 EN EL VISOR DE LA BIBLIOTECA, CON «MEDIR» PRENDIDO Y APAGADO ══════════════ */
+      try { igImgVisorCerrar(); } catch (e) {}
+      try { clnkAvisoCerrar(); } catch (e) {}
+      await esp(300);
+      /* dos imagenes en el formulario, que es lo que hace que la lista tenga vecinos */
+      imgSlots.push({ dataURL: url, calidad: 'media', origen: 'estudio' });
+      try { imgRender(); } catch (e) {}
+      await esp(300);
+      ex.push(['(C0) DENOMINADOR: la biblioteca del estudio tiene dos imagenes',
+        imgSlots.filter(s => s && s.dataURL).length === 2,
+        'slots=' + imgSlots.filter(s => s && s.dataURL).length]);
+      medFijaAbrirIdx(0);
+      await esp(1600);
+      const cA = caja(g('cine-imgant')), cS = caja(g('cine-imgsig')), cP = caja(g('cine-pdfb'));
+      ex.push(['(C1) DENOMINADOR: el visor de la biblioteca abrio con sus triangulos a la vista',
+        vis(g('cine-ov')) && vis(g('cine-imgml')) && vis(g('cine-imgmr')),
+        'ov=' + vis(g('cine-ov')) + ' ml=' + vis(g('cine-imgml'))]);
+      ex.push(['(C2) A3: ahi los triangulos tambien miden 32 px',
+        !!cA && !!cS && cA.w === 32 && cA.h === 32 && cS.w === 32 && cS.h === 32,
+        'ant=' + JSON.stringify(cA) + ' sig=' + JSON.stringify(cS)]);
+      ex.push(['(C3) CONTROL: el boton de PDF, que comparte la clase, se queda en 44',
+        !!cP && cP.w === 44 && cP.h === 44, 'pdf=' + JSON.stringify(cP)]);
+      /* «Medir» prendido: la decision del medico es que NO se escondan */
+      const bm = g('cine-medir');
+      if (bm) { bm.click(); await esp(700); }
+      const cAm = caja(g('cine-imgant'));
+      ex.push(['(C4) A3: con «Medir» prendido siguen a la vista y siguen midiendo 32 px',
+        !!bm && vis(g('cine-imgml')) && !!cAm && cAm.w === 32 && cAm.h === 32,
+        'boton=' + !!bm + ' visible=' + vis(g('cine-imgml')) + ' ant=' + JSON.stringify(cAm)]);
+    } finally {
+      try { cineDescartar(); } catch (e) {}
+      try { igImgVisorCerrar(); } catch (e) {}
+      try { clnkAvisoCerrar(); } catch (e) {}
+      try { await clnkbBorrar(idE); } catch (e) {}
+      try { igImgInvalidar(); } catch (e) {}
+      try { await igBandejaRender(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+      try { __t.resetVisor(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
 caso('TC-1201', 'Lote 40: las tres imagenes quietas del GE entran como imagenes --ninguna se marca como cineloop-- y el clasificador es UNO SOLO: la pestaña Imagenes y la puerta de CeiboLink dan la MISMA clase para el mismo archivo', `
   return (async () => {
     const ex = [];
