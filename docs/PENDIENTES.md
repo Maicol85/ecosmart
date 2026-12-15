@@ -3,7 +3,15 @@
 
 ## Lote 42 · PARTE B (2026-12-15) — el abanico de los loops 2D del GE Vivid iq
 
-Línea base: la Parte A de este mismo lote. **Sin push: lo corre Maicol.**
+Línea base: la Parte A de este mismo lote. **PUSHEADO por Maicol el mismo 2026-12-15**
+(`ad73473..7f78bbd`, Semgrep en 0 ERROR), así que es lo que la página sirve hoy.
+
+### Lo que queda para un PRÓXIMO LOTE
+
+- **L42-a** — «Exportar las elegidas» no incluye las imágenes sin estudio. **Maicol lo pasó a un
+  próximo lote al cerrar el lote 42 (2026-12-15).** Está **abierto y sin empezar**; el detalle, lo
+  ya medido y lo que hay que decidir primero están en su entrada completa, más abajo en este mismo
+  archivo.
 
 ### Lo que se cerró
 
@@ -36,6 +44,7 @@ Línea base: la Parte A de este mismo lote. **Sin push: lo corre Maicol.**
   doubles iguales, probablemente una tabla de ganancia) y de 2048 (256 doubles de 0 a 1, una curva
   de transferencia que **explica** por qué el brillo del rearmado no coincide con el de la quieta),
   más el `TraceMovie` (**L40-b**, sigue abierta).
+
 ### Lo que la batería completa destapó, y que la lectura no
 
 **Dos casos del lote 40 salieron rojos, y los dos tenían razón**: `TC-1198` y `TC-1201` afirmaban
@@ -79,7 +88,7 @@ tanto— y la Parte B esperó a la propia.
 ## Lote 42 · PARTE A (2026-12-15) — los ajustes del visor que cierran tres declaraciones del lote 41
 
 Sello **`v20261215-1212`**, md5 **`7e5a29da`**, **207.983** líneas. Línea base **`ad73473`**, el
-cierre del lote 41. **Sin push: lo corre Maicol.**
+cierre del lote 41. **PUSHEADA por Maicol el 2026-12-15 junto con la Parte B** (`ad73473..7f78bbd`).
 
 ### Lo que se cerró del lote 41
 
@@ -113,7 +122,16 @@ cierre del lote 41. **Sin push: lo corre Maicol.**
   avisame»): **no es simple**, porque exige un segundo formato de sobre y un importador que lo
   entienda, o sea tocar el round-trip, que esta casa no toca sin orden expresa. Hoy el botón avisa
   cuáles quedan afuera y, si **toda** la selección es sin estudio, no genera nada en vez de bajar un
-  archivo vacío. **Decide el médico** si quiere el segundo formato.
+  archivo vacío.
+  ⚠️ **MAICOL LO PASÓ A UN PRÓXIMO LOTE (2026-12-15, al cerrar el lote 42).** Queda **ABIERTO y
+  sin empezar**: el botón sigue avisando cuáles quedan afuera, que es la conducta de hoy, y nadie
+  tiene que buscar por qué no se hizo en el 42. Cuando se retome, lo que hay que decidir primero es
+  **qué forma toma el sobre** —un segundo formato propio para las sin estudio, o un pseudo-estudio
+  dentro del `_ecosmart_backup` de hoy—, porque de eso depende si el importador cambia; y lo que no
+  se puede hacer sin orden expresa es tocar el round-trip, que es la regla de SEGURIDAD de esta
+  casa. Lo que ya está medido y no hay que volver a medir: `igSelExportar` indexa por uuid, una
+  imagen sin estudio no tiene uno, y su clave en la bandeja es de tres partes (envío + clase +
+  índice), que es lo que tendría que viajar en el sobre nuevo.
 - **L42-b · `if (t.loop) continue` de `_igVisorPos` no tiene cobertura, y es honesto decir por qué.**
   Esa línea saltea las entradas de cineloop al buscar la posición de una imagen fija en la lista.
   Buscándole una mutación resultó que **hoy no es alcanzable**: las fijas de un envío se pintan

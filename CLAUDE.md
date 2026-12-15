@@ -2698,14 +2698,18 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
-⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR LA PARTE B DEL LOTE 42: `ad73473`**, el cierre del
-**lote 41** —sello `v20261214-2257`, md5 `d6765a35`, **207.518** líneas—. **Es el MISMO que declaró
-la Parte A, y no porque nadie lo haya medido: es que la Parte A no se pusheó.** Medido con
-`git fetch` al abrir este lote, `git rev-parse origin/main` daba **`ad73473`** y
-`git rev-list --count origin/main..main` daba **CERO**; los commits de las dos partes quedan en
-`main` local **sin pushear**, así que lo que la página sirve hoy sigue siendo el **lote 41**.
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 42: `ad73473`**, el cierre del **lote 41** —sello
+`v20261214-2257`, md5 `d6765a35`, **207.518** líneas—.
+⚠️ **Y EL LOTE 42 YA ESTÁ PUBLICADO: ESTE PÁRRAFO SE ESCRIBIÓ PRIMERO DICIENDO QUE NO, Y QUEDÓ
+FALSO EN EL MISMO DÍA.** Maicol corrió el push él mismo en la Terminal —`ad73473..7f78bbd`— y está
+medido al cerrar con `git fetch`: `git rev-parse origin/main` da **`7f78bbd`**,
+`git rev-list --count origin/main..main` da **CERO**, y `git merge-base --is-ancestor` confirma que
+**`ad73473`, `db407ab` y `7f78bbd`** son los tres ancestros suyos. O sea que **lo que la página
+sirve hoy es la PARTE B del lote 42**, con el pie mostrando `v20261215-1304`, y Semgrep con
+**0 ERROR** antes del push.
 ⚠️ **O SEA QUE UN REVERT A `ad73473` SE LLEVA LAS DOS PARTES PUESTAS.** Si lo que hay que volver
-atrás es **sólo la Parte B**, es un `git revert` de su commit de código y no de este rango.
+atrás es **sólo la Parte B**, es un `git revert` de su commit de código (`7f78bbd`) y no de este
+rango; y si es **sólo la Parte A**, de `db407ab`.
 ⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, QUE SÓLO SE MUEVE AL HACER `fetch` O `push`**:
 si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
 revertir nada. Para volver atrás SIN reescribir historia:
@@ -3952,7 +3956,8 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 **El lote 42 · PARTE B (2026-12-15) — el abanico de los loops 2D del GE Vivid iq: la geometría
 estaba en el archivo, se leyó, se comprobó contra el propio equipo y se rearma.** Cierra **L40-a**.
 Sello **`v20261215-1304`**, md5 **`722d7336`**, **208.163** líneas. Línea base **`db407ab`**, la
-Parte A de este mismo lote. **Sin push: lo corre Maicol.**
+Parte A de este mismo lote. **PUSHEADO por Maicol el mismo 2026-12-15** —`ad73473..7f78bbd`, con
+Semgrep en 0 ERROR—, así que es lo que la página sirve hoy y el pie muestra `v20261215-1304`.
 
 ⚠️ **B1 DESMINTIÓ DOS COSAS ANTES DE ESCRIBIR UNA LÍNEA, Y LAS DOS SE MIDIERON.** Primera: la
 clave `(7FE1,1048)` del diccionario **NO es un identificador, es un contador global del archivo** —
@@ -4101,7 +4106,7 @@ lo que salió es la sección de tanda.
 estudio se pueden elegir, y el área del triángulo baja a 32 px.** Las **tres declaraciones** que el
 lote 41 dejó escaladas —**L41-d**, **L41-c** y **L41-a**—, contestadas por el médico. Sello
 **`v20261215-1212`**, md5 **`7e5a29da`**, **207.983** líneas. Línea base **`ad73473`**, el cierre del
-lote 41. **Sin push: lo corre Maicol.**
+lote 41. **PUSHEADA por Maicol el 2026-12-15 junto con la Parte B** (`ad73473..7f78bbd`).
 
 ⚠️ **LA ÚNICA DUDA DEL PEDIDO SE PREGUNTÓ ANTES DE ESCRIBIR UNA LÍNEA, y era real.** El punto A2 la
 anticipa con todas las letras —«si escribir en el estudio de otro paciente deja alguna duda, parás y
