@@ -185183,6 +185183,378 @@ caso('TC-1197', 'Lote 39 (puntos 5 y 6): la burbuja es la BANDEJA de lo pendient
 `);
 
 
+/* ══ LOTE 40 · LAS MUESTRAS DEL GE VIVID iq ════════════════════════════════════════════════
+   Lee del disco los archivos que el medico dejo en «Imagenes Anahi», NO versiona nada y, si la
+   carpeta no esta, LO DICE en vez de pasar en verde sobre un denominador vacio -- que es la
+   misma regla que PENDRIVE y por el mismo motivo.
+
+   ⚠️ SE ELIGEN LOS MAS CHICOS DE CADA CLASE. El contenido viaja por CDP dentro de la expresion
+   del caso: el cineloop de 6 cuadros son 1,26 MB (1,7 en base64) y alcanza para medir lo mismo
+   que el de 57. El modo M NO entra: los 27 archivos pesan 14 MB cada uno, o sea 19 en base64,
+   y la regla que verifica -- un dato espectral presente deja el archivo como quieta -- es la
+   MISMA que ejercita el Doppler pulsado de 1,45 MB. El modo M real queda medido en
+   `scripts/_probe_l40ge.mjs`, que no tiene que pasar por CDP.                                */
+const GE40 = await (async () => {
+  const raiz = process.env.ECO_MUESTRAS_GE ||
+    (process.env.HOME + '/Desktop/Imagenes Anahi/2026-12-14');
+  const out = { loop: null, quietas: [], pw: null, raiz };
+  const uno = async (rel) => {
+    try {
+      const b = await readFile(join(raiz, rel));
+      if (b.slice(128, 132).toString('ascii') !== 'DICM') return null;
+      return { nombre: rel.split('/').pop(), b64: b.toString('base64'), bytes: b.length };
+    } catch (e) { return null; }
+  };
+  out.loop = await uno('Loops/20261214-4_26_2D_QCEBA6HI.dcm');
+  for (const n of ['2D/20261214-6_03_2D_QCEBNM84.dcm', '2D/20261214-6_04_2D_QCEBNN86.dcm',
+                   '2D/20261214-6_05_2D_QCEBNR88.dcm']) {
+    const x = await uno(n); if (x) out.quietas.push(x);
+  }
+  out.pw = await uno('Doppler pulsado/20261214-3_14_PW_QCEAT10Q.dcm');
+  return out;
+})();
+
+caso('TC-1198', 'Lote 40: un cineloop del GE Vivid iq --que se declara MONOCUADRO y trae los cuadros en el grupo privado del fabricante-- se reproduce con su numero de cuadros, su geometria comprobada contra el tamanio del bloque, su velocidad sacada del propio grupo privado y la etiqueta «Vista sin forma de abanico» a la vista; y la escala del archivo NO viaja a esos cuadros', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const vis = e => !!(e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0);
+    const M = ${JSON.stringify(null)};
+    const L = ${JSON.stringify(GE40.loop)};
+    const Q = ${JSON.stringify(GE40.quietas[0] || null)};
+    if (!L || !Q) return { extra: [[
+      'hacen falta las muestras del GE en ' + ${JSON.stringify(GE40.raiz)},
+      false, 'no se encontraron: quedo SIN verificar con archivos del ecografo']] };
+    /* La guarda pide SOLO el lector y el clasificador, que existen en los DOS arboles: asi este
+       caso cae contra el arbol anterior por una CONDICION MEDIDA --la clase del archivo-- y no
+       por «este arbol es viejo». */
+    if (typeof window._dcmImgLeer !== 'function' || typeof window._dcmClasificar !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae el lector de DICOM', false, 'falta _dcmImgLeer']] };
+    const aFile = x => { const bin = atob(x.b64); const u = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new File([u], x.nombre); };
+    const aBuf = x => { const bin = atob(x.b64); const u = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+    const alertOrig = window.alert; const dichos = [];
+    window.alert = m => { dichos.push(String(m)); };
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(200);
+
+      /* ══ (A) LO QUE EL ARCHIVO DICE DE SI MISMO: la compuerta no puede ser el pixel data ══ */
+      const d = _dcmImgLeer(aBuf(L));
+      ex.push(['(A1 DENOM) el archivo se declara MONOCUADRO y sin NumberOfFrames, que es el defecto que esto cierra',
+        d.sop.indexOf('1.2.840.10008.5.1.4.1.1.6.1') === 0 && String(d.tipoImagen).indexOf('GEMSMULTIFRAME') > -1,
+        'sop=' + d.sop + ' tipo=' + d.tipoImagen]);
+      ex.push(['(A2) el grupo privado del fabricante se encontro y trae su movie 2D',
+        Array.isArray(d.ge) && d.ge.length > 0 && d.ge.some(m => (m.datos || []).some(x => x.tipo === '2D' && x.n > 1)),
+        'movies=' + JSON.stringify((d.ge || []).map(m => m.nombre + ':' + (m.datos || []).map(x => x.tipo + 'x' + x.n).join('+')))]);
+      ex.push(['(A3) quedo preparado como cineloop: 6 cuadros de 537x192, con su etiqueta',
+        d.nFrames === 6 && d.cols === 537 && d.filas === 192 && d.geVista === 'Vista sin forma de abanico',
+        'n=' + d.nFrames + ' ' + d.cols + 'x' + d.filas + ' etq=' + d.geVista]);
+      ex.push(['(A4) LA GEOMETRIA CIERRA contra el tamanio del bloque: ancho x alto x cuadros = bytes',
+        !!d.crudo && (d.cols * d.filas * d.nFrames) === d.crudo.bytes,
+        'calc=' + (d.cols * d.filas * d.nFrames) + ' bloque=' + (d.crudo ? d.crudo.bytes : 'sin crudo')]);
+      ex.push(['(A5) LA VELOCIDAD SALE DEL GRUPO PRIVADO y no de un valor por omision',
+        d.msCuadro > 0 && d.msFuente === 'privado' && _cineFps(d).fuente.indexOf('grupo privado') > -1,
+        'ms=' + d.msCuadro + ' fuente=' + d.msFuente + ' texto=' + _cineFps(d).fuente]);
+      /* Las regiones describen la imagen ESTANDAR de 1016x708, que es la que se descarta: dejarlas
+         calibraria los cuadros de 537x192 con la escala de otra imagen. */
+      ex.push(['(A6) la escala del archivo NO viaja a los cuadros del grupo privado',
+        Array.isArray(d.regiones) && d.regiones.length === 0,
+        'regiones=' + JSON.stringify((d.regiones || []).length)]);
+
+      /* ══ (B) CONTROL NEGATIVO: una QUIETA del mismo equipo trae el mismo grupo privado ═════
+         Es la condicion que separa «el grupo esta» de «el grupo declara varios cuadros»: las 154
+         quietas del equipo lo traen con 1037 = 1 y no son cineloops. */
+      const dq = _dcmImgLeer(aBuf(Q));
+      ex.push(['(B1 CONTROL) la quieta TRAE el grupo privado, con UN cuadro',
+        Array.isArray(dq.ge) && dq.ge.some(m => (m.datos || []).some(x => x.tipo === '2D' && x.n === 1)),
+        'movies=' + JSON.stringify((dq.ge || []).map(m => m.nombre + ':' + (m.datos || []).map(x => x.tipo + 'x' + x.n).join('+')))]);
+      ex.push(['(B2 CONTROL) y NO se prepara como cineloop: sin etiqueta, sin crudo y sin duda',
+        !dq.geVista && !dq.crudo && !dq.geDuda && !dq.geEspectro,
+        'etq=' + dq.geVista + ' crudo=' + !!dq.crudo + ' duda=' + dq.geDuda]);
+      const clq = _dcmClasificar(dq, Q.nombre);
+      ex.push(['(B3 CONTROL) la quieta sale como FIJA y sin nota',
+        !!clq.fija && !clq.loop && !clq.nota, 'fija=' + !!clq.fija + ' nota=' + clq.nota]);
+
+      /* ══ (C) SE REPRODUCE DE VERDAD, por la puerta de siempre ═══════════════════════════ */
+      await dcmImgImportar([aFile(L)]);
+      await esp(1500);
+      ex.push(['(C1) el visor quedo abierto con los 6 cuadros',
+        vis(g('cine-ov')) && (g('cine-num') || {}).textContent &&
+        g('cine-num').textContent.indexOf('/ 6') > -1,
+        'ovVis=' + vis(g('cine-ov')) + ' num=' + ((g('cine-num') || {}).textContent || '')]);
+      const cv = g('cine-cv');
+      ex.push(['(C2) y el cuadro dibujado mide 537x192, o sea el del grupo privado y no el de la quieta de 1016x708',
+        !!cv && cv.width === 537 && cv.height === 192,
+        'cv=' + (cv ? cv.width + 'x' + cv.height : 'sin canvas')]);
+      const rot = (g('cine-cual') || {}).textContent || '';
+      ex.push(['(C3) LA ETIQUETA ESTA A LA VISTA en el encabezado, al lado del nombre',
+        rot.indexOf('sin forma de abanico') > -1, 'rotulo=' + rot]);
+      const ayuda = (g('cine-ayuda') || {}).textContent || '';
+      ex.push(['(C4) y la ayuda declara la recompresion con perdida, que es lo que la orden pide no callar',
+        ayuda.indexOf('recomprimen a JPEG') > -1 && ayuda.indexOf('calibrar') > -1,
+        'ayuda=' + ayuda.slice(0, 200)]);
+      /* El cineloop no ocupa slot: lo que sale al PDF es el cuadro que se capture. */
+      ex.push(['(C5) el cineloop no ocupo un slot de imagen',
+        imgSlots.filter(Boolean).length === 0, 'slots=' + imgSlots.filter(Boolean).length]);
+    } finally {
+      window.alert = alertOrig;
+      try { __t.resetVisor(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1199', 'Lote 40: el Doppler pulsado del GE --que trae 25 cuadros de espectro en el grupo privado-- NO se reproduce: entra como imagen quieta, con una nota que nombra el modo, los cuadros y el equipo, y sin ningun cartel de error', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const vis = e => !!(e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0);
+    const P = ${JSON.stringify(GE40.pw)};
+    if (!P) return { extra: [[
+      'hace falta el Doppler pulsado del GE en ' + ${JSON.stringify(GE40.raiz)},
+      false, 'no se encontro: quedo SIN verificar con archivos del ecografo']] };
+    if (typeof window._dcmImgLeer !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae el lector de DICOM', false, 'falta _dcmImgLeer']] };
+    const aFile = x => { const bin = atob(x.b64); const u = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new File([u], x.nombre); };
+    const aBuf = x => { const bin = atob(x.b64); const u = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+    const alertOrig = window.alert; const dichos = [];
+    window.alert = m => { dichos.push(String(m)); };
+    const toastOrig = window.toast; let toasts = [];
+    window.toast = m => { toasts.push(String(m)); };
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(200);
+      const d = _dcmImgLeer(aBuf(P));
+      ex.push(['(A1 DENOM) el archivo TRAE un dato espectral en el grupo privado, con varios cuadros',
+        Array.isArray(d.ge) && d.ge.some(m => (m.datos || []).some(x => x.tipo === 'PW' && x.n > 1)),
+        'movies=' + JSON.stringify((d.ge || []).map(m => m.nombre + ':' + (m.datos || []).map(x => x.tipo + 'x' + x.n).join('+')))]);
+      ex.push(['(A2) quedo marcado como espectro y NO como cineloop: sin crudo y sin etiqueta de abanico',
+        !!d.geEspectro && !d.crudo && !d.geVista && !d.geDuda,
+        'esp=' + JSON.stringify(d.geEspectro) + ' crudo=' + !!d.crudo + ' etq=' + d.geVista]);
+      const cl = _dcmClasificar(d, P.nombre);
+      ex.push(['(A3) sale como FIJA, no como loop y no como rechazo',
+        !!cl.fija && !cl.loop && !cl.rechazo, 'fija=' + !!cl.fija + ' loop=' + !!cl.loop + ' rech=' + cl.rechazo]);
+      ex.push(['(A4) LA NOTA nombra el modo, cuantos cuadros de espectro trae y el equipo del archivo',
+        String(cl.nota).indexOf('Doppler pulsado') > -1 && String(cl.nota).indexOf('25') > -1 &&
+        String(cl.nota).indexOf('no se reproduce') > -1 && String(cl.nota).indexOf('Vivid iq') > -1,
+        'nota=' + cl.nota]);
+
+      /* Y por la puerta de verdad: entra al slot, el visor NO se abre y no hay cartel de error. */
+      await dcmImgImportar([aFile(P)]);
+      await esp(1200);
+      ex.push(['(B1) entro como imagen al estudio',
+        imgSlots.filter(Boolean).length === 1, 'slots=' + imgSlots.filter(Boolean).length]);
+      ex.push(['(B2) el visor NO se abrio: no es un cineloop',
+        vis(g('cine-ov')) === false, 'ovVis=' + vis(g('cine-ov'))]);
+      /* El espectro es la conducta ESPERADA de un Doppler: se dice en el renglon del toast y no
+         con un cartel, que seria un clic por archivo sobre los 82 que el equipo produce asi. */
+      ex.push(['(B3) y NO abrio ningun cartel de error, que es lo que la orden pide',
+        dichos.length === 0, 'carteles=' + JSON.stringify(dichos.slice(0, 2))]);
+      ex.push(['(B4) el aviso salio igual, en el renglon del resumen',
+        toasts.some(t => t.indexOf('con aviso') > -1), 'toasts=' + JSON.stringify(toasts.slice(0, 3))]);
+
+      /* ══ (C) EL MODO M, CON LOS NUMEROS MEDIDOS DEL ARCHIVO REAL ════════════════════════
+         ⚠️ ACA NO VIAJA EL ARCHIVO, Y ES A PROPOSITO: los 27 modos M del equipo pesan 14 MB cada
+         uno --19 en base64-- y lo que hay que medir es UNA regla, no un decodificador. El
+         descriptor de abajo tiene la forma EXACTA que _dcmImgLeer devuelve para
+         20261214-1_06_ModoM_QCEAC60A.dcm, medida sobre el archivo de verdad: un dato MM de UN
+         solo barrido al lado de un 2D de 30 cuadros. El archivo real queda medido en
+         scripts/_probe_l40ge.mjs, que no pasa por CDP.
+         ESTA ES LA CONDICION QUE SEPARA «hay un dato espectral» de «el espectro tiene varios
+         cuadros»: con la segunda regla, los 25 modos M del equipo salen clasificados como
+         cineloop 2D, que es justo lo que la orden del medico del 14/12 dice que no. */
+      const dMM = { tipoImagen: 'DERIVED\\PRIMARY\\\\0003\\GEMSMULTIFRAME', fabricante: 'GE Vingmed Ultrasound',
+        modelo: 'Vivid iq',
+        ge: [{ nombre: '2DMovie', datos: [{ tipo: '2D', n: 30, w: 548, h: 180, bytes: 548 * 180 * 30, off: 0, ms: 31 }] },
+             { nombre: 'MMode',   datos: [{ tipo: 'MM', n: 1,  w: 548, h: 0,   bytes: 548, off: 0, ms: 0 }] }] };
+      const vMM = _dcmGeVeredicto(dMM);
+      ex.push(['(C1) un modo M con UN solo barrido y un 2D de 30 cuadros se queda como QUIETA, no como cineloop',
+        !!vMM && vMM.clase === 'espectro' && vMM.espectro && vMM.espectro.tipo === 'MM',
+        'veredicto=' + JSON.stringify(vMM)]);
+      ex.push(['(C2 CONTROL) y el mismo descriptor SIN el dato de modo M si es un cineloop de 30 cuadros',
+        (() => { const d2 = { tipoImagen: dMM.tipoImagen, ge: [dMM.ge[0]] };
+                 const v2 = _dcmGeVeredicto(d2);
+                 return !!v2 && v2.clase === 'privado' && v2.dato.n === 30; })(),
+        'control=' + JSON.stringify(_dcmGeVeredicto({ tipoImagen: dMM.tipoImagen, ge: [dMM.ge[0]] }))]);
+    } finally {
+      window.alert = alertOrig; window.toast = toastOrig;
+      try { __t.resetVisor(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1200', 'Lote 40: un archivo que DICE ser un cineloop y cuya geometria no cierra no se reproduce --ni se muestra la quieta en silencio--: la clase es «no se sabe», la imagen entra igual y el aviso nombra el motivo medido, el fabricante y el modelo', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const vis = e => !!(e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0);
+    const L = ${JSON.stringify(GE40.loop)};
+    if (!L) return { extra: [[
+      'hace falta el cineloop del GE en ' + ${JSON.stringify(GE40.raiz)},
+      false, 'no se encontro: quedo SIN verificar con archivos del ecografo']] };
+    if (typeof window._dcmImgLeer !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae el lector de DICOM', false, 'falta _dcmImgLeer']] };
+    const bytes = x => { const bin = atob(x.b64); const u = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+    const alertOrig = window.alert; const dichos = [];
+    window.alert = m => { dichos.push(String(m)); };
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(200);
+      /* ══ EL ARCHIVO SE FABRICA ACA, cambiando UN numero de uno real ═══════════════════════
+         Se le suma 1 al contador de cuadros (7FE1,1037). Con eso el bloque de pixeles deja de
+         alcanzar --ancho x alto x cuadros pasa a ser mayor que los bytes que hay-- y es
+         exactamente la forma de falla que la comprobacion existe para atajar: sin ella se
+         reproducirian N+1 cuadros, y el ultimo saldria con basura o cortado.
+         Se fabrica en memoria: no se escribe ni se toca ningun archivo de muestra. */
+      const u = bytes(L);
+      const pat = [0xE1, 0x7F, 0x37, 0x10, 0x55, 0x4C, 0x04, 0x00];
+      let i = -1;
+      for (let k = 0; k + pat.length < u.length && i < 0; k++) {
+        let ok = true;
+        for (let j = 0; j < pat.length; j++) if (u[k + j] !== pat[j]) { ok = false; break; }
+        if (ok) i = k;
+      }
+      ex.push(['(DENOM) se encontro el contador de cuadros del grupo privado en el archivo real',
+        i > -1, 'offset=' + i]);
+      if (i < 0) return { extra: ex };
+      const dv = new DataView(u.buffer);
+      const antes = dv.getUint32(i + 8, true);
+      dv.setUint32(i + 8, antes + 1, true);
+      ex.push(['(DENOM 2) el contador paso de ' + antes + ' a ' + (antes + 1) + ', y el bloque de pixeles NO cambio',
+        dv.getUint32(i + 8, true) === antes + 1, 'ahora=' + dv.getUint32(i + 8, true)]);
+
+      const d = _dcmImgLeer(u.buffer);
+      ex.push(['(A1) la clase es «no se sabe»: no se reproduce y no se prepara ningun cuadro',
+        !!d.geDuda && !d.crudo && !d.geVista,
+        'duda=' + d.geDuda + ' crudo=' + !!d.crudo + ' etq=' + d.geVista]);
+      ex.push(['(A2) y el motivo dice los DOS numeros que no coinciden, no «formato no soportado»',
+        String(d.geDuda).indexOf(String(antes + 1)) > -1 && String(d.geDuda).indexOf('bloque trae') > -1,
+        'motivo=' + d.geDuda]);
+      const cl = _dcmClasificar(d, L.nombre);
+      ex.push(['(A3) LA IMAGEN ENTRA IGUAL --perder una imagen que se ve bien es peor que mostrarla con un aviso--',
+        !!cl.fija && !cl.rechazo, 'fija=' + !!cl.fija + ' rech=' + cl.rechazo]);
+      ex.push(['(A4) el aviso dice que PARECE un loop, con el fabricante y el modelo del archivo',
+        String(cl.nota).indexOf('parece un loop y no pude leerlo') > -1 &&
+        String(cl.nota).indexOf('GE Vingmed Ultrasound') > -1 && String(cl.nota).indexOf('Vivid iq') > -1,
+        'nota=' + cl.nota]);
+
+      /* Por la puerta de verdad: la imagen entra, el visor no se abre, y ACA SI hay cartel --una
+         duda no es la conducta esperada de ningun modo y el medico tiene que enterarse--. */
+      const f = new File([u], 'ROTO_' + L.nombre);
+      await dcmImgImportar([f]);
+      await esp(1200);
+      ex.push(['(B1) entro como imagen y el visor no se abrio',
+        imgSlots.filter(Boolean).length === 1 && vis(g('cine-ov')) === false,
+        'slots=' + imgSlots.filter(Boolean).length + ' ovVis=' + vis(g('cine-ov'))]);
+      ex.push(['(B2) y SE AVISO con un cartel, que es la diferencia con el espectro',
+        dichos.some(m => m.indexOf('parece un loop y no pude leerlo') > -1),
+        'carteles=' + JSON.stringify(dichos.slice(0, 2)).slice(0, 300)]);
+
+      /* ══ (C) LAS OTRAS DOS FORMAS DE «NO SE SABE» ═══════════════════════════════════════
+         Las dos las destapo el barrido de mutaciones de este lote: existian en el codigo y
+         ningun caso las medía, asi que se podian borrar sin que nada se pusiera rojo. Se miden
+         sobre el veredicto, que es su dueño, y no fabricando dos archivos mas. */
+      const v1 = _dcmGeVeredicto({ tipoImagen: 'DERIVED\\PRIMARY\\\\0001\\GEMSMULTIFRAME', ge: [] });
+      ex.push(['(C1) un archivo que SE DECLARA multicuadro y no trae grupo que lo sostenga es una duda, no una quieta muda',
+        !!v1 && v1.clase === 'duda' && String(v1.motivo).indexOf('no se encontro el grupo') > -1,
+        'veredicto=' + JSON.stringify(v1)]);
+      const v2 = _dcmGeVeredicto({ tipoImagen: 'DERIVED\\PRIMARY\\\\0001\\GEMSSINGLEFRAME', ge: [] });
+      ex.push(['(C2 CONTROL) y uno que se declara MONOcuadro sin grupo no dispara ninguna duda',
+        v2 === null, 'veredicto=' + JSON.stringify(v2)]);
+      /* El bloque que apunta mas alla del final del archivo. Con 10x10x10 la geometria CIERRA
+         contra los 1000 bytes que el descriptor declara, asi que lo unico que puede atajarlo es
+         la guarda de limites: sin ella, subarray devolveria menos bytes de los prometidos y el
+         convertidor dibujaria cuadros a medias. */
+      const dCorto = { tipoImagen: '', fabricante: 'X', modelo: 'Y',
+        ge: [{ nombre: '2DMovie', datos: [{ tipo: '2D', n: 10, w: 10, h: 10, bytes: 1000, off: 0, ms: 0 }] }] };
+      const u10 = new Uint8Array(10);
+      _dcmGePreparar(new DataView(u10.buffer), u10, dCorto);
+      ex.push(['(C3) un bloque que apunta mas alla del final del archivo es una duda y no se reproduce',
+        !!dCorto.geDuda && !dCorto.crudo && String(dCorto.geDuda).indexOf('se pasa del final') > -1,
+        'duda=' + dCorto.geDuda + ' crudo=' + !!dCorto.crudo]);
+    } finally {
+      window.alert = alertOrig;
+      try { __t.resetVisor(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1201', 'Lote 40: las tres imagenes quietas del GE entran como imagenes --ninguna se marca como cineloop-- y el clasificador es UNO SOLO: la pestaña Imagenes y la puerta de CeiboLink dan la MISMA clase para el mismo archivo', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const vis = e => !!(e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0);
+    const QS = ${JSON.stringify(GE40.quietas)};
+    const L = ${JSON.stringify(GE40.loop)};
+    if (!QS || QS.length < 3 || !L) return { extra: [[
+      'hacen falta las tres quietas y el cineloop del GE en ' + ${JSON.stringify(GE40.raiz)},
+      false, 'no se encontraron: quedo SIN verificar con archivos del ecografo']] };
+    if (typeof window.dstLeer !== 'function' || typeof window._dcmClasificar !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae las dos puertas', false, 'falta dstLeer']] };
+    const aFile = x => { const bin = atob(x.b64); const u = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new File([u], x.nombre); };
+    const alertOrig = window.alert; const dichos = [];
+    window.alert = m => { dichos.push(String(m)); };
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(200);
+      await dcmImgImportar(QS.map(aFile));
+      await esp(1600);
+      ex.push(['(A1) las TRES entraron como imagenes del estudio',
+        imgSlots.filter(Boolean).length === 3, 'slots=' + imgSlots.filter(Boolean).length]);
+      ex.push(['(A2) y NINGUNA abrio el visor: ninguna es un cineloop',
+        vis(g('cine-ov')) === false, 'ovVis=' + vis(g('cine-ov'))]);
+      ex.push(['(A3) sin un solo cartel de error',
+        dichos.length === 0, 'carteles=' + JSON.stringify(dichos.slice(0, 2)).slice(0, 240)]);
+      /* ⚠️ Y CONSERVAN SU PROPIA IMAGEN, la de 1016x708 del pixel data estandar. Sin esta
+         condicion, una compuerta que mirara la PRESENCIA del grupo privado en vez de su contador
+         dejaria entrar las tres igual --como fijas, porque son de un cuadro-- pero con el cuadro
+         CRUDO de 548x192 del grupo privado en lugar de la imagen del ecografo. Entrarian las
+         tres, no se abriria ningun visor, y la foto seria otra: el modo de falla mudo de siempre. */
+      const dq3 = QS.map(x => { const bin = atob(x.b64); const u = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        return _dcmImgLeer(u.buffer); });
+      ex.push(['(A4) las tres conservan SU imagen de 1016x708 y no el cuadro crudo del grupo privado',
+        dq3.every(d => d.cols === 1016 && d.filas === 708 && !d.crudo && !d.geVista),
+        'dims=' + JSON.stringify(dq3.map(d => d.cols + 'x' + d.filas + (d.crudo ? ' CRUDO' : '')))]);
+
+      /* ══ (B) EL MISMO ARCHIVO POR LA OTRA PUERTA ════════════════════════════════════════
+         dstLeer es la que usan CeiboLink, el estudio guardado y la bandeja. Las dos tienen que
+         decir lo mismo del mismo archivo: con la regla escrita dos veces, un cineloop del grupo
+         privado podria entrar como cineloop por una puerta y como foto por la otra. */
+      const rq = await dstLeer(aFile(QS[0]), { origen: 'sonda' });
+      ex.push(['(B1) la quieta, por la puerta de CeiboLink, tambien es una fija',
+        rq.clase === 'dicomfija' && !rq.loop, 'clase=' + rq.clase]);
+      const rl = await dstLeer(aFile(L), { origen: 'sonda' });
+      ex.push(['(B2) y el cineloop del grupo privado, por esa misma puerta, es un LOOP de 6 cuadros',
+        rl.clase === 'loop' && rl.loop && rl.loop.cuadros === 6,
+        'clase=' + rl.clase + ' cuadros=' + (rl.loop ? rl.loop.cuadros : '-')]);
+      ex.push(['(B3) con su etiqueta puesta, que es lo que el visor muestra despues',
+        !!(rl.loop && rl.loop.d && rl.loop.d.geVista === 'Vista sin forma de abanico'),
+        'etq=' + (rl.loop && rl.loop.d ? rl.loop.d.geVista : '-')]);
+    } finally {
+      window.alert = alertOrig;
+      try { __t.resetVisor(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
 
 
 try {
