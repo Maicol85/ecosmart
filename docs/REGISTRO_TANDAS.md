@@ -1,3 +1,64 @@
+## Lote 43 — el visor CHICO de un cineloop, la etiqueta del abanico en el disco, el guardia de versión y el aviso de cambio de día (2026-12-15)
+
+**Sello** `v20261215-1920` · **md5** `5b872dce` · **208.397** líneas · línea base `7f78bbd`
+(sello `v20261215-1304`, md5 `722d7336`, 208.163 líneas), la **PARTE B del lote 42**.
+`origin/main` está en `7f78bbd`, así que lo publicado es la Parte B y queda sin pushear
+`d2498d9` —sólo documentación— más lo de este lote. **Sin push: lo corre Maicol.**
+
+Tres puntos del médico, probando en el hospital: el abanico que «no se aplica», el loop que abre
+en el visor grande de medir, y los triángulos que «se traban» al final de un día.
+
+**(A) · La causa NO era el camino de importación, y se midió antes de arreglar nada.** `curl` del
+sitio da **14.961.097 bytes**, md5 `722d7336`, sello `v20261215-1304` —el lote 42 **está
+publicado**—; el camino real en Chrome contra **el sitio**, con `setInputFiles` sobre el `<input>`
+de verdad, rearma el abanico en **651×552**; y el síntoma se reproduce palabra por palabra contra
+**`ad73473`** (lote 41): «Vista sin forma de abanico», `geAba:null`, lienzo **548×123**. **La
+pestaña del médico corría el lote 41** —su pie decía `v20261214-2257`—. Sin service worker ni
+appcache (**cero** apariciones); GitHub Pages sirve con `max-age=600` y ETag.
+⚠️ **Pero apareció un defecto REAL en el camino de APERTURA**: `_cineRegistro` no guardaba la
+geometría, así que un abanico **guardado y reabierto** volvía sin una sola advertencia —los tres
+renglones del texto del visor en `false`—. Hoy viajan `geVista` y `geAba` con **cuatro números**, y
+`_cineDesdeRegistro` las repone **sólo si están** (un registro viejo queda sin etiqueta en vez de
+inventarle una). **Y el guardia de versión vuelve a preguntar**: `ecoVersionRechequear()`, ventana
+de **10 min**, intervalo de **30**, callado con el aviso puesto, y con la **decisión**
+(`ecoVersionMasNueva`) intacta.
+
+**(B) · El nivel chico se DERIVA**, de `!midiendo && _cineChicoPide()`, y pide `_cineNav.tipo ===
+'galeria'` —no `sinEstudio`, porque el «Medir» de una imagen sin estudio tiene que abrir grande—.
+Medido en 1400×950: antes modal **1372×893** con lienzo **937×703**; hoy **520×587** con **486×365**,
+contra los 492×531 y 460×345 de una fija. ⚠️ **Manda el ancho y no el alto** (la primera versión
+daba 250 px de imagen en una ventana baja), el `!important` es obligatorio (el tope del modal está
+**en línea**) y se esconde **`[id$="cine-col"]`** y no su ranura.
+⚠️ **Y SE RETIRÓ UNA LÍNEA PROPIA**: el `_vReencajar()` al cambiar de nivel, que está medido que no
+hacía nada —el envoltorio se encaja con fórmulas y la capa de marcas la repinta `medToggle`—. Quedó
+su lápida y **(C3c)** de TC-1217.
+
+**(C) · NO SE REPRODUJO.** La caminata completa ya cruza de día, de estudio, de envío «Sin estudio»
+y de mes —los grupos son por **MES**—, y TC-1218 **(D1)** pasa **también contra la base**. Lo que
+faltaba es que el cambio de día **se vea**: `#ig-imgv-dia`, con `_igVisorDiaSync` de dueño único,
+desde las dos puertas, y soltándose al cerrar. ⚠️ **Riesgo declarado (L43-e): la galería YA mezcla
+pacientes** y la navegación ya cruza entre ellos; este lote no lo introdujo ni lo cambió.
+
+**El diff** son **240 líneas agregadas y 6 quitadas**, de las que **68 son código de verdad**, 156
+comentario y 16 en blanco — las 240 cierran exacto, con el filtro llevando el estado del comentario
+de bloque del archivo. **Nueve de los diez patrones en cero**; **un solo id nuevo**
+(`ig-imgv-dia`), verificado contra los 41 barridos destructivos; cero campos guardados y las **457**
+columnas quietas. **Semgrep 126 WARNING / 0 ERROR**, sin huérfanos nuevos, 17 bloques de JS inline
+parseando y celular **38 ALTA**: las cuatro, la línea base exacta. **Y cero cortes clínicos, cero
+umbrales y cero valores en milímetros nuevos.**
+
+**La cobertura** son **TC-1214 a TC-1218**; cuatro caen contra `7f78bbd` por condición medida y
+**TC-1214 cae contra `ad73473`** —declarado: contra la base no cae porque ahí el camino real ya
+rearmaba—. **El barrido: 20/20 muertas**, cinco de ellas aplicando el arreglo **de más**. ⚠️ **Tres
+sobrevivieron en la primera pasada**: dos eran huecos reales —el tope de alto maximizado y la fecha
+pegada al cerrar, los dos cerrados con condiciones nuevas— y la tercera era la línea de más que se
+retiró. **La suite: 1193/1220** sobre el árbol ya sellado, con el md5 idéntico lote por lote. Los 27 rojos son los 17 del pendrive —sin montar—, los nueve conocidos y **TC-1189**, que pasa aislado y cuyo lote volvió a dar **20/20** (total real **1194**, **L43-g**). El lote 25 se cortó en su cierre y se re-corrió: **20/20**.
+
+Mapa: `docs/mapa/l43-chico-dias-sello.md` · fichas: `docs/mapa/tests-fichas-1214.md` · pendientes:
+**L43-b** a **L43-f** y **L42-a**, que sigue abierto.
+
+---
+
 ## Lote 42 · PARTE B — el abanico de los loops 2D del GE Vivid iq (2026-12-15)
 
 **Sello** `v20261215-1304` · **md5** `722d7336` · **208.163** líneas · línea base `db407ab`

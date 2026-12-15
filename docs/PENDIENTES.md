@@ -1,6 +1,104 @@
 # EcoSmart — pendientes vivos
 <!-- L1:INDICE -->
 
+## Lote 43 (2026-12-15) — el visor CHICO de un cineloop, la etiqueta del abanico en el disco, el guardia de versión y el aviso de cambio de día
+
+Línea base: `7f78bbd`, el cierre de la **PARTE B del lote 42**. Sello `v20261215-1920`.
+**Sin push: lo corre Maicol.** El mapa de la tanda es `docs/mapa/l43-chico-dias-sello.md`.
+
+### La causa real de lo que el médico reportó, medida antes de tocar nada
+
+- **El abanico SÍ se aplicaba en el árbol publicado.** `curl` del sitio da **14.961.097 bytes**,
+  md5 `722d7336` y sello `v20261215-1304`, idéntico a `7f78bbd`; y el camino real en Chrome contra
+  **el sitio** rearma el abanico en **651x552** con su etiqueta. El síntoma se reproduce palabra
+  por palabra contra **`ad73473`** (lote 41): «Vista sin forma de abanico», `geAba:null`, lienzo
+  **548x123**. O sea que **la pestaña del médico estaba corriendo el lote 41** — su pie decía
+  `v20261214-2257`, que es el sello de ese árbol. No hay service worker ni appcache (**cero**
+  apariciones); GitHub Pages sirve con `max-age=600` y ETag.
+- **Pero buscando eso apareció un defecto de verdad, en el camino de APERTURA**, que es el que el
+  médico sospechaba: `_cineRegistro` no guardaba la geometría, así que un abanico **guardado y
+  reabierto** volvía sin una sola advertencia. Arreglado en este lote (§ 2 del mapa).
+
+### Lo que sigue abierto de antes, y este lote NO tocó
+
+- **L42-a — «Exportar las elegidas» no incluye las imágenes sin estudio.** Maicol lo pasó a un
+  próximo lote al cerrar el lote 42; **este no era ese lote** —su pedido son los tres puntos A, B
+  y C— así que sigue **abierto y sin empezar**, con su entrada completa más abajo en este mismo
+  archivo. Lo medido entonces no cambió: el sobre `_ecosmart_backup` está indexado **por uuid de
+  estudio** y una imagen sin estudio no tiene uno, así que lo primero es decidir **bajo qué clave**
+  viajarían.
+- **L42-d** (la convexa en rectángulo), **L42-e** (el dato `CF` del color sin leer), **L42-f** (el
+  fondo del sector 2,0 px corto) y **L42-g / L40-b** (el resto del grupo privado y el
+  `TraceMovie`): los cinco siguen como quedaron, y este lote no los movió.
+
+### Lo declarado y no arreglado
+
+- **L43-b · un cineloop guardado ANTES de este lote vuelve sin etiqueta, y no hay migración
+  posible.** El registro viejo no tiene de dónde sacarla: el DICOM original ya no está en disco.
+  Lo que sí se garantiza es que **no se le inventa** una —controles (D) de TC-1215—. Para que un
+  estudio viejo recupere la advertencia hay que volver a importar el archivo.
+- **L43-c · el nivel chico es SÓLO para el cineloop tocado en la galería.** `_cineChicoPide()`
+  pide `_cineNav.tipo === 'galeria'`, así que un cineloop abierto desde la biblioteca de un
+  estudio, desde la vista previa o desde el pendrive sigue abriendo como siempre. **Es una
+  decisión y no un olvido**: el «📏 Medir» de una imagen sin estudio abre con
+  `{tipo:'guardados', sinEstudio:true}` y ese gesto tiene que abrir **grande**. Si el médico
+  quiere el chico también en esas puertas, es otra tanda.
+- **L43-d · el aviso de cambio de día no sale en el visor de CINELOOP.** `#ig-imgv-dia` vive en
+  `#ig-imgv-ov`, así que cruzando a un cineloop con los triángulos el cambio de día no se anuncia
+  —la fecha sí sigue en la franja del visor de imágenes—.
+- **L43-e · RIESGO QUE EL MÉDICO PIDIÓ QUE SE LE DIJERA: la galería YA mezcla pacientes.** Agrupa
+  por **mes** (`igMesLbl`), no por paciente, y la navegación con triángulos —la de **antes** de
+  este lote— ya cruza de un estudio al siguiente, o sea de un paciente a otro. Medido: la caminata
+  completa da `00d115:0, 00d115:1, 00d114:0, 00d114:1, B:a:0, B:a:1, B:b:0, B:b:1, 00d011:0,
+  00d011:1` y se apaga sola al final. **Este lote no lo introdujo y no lo cambió**: lo único que
+  agrega es que el salto de día se vea. Qué hacer con eso —separar por paciente, avisar el cambio
+  de estudio, o dejarlo— lo decide Maicol.
+- **L43-g · `TC-1189` es un rojo INTERMITENTE DE LOTE, y es nuevo en esta lista.** Pasa **aislado**
+  (1/1) y su lote entero volvió a correr **20/20**, pero en la pasada completa cayó por **(D2)** con
+  el texto de la llegada en vez del de los dos destinos —«Llegaron 3 imágenes del equipo Vinno a las
+  20:01»—, o sea que leyó el cartel **antes** de que lo repintara el reparto. **Este lote no tocó
+  nada de CeiboLink**, así que no es una regresión suya; lo que falta es una espera por el texto
+  —o por una marca del reparto— en vez de por tiempo. Se suma a los tres intermitentes ya
+  declarados (`TC-1013`, `TC-1023`, `TC-1028`).
+- **L43-f · (C) NO SE REPRODUJO.** «Se traba en la última imagen de un día» no se pudo reproducir
+  en cuatro escenarios ni en ninguno de los dos árboles: la regla actual **ya cruza** de día, de
+  estudio, de envío «Sin estudio» y de mes. TC-1218 **(D1)** pasa **también contra la base**, que
+  es la prueba. Si el médico lo vuelve a ver, hace falta el caso concreto —qué día, qué estudio y
+  si el mes estaba cerrado—.
+
+### Mis propios errores de método en esta tanda
+
+- **Acentos graves dentro de MIS comentarios, por séptima vez en esta casa.** Cerraron el template
+  literal dos veces —una en `scripts/_probe_l43c.mjs`, con un `SyntaxError` apuntando 68 líneas
+  antes del culpable, y otra en el cuerpo de TC-1217—. Lo cazó `scripts/_guardia_backticks.py`,
+  que **ya estaba escrito y a mano**. ⚠️ Y ese guardia **sólo revisa los cuerpos de `caso(` en
+  `test_clinico.mjs`**: en una sonda no mira nada, así que ahí lo único que lo caza es
+  `node --check`.
+- **Dos condiciones escritas con umbrales ABSOLUTOS en píxeles** —«la imagen mide más de 300 px» y
+  «el modal maximizado pasa de 900»— salían rojas en la ventana del banco, que es más baja y más
+  angosta que la del médico. Las dos se rehicieron como **proporciones** contra un patrón medido
+  en la misma ventana. Y la tercera, **(C5b)**, estaba directamente mal planteada: afirmaba que
+  maximizar hace **crecer** la imagen, y medido es al revés en el banco —el tope del chico es 70vh
+  = 328 px y el del maximizado 66vh = 309, porque la media de 1100 px ni siquiera aplica—. Hoy
+  compara **qué variable gobierna**, que es lo que la regla de la hoja decide.
+- **TC-1216 caía contra la base POR SU GUARDA**, que es justo lo que esta casa prohíbe. Se rehizo:
+  la guarda pide sólo `ecoVersionMasNueva`, que existe en los dos árboles, y la presencia del
+  rechequeo pasó a ser la condición medida (A0).
+- **Un `_vReencajar()` escrito de más.** Lo puse al cambiar de nivel y **no hubo forma de matar la
+  mutación que lo quitaba**: está medido que no hacía nada —el envoltorio se encaja con fórmulas y
+  la capa de marcas la repinta `medToggle`—. Se **retiró**, con su lápida y con TC-1217 (C3c)
+  midiendo la capa. Una línea que ninguna prueba puede hacer fallar y que provadamente no cambia
+  nada es peso muerto.
+
+### Lo que este lote NO tocó
+
+- **Cero cambios clínicos y ningún valor en milímetros nuevo**, que es la orden: cero cortes, cero
+  umbrales, cero fórmulas de severidad y cero bandas. **Y sigue sin prometerse escala en el
+  abanico**: `d.regiones` queda vacío en los dos caminos, así que el visor pide calibrar a mano.
+- **Las muestras del ecógrafo se leyeron y no se escribieron**: no se copió ninguna al repo.
+- **No se tocaron `docs/3d` ni `scripts/_lotes_l34.sh`.**
+
+
 ## Lote 42 · PARTE B (2026-12-15) — el abanico de los loops 2D del GE Vivid iq
 
 Línea base: la Parte A de este mismo lote. **PUSHEADO por Maicol el mismo 2026-12-15**
