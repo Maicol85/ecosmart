@@ -2769,8 +2769,9 @@ sale publicado.
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 44: `695b9c3`**, el cierre del **lote 43**
 —sello `v20261215-1920`, md5 `5b872dce`, **208.397** líneas—. **Es `origin/main`**, medido al
 cerrar con `git fetch`: `git rev-parse origin/main` da **`695b9c3`** y
-`git rev-list --count origin/main..main` da **SIETE**: los cinco commits de las cinco partes, más
-el del símbolo del rojo con los once casos que la batería destapó y el de cierre. Todos **sin
+`git rev-list --count origin/main..main` da **NUEVE**: los cinco commits de las cinco partes, el
+del símbolo del rojo con los once casos que la batería destapó, el de cierre y los dos que ponen al
+día esta misma cuenta —que, como en el lote 14, **entran en su propia cuenta**—. Todos **sin
 pushear**. O sea que **el lote 43 ya está publicado**, y lo
 que la página sirve hoy tiene el pie en `v20261215-1920`.
 ⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, QUE SÓLO SE MUEVE AL HACER `fetch` O `push`**:
