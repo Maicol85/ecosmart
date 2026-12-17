@@ -2769,8 +2769,9 @@ sale publicado.
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 44: `695b9c3`**, el cierre del **lote 43**
 —sello `v20261215-1920`, md5 `5b872dce`, **208.397** líneas—. **Es `origin/main`**, medido al
 cerrar con `git fetch`: `git rev-parse origin/main` da **`695b9c3`** y
-`git rev-list --count origin/main..main` da **CINCO**, que son exactamente los cinco commits de
-este lote —uno por parte—, todos **sin pushear**. O sea que **el lote 43 ya está publicado**, y lo
+`git rev-list --count origin/main..main` da **SIETE**: los cinco commits de las cinco partes, más
+el del símbolo del rojo con los once casos que la batería destapó y el de cierre. Todos **sin
+pushear**. O sea que **el lote 43 ya está publicado**, y lo
 que la página sirve hoy tiene el pie en `v20261215-1920`.
 ⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, QUE SÓLO SE MUEVE AL HACER `fetch` O `push`**:
 si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
@@ -2799,8 +2800,11 @@ promete «sale en el PDF» sobre una imagen que nace fuera— y obligando a reca
 medir encima; y **ninguna señal de qué escala trae una imagen** fuera de un texto que decía «sin
 escala DICOM» en el nombre del loop.
 **Las cinco partes son independientes y cada una tiene su commit**: PARTE 1 `8dcaf27`, PARTE 2
-`b4af2b6`, PARTE 3 `64569b0`, PARTE 4 `30a9c5a` y PARTE 5 `a2840b8`. Si hay que revertir una sola,
-es un `git revert` de su commit y no de este rango.
+`b4af2b6`, PARTE 3 `64569b0`, PARTE 4 `30a9c5a` y PARTE 5 `a2840b8`; el símbolo del rojo y los once
+casos adaptados van en `019e4c2`. Si hay que revertir una sola, es un `git revert` de su commit y
+no de este rango.
+⚠️ **Y REVERTIR `019e4c2` SOLO DEJA LA ✕ DEL SEMÁFORO EN LA CELDA JUNTO AL TACHO, con TC-980 en
+rojo, y los once casos de vuelta afirmando la conducta vieja.**
 ⚠️ **Y OJO CON REVERTIR LA PARTE 4 SOLA**: la PARTE 1 (d) —el cartel «Captura guardada en la
 biblioteca»— vive **dentro** de ese commit, porque antes de él era falso. Revirtiendo la 4 vuelve
 el toast viejo, que es el que dice «sale en el PDF».
