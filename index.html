@@ -2171,6 +2171,24 @@
      EL TACHO VA EN `z-index:3`: por encima de la pastilla (2) y por encima de la barra de
      calidad (auto), que son los dos que lo tapaban. */
   .img-bib-pdf, .img-bib-del { min-height: 0; min-width: 0; position: absolute; top: 6px; }
+  /* ══ LOTE 44 · PARTE 5 — EL CÍRCULO DEL SEMÁFORO DE ESCALA ═══════════════════════
+     Abajo a la IZQUIERDA en la miniatura, que es el único rincón libre: arriba viven la pastilla
+     del PDF (izquierda) y el tacho (derecha), y abajo a la derecha, la barra de calidad.
+     ⚠️ 18 px DE CÍRCULO Y 28 DE ÁREA TÁCTIL, la misma proporción que el lote 42 dejó para los
+     triángulos del visor por decisión del médico: sobre una imagen que se mide, cada píxel de
+     botón es un píxel que no se puede marcar. La extensión crece hacia ARRIBA y a la DERECHA,
+     que es hacia adentro de la celda: la celda es `overflow:hidden` y hacia afuera se recorta.
+     ⚠️ `min-height:0` ES OBLIGATORIO: el piso táctil global de 44 px que esta hoja le pone a
+     todo `button` lo deformaría en un óvalo, que es lo que la pastilla y el tacho ya esquivan
+     por la misma vía. */
+  .esc-sem { min-height: 0; min-width: 0; position: absolute; left: 6px; bottom: 6px; z-index: 3;
+             width: 18px; height: 18px; border-radius: 50%; color: #06130c; font-size: 11px;
+             font-weight: 700; line-height: 1; cursor: pointer; padding: 0;
+             display: flex; align-items: center; justify-content: center; }
+  @media (pointer: coarse) {
+    .esc-sem::after { content: ''; position: absolute; left: -2px; right: -8px;
+                      top: -8px; bottom: -2px; }
+  }
   .img-bib-pdf { left: 6px; z-index: 2; font-size: 9px; font-weight: 700; line-height: 1.2;
                  padding: 2px 6px; border-radius: 9px; cursor: pointer; }
   .img-bib-del { right: 6px; z-index: 3; width: 22px; height: 22px; border-radius: 50%;
@@ -133818,7 +133836,9 @@ async function igImgVisorMedir() {
       return false;
     }
     if (typeof _medLoopDeDataURL !== 'function') return false;
-    const r2 = await _medLoopDeDataURL(url, nombre + ' · sin escala DICOM');
+    /* LOTE 44 · PARTE 5: el «· sin escala DICOM» salió del nombre —lo dice el círculo del
+       semáforo, al lado, y con los cuatro estados en vez de uno solo—. */
+    const r2 = await _medLoopDeDataURL(url, nombre);
     if (!r2.loop) {
       if (typeof toast === 'function') toast('❌ ' + r2.motivo);
       return false;
@@ -148196,6 +148216,14 @@ function imgRender(){
            el de imágenes. Sin el `typeof`, un bloque que deje de parsear —ya pasó dos veces en
            este archivo— se llevaría puesta la grilla ENTERA por un cartel. */
         + (typeof _imgAvisoMedir === 'function' ? _imgAvisoMedir(slot) : '')
+        /* ══ LOTE 44 · PARTE 5 — EL SEMÁFORO DE LA ESCALA, ABAJO A LA IZQUIERDA ═══════════
+           Misma guarda de bloque que el cartel de arriba y por el mismo motivo: el dueño del
+           veredicto vive en el bloque del visor y esto se dibuja desde el de imágenes.
+           El hueco donde entra lo reservan el `padding-left` de la barra de calidad y el de la
+           banda de «Sin el original» —los dos de 28 px—, así que no pisa a ninguno. */
+        + (typeof _escSemDeSlot === 'function'
+            ? _escSemHTML(_escSemDeSlot(slot), 'slot', idx) : '')
+
         /* ══ P8 · EL ESTADO DE PDF ES UNA PASTILLA LEGIBLE Y ES SU PROPIO CONTROL ═══════════
            ⚠️ ACA VIVIA EL CARTEL «Fuera del PDF» CON SU BOTON «Incluir en el PDF», Y SE RETIRA.
            No estaba desincronizado --medido: `infMinCapturas` bajaba 3->2 en el acto y el boton
@@ -148252,6 +148280,21 @@ function imgRender(){
       if (!b) return;
       ev.preventDefault(); ev.stopPropagation();
       imgTogglePdf(null, parseInt(b.getAttribute('data-img-pdf'), 10));
+    }, true);
+  }
+  /* ══ LOTE 44 · PARTE 5 — EL TOQUE DEL SEMÁFORO, DELEGADO Y EN CAPTURA ══════════════
+     Por las dos mismas razones que la pastilla del PDF, que está tres líneas arriba: `imgRender`
+     rearma la grilla entera en cada repintado, así que un oyente por celda acumularía uno por
+     pasada; y va en CAPTURA porque con el modo medición encendido `medFijaClic` corre en captura
+     sobre este mismo contenedor y corta la propagación. */
+  if (!grid._escSemDelegado) {
+    grid._escSemDelegado = true;
+    grid.addEventListener('click', ev => {
+      const b = ev.target && ev.target.closest ? ev.target.closest('[data-esc-sem]') : null;
+      if (!b) return;
+      ev.preventDefault(); ev.stopPropagation();
+      if (typeof escSemTocar === 'function')
+        escSemTocar(b.getAttribute('data-esc-sem'), parseInt(b.getAttribute('data-esc-idx'), 10));
     }, true);
   }
   if (!grid._videoDelegado) {
@@ -148484,7 +148527,15 @@ function _imgSelectorCalidad(slot, idx){
   const _stop = "event.stopPropagation()";
   let html = '<div ontouchstart="' + _stop + '" ontouchend="' + _stop + '" onclick="' + _stop +
              '" ondblclick="' + _stop + '" onmousedown="' + _stop +
-             '" style="position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,0.55);padding:4px 6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">';
+             /* ══ LOTE 44 · PARTE 5 — LOS 28 px DE LA IZQUIERDA SON PARA EL SEMÁFORO ══════
+                La esquina inferior izquierda de la celda NO estaba libre: esta barra es
+                `left:0;right:0;bottom:0`, o sea ocupa el ancho entero de abajo, y medido, el
+                círculo le tapaba 72 px² del primer rótulo de calidad. Metido ADENTRO del flex
+                tampoco servía: hacía envolver los rótulos y la barra se comía 73 px de la
+                imagen. Con el hueco reservado acá, el círculo entra sin tocar a nadie y los
+                rótulos siguen en una línea. */
+             '" style="position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,0.55);padding:4px 6px 4px 28px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">';
+
   Object.keys(IMG_CAL).forEach(k => {
     const c = IMG_CAL[k];
     // Sin original sólo se puede bajar; con original, todo disponible.
@@ -151818,6 +151869,15 @@ function _vPanelHTML(p, esB) {
            partida sigue saliendo de `esB` para que el panel nazca con algo escrito. */
         '<b id="' + p + 'cine-rot" style="font-size:11px;color:var(--text2);">Vista ' + (esB ? 'B' : 'A') + '</b>' +
         '<span id="' + p + 'cine-cual" style="font-size:10.5px;color:var(--text2);"></span>' +
+        /* ══ LOTE 44 · PARTE 5 — LA RANURA DEL SEMÁFORO, AL LADO DEL NOMBRE ═════════════
+           ⚠️ ES UN NODO APARTE Y NO VA DENTRO DE `cine-cual`, a propósito: ese nodo se escribe
+           con `textContent` justamente para que el nombre del archivo no pueda inyectar
+           marcado, y meterle un botón obligaría a pasarlo a `innerHTML`. Acá lo único que
+           entra son literales de este archivo —el símbolo, el color y el rótulo—.
+           ⚠️ Y LLEVA PREFIJO DE VISTA, no va en `_CINE_COMPARTIDOS`: cada vista tiene su propia
+           imagen abierta, así que tiene su propio veredicto. */
+        '<span id="' + p + 'cine-escsem" style="position:relative;display:inline-flex;' +
+          'width:18px;height:18px;vertical-align:middle;margin-left:6px;"></span>' +
         /* ══ P13 (1b) — «✕ Cerrar vista» VUELVE AL ENCABEZADO, Y AHORA SI CORRESPONDE ════════
            La orden es «un solo Cerrar vista por vista, siempre en el mismo lugar, en Normal y en
            Pantalla completa». En la barra no podia cumplirse: desde P11 la barra se MUDA a la
@@ -152945,6 +153005,10 @@ function _medCalAvisoSync() {
   const txt = F ? (F.corto || '') : '';
   el.textContent = txt ? '⚠️ ' + txt : '';
   el.style.display = txt ? '' : 'none';
+  /* LOTE 44 · PARTE 5: el semáforo cuelga de acá porque esta función es la que ya corre cada
+     vez que cambia lo que el visor sabe de la escala —al calibrar, al recalibrar y al cambiar de
+     herramienta—. Un disparador propio sería un segundo lugar que acordarse de llamar. */
+  try { if (typeof _escSemVisorSync === 'function') _escSemVisorSync(); } catch (e) {}
 }
 window._medCalAvisoSync = _medCalAvisoSync;
 
@@ -157139,6 +157203,8 @@ function _cineCargarLoop() {
   if (cual) cual.textContent =
     (D.loops.length > 1 ? 'Cineloop ' + (D.i + 1) + ' de ' + D.loops.length + '  ·  ' : '') + L.nombre +
     (etiq ? '  ·  ⚠ ' + etiq : '');
+  /* LOTE 44 · PARTE 5: el semáforo de la escala, en su ranura propia al lado del nombre. */
+  try { if (typeof _escSemVisorSync === 'function') _escSemVisorSync(V); } catch (e) {}
   const ay = q('cine-ayuda');
   if (ay) ay.textContent =
     L.cuadros + ' cuadros — navegá y capturá el cuadro que querés incluir en el informe. ' +
@@ -168019,13 +168085,212 @@ function _imgAvisoMedir(slot) {
      que hay que decir no es DÓNDE ir sino QUÉ se perdió: la escala del archivo. Mandar a la tira
      seguiría siendo un cartel que promete algo que esa tarjeta ya no tiene. */
   return '<span data-img-aviso-medir="1" style="position:absolute;left:0;right:0;bottom:0;' +
-         'background:rgba(0,0,0,0.62);color:#fff;font-size:9.5px;line-height:1.25;padding:3px 5px;' +
+         /* LOTE 44 · PARTE 5: los 28 px de la izquierda son para el círculo del semáforo, igual
+            que en la barra de calidad. */
+         'background:rgba(0,0,0,0.62);color:#fff;font-size:9.5px;line-height:1.25;padding:3px 5px 3px 28px;' +
          'text-align:center;pointer-events:none;">📏 Sin el original: se mide calibrando a mano</span>';
 }
 
 function _medFijaDe(slot) {
   return (slot && slot._dcmId && _medFijas[slot._dcmId]) || null;
 }
+
+/* ══ LOTE 44 · PARTE 5 — EL SEMÁFORO DE LA ESCALA: QUÉ TRAE EL ARCHIVO ═══════════════
+   UN solo dueño del veredicto, para las dos superficies que lo muestran —la miniatura de la
+   biblioteca y el visor—: con el criterio escrito dos veces, el día que cambie un predicado una
+   de las dos queda diciendo otra cosa sobre el mismo archivo.
+
+   LO QUE SE PUEDE AFIRMAR CON CERTEZA, y es lo único que este semáforo dice:
+     · `_dcmImgRegionMedible` — el archivo declara una zona con los DOS ejes en centímetros;
+     · `_dcmImgRegionTiempo`  — el archivo declara una zona con el eje X en segundos;
+     · `_medCalib`            — el médico fijó la escala a mano en esta sesión;
+     · `_medEscHered`         — es una captura y trae la escala de su origen (lote 44, parte 4).
+   Nada más. No se adivina resolución, ni equipo, ni si la imagen «parece» de un ecógrafo.
+
+   ⚠️ EL ROJO NO DICE «sólo sirve para mirar», Y ES A PROPÓSITO. Desde la decisión de Maicol
+   del 2026-09-22 una imagen sin escala SÍ se mide en esta aplicación, calibrando a mano contra
+   la regla de profundidad que el equipo quema en los píxeles: decir que sólo sirve para mirar
+   sería falso de la propia app y mandaría al médico a buscar otro archivo que no necesita.
+   Lo que el rojo dice es lo cierto: no trae escala, y para medir hay que calibrar.
+
+   ⚠️ Y NO HAY ESTADO «no se pudo determinar» EN LA MINIATURA, medido y no supuesto: las tres
+   situaciones posibles son decidibles —sin `_dcmId` es una imagen sin escala; con `_dcmId` y su
+   original en la sesión se leen sus regiones; y con `_dcmId` SIN original la escala del archivo
+   no se puede usar, que también es una respuesta—. El gris queda implementado para el día que
+   aparezca un caso que de verdad no se pueda decidir, y no se pinta hoy. */
+const _ESC_SEM = {
+  verde:    { col:'var(--green)',  sim:'✓', tit:'Esta imagen trae su escala' },
+  /* ⚠️ `--yellow` Y NO `--amber`: `--amber` NO EXISTE en la raíz de esta aplicación —sólo
+     dentro de `#sp-root` y de un scope de la landing—, y una `var()` que no resuelve en un
+     atributo de color cae en el valor heredado sin avisar. Es la trampa que POP-B pagó. */
+  amarillo: { col:'var(--yellow)', sim:'!',      tit:'Trae sólo una parte de la escala' },
+  rojo:     { col:'var(--red)',    sim:'✕', tit:'Esta imagen no trae escala' },
+  gris:     { col:'var(--text2)',  sim:'?',      tit:'No se pudo determinar la escala' }
+};
+
+/* Recibe lo que se SABE y devuelve el veredicto. No toca el DOM ni lee estado global: así se
+   puede medir con valores puestos a mano, que es como lo fija su caso. */
+function _escSemDe(info) {
+  const i = info || {};
+  if (i.indeterminado) {
+    return { color:'gris', corto:'No se pudo determinar qué escala trae esta imagen.',
+             detalle:'La aplicación no pudo leer las zonas de escala de este archivo.' };
+  }
+  if (i.sinOriginal) {
+    return { color:'rojo',
+             corto:'La escala de este archivo no se puede usar acá: para medir, calibrá a mano.',
+             detalle:'La imagen salió de un DICOM, pero la copia del archivo original no está en ' +
+                     'esta sesión, así que las zonas de escala que declaraba no se pueden leer. ' +
+                     'Pasa cuando el estudio se reabre con «Guardar imágenes con los estudios» ' +
+                     'apagado. Se mide igual, calibrando a mano con «Recalibrar».' };
+  }
+  const dist = (i.distancia | 0), tmp = (i.tiempo | 0);
+  if (dist > 0 && tmp > 0) {
+    return { color:'verde',
+             corto:'Trae la escala de distancia y la del tiempo: se mide sin calibrar nada.',
+             detalle:'El archivo declara ' + dist + ' zona(s) con los dos ejes en centímetros y ' +
+                     tmp + ' con el eje horizontal en segundos. La aplicación las usa tal como ' +
+                     'vienen: no hace falta marcar ninguna referencia.' };
+  }
+  if (dist > 0) {
+    return { color:'amarillo',
+             corto:'Trae la escala de distancia, pero no la del tiempo.',
+             detalle:'El archivo declara ' + dist + ' zona(s) con los dos ejes en centímetros y ' +
+                     'ninguna con el eje horizontal en segundos. Se miden diámetros, áreas y ' +
+                     'volúmenes; el THP, el TDE y el VTI necesitan el eje del tiempo, que esa ' +
+                     'escala no se puede calibrar a mano.' };
+  }
+  if (tmp > 0) {
+    return { color:'amarillo',
+             corto:'Trae el eje del tiempo, pero no la escala de distancia.',
+             detalle:'El archivo declara ' + tmp + ' zona(s) con el eje horizontal en segundos y ' +
+                     'ninguna con los dos ejes en centímetros. Para medir en milímetros hay que ' +
+                     'calibrar a mano con «Recalibrar».' };
+  }
+  if (i.heredada) {
+    return { color:'amarillo',
+             corto:'La escala viene de la imagen de la que salió esta captura.',
+             detalle:'Esta captura no declara escala propia: la toma de la imagen con la que se ' +
+                     'midió, que es el mismo cuadro y los mismos píxeles. Vale mientras la ' +
+                     'captura no se achique, y no sobrevive a reabrir el estudio.' };
+  }
+  if (i.calibManual) {
+    return { color:'amarillo',
+             corto:'La escala la fijaste a mano: vale para esta imagen y esta sesión.',
+             detalle:'El archivo no declara ninguna zona de escala. Lo que se usa son los dos ' +
+                     'puntos que marcaste sobre una referencia conocida de la imagen. No se ' +
+                     'guarda con el estudio: al reabrirlo hay que volver a calibrar.' };
+  }
+  return { color:'rojo',
+           corto:'No trae ninguna escala: para medir, calibrá a mano con «Recalibrar».',
+           detalle:'El archivo no declara zonas de escala —es lo normal en un JPG, un PNG o un ' +
+                   'BMP exportado por el ecógrafo—. Se mide igual: se marcan dos puntos de una ' +
+                   'distancia conocida, como la regla de profundidad que el equipo imprime en la ' +
+                   'imagen, y se escribe cuántos milímetros hay entre ellos.' };
+}
+window._escSemDe = _escSemDe;
+
+/* El veredicto de un SLOT de la biblioteca. */
+function _escSemDeSlot(slot) {
+  if (!slot || !slot.dataURL || slot.videoId) return null;
+  const fija = _medFijaDe(slot);
+  if (!fija) {
+    if (slot._dcmId) return _escSemDe({ sinOriginal:true });
+    return _escSemDe({ heredada: !!slot._medEscHered });
+  }
+  const regs = (fija.d && fija.d.regiones) || [];
+  return _escSemDe({ distancia: regs.filter(_dcmImgRegionMedible).length,
+                     tiempo:    regs.filter(_dcmImgRegionTiempo).length });
+}
+window._escSemDeSlot = _escSemDeSlot;
+
+/* El del loop que el visor tiene abierto. Acá SÍ entran la calibración manual y la herencia:
+   las dos son estado de la imagen activa, no del slot. */
+function _escSemDelVisor() {
+  try {
+    const D = _cineDatos; if (!D || !D.loops || !D.loops[D.i]) return null;
+    const L = D.loops[D.i];
+    const regs = (L.d && L.d.regiones) || [];
+    const dist = regs.filter(_dcmImgRegionMedible).length;
+    const tmp  = regs.filter(_dcmImgRegionTiempo).length;
+    let cal = false;
+    try { cal = !!(_medCalib && _medCalib.mmPorPx > 0 && !_medCalib.heredada); } catch (e) {}
+    let her = !!L.escHered;
+    try { if (_medCalib && _medCalib.heredada) her = true; } catch (e) {}
+    return _escSemDe({ distancia: dist, tiempo: tmp, calibManual: cal, heredada: her });
+  } catch (e) { return null; }
+}
+window._escSemDelVisor = _escSemDelVisor;
+
+/* El círculo, en marcado. Un solo armador para las dos superficies.
+   ⚠️ EL SÍMBOLO VA ADENTRO y no es un adorno: es lo que deja leer el estado a quien no
+   distingue los colores, que es el pedido literal.
+   ⚠️ Y LLEVA 28 px DE ÁREA TÁCTIL CON 18 DE CÍRCULO, que es la proporción que el lote 42 dejó
+   para los triángulos del visor por decisión del médico: sobre una imagen que se está midiendo,
+   cada píxel de botón es un píxel que no se puede marcar. */
+function _escSemHTML(v, origen, idx, extra) {
+  if (!v) return '';
+  const d = _ESC_SEM[v.color] || _ESC_SEM.gris;
+  /* ⚠️ NI EL SÍMBOLO NI EL RÓTULO SALEN DE UN DATO DEL ESTUDIO: los dos son literales de este
+     archivo, así que no hay nada del paciente que interpolar en un atributo. */
+  return '<button type="button" class="esc-sem" data-esc-sem="' + (origen === 'visor' ? 'visor' : 'slot') +
+         '" data-esc-idx="' + (idx | 0) + '"' +
+         ' title="' + escHtml(d.tit) + '" aria-label="' + escHtml(d.tit) + '"' +
+         ' style="' + (extra || '') + 'border:1.5px solid #0008;background:' + d.col + ';">' +
+         escHtml(d.sim) + '</button>';
+}
+window._escSemHTML = _escSemHTML;
+
+/* El cartel: UNA línea, y el detalle técnico detrás del ⓘ del propio cartel.
+   ⚠️ SE ARMA CON `preguntaProp` Y `avisoProp`, los dos carteles propios que ya existen, y no
+   con un diálogo nuevo: dos cuadros más en esta app son dos cuadros más que mantener. */
+async function escSemTocar(origen, idx) {
+  /* ⚠️ EL VEREDICTO SE VUELVE A CALCULAR ACÁ y no se guarda entre el pintado y el toque: el
+     original de un DICOM puede haber llegado en el medio —`medFijasRestaurar` repuebla y
+     repinta— y un veredicto guardado diría lo de antes. */
+  let v = null;
+  try {
+    v = (origen === 'visor') ? _escSemDelVisor()
+      : _escSemDeSlot(imgSlots[idx | 0]);
+  } catch (e) { v = null; }
+  if (!v) return;
+  const d = _ESC_SEM[v.color] || _ESC_SEM.gris;
+  try {
+    const ver = await preguntaProp(d.tit, [v.corto], 'ⓘ Detalle técnico', 'btn-ghost');
+    if (ver) await avisoProp('Detalle técnico', v.detalle);
+  } catch (e) {}
+}
+window.escSemTocar = escSemTocar;
+
+/* Pinta el círculo del visor en su ranura. Lo llaman `_cineCargarLoop` —al abrir una imagen— y
+   `_medCalAvisoSync`, que es el dueño del aviso de calibración y corre en cada repintado de la
+   medición: así el círculo se pone al día cuando el médico termina de calibrar a mano, sin un
+   segundo disparador que pueda quedarse viejo.
+   ⚠️ RECIBE LA VISTA Y NO LA ADIVINA: con dos vistas abiertas cada una tiene su imagen y su
+   calibración, así que el círculo de una no puede salir del estado de la otra. */
+function _escSemVisorSync(V) {
+  /* ⚠️ CON UNA VISTA DADA SE CORRE DENTRO DE ELLA, y hace falta: `_medEl`, `_cineDatos` y
+     `_medCalib` son accesores sobre `_V`, así que sin esto el círculo de la vista que se acaba
+     de cargar se pintaría con el estado de la que estaba activa. Sin vista —el caso de
+     `_medCalAvisoSync`— corre sobre la activa, que es la que acaba de cambiar. */
+  if (V && typeof _vCon === 'function') { try { return _vCon(V, () => _escSemVisorSync()); } catch (e) { return; } }
+  try {
+    const el = (typeof _medEl === 'function') ? _medEl('cine-escsem') : null;
+    if (!el) return;
+    const v = _escSemDelVisor();
+    el.innerHTML = v ? _escSemHTML(v, 'visor', 0, 'position:absolute;left:0;bottom:0;') : '';
+    if (!el._escDelegado) {
+      el._escDelegado = true;
+      el.addEventListener('click', ev => {
+        const b = ev.target && ev.target.closest ? ev.target.closest('[data-esc-sem]') : null;
+        if (!b) return;
+        ev.preventDefault(); ev.stopPropagation();
+        escSemTocar('visor', 0);
+      }, true);
+    }
+  } catch (e) {}
+}
+window._escSemVisorSync = _escSemVisorSync;
 
 /* Repuebla `_medFijas` desde `ceibomed_cine` para un estudio. Es la contraparte de
    `videoRestaurar`: `_medFijas` es memoria de la SESIÓN, así que sin esto un estudio reabierto
@@ -168305,7 +168570,8 @@ async function _medLoopDeDataURL(url, nombre) {
     im.src = url;
   });
   if (!dim.w || !dim.h) return { loop: null, motivo: 'Este navegador no pudo abrir la imagen' };
-  return { loop: { nombre: String(nombre || 'Imagen sin escala DICOM'), cuadros: 1,
+  /* LOTE 44 · PARTE 5: el nombre por omisión ya no afirma la escala —eso lo dice el círculo—. */
+  return { loop: { nombre: String(nombre || 'Imagen'), cuadros: 1,
                    d: { frags: [bytes], cols: dim.w, filas: dim.h, msCuadro: 0,
                         fabricante: '', modelo: '', regiones: [] } }, motivo: '' };
 }
@@ -168315,7 +168581,7 @@ async function medImagenAbrir(idx) {
   const slot = imgSlots[idx];
   if (!slot || !slot.dataURL || slot.videoId) return false;
   const url = (typeof slot._orig === 'string' && _imgSrcOK(slot._orig)) ? slot._orig : slot.dataURL;
-  const _r = await _medLoopDeDataURL(url, 'Imagen del estudio · sin escala DICOM');
+  const _r = await _medLoopDeDataURL(url, 'Imagen del estudio');
   if (!_r.loop) { toast('❌ ' + _r.motivo); return false; }
   /* ══ LOTE 44 · PARTE 4 · PUNTO 5 — LA ESCALA HEREDADA VIAJA PEGADA AL LOOP ═════════════
      ⚠️ Y NO POR `_cineNav.i`, que sería lo obvio: `_medCalib` es estado POR VISTA y `_cineNav`
@@ -198029,8 +198295,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261217-1514';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797531266497;                 /* eco-build-ms */
+const ECO_BUILD    = '20261217-1537';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797532623297;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -198165,7 +198431,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261217-1514</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261217-1537</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

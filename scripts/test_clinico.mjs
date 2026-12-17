@@ -188096,6 +188096,167 @@ caso('TC-1223', 'Lote 44 (PARTE 4, puntos 5 y 6): una captura hereda la escala d
   })();
 `);
 
+/* ══ LOTE 44 · PARTE 5 — EL SEMÁFORO DE LA ESCALA ════════════════════════════════════════════
+   Lo que fija: los cuatro estados con su color y su símbolo, que el círculo esté en la esquina
+   inferior izquierda de la miniatura SIN pisar ningún otro control de la celda, que el toque
+   abra un cartel de UNA línea con el detalle detrás del ⓘ, y que el visor diga lo mismo que la
+   miniatura sobre el mismo archivo.
+   ⚠️ EL ROJO NO DICE «sólo sirve para mirar»: en esta aplicación una imagen sin escala SÍ se
+   mide calibrando a mano, así que esa frase sería falsa de la propia app. El caso lo afirma. */
+caso('TC-1224', 'Lote 44 (PARTE 5): el semaforo de la escala -- verde con distancia y tiempo, amarillo con una sola o calibrada a mano, rojo sin ninguna -- con su simbolo para quien no distingue colores, en la esquina de la miniatura sin pisar nada, y el detalle tecnico detras del circulo-i del cartel', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tsO = window.toast; const avO = window.avisoProp; const pgO = window.preguntaProp;
+    const togPrev = localStorage.getItem('cfg-guardar-imagenes');
+    const carteles = [];
+    try {
+      if (typeof imgCompressLoad !== 'function' || typeof _medFijaRegistrar !== 'function' ||
+          typeof medImagenAbrir !== 'function' || typeof imgRender !== 'function') {
+        return { extra: [['DENOMINADOR: el importador, el registro de fijas y la grilla existen', false,
+          'comp=' + (typeof imgCompressLoad) + ' reg=' + (typeof _medFijaRegistrar) +
+          ' abrir=' + (typeof medImagenAbrir) + ' render=' + (typeof imgRender)]] };
+      }
+      window.toast = () => {};
+      window.preguntaProp = async (t, p) => { carteles.push({ tit:t, parr:(p||[]).join(' ') }); return true; };
+      window.avisoProp = async (t, x) => { carteles.push({ tit:t, txt:String(x||'') }); return true; };
+      localStorage.setItem('cfg-guardar-imagenes','0');
+      __t.limpiar(); imgVaciar();
+
+      const jpgURL = t => { const c = document.createElement('canvas'); c.width=600; c.height=400;
+        const g=c.getContext('2d'); g.fillStyle='#123'; g.fillRect(0,0,600,400);
+        g.fillStyle='#fff'; g.font='26px sans-serif'; g.fillText(String(t),20,60);
+        return c.toDataURL('image/jpeg',0.9); };
+      const byDe = u => { const i=u.indexOf(','); const b=atob(u.slice(i+1));
+        const a=new Uint8Array(b.length); for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k); return a; };
+
+      /* (A) el dueño del veredicto, con la entrada puesta a mano: no toca el DOM */
+      if (typeof _escSemDe === 'function') {
+        const V = i => _escSemDe(i).color;
+        ex.push(['(A1) los cuatro estados salen del criterio y no de un menu',
+                 V({distancia:1,tiempo:1}) === 'verde' && V({distancia:2,tiempo:0}) === 'amarillo' &&
+                 V({distancia:0,tiempo:3}) === 'amarillo' && V({distancia:0,tiempo:0}) === 'rojo' &&
+                 V({calibManual:true}) === 'amarillo' && V({heredada:true}) === 'amarillo' &&
+                 V({sinOriginal:true}) === 'rojo' && V({indeterminado:true}) === 'gris',
+                 'dist+tmp=' + V({distancia:1,tiempo:1}) + ' soloDist=' + V({distancia:2,tiempo:0}) +
+                 ' soloTmp=' + V({distancia:0,tiempo:3}) + ' nada=' + V({distancia:0,tiempo:0}) +
+                 ' manual=' + V({calibManual:true}) + ' hered=' + V({heredada:true}) +
+                 ' sinOrig=' + V({sinOriginal:true}) + ' indet=' + V({indeterminado:true})]);
+        const rj = _escSemDe({distancia:0,tiempo:0});
+        ex.push(['(A2) el rojo NO dice «solo sirve para mirar» -- en esta app se mide calibrando',
+                 rj.corto.indexOf('mirar') < 0 && /calibr/i.test(rj.corto), 'rojo=' + rj.corto]);
+      }
+
+      /* (B) cuatro slots con cuatro situaciones distintas */
+      for (let k=0;k<4;k++) await imgCompressLoad(new Blob([byDe(jpgURL('F'+k))],{type:'image/jpeg'}), k, 'estudio');
+      const by = byDe(jpgURL('X'));
+      const rDist = { tipo:1, x0:10,y0:10,x1:590,y1:390, ux:3, uy:3, dx:0.05, dy:0.05, rx0:10, ry0:10, rvx:0, rvy:0 };
+      const rTmp  = { tipo:3, x0:10,y0:10,x1:590,y1:390, ux:4, uy:7, dx:0.004, dy:0.5, rx0:10, ry0:200, rvx:0, rvy:0 };
+      imgSlots[1]._dcmId = _medFijaRegistrar('dos.dcm', { frags:[by], cols:600, filas:400, regiones:[rDist, rTmp] });
+      imgSlots[2]._dcmId = _medFijaRegistrar('uno.dcm', { frags:[by], cols:600, filas:400, regiones:[rDist] });
+      imgSlots[3]._dcmId = 'no-esta-en-esta-sesion';
+      try { showTab('imagenes'); } catch (e) {}
+      imgRender(); await esp(700);
+      const celdas = Array.prototype.slice.call(document.querySelectorAll('#img-grid [data-idx]'));
+      ex.push(['DENOMINADOR: la grilla pinto las cuatro celdas', celdas.length >= 4, 'celdas=' + celdas.length]);
+      const circ = celdas.slice(0,4).map(c => c.querySelector('.esc-sem'));
+      ex.push(['(B1) cada miniatura lleva su circulo, con el color que le toca',
+               circ.every(Boolean) &&
+               getComputedStyle(circ[0]).backgroundColor === getComputedStyle(circ[3]).backgroundColor &&
+               getComputedStyle(circ[0]).backgroundColor !== getComputedStyle(circ[1]).backgroundColor &&
+               getComputedStyle(circ[1]).backgroundColor !== getComputedStyle(circ[2]).backgroundColor,
+               'colores=' + circ.map(b => b ? getComputedStyle(b).backgroundColor : 'no').join(' | ')]);
+      const sim = i2 => (circ[i2] ? circ[i2].textContent.trim() : 'sin-circulo');
+      ex.push(['(B2) y su SIMBOLO adentro, para quien no distingue colores',
+               sim(0) === '\u2715' && sim(1) === '\u2713' && sim(2) === '!' && sim(3) === '\u2715',
+               'simbolos=' + [0,1,2,3].map(sim).join(' ')]);
+      const rb = circ[0] ? circ[0].getBoundingClientRect() : { width:0, height:0, left:0, bottom:0, right:0, top:0 };
+      const rc = celdas[0].getBoundingClientRect();
+      ex.push(['(B3) en la esquina INFERIOR IZQUIERDA y de 18 px, no del piso tactil de 44',
+               Math.round(rb.width) === 18 && Math.round(rb.height) === 18 &&
+               (rb.left - rc.left) < 12 && (rc.bottom - rb.bottom) < 12,
+               Math.round(rb.width) + 'x' + Math.round(rb.height) +
+               ' izq=' + Math.round(rb.left - rc.left) + ' abajo=' + Math.round(rc.bottom - rb.bottom)]);
+      /* El solape se mide contra los controles que RECIBEN el toque. La banda de «Sin el
+         original» queda afuera a proposito: no recibe el toque y su texto esta corrido. */
+      const inter = (a, b) => { const x = Math.max(0, Math.min(a.right,b.right) - Math.max(a.left,b.left));
+        const y = Math.max(0, Math.min(a.bottom,b.bottom) - Math.max(a.top,b.top)); return Math.round(x*y); };
+      const pisa = celdas.slice(0,4).map((c,i) => { const b2 = circ[i]; if (!b2) return 'no';
+        let t = 0; c.querySelectorAll('.img-bib-pdf, .img-bib-del, label, input, select')
+          .forEach(x => { t += inter(b2.getBoundingClientRect(), x.getBoundingClientRect()); });
+        return t; });
+      ex.push(['(B4) y NO pisa ningun control de la celda', pisa.every(t => t === 0), 'pisa=' + pisa.join(',')]);
+      /* control negativo: un video NO lleva circulo -- un MP4 no se mide */
+      const slotV = imgSlots[2];
+      const guard = slotV.videoId; slotV.videoId = 'vid-ficticio';
+      imgRender(); await esp(450);
+      const celV = document.querySelectorAll('#img-grid [data-idx]')[2];
+      ex.push(['(B5) CONTROL NEGATIVO: un video no lleva circulo -- un MP4 no se mide',
+               !(celV && celV.querySelector('.esc-sem')),
+               'circuloEnVideo=' + String(!!(celV && celV.querySelector('.esc-sem')))]);
+      if (guard === undefined) delete slotV.videoId; else slotV.videoId = guard;
+      imgRender(); await esp(450);
+
+      /* (C) el toque: una linea, y el detalle detras del circulo-i */
+      const b0 = document.querySelectorAll('#img-grid [data-idx]')[0].querySelector('.esc-sem');
+      carteles.length = 0;
+      if (b0) b0.click();
+      await esp(500);
+      ex.push(['(C1) el toque abre un cartel de UNA linea',
+               carteles.length >= 1 && carteles[0].parr && carteles[0].parr.length < 120 &&
+               carteles[0].parr.split('. ').length <= 2,
+               'cartel=' + JSON.stringify(carteles[0] || null)]);
+      ex.push(['(C2) y el detalle tecnico viene detras del circulo-i, no en la misma linea',
+               carteles.length >= 2 && /etalle/.test(carteles[1].tit) && (carteles[1].txt || '').length > 120,
+               'segundo=' + JSON.stringify(carteles[1] || null)]);
+
+      /* (D) el visor dice lo mismo sobre el mismo archivo */
+      await medImagenAbrir(0); await esp(800);
+      const vJpg = (typeof _escSemDelVisor === 'function') ? (_escSemDelVisor()||{}).color : 'n/d';
+      const ranura = document.getElementById('cine-escsem');
+      /* (D5) el circulo esta dibujado APENAS se abre la imagen, con la medicion todavia
+         apagada: es el camino del cargador del loop, que es el unico que corre ahi. */
+      const _bv0 = ranura ? ranura.querySelector('.esc-sem') : null;
+      ex.push(['(D5) y esta dibujado apenas se abre, antes de encender la medicion',
+               !!_bv0 && _bv0.textContent.trim() === '\u2715',
+               'alAbrir=' + (_bv0 ? _bv0.textContent.trim() : 'no hay') + ' medOn=' +
+               String(typeof _medOn !== 'undefined' ? _medOn : 'n/d')]);
+      ex.push(['(D1) el visor pinta el circulo en su ranura propia, al lado del nombre',
+               !!(ranura && ranura.querySelector('.esc-sem')) && vJpg === 'rojo',
+               'color=' + vJpg + ' pintado=' + String(!!(ranura && ranura.querySelector('.esc-sem')))]);
+      ex.push(['(E1) y el nombre ya NO afirma la escala con un texto',
+               (document.getElementById('cine-cual') || {}).textContent.indexOf('sin escala DICOM') < 0,
+               'nombre=' + (document.getElementById('cine-cual') || {}).textContent]);
+      if (typeof medToggle === 'function') medToggle();
+      await esp(300);
+      _medCalib = { mmPorPx: 0.5, mmRef: 100 }; _medCalibrando = false;
+      if (typeof _medCalAvisoSync === 'function') _medCalAvisoSync();
+      await esp(250);
+      ex.push(['(D2) tras calibrar a mano el visor pasa a amarillo, sin tocar la miniatura',
+               (typeof _escSemDelVisor === 'function') && (_escSemDelVisor()||{}).color === 'amarillo',
+               'visor=' + ((typeof _escSemDelVisor === 'function') ? (_escSemDelVisor()||{}).color : 'n/d')]);
+      /* (D4) y el circulo DIBUJADO se pone al dia, no solo el veredicto: con el repintado
+         apagado el DOM se quedaba con el rojo de antes de calibrar. */
+      const _bv = document.querySelector('#cine-escsem .esc-sem');
+      ex.push(['(D4) y el circulo DIBUJADO tambien, no solo el veredicto',
+               !!_bv && _bv.textContent.trim() === '!',
+               'dibujado=' + (_bv ? _bv.textContent.trim() : 'no hay') ]);
+      try { if (typeof cineCerrarTodo === 'function') cineCerrarTodo(); } catch (e) {}
+      await esp(350);
+      if (typeof medFijaAbrirIdx === 'function') { medFijaAbrirIdx(1); await esp(800); }
+      ex.push(['(D3) y con un DICOM que declara los dos ejes, verde',
+               (typeof _escSemDelVisor === 'function') && (_escSemDelVisor()||{}).color === 'verde',
+               'visor=' + ((typeof _escSemDelVisor === 'function') ? (_escSemDelVisor()||{}).color : 'n/d')]);
+      return { extra: ex };
+    } finally {
+      try { if (typeof cineCerrarTodo === 'function') cineCerrarTodo(); } catch (e) {}
+      window.toast = tsO; window.avisoProp = avO; window.preguntaProp = pgO;
+      if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
+      else localStorage.setItem('cfg-guardar-imagenes', togPrev);
+      try { imgVaciar(); } catch (e) {}
+    }
+  })();
+`);
+
 
 
 try {
