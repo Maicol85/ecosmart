@@ -187569,6 +187569,129 @@ caso('TC-1219', 'Lote 44 (PARTE 1a): «esta imagen no trae la escala de tiempo»
   })();
 `);
 
+caso('TC-1220', 'Lote 44 (PARTE 2): los dos importadores reconocen el CONTENIDO -- un respaldo de EcoSmart elegido en «Importar imagenes y videos» se detecta leyendo solo el comienzo y ofrece importarlo como estudios, con su modal de confirmacion y sin importar dos veces; y una imagen elegida en «Importar JSON» sale con un cartel corto que dice adonde ir', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const avO = window.avisoProp, pgO = window.preguntaProp, tsO = window.toast, alO = window.alert;
+    const carteles = [], preguntas = [];
+    let responder = false;
+    const togPrev = localStorage.getItem('cfg-guardar-imagenes');
+    try {
+      if (typeof mediosImportar !== 'function' || typeof importarInformesJSON !== 'function') {
+        return { extra: [['DENOMINADOR: los dos importadores existen', false,
+          'medios=' + (typeof mediosImportar) + ' json=' + (typeof importarInformesJSON)]] };
+      }
+      localStorage.setItem('cfg-guardar-imagenes','0');
+      window.alert = () => {}; window.toast = () => {};
+      window.avisoProp = (t, x) => { carteles.push(String(t) + ' / ' + String(x)); };
+      window.preguntaProp = (t, ps, ok) => {
+        preguntas.push(String(t) + ' / ' + (ps || []).join(' ') + ' / ' + String(ok));
+        return Promise.resolve(responder === true); };
+      __t.limpiar(); imgVaciar();
+
+      /* Un sobre con la MISMA forma que escribe el exportador, sin indentar y con datos
+         FICTICIOS. El \`ci\` hace falta: \`validarInformeImportado\` lo exige. */
+      const est = { id: 991, nombre: 'FICTICIO PRUEBA', ci: '0000000', fecha_estudio: '2026-12-17',
+                    uuid: '11111111-2222-4333-8444-555555555555', estudioId: 'zzz991',
+                    campos: { centro_nombre: 'Centro de prueba' } };
+      const sobre = '{"_ecosmart_backup":2,"nivel":"imagenes","app":"EcoSmart"' +
+                    ',"estudios":' + JSON.stringify([est]) + ',"medios":{}}';
+      const fBk = new File([sobre], 'respaldo.json', { type: 'application/json' });
+      const fJs = new File(['[{"a":1,"b":2}]'], 'otra_cosa.json', { type: 'application/json' });
+      const c = document.createElement('canvas'); c.width = 80; c.height = 60;
+      const g = c.getContext('2d'); g.fillStyle = '#345'; g.fillRect(0,0,80,60);
+      const bin = atob(c.toDataURL('image/jpeg').split(',')[1]);
+      const u = new Uint8Array(bin.length);
+      for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i);
+      const fJpg = new File([u], 'eco.jpg', { type: 'image/jpeg' });
+      const modalShow = () => { const m = document.getElementById('modal-import');
+                                return !!m && m.classList.contains('show'); };
+
+      /* ── (A) EL RESPALDO SE RECONOCE POR SU CONTENIDO, Y EL MOTIVO LO DICE ── */
+      responder = false; carteles.length = 0; preguntas.length = 0;
+      let r1 = null; try { r1 = await mediosImportar([fBk]); } catch (e) {}
+      const mBk = (r1 && r1.res && r1.res[0]) ? String(r1.res[0].motivo || '') : '';
+      ex.push(['(A1) el motivo dice que es un respaldo de EcoSmart y no una imagen',
+        /respaldo de EcoSmart/.test(mBk) && !(r1.res[0].ok), mBk]);
+      ex.push(['(A2) y NO publica los primeros bytes del archivo',
+        mBk.indexOf('primeros bytes') < 0 && mBk.indexOf('_e') < 0, mBk]);
+      ex.push(['(A3) se OFRECE importarlo como estudios',
+        preguntas.length === 1 && /respaldo de EcoSmart/.test(preguntas[0]) &&
+        /Importar como estudios/.test(preguntas[0]), JSON.stringify(preguntas)]);
+      ex.push(['(A4) y diciendo que NO, no se abre ninguna importacion', modalShow() === false, '']);
+
+      /* ── (B) DICIENDO QUE SI: SE ABRE EL MODAL CON SU CONFIRMACION, Y NO IMPORTA SOLO ── */
+      responder = true; carteles.length = 0; preguntas.length = 0;
+      const antes = getInformes().length;
+      try { await mediosImportar([fBk]); } catch (e) {}
+      await esp(300);
+      const info = document.getElementById('imp-info');
+      const txtInfo = info ? info.textContent.replace(/\\s+/g,' ') : '';
+      const rOm = document.querySelector('input[name="imp-dup"][value="omitir"]');
+      const btn = document.getElementById('imp-btn');
+      ex.push(['(B1) el modal de importacion se abre', modalShow() === true, '']);
+      /* ⚠️ SIN UNA BARRA ESCAPADA DENTRO DE UNA REGEX ACA: el cuerpo del caso es un template
+         literal, y ahi \`\\/\` se convierte en \`/\`, que CIERRA la regex antes de tiempo --
+         \`Invalid regular expression flags\`, que fue lo que paso al escribirlo con \`</strong>\`
+         adentro. Se compara por texto. */
+      ex.push(['(B2) con la CANTIDAD y la cuenta de duplicados',
+        txtInfo.indexOf('1 estudios en el archivo') >= 0 &&
+        /duplicados|Sin duplicados/.test(txtInfo), txtInfo.slice(0,140)]);
+      ex.push(['(B3) y con «omitir duplicados» marcado por omision',
+        !!rOm && rOm.checked === true, 'omitir=' + (rOm && rOm.checked)]);
+      ex.push(['(B4) el boton dice cuantos va a importar, y TODAVIA no importo nada',
+        !!btn && /Importar 1 estudios/.test(btn.textContent) && getInformes().length === antes,
+        'btn=' + (btn && btn.textContent.trim()) + ' guardados=' + getInformes().length]);
+      try { importCerrar(); } catch (e) {}
+
+      /* ── (C) A LA INVERSA: UNA IMAGEN EN EL IMPORTADOR JSON ── */
+      carteles.length = 0;
+      try { await importarInformesJSON(fJpg); } catch (e) {}
+      await esp(240);
+      ex.push(['(C1) sale un cartel corto que dice QUE ES y ADONDE ir',
+        carteles.length === 1 && /no es un respaldo/i.test(carteles[0]) &&
+        /imagen JPG/.test(carteles[0]) && /Importar im/.test(carteles[0]),
+        JSON.stringify(carteles)]);
+      ex.push(['(C2) y no se abre el modal de importacion de estudios', modalShow() === false, '']);
+
+      /* ── (D) CONTROL: UN RESPALDO POR EL IMPORTADOR JSON SIGUE ABRIENDO SU MODAL ── */
+      carteles.length = 0;
+      try { await importarInformesJSON(fBk); } catch (e) {}
+      await esp(300);
+      ex.push(['(D1) CONTROL: el camino de siempre no se rompio', modalShow() === true, '']);
+      try { importCerrar(); } catch (e) {}
+
+      /* ── (E) CONTROL NEGATIVO: UN JPG POR EL IMPORTADOR DE IMAGENES ENTRA NORMAL ── */
+      responder = false; carteles.length = 0; preguntas.length = 0;
+      let r2 = null; try { r2 = await mediosImportar([fJpg]); } catch (e) {}
+      ex.push(['(E1) CONTROL: el JPG entra y NO sale ningun cartel de respaldo',
+        !!(r2 && r2.res && r2.res[0] && r2.res[0].ok) && preguntas.length === 0 &&
+        carteles.filter(t => /respaldo/i.test(t)).length === 0,
+        'ok=' + !!(r2 && r2.res && r2.res[0] && r2.res[0].ok) +
+        ' preg=' + preguntas.length + ' cart=' + JSON.stringify(carteles)]);
+
+      /* ── (F) CONTROL: UN JSON SIN LA MARCA SE NOMBRA, Y NO SE PROMETE IMPORTARLO ──
+         El nivel «Solo informes» se exporta como un ARRAY pelado, sin la marca, asi que no hay
+         nada en su comienzo que lo distinga de cualquier otro JSON: decir que es un respaldo
+         seria adivinar. Declarado en L44-a. */
+      carteles.length = 0; preguntas.length = 0;
+      let r3 = null; try { r3 = await mediosImportar([fJs]); } catch (e) {}
+      const mJs = (r3 && r3.res && r3.res[0]) ? String(r3.res[0].motivo || '') : '';
+      ex.push(['(F1) CONTROL: un JSON sin la marca se nombra como JSON y no se ofrece importar',
+        /archivo JSON/.test(mJs) && mJs.indexOf('primeros bytes') < 0 && preguntas.length === 0,
+        mJs + ' preg=' + preguntas.length]);
+    } catch (e) { ex.push(['sin excepciones', false, String(e && e.message || e)]); }
+    finally {
+      window.avisoProp = avO; window.preguntaProp = pgO; window.toast = tsO; window.alert = alO;
+      try { importCerrar(); } catch (e) {}
+      if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
+      else localStorage.setItem('cfg-guardar-imagenes', togPrev);
+      try { imgVaciar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
 
 
 try {

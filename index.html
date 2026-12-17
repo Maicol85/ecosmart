@@ -135093,7 +135093,30 @@ function _nuevoEstudioId() {
    sirve: un '' heredado deja el QR igual de muerto que un undefined. `strMax` es const
    LOCAL de esa función, no se puede reusar desde afuera. */
 function _eidValido(v) { return typeof v === 'string' && v.trim() !== '' && v.length <= 40; }
-function importarInformesJSON(file) {
+async function importarInformesJSON(file) {
+  /* ══ PARTE 2 (a la inversa) — UNA IMAGEN, UN VIDEO O UN DICOM ACA NO SE LEEN COMO TEXTO ═════
+     Hasta esta parte un JPG elegido acá caía en el `JSON.parse` y salía «Error al leer el
+     archivo JSON», que describe el síntoma y no el problema: el archivo está perfecto y lo que
+     falta es decir adónde va. El `accept=".json"` del input no alcanza — en el diálogo nativo se
+     puede elegir «Todos los archivos».
+     ⚠️ CLASIFICA POR BYTES Y NO POR EXTENSION, con `_firmaArchivo`, que es el dueño que ya decide
+     esto en el otro importador: un archivo de ecógrafo suele venir sin extensión.
+     ⚠️ Y LEE 132 BYTES, no el archivo: un MP4 de medio giga leído como texto cuelga la pestaña
+     antes de poder rechazarlo. Es la misma razón que el detector de respaldos declara. */
+  try {
+    if (file && typeof file.slice === 'function' && typeof _firmaArchivo === 'function') {
+      const cab = new Uint8Array(await file.slice(0, 132).arrayBuffer());
+      const t = _firmaArchivo(cab);
+      if (t) {
+        const qe = (window._DST_QUE_ES && window._DST_QUE_ES[t]) ||
+                   (String(t).indexOf('riff:') === 0 ? 'un archivo de audio o video' : 'otro tipo de archivo');
+        avisoProp('Esto no es un respaldo',
+          'Es ' + qe + ', no un archivo de estudios.\n\n' +
+          'Importalo desde «Importar imágenes y videos».');
+        return;
+      }
+    }
+  } catch (e) {}
   const reader = new FileReader();
   reader.onload = function(e) {
     let crudo;
@@ -151265,6 +151288,42 @@ window._firmaArchivo = _firmaArchivo;
    archivo sin extensión entre igual. */
 const _MEDIO_MIME = { jpeg: 'image/jpeg', png: 'image/png', bmp: 'image/bmp' };
 
+/* ══ PARTE 2 — QUE ES UN ARCHIVO, DICHO EN CRIOLLO ══════════════════════════════════════════
+   Lo usan los DOS importadores para decir adonde ir, asi que vive en un solo lado: con dos
+   tablas, el dia que entre un formato nuevo uno de los dos lo nombraria «un archivo». */
+const _DST_QUE_ES = { jpeg:'una imagen JPG', png:'una imagen PNG', bmp:'una imagen BMP',
+                      dicom:'un archivo DICOM', video:'un video MP4/MOV',
+                      tiff:'una imagen TIFF', avi:'un video AVI' };
+window._DST_QUE_ES = _DST_QUE_ES;
+
+/* ══ PARTE 2 — ¿ESTE ARCHIVO ES UN RESPALDO DE ECOSMART? ════════════════════════════════════
+   Devuelve 'backup' si trae la marca `_ecosmart_backup`, 'json' si parece un JSON sin ella, y
+   la cadena vacia si no es ninguna de las dos.
+
+   ⚠️ LEE SOLO EL COMIENZO, Y NO ES UNA OPTIMIZACION: un respaldo completo pesa decenas de MB
+   —la Parte B del lote 42 midio cineloops de 14 MB cada uno, codificados en base64 adentro del
+   JSON— y leerlo entero para decidir si es una imagen cargaria todo eso en memoria antes de
+   poder rechazarlo. Es el mismo motivo por el que `mediosImportar` clasifica con 132 bytes.
+   Los 2 KB alcanzan de sobra: el exportador escribe `{"_ecosmart_backup":N,"nivel":...` como
+   PRIMERA cosa del archivo, sin indentar.
+
+   ⚠️ EL BACKUP «Solo informes» NO LLEVA LA MARCA, y por eso hay un segundo veredicto. Ese nivel
+   se exporta como un ARRAY pelado —`JSON.stringify(list, null, 2)`— que es el formato de
+   siempre, asi que no hay nada en su comienzo que lo distinga de cualquier otro JSON. Con 'json'
+   la app dice adonde ir y NO promete importarlo: afirmar que es un respaldo sin la marca seria
+   adivinar. Declarado en L44-a. */
+async function _dstEsRespaldoEco(f) {
+  try {
+    if (!f || typeof f.slice !== 'function') return '';
+    const t = await f.slice(0, 2048).text();
+    if (!t) return '';
+    if (t.indexOf('_ecosmart_backup') >= 0) return 'backup';
+    const c = t.replace(/^[\s\uFEFF]+/, '').charAt(0);
+    return (c === '{' || c === '[') ? 'json' : '';
+  } catch (e) { return ''; }
+}
+window._dstEsRespaldoEco = _dstEsRespaldoEco;
+
 /* El motivo NOMBRA la limitación y da la salida. «No se pudo abrir» manda a revisar un
    archivo que está perfecto. */
 const _MEDIO_RECHAZO = {
@@ -151293,7 +151352,7 @@ async function mediosImportar(fileList, slotPreferido, origen, tanda) {
   try { if (typeof _dopImagenesNuevas === 'function') _dopImagenesNuevas(); } catch (e) {}
   try { if (typeof _d2ImagenesNuevas === 'function') _d2ImagenesNuevas(); } catch (e) {}
 
-  const dicoms = [], imagenes = [], videos = [], rechazos = [];
+  const dicoms = [], imagenes = [], videos = [], rechazos = [], respaldos = [];
   /* ⚠️ EL RESULTADO POR ARCHIVO (ECO-CONECTOR-4, decisión 1) ─────────────────────────────
      `res[i]` corresponde a `files[i]` y dice ENTRÓ o NO ENTRÓ con su motivo. Existe por el
      defecto que el médico encontró con CeiboLink: un DICOM sin comprimir que esta app rechazó
@@ -151332,6 +151391,16 @@ async function mediosImportar(fileList, slotPreferido, origen, tanda) {
        pueda hacer, y el pedido los prohibe expresamente. La lista de formatos que SI entran se
        dice UNA vez, abajo, en el cartel del lote — no una vez por archivo rechazado. */
     if (t && t.indexOf('riff:') === 0) { _no(i, 'no es una imagen ni un video.'); continue; }
+    /* ══ PARTE 2 — SI NO ES UNA IMAGEN, ¿ES UN RESPALDO DE ECOSMART? ════════════════════════
+       Se pregunta SOLO acá, cuando la firma por bytes ya dijo que no es ninguno de los formatos
+       que este botón abre: un JPG nunca llega hasta esta línea, así que el costo de leer 2 KB
+       más lo paga únicamente el archivo que ya está rechazado. */
+    let _eco = '';
+    try { if (typeof _dstEsRespaldoEco === 'function') _eco = await _dstEsRespaldoEco(f); }
+    catch (e) { _eco = ''; }
+    if (_eco === 'backup') { _no(i, 'es un respaldo de EcoSmart, no una imagen.');
+                             respaldos.push({ f, i }); continue; }
+    if (_eco === 'json')   { _no(i, 'es un archivo JSON, no una imagen ni un video.'); continue; }
     _no(i, 'no es una imagen ni un video.');
   }
 
@@ -151456,6 +151525,32 @@ async function mediosImportar(fileList, slotPreferido, origen, tanda) {
       if (d && d.ok) { res[x.i].ok = true; res[x.i].motivo = ''; }
       else res[x.i].motivo = (d && d.motivo) || 'no se pudo importar el DICOM';
     });
+  }
+  /* ══ PARTE 2 — «IMPORTAR COMO ESTUDIOS», AL FINAL Y UNA SOLA VEZ ═══════════════════════════
+     ⚠️ VA DESPUES DE TODO LO DEMAS, y de eso depende que el medico lo vea: el modal de
+     `importarInformesJSON` tapa cualquier cartel que salga despues, que es el mismo orden que
+     esta funcion ya respeta con los DICOM.
+     ⚠️ SOLO FUERA DE UNA TANDA, y es una medicion y no una omision: dentro de una tanda —un
+     envio de CeiboLink, una carpeta del pendrive— el sumidero esta a mitad de un bucle que
+     escribe en disco y abrir ahi un modal de importacion de ESTUDIOS lo dejaria a medias. Ahi el
+     archivo queda con su motivo corto, que ya dice que es y adonde va.
+     ⚠️ Y SOLO CON UN RESPALDO: con dos no hay forma de importar los dos sin importar dos veces
+     --el modal es uno y pide su confirmacion-- asi que se dice cual abrir y lo elige el medico.
+     ⚠️ NO IMPORTA NADA POR SU CUENTA: `importarInformesJSON` abre SU modal, con la cantidad, los
+     duplicados y «omitir duplicados» marcado, y recien el boton de ahi escribe. La confirmacion
+     no se saltea ni se duplica. */
+  if (respaldos.length && !tanda && typeof importarInformesJSON === 'function' &&
+      typeof preguntaProp === 'function' && typeof avisoProp === 'function') {
+    if (respaldos.length === 1) {
+      const _ok = await preguntaProp('Esto es un respaldo de EcoSmart',
+        ['No es una imagen: es un archivo con estudios guardados.',
+         '¿Importarlo como estudios?'], 'Importar como estudios', 'btn-primary');
+      if (_ok) { try { await importarInformesJSON(respaldos[0].f); } catch (e) {} }
+    } else {
+      avisoProp('Hay ' + respaldos.length + ' respaldos de EcoSmart',
+        'No son imágenes: son archivos con estudios guardados.\n\n' +
+        'Importalos de a uno desde «Importar → JSON».');
+    }
   }
   const _nOk = res.filter(x => x.ok).length;
   return { n: files.length, ok: _nOk, no: files.length - _nOk, res: res };
@@ -197672,8 +197767,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261217-1419';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797527986217;                 /* eco-build-ms */
+const ECO_BUILD    = '20261217-1428';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797528496904;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -197808,7 +197903,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261217-1419</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261217-1428</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
