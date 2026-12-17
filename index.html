@@ -157536,6 +157536,70 @@ async function _capturaASinEstudio(bytes, nombre) {
 }
 window._capturaASinEstudio = _capturaASinEstudio;
 
+/* ══ LOTE 44 · PARTE 4 · PUNTOS 1 y 2 — EN QUÉ LUGAR DE LA BIBLIOTECA ENTRA UNA CAPTURA ════
+   Devuelve el índice donde INSERTAR, o -1 para «al final».
+   ⚠️ EL ORIGEN SALE DE `_cineNav`, que es el único que sabe de qué slot se abrió esta imagen
+   —lo ponen las dos puertas de la grilla, `medFijaAbrirIdx` y `medImagenAbrir`—. Un video, un
+   cineloop o un DICOM de «Archivos del estudio» no tiene slot, así que ahí `_cineNav` es `null`
+   o es `{tipo:'galeria'}` y la captura va al final, que es el punto 2 del pedido.
+   ⚠️ LAS CAPTURAS SUCESIVAS QUEDAN EN ORDEN DE CAPTURA —imagen, captura 1, captura 2— y no al
+   revés: por eso se saltean las que ya están pegadas al origen en vez de insertar siempre en
+   `base + 1`, que pondría la segunda ANTES de la primera.
+   ⚠️ SE RECONOCEN POR `origen === 'visor'`, que es lo único que distingue una captura de una
+   imagen importada y que SÍ se persiste —`imgCompressLoad` lo escribe y el par cerrado
+   `['estudio','visor']` lo conserva—. El precio, declarado: si justo después del origen hay una
+   captura de OTRA imagen, la nueva queda detrás de ella. Quedan agrupadas, que es la falla
+   benigna de las dos. */
+function _capturaSlotDestino() {
+  var base = -1;
+  try {
+    if (_cineNav && _cineNav.tipo === 'estudio' && typeof _cineNav.i === 'number'
+        && _cineNav.i >= 0 && _cineNav.i < imgSlots.length) base = _cineNav.i | 0;
+  } catch (e) { base = -1; }
+  if (base < 0) return -1;
+  var p = base + 1;
+  try {
+    while (p < imgSlots.length && imgSlots[p] && imgSlots[p].origen === 'visor') p++;
+  } catch (e) {}
+  return p;
+}
+window._capturaSlotDestino = _capturaSlotDestino;
+
+/* ══ LOTE 44 · PARTE 4 · PUNTO 5 — LA ESCALA QUE UNA CAPTURA HEREDA DE SU ORIGEN ══════════
+   Devuelve `{mmPorPx, w, fuente}` o `null`. El `w` es el ANCHO en píxeles con el que se mide
+   esa escala, y es lo que permite comprobar después que la captura no se achicó.
+   ⚠️ ESTO NO ES «ARRASTRAR LA ESCALA DE LA IMAGEN ANTERIOR», que `_medAutoCalibrar` prohibe
+   con su medición al lado —0,046 a 0,926 mm/px entre archivos del pendrive—. Es la MISMA
+   imagen: `medCapturarConMedicion` dibuja el cuadro con `drawImage(base, 0, 0)` sobre un lienzo
+   del mismo ancho y sólo le agrega una franja ABAJO, y `cineCapturar` guarda el JPEG del cuadro
+   sin tocarlo. En los dos casos el milímetro por píxel es el mismo número.
+   ⚠️ SOLO SE HEREDA UNA ESCALA INEQUÍVOCA, que es lo que pide «nunca heredar una escala
+   incorrecta en silencio»:
+     · una calibración manual, que es global por definición; o
+     · UNA sola región medible, cuya escala vale para toda la imagen porque no hay otra.
+   Con DOS o más regiones medibles no se hereda nada: ahí cada zona tiene la suya y una sola
+   cifra global sería falsa en alguna parte del cuadro. Y con cero regiones y sin calibrar no hay
+   nada que heredar, así que la captura pide calibrar igual que hoy.
+   ⚠️ Y VIVE EN MEMORIA, con el prefijo `_`: `CeiboImg.guardar` tiene lista blanca y no la
+   incluye, así que al reabrir el estudio la captura vuelve a pedir calibrar —que es lo honesto:
+   `_orig` tampoco se persiste, así que ahí ya no se mide sobre los mismos píxeles—. */
+function _capturaEscalaDeOrigen() {
+  try {
+    var w = 0;
+    try { var D = _cineDatos; if (D && D.loops && D.loops[D.i]) w = D.loops[D.i].d.cols | 0; }
+    catch (e) { w = 0; }
+    if (!(w > 0)) return null;
+    if (typeof _medCalib !== 'undefined' && _medCalib && _medCalib.mmPorPx > 0)
+      return { mmPorPx: _medCalib.mmPorPx, w: w, fuente: 'manual' };
+    var meds = [];
+    try { meds = (_medRegs() || []).filter(_dcmImgRegionMedible); } catch (e) { meds = []; }
+    if (meds.length === 1 && meds[0].dx)
+      return { mmPorPx: Math.abs(meds[0].dx) * 10, w: w, fuente: 'archivo' };
+    return null;
+  } catch (e) { return null; }
+}
+window._capturaEscalaDeOrigen = _capturaEscalaDeOrigen;
+
 async function _capturaALaBiblioteca(bytes, cols, filas, nombre, posterURL) {
   /* ══ LOTE 41 · PUNTO 2 — SIN ESTUDIO AL QUE ESCRIBIR, LA CAPTURA VA A «SIN ESTUDIO» ════════
      Va ANTES de todo lo demás y es la única puerta de la captura —los dos botones del visor
@@ -157551,14 +157615,52 @@ async function _capturaALaBiblioteca(bytes, cols, filas, nombre, posterURL) {
     }
     return okse ? 'sinestudio' : '';
   }
-  const r = await _bibGuardarJpeg(bytes, cols, filas, nombre, posterURL);
-  if (r.ok) { toast('🗂️ ' + nombre + ' → archivos del estudio. Con 📄 lo mandás al PDF');
-              return 'bib'; }
-  const idx = _dcmImgReservar(1)[0];
-  if (typeof idx !== 'number' || idx < 0) { toast('❌ ' + r.motivo); return ''; }
-  imgCompressLoad(new Blob([bytes], { type:'image/jpeg' }), idx, 'visor');
-  toast('✅ ' + nombre + ' → grilla de imágenes (sale en el PDF). No se guardó en los archivos ' +
-        'del estudio: ' + r.motivo);
+  /* ══ LOTE 44 · PARTE 4 · PUNTOS 1 y 2 — LA CAPTURA ENTRA A LA BIBLIOTECA, NO A LA TIRA ════
+     DECISIÓN DE MAICOL (2026-12-17), que revierte la del 2026-09-22 escrita arriba. Hasta este
+     lote la captura iba a «Archivos del estudio» —otra lista, abajo y aparte— y recién al
+     «subirla» con el 📄 entraba a la biblioteca Y al PDF de una. Ahora entra derecho a la
+     «🗂 Biblioteca de imágenes del estudio» como una imagen más, FUERA del PDF, y el
+     «＋ PDF» de siempre la suma cuando el médico lo toca.
+     ⚠️ LA RED DE SEGURIDAD SE DA VUELTA Y QUEDA MÁS FUERTE, no se pierde: el slot NO exige
+     `_cinePuedeGuardar()` —ni el toggle «Guardar imágenes con los estudios», que viene apagado
+     de fábrica, ni un estudio ya guardado—, así que el cuadro queda en el estudio en la
+     configuración por defecto, que es justo donde la ruta vieja dependía de su respaldo.
+     ⚠️ Y NO CAMBIA LO QUE NACE EN EL PDF: `imgCompressLoad` decide `noPdf` en su puerta única
+     por el origen, y `'visor'` ya nacía fuera —P9 · 1.4—. No hay una segunda decisión acá. */
+  const _dest = _capturaSlotDestino();
+  let idx;
+  if (_dest >= 0) {
+    /* Insertar DESPLÁZA los índices ≥ `_dest`, y eso es seguro por construcción: el único
+       índice de slot que vive entre dos turnos es `_cineNav.i`, que es el ORIGEN y vale menos
+       que `_dest`. Lo demás —`infMinCapturas`, `infMinEsquemas`, la grilla, el arrastre— lo
+       recalcula en cada repintado. */
+    imgSlots.splice(_dest, 0, null);
+    try { imgSlotCount = imgSlots.length; } catch (e) {}
+    idx = _dest;
+  } else {
+    idx = _dcmImgReservar(1)[0];
+  }
+  if (typeof idx !== 'number' || idx < 0) {
+    toast('❌ No quedó lugar en la biblioteca para la captura');
+    return '';
+  }
+  const _esc = _capturaEscalaDeOrigen();
+  const _ok = await imgCompressLoad(new Blob([bytes], { type:'image/jpeg' }), idx, 'visor');
+  if (!_ok) {
+    /* El hueco que se abrió recién queda vacío y confunde la grilla: se saca. */
+    try { if (_dest >= 0 && !imgSlots[_dest]) { imgSlots.splice(_dest, 1); imgSlotCount = imgSlots.length; imgRender(); } } catch (e) {}
+    toast('❌ No se pudo guardar la captura');
+    return '';
+  }
+  /* ══ LOTE 44 · PARTE 4 · PUNTO 5 — LA ESCALA DEL ORIGEN VIAJA CON LA CAPTURA ══════════
+     Se lee ANTES de que el visor cambie de imagen —acá el origen sigue siendo el activo— y se
+     anota en el slot recién escrito. `_medEscHeredAplicar` la consume al abrirlo. */
+  /* ══ LOTE 44 · PARTE 1 (d) — EL CARTEL DE DESPUÉS DE CAPTURAR ══════════════════════
+     Dos frases: dónde quedó y qué hacer. El botón se nombra «＋ PDF» con el MISMO signo que
+     lleva la pastilla de la miniatura —U+FF0B—, para que lo que el cartel manda tocar se
+     escriba igual que lo que hay para tocar. */
+  try { if (_esc && imgSlots[idx]) imgSlots[idx]._medEscHered = _esc; } catch (e) {}
+  toast('🗂 Captura guardada en la biblioteca. Tocá «＋ PDF» para sumarla al informe.');
   return 'slot';
 }
 window._capturaALaBiblioteca = _capturaALaBiblioteca;
@@ -165072,8 +165174,11 @@ function _medEstado() {
        de medir diez cosas con la escala mal. El factor por pixel se queda detras, que es lo que
        permite auditar la medicion. El numero sale de `_medCalFrase`, el dueño unico. */
     const _frCal = _medCalFrase();
+    /* PARTE 4 · punto 5: «calibrada a mano» es falso para una escala heredada de la captura. */
+    const _comoCal = _medCalib.heredada ? 'Escala <b>heredada del original</b>: '
+                                        : 'Escala <b>calibrada a mano</b>: ';
     txt = (_frCal ? '<b>' + _frCal + '</b>. ' : '') +
-          'Escala <b>calibrada a mano</b>: ' + (_medCalib.mmPorPx).toFixed(4) + ' mm por píxel. ' + _medComo();
+          _comoCal + (_medCalib.mmPorPx).toFixed(4) + ' mm por píxel. ' + _medComo();
   } else if (medibles.length || _mMs.length) {
     /* ══ LOTE 26 - TAREA 8 (a) + TAREA 6 - EL TEXTO DEL MODO M, Y EL QUE QUEDO FALSO ══════════
        /!\ LA FRASE DE ABAJO DECIA «Las zonas de Doppler no se pueden medir: ahí el eje horizontal
@@ -166314,7 +166419,14 @@ window._medCalVelFrase = _medCalVelFrase;
    armada a mano desde una prueba o restaurada de otro lado tiene el factor y no el largo, y
    entonces el panel dice lo que decia antes en vez de inventar un numero. */
 function _medCalFrase() {
-  if (!_medCalib || _medCalib.mmRef == null) return '';
+  if (!_medCalib) return '';
+  /* PARTE 4 · punto 5: una escala HEREDADA de la imagen de origen no tiene largo de referencia
+     —nadie marcó una línea—, así que sin esta rama el panel decía «calibrada a mano» sobre algo
+     que el médico no calibró. */
+  if (_medCalib.heredada)
+    return 'Escala tomada de la imagen de la que salió esta captura' +
+           (_medCalib.mismoTam === false ? ', ajustada a su tamaño' : '');
+  if (_medCalib.mmRef == null) return '';
   return 'Escala fijada: la línea marcada = ' + String(_medCalib.mmRef) + ' mm';
 }
 window._medCalFrase = _medCalFrase;
@@ -166907,6 +167019,34 @@ window.medReset = medReset;
    ⚠️ NO se arrastra la calibracion de la imagen anterior, y no es pereza: medido sobre el
    pendrive, la escala va de 0,046 a 0,926 mm/px entre archivos. Reusarla daria un numero
    plausible y equivocado, sin ningun sintoma. Se pide una nueva. */
+/* ══ LOTE 44 · PARTE 4 · PUNTO 5 — PONER LA ESCALA QUE LA CAPTURA TRAE DE SU ORIGEN ═════
+   Devuelve `true` si la puso. La lee del LOOP activo de ESTA vista, que es lo único que no
+   puede confundirse de imagen.
+   ⚠️ EL AJUSTE POR TAMAÑO ES EXACTO Y NO UNA ESTIMACIÓN: `_imgComprimir` escala con un único
+   factor `min(c.w/w, c.h/h, 1)` aplicado a los DOS ejes, así que si la captura salió más chica
+   el milímetro por píxel crece en la misma proporción que el ancho. En la práctica no suele
+   hacer falta —el visor abre `_orig`, que es la captura sin recomprimir— y por eso se guarda
+   `mismoTam`: el panel lo dice cuando el número vino ajustado.
+   ⚠️ Y NO SE PONE EN SILENCIO: con `heredada` puesto, `_medCalFrase` y el panel guía dicen que
+   la escala viene de la imagen de origen en vez de afirmar que alguien la calibró a mano. */
+function _medEscHeredAplicar() {
+  try {
+    var h = null;
+    try { var D = _cineDatos; if (D && D.loops && D.loops[D.i]) h = D.loops[D.i].escHered || null; }
+    catch (e) { h = null; }
+    if (!h || !(h.mmPorPx > 0) || !(h.w > 0)) return false;
+    var wn = 0;
+    try { var D2 = _cineDatos; if (D2 && D2.loops && D2.loops[D2.i]) wn = D2.loops[D2.i].d.cols | 0; }
+    catch (e) { wn = 0; }
+    if (!(wn > 0)) return false;
+    _medCalib = { mmPorPx: h.mmPorPx * (h.w / wn), mmRef: null,
+                  heredada: true, mismoTam: (wn === (h.w | 0)) };
+    try { _medCalAvisoSync(); } catch (e) {}
+    return true;
+  } catch (e) { return false; }
+}
+window._medEscHeredAplicar = _medEscHeredAplicar;
+
 function _medAutoCalibrar() {
   /* ⚠️ LA CONDICION ES «EL ARCHIVO NO TRAE NINGUNA REGION», y es MAS ESTRICTA que la de
      `medToggle`, que pregunta si no hay ninguna region MEDIBLE. La diferencia importa: una
@@ -166915,6 +167055,12 @@ function _medAutoCalibrar() {
      ahi el eje horizontal es TIEMPO. Medido: puso en rojo TC-199, TC-204 y TC-205.
      Con regiones presentes, cada herramienta ya da su propio rechazo explicado; el modo
      calibrar sobra. Sin ninguna region no hay escala por ningun lado y ahi si corresponde. */
+  /* PARTE 4 · punto 5: antes de pedir una calibración nueva, ver si esta imagen ES una captura
+     y trae la escala de su origen. Va acá y no en la puerta que la abre porque este es el único
+     dueño que corre en los DOS momentos en que haría falta —al encender la medición y al cambiar
+     de imagen con la medición ya prendida—, o sea después de que `medCambioDeImagen` suelta la
+     calibración anterior. */
+  try { if (!_medCalib) _medEscHeredAplicar(); } catch (e) {}
   if (!_medRegs().length && !_medCalib) _medCalibrando = true;
 }
 
@@ -168171,6 +168317,12 @@ async function medImagenAbrir(idx) {
   const url = (typeof slot._orig === 'string' && _imgSrcOK(slot._orig)) ? slot._orig : slot.dataURL;
   const _r = await _medLoopDeDataURL(url, 'Imagen del estudio · sin escala DICOM');
   if (!_r.loop) { toast('❌ ' + _r.motivo); return false; }
+  /* ══ LOTE 44 · PARTE 4 · PUNTO 5 — LA ESCALA HEREDADA VIAJA PEGADA AL LOOP ═════════════
+     ⚠️ Y NO POR `_cineNav.i`, que sería lo obvio: `_medCalib` es estado POR VISTA y `_cineNav`
+     es uno solo para las dos, así que con dos vistas abiertas un índice global podría aplicarle
+     la escala de una captura a la imagen de la otra. Pegada al loop, el dato llega exactamente a
+     la imagen que se abrió. */
+  try { if (slot._medEscHered) _r.loop.escHered = slot._medEscHered; } catch (e) {}
   _cineAbrir([_r.loop], 'bib',
               /* LOTE 41 · PUNTO 5 — el mismo contexto que `medFijaAbrirIdx`: esta es la otra
                  puerta de la grilla del estudio, la de una imagen SIN original DICOM. */
@@ -173966,7 +174118,8 @@ async function cineStripRender() {
          apariciones de `PatientName` en el archivo—. */
       '📷 imagen · 🎬 video · 📏 DICOM. Las imágenes se abren en el visor y se pueden medir: el ' +
       'DICOM que declara su escala calibra solo, el resto se calibra a mano. Estos archivos ' +
-      '<b>no salen en el PDF</b>: lo que sale es el cuadro que captures. Videos y cineloops: solo ' +
+      '<b>no salen en el PDF</b>: capturá el cuadro que querés y sumalo con su «＋ PDF». ' +
+      'Videos y cineloops: solo ' +
       'viajan en el respaldo completo. Del DICOM se guardan sólo los cuadros, sin el nombre ni el ' +
       'documento de la cabecera.</div>' +
     (hayVideo
@@ -197876,8 +198029,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261217-1439';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797529181643;                 /* eco-build-ms */
+const ECO_BUILD    = '20261217-1514';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797531266497;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -198012,7 +198165,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261217-1439</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261217-1514</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

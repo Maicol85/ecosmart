@@ -187821,6 +187821,281 @@ caso('TC-1221', 'Lote 44 (PARTE 3): la ✕ de una fila quita lo MEDIDO y nunca e
   })();
 `);
 
+/* ══ LOTE 44 · PARTE 4 — LAS CAPTURAS ENTRAN A LA BIBLIOTECA ══════════════════════════════════
+   Mide los puntos 1, 2, 3, 4 y 9: dónde entra la captura, en qué orden quedan dos capturas
+   seguidas, que nace FUERA del PDF y que el «＋ PDF» la suma, que la flecha del visor la
+   encuentra, y que la calidad es la de cualquier imagen.
+   ⚠️ CAE CONTRA EL ÁRBOL ANTERIOR POR CONDUCTA Y NO POR LA PIEZA QUE FALTA: allá la captura iba
+   a «Archivos del estudio» por `_bibGuardarJpeg`, que con el toggle de guardado apagado ni
+   siquiera puede escribir, así que `imgSlots` no cambiaba de largo ni de orden. */
+caso('TC-1222', 'Lote 44 (PARTE 4): una captura entra a la biblioteca del estudio en el lugar siguiente a su origen, dos capturas quedan en orden de captura, nace fuera del PDF y su «+ PDF» la suma, la flecha del visor la encuentra y su calidad es media', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tsO = window.toast; const avO = window.avisoProp;
+    const togPrev = localStorage.getItem('cfg-guardar-imagenes');
+    const toasts = [];
+    try {
+      if (typeof _capturaALaBiblioteca !== 'function' || typeof medImagenAbrir !== 'function' ||
+          typeof cineCapturar !== 'function' || typeof imgCompressLoad !== 'function') {
+        return { extra: [['DENOMINADOR: la captura, la puerta de la grilla y el importador existen', false,
+          'cap=' + (typeof _capturaALaBiblioteca) + ' abrir=' + (typeof medImagenAbrir) +
+          ' cine=' + (typeof cineCapturar) + ' comp=' + (typeof imgCompressLoad)]] };
+      }
+      window.toast = m => toasts.push(String(m));
+      window.avisoProp = async () => true;
+      /* El toggle APAGADO es el escenario por omisión y el que importa: es donde la ruta vieja
+         no podía escribir en los archivos del estudio. */
+      localStorage.setItem('cfg-guardar-imagenes','0');
+      __t.limpiar(); imgVaciar();
+
+      const jpgURL = (t, w, h) => { const c = document.createElement('canvas');
+        c.width = w || 600; c.height = h || 400;
+        const g = c.getContext('2d'); g.fillStyle = '#123'; g.fillRect(0,0,c.width,c.height);
+        g.fillStyle = '#fff'; g.font = '28px sans-serif'; g.fillText(String(t), 20, 60);
+        return c.toDataURL('image/jpeg', 0.9); };
+      const blobDe = u => { const i = u.indexOf(','); const b = atob(u.slice(i+1));
+        const a = new Uint8Array(b.length);
+        for (let k=0;k<b.length;k++) a[k] = b.charCodeAt(k);
+        return new Blob([a], { type:'image/jpeg' }); };
+
+      /* Tres imágenes ficticias en la biblioteca, por la puerta real del importador. */
+      for (let k = 0; k < 3; k++) await imgCompressLoad(blobDe(jpgURL('FICTICIA ' + k)), k, 'estudio');
+      const llenosIni = imgSlots.filter(s => s && s.dataURL).length;
+      ex.push(['DENOMINADOR: la biblioteca arranca con tres imagenes', llenosIni === 3,
+               'llenas=' + llenosIni + ' largo=' + imgSlots.length]);
+
+      /* (A) se abre la del medio y se captura */
+      const ab = await medImagenAbrir(1); await esp(700);
+      const nav0 = JSON.stringify(_cineNav);
+      ex.push(['(A1) el visor sabe de que slot salio la imagen', !!ab && /"tipo":"estudio"/.test(nav0) && /"i":1/.test(nav0), nav0]);
+
+      let cinesAntes = -1;
+      try { cinesAntes = (await CeiboCine.listar()).length; } catch (e) { cinesAntes = -1; }
+
+      cineCapturar(); await esp(1300);
+      const s2 = imgSlots[2];
+      ex.push(['(B1) la captura entro a la biblioteca JUSTO despues de su origen',
+               !!(s2 && s2.dataURL && s2.origen === 'visor'),
+               'slot2=' + (s2 ? (s2.origen + '/' + (s2.dataURL ? 'conURL' : 'sinURL')) : 'vacio')]);
+      ex.push(['(B2) la que estaba en ese lugar se corrio y no se piso',
+               !!(imgSlots[3] && imgSlots[3].dataURL && imgSlots[3].origen === 'estudio'),
+               'slot3=' + (imgSlots[3] ? imgSlots[3].origen : 'vacio') + ' largo=' + imgSlots.length]);
+      ex.push(['(B3) el contexto del visor sigue apuntando al ORIGEN', /"i":1/.test(JSON.stringify(_cineNav)),
+               JSON.stringify(_cineNav)]);
+      /* Punto 3 y 9 */
+      ex.push(['(C1) la captura nace FUERA del PDF', s2 && s2.noPdf === true, 'noPdf=' + (s2 ? String(s2.noPdf) : 'n/d')]);
+      ex.push(['(C2) y con la misma calidad que cualquier imagen', s2 && s2.calidad === IMG_CAL_DEF,
+               'calidad=' + (s2 ? s2.calidad : 'n/d') + ' def=' + IMG_CAL_DEF]);
+      const enPdf0 = (typeof infMinCapturas === 'function') ? infMinCapturas().map(x => x.i).join(',') : 'n/d';
+      ex.push(['(C3) y no esta en la lista de lo que se imprime', enPdf0.split(',').indexOf('2') < 0, 'imprime=[' + enPdf0 + ']']);
+      if (typeof imgTogglePdf === 'function') imgTogglePdf(null, 2);
+      const enPdf1 = (typeof infMinCapturas === 'function') ? infMinCapturas().map(x => x.i).join(',') : 'n/d';
+      ex.push(['(C4) tocar su «+ PDF» la suma al informe', enPdf1.split(',').indexOf('2') >= 0, 'imprime=[' + enPdf1 + ']']);
+      if (typeof imgTogglePdf === 'function') imgTogglePdf(null, 2);
+
+      /* Punto 4: la flecha del visor la encuentra, y en el lugar siguiente */
+      const lista = (typeof _cineNavLista === 'function') ? _cineNavLista() : [];
+      ex.push(['(D1) la lista de la flecha lleva la captura justo despues del origen',
+               lista.indexOf(2) === lista.indexOf(1) + 1 && lista.indexOf(1) >= 0,
+               'lista=[' + lista.join(',') + ']']);
+
+      /* Punto 1, orden de captura: la segunda va DETRAS de la primera.
+         ⚠️ EL CUADRO SE CAMBIA ANTES DE LA SEGUNDA CAPTURA, y no es un adorno: con las dos
+         capturas del MISMO cuadro los dos dataURL salen identicos y «quedaron al reves» es
+         indistinguible de «quedaron bien» —medido: la mutacion que quita el salteo sobrevivia a
+         una condicion que solo miraba el patron de origenes—. */
+      const url1 = imgSlots[2].dataURL;
+      try { const _u2 = jpgURL('SEGUNDO CUADRO'); const _i2 = _u2.indexOf(',');
+            const _b2 = atob(_u2.slice(_i2+1)); const _a2 = new Uint8Array(_b2.length);
+            for (let k=0;k<_b2.length;k++) _a2[k] = _b2.charCodeAt(k);
+            _cineDatos.loops[_cineDatos.i].d.frags[_cineDatos.cuadro] = _a2; } catch (e) {}
+      cineCapturar(); await esp(1300);
+      const ord = [imgSlots[1], imgSlots[2], imgSlots[3], imgSlots[4]]
+        .map(s => s ? (s.origen || '?') : 'vacio').join('|');
+      ex.push(['(E1) dos capturas seguidas quedan en ORDEN de captura',
+               ord === 'estudio|visor|visor|estudio' &&
+               imgSlots[2].dataURL === url1 && imgSlots[3].dataURL !== url1,
+               'slots1a4=' + ord + ' primeraSigueEn2=' + String(imgSlots[2].dataURL === url1) +
+               ' segundaEn3=' + String(imgSlots[3] && imgSlots[3].dataURL !== url1)]);
+
+      let cinesDesp = -1;
+      try { cinesDesp = (await CeiboCine.listar()).length; } catch (e) { cinesDesp = -1; }
+      ex.push(['(F1) y NADA entro a «Archivos del estudio»', cinesAntes === cinesDesp,
+               'cines ' + cinesAntes + '->' + cinesDesp]);
+      ex.push(['(F2) el cartel dice donde quedo y que hacer, en dos frases',
+               toasts.some(t => t.indexOf('Captura guardada en la biblioteca') >= 0 &&
+                                t.indexOf('PDF') >= 0 && t.length < 110),
+               'toasts=' + JSON.stringify(toasts)]);
+
+      /* (G) CONTROL: sin origen en la biblioteca, la captura va al FINAL */
+      try { if (typeof cineCerrarTodo === 'function') cineCerrarTodo(); } catch (e) {}
+      await esp(350);
+      _cineNav = null;
+      const _rl = await _medLoopDeDataURL(jpgURL('SUELTA'), 'suelta');
+      if (_rl.loop) { _cineAbrir([_rl.loop], 'bib'); await esp(650); }
+      const largoAntes = imgSlots.length;
+      cineCapturar(); await esp(1300);
+      const ult = imgSlots[imgSlots.length - 1];
+      ex.push(['(G1) CONTROL NEGATIVO: sin slot de origen la captura va al final',
+               imgSlots.length === largoAntes + 1 && !!(ult && ult.origen === 'visor') &&
+               !!(imgSlots[1] && imgSlots[1].origen === 'estudio'),
+               'largo ' + largoAntes + '->' + imgSlots.length +
+               ' ultimo=' + (ult ? ult.origen : 'vacio') + ' slot1=' + (imgSlots[1] ? imgSlots[1].origen : 'vacio')]);
+      return { extra: ex };
+    } finally {
+      try { if (typeof cineCerrarTodo === 'function') cineCerrarTodo(); } catch (e) {}
+      window.toast = tsO; window.avisoProp = avO;
+      if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
+      else localStorage.setItem('cfg-guardar-imagenes', togPrev);
+      try { imgVaciar(); } catch (e) {}
+    }
+  })();
+`);
+
+/* ══ LOTE 44 · PARTE 4 · PUNTOS 5 y 6 — LA ESCALA QUE LA CAPTURA HEREDA ══════════════════════
+   Lo que fija: una captura de una imagen YA calibrada se abre con esa misma escala y NO pide
+   calibrar; lo dice en vez de afirmar que alguien la calibró a mano; medir encima da el número
+   exacto; y una captura cuyo origen NO tenía escala sigue pidiendo calibrar —que es el control
+   negativo, y es lo que prueba que la herencia no se inventa—. */
+caso('TC-1223', 'Lote 44 (PARTE 4, puntos 5 y 6): una captura hereda la escala de la imagen de la que salio, lo dice en vez de llamarla «calibrada a mano», se puede medir encima -- y si el origen no tenia escala, la captura sigue pidiendo calibrar', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tsO = window.toast; const avO = window.avisoProp;
+    const togPrev = localStorage.getItem('cfg-guardar-imagenes');
+    try {
+      /* ⚠️ LA GUARDA PIDE SOLO LO QUE EXISTE EN LOS DOS ARBOLES —la puerta de la grilla, la
+         captura, el interruptor de medicion y la frase del panel—, y NO las piezas de la
+         herencia: con esas adentro el caso caia «por la guarda» contra el arbol anterior, que
+         no prueba nada. Lo que mide son las CONDUCTAS: si la captura abre con escala o la pide. */
+      if (typeof medImagenAbrir !== 'function' || typeof cineCapturar !== 'function' ||
+          typeof medToggle !== 'function' || typeof _medCalFrase !== 'function') {
+        return { extra: [['DENOMINADOR: la puerta de la grilla, la captura y el panel existen', false,
+          'abrir=' + (typeof medImagenAbrir) + ' cap=' + (typeof cineCapturar) +
+          ' tog=' + (typeof medToggle) + ' frase=' + (typeof _medCalFrase)]] };
+      }
+      window.toast = () => {}; window.avisoProp = async () => true;
+      localStorage.setItem('cfg-guardar-imagenes','0');
+      __t.limpiar(); imgVaciar();
+
+      const jpgURL = t => { const c = document.createElement('canvas'); c.width = 600; c.height = 400;
+        const g = c.getContext('2d'); g.fillStyle = '#123'; g.fillRect(0,0,600,400);
+        g.fillStyle = '#fff'; g.font = '28px sans-serif'; g.fillText(String(t), 20, 60);
+        return c.toDataURL('image/jpeg', 0.92); };
+      const blobDe = u => { const i = u.indexOf(','); const b = atob(u.slice(i+1));
+        const a = new Uint8Array(b.length);
+        for (let k=0;k<b.length;k++) a[k] = b.charCodeAt(k);
+        return new Blob([a], { type:'image/jpeg' }); };
+
+      await imgCompressLoad(blobDe(jpgURL('ORIGEN FICTICIO')), 0, 'estudio');
+      ex.push(['DENOMINADOR: hay una imagen de origen en la biblioteca',
+               !!(imgSlots[0] && imgSlots[0].dataURL), 'slot0=' + (imgSlots[0] ? 'si' : 'no')]);
+
+      /* (A) el origen se calibra a mano y se captura */
+      await medImagenAbrir(0); await esp(700);
+      if (typeof medToggle === 'function') medToggle();
+      await esp(350);
+      ex.push(['(A1) una imagen sin escala entra sola en modo calibrar', !!_medCalibrando,
+               'calibrando=' + String(_medCalibrando)]);
+      _medCalib = { mmPorPx: 0.5, mmRef: 100 }; _medCalibrando = false;
+      const anchoOrig = (_cineDatos && _cineDatos.loops[_cineDatos.i].d.cols) | 0;
+      cineCapturar(); await esp(1400);
+      /* La captura se busca por su ORIGEN y no por un indice fijo: el arbol anterior la dejaba
+         en el primer hueco del final y este la pone pegada a su origen. */
+      const iCap = imgSlots.findIndex(x => x && x.origen === 'visor');
+      ex.push(['DENOMINADOR: la captura entro en algun lado', iCap >= 0, 'iCap=' + iCap]);
+      const her = iCap >= 0 ? imgSlots[iCap]._medEscHered : null;
+      ex.push(['(A2) la captura se queda con la escala y el ancho de su origen',
+               !!(her && her.mmPorPx === 0.5 && her.w === anchoOrig && her.fuente === 'manual'),
+               'hered=' + JSON.stringify(her || null) + ' anchoOrigen=' + anchoOrig]);
+
+      /* (B) se abre la captura: trae la escala puesta y NO pide calibrar */
+      try { if (typeof cineCerrarTodo === 'function') cineCerrarTodo(); } catch (e) {}
+      await esp(350);
+      await medImagenAbrir(iCap); await esp(700);
+      ex.push(['(B1) la escala viaja pegada al loop y no por un indice global',
+               !!(_cineDatos && _cineDatos.loops[_cineDatos.i].escHered),
+               'loop.escHered=' + JSON.stringify((_cineDatos && _cineDatos.loops[_cineDatos.i].escHered) || null)]);
+      if (typeof medToggle === 'function') medToggle();
+      await esp(400);
+      ex.push(['(B2) la captura abre CON la escala de su origen y no pide calibrar',
+               !!(_medCalib && _medCalib.mmPorPx === 0.5 && _medCalib.heredada === true) && !_medCalibrando,
+               'calib=' + JSON.stringify(_medCalib) + ' calibrando=' + String(_medCalibrando)]);
+      const _fr = _medCalFrase();
+      ex.push(['(B3) y el panel DICE de donde sale, no que alguien la calibro a mano',
+               _fr.indexOf('la imagen de la que') >= 0 && _fr.indexOf('calibrada a mano') < 0 &&
+               _fr.indexOf('linea marcada') < 0,
+               'frase=' + _fr]);
+      ex.push(['(B4) y la frase NO afirma una linea marcada', _medCalib && _medCalib.mmRef === null,
+               'mmRef=' + String(_medCalib && _medCalib.mmRef)]);
+
+      /* (punto 6) medir encima de la captura da el numero exacto */
+      const e2 = _medEscalaEn({ x: 100, y: 100 });
+      const mm = e2.ok ? (200 * e2.mmPorPx) : null;
+      ex.push(['(C1) medir encima de la captura funciona y da el numero exacto',
+               e2.ok === true && mm === 100, 'ok=' + String(e2.ok) + ' 200px=' + String(mm) + ' mm']);
+      const largoAntes = imgSlots.length;
+      cineCapturar(); await esp(1400);
+      ex.push(['(C2) y se puede capturar encima de una captura',
+               imgSlots.length === largoAntes + 1,
+               'largo ' + largoAntes + '->' + imgSlots.length]);
+
+      /* (D) CONTROL NEGATIVO: origen SIN escala y SIN calibrar -> no hereda nada */
+      try { if (typeof cineCerrarTodo === 'function') cineCerrarTodo(); } catch (e) {}
+      await esp(350);
+      __t.limpiar(); imgVaciar();
+      await imgCompressLoad(blobDe(jpgURL('SIN ESCALA')), 0, 'estudio');
+      await medImagenAbrir(0); await esp(700);
+      if (typeof medToggle === 'function') medToggle();
+      await esp(350);
+      _medCalibrando = false;              // el medico cancela la calibracion
+      cineCapturar(); await esp(1400);
+      const iCap2 = imgSlots.findIndex(x => x && x.origen === 'visor');
+      ex.push(['(D1) CONTROL NEGATIVO: sin escala en el origen no se hereda nada',
+               iCap2 >= 0 && !imgSlots[iCap2]._medEscHered,
+               'iCap2=' + iCap2 + ' hered=' + JSON.stringify((iCap2 >= 0 && imgSlots[iCap2]._medEscHered) || null)]);
+      try { if (typeof cineCerrarTodo === 'function') cineCerrarTodo(); } catch (e) {}
+      await esp(300);
+      await medImagenAbrir(iCap2); await esp(700);
+      if (typeof medToggle === 'function') medToggle();
+      await esp(400);
+      ex.push(['(D2) y esa captura sigue pidiendo calibrar, sin una escala inventada',
+               !!_medCalibrando && !_medCalib,
+               'calibrando=' + String(_medCalibrando) + ' calib=' + JSON.stringify(_medCalib)]);
+
+      /* (E) CONTROL NEGATIVO 2: con DOS zonas medibles no hay UNA escala global que heredar.
+         Cada region tiene la suya, asi que una sola cifra seria falsa en alguna parte del
+         cuadro: la captura no hereda nada y pide calibrar. */
+      try { if (typeof cineCerrarTodo === 'function') cineCerrarTodo(); } catch (e) {}
+      await esp(350);
+      __t.limpiar(); imgVaciar();
+      const _bytes = (() => { const u = jpgURL('DOS ZONAS'); const i = u.indexOf(',');
+        const bn = atob(u.slice(i+1)); const a2 = new Uint8Array(bn.length);
+        for (let k=0;k<bn.length;k++) a2[k] = bn.charCodeAt(k); return a2; })();
+      const rA = { tipo:1, x0:10, y0:10, x1:290, y1:390, ux:3, uy:3, dx:0.04, dy:0.04, rx0:10, ry0:10, rvx:0, rvy:0 };
+      const rB = { tipo:1, x0:310, y0:10, x1:590, y1:390, ux:3, uy:3, dx:0.09, dy:0.09, rx0:310, ry0:10, rvx:0, rvy:0 };
+      _cineAbrir([{ nombre:'dos.dcm', cuadros:1,
+        d:{ frags:[_bytes], cols:600, filas:400, msCuadro:0, regiones:[rA, rB] } }], 'bib');
+      await esp(700);
+      const _meds = (typeof _medRegs === 'function')
+        ? (_medRegs() || []).filter(_dcmImgRegionMedible).length : -1;
+      ex.push(['DENOMINADOR: la imagen declara DOS zonas medibles con escalas distintas',
+               _meds === 2, 'medibles=' + _meds]);
+      cineCapturar(); await esp(1400);
+      const iCap3 = imgSlots.findIndex(x => x && x.origen === 'visor');
+      ex.push(['(E1) CONTROL NEGATIVO: con dos escalas distintas no se hereda ninguna',
+               iCap3 >= 0 && !imgSlots[iCap3]._medEscHered,
+               'iCap3=' + iCap3 + ' hered=' + JSON.stringify((iCap3 >= 0 && imgSlots[iCap3]._medEscHered) || null)]);
+      return { extra: ex };
+    } finally {
+      try { if (typeof cineCerrarTodo === 'function') cineCerrarTodo(); } catch (e) {}
+      window.toast = tsO; window.avisoProp = avO;
+      if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
+      else localStorage.setItem('cfg-guardar-imagenes', togPrev);
+      try { imgVaciar(); } catch (e) {}
+    }
+  })();
+`);
+
 
 
 try {
