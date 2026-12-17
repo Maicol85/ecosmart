@@ -25742,3 +25742,138 @@ El lector de loops del GE (lote 40), la carpeta `ecosmart-conector`, las reglas 
 cortes, los umbrales y las fórmulas: **cero**. Medido — el diff no toca una sola constante
 clínica, y la sonda confirma el censo del estudio, las 457 columnas del Excel y los 177 globos
 **idénticos** en los dos árboles.
+
+## LOTE 44 (2026-12-17) — carteles cortos, importadores que reconocen el contenido, la tabla de medidas con una sola regla, las capturas a la biblioteca y el semáforo de la escala
+
+### Lo declarado y no hecho, con su motivo
+
+- **L44-a · La PARTE 1 (d) se aplicó recién en la PARTE 4, y no en la 1.** El cartel que el pedido
+  fija —«Captura guardada en la biblioteca. Tocá «＋ PDF» para sumarla al informe.»— habría sido
+  **falso** escrito en la PARTE 1: ahí la captura iba a «Archivos del estudio», no a la biblioteca,
+  y el botón que la manda al PDF era el 📄 de la tira y no «＋ PDF». Se aplicó en el commit de la
+  PARTE 4, que es el que hace cierta cada una de sus dos frases, y el texto se mide con
+  **TC-1222 (F2)**.
+  ⚠️ **Y lleva «＋ PDF» con el signo de ancho completo (U+FF0B), no el `+` del pedido**: es el signo
+  que la pastilla de la miniatura usa, y el cartel manda tocar ese botón. Es la única desviación
+  literal del enunciado en esta parte.
+
+- **L44-b · PARTE 3, punto 4: «Borrar» NO borra todas las líneas y valores de la imagen —
+  FRENADO.** El pedido lo pide; está declarado en el commit de la PARTE 3 y se repite acá porque
+  es lo único de las cinco partes que quedó sin hacer. Dos razones medidas:
+  **(1)** `_medSello` sólo anota un número de orden de llegada, **no** el campo de destino, así que
+  borrar una línea no puede saber qué fila de la tabla limpiar sin agregar un vínculo en el borde
+  por donde entra **todo** número medido — seis puntos de contacto en la ruta clínica.
+  **(2)** «borra todas» **contradice una decisión del médico de MEDIR-4a**, que está escrita en el
+  `title` del propio botón: «Borra UNA medición por clic, empezando por la última». Cambiarlo sin
+  que él lo diga sería dar vuelta su decisión por nuestra cuenta. **Decide el médico.**
+
+- **L44-c · PARTE 2: con DOS o más respaldos a la vez, el importador de imágenes no ofrece
+  importarlos.** Avisa en un cartel corto y manda a «Importar → JSON». Es a propósito:
+  `importarInformesJSON` abre **un** modal de confirmación por archivo y encadenarlos dejaría dos
+  carteles de «omitir duplicados» compitiendo, que es justo lo que el pedido prohíbe («sin
+  importar dos veces ni saltear esa confirmación»). Con uno solo, el camino es el de siempre.
+
+- **L44-d · PARTE 4, punto 8: las capturas viejas NO se migran, y es lo que la regla de esta casa
+  manda.** `~/Desktop/APLICACIONES/ecosmart/CLAUDE.md` → SEGURIDAD: «No migrar estudios guardados.
+  Un cambio de rótulo o de criterio no sale a reescribir lo que ya está en disco; se documenta qué
+  muestra cada camino con lo viejo.» Así que se eligió la **segunda** opción que el pedido ofrece:
+  las capturas de estudios previos **siguen visibles** en «Archivos del estudio», con su 📄 y su ✕
+  funcionando igual que antes — no se perdió ninguna, y no se tocó una línea de ese camino. Lo que
+  cambia es **dónde nace** una captura nueva.
+
+- **L44-e · PARTE 4, punto 5: la escala heredada vive en MEMORIA y no sobrevive a reabrir el
+  estudio.** `_medEscHered` lleva el prefijo `_` a propósito: `CeiboImg.guardar` tiene lista blanca
+  y no lo incluye. Es lo honesto y no una limitación que haya que cerrar: el visor mide sobre
+  `_orig` —la captura **sin** recomprimir— y `_orig` tampoco se persiste, así que al reabrir ya no
+  se estaría midiendo sobre los mismos píxeles. Al reabrir, la captura pide calibrar, igual que
+  cualquier imagen. **Si el médico quiere que sobreviva**, hay que agregar el campo a esa lista
+  blanca y guardar también el ancho: es aditivo y los estudios viejos no se tocan.
+
+- **L44-f · PARTE 4, punto 7: el rótulo «Imágenes fijas» de la tira NO se renombró.** La sección
+  deja de recibir capturas —medido: cero entradas nuevas en `CeiboCine`, TC-1222 (F1)— que es lo
+  que el punto pide; lo que queda ahí son los originales DICOM, los videos y las capturas viejas de
+  **L44-d**. Renombrar el rótulo pondría en rojo a **TC-1025**, que afirma esos dos rótulos y su
+  orden, y el pedido no lo manda. **Decide el médico** si quiere otro nombre.
+
+- **L44-g · PARTE 5: el rojo NO dice «sólo sirve para mirar».** El pedido lo escribe así, y en esta
+  aplicación sería **falso**: desde la decisión del 2026-09-22 una imagen sin escala **sí** se mide,
+  calibrando a mano contra la regla de profundidad que el equipo quema en los píxeles. Esa frase
+  mandaría al médico a buscar otro archivo que no necesita. El rojo dice lo cierto: «No trae
+  ninguna escala: para medir, calibrá a mano con «Recalibrar».» Lo fija **TC-1224 (A2)**.
+
+- **L44-h · PARTE 5: el estado gris «no se pudo determinar» está implementado y NO se pinta hoy.**
+  Medido, no supuesto: las tres situaciones posibles de un slot son decidibles —sin `_dcmId` es una
+  imagen sin escala; con `_dcmId` y su original en la sesión se leen sus regiones; y con `_dcmId`
+  **sin** original la escala del archivo no se puede usar, que también es una respuesta—. El gris
+  queda para el día que aparezca un caso que de verdad no se pueda decidir. **Reportado, que es lo
+  que el pedido pide.**
+
+- **L44-i · PARTE 5: una mutación sobrevive y se declara en vez de retirar la línea.** Apagar el
+  repintado del círculo en `_cineCargarLoop` **no** pone ningún caso en rojo: el repintado que
+  cuelga del aviso de calibración lo cubre en el camino de **una sola vista**. Su valor es el camino
+  de **dos vistas** —`_medCalib` y `_cineDatos` son estado por vista y `_cineNav` es uno solo—, que
+  esta batería no mide. Se deja la línea: retirarla sería apoyarse en que esa segunda llamada corra
+  siempre, y eso no está medido. (El lote 43 retiró un `_vReencajar()` en la situación inversa:
+  ahí sí estaba medido que no hacía nada.)
+
+- **L44-j · El texto de la tarjeta «Archivos del estudio» (PARTE 1c, reajustado en la 4) queda SIN
+  cobertura automática.** Su cartel sólo se dibuja con archivos en la tira, y con el toggle de
+  guardado apagado —el escenario por omisión— no hay forma de sembrar uno sin tocar el disco. Está
+  verificado **leyendo el exportador** y en el reporte de solo lectura de abajo. **Se dice y no se
+  disimula**, que es como esta casa trata lo que no tiene caso.
+
+- **L44-k · PARTE 2: «Exportar las elegidas» sigue sin incluir las imágenes sin estudio.** Es
+  **L42-a** y no cambió: el sobre `_ecosmart_backup` está indexado **por uuid de estudio** y una
+  imagen sin estudio no tiene uno.
+
+### Los otros carteles largos, FUERA de las áreas de la PARTE 1 (punto 5 de la verificación)
+
+Ninguno se tocó. ⚠️ **El censo mide la suma de TODAS las ramas de un mismo `avisoProp`, no el
+largo de un cartel suelto**, así que un número alto puede ser cuatro mensajes cortos: los de abajo
+están mirados uno por uno.
+
+| Dónde | Cartel |
+|---|---|
+| CeiboLink · adjuntar a un estudio | «Ese estudio no tiene identificador de imágenes» y «"Guardar imágenes con los estudios" está apagado» — los dos explican el motivo, el remedio y qué pasó con las imágenes, en tres párrafos |
+| CeiboLink · «Sin estudio» → asignar | los dos mismos, en su variante de la bandeja |
+| Archivos del estudio · espacio | «No hay espacio suficiente» y «No se pudo guardar el cineloop» — llevan el peso, lo libre, el total y qué borrar |
+| Archivos del estudio · video | «El video no está en esta sesión», «Este video pesa N MB», «No se pudo leer el video» |
+| Strain y Simpson | «Esa ventana ya está medida», «Esa fase ya está medida», «Falta el contorno», «¿Empezar de nuevo?», «¿Quitar la ventana?», «Hay un trazado sin confirmar», «¿Borrar el bull's eye…?», «¿Borrar la tabla de resultados de Simpson?» |
+| Modo M y escalas del visor | «Los dos extremos no comparten la escala» (cuatro variantes), «Es un modo M, no un Doppler» |
+
+### Lo que este lote NO tocó, y era parte de la orden
+
+La política de calibración del **tiempo** —sigue sin poder calibrarse a mano, y los textos de la
+PARTE 1a lo dicen con `accion: null` intacto—; el botón **«Para Anahí»**, Anahí, **CeiboLink** y el
+transcriptor; el puntero del mouse de la PC del hospital; y el **formato de los respaldos y lo que
+exportan**. También `docs/3d`, `scripts/_lotes_l34.sh` y la rama `respaldo-pant32`: **cero**.
+Medido: cero cortes clínicos, cero umbrales, cero fórmulas de severidad, cero bandas; **457**
+columnas de Excel y **177** globos ⓘ idénticos en los dos árboles.
+
+### L44-l — El símbolo del semáforo rojo es una raya y no una ✕, y lo decidió un caso
+
+El pedido escribe «Rojo ✕ = no trae escala». Está implementado con una **raya** (–), y no es un
+descuido: en la celda de la biblioteca una ✕ **ya significa otra cosa** —eliminar— y **TC-980**
+exige que ahí no quede ninguna. Esa regla sale de un defecto que el médico reportó en el lote 22
+(**L22-f**): dos controles con el mismo dibujo y dos significados. Medido: con la ✕ ese caso sale
+rojo con `equis=1`.
+
+Los cuatro símbolos siguen siendo distinguibles sin color: ✓ verde, ! amarillo, – rojo, ? gris.
+**Si el médico prefiere la ✕**, hay que decidir antes qué hacer con el tacho de esa celda, porque
+las dos cosas no pueden convivir ahí.
+
+### L44-m — Once casos afirmaban la conducta que este lote cambió
+
+La batería completa los destapó al cierre, no la lectura. **Nueve se adaptaron**, cada uno con su
+lápida: TC-1101, TC-1104, TC-1120, TC-1170 y TC-1171 (el círculo verde y la ✕ ya no tocan el campo
+del informe), TC-212 (el cartel del video se acortó), TC-228 (la etiqueta ya no sobrevive al cambio
+de imagen) y TC-242 y TC-251 (la captura va al slot y no a «Archivos del estudio»). **Dos obligaron
+a cambiar el código o a reforzar el caso**: TC-980 → el símbolo del rojo (L44-l) y TC-892 → el
+círculo suma un botón a los dos encabezados del visor, que ahora se cuenta aparte exigiendo además
+que esté en las dos vistas.
+
+**Lo que esto deja como lección**: la PARTE 3 buscó los casos que afirmaban la conducta vieja
+grepeando por el nombre de la función, y encontró uno (TC-1027). Los otros cinco la afirmaban con
+otras palabras —«lo saca del informe», «lo borra»—, así que el grep no los veía. **La batería
+completa al cierre es la única red que los caza**, y por eso se corre entera y no por lotes de
+vecindad.

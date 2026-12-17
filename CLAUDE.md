@@ -158,7 +158,7 @@ grep -nE '^#{1,4} ' docs/historial/CLAUDE_historial_2026-10-01.md > /tmp/idx.txt
 | **Tocar algo de ECO ESTRÉS, o entender por qué su código sigue en el archivo sin interfaz**: las cinco piezas (A), las compartidas (B), las que tocan algo guardado (C), las TRES compuertas, las CUATRO familias «ee» —tres vivas— o la calculadora de probabilidad pre-test de la ESC 2019 que vive adentro | `docs/mapa/eco-estres-inventario.md` |
 | **Montar un A/B o un barrido de MUTACIÓN, o leer una trampa de instrumentación** | `docs/mapa/arneses-ab-mutacion.md` |
 | **Tocar el BUCLE DEL VIDEO de los dos PPT, los BOTONES de respuesta del panel de Evidencia, la cláusula de la IT sistémica de la TGA o la línea de la MIOCARDIOPATÍA HIPERTRÓFICA del PPT de congénitas**: el árbol de tiempo y su falla cerrada, el dueño único que prepara un mp4, la media query del piso táctil, o `mchConclusion().papel` | `docs/mapa/aj3-bucle-botones.md` |
-| **Agregar o correr un caso de prueba** | `docs/mapa/tests.md` · los casos tanda por tanda en `docs/mapa/tests-punteros-tandas.md` · fichas en `docs/mapa/tests-fichas-1102.md` (TC-1102 a TC-1106), `docs/mapa/tests-fichas-1097.md` (TC-1097 a TC-1101), `docs/mapa/tests-fichas-1093.md` (TC-1093 a TC-1096), `docs/mapa/tests-fichas-1089.md` (TC-1089 a TC-1092), `docs/mapa/tests-fichas-1085.md` (TC-1085 a TC-1088), `docs/mapa/tests-fichas-1080.md` (TC-1080 a TC-1084), `docs/mapa/tests-fichas-1051.md` (TC-1051 a TC-1057), `docs/mapa/tests-fichas-1042.md` (TC-1042 a TC-1050), `docs/mapa/tests-fichas-1035.md` (TC-1035 a TC-1041), `docs/mapa/tests-fichas-971.md` (TC-971 a TC-977), `docs/mapa/tests-fichas-872.md` (TC-872 a TC-881), `docs/mapa/tests-fichas-825.md` (TC-825 a TC-831), `docs/mapa/tests-fichas-821.md` (TC-821 a TC-824), `docs/mapa/tests-fichas-813.md` (TC-813 a TC-820), `docs/mapa/tests-fichas-807.md` (TC-807 a TC-812), `docs/mapa/tests-fichas-801.md` (TC-801 a TC-806), `docs/mapa/tests-fichas-795.md` (TC-795 a TC-800), `docs/mapa/tests-fichas-787.md` (TC-787 a TC-794), `docs/mapa/tests-fichas-769.md` (TC-769 a TC-777), `docs/mapa/tests-fichas-577.md` (TC-577 a TC-581), `docs/mapa/tests-fichas-572.md` (TC-572 a TC-576), `docs/mapa/tests-fichas-550.md` (TC-550), `docs/mapa/tests-fichas-538.md` (TC-538), `docs/mapa/tests-fichas-537.md` (TC-537), `docs/mapa/tests-fichas-536.md` (TC-536), `docs/mapa/tests-fichas-535.md` (TC-535), `docs/mapa/tests-fichas-532.md` (TC-532), `docs/mapa/tests-fichas.md` (TC-499 en adelante), `docs/mapa/tests-fichas-496-498.md`, `docs/mapa/tests-fichas-491-495.md` y `docs/mapa/tests-fichas-481-490.md` |
+| **Agregar o correr un caso de prueba** | `docs/mapa/tests.md` · los casos tanda por tanda en `docs/mapa/tests-punteros-tandas.md` · fichas en `docs/mapa/tests-fichas-1219.md` (TC-1219 a TC-1224), `docs/mapa/tests-fichas-1214.md` (TC-1214 a TC-1218), `docs/mapa/tests-fichas-1102.md` (TC-1102 a TC-1106), `docs/mapa/tests-fichas-1097.md` (TC-1097 a TC-1101), `docs/mapa/tests-fichas-1093.md` (TC-1093 a TC-1096), `docs/mapa/tests-fichas-1089.md` (TC-1089 a TC-1092), `docs/mapa/tests-fichas-1085.md` (TC-1085 a TC-1088), `docs/mapa/tests-fichas-1080.md` (TC-1080 a TC-1084), `docs/mapa/tests-fichas-1051.md` (TC-1051 a TC-1057), `docs/mapa/tests-fichas-1042.md` (TC-1042 a TC-1050), `docs/mapa/tests-fichas-1035.md` (TC-1035 a TC-1041), `docs/mapa/tests-fichas-971.md` (TC-971 a TC-977), `docs/mapa/tests-fichas-872.md` (TC-872 a TC-881), `docs/mapa/tests-fichas-825.md` (TC-825 a TC-831), `docs/mapa/tests-fichas-821.md` (TC-821 a TC-824), `docs/mapa/tests-fichas-813.md` (TC-813 a TC-820), `docs/mapa/tests-fichas-807.md` (TC-807 a TC-812), `docs/mapa/tests-fichas-801.md` (TC-801 a TC-806), `docs/mapa/tests-fichas-795.md` (TC-795 a TC-800), `docs/mapa/tests-fichas-787.md` (TC-787 a TC-794), `docs/mapa/tests-fichas-769.md` (TC-769 a TC-777), `docs/mapa/tests-fichas-577.md` (TC-577 a TC-581), `docs/mapa/tests-fichas-572.md` (TC-572 a TC-576), `docs/mapa/tests-fichas-550.md` (TC-550), `docs/mapa/tests-fichas-538.md` (TC-538), `docs/mapa/tests-fichas-537.md` (TC-537), `docs/mapa/tests-fichas-536.md` (TC-536), `docs/mapa/tests-fichas-535.md` (TC-535), `docs/mapa/tests-fichas-532.md` (TC-532), `docs/mapa/tests-fichas.md` (TC-499 en adelante), `docs/mapa/tests-fichas-496-498.md`, `docs/mapa/tests-fichas-491-495.md` y `docs/mapa/tests-fichas-481-490.md` |
 | **Tocar el DIBUJO ESTÁTICO de la mitral en ETE**: la tabla única de festones por ángulo, la geometría, la línea del plano, el giro, las tres vistas con sus LETRAS DE FESTÓN, **la ORIENTACIÓN de la TRANSGÁSTRICA** o el PDF | `docs/mapa/mitral-dibujo-estatico.md` |
 | **Tocar los CUATRO DIBUJOS DE MEDIDAS TEER, los CRITERIOS TEER y sus cortes, el ESPEJO de la FEVI y el DSFVI del TEER, o las DOS PROFUNDIDADES DE COAPTACIÓN sincronizadas** | `docs/mapa/mitral-teer-criterios.md` |
 | **Tocar algo que la tanda R2 corrigió** (21/10): las cinco opciones del derrame y la traducción del token viejo, el repintado de la VAB con el gesto de la pastilla, los seis puntos de la probabilidad de HTP, el e′ medial en tres tramos, el espesor relativo y el criterio por eco de la amiloidosis, el SGL y la calculadora de cardio-oncología, el síndrome intersticial difuso por zonas, el índice cardiaco y la RVS, o la orejuela | `docs/mapa/tanda-r2-correcciones.md` |
@@ -171,6 +171,7 @@ grep -nE '^#{1,4} ' docs/historial/CLAUDE_historial_2026-10-01.md > /tmp/idx.txt
 | **Tocar una FILA del cajón Doppler de la TRICÚSPIDE o el ANILLO MITRAL** —los cinco dueños que hay que tocar para agregar una, el campo del informe de cada una con su unidad verificada, cuáles van sin «Medir» y por qué—, **la tabla CALCULADOS de cualquiera de las CUATRO válvulas** —sus dos canales, el E/A y el E/e′ al dueño puro `dopTricEstado`, la PAPm y la PAPd, la palabra «provisoria»—, **por qué la EROA, el Vol-R y la FR quedaron AFUERA**, o **el muestreo de TC-551** | `docs/mapa/l30-tricuspide-calculados.md` · las fichas de TC-1170 a TC-1174, en su § «Los casos» |
 | **Tocar CUÁNDO SE VE una tabla del visor** —la regla de que cada tabla vive sólo en su botón, `_dopVisible` y `_d2Visible`—, **el COLAPSO DE LA VCI** con sus tres dueños y su nota en la tricúspide, **una FILA DE LA HERRAMIENTA ÁREA** —la que aparece al tocar el botón, el `f[11]` que le saca el círculo estando vacía, la escritura a mano, su ✕ que pregunta o el FAC—, **el AUTO-ARMADO de un grupo de una sola fila**, **la ✕ única del visor**, **la letra chica de las aurículas o el aviso de la AD en una A2C**, **la velocidad de ALIASING sin «Medir»**, o **la frase de la tabla del SIMPSON guardada con el estudio** | `docs/mapa/l28-tablas-por-boton.md` · las fichas en `docs/mapa/tests-fichas-1151.md` |
 | **Saber QUÉ CLASE le pone la app a un DICOM que entra** —las cuatro, más el «no se sabe»—, **de qué fabricante se reconoce un cineloop guardado FUERA del pixel data estándar** (hoy: GE Vivid iq, grupo `GEMS_Ultrasound_MovieGroup_001`), la compuerta del contador `(7FE1,1037)`, la geometría de `(7FE1,1086)` con su comprobación, la velocidad de `(7FE1,1043)`, la etiqueta «Vista sin forma de abanico», o **qué quedó sin decodificar** (el abanico, el `TraceMovie` y el dato `CF`) | `docs/mapa/l40-dicom-ge.md` |
+| **Tocar un CARTEL del visor, de la tabla de medidas, de un importador o de la biblioteca** —la frase única de la escala de tiempo que falta—, **el IMPORTADOR que reconoce un respaldo por su contenido**, **la ✕ de una fila de la tabla de medidas** —qué quita y qué nunca toca—, **adónde va una CAPTURA del visor** —su lugar en la biblioteca, su «＋ PDF» y la escala que hereda de su origen—, o **el SEMÁFORO de la escala** —sus cuatro estados, su símbolo, dónde se pinta y qué dice su cartel— | `docs/mapa/l44-carteles-capturas-semaforo.md` |
 | **Tocar uno de los DOS VISORES DE IMÁGENES** —las imágenes «sin estudio» dentro de la galería y su modo en el visor de Guardados, «Medir» que mide ahí mismo sin saltar al estudio, adónde va una captura hecha desde ahí, los círculos apagados, «Importar»/«Exportar» siempre visibles, los TRIÁNGULOS de atrás y adelante de los dos visores o el botón PDF del visor de la biblioteca— | `docs/mapa/l41-visores-imagenes.md` |
 | **Tocar la LISTA DE NAVEGACIÓN de la galería de Guardados** —que lleve los cineloops, el dueño único `_igGalIr` del salto, qué visor abre cada entrada, el contexto como tercer argumento de `_cineAbrir` o los extremos sin vuelta al principio—, **las IMÁGENES SIN ESTUDIO en «Elegir imágenes»** —su clave de tres partes, que se MUEVEN y no se copian, por qué no entran en «Exportar»— , **el ALCANCE de «Asignar a un estudio»**, o **el ÁREA de 32 px de un triángulo** | `docs/mapa/l42-galeria-triangulos.md` |
 | **Tocar el NIVEL CHICO del visor de cineloop** —la clase `cine-chico`, quien la pide, las tres reglas de la hoja con su `!important`, por que manda el ancho y no el alto, o por que NO se reencaja al cambiar de nivel—, **la ETIQUETA del abanico que viaja al DISCO** —las dos claves del registro, el registro viejo sin inventarle una—, **el GUARDIA DE VERSION que vuelve a preguntar** —su ventana, sus dos disparadores— o **el AVISO DE CAMBIO DE DIA de la galeria** —su dueño unico, las dos puertas, y por que la lista ya mezcla pacientes— | `docs/mapa/l43-chico-dias-sello.md` · las fichas en `docs/mapa/tests-fichas-1214.md` |
@@ -328,7 +329,45 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **14,98 MB / 208.397 líneas**, medido con `wc -c` y `wc -l` el 2026-12-15 al cierre del **lote 43** (el visor chico de un cineloop, la etiqueta del abanico en el disco, el guardia de versión y el aviso de cambio de día), sobre el árbol ya sellado: sello **`v20261215-1920`**, md5 **`5b872dce`**. Línea base **`7f78bbd`**, el cierre de la PARTE B del lote 42.
+  sin frameworks. Hoy **15,02 MB / 209.079 líneas**, medido con `wc -c` y `wc -l` el 2026-12-17 al cierre del **lote 44** (carteles cortos, importadores que reconocen el contenido, la tabla de medidas con una sola regla, las capturas a la biblioteca y el semáforo de la escala), sobre el árbol ya sellado: sello **`v20261217-1640`**, md5 **`98a8a820`**. Línea base **`695b9c3`**, el cierre del lote 43.
+  El diff del lote 44 son **766 líneas agregadas y 84 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `695b9c3` **sobre el árbol ya sellado**, de las que **386 son código
+  de verdad**, 353 comentario y 27 en blanco; las 766 cierran exacto, y el filtro lleva el estado
+  del comentario de bloque del ARCHIVO y no del diff suelto.
+  **OCHO DE LOS DIEZ PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria:
+  `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>` y
+  `<textarea>`. El noveno, `innerHTML`, aparece **DOS** veces: una es **un comentario** que declara
+  por qué el círculo del visor va en un nodo aparte y no dentro de `cine-cual`, y la otra es
+  `el.innerHTML = v ? _escSemHTML(…) : ''`, cuyo marcado sale **sólo de literales de este
+  archivo** —el símbolo, el color y el rótulo del estado— pasados por `escHtml`: ni un dato del
+  paciente. El décimo, `id="`, también **DOS**: `eco-build-sello`, que **ya existía** y reaparece
+  porque el sello cambió, y **`cine-escsem`**, que es el **único id nuevo del lote**.
+  ⚠️ **Y SE VERIFICÓ UNO POR UNO CONTRA LOS 41 BARRIDOS DESTRUCTIVOS** por sufijo y por prefijo de
+  id del archivo (32 `id$=` y 9 `id^=`): no termina en `-aviso`, `-badge`, `-arrow` ni
+  `-ref-fuente`, **no cae en ninguno de los veintiocho sufijos `cine-*`** y no arranca con ninguno
+  de los nueve prefijos que `limpiarCampos` barre —comprobado también con el prefijo `b-` de la
+  vista B—.
+  Así que **cero campos guardados nuevos** y las **457** columnas quietas **por construcción**: el
+  diff no agrega un solo `<input>`, `<select>` ni `<textarea>`.
+  **Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos**, **17 bloques de JS inline parseando**
+  y **celular 38 ALTA**: las cuatro, la línea base exacta. El círculo del semáforo **no aparece en
+  el barrido de celular**, y no es un olvido: mide **18 px** visibles con **28 de área táctil** en
+  `pointer: coarse` —medido— y `check_mobile.js` no puebla la biblioteca, igual que con los
+  triángulos del lote 41.
+  **Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas**, que es la
+  orden de este lote: lo que mueve son **qué dice un cartel**, **qué reconoce un importador**,
+  **qué quita una cruz de la tabla de medidas**, **en qué lugar de la biblioteca entra una captura**
+  y **qué escala declara un archivo**. La única cuenta que toca es el ajuste por tamaño de la
+  escala heredada, que es **exacto** porque `_imgComprimir` escala los dos ejes con un único factor.
+  ⚠️ **Y UNA PARTE QUEDÓ SIN HACER, DECLARADA Y NO DISIMULADA**: el punto 4 de la PARTE 3 —que
+  «Borrar» borre todas las líneas y valores de la imagen— se frenó, porque `_medSello` no anota el
+  campo de destino y porque «borra todas» contradice una decisión del médico de MEDIR-4a escrita en
+  el `title` del propio botón. Queda en `docs/PENDIENTES.md` → **L44-b**.
+  ⚠️ **POR CENTÉSIMA SEGUNDA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó de
+  las dos formas que esta casa manda: `git show 695b9c3:index.html` da **208.397** líneas,
+  **14.978.530** bytes y el md5 **`5b872dce`**, los tres idénticos a lo que el renglón decía, y el
+  sello del pie (`v20261215-1920`) coincidía con el que `CLAUDE.md` publicaba.
+  (Antes: **14,98 MB / 208.397 líneas**, medido con `wc -c` y `wc -l` el 2026-12-15 al cierre del **lote 43** (el visor chico de un cineloop, la etiqueta del abanico en el disco, el guardia de versión y el aviso de cambio de día), sobre el árbol ya sellado: sello **`v20261215-1920`**, md5 **`5b872dce`**. Línea base **`7f78bbd`**, el cierre de la PARTE B del lote 42.
   El diff del lote 43 son **240 líneas agregadas y 6 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `d2498d9` **sobre el árbol ya sellado**, de las que **68 son código
   de verdad**, 156 comentario y 16 en blanco; las 240 cierran exacto, y el filtro lleva el estado
@@ -2727,6 +2766,51 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 44: `695b9c3`**, el cierre del **lote 43**
+—sello `v20261215-1920`, md5 `5b872dce`, **208.397** líneas—. **Es `origin/main`**, medido al
+cerrar con `git fetch`: `git rev-parse origin/main` da **`695b9c3`** y
+`git rev-list --count origin/main..main` da **CINCO**, que son exactamente los cinco commits de
+este lote —uno por parte—, todos **sin pushear**. O sea que **el lote 43 ya está publicado**, y lo
+que la página sirve hoy tiene el pie en `v20261215-1920`.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, QUE SÓLO SE MUEVE AL HACER `fetch` O `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit 695b9c3..main && git commit -m "Revertir el lote 44: volver al arbol de 695b9c3" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout 695b9c3 -- index.html version.json && git commit -m "Volver index.html y version.json a 695b9c3" && git push origin main
+```
+
+⚠️ **PERO OJO: ESTE REVERT SE LLEVA LAS CINCO PARTES PUESTAS.** Volver a `695b9c3` deja otra vez:
+**tres redacciones distintas** para la misma escala de tiempo que falta, con el aviso en línea del
+VTI diciéndolo por cuarta vez; el importador listando **los primeros bytes del archivo** y
+repitiendo el mismo rechazo dos veces; el texto de «Archivos del estudio» afirmando que los
+cineloops **tampoco viajan en el backup**, que está medido que es **falso**; un respaldo de EcoSmart
+entrando por el botón de imágenes como «no es una imagen», **sin ninguna salida**; la ✕ de una
+fila dejando el círculo **verde sin número** y ese verde **borrando el campo del informe** (medido:
+`app: 48 → null`); la Etiqueta viajando de una imagen a la siguiente; la captura cayendo en
+«Archivos del estudio» —o, con el toggle apagado, al **final** de la grilla con un toast que
+promete «sale en el PDF» sobre una imagen que nace fuera— y obligando a recalibrar a mano para
+medir encima; y **ninguna señal de qué escala trae una imagen** fuera de un texto que decía «sin
+escala DICOM» en el nombre del loop.
+**Las cinco partes son independientes y cada una tiene su commit**: PARTE 1 `8dcaf27`, PARTE 2
+`b4af2b6`, PARTE 3 `64569b0`, PARTE 4 `30a9c5a` y PARTE 5 `a2840b8`. Si hay que revertir una sola,
+es un `git revert` de su commit y no de este rango.
+⚠️ **Y OJO CON REVERTIR LA PARTE 4 SOLA**: la PARTE 1 (d) —el cartel «Captura guardada en la
+biblioteca»— vive **dentro** de ese commit, porque antes de él era falso. Revirtiendo la 4 vuelve
+el toast viejo, que es el que dice «sale en el PDF».
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan al
+día. No es un defecto de la app: es el caso haciendo lo suyo.
+
+**El punto de retorno que el lote 43 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 43: `7f78bbd`**, la **PARTE B del lote 42**
 —sello `v20261215-1304`, md5 `722d7336`, **208.163** líneas—. **Es `origin/main`**, medido al
 cerrar con `git fetch`: `git rev-parse origin/main` da **`7f78bbd`** y
@@ -4019,6 +4103,157 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
 
+**El lote 44 (2026-12-17) — carteles cortos, importadores que reconocen el contenido, la tabla de
+medidas con una sola regla, las capturas a la biblioteca y el semáforo de la escala.** Las cinco
+partes que el médico pidió después de probar con JPG del ecógrafo en Chrome. Sello
+**`v20261217-1640`**, md5 **`98a8a820`**, **209.079** líneas. Línea base **`695b9c3`**, el cierre del
+lote 43. **Cinco commits, uno por parte. Sin push: lo corre Maicol.**
+
+**(1) LOS CARTELES, EN DOS FRASES Y UNA SOLA VEZ.** Tres redacciones para «esta imagen no trae la
+escala de tiempo» pasan a ser **una**, `MED_SIN_TIEMPO`, que leen las dos ramas de `_medCalFalta`
+y los dos rechazos por punto. ⚠️ **`accion: null` NO SE TOCÓ**: el tiempo sigue sin poder
+calibrarse a mano, que es lo que el pedido deja fuera. ⚠️ **Y EL RECHAZO POR PUNTO DISTINGUE POR
+DENOMINADOR**: si el archivo declara alguna zona con el eje X en segundos dice «tocá dentro del
+trazo», y si no declara ninguna dice la frase única —con un solo texto, «tocaste al lado» y «este
+archivo no sirve» se leían igual—.
+El importador dejó de listar **los primeros bytes** y de repetir el mismo rechazo dos veces: la
+marca `detalla` la pone el **llamador** y no se adivina de `_dstJuntando`, porque está medido que
+`dstAGaleria` **no** lista por archivo.
+⚠️ **Y EL TEXTO DE «Archivos del estudio» ERA FALSO, verificado LEYENDO EL EXPORTADOR**: decía que
+los cineloops «tampoco viajan en el backup ni en el export», y con `nivel === 'completo'`
+`_bkExportar` escribe `bloque.cine` de `CeiboCine.listar` y `bloque.video` de `CeiboVideo.leer`.
+Hoy dice «Videos y cineloops: solo viajan en el respaldo completo».
+
+**(2) LOS IMPORTADORES MIRAN EL CONTENIDO Y NO LA EXTENSIÓN.** `_dstEsRespaldoEco` lee **2 KB** del
+comienzo —no es una optimización: un respaldo pesa decenas de MB y leerlo entero para decidir si
+es un respaldo tira la pestaña— y, si trae `_ecosmart_backup`, el botón de imágenes ofrece
+«Importar como estudios» por **el camino de siempre**, con su modal de confirmación, su cuenta y su
+«omitir duplicados». Al revés, el importador JSON reconoce una imagen, un video o un DICOM por sus
+132 bytes de firma y manda al botón que corresponde. Con dos o más respaldos a la vez, un cartel
+corto: **L44-c**.
+
+**(3) LA TABLA DE MEDIDAS, UNA SOLA REGLA.** `_medXQuitar` es el dueño único: desde la tabla y desde
+«Borrar» sólo se quita **lo medido en la imagen**, y el campo del informe no se toca. ⚠️ **LOS
+CINCO CASOS SE REPRODUJERON ANTES DE TOCAR NADA Y DOS ERAN PEORES DE LO REPORTADO**: la ✕ dejaba la
+fila en «—» con el círculo **VERDE**, sin leyenda y con la línea aún dibujada; y tocar ese verde
+**borraba el campo del informe** —medido, `app: 48 → null`—. Hoy el verde no escribe: avisa que el
+valor ya está en el informe y que se cambia desde ahí.
+⚠️ **Y EL PUNTO 4 SE FRENÓ, DECLARADO**: «Borrar» no pasa a borrar todas las líneas y valores,
+porque `_medSello` no anota el campo de destino —seis puntos de contacto en la ruta clínica para
+agregarlo— y porque «borra todas» contradice una decisión del médico de MEDIR-4a escrita en el
+`title` del propio botón. **L44-b.**
+
+**(4) LA CAPTURA ENTRA A LA BIBLIOTECA, PEGADA A SU ORIGEN Y FUERA DEL PDF.** `_capturaSlotDestino`
+la pone en el slot siguiente al de la imagen con que se midió —salteando las capturas ya hechas,
+para que dos queden en orden de captura— y al final cuando el origen es un video, un cineloop o un
+DICOM de la tira. ⚠️ **INSERTAR ES SEGURO POR CONSTRUCCIÓN**: el único índice de slot que vive
+entre dos turnos es `_cineNav.i`, que es el **origen** y vale menos. ⚠️ **Y LA RED DE SEGURIDAD SE
+DA VUELTA Y QUEDA MÁS FUERTE**: el slot no exige `_cinePuedeGuardar()`, así que el cuadro queda en
+el estudio con el toggle apagado —que es donde la ruta vieja dependía de su respaldo—.
+La captura **hereda la escala** de su origen cuando hay **una** inequívoca —una calibración manual,
+o una sola región medible—, con el ancho anotado para comprobar que no se achicó; con dos o más
+regiones no hereda nada. ⚠️ **VIAJA PEGADA AL LOOP Y NO POR UN ÍNDICE GLOBAL**: `_medCalib` es
+estado **por vista** y `_cineNav` es uno solo para las dos. ⚠️ **Y DOS TEXTOS DEJARON DE MENTIR**:
+`_medCalFrase` y el panel guía decían «calibrada a mano» sobre una escala que nadie calibró.
+⚠️ **LAS CAPTURAS VIEJAS NO SE MIGRAN, Y LO DECIDE UNA REGLA DE ESTA CASA**: «No migrar estudios
+guardados». Siguen visibles en «Archivos del estudio» con su 📄 y su ✕ —no se perdió ninguna y no
+se tocó una línea de ese camino—. **L44-d.**
+
+**(5) EL SEMÁFORO DE LA ESCALA.** Un círculo con su símbolo adentro —✓, !, ✕— en la esquina
+inferior izquierda de cada miniatura y al lado del nombre en el visor, con un **dueño único** del
+veredicto que **no toca el DOM** y que sólo afirma lo que se puede leer del archivo:
+`_dcmImgRegionMedible`, `_dcmImgRegionTiempo`, la calibración manual y la herencia de una captura.
+⚠️ **Y EL SÍMBOLO DEL ROJO NO ES UNA ✕, QUE ES LO QUE EL PEDIDO ESCRIBE**: en la celda de la
+biblioteca una ✕ ya significa **eliminar**, y **TC-980** exige que ahí no quede ninguna. Va una
+raya. Está medido: con la ✕ ese caso sale rojo con `equis=1`.
+⚠️ **EL ROJO NO DICE «solo sirve para mirar»**, que es lo que el pedido escribe, y es a propósito:
+en esta app una imagen sin escala **sí** se mide calibrando a mano desde el 2026-09-22, así que esa
+frase sería falsa de la propia app. **L44-g.**
+⚠️ **DOS COSAS SE MIDIERON ANTES DE DARLAS POR BUENAS Y LAS DOS ESTABAN MAL.** `--amber` **no
+existe** en la raíz de esta aplicación —sólo dentro de `#sp-root` y de un scope de la landing—, así
+que el amarillo habría caído en el color heredado sin avisar: es la trampa que POP-B pagó, y va
+`--yellow`. Y **la esquina inferior izquierda de la celda NO estaba libre**: la barra de calidad es
+`left:0;right:0;bottom:0`, o sea ocupa el ancho entero de abajo, y el círculo le tapaba **72 px²**
+del primer rótulo más **324 px²** de la banda «Sin el original». Metido **adentro** del flex era
+peor —hacía envolver los rótulos y se comía **73 px** de la imagen—. Se resolvió reservando
+**28 px de `padding-left`** en las dos bandas, medido: **cero** solape.
+⚠️ **Y EL GRIS «no se pudo determinar» ESTÁ IMPLEMENTADO Y NO SE PINTA HOY**, medido y no supuesto:
+las tres situaciones de un slot son decidibles. **L44-h**, que es lo que el pedido pide reportar.
+
+**LA COBERTURA: seis casos nuevos, TC-1219 a TC-1224**, y **los seis caen contra el árbol anterior
+por condición medida**. ⚠️ **TRES HUBO QUE REESCRIBIRLOS PARA QUE FUERA ASÍ**: TC-1219 y TC-1223
+caían **por su guarda** —pedían piezas que sólo existen en el árbol nuevo, que no prueba nada— y
+TC-1224 caía con una **excepción** (`Cannot read properties of null`) sin medir ni una condición.
+
+**EL BARRIDO: 20 mutaciones, 19 MUERTAS y 1 declarada**, con las anclas verificadas **únicas antes**
+de correr una sola, en un worktree aparte y **nunca** sobre el árbol vivo, cuyo md5 quedó idéntico
+antes y después de cada barrido. **Cinco de las veinte no revierten nada: aplican el arreglo DE
+MÁS** —heredar sin tener qué heredar, heredar con dos escalas, poner círculo en un video—, porque
+un control negativo que ninguna mutación puede romper no prueba nada.
+⚠️ **Y CUATRO SOBREVIVIERON EN LA PRIMERA PASADA, TRES POR HUECOS REALES DE LAS CONDICIONES.** La
+del orden de captura pasaba porque con las dos capturas del **mismo** cuadro los dos `dataURL` son
+idénticos y «al revés» no se distingue de «bien» —hoy el caso cambia el cuadro—; la del repintado
+del círculo al calibrar, porque la condición miraba el **veredicto** y no el **DOM**; y la de
+heredar con dos regiones, porque el barrido había corrido con un `test_clinico.mjs` **anterior** al
+control que la mata. La cuarta se declara en **L44-i**: apagar el repintado al cargar el loop no
+pone nada en rojo, porque el repintado del aviso de calibración lo cubre en el camino de **una**
+vista; su valor es el de **dos**, que esta batería no mide, así que la línea se deja.
+
+⚠️ **LA BATERÍA COMPLETA DESTAPÓ ONCE CASOS QUE AFIRMABAN LA CONDUCTA QUE EL PEDIDO MANDÓ
+CAMBIAR, Y UNO DE ELLOS OBLIGÓ A CAMBIAR EL CÓDIGO.** La primera pasada dio **1191/1232** y
+**doce** de sus 41 rojos no estaban en la línea base conocida; corridos **aislados y contra
+`695b9c3`**, once pasaban allá y fallaban acá —el duodécimo, TC-1199, cae por su denominador en
+los dos—. **Ninguno era una regresión**: cinco afirmaban que tocar el círculo verde o la ✕ sacaba
+el valor del informe (TC-1101, TC-1104, TC-1120, TC-1170, TC-1171), uno el cartel largo del video
+(TC-212), uno que la etiqueta sobrevivía al cambio de imagen (TC-228) y dos que la captura iba a
+«Archivos del estudio» (TC-242, TC-251). Los nueve se **adaptaron sin aflojarlos**, cada uno con la
+lápida de qué afirmaba antes y por qué cambió.
+⚠️ **Y LOS OTROS DOS SON UN HALLAZGO DE DISEÑO DEL PROPIO SEMÁFORO.** **TC-980** exige que en la
+celda de la biblioteca **no quede ninguna ✕** —el tacho es 🗑 justamente por eso, y la regla sale de
+un defecto que el médico reportó en el lote 22 (L22-f): dos controles con el mismo dibujo y dos
+significados—, y el símbolo del rojo era una ✕. **Se cambió el código y no el caso**: hoy el rojo
+lleva una **raya**, y los cuatro símbolos siguen siendo distinguibles sin color. **TC-892** exige que
+los dos encabezados del visor tengan **un** botón —de ahí salían los 30 px de asimetría de P13— y el
+círculo agrega un segundo: el caso quedó **más fuerte**, contando aparte el de «Cerrar vista» y
+exigiendo además que el círculo esté en **las dos** vistas. Y el acento grave dentro de un
+comentario mío volvió a costar una vuelta: **la regla es correr
+`scripts/_guardia_backticks.py` ANTES que `node --check`**, que dice el caso en un segundo.
+
+El diff del lote 44 son **766 líneas agregadas y 84 quitadas** en `index.html`, medido con
+`git diff --numstat` contra `695b9c3` **sobre el árbol ya sellado**, de las que **386 son código de
+verdad**, 353 comentario y 27 en blanco; las 766 cierran exacto, y el filtro lleva el estado del
+comentario de bloque del ARCHIVO y no del diff suelto.
+**OCHO DE LOS DIEZ PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria. El
+noveno, `innerHTML`, aparece **DOS** veces: una es un **comentario** y la otra es
+`el.innerHTML = v ? _escSemHTML(…) : ''`, cuyo marcado sale **sólo de literales de este archivo**
+pasados por `escHtml`. El décimo, `id="`, también **DOS**: `eco-build-sello`, que ya existía, y
+**`cine-escsem`**, el **único id nuevo**, verificado uno por uno contra los **41** barridos
+destructivos por sufijo y prefijo del archivo —los veintiocho `cine-*` incluidos, y también con el
+prefijo `b-` de la vista B—: no cae en ninguno.
+**Cero campos guardados nuevos** y las **457** columnas quietas **por construcción**.
+**Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos**, **17 bloques de JS inline parseando** y
+**celular 38 ALTA**: las cuatro, la línea base exacta.
+**Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas.**
+**LA SUITE, EN SU SEGUNDA PASADA: 1205/1232**, medida sobre el árbol **ya resellado**, con el md5 de
+`index.html` **idéntico** antes y después y verificado **lote por lote** por el corredor, que publicó
+«lotes con el md5 cambiado: ninguno» y «lotes cortados: ninguno» sobre los **62** lotes.
+⚠️ **LOS 27 ROJOS, Y 18 NO PRUEBAN NADA.** · **Diecisiete del pendrive** —`TC-181` a `TC-197`—:
+`/Volumes/DISK_IMG` **no está montado**, verificado al cerrar, así que su denominador está vacío.
+· **`TC-1199`**, que también cae por su denominador —le falta la muestra del Doppler pulsado del
+GE— y que **cae igual contra la línea base**. · Y **nueve conocidos**: `TC-376`, `TC-406`, `TC-574`
+—three.js por CDN con SRI que no bajó: es red y no código (**L31-g**)—, `TC-706`, `TC-899`,
+`TC-900`, `TC-957`, `TC-958` y `TC-1004`. **CERO rojos nuevos**, y los tres intermitentes de lote de
+**L39-g** y **L31-g** —`TC-1013`, `TC-1023` y `TC-1028`— salieron **verdes**.
+⚠️ **POR CENTÉSIMA SEGUNDA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó de
+las dos formas que esta casa manda: `git show 695b9c3:index.html` da **208.397** líneas,
+**14.978.530** bytes y el md5 **`5b872dce`**, los tres idénticos a lo que el renglón decía, y el
+sello del pie (`v20261215-1920`) coincidía con el que `CLAUDE.md` publicaba.
+
+⚠️ **Y ESTE LOTE HIZO LA MUDANZA DE «Estado vigente»**: salió la **PARTE A del lote 42**, textual y
+en su orden, a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado: **89** líneas, **7.248**
+bytes, md5 `92c1399d`—. Quedan el **44, el 43 y la PARTE B**, que es lo que **TC-753 (D3)** exige.
+**Ninguna regla se movió**: lo que salió es la sección de tanda.
+
 **El lote 43 (2026-12-15) — el visor CHICO de un cineloop, la etiqueta del abanico en el disco,
 el guardia de versión que vuelve a preguntar, y el aviso de cambio de día.** Los tres puntos que el
 médico reportó probando en el hospital. Sello **`v20261215-1920`**, md5 **`5b872dce`**, **208.397**
@@ -4323,97 +4558,6 @@ orden, a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: 
 bytes, md5 `27e8c3dd`, y el bloque que entró al archivo es el mismo que estaba acá—. Quedan la
 **PARTE B, la PARTE A y el 41**, que es lo que **TC-753 (D3)** exige. **Ninguna regla se movió**:
 lo que salió es la sección de tanda.
-
-**El lote 42 · PARTE A (2026-12-15) — los triángulos no saltean los cineloops, las imágenes sin
-estudio se pueden elegir, y el área del triángulo baja a 32 px.** Las **tres declaraciones** que el
-lote 41 dejó escaladas —**L41-d**, **L41-c** y **L41-a**—, contestadas por el médico. Sello
-**`v20261215-1212`**, md5 **`7e5a29da`**, **207.983** líneas. Línea base **`ad73473`**, el cierre del
-lote 41. **PUSHEADA por Maicol el 2026-12-15 junto con la Parte B** (`ad73473..7f78bbd`).
-
-⚠️ **LA ÚNICA DUDA DEL PEDIDO SE PREGUNTÓ ANTES DE ESCRIBIR UNA LÍNEA, y era real.** El punto A2 la
-anticipa con todas las letras —«si escribir en el estudio de otro paciente deja alguna duda, parás y
-preguntás»— y la medición la confirmó: `igSelAlAbierto` escribe en el estudio **ABIERTO**, que
-midiendo desde Guardados puede ser el de **otro paciente**. El médico contestó que una imagen sin
-estudio **se MUEVE** al estudio que él elija, con la confirmación que ya existe —que nombra el
-estudio y la cantidad—, y que **no se duplica**.
-
-**A1 · LA LISTA LLEVA LOS CINELOOPS, Y EL SALTO TIENE UN DUEÑO ÚNICO.** `_igGalOrden` los lleva en
-el orden en que se ven las celdas —por construcción: lo escribe `igImgPintar` en el **mismo**
-recorrido con que arma los grupos de mes, no en una segunda ordenación que pueda divergir—. Como un
-cineloop abre en **otro** visor, ese visor recibe los **mismos** triángulos y la **misma** lista: el
-contexto viaja como **tercer argumento** de `_cineAbrir(loops, puerta, nav)` y no como una variable
-que el llamador escriba antes, porque esa función **suelta** el estado de la apertura anterior y una
-asignación previa se perdería. Las doce puertas que llaman con dos argumentos lo dejan en `null`, o
-sea **sin triángulos**, que es la conducta de siempre.
-`_igGalIr(n)` es el dueño: `igVisorIr` y `_cineNavIr` los dos delegan en él, cierra el visor que no
-corresponde **antes** de abrir, y devuelve `false` en vez de dejar la pantalla en blanco. En los
-extremos el botón se **apaga**, en la opacidad y en `aria-disabled`; `cineLoop` —la navegación por
-**cuadro**— sí da la vuelta, porque son dos navegaciones distintas.
-⚠️ **LAS FLECHAS DEL TECLADO SIGUEN MOVIENDO SÓLO LOS CUADROS**: el diff no agrega **un solo**
-`keydown`, y está medido en los dos árboles.
-⚠️ **Y ESTO CAMBIA UNA CONDUCTA DEL LOTE 41, que se declara en vez de dejarla pasar**: la nav de
-galería lleva `sinEstudio: true`, así que el visor de cineloop abierto desde Guardados hereda la
-decisión del médico del 14/12 y **ya no escribe en el estudio abierto**. Queda en **L42-c**.
-
-**A2 · LAS SIN ESTUDIO ENTRAN A «ELEGIR», Y SE MUEVEN.** La clave de una entrada sin estudio es de
-**tres partes** —envío + clase + índice—, y las tres hacen falta: con dos, la imagen 0 y el cineloop
-0 del mismo envío serían la misma entrada. `clnkbAsignar(id, inf, items)` filtra y deduplica los
-índices contra el registro **recién leído** y al final quita **sólo esas** entradas con
-`clnkbBorrarVarias`, así que si el envío queda vacío desaparece solo. Los tres destinos dicen cuál
-**copia** y cuál **mueve**, y el «de quién» dice ««Sin estudio»» cuando no hay estudios de origen
-—antes habría dicho «0 estudios»—.
-En el visor, `igVisorAsignarAlcance` pregunta «🖼 Sólo esta imagen» / «🗂 Todo el envío» con más de
-un archivo y va derecho al destino con uno solo; **«Sólo esta» usa el mismo camino que la elección
-múltiple**, que es lo que impide que «de a una» y «de a varias» se separen.
-**«Exportar las elegidas» NO las incluye, y lo dice** (**L42-a**): el sobre `_ecosmart_backup` está
-indexado **por uuid de estudio** y una sin estudio no tiene uno. El pedido lo anticipaba («si no,
-avisame»).
-
-**A3 · LOS TRIÁNGULOS MIDEN 32 px**, en los dos visores, y **no se esconden al medir**, las dos por
-decisión del médico. El área de botón baja de **3.872 a 2.048 px²**. Las dos reglas ganan por
-especificidad al piso táctil global; el botón PDF se queda en 44 y lo fija el control (C3) de
-TC-1210.
-
-**A4 · LO QUE NO SE TOCÓ, MEDIDO Y NO AFIRMADO.** Las miniaturas, el cajón 🗂 de arriba, el mazo del
-PPT, «Para Anahí», el conector, las muestras y lo clínico: **cero**. El control de miniaturas con el
-mismo denominador de 42 slots da 42 celdas, 42 pastillas, 42 tachos, 126 radios y 42 en
-`#img-pdf-grid`, **idénticos** en los dos árboles.
-
-**LA SONDA, A/B EN CHROME REAL CONTRA `ad73473`** (`scripts/_probe_l42.mjs`, que siembra dos
-estudios y mete cinco fijas por la **puerta real del pendrive**): las ocho condiciones cierran en el
-árbol nuevo y fallan en la base **por conducta medida**, no por una pieza que falte:
-
-| qué se probó | lote 42 | base `ad73473` |
-|---|---|---|
-| la lista lleva los cineloops | 12 entradas, 3 loops, mismo orden que las celdas | **9 entradas, 0 loops** |
-| triángulo de una fija a un cineloop | abre el visor de cineloop con triángulos, nav `galeria` pos 4, lista 12, y vuelve a la pos 3 | **la escena ni existe** |
-| área del triángulo, con Medir prendido | 32×32 en los dos visores; PDF en 44 | **44×44** |
-| elegir una sin estudio | se elige, con tilde, «1 imagen sin estudio» | **0 elegidas**, con el cartel «no entran en «Elegir»» |
-| al estudio abierto | bandeja 4→3, slots 4→5 (se **movió**) | **nada elegido** |
-| a un estudio guardado | bandeja 3→2, destino +1, origen intacto en 4 | **«Primero elegí al menos una imagen»** |
-| eliminar una sin estudio | bandeja 2→1, cartel «de «Sin estudio»» | **0 borradas** |
-| alcance en el visor | pregunta, y «sólo esta» mueve **una** (bandeja 3→2, slots 5→6) | **no pregunta**: mueve el envío **entero** (3→0) |
-
-**LA COBERTURA: cuatro casos nuevos, TC-1207 a TC-1210**, cada uno con su denominador y su control
-negativo, y **los cuatro caen contra `ad73473` por condiciones medidas**. ⚠️ **Y NO ERA ASÍ AL
-PRINCIPIO**: las cuatro guardas pedían piezas que sólo existen en el árbol nuevo, así que los cuatro
-caían **por la guarda**, que no prueba nada. Se reescribieron para pedir sólo lo que está en los dos.
-
-**EL BARRIDO: 22/22 MUERTAS**, con las 22 anclas verificadas **únicas antes** de correr una sola, en
-un worktree aparte y **nunca** sobre el árbol vivo, cuyo md5 quedó idéntico antes y después.
-**Cuatro de las 22 no revierten nada: aplican el arreglo DE MÁS**, porque un control negativo que
-ninguna mutación puede romper no está probando nada.
-⚠️ **Y UNA SOBREVIVIÓ EN LA PRIMERA PASADA, destapando un hueco real**: la 07 —«el cineloop de un
-ESTUDIO abre sin la lista»— pasaba porque el caso llegaba a ese cineloop por el **triángulo** y nadie
-medía el toque sobre su propia celda. Se agregaron (CC2)/(CC3) y murió.
-
-
-⚠️ **Y ESTE LOTE HIZO LA MUDANZA DE «Estado vigente»**: salió el **lote 39**, textual y en su orden,
-a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: 139 líneas, 11.488 bytes, md5
-`36c57991`, y el bloque que entró al archivo es el mismo que estaba acá—. Quedan la **PARTE A del
-42, el 41 y el 40**, que es lo que **TC-753 (D3)** exige. **Ninguna regla se movió**: lo que salió es
-la sección de tanda.
-
 
 
 

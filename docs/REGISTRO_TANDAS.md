@@ -6386,3 +6386,57 @@ campos guardados nuevos; cero cortes clínicos.
 
 **Lo que revirtió, y por orden expresa.** La decisión **EC4-d**, que decía que a este visor no se le
 enhebraba un modo y mandaba la fija de la bandeja al lightbox de `_docVer`.
+
+---
+
+## Lote 44 — 2026-12-17 · carteles cortos, importadores por contenido, la tabla de medidas, las capturas a la biblioteca y el semáforo de la escala
+
+**De dónde salió.** Maicol probó EcoSmart en Chrome con JPG del ecógrafo y marcó fallas de claridad
+y de coherencia: carteles que dicen lo mismo tres veces y muestran bytes, importadores que miran la
+extensión y no el contenido, una cruz que borraba el valor del informe, capturas que iban a una
+lista aparte y al PDF sin que nadie las eligiera, y ninguna señal de qué escala trae una imagen.
+Cinco partes, un commit cada una.
+
+**Qué cambió.**
+1. **PARTE 1 — carteles cortos.** Una frase que dice el problema y otra que dice qué hacer, el
+   detalle detrás de un ⓘ, cada texto una sola vez. `MED_SIN_TIEMPO` unifica las tres redacciones
+   de la escala de tiempo que falta; el importador deja de listar los primeros bytes y de repetir
+   el rechazo; el texto de «Archivos del estudio» deja de afirmar algo falso sobre el backup.
+2. **PARTE 2 — importadores por contenido.** `_dstEsRespaldoEco` lee 2 KB del comienzo: un respaldo
+   que entra por el botón de imágenes ofrece importarse como estudios, por el camino de siempre; y
+   una imagen que entra por el importador JSON recibe un cartel corto con su destino.
+3. **PARTE 3 — la tabla de medidas, una sola regla.** `_medXQuitar`: la ✕ quita lo medido y nunca
+   el campo del informe; el círculo verde dejó de borrarlo; la Etiqueta se vacía al capturar y al
+   cambiar de imagen. **El punto 4 se frenó y está declarado (L44-b).**
+4. **PARTE 4 — las capturas a la biblioteca.** Entran al slot siguiente al de su origen, en orden de
+   captura, fuera del PDF y con su «＋ PDF»; la flecha del visor las encuentra; heredan la escala de
+   su origen cuando hay una inequívoca. Las viejas no se migran (L44-d).
+5. **PARTE 5 — el semáforo de la escala.** Un círculo con símbolo en la miniatura y en el visor, con
+   un dueño único del veredicto que sólo afirma lo que el archivo declara, y un cartel de una línea
+   con el detalle detrás del ⓘ.
+
+**Lo que se midió antes de tocar, y resultó distinto de lo que parecía.** El texto de «Archivos del
+estudio» era **falso** (el exportador sí escribe los cineloops con `nivel === 'completo'`); la ✕
+dejaba el círculo **verde sin número** y ese verde **borraba el campo del informe** (`48 → null`);
+el toast de la captura decía «sale en el PDF» sobre una imagen que nace **fuera**; `--amber` **no
+existe** en la raíz de esta app; y la esquina inferior izquierda de la miniatura **no estaba libre**
+—la barra de calidad ocupa el ancho entero de abajo—.
+
+**Qué se verificó.** Cuatro sondas A/B en Chrome real con datos ficticios (`_probe_l44p2`,
+`_probe_l44p3`, `_probe_l44p4`, `_probe_l44p5`, `_probe_l44p5sem`); seis casos nuevos **TC-1219 a
+TC-1224**, los seis cayendo contra la línea base por condición medida —tres hubo que reescribirlos:
+dos caían por su guarda y uno con una excepción—; **20 mutaciones dirigidas, 19 muertas y 1
+declarada**, en un worktree aparte y con el árbol vivo intacto, cinco de ellas aplicando el arreglo
+**de más**; **bateria completa**, que destapo ONCE casos que afirmaban la conducta vieja -nueve adaptados,
+y dos que obligaron a cambiar el codigo: el simbolo del rojo no puede ser una ✕ porque en esa
+celda la ✕ ya significa eliminar (TC-980), y el circulo suma un boton a los dos encabezados del
+visor (TC-892, que quedo mas fuerte)-, y que en su segunda pasada cerro en **1205/1232** -62 lotes, ninguno cortado,
+md5 identico lote por lote, 27 rojos y ninguno nuevo-; Semgrep 126 WARNING / 0 ERROR; sin huérfanos
+nuevos; celular 38 ALTA; 17 bloques de JS inline parseando. Sello `v20261217-1537`, md5 `b9517922`,
+209.073 líneas; diff de 760 líneas agregadas y 84 quitadas, de las que 386 son código. **Un solo id
+nuevo**, `cine-escsem`, que no cae en ninguno de los 41 barridos destructivos; cero campos guardados
+nuevos; **cero cortes clínicos**.
+
+**Lo que no se tocó, y era parte de la orden.** La política de calibración del tiempo, «Para Anahí»,
+CeiboLink, el transcriptor, el puntero del mouse del hospital, el formato de los respaldos y lo que
+exportan; `docs/3d`, `scripts/_lotes_l34.sh` y la rama `respaldo-pant32`.

@@ -21959,3 +21959,95 @@ es **375 agregadas y CERO quitadas**, que es la prueba. (3) Un **`\s`** dentro d
 llega al navegador como `s`, así que una regex `/\s+/g` reemplazaba las **letras s** del texto que
 inspeccionaba; sólo se ve **corriendo** el caso. (4) Un **apóstrofo escapado** (`\'`) dentro del
 cuerpo llega como comilla y parte la cadena: tampoco lo caza `node --check`.
+
+---
+
+### **El lote 42 · PARTE A (2026-12-15) — los triángulos no saltean los cineloops, las imágenes sin
+estudio se pueden elegir, y el área del triángulo baja a 32 px.** Las **tres declaraciones** que el
+lote 41 dejó escaladas —**L41-d**, **L41-c** y **L41-a**—, contestadas por el médico. Sello
+**`v20261215-1212`**, md5 **`7e5a29da`**, **207.983** líneas. Línea base **`ad73473`**, el cierre del
+lote 41. **PUSHEADA por Maicol el 2026-12-15 junto con la Parte B** (`ad73473..7f78bbd`).
+
+⚠️ **LA ÚNICA DUDA DEL PEDIDO SE PREGUNTÓ ANTES DE ESCRIBIR UNA LÍNEA, y era real.** El punto A2 la
+anticipa con todas las letras —«si escribir en el estudio de otro paciente deja alguna duda, parás y
+preguntás»— y la medición la confirmó: `igSelAlAbierto` escribe en el estudio **ABIERTO**, que
+midiendo desde Guardados puede ser el de **otro paciente**. El médico contestó que una imagen sin
+estudio **se MUEVE** al estudio que él elija, con la confirmación que ya existe —que nombra el
+estudio y la cantidad—, y que **no se duplica**.
+
+**A1 · LA LISTA LLEVA LOS CINELOOPS, Y EL SALTO TIENE UN DUEÑO ÚNICO.** `_igGalOrden` los lleva en
+el orden en que se ven las celdas —por construcción: lo escribe `igImgPintar` en el **mismo**
+recorrido con que arma los grupos de mes, no en una segunda ordenación que pueda divergir—. Como un
+cineloop abre en **otro** visor, ese visor recibe los **mismos** triángulos y la **misma** lista: el
+contexto viaja como **tercer argumento** de `_cineAbrir(loops, puerta, nav)` y no como una variable
+que el llamador escriba antes, porque esa función **suelta** el estado de la apertura anterior y una
+asignación previa se perdería. Las doce puertas que llaman con dos argumentos lo dejan en `null`, o
+sea **sin triángulos**, que es la conducta de siempre.
+`_igGalIr(n)` es el dueño: `igVisorIr` y `_cineNavIr` los dos delegan en él, cierra el visor que no
+corresponde **antes** de abrir, y devuelve `false` en vez de dejar la pantalla en blanco. En los
+extremos el botón se **apaga**, en la opacidad y en `aria-disabled`; `cineLoop` —la navegación por
+**cuadro**— sí da la vuelta, porque son dos navegaciones distintas.
+⚠️ **LAS FLECHAS DEL TECLADO SIGUEN MOVIENDO SÓLO LOS CUADROS**: el diff no agrega **un solo**
+`keydown`, y está medido en los dos árboles.
+⚠️ **Y ESTO CAMBIA UNA CONDUCTA DEL LOTE 41, que se declara en vez de dejarla pasar**: la nav de
+galería lleva `sinEstudio: true`, así que el visor de cineloop abierto desde Guardados hereda la
+decisión del médico del 14/12 y **ya no escribe en el estudio abierto**. Queda en **L42-c**.
+
+**A2 · LAS SIN ESTUDIO ENTRAN A «ELEGIR», Y SE MUEVEN.** La clave de una entrada sin estudio es de
+**tres partes** —envío + clase + índice—, y las tres hacen falta: con dos, la imagen 0 y el cineloop
+0 del mismo envío serían la misma entrada. `clnkbAsignar(id, inf, items)` filtra y deduplica los
+índices contra el registro **recién leído** y al final quita **sólo esas** entradas con
+`clnkbBorrarVarias`, así que si el envío queda vacío desaparece solo. Los tres destinos dicen cuál
+**copia** y cuál **mueve**, y el «de quién» dice ««Sin estudio»» cuando no hay estudios de origen
+—antes habría dicho «0 estudios»—.
+En el visor, `igVisorAsignarAlcance` pregunta «🖼 Sólo esta imagen» / «🗂 Todo el envío» con más de
+un archivo y va derecho al destino con uno solo; **«Sólo esta» usa el mismo camino que la elección
+múltiple**, que es lo que impide que «de a una» y «de a varias» se separen.
+**«Exportar las elegidas» NO las incluye, y lo dice** (**L42-a**): el sobre `_ecosmart_backup` está
+indexado **por uuid de estudio** y una sin estudio no tiene uno. El pedido lo anticipaba («si no,
+avisame»).
+
+**A3 · LOS TRIÁNGULOS MIDEN 32 px**, en los dos visores, y **no se esconden al medir**, las dos por
+decisión del médico. El área de botón baja de **3.872 a 2.048 px²**. Las dos reglas ganan por
+especificidad al piso táctil global; el botón PDF se queda en 44 y lo fija el control (C3) de
+TC-1210.
+
+**A4 · LO QUE NO SE TOCÓ, MEDIDO Y NO AFIRMADO.** Las miniaturas, el cajón 🗂 de arriba, el mazo del
+PPT, «Para Anahí», el conector, las muestras y lo clínico: **cero**. El control de miniaturas con el
+mismo denominador de 42 slots da 42 celdas, 42 pastillas, 42 tachos, 126 radios y 42 en
+`#img-pdf-grid`, **idénticos** en los dos árboles.
+
+**LA SONDA, A/B EN CHROME REAL CONTRA `ad73473`** (`scripts/_probe_l42.mjs`, que siembra dos
+estudios y mete cinco fijas por la **puerta real del pendrive**): las ocho condiciones cierran en el
+árbol nuevo y fallan en la base **por conducta medida**, no por una pieza que falte:
+
+| qué se probó | lote 42 | base `ad73473` |
+|---|---|---|
+| la lista lleva los cineloops | 12 entradas, 3 loops, mismo orden que las celdas | **9 entradas, 0 loops** |
+| triángulo de una fija a un cineloop | abre el visor de cineloop con triángulos, nav `galeria` pos 4, lista 12, y vuelve a la pos 3 | **la escena ni existe** |
+| área del triángulo, con Medir prendido | 32×32 en los dos visores; PDF en 44 | **44×44** |
+| elegir una sin estudio | se elige, con tilde, «1 imagen sin estudio» | **0 elegidas**, con el cartel «no entran en «Elegir»» |
+| al estudio abierto | bandeja 4→3, slots 4→5 (se **movió**) | **nada elegido** |
+| a un estudio guardado | bandeja 3→2, destino +1, origen intacto en 4 | **«Primero elegí al menos una imagen»** |
+| eliminar una sin estudio | bandeja 2→1, cartel «de «Sin estudio»» | **0 borradas** |
+| alcance en el visor | pregunta, y «sólo esta» mueve **una** (bandeja 3→2, slots 5→6) | **no pregunta**: mueve el envío **entero** (3→0) |
+
+**LA COBERTURA: cuatro casos nuevos, TC-1207 a TC-1210**, cada uno con su denominador y su control
+negativo, y **los cuatro caen contra `ad73473` por condiciones medidas**. ⚠️ **Y NO ERA ASÍ AL
+PRINCIPIO**: las cuatro guardas pedían piezas que sólo existen en el árbol nuevo, así que los cuatro
+caían **por la guarda**, que no prueba nada. Se reescribieron para pedir sólo lo que está en los dos.
+
+**EL BARRIDO: 22/22 MUERTAS**, con las 22 anclas verificadas **únicas antes** de correr una sola, en
+un worktree aparte y **nunca** sobre el árbol vivo, cuyo md5 quedó idéntico antes y después.
+**Cuatro de las 22 no revierten nada: aplican el arreglo DE MÁS**, porque un control negativo que
+ninguna mutación puede romper no está probando nada.
+⚠️ **Y UNA SOBREVIVIÓ EN LA PRIMERA PASADA, destapando un hueco real**: la 07 —«el cineloop de un
+ESTUDIO abre sin la lista»— pasaba porque el caso llegaba a ese cineloop por el **triángulo** y nadie
+medía el toque sobre su propia celda. Se agregaron (CC2)/(CC3) y murió.
+
+
+⚠️ **Y ESTE LOTE HIZO LA MUDANZA DE «Estado vigente»**: salió el **lote 39**, textual y en su orden,
+a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: 139 líneas, 11.488 bytes, md5
+`36c57991`, y el bloque que entró al archivo es el mismo que estaba acá—. Quedan la **PARTE A del
+42, el 41 y el 40**, que es lo que **TC-753 (D3)** exige. **Ninguna regla se movió**: lo que salió es
+la sección de tanda.
