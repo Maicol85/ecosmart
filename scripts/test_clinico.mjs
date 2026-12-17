@@ -162889,7 +162889,7 @@ caso('TC-1026', 'P13 (TAREA 3): la calibracion MANUAL de velocidad se conserva c
   })();
 `);
 
-caso('TC-1027', 'P13 (TAREA 4): el circulo rojo/verde es el UNICO pasaje al informe —la fila nace con lo que la app tiene, medir no escribe nada, sustituir PREGUNTA, el verde borra el campo y un cambio a mano lo pone rojo—, y una fila sin contraparte no lleva circulo', `
+caso('TC-1027', 'P13 (TAREA 4) + lote 44 (PARTE 3): el circulo rojo/verde es el UNICO pasaje al informe --la fila nace con lo que la app tiene, medir no escribe nada, sustituir PREGUNTA, el verde YA NO BORRA el campo y un cambio a mano lo pone rojo--, y una fila sin contraparte no lleva circulo', `
   return (async () => {
   /* Cada caso define su propio ayudante de espera: no hay uno global en este archivo. */
   const esperar = async (c, n) => { for (let i=0;i<(n||80);i++) { if (c()) return true; await new Promise(r=>setTimeout(r,60)); } return c(); };
@@ -162977,7 +162977,11 @@ caso('TC-1027', 'P13 (TAREA 4): el circulo rojo/verde es el UNICO pasaje al info
       R.b_appDespues = campo();
       R.b_circuloDespues = estado('vi.tsvi');
   
-      /* (c) tocar el verde BORRA el campo y deja el numero en el visor */
+      /* ══ (c) LOTE 44 (PARTE 3): TOCAR EL VERDE YA NO BORRA EL CAMPO ════════════════════════
+         Hasta este lote esta rama sacaba el valor del informe. La regla del medico del 17/12:
+         «El valor que esta en la app NUNCA se toca desde ahi. Para cambiarlo o sacarlo: en el
+         campo del informe, o midiendo de nuevo y confirmando con el circulo». Cargar y sustituir
+         se conservan; el borrado sale. */
       await medCircTocar('vi.tsvi');
       await esp(380);
       R.c_app = campo();
@@ -163031,9 +163035,9 @@ caso('TC-1027', 'P13 (TAREA 4): el circulo rojo/verde es el UNICO pasaje al info
       ['(b) y el campo sigue viejo MIENTRAS pregunta',            R.b_appMientras === '20', R.b_appMientras],
       ['(b) recien al aceptar el campo pasa a 22',                R.b_appDespues === '22.0', R.b_appDespues],
       ['(b) y el circulo queda verde',                            R.b_circuloDespues === 'true', R.b_circuloDespues],
-      ['(c) tocar el verde BORRA el campo del informe',           R.c_app === '', JSON.stringify(R.c_app)],
+      ['(c) tocar el verde NO toca el campo del informe',         R.c_app === '22.0', JSON.stringify(R.c_app)],
       ['(c) y el numero queda en la tabla del visor',             R.c_visorSigue === 22, R.c_visorSigue],
-      ['(c) con el circulo de vuelta en rojo',                    R.c_circulo === 'false', R.c_circulo],
+      ['(c) con el circulo VERDE, que es lo que los dos dicen',   R.c_circulo === 'true', R.c_circulo],
       ['(d) con el mismo valor a mano el circulo es verde',       R.d_igual === 'true', R.d_igual],
       ['(d) y cambiandolo a mano pasa a ROJO',                    R.d_distinto === 'false', R.d_distinto],
       ['(d) diciendo lo que hay en la app',                       R.d_dice31 === true, R.d_dice31],
@@ -187686,6 +187690,131 @@ caso('TC-1220', 'Lote 44 (PARTE 2): los dos importadores reconocen el CONTENIDO 
       try { importCerrar(); } catch (e) {}
       if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
       else localStorage.setItem('cfg-guardar-imagenes', togPrev);
+      try { imgVaciar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1221', 'Lote 44 (PARTE 3): la ✕ de una fila quita lo MEDIDO y nunca el campo del informe -- con una medicion encima la fila vuelve al valor de la app, con el valor de la app la fila queda en «—» pero con la leyenda «en la app», el circulo verde ya no borra, y la Etiqueta se vacia al capturar y al cambiar de imagen', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tsO = window.toast; const avO = window.avisoProp;
+    const togPrev = localStorage.getItem('cfg-guardar-imagenes');
+    try {
+      if (typeof d2Borrar !== 'function' || typeof _medCircNota !== 'function' ||
+          typeof _medCebarDesdeApp !== 'function') {
+        return { extra: [['DENOMINADOR: el cajon 2D y la nota existen', false,
+          'd2Borrar=' + (typeof d2Borrar) + ' nota=' + (typeof _medCircNota)]] };
+      }
+      window.toast = () => {}; window.avisoProp = () => {};
+      localStorage.setItem('cfg-guardar-imagenes','0');
+      __t.limpiar(); imgVaciar();
+      const CAMPO = 'vi.ddvi';
+      const mkJpeg = () => { const c = document.createElement('canvas'); c.width = 600; c.height = 500;
+        const g = c.getContext('2d'); g.fillStyle = '#223'; g.fillRect(0,0,600,500);
+        const bin = atob(c.toDataURL('image/jpeg').split(',')[1]);
+        const u = new Uint8Array(bin.length);
+        for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return u; };
+      const reg2d = { tipo:1, x0:20, y0:20, x1:580, y1:480, ux:3, uy:3, dx:0.05, dy:0.05,
+                      rx0:20, ry0:20, rvx:0, rvy:0 };
+      const jpeg = mkJpeg();
+      const loop = { nombre:'2d.dcm', cuadros:6,
+        d: { frags:new Array(6).fill(jpeg), cols:600, filas:500, msCuadro:40, regiones:[reg2d] } };
+      const idApp = _medAppCampo(CAMPO);
+      const elApp = document.getElementById(idApp);
+      const app = () => _medAppNum(CAMPO);
+      const filaVal = () => { const F = _d2Filas('vi') || [];
+        const f = F.filter(x => x && x[3] === CAMPO)[0]; return f ? f[1] : undefined; };
+      const nota = () => _medCircNota(CAMPO, filaVal());
+      const estado = () => _medCircEstado(CAMPO, filaVal());
+
+      if (elApp) { elApp.value = '48'; elApp.dispatchEvent(new Event('input', { bubbles:true })); }
+      _cineAbrir([loop]); await esp(340);
+      if (!_medOn) medToggle(); await esp(200);
+      try { _medCebarDesdeApp(); } catch (e) {}
+      await esp(180);
+      ex.push(['(DENOM) la app tiene 48 y la fila nace mostrandolo, en verde',
+        app() === 48 && filaVal() === '48.0' && !!estado() && estado().ok === true,
+        'app=' + app() + ' fila=' + filaVal()]);
+
+      /* ── (A) CASO 1: medida nueva DISTINTA -> la ✕ devuelve la fila al valor de la app ── */
+      _vCon(_vistaA, () => { _d2Poner(CAMPO, 52.3); _d2MarcarOrigen(CAMPO);
+                             _medLineas.push(_medSello({ ax:100, ay:100, bx:200, by:100, mm:52.3 }));
+                             _d2Render(); });
+      await esp(220);
+      ex.push(['(A1) DENOMINADOR: la fila muestra el medido en rojo y dice «en la app: 48.0»',
+        filaVal() === '52.3' && estado().caso === 'difiere' &&
+        String(nota()).indexOf('en la app: 48.0') > 0, 'fila=' + filaVal() + ' nota=' + nota()]);
+      _vCon(_vistaA, () => { d2Borrar(CAMPO); });
+      await esp(240);
+      ex.push(['(A2) la ✕ quita lo medido y la fila VUELVE al valor de la app, en verde',
+        filaVal() === '48.0' && estado().ok === true && estado().caso === 'igual',
+        'fila=' + filaVal() + ' caso=' + (estado() && estado().caso)]);
+      ex.push(['(A3) y el campo del informe NO se movio', app() === 48, 'app=' + app()]);
+
+      /* ── (B) CASO 2: medida CONFIRMADA (igual a la app) ── */
+      _vCon(_vistaA, () => { _d2Poner(CAMPO, 48); _d2MarcarOrigen(CAMPO); _d2Render(); });
+      await esp(220);
+      _vCon(_vistaA, () => { d2Borrar(CAMPO); });
+      await esp(240);
+      ex.push(['(B1) con la medida confirmada, la ✕ deja el valor de la app a la vista',
+        filaVal() === '48.0' && app() === 48, 'fila=' + filaVal() + ' app=' + app()]);
+
+      /* ── (C) CASO 3: el valor viene SOLO de la app -> «—» con la leyenda ── */
+      ex.push(['(C0) DENOMINADOR: la fila viene de la app', _d2Origen(CAMPO) === 'app',
+        'origen=' + _d2Origen(CAMPO)]);
+      _vCon(_vistaA, () => { d2Borrar(CAMPO); });
+      await esp(240);
+      ex.push(['(C1) la fila queda en «—» y NO se repone sola', filaVal() == null,
+        'fila=' + JSON.stringify(filaVal())]);
+      ex.push(['(C2) pero la leyenda dice que la app lo tiene: «en la app: 48.0»',
+        String(nota()).indexOf('en la app: 48.0') > 0, 'nota=' + nota()]);
+      ex.push(['(C3) y el campo del informe sigue intacto', app() === 48, 'app=' + app()]);
+
+      /* ── (D) PUNTO 5: EL CIRCULO VERDE SOBRE UN GUION YA NO BORRA EL CAMPO ── */
+      ex.push(['(D0) DENOMINADOR: el estado es «solo-app», que es el verde sobre el guion',
+        estado().caso === 'solo-app' && estado().ok === true, JSON.stringify(estado())]);
+      await medCircTocar(CAMPO, true);
+      await esp(300);
+      ex.push(['(D1) tocarlo NO borra el campo del informe', app() === 48, 'app=' + app()]);
+      await medCircTocar(CAMPO, false);
+      await esp(300);
+      ex.push(['(D2) ni con el dibujo viejo (aria-pressed=false)', app() === 48, 'app=' + app()]);
+
+      /* ── (E) CONTROL NEGATIVO: SIN VALOR EN LA APP, LA ✕ NO INVENTA NADA ── */
+      if (elApp) { elApp.value = ''; elApp.dispatchEvent(new Event('input', { bubbles:true })); }
+      await esp(220);
+      _vCon(_vistaA, () => { _d2Poner(CAMPO, 55); _d2MarcarOrigen(CAMPO); _d2Render(); });
+      await esp(200);
+      _vCon(_vistaA, () => { d2Borrar(CAMPO); });
+      await esp(240);
+      ex.push(['(E1) CONTROL: con el campo vacio la ✕ deja la fila vacia y no inventa un valor',
+        filaVal() == null && app() == null && String(nota()) === '',
+        'fila=' + JSON.stringify(filaVal()) + ' app=' + app() + ' nota=' + nota()]);
+
+      /* ── (F) PUNTO 7: LA ETIQUETA SE VACIA AL CAPTURAR Y AL CAMBIAR DE IMAGEN ── */
+      const et = () => _medEl('cine-cap-etiq');
+      const poner = t => { const e = et(); if (e) { e.value = t;
+        e.dispatchEvent(new Event('input', { bubbles:true })); } };
+      poner('VI diastole'); await esp(160);
+      ex.push(['(F0) DENOMINADOR: la etiqueta quedo escrita', et() && et().value === 'VI diastole',
+        'et=' + (et() && et().value)]);
+      try { medCapturar(); } catch (e) {}
+      await esp(600);
+      ex.push(['(F1) despues de capturar se vacia sola', et() && et().value === '',
+        'et=' + JSON.stringify(et() && et().value)]);
+      poner('otra cosa'); await esp(160);
+      _vCon(_vistaA, () => { try { medCambioDeImagen(); } catch (e) {} });
+      await esp(260);
+      ex.push(['(F2) y al cambiar de imagen tambien, aunque la haya escrito el medico',
+        et() && et().value === '', 'et=' + JSON.stringify(et() && et().value)]);
+    } catch (e) { ex.push(['sin excepciones', false, String(e && e.message || e)]); }
+    finally {
+      window.toast = tsO; window.avisoProp = avO;
+      if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
+      else localStorage.setItem('cfg-guardar-imagenes', togPrev);
+      try { __t.resetVisor(); } catch (e) {}
       try { imgVaciar(); } catch (e) {}
     }
     return { extra: ex };

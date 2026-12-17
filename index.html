@@ -153489,6 +153489,43 @@ function _medAppBorrar(campo) {
 window._medAppEscribir = _medAppEscribir;
 window._medAppBorrar = _medAppBorrar;
 
+/* ══ PARTE 3 — LA ✕ DE UNA FILA QUITA LO MEDIDO, Y NUNCA TOCA EL CAMPO DEL INFORME ═════════
+   Un solo dueño para los dos cajones. La regla del médico, en una línea: desde la tabla de
+   medidas sólo se quita lo medido en la imagen; el valor que está en la app se cambia o se saca
+   EN SU CAMPO, o midiendo de nuevo y confirmando con el círculo.
+
+   Lo que decide qué queda en la fila es DE DÓNDE VENÍA su número, que es el dato que los dos
+   cajones ya llevan (`_d2Origen` / `_dopOrigen`, con la marca «app» que pone `_medCebarDesdeApp`):
+
+     · venía de una MEDICIÓN (casos 1 y 2 del pedido) → se quita la medición y, si el campo del
+       informe tiene un valor, la fila VUELVE A MOSTRARLO, en verde y con origen «app». El valor
+       de la app no se movió: estaba debajo y reaparece.
+     · venía de la APP (caso 3) → se quita y la fila queda en «—». El valor de la app TAMPOCO se
+       mueve: lo que el médico pidió es sacarlo de la tabla, y la leyenda «en la app: X» de abajo
+       lo sigue diciendo.
+
+   ⚠️ ESTO ES LO QUE ELIMINA EL ESTADO INCONSISTENTE DEL PUNTO 5, y el estado estaba MEDIDO antes
+   de tocar nada: con la app en 48 y una medición de 52,3, la ✕ dejaba la fila en «—» con el
+   círculo VERDE (`caso:'solo-app'`, `ok:true`) y sin ninguna leyenda — o sea la pantalla decía
+   «este valor está cargado» sobre un guion, y el siguiente toque del círculo BORRABA el campo
+   del informe. Hoy, o la fila muestra el valor de la app con su número, o dice en letra chica
+   que la app lo tiene.
+
+   ⚠️ NO BORRA NI ESCRIBE UN SOLO CAMPO DEL FORMULARIO: no hay una llamada a `_medAppBorrar` ni a
+   `_medAppEscribir` en todo este camino, que es la mitad que no se puede adivinar leyendo. */
+function _medXQuitar(campo, origenPrevio, poner, marcar) {
+  try {
+    /* El valor del campo del informe se LEE, nunca se escribe. */
+    if (String(origenPrevio || '') === 'app') return false;
+    const v = _medAppNum(campo);
+    if (v == null) return false;
+    if (!poner(campo, v)) return false;
+    try { marcar(campo, 'app'); } catch (e) {}
+    return true;
+  } catch (e) { return false; }
+}
+window._medXQuitar = _medXQuitar;
+
 /* El estado del circulo de una fila. `null` quiere decir «esta fila no lleva circulo».
    /!\ LOTE 25 - TAREA 5 - SE COMPARA Y SE ESCRIBE **LO QUE EL VISOR MUESTRA**. El renglon
    anterior decia que se comparaba con UN decimal «que es con el que las dos puntas publican»,
@@ -153625,10 +153662,19 @@ function _medCircNotaHTML(txt) {
 }
 window._medCircNotaHTML = _medCircNotaHTML;
 
-/* La linea chica que dice que hay cargado en el informe cuando no coincide (punto b). */
+/* La linea chica que dice que hay cargado en el informe cuando no coincide (punto b).
+   ══ PARTE 3 — Y TAMBIEN CUANDO LA FILA ESTA VACIA Y LA APP TIENE EL VALOR ═══════════════════
+   ⚠️ ESA ERA LA MITAD QUE FALTABA DEL PUNTO 5, y estaba medida: con `caso:'solo-app'` el estado
+   es `ok:true` —o sea CIRCULO VERDE— sobre un guion, y esta funcion devolvia cadena vacia. La
+   pantalla decia «cargado» y no decia QUE estaba cargado; el medico veia un verde sin numero.
+   El caso 3 del pedido lo pide con todas las letras: «la cruz deja el «—» pero con la leyenda
+   «en la app: X» debajo, igual que en el caso 1».
+   ⚠️ SIGUE SIN SALIR CUANDO LOS DOS COINCIDEN (`caso:'igual'`): ahi la fila ya muestra ese mismo
+   numero y repetirlo abajo en letra chica seria decir dos veces lo mismo. */
 function _medCircNota(campo, visorVal) {
   const e = _medCircEstado(campo, visorVal);
-  if (!e || e.ok || e.app == null) return '';
+  if (!e || e.app == null) return '';
+  if (e.ok && e.caso !== 'solo-app') return '';
   /* LOTE 25 - TAREA 5: con los mismos decimales de la fila, por lo mismo. */
   return _medCircNotaHTML(e.app.toFixed((typeof _medDecDe === 'function') ? _medDecDe(campo) : 1));
 }
@@ -153738,21 +153784,30 @@ async function medCircTocar(campo, pintado) {
      el dibujo viejo— y la que lo vuelve imposible por construccion y no por llegar a tiempo.
      /!\ FALLA HACIA NO BORRAR: sin `pintado` -una llamada a mano, o un boton sin el atributo-
      la guarda no se dispara y la conducta es la de siempre. */
-  if (e.ok && pintado === false) {
+  /* ══ PARTE 3 — UN CIRCULO VERDE YA NO SACA EL VALOR DEL INFORME ════════════════════════════
+     ⚠️ ACA VIVIA LA ULTIMA PUERTA POR LA QUE LA TABLA TOCABA EL CAMPO DEL FORMULARIO, y es la que
+     cierra la regla del medico: «El valor que está en la app NUNCA se toca desde ahí. Para
+     cambiarlo o sacarlo: en el campo del informe, o midiendo de nuevo y confirmando con el
+     círculo». Cargar y sustituir se CONSERVAN —son «confirmar con el círculo»—; lo que sale es
+     el borrado.
+     ⚠️ LA CAPACIDAD QUE SE PIERDE SE DECLARA Y SE DICE DONDE ESTA: hasta hoy un verde se podia
+     tocar para sacar ese valor del informe sin salir del visor. Hoy el aviso nombra el campo y
+     manda ahi. Declarado en L44-c.
+     ⚠️ Y ESTO ELIMINA EL ULTIMO RESTO DEL PUNTO 5 POR CONSTRUCCION: el `caso:'solo-app'` —verde
+     sobre un guion— ya no puede borrarle un dato al medico ni por un dibujo viejo ni por un
+     segundo toque, porque esta rama no escribe. La guarda de `pintado === false` del lote 19
+     deja de hacer falta para eso y se funde acá: las dos ramas decian lo mismo.
+     ⚠️ NO AGREGA UN BOTON NI UN «DESHACER», que es el punto 6: lo que cambia es lo que hace un
+     control que ya existia. */
+  if (e.ok) {
     _medCircRefrescar();
+    const _dv = e.app.toFixed((typeof _medDecDe === 'function') ? _medDecDe(campo) : 1);
     if (typeof toast === 'function')
-      toast('🟢 ' + rot + ' = ' +
-        e.app.toFixed((typeof _medDecDe === 'function') ? _medDecDe(campo) : 1) +
-        ' ya está en el informe.');
+      toast('🟢 ' + rot + ' = ' + _dv + ' ya está en el informe. Para cambiarlo o sacarlo, ' +
+            'editá ese campo en el informe.');
     return;
   }
-  if (e.ok) {
-    /* (c) VERDE -> ROJO: lo saca del informe y lo deja en la tabla del visor. No pregunta, que
-       es el gesto que el medico describio, y se puede deshacer tocando otra vez. Lo que NO puede
-       pasar en silencio es que se haya ido: se dice. */
-    if (_medAppBorrar(campo) && typeof toast === 'function')
-      toast('🔴 ' + rot + ' se borró del informe. El número queda acá, en la tabla del visor.');
-  } else if (e.caso === 'cargar') {
+  if (e.caso === 'cargar') {
     /* LOTE 25 - TAREA 5: se escribe con los MISMOS decimales con que la fila lo muestra, y el
        toast dice el mismo numero. `e.vis` ya viene redondeado por `_medCircEstado`. */
     const _dc = (typeof _medDecDe === 'function') ? _medDecDe(campo) : 1;
@@ -157518,6 +157573,9 @@ function cineCapturar() {
   try { const c = _medEl('cine-cv'); if (c) posterURL = c.toDataURL('image/jpeg', 0.8); } catch (e) { posterURL = ''; }
   _capturaALaBiblioteca(jpeg, L.d.cols || 0, L.d.filas || 0,
     'Cuadro ' + (n + 1) + ' de ' + L.cuadros, posterURL);
+  /* PARTE 3 (punto 7): esta captura es el cuadro pelado y no usa la etiqueta, pero el gesto ES
+     una captura y la regla del médico es por gesto, no por rama. */
+  try { if (typeof _medEtiqVaciar === 'function') _medEtiqVaciar(); } catch (e) {}
 }
 
 /* == LOTE 20 - TAREA 1: «Cerrar» OCULTA ========================================================
@@ -162673,6 +162731,32 @@ function _medHayDibujo() {
 }
 window._medHayDibujo = _medHayDibujo;
 
+/* ══ PARTE 3 (punto 7) — LA ETIQUETA SE VACIA DESPUES DE CAPTURAR Y AL CAMBIAR DE IMAGEN ═════
+   Un solo dueño, porque son DOS momentos: el gesto de capturar y el cambio de imagen. Con la
+   línea escrita en los dos lados, el día que una cambie la otra se queda vieja.
+
+   ⚠️ ESTO REVIERTE UNA DECISION ANTERIOR DE ESTA MISMA CASA, y se dice en vez de taparla:
+   `medCambioDeImagen` vaciaba SOLO la etiqueta automática y dejaba intacta la que el médico
+   había tipeado, con el motivo escrito al lado —«borrarlo sería destruir texto suyo sin
+   pedirlo»—. La orden del médico del 17/12 es que se vacíe siempre, en los dos momentos, y esa
+   orden está cerrada. Lo que la sostiene es lo que pasaba en la práctica: la etiqueta de una
+   imagen quedaba puesta sobre la siguiente y la captura salía rotulada con el plano anterior,
+   que es peor que perder dos palabras que se vuelven a escribir.
+   ⚠️ TAMBIEN SUELTA `_medEtiqAuto`: sin eso, `_medEtiqAutoPoner` compara contra un valor viejo y
+   no vuelve a autocompletar nunca más en esa vista. */
+function _medEtiqVaciar() {
+  try {
+    _medEtiqueta = ''; _medEtiqAuto = '';
+    const et = _medEl('cine-cap-etiq');
+    if (et) et.value = '';
+  } catch (e) {}
+}
+window._medEtiqVaciar = _medEtiqVaciar;
+
+/* ⚠️ EL VACIADO NO VA ACA, Y ESO SE MIDIO: este ruteo NO es la puerta única que parece. El id
+   `cine-med-cap` está cableado DIRECTO a `medCapturarConMedicion`, así que una captura por esa
+   vía se saltearía el vaciado. Va dentro de las DOS funciones terminales, cada una después de
+   consumir la etiqueta. */
 function medCapturar() {
   if (_medHayDibujo()) { medCapturarConMedicion(); return; }
   cineCapturar();
@@ -162744,6 +162828,9 @@ function medCapturarConMedicion() {
      capturas del mismo estudio, cuatro tarjetas rotuladas «Cuadro con mediciones» no se
      distinguen entre sí, y la biblioteca existe justamente para elegir entre ellas. */
   const rotulo = 'Medición' + (etiq ? ' — ' + etiq : (res ? ' · ' + res.split(' · ')[0] : ''));
+  /* PARTE 3 (punto 7): la etiqueta ya se consumió —está en `etiq`, en la franja quemada y en
+     `rotulo`— así que vaciarla acá no le saca nada a esta captura y no se arrastra a la próxima. */
+  try { if (typeof _medEtiqVaciar === 'function') _medEtiqVaciar(); } catch (e) {}
   _bibCanvasABytes(cv).then(bytes => {
     if (!bytes) { toast('❌ No se pudo generar la imagen'); return; }
     let posterURL = '';
@@ -166872,14 +166959,13 @@ function medCambioDeImagen() {
      confirmar, que era de la imagen que se deja. Y `ocultar` vuelve a falso porque lo que decide
      si un contorno se dibuja es su `loop`/`cuadro` (TAREA 1), no esta bandera. */
   if (_aiv) { _aiv.pendiente = null; _aiv.avisoImagen = true; }
-  /* La etiqueta AUTOMATICA se borra: describe la imagen que se deja, igual que la calibracion.
-     Lo que el medico escribio NO se toca -borrarlo seria destruir texto suyo sin pedirlo-, y
-     por eso la condicion es la igualdad con lo puesto y no «hay algo». */
-  if (_medEtiqAuto && _medEtiqueta === _medEtiqAuto) {
-    _medEtiqueta = ''; _medEtiqAuto = '';
-    const et = _medEl('cine-cap-etiq');
-    if (et) et.value = '';
-  }
+  /* ══ PARTE 3 (punto 7) — LA ETIQUETA SE VACIA SIEMPRE, NO SOLO LA AUTOMATICA ════════════════
+     ⚠️ ACA ESTABA LA CONDICION QUE EL MEDICO REPORTO. El renglón que vivía acá decía que la
+     automática se borra y que «lo que el médico escribió NO se toca - borrarlo sería destruir
+     texto suyo sin pedirlo», y por eso la etiqueta tipeada viajaba de una imagen a la siguiente:
+     la captura de la A2C salía rotulada con lo que se había escrito para la A4C. Orden del
+     médico del 17/12, cerrada: se vacía siempre. Por el dueño único. */
+  _medEtiqVaciar();
   if (_medOn) { _medAutoCalibrar(); _medPintar(); _medEstado(); }
 }
 window.medCambioDeImagen = medCambioDeImagen;
@@ -170724,8 +170810,24 @@ function dopBorrar(campo) {
   const p = campo.split('.');
   const obj = (E[p[0]] && Object.prototype.hasOwnProperty.call(E[p[0]], p[1])) ? E[p[0]] : null;
   if (!obj) return;
+  /* PARTE 3: igual que en el 2D y con el MISMO dueño. El `poner` de este cajón normaliza y
+     respeta su banda —es el borde por donde entra todo número medido— así que el valor del
+     informe pasa por `_dopNormalizar` antes de volver a la fila: si el formulario tuviera un
+     número fuera de banda, la fila queda vacía en vez de mostrarlo como si estuviera medido. */
+  const _orig = E.origen ? E.origen[campo] : null;
   obj[p[1]] = null;
   delete E.origen[campo];
+  try {
+    if (typeof _medXQuitar === 'function')
+      _medXQuitar(campo, _orig, function (c, v) {
+        const q = String(c).split('.');
+        if (!(E[q[0]] && Object.prototype.hasOwnProperty.call(E[q[0]], q[1]))) return false;
+        const n = (typeof _dopNormalizar === 'function') ? _dopNormalizar(c, v) : v;
+        if (n == null) return false;
+        E[q[0]][q[1]] = n;
+        return true;
+      }, _dopMarcarOrigen);
+  } catch (e) {}
   _dopRender();
   _dopRepintarAjeno(campo);
 }
@@ -172783,8 +172885,15 @@ window.d2Corregir = d2Corregir;
 function d2Borrar(campo) {
   const r = _d2Ref(campo);
   if (!r) return;
+  /* PARTE 3: el origen se lee ANTES de borrarlo — es lo que decide si la fila vuelve al valor de
+     la app o queda en «—». Ver `_medXQuitar`. */
+  const _orig = (typeof _d2Origen === 'function') ? _d2Origen(campo) : null;
   _d2Poner(campo, null);
   _d2BorrarOrigen(campo);
+  try {
+    if (typeof _medXQuitar === 'function')
+      _medXQuitar(campo, _orig, _d2Poner, _d2MarcarOrigen);
+  } catch (e) {}
   _d2Render();
 }
 window.d2Borrar = d2Borrar;
@@ -197767,8 +197876,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261217-1428';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797528496904;                 /* eco-build-ms */
+const ECO_BUILD    = '20261217-1439';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797529181643;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -197903,7 +198012,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261217-1428</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261217-1439</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
