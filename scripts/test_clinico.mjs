@@ -31275,8 +31275,14 @@ caso('TC-232', 'Importar imagenes y videos: reparte por bytes, conserva el orden
     R.txt = txt.slice(0, 200);
     R.motivoTiff = txt.indexOf('es un TIFF') >= 0 && txt.indexOf('JPG o PNG') >= 0;
     R.motivoAvi  = txt.indexOf('es un AVI') >= 0 && txt.indexOf('MP4') >= 0;
-    R.motivoWav  = txt.indexOf('RIFF de tipo') >= 0 && txt.indexOf('WAVE') >= 0;
-    R.motivoZip  = txt.indexOf('no se reconoce el formato') >= 0;
+    /* PARTE 1b del lote 44: el motivo por archivo ya no nombra el contenedor RIFF ni los
+       primeros bytes --son datos de desarrollador y el pedido los prohibe--, asi que lo que se
+       afirma es que CADA UNO de los dos sale nombrado con el motivo corto, y que los bytes NO
+       aparecen en ninguna parte del aviso. */
+    R.motivoWav  = /sonido\.wav: no es una imagen ni un video/.test(txt);
+    R.motivoZip  = /cosa\.zip: no es una imagen ni un video/.test(txt);
+    R.sinBytes   = txt.indexOf('primeros bytes') < 0 && txt.indexOf('RIFF de tipo') < 0;
+    R.formatosUnaVez = (txt.split('Este bot').length - 1) === 1;
     R.denominador = txt.indexOf('de 8 archivo(s) elegido(s)') >= 0 &&
                     txt.indexOf('1 DICOM, se informan aparte') >= 0;
 
@@ -31306,8 +31312,10 @@ caso('TC-232', 'Importar imagenes y videos: reparte por bytes, conserva el orden
       ['el DICOM se delega a dcmImgImportar',         R.dcmRecibio === 'estudio.dcm', R.dcmRecibio],
       ['el TIFF se rechaza DICIENDO por que',         R.motivoTiff, R.txt],
       ['el AVI tambien, y manda a MP4',               R.motivoAvi, R.txt],
-      ['un RIFF que no es AVI se nombra',             R.motivoWav, R.txt],
-      ['lo no reconocido dice los primeros bytes',    R.motivoZip, R.txt],
+      ['un RIFF que no es AVI sale con su motivo',    R.motivoWav, R.txt],
+      ['lo no reconocido tambien, y corto',           R.motivoZip, R.txt],
+      ['NO salen los primeros bytes ni el tipo RIFF', R.sinBytes, R.txt],
+      ['los formatos que entran se dicen UNA vez',    R.formatosUnaVez, R.txt],
       ['el denominador va en el aviso',               R.denominador, R.txt],
       ['las dos entradas llaman a mediosPick',        R.entradas, R.entradas],
       ['el rotulo NO promete TIFF ni AVI',            R.rotulo, btn ? btn.textContent.trim() : 'sin boton'],
@@ -187405,6 +187413,155 @@ caso('TC-1218', 'Lote 43 (C): la navegacion de la galeria SIGUE cruzando de un d
     } finally {
       try { igImgVisorCerrar(); } catch (e) {}
       try { if (guard) await saveInformesChunked(guard); } catch (e) {}
+      try { __t.resetVisor(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1219', 'Lote 44 (PARTE 1a): «esta imagen no trae la escala de tiempo» se dice con UNA sola frase en las cuatro puertas --el aviso de arriba, la guia del THP, la del VTI y la de Tiempo/FC--, el detalle tecnico queda en el globo, y el eje del tiempo SIGUE sin poder calibrarse a mano', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const aOrig = window.alert; const avOrig = window.avisoProp;
+    const dichos = [];
+    window.alert = () => {}; window.avisoProp = (t, x) => { dichos.push(String(t) + ' / ' + String(x)); };
+    const togPrev = localStorage.getItem('cfg-guardar-imagenes');
+    try {
+      /* ⚠️ LA GUARDA PIDE SOLO LO QUE LOS DOS ARBOLES TIENEN. Con \`MED_SIN_TIEMPO\` adentro, el
+         caso caia contra el arbol base POR LA GUARDA --«la pieza no existe»--, y eso no prueba
+         nada: lo que tiene que caer es una CONDICION MEDIDA sobre la conducta. La frase se
+         escribe aca y se compara contra lo que la app dice. */
+      if (typeof _medCalFalta !== 'function' || typeof _medCalAvisoSync !== 'function') {
+        return { extra: [['DENOMINADOR: este arbol trae el dueño de «que falta calibrar»', false,
+          '_medCalFalta=' + (typeof _medCalFalta) + ' _medCalAvisoSync=' + (typeof _medCalAvisoSync)]] };
+      }
+      localStorage.setItem('cfg-guardar-imagenes','0');
+      const FRASE = 'Esta imagen no trae la escala de tiempo, así que no se puede medir. ' +
+                    'Probá con el archivo original del ecógrafo (DICOM).';
+      const MED_SIN_TIEMPO = FRASE;
+      ex.push(['(A1) la app publica la frase que el medico fijo, palabra por palabra',
+        typeof window.MED_SIN_TIEMPO === 'string' && window.MED_SIN_TIEMPO === FRASE,
+        JSON.stringify(window.MED_SIN_TIEMPO)]);
+      ex.push(['(A2) son DOS oraciones: el problema y que hacer, y nada mas',
+        FRASE.split('. ').length === 2 && FRASE.length < 160, 'largo=' + FRASE.length]);
+
+      const mkJpeg = () => { const c = document.createElement('canvas'); c.width = 600; c.height = 500;
+        const g = c.getContext('2d'); g.fillStyle = '#223'; g.fillRect(0,0,600,500);
+        const bin = atob(c.toDataURL('image/jpeg').split(',')[1]);
+        const u = new Uint8Array(bin.length);
+        for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return u; };
+      const jpeg = mkJpeg();
+      /* Un 2D: los dos ejes en cm, o sea SIN eje de tiempo. */
+      const reg2d = { tipo:1, x0:20, y0:20, x1:580, y1:480, ux:3, uy:3, dx:0.05, dy:0.05,
+                      rx0:20, ry0:20, rvx:0, rvy:0 };
+      /* Un Doppler CHICO y bien declarado --tiempo en x, velocidad en y-- para el control
+         negativo: deja lugar para tocar FUERA de el. */
+      const regDop = { tipo:2, x0:200, y0:150, x1:400, y1:400, ux:4, uy:7, dx:0.004, dy:-0.9425,
+                       rx0:200, ry0:275, rvx:0, rvy:0 };
+      const mkLoop = (nom, regs) => ({ nombre:nom, cuadros:6,
+        d: { frags:new Array(6).fill(jpeg), cols:600, filas:500, msCuadro:40, regiones:regs } });
+      const cv = () => document.getElementById('cine-med');
+      const ac = (x,y) => { const c = cv(), r = c.getBoundingClientRect();
+        return { clientX: r.left + x*(r.width/c.width), clientY: r.top + y*(r.height/c.height) }; };
+      const clic = (x,y) => cv().dispatchEvent(new MouseEvent('click',
+        Object.assign({bubbles:true}, ac(x,y))));
+      const av = () => { const e = document.getElementById('cine-cal-nota');
+        return { vis: !!e && getComputedStyle(e).display !== 'none', txt: e ? e.textContent : '' }; };
+
+      __t.limpiar(); imgVaciar();
+
+      /* ── (B) LAS CUATRO PUERTAS DE \`_medCalFalta\` DICEN LA MISMA FRASE ──
+         Sobre una imagen SIN NINGUNA region declarada, que es «esta imagen no trae la escala de
+         tiempo» en estado puro: un JPG, una captura de pantalla, un DICOM que no la declara. */
+      _cineAbrir([ mkLoop('jpgsinregs.jpg', []) ]);
+      await esp(270);
+      if (!_medOn) medToggle();
+      await esp(150);
+      const puertas = {};
+      ['thp','vti','tiempo','fc'].forEach(h => { try { puertas[h] = _medCalFalta(h); } catch (e) { puertas[h] = null; } });
+      /* El VTI y el THP piden ADEMAS la velocidad, y sobre un 2D falta esa primero: se calibra la
+         velocidad y recien ahi contestan por el tiempo. Asi que el denominador del bloque (B) se
+         arma con la velocidad ya puesta. */
+      _medCalibVel = _medCalVelDos(300, 0, 200, 100);
+      await esp(60);
+      ['thp','vti','tiempo','fc'].forEach(h => { try { puertas[h] = _medCalFalta(h); } catch (e) { puertas[h] = null; } });
+      const cortos = ['thp','vti','tiempo','fc'].map(h => puertas[h] && puertas[h].corto);
+      ex.push(['(B1) DENOMINADOR: las cuatro puertas contestan que falta el eje del tiempo',
+        cortos.every(c => typeof c === 'string' && c.length > 0) &&
+        ['thp','vti','tiempo','fc'].every(h => puertas[h] && puertas[h].eje === 'tiempo'),
+        JSON.stringify(cortos)]);
+      ex.push(['(B2) y las cuatro dicen EXACTAMENTE la misma frase: una sola redaccion',
+        cortos.every(c => c === MED_SIN_TIEMPO), JSON.stringify(cortos)]);
+      ex.push(['(B3) la LOGICA no cambio: ninguna ofrece calibrar, porque ese eje no se fija a mano',
+        ['thp','vti','tiempo','fc'].every(h => puertas[h] && !puertas[h].accion) &&
+        _medCalPuerta('tiempo', { x:300, y:200 }) === false,
+        JSON.stringify(['thp','vti','tiempo','fc'].map(h => puertas[h] && puertas[h].accion))]);
+      /* El detalle tecnico vive en el globo y NO en la linea corta, y no se repite ahi. */
+      const gl = (puertas.tiempo.txts || []).join(' ');
+      ex.push(['(B4) el detalle tecnico esta en el globo y NO repite la frase corta',
+        gl.length > 0 && gl.indexOf(MED_SIN_TIEMPO) < 0 && /no se puede calibrar a mano/.test(gl),
+        gl]);
+      ex.push(['(B5) y NINGUN texto trae datos de desarrollador',
+        !/p[ií]xel|byte|mmPorPx|null|undefined|\\(0018|0x/.test(MED_SIN_TIEMPO + ' ' + gl), gl]);
+
+      /* ── (C) EL AVISO EN LINEA DE ARRIBA DICE LA MISMA FRASE ── */
+      medHerramienta('tiempo'); await esp(190);
+      const a1 = av();
+      ex.push(['(C1) el aviso de arriba se ve y dice la MISMA frase, sin inventar otra',
+        a1.vis === true && a1.txt.indexOf(MED_SIN_TIEMPO) >= 0, 'vis=' + a1.vis + ' txt=' + a1.txt]);
+
+      /* ── (D) TOCAR LA IMAGEN CON «Tiempo» SOBRE UN 2D: EL CARTEL DICE LA MISMA FRASE ── */
+      dichos.length = 0;
+      clic(300, 250); await esp(140);
+      ex.push(['(D1) el cartel al tocar la imagen dice la MISMA frase y nada mas',
+        dichos.length === 1 && dichos[0].indexOf(MED_SIN_TIEMPO) >= 0 &&
+        dichos[0].indexOf('cae fuera de las zonas') < 0,
+        JSON.stringify(dichos)]);
+
+      /* ── (D2) CONTROL: SOBRE UN 2D QUE SI DECLARA SU REGION, LA FRASE NO SALE ──
+         Ahi el archivo SI trae una escala --en centimetros, en los dos ejes-- asi que decir «no
+         trae la escala de tiempo» seria afirmar de menos: lo que pasa es que ESA zona no mide
+         tiempo, y eso es otro hecho y por eso otra frase. */
+      cineCerrar(); await esp(160);
+      _cineAbrir([ mkLoop('2dsolo.dcm', [reg2d]) ]);
+      await esp(270);
+      if (!_medOn) medToggle();
+      await esp(150);
+      medHerramienta('tiempo'); await esp(180);
+      dichos.length = 0;
+      clic(300, 250); await esp(140);
+      ex.push(['(D2) CONTROL: con una region de DISTANCIA declarada no se afirma la frase unica',
+        dichos.length === 1 && dichos[0].indexOf(MED_SIN_TIEMPO) < 0 &&
+        /no es tiempo/.test(dichos[0]), JSON.stringify(dichos)]);
+
+      /* ── (E) CONTROL NEGATIVO: CON EL EJE DEL TIEMPO DECLARADO, LA FRASE NO SALE ──
+         Es la mitad que importa: la frase AFIRMA que el archivo no trae la escala, y sobre un
+         Doppler bien declarado donde el dedo cayo al costado eso seria FALSO. */
+      cineCerrar(); await esp(160);
+      _medCalibVel = null;
+      _cineAbrir([ mkLoop('dop.dcm', [regDop]) ]);
+      await esp(270);
+      if (!_medOn) medToggle();
+      await esp(150);
+      medHerramienta('tiempo'); await esp(180);
+      const fDop = _medCalFalta('tiempo');
+      ex.push(['(E1) DENOMINADOR: con el eje del tiempo declarado no falta nada que calibrar',
+        fDop === null, JSON.stringify(fDop)]);
+      ex.push(['(E2) y el aviso de arriba NO se ve', av().vis === false, JSON.stringify(av())]);
+      dichos.length = 0;
+      clic(60, 60); await esp(140);                 // fuera del trazo, dentro de la imagen
+      ex.push(['(E3) CONTROL: tocando FUERA del trazo NO se afirma que el archivo no la trae',
+        dichos.length === 1 && dichos[0].indexOf(MED_SIN_TIEMPO) < 0 &&
+        /fuera del trazo/i.test(dichos[0]) && /Toc[áa] dentro/.test(dichos[0]),
+        JSON.stringify(dichos)]);
+      cineCerrar(); await esp(160);
+    } catch (e) { ex.push(['sin excepciones', false, String(e && e.message || e)]); }
+    finally {
+      window.alert = aOrig; window.avisoProp = avOrig;
+      try { _medCalibVel = null; } catch (e) {}
+      if (togPrev === null) localStorage.removeItem('cfg-guardar-imagenes');
+      else localStorage.setItem('cfg-guardar-imagenes', togPrev);
       try { __t.resetVisor(); } catch (e) {}
       try { imgVaciar(); } catch (e) {}
     }

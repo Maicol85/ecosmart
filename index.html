@@ -149345,6 +149345,21 @@ const MED_COMO_CALIBRAR_VEL =
   'Después, ' + MED_CAL_VEL_RECETA.charAt(0).toLowerCase() + MED_CAL_VEL_RECETA.slice(1);
 window.MED_COMO_CALIBRAR_VEL = MED_COMO_CALIBRAR_VEL;
 
+/* ══ PARTE 1a — UNA SOLA FRASE PARA «ESTA IMAGEN NO TRAE LA ESCALA DE TIEMPO» ═══════════════
+   Texto fijado por el medico. Vive en UNA constante porque lo dicen CUATRO lugares: la linea
+   corta del aviso de arriba (`cine-cal-nota`), el cartel de la guia del THP y del VTI, el de la
+   herramienta Tiempo/FC, y el rechazo al tocar la imagen. Hasta esta parte eran TRES redacciones
+   distintas del mismo hecho, y el medico leia una en el renglon de arriba y otra en el cartel.
+   ⚠️ DOS ORACIONES Y NADA MAS: el problema y que hacer. El detalle tecnico —que el eje del tiempo
+   no se puede fijar a mano, y donde suele faltar— vive en el globo ⓘ de la guia, una sola vez.
+   ⚠️ NO CAMBIA LA LOGICA, por orden expresa: el eje del tiempo sigue sin poder calibrarse a mano
+   —`_medCalFalta` devuelve `accion:null` en las dos ramas, igual que antes— y esta constante no
+   ofrece ningun boton. Lo unico que cambia son las palabras. */
+const MED_SIN_TIEMPO =
+  'Esta imagen no trae la escala de tiempo, así que no se puede medir. ' +
+  'Probá con el archivo original del ecógrafo (DICOM).';
+window.MED_SIN_TIEMPO = MED_SIN_TIEMPO;
+
 /* Bernoulli simplificada, con v en m/s. DEUDA DECLARADA: la misma expresión está escrita en las
    dos ramas de `_medVelClic` (la manual y la del archivo). No se unificaron acá porque el pedido
    acotaba a no tocar el módulo de velocidad; queda anotado para que la próxima que mueva esta
@@ -151253,10 +151268,8 @@ const _MEDIO_MIME = { jpeg: 'image/jpeg', png: 'image/png', bmp: 'image/bmp' };
 /* El motivo NOMBRA la limitación y da la salida. «No se pudo abrir» manda a revisar un
    archivo que está perfecto. */
 const _MEDIO_RECHAZO = {
-  tiff: 'es un TIFF, y este navegador no lo puede abrir (Chrome y Firefox nunca soportaron ' +
-        'TIFF; Safari sí). Exportalo como JPG o PNG desde el ecógrafo.',
-  avi:  'es un AVI, y ningún navegador lo reproduce. Exportá el clip como MP4 (H.264) desde ' +
-        'el ecógrafo, o convertilo.'
+  tiff: 'es un TIFF y este navegador no lo abre. Exportalo como JPG o PNG desde el ecógrafo.',
+  avi:  'es un AVI y ningún navegador lo reproduce. Exportá el clip como MP4 desde el ecógrafo.'
 };
 
 /* `slotPreferido` sólo tiene sentido desde el «+» de un slot puntual; el botón importa un
@@ -151313,14 +151326,13 @@ async function mediosImportar(fileList, slotPreferido, origen, tanda) {
     if (t === 'video') { videos.push({ f, i }); continue; }
     if (_MEDIO_MIME[t]) { imagenes.push({ f, mime: _MEDIO_MIME[t], i }); continue; }
     if (_MEDIO_RECHAZO[t]) { _no(i, _MEDIO_RECHAZO[t]); continue; }
-    if (t && t.indexOf('riff:') === 0) {
-      _no(i, 'es un contenedor RIFF de tipo «' + t.slice(5) + '», no un AVI ' +
-             'ni una imagen. Este botón importa JPG, PNG, BMP, MP4/MOV y DICOM.');
-      continue;
-    }
-    const firma = _asciiDe(cab, 0, 4).replace(/[^\x20-\x7E]/g, '.');
-    _no(i, 'no se reconoce el formato. Los primeros bytes son «' + firma +
-           '». Este botón importa JPG, PNG, BMP, MP4/MOV y DICOM.');
+    /* ══ PARTE 1b — EL MOTIVO POR ARCHIVO DICE QUE ES, Y NADA MAS ══════════════════════════
+       ⚠️ ACA VIVIAN LOS PRIMEROS BYTES DEL ARCHIVO —«Los primeros bytes son «RIFF»»— Y EL TIPO
+       DEL CONTENEDOR RIFF, y los dos son datos de desarrollador: no le dicen al medico nada que
+       pueda hacer, y el pedido los prohibe expresamente. La lista de formatos que SI entran se
+       dice UNA vez, abajo, en el cartel del lote — no una vez por archivo rechazado. */
+    if (t && t.indexOf('riff:') === 0) { _no(i, 'no es una imagen ni un video.'); continue; }
+    _no(i, 'no es una imagen ni un video.');
   }
 
   /* LOS SLOTS SE RESERVAN DE FORMA SINCRÓNICA Y ANTES DE COMPRIMIR. `imgCompressLoad`
@@ -151396,9 +151408,22 @@ async function mediosImportar(fileList, slotPreferido, origen, tanda) {
     /* `_dstAviso` y no `alert`: dentro de una tanda —un envío de CeiboLink, una carpeta del
        pendrive— este texto se junta con los demás y sale en UN resumen (decisión 4). Fuera de una
        tanda llama al `alert` de siempre, así que importar desde la pestaña Imágenes no cambia. */
-    _dstAviso('Entraron ' + (partes.length ? partes.join(' y ') : 'CERO archivos') + deN + '.' +
-          (videosNo ? '\n\n' + videosNo + ' video(s) no entraron; el aviso de cada uno ya se mostró.' : '') +
-          '\n\nNo se pudieron importar ' + rechazos.length + ':\n\n' + detalle(rechazos));
+    /* ══ PARTE 1b — DENTRO DE UNA TANDA QUE YA DETALLA, ESTE BLOQUE NO SALE ═════════════════
+       ⚠️ ACA VIVIA LA REPETICION QUE EL MEDICO REPORTO. `dstAlActual` manda UN archivo por vez,
+       mira el veredicto (`res[0].motivo`) y arma su propia linea «nombre: motivo»; despues
+       `dstResumen` concatena lo que la tanda junto — o sea ESTE texto, que vuelve a decir la
+       misma cabecera y la misma lista. El medico leia el mismo rechazo dos veces, y la segunda
+       con los bytes.
+       ⚠️ LA MARCA LA PONE EL LLAMADOR Y NO SE ADIVINA DE `_dstJuntando`: el otro sumidero que
+       abre tanda —el de la galeria al estudio abierto— NO lista por archivo, y su resumen sale
+       con `lineas: junt`, o sea SOLO con esto. Callarlo por tener tanda abierta lo dejaria sin
+       un motivo que mostrar. `detalla` dice «yo pongo el motivo de cada archivo». */
+    if (!(tanda && tanda.detalla)) {
+      _dstAviso('Entraron ' + (partes.length ? partes.join(' y ') : 'CERO archivos') + deN + '.' +
+            (videosNo ? '\n\n' + videosNo + ' video(s) no entraron; el aviso de cada uno ya se mostró.' : '') +
+            '\n\nNo se pudieron importar ' + rechazos.length + ':\n\n' + detalle(rechazos) +
+            '\n\nEste botón importa JPG, PNG, BMP, MP4/MOV y DICOM.');
+    }
   } else if (entraron) {
     toast('✅ ' + partes.join(' y ') + deN);
   } else if (videosNo) {
@@ -152672,11 +152697,11 @@ function _medCalFalta(h) {
           _medRegs().filter(_dcmImgRegionTiempo).length > 0;
         if (!hayT) return {
           eje: 'tiempo',
-          corto: _nom + ' necesita el eje del tiempo y esta imagen no lo trae: a mano no se puede fijar.',
-          txts: [_nom + ' necesita los DOS ejes —velocidad y tiempo— y esta imagen no declara el del tiempo.',
-                 'El eje del tiempo NO se puede calibrar a mano: lo tiene que traer el archivo. ' +
-                 'Suele faltar en una captura de pantalla o en una imagen reencodeada.',
-                 'Con un Doppler espectral o un modo M del ecógrafo, el archivo lo trae y la medición sale sola.'],
+          /* PARTE 1a: la MISMA frase que las otras tres puertas; el detalle, en el globo. */
+          corto: MED_SIN_TIEMPO,
+          txts: [_nom + ' necesita los DOS ejes: velocidad y tiempo.',
+                 'El eje del tiempo no se puede calibrar a mano: lo tiene que traer el archivo. ' +
+                 'Suele faltar en una captura de pantalla o en una imagen reencodeada.'],
           accion: null
         };
       }
@@ -152687,11 +152712,9 @@ function _medCalFalta(h) {
         _medRegs().filter(_dcmImgRegionTiempo).length > 0;
       if (!hayT) return {
         eje: 'tiempo',
-        corto: 'Esta imagen no trae el eje del tiempo, y ese no se puede fijar a mano.',
-        txts: ['Esta imagen no declara la escala del eje horizontal, que es el del tiempo.',
-               'Para medir un intervalo hacen falta DOS puntos sobre el eje del tiempo, y esa escala ' +
-               'NO se puede calibrar a mano: la tiene que traer el archivo.',
-               'Se mide sobre un Doppler espectral o un modo M del ecógrafo, que sí la traen.'],
+        corto: MED_SIN_TIEMPO,
+        txts: ['El eje horizontal de esta imagen —el del tiempo— no viene declarado en el archivo.',
+               'Esa escala no se puede calibrar a mano: la tiene que traer el archivo.'],
         accion: null
       };
       return null;
@@ -165487,11 +165510,18 @@ function _medTiempoClic(ev) {
     /* ⚠️ ACÁ NO SE OFRECE CALIBRAR, a diferencia de la velocidad: el eje del TIEMPO no se puede
        fijar a mano en esta app —lo tiene que declarar el archivo— así que ofrecerlo mandaría a
        un camino que no existe. Es la misma asimetría que `_vtiDe` ya declara. */
-    avisoProp(!r ? 'Sin escala de tiempo en ese punto' : 'Acá el eje horizontal no es tiempo',
+    /* ⚠️ PARTE 1a — SE DISTINGUE «LA IMAGEN NO LA TRAE» DE «ESE PUNTO ESTA AFUERA», y hace falta:
+       la frase unica afirma que el archivo no trae la escala, y sobre un Doppler bien declarado
+       donde el dedo cayo al costado eso seria FALSO. El denominador es la imagen entera. */
+    const hayT = regs.filter(_dcmImgRegionTiempo).length > 0;
+    avisoProp(
+      !r ? (hayT ? 'Ese punto está fuera del trazo' : 'No se puede medir el tiempo')
+         : 'Acá el eje horizontal no es tiempo',
       !r
-      ? 'Ese punto cae fuera de las zonas que el equipo declara, así que no hay escala de tiempo.'
+      ? (hayT ? 'Tocá dentro del trazo espectral o del modo M, que es donde el archivo declara la escala de tiempo.'
+              : MED_SIN_TIEMPO)
       : 'Acá el eje horizontal NO es tiempo: esta zona mide distancia en los dos ejes.\n\n' +
-        'El tiempo se mide sobre un trazo espectral o un modo M, donde el eje horizontal son segundos.');
+        'Medí sobre un trazo espectral o un modo M.');
     _medPintar();
     return;
   }
@@ -165550,12 +165580,15 @@ function _medThpClic(ev) {
   const hayVel = !!_medCalibVel || !!(r && _dcmImgRegionVelocidad(r));
   if (!r || !_dcmImgRegionTiempo(r) || !hayVel) {
     _medPuntos = [];
+    /* PARTE 1a: la misma distincion que en `_medTiempoClic`, y por el mismo motivo. */
+    const hayT0 = regs.filter(_dcmImgRegionTiempo).length > 0;
     avisoProp(
-      !r ? 'Sin escala en ese punto'
+      !r ? (hayT0 ? 'Ese punto está fuera del trazo' : 'No se puede medir el THP')
          : (!_dcmImgRegionTiempo(r) ? 'Acá el eje horizontal no es tiempo'
                                     : 'Acá no hay escala de velocidad'),
       !r
-      ? 'Ese punto cae fuera de las zonas que el equipo declara, así que no hay ninguna escala.'
+      ? (hayT0 ? 'Tocá dentro del trazo espectral, que es donde el archivo declara la escala.'
+               : MED_SIN_TIEMPO)
       : (!_dcmImgRegionTiempo(r)
          ? 'El THP necesita los DOS ejes: velocidad y tiempo. Acá el eje horizontal NO es tiempo.' +
            String.fromCharCode(10) + String.fromCharCode(10) +
@@ -166192,9 +166225,13 @@ async function _medClic(ev) {
     return;
   }
   if (Math.abs(ea.mmPorPx - eb.mmPorPx) > 1e-12) {
-    avisoProp('Los dos extremos no comparten la escala', 'Los dos extremos caen en zonas con escalas distintas (' +
-          ea.mmPorPx.toFixed(4) + ' y ' + eb.mmPorPx.toFixed(4) + ' mm por píxel). ' +
-          'La medición no sería válida: marcá los dos puntos dentro de la misma zona.');
+    /* ⚠️ PARTE 1e — ACA SALIAN LOS «mm por pixel» DE CADA ZONA, con cuatro decimales. Es un dato
+       de desarrollador: el medico no puede hacer nada con el, y el pedido los prohibe. El hecho
+       —las dos zonas no comparten escala— y el gesto —marcar los dos puntos en una sola— son lo
+       unico que queda, que es lo mismo que ya dice la rama vertical de arriba. */
+    avisoProp('Los dos extremos no comparten la escala',
+          'Los dos extremos caen en zonas con escalas distintas, así que la medición no sería ' +
+          'válida: marcá los dos puntos dentro de la misma zona.');
     _medPintar(); return;
   }
   /* Por componente y no `dpx * mmPorPx`: con píxeles anisotrópicos —que el estándar
@@ -167846,11 +167883,12 @@ function medFijaClic(ev) {
      agrega es el MOTIVO correcto — «una foto no dice cuántos milímetros mide un píxel» sobre un
      video suena a que le falta un dato, y lo que pasa es que el método no aplica. */
   if (slot.videoId) {
+    /* PARTE 1e: dos lineas —el problema y que hacer—. Lo que decia ademas («son solo para
+       documentacion», «las mediciones clinicas requieren archivos DICOM») repetia el mismo hecho
+       con otras palabras. */
     avisoProp('Un video MP4 no se puede medir',
-          'Los videos son sólo para documentación: no traen escala ni metadatos del ecógrafo. ' +
-          'Las mediciones clínicas requieren archivos DICOM.\n\n' +
-          'Si necesitás medir sobre esa imagen, capturá el cuadro desde el reproductor y usá un ' +
-          'DICOM del mismo plano.');
+          'Un MP4 no trae la escala del ecógrafo.\n\n' +
+          'Capturá el cuadro desde el reproductor y medí sobre el DICOM del mismo plano.');
     return;
   }
   medFijaAbrirIdx(idx);
@@ -173709,11 +173747,24 @@ async function cineStripRender() {
       '<span id="img-visor-slot" style="flex:0 0 auto;"></span>' +
     '</div>' +
     '<div style="font-size:11px;color:var(--text2);margin-bottom:8px;line-height:1.5;">' +
-      '📷 imagen · 🎬 video · 📏 DICOM. Las imágenes —DICOM, JPG, PNG y BMP— se abren en el visor y se ' +
-      'pueden medir: el DICOM que declara su escala calibra solo, el resto se calibra a mano contra la ' +
-      'regla del ecógrafo. Lo que se guarda en este dispositivo <b>no sale en el PDF</b>: lo que sale es ' +
-      'el cuadro que captures. Tampoco viaja en el backup ni en el export, y del DICOM se guardan sólo ' +
-      'los cuadros — el nombre y el documento de la cabecera se descartan.</div>' +
+      /* ══ PARTE 1c — «TAMPOCO VIAJA EN EL BACKUP NI EN EL EXPORT» ERA FALSO, Y ESTA MEDIDO ══
+         El exportador tiene TRES niveles y el tercero, «Backup completo», escribe `bloque.cine`
+         y `bloque.video` con los cuadros codificados: o sea que los cineloops y los videos SI
+         viajan, y la frase le decia al medico lo contrario sobre su propio respaldo. Verificado
+         leyendo el exportador: con `nivel === 'completo'` recorre `CeiboCine.listar` y
+         `CeiboVideo.leer` del uuid del estudio; con «Informes + imágenes» lleva las fijas y no
+         los cines; con «Solo informes» no lleva ninguno.
+         ⚠️ Y LO QUE QUEDA SE VERIFICO FRASE POR FRASE, que es lo que el pedido manda: los tres
+         iconos salen de `ICONO`; «se abren en el visor y se pueden medir» es `medible`, que
+         excluye solo al video; la escala del DICOM la decide `_medEscalaEn`; «estos archivos no
+         salen en el PDF» vale para lo que esta tira dibuja, que por la regla de P9 (1.6) es lo
+         que NO tiene casilla; y del DICOM esta app no lee una sola etiqueta de paciente —cero
+         apariciones de `PatientName` en el archivo—. */
+      '📷 imagen · 🎬 video · 📏 DICOM. Las imágenes se abren en el visor y se pueden medir: el ' +
+      'DICOM que declara su escala calibra solo, el resto se calibra a mano. Estos archivos ' +
+      '<b>no salen en el PDF</b>: lo que sale es el cuadro que captures. Videos y cineloops: solo ' +
+      'viajan en el respaldo completo. Del DICOM se guardan sólo los cuadros, sin el nombre ni el ' +
+      'documento de la cabecera.</div>' +
     (hayVideo
       ? '<div style="font-size:11px;color:var(--red);font-weight:600;margin-bottom:8px;line-height:1.5;">' +
         '⚠️ Los videos MP4 son sólo para documentación — las mediciones deben realizarse sobre imágenes ' +
@@ -197621,8 +197672,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261215-1920';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797373213734;                 /* eco-build-ms */
+const ECO_BUILD    = '20261217-1419';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797527986217;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -197757,7 +197808,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261215-1920</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261217-1419</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
@@ -206711,7 +206762,9 @@ async function dstAlActual(ctx) {
     let r = null;
     try {
       r = await mediosImportar([f], undefined, ctx.origen === 'ceibolink' ? 'ceibolink' : undefined,
-                               { pos: i + 1, total: l.length });
+                               /* PARTE 1b: `detalla` dice que el motivo de cada archivo lo pone
+                                  este sumidero, asi que el importador no lo repite. */
+                               { pos: i + 1, total: l.length, detalla: true });
     } catch (e) {
       fallos.push(l[i].nombre + ': ' + String((e && e.message) || e).slice(0, 120) +
                   (ctx.origen === 'ceibolink' ? ' Sigue esperando en CeiboLink.' : ''));
