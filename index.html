@@ -168124,7 +168124,13 @@ const _ESC_SEM = {
      dentro de `#sp-root` y de un scope de la landing—, y una `var()` que no resuelve en un
      atributo de color cae en el valor heredado sin avisar. Es la trampa que POP-B pagó. */
   amarillo: { col:'var(--yellow)', sim:'!',      tit:'Trae sólo una parte de la escala' },
-  rojo:     { col:'var(--red)',    sim:'✕', tit:'Esta imagen no trae escala' },
+  /* ⚠️ EL SÍMBOLO DEL ROJO NO ES UNA ✕, Y LO DECIDIÓ UN CASO. El pedido escribe «rojo ✕», pero
+     en la celda de la biblioteca una ✕ **ya significa otra cosa**: eliminar. **TC-980** exige que
+     ahí no quede ninguna —el tacho es 🗑 justamente por eso— y la regla sale de un defecto que
+     el médico reportó en el lote 22 (L22-f): dos controles con el mismo dibujo y dos significados.
+     Medido: con la ✕ el caso sale rojo con `equis=1`. Va una raya, que dice «nada» y no se
+     confunde con un control; los cuatro símbolos siguen siendo distinguibles sin color. */
+  rojo:     { col:'var(--red)',    sim:'–', tit:'Esta imagen no trae escala' },
   gris:     { col:'var(--text2)',  sim:'?',      tit:'No se pudo determinar la escala' }
 };
 
@@ -198295,8 +198301,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261217-1537';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797532623297;                 /* eco-build-ms */
+const ECO_BUILD    = '20261217-1640';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797536442081;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -198431,7 +198437,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261217-1537</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261217-1640</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

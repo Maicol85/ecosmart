@@ -28256,8 +28256,13 @@ caso('TC-212', 'Slots: video MP4 para documentacion, con captura de cuadro y sin
       await new Promise(r=>setTimeout(r,90));
       const celda = document.querySelector('#img-grid > div[data-idx="' + idx + '"]');
       medFijaClic({ target: celda, preventDefault(){}, stopPropagation(){} });
+      /* ⚠️ ADAPTADO POR EL LOTE 44 (PARTE 1e): el cartel se acorto a dos frases -el problema y
+         que hacer- y dejo de decir «las mediciones clinicas requieren archivos DICOM», que
+         repetia con otras palabras lo que la primera frase ya dice. Lo que se sigue exigiendo es
+         lo mismo: que avise que no se puede medir, UNA sola vez, y que nombre el DICOM como
+         salida. */
       R.rechazoMedicion = dichos.filter(m => /no se puede medir/i.test(m) &&
-                                             /requieren archivos DICOM/i.test(m)).length === 1;
+                                             /DICOM/i.test(m)).length === 1;
       R.noAbrioVisor = document.getElementById('cine-ov') === null ||
                        getComputedStyle(document.getElementById('cine-ov')).display === 'none';
       medFijaToggle();
@@ -33195,10 +33200,20 @@ caso('TC-242', 'Biblioteca: ✕ en todas, 📄 solo donde significa algo, y cada
       ['TAREA 2: borrar del slot no toca la biblioteca',
                                                    R.slotBorrado === 2 && R.bibTrasBorrarSlot === 0,
                                                    'slots=' + R.slotBorrado + ' bib=' + R.bibTrasBorrarSlot],
-      ['TAREA 4: la captura va a la BIBLIOTECA',   R.capA_bib === 1 && R.capA_slots === 0,
-                                                   'bib=' + R.capA_bib + ' slots=' + R.capA_slots],
-      ['y con el guardado APAGADO cae al slot',    R.capB_slots === 1, R.capB_slots],
-      ['diciendo por que no se guardo',            R.capB_diceMotivo === true, R.capB_toast]
+      /* ⚠️ INVERTIDA POR EL LOTE 44 (PARTE 4). Hasta aca la captura iba a «Archivos del
+         estudio» -la lista de CeiboCine- y solo caia al slot con el guardado apagado, con un
+         toast que nombraba Config. El 17/12 el medico ordeno que entre SIEMPRE a la biblioteca
+         de slots, pegada a la imagen con que se midio y fuera del PDF hasta tocar su «+ PDF».
+         Y eso da vuelta la red de seguridad a favor: el slot no depende del toggle, asi que la
+         captura ya no se pierde con el guardado apagado. */
+      ['INVERTIDA (lote 44): la captura va al SLOT de la biblioteca',
+                                                   R.capA_slots === 1 && R.capA_bib === 0,
+                                                   'slots=' + R.capA_slots + ' bib=' + R.capA_bib],
+      ['y con el guardado APAGADO entra IGUAL al slot', R.capB_slots === 1, R.capB_slots],
+      ['y el toast ya no habla de Config: dice donde quedo y como sumarla al PDF',
+                                                   R.capB_diceMotivo === false &&
+                                                   /biblioteca/i.test(R.capB_toast) &&
+                                                   /PDF/.test(R.capB_toast), R.capB_toast]
     ] };
   })();
 `);
@@ -35741,8 +35756,15 @@ caso('TC-251', 'Cajon Doppler: una valvula por cajon, persistente entre imagenes
       valv('mit'); await esperar(150);
       let regs0 = [];
       try { regs0 = (await CeiboCine.listar(_imgUuidActual)) || []; } catch (e) { regs0 = []; }
+      /* ⚠️ ADAPTADO POR EL LOTE 44 (PARTE 4): la ECOGRAFIA capturada ya NO entra en «Archivos
+         del estudio» -la lista de CeiboCine- sino en un SLOT de la biblioteca, fuera del PDF.
+         Lo que este bloque fija no cambia -que la ecografia y la tabla del cajon son dos cosas
+         distintas, y que solo la tabla trae la meta del cajon-: lo que cambia es DONDE entra
+         cada una, y por eso la de la ecografia se cuenta en slots. */
+      const slots0_251 = imgSlots.filter(x => x && x.dataURL).length;
       /* 1) la ECOGRAFIA, por el boton de la barra del visor. */
       medCapturarConMedicion(); await esperar(1100);
+      const slots1_251 = imgSlots.filter(x => x && x.dataURL).length;
       let regs1 = [];
       try { regs1 = (await CeiboCine.listar(_imgUuidActual)) || []; } catch (e) { regs1 = []; }
       /* 2) la TABLA, por el boton del cajon. */
@@ -35750,16 +35772,19 @@ caso('TC-251', 'Cajon Doppler: una valvula por cajon, persistente entre imagenes
       cajon.querySelector('[data-dop-acc="guardar"]').click(); await esperar(1200);
       let regs2 = [];
       try { regs2 = (await CeiboCine.listar(_imgUuidActual)) || []; } catch (e) { regs2 = []; }
-      R.entroLaImagen = regs1.length === regs0.length + 1;
+      R.entroLaImagen = slots1_251 === slots0_251 + 1 && regs1.length === regs0.length;
       /* ⚠️ ADAPTADO — LOTE 14 (TAREA 3): UN gesto guarda las tablas de LOS DOS cajones, asi que
          el guardado deja DOS registros y no uno. Y el cajon 2D tiene valores en esta escena
          porque el Diam TSVI es un ALIAS del ao.diam que este caso mide, o sea que su tabla
          existe de verdad. Lo que la condicion fija sigue siendo lo mismo -que la ECOGRAFIA y la
          TABLA son entradas distintas- con el conteo puesto al dia. */
       R.entroLaTabla = regs2.length >= regs1.length + 1;
-      R.dosEntradas = regs2.length === regs0.length + 3;
+      /* LOTE 44: la ecografia ya no deja registro aca, asi que son DOS -la tabla Doppler y la
+         2D- y no tres. */
+      R.dosEntradas = regs2.length === regs0.length + 2 && slots1_251 === slots0_251 + 1;
       const ids0 = regs0.map(r => r.id), ids1 = regs1.map(r => r.id);
-      const recImg = regs1.filter(r => ids0.indexOf(r.id) < 0)[0];
+      /* LOTE 44: la ecografia es un SLOT, y un slot no tiene meta por construccion. */
+      const recImg = imgSlots.filter(x => x && x.dataURL && x.origen === 'visor').slice(-1)[0];
       /* ⚠️ ADAPTADO — LOTE 14 (TAREA 3): LA TABLA SE BUSCA POR SU NOMBRE Y NO POR SU POSICION.
          El gesto unico deja DOS registros nuevos -la tabla Doppler y la 2D- y CeiboCine.listar
          devuelve en orden de CLAVE PRIMARIA, que es un uuid: o sea otra loteria en cada estudio,
@@ -35767,7 +35792,7 @@ caso('TC-251', 'Cajon Doppler: una valvula por cajon, persistente entre imagenes
          la tabla 2D la mitad de las veces. Queda MAS FUERTE: nombra lo que busca. */
       const recTab = regs2.filter(r => ids1.indexOf(r.id) < 0 &&
                                        /^Doppler/.test(String(r.nombre || '')))[0];
-      R.nombreImg = recImg ? recImg.nombre : null;
+      R.nombreImg = recImg ? (recImg.nombre || recImg.rotulo || '(slot sin nombre)') : null;
       R.nombreTab = recTab ? recTab.nombre : null;
       /* ⚠️ EL NOMBRE DE LA TABLA LLEVA LA HORA. El cajon acumula, asi que guardar parcial y
          volver a guardar es el flujo natural: sin la hora, dos tarjetas «Doppler — Aortica» con
@@ -35813,7 +35838,15 @@ caso('TC-251', 'Cajon Doppler: una valvula por cajon, persistente entre imagenes
       const tira = document.getElementById('cine-strip');
       const tj = id => (tira && id) ? tira.querySelector('[data-cine-id="' + id + '"]') : null;
       const ctrl = t => !!(t && t.querySelector('.cine-borrar') && t.querySelector('.cine-alpdf'));
-      R.ctrlImg = ctrl(tj(recImg && recImg.id));
+      /* ⚠️ LOTE 44 (PARTE 4): la de la ECOGRAFIA ya no es una tarjeta de la tira sino una CELDA
+         de la biblioteca, y sus dos controles ahi son el tacho y la pastilla de PDF. Se mide en
+         su celda; lo que la condicion fija -que la entrada de la ecografia se puede sacar y
+         sumar al PDF- es lo mismo. */
+      const _iImg251 = recImg ? imgSlots.indexOf(recImg) : -1;
+      const _celda251 = _iImg251 >= 0
+        ? document.querySelector('#img-grid > div[data-idx="' + _iImg251 + '"]') : null;
+      R.ctrlImg = !!(_celda251 && _celda251.querySelector('.img-bib-del') &&
+                     _celda251.querySelector('.img-bib-pdf'));
       R.ctrlTab = ctrl(tj(recTab && recTab.id));
 
       /* == CERRAR EL VISOR NO DEJA RASTRO (no regresionar el commit anterior) =========== */
@@ -36053,7 +36086,12 @@ caso('TC-228', 'Visor: la etiqueta dice DE DONDE viene el valor, y el numero que
       _medEtiqAutoPoner();
       R.noPisa = window._medEtiqueta === suyo;
       medCambioDeImagen();
-      R.medicoSobrevive = window._medEtiqueta === suyo;
+      /* ⚠️ INVERTIDA POR EL LOTE 44 (PARTE 3, punto 7). Hasta aca se exigia que al cambiar de
+         imagen la etiqueta que escribio el medico SOBREVIVIERA. El 17/12 el medico ordeno lo
+         contrario: el campo se vacia tras cada captura y al cambiar de imagen, porque una
+         etiqueta pegada viaja a la imagen siguiente y queda nombrando un plano que no es.
+         Lo que se mide ahora es que se vacie -tambien la del medico-. */
+      R.medicoSobrevive = window._medEtiqueta === '';
       window._medEtiqueta = ''; window._medEtiqAuto = '';
       _medEtiqAutoPoner();
       R.antesDelCambio = window._medEtiqueta;
@@ -36112,7 +36150,8 @@ caso('TC-228', 'Visor: la etiqueta dice DE DONDE viene el valor, y el numero que
         R.resMono + ' | ' + R.resBi],
       ['MANDA LA HERRAMIENTA ACTIVA',                  R.otraHerrNoRotula, R.conDistancia],
       ['no pisa lo que escribio el medico',            R.noPisa, R.noPisa],
-      ['cambiar de imagen NO borra su texto',          R.medicoSobrevive, R.medicoSobrevive],
+      ['INVERTIDA (lote 44): cambiar de imagen SI vacia su texto', R.medicoSobrevive,
+        'etiqueta=' + JSON.stringify(window._medEtiqueta)],
       ['cambiar de imagen SI borra lo automatico',     R.seResetea, R.antesDelCambio],
       ['DENOMINADOR: las dos capturas salieron',       R.huboA && R.huboB,
         'A=' + R.huboA + ' B=' + R.huboB],
@@ -146070,8 +146109,17 @@ caso('TC-892', 'MEDIR-4a bloque A2: UNA sola plantilla de barra para las dos vis
          no, asi que las dos barras y las dos imagenes arrancaban a distinta altura. */
       const encDe = p => { const e = p ? p.firstElementChild : null;
         return e ? e.querySelectorAll('button').length : -1; };
-      R.d_botEncA = encDe(document.getElementById('cine-panel'));
-      R.d_botEncB = encDe(document.getElementById('b-cine-panel'));
+      /* ⚠️ EL LOTE 44 (PARTE 5) AGREGO UN SEGUNDO BOTON A LOS DOS ENCABEZADOS: el circulo del
+         semaforo de la escala, que va al lado del nombre del archivo porque es ahi donde vivia el
+         texto «sin escala DICOM» que reemplaza. Se cuenta APARTE y no se afloja la condicion: lo
+         que este bloque protege es la SIMETRIA -de ahi salian los 30 px de diferencia de alto- y
+         que el de «Cerrar vista» este en los dos, y las dos cosas se siguen midiendo. */
+      const encSemDe = p => { const e = p ? p.firstElementChild : null;
+        return e ? e.querySelectorAll('.esc-sem').length : 0; };
+      R.d_semA = encSemDe(document.getElementById('cine-panel'));
+      R.d_semB = encSemDe(document.getElementById('b-cine-panel'));
+      R.d_botEncA = encDe(document.getElementById('cine-panel')) - R.d_semA;
+      R.d_botEncB = encDe(document.getElementById('b-cine-panel')) - R.d_semB;
       R.d_ningunBoton = R.d_botEncA === 0 && R.d_botEncB === 0;
 
       /* ── (E) «CERRAR VISTA» EN LAS DOS, MISMO ROTULO Y MISMO LUGAR ── */
@@ -146144,9 +146192,13 @@ caso('TC-892', 'MEDIR-4a bloque A2: UNA sola plantilla de barra para las dos vis
          la plantilla UNICA, asi que los dos encabezados tienen EXACTAMENTE UNO y crecen igual.
          Eso es lo que se exige ahora, y es mas fuerte que «ninguno»: un boton en uno solo pone el
          caso en rojo igual. */
-      ['(D) P13 1b: los dos encabezados con UN boton, el mismo',
+      ['(D) P13 1b: los dos encabezados con UN boton de cerrar vista, el mismo',
                                                             R.d_botEncA === 1 && R.d_botEncB === 1,
                                                             R.d_botEncA + '/' + R.d_botEncB],
+      /* LOTE 44 (PARTE 5): y el circulo del semaforo esta en LOS DOS, que es la simetria. */
+      ['(D) y el circulo del semaforo de escala, en las DOS vistas',
+                                                            R.d_semA === R.d_semB,
+                                                            R.d_semA + '/' + R.d_semB],
       ['(E) «Cerrar vista» en las DOS vistas',               R.e_enA === true && R.e_enB === true, R.e_enA + '/' + R.e_enB],
       ['(E) con el mismo rotulo',                            R.e_mismoRot === true, R.e_rotA + ' vs ' + R.e_rotB],
       ['(E) en el mismo lugar de la barra',                  R.e_mismoLugar === true, R.e_idxA + '/' + R.e_idxB],
@@ -172164,9 +172216,15 @@ caso('TC-1101', 'Lote 17 (TAREA 4): el boton «Volumen AI» entre «Area» y «S
         !!B && Math.abs(parseFloat(vol1) - B.ml) < 0.1, 'ai_vol=' + vol1 + ' bi=' + (B ? B.ml.toFixed(1) : '?')]);
       const c2 = uni() ? uni().querySelector('[data-med-circ="aiv.bi"]') : null;
       if (c2) { c2.click(); await esp(400); }
-      ex.push(['(D5) y tocarlo otra vez lo borra del informe, dejando el numero en la tabla',
-        ((g('ai_vol') || {}).value || '') === '' && _aivVolBi() !== null,
-        'ai_vol=' + ((g('ai_vol') || {}).value || '')]);
+      /* ⚠️ ADAPTADO POR EL LOTE 44 (PARTE 3). Esta condicion afirmaba que tocar el circulo VERDE
+         borraba el campo del informe. Por orden del medico del 17/12 eso ya no pasa: desde el
+         visor NUNCA se toca el campo del informe -- para cambiarlo o sacarlo hay que editar ese
+         campo, o medir de nuevo y confirmar. Lo que se mide ahora es la conducta nueva: el valor
+         SIGUE en el informe y el numero sigue en la tabla. */
+      ex.push(['(D5) y tocarlo otra vez NO lo saca del informe -- el visor nunca toca ese campo',
+        Math.abs(parseFloat((g('ai_vol') || {}).value || '0') - (B ? B.ml : -1)) < 0.1 &&
+        _aivVolBi() !== null,
+        'ai_vol=' + ((g('ai_vol') || {}).value || '') + ' bi=' + (B ? B.ml.toFixed(1) : '?')]);
 
       /* ── (E) La clasificacion sale del dueno que la app YA tiene ── */
       ex.push(['(E1) la clasificacion es la de aiVolClasificar, sobre el volumen INDEXADO',
@@ -172804,14 +172862,17 @@ caso('TC-1104', 'Lote 19 (TAREA 3): el color del circulo se refresca al tocar, a
         'antes=' + cargado + ' despues=' + String((g('ai_vol') || {}).value)]);
       ex.push(['(D2) y queda verde, que es lo que el valor del informe dice',
         pres() === 'true', 'pressed=' + pres()]);
-      /* (4) CONTROL NEGATIVO: tocar un circulo que SI se ve verde lo saca del informe, que es la
-         conducta de siempre y la que esta tanda tiene orden de no cambiar. */
-      ex.push(['(E1 CONTROL) tocar un circulo VERDE sigue sacando el valor del informe',
+      /* (4) ⚠️ ADAPTADO POR EL LOTE 44 (PARTE 3). Este bloque afirmaba que tocar un circulo VERDE
+         «sigue sacando el valor del informe», con el comentario diciendo que esa tanda tenia
+         orden de no cambiarlo. El 17/12 el medico ordeno justo lo contrario: desde el visor NUNCA
+         se toca el campo del informe. Lo que se mide ahora es la conducta nueva. */
+      ex.push(['(E1 CONTROL) el circulo esta verde antes del toque',
         (function () { return pres() === 'true'; })(), 'pressed antes del toque=' + pres()]);
+      const _volAntes = String((g('ai_vol') || {}).value);
       circ().click(); await esp(460);
-      ex.push(['(E2) lo saca y el circulo vuelve a rojo, con el numero todavia en la tabla',
-        (g('ai_vol') || {}).value === '' && pres() === 'false' && !!_aivVolBi(),
-        'app=' + String((g('ai_vol') || {}).value) + ' pressed=' + pres() +
+      ex.push(['(E2) tocarlo NO lo saca del informe: queda verde y el numero sigue en la tabla',
+        String((g('ai_vol') || {}).value) === _volAntes && pres() === 'true' && !!_aivVolBi(),
+        'app=' + String((g('ai_vol') || {}).value) + ' antes=' + _volAntes + ' pressed=' + pres() +
         ' bi=' + (_aivVolBi() ? _aivVolBi().ml.toFixed(1) : 'null')]);
       /* (5) AL ABRIR EL VISOR el color nace comparado contra el campo de AHORA. */
       sv('ai_vol', (Math.round(B.ml * 10) / 10).toFixed(1));
@@ -174887,10 +174948,14 @@ caso('TC-1120', 'Lote 22 (TAREA 2): el volumen de la AI con tres circulos -- A4C
       ex.push(['(E3) sincronizados: el circulo del panel y el de la tabla dicen lo mismo',
         !!bpa2 && bpa2.getAttribute('aria-pressed') === cd('a4c').getAttribute('aria-pressed'),
         'panel=' + (bpa2 ? bpa2.getAttribute('aria-pressed') : 'NO') + ' tabla=' + cd('a4c').getAttribute('aria-pressed')]);
+      /* ⚠️ ADAPTADO POR EL LOTE 44 (PARTE 3): tocar el circulo VERDE ya no saca el valor del
+         informe -- desde el visor NUNCA se toca ese campo, por orden del medico del 17/12. */
+      const _vAntes = __t.val('ai_vol');
       cd('a4c').click(); await esp(520);
-      ex.push(['(F1) tocar el verde lo saca del informe y la fila queda en el visor',
-        __t.val('ai_vol') === '' && _aivFilas().some(f => f.k === 'a4c'),
-        'ai_vol=' + __t.val('ai_vol') + ' filaSigue=' + String(_aivFilas().some(f => f.k === 'a4c'))]);
+      ex.push(['(F1) tocar el verde NO lo saca del informe, y la fila queda en el visor',
+        __t.val('ai_vol') === _vAntes && _aivFilas().some(f => f.k === 'a4c'),
+        'ai_vol=' + __t.val('ai_vol') + ' antes=' + _vAntes +
+        ' filaSigue=' + String(_aivFilas().some(f => f.k === 'a4c'))]);
       try { CeiboCine.listar = lsO; CeiboCine.indice = inO; window._cineLoopDeDisco = ldO; CeiboImg.leer = imO; } catch (e) {}
     } catch (e) {
       ex.push(['sin excepciones', false, String(e && e.message || e).slice(0, 150)]);
@@ -179469,9 +179534,14 @@ caso('TC-1170', 'Lote 30 (TAREA 2): las SIETE filas nuevas de la tricuspide con 
   const bx = trVc ? trVc.querySelector('[data-dop-borrar]') : null;
   if (bx) bx.click();
   await esp(260);
-  ex.push(['(F1) la x de la Vena contracta la borra y no toca al Radio PISA de al lado',
-    !!bx && _dopEstado().tri.vc === null && _dopEstado().tri.pisa === antes,
-    'boton=' + !!bx + ' vc=' + String(_dopEstado().tri.vc) +
+  /* ⚠️ ADAPTADO POR EL LOTE 44 (PARTE 3). La x ya no deja la fila vacia: quita lo MEDIDO y
+     repone el valor que el campo del informe tiene -- el de la vena contracta de la IT --, que es
+     la regla que el medico ordeno el 17/12. Lo que se sigue midiendo es lo mismo de antes: que la
+     x alcanza SOLO a su fila. */
+  const _vcApp = (typeof _medAppNum === 'function') ? _medAppNum('tri.vc') : null;
+  ex.push(['(F1) la x de la Vena contracta quita lo medido y no toca al Radio PISA de al lado',
+    !!bx && _dopEstado().tri.vc === _vcApp && _dopEstado().tri.pisa === antes,
+    'boton=' + !!bx + ' vc=' + String(_dopEstado().tri.vc) + ' app=' + String(_vcApp) +
     ' pisa ' + antes + '->' + String(_dopEstado().tri.pisa)]);
 
   /* ── (G) «Limpiar» vacia el grupo entero ── */
@@ -179630,10 +179700,14 @@ caso('TC-1171', 'Lote 30 (TAREA 3): la fila del diametro del anillo mitral -- la
   const bx = trAnillo() ? trAnillo().querySelector('[data-dop-borrar]') : null;
   if (bx) bx.click();
   await esp(280);
-  ex.push(['(E1) la x borra el anillo y no toca al Radio PISA de la misma tabla',
-    !!bx && _dopEstado().mit.diamAnillo === null && _dopEstado().mit.pisa === pisaAntes &&
+  /* ⚠️ ADAPTADO POR EL LOTE 44 (PARTE 3): la x repone el valor del anillo mitral que tiene el
+     informe, en vez de dejar la fila vacia. Lo que se sigue midiendo es que alcanza SOLO a su
+     fila. */
+  const _anApp = (typeof _medAppNum === 'function') ? _medAppNum('mit.diamAnillo') : null;
+  ex.push(['(E1) la x quita lo medido del anillo y no toca al Radio PISA de la misma tabla',
+    !!bx && _dopEstado().mit.diamAnillo === _anApp && _dopEstado().mit.pisa === pisaAntes &&
     pisaAntes === 9.1,
-    'boton=' + !!bx + ' anillo=' + String(_dopEstado().mit.diamAnillo) +
+    'boton=' + !!bx + ' anillo=' + String(_dopEstado().mit.diamAnillo) + ' app=' + String(_anApp) +
     ' pisa ' + String(pisaAntes) + '->' + String(_dopEstado().mit.pisa)]);
 
   /* ── (F) CONTROL NEGATIVO: la fila no sale en las otras tres valvulas ── */
@@ -188167,7 +188241,7 @@ caso('TC-1224', 'Lote 44 (PARTE 5): el semaforo de la escala -- verde con distan
                'colores=' + circ.map(b => b ? getComputedStyle(b).backgroundColor : 'no').join(' | ')]);
       const sim = i2 => (circ[i2] ? circ[i2].textContent.trim() : 'sin-circulo');
       ex.push(['(B2) y su SIMBOLO adentro, para quien no distingue colores',
-               sim(0) === '\u2715' && sim(1) === '\u2713' && sim(2) === '!' && sim(3) === '\u2715',
+               sim(0) === '–' && sim(1) === '✓' && sim(2) === '!' && sim(3) === '–',
                'simbolos=' + [0,1,2,3].map(sim).join(' ')]);
       const rb = circ[0] ? circ[0].getBoundingClientRect() : { width:0, height:0, left:0, bottom:0, right:0, top:0 };
       const rc = celdas[0].getBoundingClientRect();
@@ -188217,7 +188291,7 @@ caso('TC-1224', 'Lote 44 (PARTE 5): el semaforo de la escala -- verde con distan
          apagada: es el camino del cargador del loop, que es el unico que corre ahi. */
       const _bv0 = ranura ? ranura.querySelector('.esc-sem') : null;
       ex.push(['(D5) y esta dibujado apenas se abre, antes de encender la medicion',
-               !!_bv0 && _bv0.textContent.trim() === '\u2715',
+               !!_bv0 && _bv0.textContent.trim() === '–',
                'alAbrir=' + (_bv0 ? _bv0.textContent.trim() : 'no hay') + ' medOn=' +
                String(typeof _medOn !== 'undefined' ? _medOn : 'n/d')]);
       ex.push(['(D1) el visor pinta el circulo en su ranura propia, al lado del nombre',
