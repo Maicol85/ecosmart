@@ -188990,6 +188990,20 @@ caso('TC-1230', 'Lote 46 (PARTE 1, L45-j): el boton «Borrar» tiene UN solo due
     const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
     const tsO = window.toast; const dichos = [];
     let nodo = null, origOnclick = null, espiaPuesto = false;
+    const desarmarEspia = () => {
+      /* /!\\ EL ESPIA SE DESARMA ANTES DE MEDIR CONDUCTA, Y LO ENCONTRO EL BARRIDO DE MUTACIONES.
+         Definir una propiedad propia onclick sobre el nodo SOMBREA el accessor del prototipo
+         pero NO desregistra el manejador que ya estaba puesto: el click sigue ejecutando el del
+         dueño, y lo que la guarda asigne despues queda guardado en la variable del espia y no
+         llega nunca al evento. Con el espia puesto, los bloques (C) y (D) median el manejador
+         VIEJO -- una mutacion que cableara la guarda a medBorrarUna sobrevivia, porque su
+         cableado no se ejecutaba jamas --. Desarmarlo reinstala el manejador de verdad. */
+      try { if (espiaPuesto && nodo) {
+        const v = nodo.onclick; delete nodo.onclick;
+        nodo.onclick = (typeof v === 'function') ? v : origOnclick;
+        espiaPuesto = false;
+      } } catch (e) {}
+    };
     try {
       /* /!\\ LA GUARDA PIDE SOLO LO QUE EXISTE DESDE ANTES -- el borde de captura, el repintado de
          la barra y el borrado de la vista --, para que contra la linea base el caso caiga por
@@ -189012,6 +189026,11 @@ caso('TC-1230', 'Lote 46 (PARTE 1, L45-j): el boton «Borrar» tiene UN solo due
         regiones:[{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1,
                     rx0:0, ry0:0, rvx:0, rvy:0 }] } }]);
       await esp(600);
+      /* /!\\ SE LEE ANTES DE ENCENDER LA MEDICION, y lo pidio el barrido: a este boton lo ata
+         _vCablear al construirse el overlay, y la GUARDA de _medEstado solo corre con la
+         medicion encendida. Leido despues, un arbol al que se le quito el cableado del DUEÑO se ve
+         igual que uno sano -- la guarda ya lo repuso -- y la mutacion que lo prueba sobrevive. */
+      const cableadoAlAbrir = typeof _medEl('cine-med-borrar').onclick;
       if (!_vistaA.medOn) document.getElementById('cine-medir').click();
       await esp(400);
       const ponerD2 = m => { try { if (_d2Estado().modo !== m) d2Modo(m); } catch (e) {} };
@@ -189029,11 +189048,21 @@ caso('TC-1230', 'Lote 46 (PARTE 1, L45-j): el boton «Borrar» tiene UN solo due
         !!nodo && typeof nodo.onclick === 'function',
         'boton=' + (nodo ? 'si' : 'no esta') + ' onclick=' + (nodo ? typeof nodo.onclick : '-')]);
       if (!nodo) return { extra: ex };
+      /* /!\\ Y EL DUEÑO SE MIDE SOBRE SU FUENTE, no sobre el efecto, y lo pidio el barrido: la
+         GUARDA repone el cableado en el primer repintado, asi que un arbol al que se le quito la
+         linea del dueño se ve IDENTICO a uno sano desde afuera -- que es, justamente, lo que hace
+         de la guarda una red y no un segundo escribiente --. Lo unico que distingue quien lo ato
+         es quien tiene la linea. Es el mismo criterio con el que L45-g mide el pintor del modal. */
+      ex.push(['(A2) y lo ato SU DUEÑO: ya estaba cableado al abrir, y la linea vive en _vCablear',
+        cableadoAlAbrir === 'function' &&
+        typeof _vCablear === 'function' &&
+        String(_vCablear).indexOf('cine-med-borrar') >= 0,
+        'alAbrir=' + String(cableadoAlAbrir) +
+        ' enElDueno=' + (typeof _vCablear === 'function'
+          ? String(_vCablear).indexOf('cine-med-borrar') >= 0 : 'no hay _vCablear')]);
 
-      /* /!\\ EL ESPIA VA SOBRE EL onclick DEL NODO, que es la unica forma de contar CUANTOS
-         cableados escriben sobre el mismo boton. Marca y contador: si el nodo se reemplazara en
-         algun repintado, la marca se iria con el viejo y (B2) lo diria. Se desarma en el finally:
-         un accessor dejado puesto se lo come el caso que siga en el mismo lote. */
+      /* El espia cuenta CUANTOS cableados escriben sobre el mismo boton; la marca dice si el nodo
+         se reemplazo en algun repintado, porque se iria con el viejo. */
       origOnclick = nodo.onclick;
       let valor = origOnclick, asig = 0;
       nodo.__tc1230 = 'VIVA';
@@ -189064,6 +189093,14 @@ caso('TC-1230', 'Lote 46 (PARTE 1, L45-j): el boton «Borrar» tiene UN solo due
         n2 === nodo && n2.__tc1230 === 'VIVA' && typeof n2.onclick === 'function',
         'mismo=' + (n2 === nodo) + ' marca=' + (n2 ? String(n2.__tc1230) : '-') +
         ' onclick=' + (n2 ? typeof n2.onclick : '-')]);
+      const aE = asig;
+      for (let k = 0; k < 4; k++) { try { _medEstado(); } catch (e) {} await esp(90); }
+      ex.push(['(B3) CONTROL NEGATIVO: con el boton ya cableado, cuatro repintados mas no lo reasignan',
+        asig === aE, 'reasignaciones=' + (asig - aE)]);
+
+      /* De acá en adelante se mide CONDUCTA, asi que el espia se va: ver su nota. */
+      desarmarEspia();
+      await esp(120);
 
       /* ══ (C) Y DESPUES DE TODO ESO EL BOTON SIGUE BORRANDO TODO ══════════════════════════ */
       /* /!\\ SE TOCA EL BOTON, NO SE LLAMA A LA FUNCION. Es la leccion que el lote 45 pago: con
@@ -189077,7 +189114,7 @@ caso('TC-1230', 'Lote 46 (PARTE 1, L45-j): el boton «Borrar» tiene UN solo due
       const MM = { 'vi.sivd':10, 'vi.ddvi':48, 'vi.ppd':9, 'vi.sivs':14, 'vi.dsvi':32 };
       for (const c of CAMPOS) { medirEn(c, MM[c]); await esp(50); }
       await esp(200);
-      ex.push(['(C0) DENOMINADOR: cinco lineas puestas tras los nueve repintados',
+      ex.push(['(C0) DENOMINADOR: cinco lineas puestas tras los trece repintados',
         lineas().length === 5, 'n=' + lineas().length]);
       _medEl('cine-med-borrar').click();
       await esp(350);
@@ -189091,31 +189128,30 @@ caso('TC-1230', 'Lote 46 (PARTE 1, L45-j): el boton «Borrar» tiene UN solo due
 
       /* ══ (D) LA GUARDA: si el nodo apareciera SIN cablear, el repintado lo repone ═════════ */
       /* Simula el hueco que L45-j temia -- un camino de montaje que no pase por _vCablear -- y es
-         el CONTROL POSITIVO de la linea que quedo en _medEstado. Sin ella el boton quedaria mudo. */
-      nodo.onclick = null;
-      const vacio = typeof nodo.onclick;
+         el CONTROL POSITIVO de la linea que quedo en _medEstado. Sin ella el boton seria mudo.
+         Corre SIN el espia: con el puesto, lo que la guarda asigna no llega al evento. */
+      const nd = _medEl('cine-med-borrar');
+      nd.onclick = null;
+      const vacio = typeof nd.onclick;
       try { _medEstado(); } catch (e) {}
       await esp(200);
       ex.push(['(D1) PUNTO 3: con el nodo vaciado a mano, el repintado lo vuelve a cablear',
         vacio === 'object' && typeof _medEl('cine-med-borrar').onclick === 'function',
         'vaciado=' + vacio + ' repuesto=' + typeof _medEl('cine-med-borrar').onclick]);
-      medirEn('vi.ddvi', 48); await esp(160);
+      /* /!\\ TRES LINEAS Y NO UNA, Y LO PIDIO EL BARRIDO: con una sola, una mutacion que cablee
+         la guarda a medBorrarUna -- deshacer de a uno, que es la conducta que el medico dio
+         vuelta en el lote 45 -- deja la imagen igual de limpia y SOBREVIVE. Con tres, un clic
+         que borre de a una deja dos. */
+      medirEn('vi.ddvi', 48); await esp(60);
+      medirEn('vi.dsvi', 32); await esp(60);
+      medirEn('vi.ppd', 9);   await esp(120);
       const nAntes = lineas().length;
       _medEl('cine-med-borrar').click();
       await esp(300);
-      ex.push(['(D2) y el boton repuesto borra de verdad, no es un cableado de adorno',
-        nAntes > 0 && lineas().length === 0, 'antes=' + nAntes + ' despues=' + lineas().length]);
-
-      /* ══ (E) CONTROL NEGATIVO: con el boton ya cableado, la guarda NO lo pisa ═════════════ */
-      const aE = asig;
-      for (let k = 0; k < 4; k++) { try { _medEstado(); } catch (e) {} await esp(90); }
-      ex.push(['(E1) CONTROL NEGATIVO: con el boton ya cableado, cuatro repintados mas no lo reasignan',
-        asig === aE, 'reasignaciones=' + (asig - aE)]);
+      ex.push(['(D2) y el boton repuesto borra TODO de un clic: no es un cableado de adorno ni borra de a una',
+        nAntes === 3 && lineas().length === 0, 'antes=' + nAntes + ' despues=' + lineas().length]);
     } finally {
-      /* el espia se desarma SIEMPRE: con el accessor puesto, el caso que siga en este lote
-         estaria midiendo un onclick que no es el del nodo. */
-      try { if (espiaPuesto && nodo) { const v = nodo.onclick; delete nodo.onclick;
-        nodo.onclick = (typeof v === 'function') ? v : origOnclick; } } catch (e) {}
+      desarmarEspia();
       try { if (nodo) delete nodo.__tc1230; } catch (e) {}
       window.toast = tsO;
       try { medBorrar(); } catch (e) {}
