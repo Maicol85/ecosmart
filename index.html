@@ -166132,7 +166132,16 @@ function _medEstado() {
      siempre inerte— serían un control que a veces no hace nada. El rótulo lo pone
      `_medFijosSync`, que es quien sabe en qué herramienta estamos. */
   _on(rc, () => (_medHerr === 'vel') ? medCalibrarVelocidad() : medRecalibrar());
-  _on(bb, medBorrarUna);   // A5: saca UNA medicion por clic, no todas
+  /* ⚠️ LOTE 45 · PARTE 1 (punto 3) — ESTE ES EL SEGUNDO CABLEADO DEL MISMO BOTÓN, Y ES EL QUE
+     MANDA. El otro está en `_vBarraCablear` (busca `on('cine-med-borrar'`), se cablea una sola vez
+     con los fijos de la ZONA 4; éste corre después, en cada repintado de la barra, y lo **pisa**.
+     Cambiar sólo aquél dejaba el botón borrando de a UNA mientras la función nueva daba verde al
+     llamarla directo — y así salió de la primera implementación de este punto.
+     **Lo encontró el barrido de mutaciones**: la que revierte el cableado del otro lugar
+     SOBREVIVÍA, porque TC-1226 llamaba a `medBorrarTodo()` en vez de tocar el botón. Hoy el caso
+     toca el botón, que es sobre lo que el punto 3 habla. Los dos cableados apuntan al mismo dueño.
+     `medBorrarUna` SIGUE EXISTIENDO y expuesta: la llaman dos casos de la batería. */
+  _on(bb, medBorrarTodo);
   const sxc = _medEl('cine-str-conf'), sxr = _medEl('cine-str-reset');
   /* El input de etiqueta guarda y NO repinta: repintar en cada tecla reconstruye la barra y
      el foco se pierde en la primera letra. */
@@ -198935,8 +198944,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261217-2343';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797561815392;                 /* eco-build-ms */
+const ECO_BUILD    = '20261217-2350';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797562239680;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -199071,7 +199080,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261217-2343</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261217-2350</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

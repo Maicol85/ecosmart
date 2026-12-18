@@ -89,9 +89,16 @@ MUT = [
   '        if (mejor === null) { bn = n; mejor = o; }'),
 
  # ── PARTE 1 · «Borrar» borra todo (punto 3) ────────────────────────────────────
- ('11 «Borrar» vuelve a borrar de a UNA (revierte el punto 3)', 'TC-1226',
-  "  on('cine-med-borrar', medBorrarTodo);",
-  "  on('cine-med-borrar', medBorrarUna);"),
+ # ⚠️ EL BOTON TIENE **DOS** CABLEADOS Y EL SEGUNDO PISA AL PRIMERO, y lo encontro ESTE barrido:
+ # la 11 anclaba en el primero -- el de `_vBarraCablear`, que se cablea una sola vez -- y
+ # SOBREVIVIO, porque el de `_medFijosCablear` corre en cada repintado de la barra y lo pisa. Asi
+ # salio que mi propia PARTE 1 habia cambiado uno solo de los dos y el boton seguia borrando de a
+ # una. Hoy la 11 ancla en el que MANDA. Sobre el primero no hay mutacion a proposito: una que lo
+ # revierta sola no se puede matar, porque el segundo la tapa -- es cobertura que no se puede
+ # tener, no cobertura que falta. Declarado en PENDIENTES como L45-j.
+ ('11 «Borrar» vuelve a borrar de a UNA en el cableado QUE MANDA (revierte el punto 3)', 'TC-1226',
+  '  _on(bb, medBorrarTodo);',
+  '  _on(bb, medBorrarUna);'),
 
  ('12 «Borrar» ya no devuelve las filas al valor de la app', 'TC-1226',
   '  campos.forEach(c => { try { _medFilaBorrar(c); } catch (e) {} });',

@@ -188540,8 +188540,24 @@ caso('TC-1226', 'Lote 45 (PARTE 1, puntos 3 y 4): «Borrar» saca TODAS las line
         return { extra: [['DENOMINADOR: el borde de captura y el borrado de la vista existen', false,
           'cap=' + (typeof _d2Capturar) + ' borrar=' + (typeof medBorrar)]] };
       }
-      const borrarTodo = () => (typeof medBorrarTodo === 'function') ? medBorrarTodo()
-                             : (typeof medBorrarUna === 'function' ? medBorrarUna() : false);
+      /* /!\\ SE TOCA EL BOTON, NO SE LLAMA A LA FUNCION, Y LO ENCONTRO EL BARRIDO DE MUTACIONES:
+         llamando a medBorrarTodo() directo, una mutacion que vuelva a cablear el boton a
+         medBorrarUna -- que es exactamente revertir el punto 3 -- SOBREVIVE, porque el caso nunca
+         pasa por el cableado. El punto 3 es sobre lo que hace EL BOTON. El valor devuelto se lee
+         del dueño, que es lo unico que el clic no deja ver. */
+      const botonBorrar = () => _medEl('cine-med-borrar');
+      let ultimoDevuelto = null;
+      const borrarTodo = () => { const b2 = botonBorrar();
+        if (!b2) return null;
+        const antesN = (_medLineas||[]).filter(l => !l.calibracion).length +
+                       (_medAreas||[]).length + (_medVels||[]).length +
+                       (_medTiempos||[]).length + (_medVtis||[]).length;
+        b2.click();
+        const despuesN = (_medLineas||[]).filter(l => !l.calibracion).length +
+                         (_medAreas||[]).length + (_medVels||[]).length +
+                         (_medTiempos||[]).length + (_medVtis||[]).length;
+        ultimoDevuelto = (antesN !== despuesN);
+        return ultimoDevuelto; };
       window.toast = m => { dichos.push(String(m||'')); };
       __t.limpiar();
       const poneApp = (id, v) => { const el = document.getElementById(id);
@@ -188574,9 +188590,11 @@ caso('TC-1226', 'Lote 45 (PARTE 1, puntos 3 y 4): «Borrar» saca TODAS las line
       for (const c of CAMPOS) { medirEn(c, MM[c]); await esp(50); }
       await esp(200);
       ex.push(['(B0) DENOMINADOR: cinco lineas puestas', lineas().length === 5, 'n=' + lineas().length]);
+      ex.push(['(B0b) DENOMINADOR: el boton «Borrar» esta en la barra',
+        !!botonBorrar(), 'boton=' + (botonBorrar() ? 'si' : 'no esta')]);
       const r1 = borrarTodo(); await esp(350);
-      ex.push(['(B1) PUNTO 3: UN clic se lleva las cinco lineas',
-        r1 === true && lineas().length === 0, 'devolvio=' + r1 + ' n=' + lineas().length]);
+      ex.push(['(B1) PUNTO 3: UN clic del BOTON se lleva las cinco lineas',
+        r1 === true && lineas().length === 0, 'cambio=' + r1 + ' n=' + lineas().length]);
       ex.push(['(B2) PUNTO 3: las dos filas con valor en la app vuelven a ese valor, en origen «app»',
         filaDe('vi.ddvi') === '50.0' && filaDe('vi.dsvi') === '30.0' &&
         _d2Origen('vi.ddvi') === 'app' && _d2Origen('vi.dsvi') === 'app',
@@ -188589,7 +188607,9 @@ caso('TC-1226', 'Lote 45 (PARTE 1, puntos 3 y 4): «Borrar» saca TODAS las line
         _medAppNum('vi.ddvi') === 50 && _medAppNum('vi.dsvi') === 30,
         'app=' + _medAppNum('vi.ddvi') + '/' + _medAppNum('vi.dsvi')]);
       ex.push(['(B5) CONTROL NEGATIVO: un segundo clic sobre la imagen limpia no hace nada',
-        borrarTodo() === false, 'segundo=' + String(borrarTodo())]);
+        borrarTodo() === false && (typeof medBorrarTodo !== 'function' || medBorrarTodo() === false),
+        'segundo=' + String(ultimoDevuelto) +
+        ' dueño=' + (typeof medBorrarTodo === 'function' ? String(medBorrarTodo()) : 'no hay')]);
       try { _d2Limpiar(); } catch (e) {}
       await esp(150);
       try { _medCebarDesdeApp(); } catch (e) {}
