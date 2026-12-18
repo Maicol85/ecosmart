@@ -131930,8 +131930,22 @@ function _igDatosSidePintar(cont) {
   cont.appendChild(ay3);
   /* MEDIR-2 punto 8(b): va PEGADO a Exportar, que es el gesto con el que se confunde —los dos
      sacan imagenes de acá— y por eso tiene que verse bloqueado en el mismo lugar. La clase
-     `anahi-btn` es la que lo engancha al unico oyente delegado del documento. */
-  _anahiBoton(cont);
+     `anahi-btn` es la que lo engancha al unico oyente delegado del documento.
+     ══ LOTE 46 · PARTE 2 (L45-i) — Y NO SE PINTA SI LA BARRA DE LO ELEGIDO YA LO PUSO ═══════════
+     ⚠️ ACA NACIA EL SEGUNDO BOTON, y es lo que el medico vio: `igSelSidePintar` llama a este
+     pintor en sus DOS salidas, y en la de «modo prendido» la barra de lo elegido ya pinto el suyo
+     sobre el MISMO `cont`, asi que el boton aparecia duplicado en la misma columna. Las dos
+     llamadas son preexistentes —MEDIR-2 y el lote 41— y quedaron declaradas en L45-i.
+     ⚠️ SE CORRIGE LA CONDICION Y NO SE RETIRA LA LLAMADA, y la diferencia esta MEDIDA: retirarla a
+     secas deja la columna SIN boton en los otros dos estados —modo apagado, y modo prendido sin
+     nada elegido—, donde hoy hay uno y es el unico. Medido en Chrome: 1 / 1 / 2 botones en los
+     tres estados; con esta guarda quedan 1 / 1 / 1, sin perder ninguno.
+     ⚠️ Y EL QUE QUEDA EN EL TERCER ESTADO ES EL DE LA BARRA, que es el que cumple la razon de
+     arriba: «Exportar» vive ahi y SOLO ahi desde que el lote 45 retiro el de esta seccion
+     —medido: con el modo apagado no hay ningun «Exportar» en pantalla, L45-c—, asi que el de aca
+     ya no tiene al lado el gesto con el que se confunde, y el de alla si. Es tambien lo que
+     TC-886 (b_colJunto) mide: la adyacencia entre los dos. */
+  if (!cont.querySelector('.anahi-btn')) _anahiBoton(cont);
   return cont;
 }
 window._igDatosSidePintar = _igDatosSidePintar;
@@ -198957,8 +198971,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261218-0754';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797591249175;                 /* eco-build-ms */
+const ECO_BUILD    = '20261218-0755';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797591336284;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -199093,7 +199107,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261218-0754</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261218-0755</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
