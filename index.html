@@ -28600,18 +28600,29 @@ setTimeout(()=>{ eeBullInited.basal=true; eeRenderBull('basal'); eeImgRender(); 
               <button type="button" class="igio-btn" id="igio-btn-exp" aria-haspopup="true" aria-expanded="false" aria-controls="igio-menu-exp"
                       onclick="igIOToggle('exp')" title="Exportar estudios">📤 Exportar <span class="igio-chev">▾</span></button>
               <div class="igio-menu" id="igio-menu-exp" role="menu">
-                <button type="button" class="igio-op" role="menuitem" onclick="igIOCerrar();exportarInformesJSON()">📋 JSON<small>Backup completo — todos los campos de cada estudio</small></button>
+                <!-- LOTE 45 · PARTE 2(a): el ítem «JSON» se parte en DOS, uno por nivel. El
+                     rótulo «JSON» nombraba el FORMATO del archivo y no lo que se lleva, y el
+                     nivel se preguntaba después, en un panel aparte: dos preguntas para un
+                     gesto. El nivel intermedio —«Informes + imágenes», sin cineloops ni
+                     videos— sale del menú por orden del médico; la IMPORTACIÓN lo sigue
+                     aceptando, y los tres niveles siguen entrando: el importador detecta el
+                     nivel DEL ARCHIVO y no lo pregunta. -->
+                <button type="button" class="igio-op" role="menuitem" onclick="igIOCerrar();exportarInformesJSON('informes')">📄 Estudios con todos los campos<small>Datos clínicos de cada estudio. Sin imágenes ni videos.</small></button>
+                <button type="button" class="igio-op" role="menuitem" onclick="igIOCerrar();exportarInformesJSON('completo')">💾 Estudios con campos + imágenes y videos<small>Todo: datos, imágenes fijas, cineloops y videos MP4. Pesa mucho más.</small></button>
                 <button type="button" class="igio-op" role="menuitem" onclick="igIOCerrar();labExpAbrir()">📊 Excel<small id="igio-exp-xlsx-sub">Datos del laboratorio</small></button>
                 <button type="button" class="igio-op" role="menuitem" onclick="igIOCerrar();dcmExportarSR()">🏥 DICOM SR<small id="igio-exp-dcm-sub">Estudio del formulario, para PACS</small></button>
                 <div class="igio-sep"></div>
                 <button type="button" class="igio-op" role="menuitem" onclick="igIOCerrar();exportarEcoAnalytics()">📈 Para Analytics<small>Abrir después en CeiboAnalytics</small></button>
-                <!-- MEDIR-2 punto 8(b): junto a las demás salidas de Exportar, con su candado.
-                     NO lleva `disabled` por el mismo motivo que el de la galería: un control
-                     deshabilitado no emite click y el médico se quedaría sin la explicación.
-                     El rótulo y el aviso los escribe `anahiBotonMenuSync` desde el dueño único
-                     del nombre, para que no haya un segundo lugar donde cambiarlo. -->
-                <button type="button" class="igio-op anahi-btn" role="menuitem" id="igio-exp-anahi"
-                        aria-disabled="true"></button>
+                <!-- ⚠️ LÁPIDA DEL LOTE 45 · PARTE 2(a) — «Para <nombre>» SALE DE ESTE MENÚ.
+                     Lo puso MEDIR-2 (punto 8b) «junto a las demás salidas de Exportar, con su
+                     candado»; por orden del médico se retira de acá. El id era
+                     `igio-exp-anahi`, y su rótulo lo escribía `anahiBotonMenuSync`, que ya
+                     guardaba `if (!b) return;` —así que no queda un escritor apuntando a un
+                     nodo que no existe—.
+                     NO SE RETIRA NADA MÁS de la comunidad de desarrollo de IA: el botón de
+                     «Imágenes guardadas» sigue con su candado y sin hacer nada, y el estado
+                     único, el nombre único, el cartel y el bloque de Configuración quedan
+                     exactamente como estaban. -->
                 <!-- LAS DOS PLANTILLAS VIVÍAN EN «📥 Importar», porque el fin último es llenarlas
                      y reimportarlas. Pero el menú no clasifica por intención sino por lo que hace
                      el botón que se aprieta, que es lo único que el médico puede predecir antes de
@@ -131898,27 +131909,25 @@ function _igDatosSidePintar(cont) {
      renglón que queda debajo y el aviso del toque. Con el texto escrito tres veces, el día que
      cambie una de las tres queda diciendo otra cosa sobre la misma regla. */
   const AY_EXP = 'Para exportar, prendé «Elegir imágenes» arriba y tocá las que querés llevarte.';
-  const be = _igSelBtn(cont, '📤 Exportar las elegidas',
-            hay ? 'Genera un archivo con sólo lo que elegiste arriba' : AY_EXP,
-            () => {
-              if (hay) { igSelExportar(); return; }
-              /* ⚠️ EL AVISO VA POR `toast` Y NO SOLO POR `igSelRes`, y lo destapó TC-1206 (B3):
-                 `#ig-sel-res` lo pinta `igSelSidePintar` DENTRO de su rama del modo elegir, así
-                 que con el modo apagado —que es justo cuando este botón está apagado— ese nodo
-                 NO EXISTE y el mensaje no tenía dónde salir: el médico tocaba el único control
-                 que podía explicarle el bloqueo y no pasaba nada. Se escribe en los dos: el
-                 renglón cuando está, y el toast siempre. */
-              try { igSelRes(AY_EXP); } catch (e) {}
-              if (typeof toast === 'function') toast('ℹ ' + AY_EXP);
-            });
-  if (be && !hay) { be.setAttribute('aria-disabled', 'true'); be.style.opacity = '.62'; }
-  if (!hay) {
-    const ay3 = document.createElement('div');
-    ay3.id = 'ig-datos-ayuda-exp';
-    ay3.style.cssText = 'font-size:10px;line-height:1.45;margin:-2px 0 8px;color:var(--text2);';
-    ay3.textContent = AY_EXP;
-    cont.appendChild(ay3);
-  }
+  /* ══ ⚠️ LÁPIDA DEL LOTE 45 · PARTE 2(b) — ACÁ VIVÍA EL SEGUNDO «Exportar» ═════════════
+     Era «📤 Exportar las elegidas», y lo puso el lote 41 (punto 4) con esta razón escrita:
+     «Exportar SIEMPRE VISIBLE y activo solo con imagenes elegidas, que es el pedido literal».
+     El médico pidió UN SOLO botón «Exportar», el del panel de elegidas, y éste era el
+     duplicado: los dos llamaban a `igSelExportar`.
+     ⚠️ LO QUE SE PIERDE SE DECLARA: con «Elegir imágenes» APAGADO ya no hay un control de
+     exportar en pantalla. Lo que NO se perdió es la guía —la ayuda corta de abajo se queda, y
+     ahora se pinta SIEMPRE y no sólo cuando no hay nada elegido—, así que el médico sigue
+     leyendo dónde se exporta sin tener que descubrirlo. Declarado en L45-c.
+     ⚠️ Y «Importar» NO SE TOCA: sigue visible y activo con el modo apagado, que es la mitad
+     del punto 4 del lote 41 que importaba de verdad —importar un pendrive no puede depender de
+     prender un modo que no tiene nada que ver con importar—. */
+  const ay3 = document.createElement('div');
+  ay3.id = 'ig-datos-ayuda-exp';
+  ay3.style.cssText = 'font-size:10px;line-height:1.45;margin:-2px 0 8px;color:var(--text2);';
+  ay3.textContent = hay
+    ? 'Para exportar lo que elegiste, usá «Exportar» en el panel de arriba.'
+    : AY_EXP;
+  cont.appendChild(ay3);
   /* MEDIR-2 punto 8(b): va PEGADO a Exportar, que es el gesto con el que se confunde —los dos
      sacan imagenes de acá— y por eso tiene que verse bloqueado en el mismo lugar. La clase
      `anahi-btn` es la que lo engancha al unico oyente delegado del documento. */
@@ -132452,36 +132461,66 @@ async function igSelExportar(lista) {
   const nombres = igSelOrigenes(L);
   const quien = (nombres.length === 1) ? ('de ' + nombres[0])
                                        : ('de ' + nombres.length + ' pacientes');
-  const r = await clnkAvisoPreguntar('¿Exportar ' + c.txt + '?',
-    'El archivo va a ocupar unos ' + dstMB(peso) + ' y se descarga a esta computadora: no se ' +
-    'manda a ningún lado.',
-    [{ clave: 'si', txt: '📤 Exportar' }, { clave: 'no', txt: 'Cancelar' }],
+  const nivel = j.loops.length ? 'completo' : 'imagenes';
+
+  /* ══ LOTE 45 · PARTE 2(b) — DOS MODOS, Y EL SEGURO MARCADO DE ENTRADA ═══════════════
+     El pedido pide que la opción que NO lleva datos del paciente venga elegida, y por eso es un
+     par de radios y no dos botones: un botón no puede estar «marcado de entrada».
+     ⚠️ EL AVISO DE LA IMAGEN QUEMADA SALE EN LOS DOS MODOS, y no es decorativo: es la única
+     vía de fuga que esta aplicación NO puede cerrar —el nombre lo dibuja el ecógrafo DENTRO de
+     los píxeles, antes de que el archivo exista—. Quitarlo del modo «sin datos» sería
+     justamente donde más falta hace. */
+  const QUEMADO = 'El nombre puede estar dibujado sobre la imagen por el ec\u00f3grafo y no se ' +
+                  'puede quitar. Revis\u00e1 antes de enviarlo.';
+  let modo = 'sin';
+  const r = await clnkAvisoPreguntar('\u00bfExportar ' + c.txt + '?',
+    'Ocupa unos ' + dstMB(peso) + ' y se descarga a esta computadora.',
+    [{ clave: 'si', txt: '\ud83d\udce4 Exportar' }, { clave: 'no', txt: 'Cancelar' }],
     function (cu) {
       if (!cu) return;
-      const caja = document.createElement('div');
-      caja.style.cssText = 'border:1px solid var(--red,#c0392b);border-radius:9px;padding:9px 11px;' +
-                           'font-size:12px;line-height:1.55;';
-      const t1 = document.createElement('div');
-      t1.style.cssText = 'font-weight:700;margin-bottom:4px;';
-      t1.textContent = '⚠️ El archivo contiene imágenes de pacientes';
-      caja.appendChild(t1);
-      const t2 = document.createElement('div');
-      t2.textContent = 'Son imágenes ' + quien + '. Además lleva el nombre, el documento y los ' +
-        'datos del estudio de origen de cada una: el archivo que esta app importa los necesita ' +
-        'para saber a qué estudio pertenece cada imagen. Y el nombre del paciente puede estar ' +
-        'DIBUJADO SOBRE la imagen por el ecógrafo, así que no se puede quitar. Guardalo donde ' +
-        'guardás una historia clínica.';
-      caja.appendChild(t2);
+      const mk = (clave, tit, des, rojo) => {
+        const fila = document.createElement('label');
+        fila.setAttribute('data-igexp-op', clave);
+        fila.style.cssText = 'display:block;border:2px solid ' + (rojo ? 'var(--red,#c0392b)' : 'var(--border)') +
+          ';border-radius:9px;padding:9px 11px;margin-bottom:8px;cursor:pointer;background:var(--bg3);';
+        const t1 = document.createElement('div');
+        t1.style.cssText = 'display:flex;align-items:flex-start;gap:8px;font-size:12.5px;font-weight:700;';
+        const rd = document.createElement('input');
+        rd.type = 'radio'; rd.name = 'igexp-modo'; rd.value = clave;
+        rd.checked = (clave === 'sin');
+        rd.style.cssText = 'width:auto;margin:2px 0 0;';
+        rd.setAttribute('data-igexp-radio', clave);
+        rd.onchange = () => { modo = clave; };
+        const et = document.createElement('span'); et.textContent = tit;
+        t1.appendChild(rd); t1.appendChild(et); fila.appendChild(t1);
+        const d1 = document.createElement('div');
+        d1.style.cssText = 'font-size:11px;color:var(--text2);line-height:1.5;margin:4px 0 0 23px;';
+        d1.textContent = des;
+        fila.appendChild(d1);
+        cu.appendChild(fila);
+      };
+      mk('sin', '\ud83d\udd12 Solo im\u00e1genes y videos, sin nombre ni documento del paciente',
+         'Viajan las im\u00e1genes, los cineloops y videos, las medidas y la escala de cada imagen, ' +
+         'con un identificador an\u00f3nimo. Se puede volver a importar en EcoSmart para seguir midiendo.',
+         false);
+      mk('con', '\u26a0\ufe0f Con los datos del estudio',
+         'Lleva el nombre, el documento y los datos del estudio de origen \u2014son im\u00e1genes ' +
+         quien + '\u2014. Guardalo donde guard\u00e1s una historia cl\u00ednica.', true);
+      const av = document.createElement('div');
+      av.setAttribute('data-igexp-quemado', '1');
+      av.style.cssText = 'font-size:11px;color:var(--amber,#d98c00);line-height:1.5;margin:2px 0 0;';
+      av.textContent = '\u26a0\ufe0f ' + QUEMADO;
+      cu.appendChild(av);
       if (j.esqs) {
         const t3 = document.createElement('div');
-        t3.style.cssText = 'margin-top:6px;color:var(--text2);';
+        t3.style.cssText = 'margin-top:6px;color:var(--text2);font-size:10.5px;';
         t3.textContent = j.esqs + ' esquema(s) no se exportan: los dibuja la app con los datos de su propio estudio.';
-        caja.appendChild(t3);
+        cu.appendChild(t3);
       }
-      cu.appendChild(caja);
     });
   if (r !== 'si') return false;
-  const nivel = j.loops.length ? 'completo' : 'imagenes';
+  const sinDatos = (modo === 'sin');
+
   const porUuid = new Map();
   const cineUuid = new Map();
   /* Cada bloque de `medios` lleva SÓLO lo elegido de ese estudio. */
@@ -132497,6 +132536,10 @@ async function igSelExportar(lista) {
     idxPorUuid.get(e.uuid).push(e.idx);
   });
   const medios = {};
+  /* Cuántos archivos quedaron afuera del modo «sin datos» por no poder limpiarles los
+     metadatos. Se dice al final: un archivo que sale con menos imágenes de las elegidas, en
+     silencio, es peor que no exportarlo. */
+  let sucias = 0;
   const claves = uuids.slice();
   for (let k = 0; k < claves.length; k++) {
     const u = claves[k];
@@ -132505,9 +132548,26 @@ async function igSelExportar(lista) {
     if (ix.length) {
       let dus = null;
       try { dus = await _igSelBlobs(u, ix); } catch (e) { dus = null; }
-      const buenas = (dus || []).filter(x => x && x.dataURL)
-        .map(sl => ({ dataURL: sl.dataURL, ampliada: !!sl.ampliada, calidad: sl.calidad,
-                      origen: sl.origen, star: !!sl.star, nota: sl.nota, noPdf: !!sl.noPdf }));
+      /* ⚠️ LISTA BLANCA, NO LISTA NEGRA, y el pedido lo exige con esas palabras. Un slot
+         guardado lleva hoy `dataURL`, `ampliada`, `calidad`, `origen`, `cineClave`, `star`,
+         `nota`, `noPdf` y `esquema`; de ésos, DOS son vías de fuga y no se ven como tales:
+         `nota` es TEXTO LIBRE que escribe el médico —ahí entra un nombre con total
+         naturalidad— y `cineClave` lleva el NOMBRE DEL ARCHIVO del ecógrafo, que en varios
+         equipos es el del paciente. Con una lista negra las dos habría que acordarse de
+         sacarlas, y el campo que alguien agregue el mes que viene viajaría solo. */
+      const buenas = [];
+      (dus || []).filter(x => x && x.dataURL).forEach(sl => {
+        if (!sinDatos) {
+          buenas.push({ dataURL: sl.dataURL, ampliada: !!sl.ampliada, calidad: sl.calidad,
+                        origen: sl.origen, star: !!sl.star, nota: sl.nota, noPdf: !!sl.noPdf });
+          return;
+        }
+        /* LOTE 45 · PARTE 2(b): y los metadatos de la propia imagen, que es donde el test de
+           fuga encontró el nombre. Lo que no se sabe limpiar NO SALE y se cuenta. */
+        const du2 = _igDataURLSinMetadatos(sl.dataURL);
+        if (!du2) { sucias++; return; }
+        buenas.push({ dataURL: du2, ampliada: !!sl.ampliada, calidad: sl.calidad, origen: sl.origen });
+      });
       if (buenas.length) bloque.img = buenas;
     }
     const cid = cineUuid.get(u) || [];
@@ -132517,42 +132577,237 @@ async function igSelExportar(lista) {
         let rr = null;
         try { rr = await CeiboCine.leer(cid[q]); } catch (e) { rr = null; }
         if (!rr || !rr.datos) continue;
-        regs.push({ id: rr.id, nombre: rr.nombre, cuadros: rr.cuadros, tipo: rr.tipo, ms: rr.ms,
-                    cols: rr.cols, filas: rr.filas, regiones: rr.regiones || [],
-                    poster: rr.poster || '', bytes: rr.bytes || 0, ts: rr.ts || '',
-                    datos: _bkB64De(new Uint8Array(rr.datos.buffer || rr.datos,
-                                                   rr.datos.byteOffset || 0, rr.datos.length)),
-                    offs: Array.prototype.slice.call(rr.offs) });
+        let crudo = new Uint8Array(rr.datos.buffer || rr.datos,
+                                   rr.datos.byteOffset || 0, rr.datos.length);
+        let offsArr = Array.prototype.slice.call(rr.offs);
+        let poster = rr.poster || '';
+        if (sinDatos) {
+          const lim = _igFragsSinMetadatos(crudo, offsArr);
+          if (!lim) { sucias++; continue; }
+          crudo = lim.datos; offsArr = lim.offs;
+          if (poster) { const p2 = _igDataURLSinMetadatos(poster); poster = p2 || ''; }
+        }
+        const datos = _bkB64De(crudo);
+        const offs = offsArr;
+        /* ⚠️ LO MISMO PARA EL CINELOOP, Y ACÁ LA FUGA ES `nombre`: es el nombre del archivo
+           tal como lo escribió el ecógrafo. `ts` tampoco viaja —es una fecha—. SÍ viajan
+           `regiones`, `geVista` y `geAba`, que son la ESCALA y la geometría: números del
+           encabezado, sin un dato de nadie, y sin ellos el loop reabierto no se puede medir,
+           que es exactamente lo que el pedido pide conservar. */
+        const base = { id: rr.id, cuadros: rr.cuadros, tipo: rr.tipo, ms: rr.ms,
+                       cols: rr.cols, filas: rr.filas, regiones: rr.regiones || [],
+                       poster: poster, bytes: rr.bytes || 0,
+                       datos: datos, offs: offs };
+        if (rr.geVista !== undefined) base.geVista = rr.geVista;
+        if (rr.geAba !== undefined) base.geAba = rr.geAba;
+        if (!sinDatos) { base.nombre = rr.nombre; base.ts = rr.ts || ''; }
+        regs.push(base);
       }
       if (regs.length) bloque.cine = regs;
     }
     if (Object.keys(bloque).length) medios[u] = bloque;
   }
   if (!Object.keys(medios).length) {
-    igSelRes('No se pudo leer nada de lo elegido para exportar.');
+    igSelRes(sucias
+      ? ('No se pudo quitar los datos t\u00e9cnicos de ' + (sucias === 1 ? 'esa imagen' : 'esas ' + sucias + ' im\u00e1genes') +
+         ', as\u00ed que no sali\u00f3 ninguna. Export\u00e1 con \u00abCon los datos del estudio\u00bb, o avisame.')
+      : 'No se pudo leer nada de lo elegido para exportar.');
     return false;
   }
+  const fichasSalen = sinDatos ? fichas.map((f, i) => _igFichaAnonima(f, i + 1)) : fichas;
   const sobre = { _ecosmart_backup: (typeof BK_FORMATO !== 'undefined') ? BK_FORMATO : 2,
                   nivel: nivel, app: 'EcoSmart', fecha: new Date().toISOString(),
-                  seleccion: true, estudios: fichas, medios: medios };
+                  seleccion: true, estudios: fichasSalen, medios: medios };
+  /* La marca de «sin datos del paciente». Es informativa para quien lo reciba —el importador
+     de esta app no la necesita: lee el nivel y los estudios igual— y es lo que el pedido pide
+     documentar en `docs/FORMATO_PAQUETE_ANAHI.md`. */
+  if (sinDatos) { sobre.sinDatos = true; sobre.anonimo = 1; }
   let blob;
   try { blob = new Blob([JSON.stringify(sobre)], { type: 'application/json' }); }
   catch (e) {
-    igSelRes('No se pudo armar el archivo: es demasiado grande para este navegador. Elegí menos.');
+    igSelRes('No se pudo armar el archivo: es demasiado grande para este navegador. Eleg\u00ed menos.');
     return false;
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'ecosmart_' + new Date().toISOString().split('T')[0] + '_imagenes_elegidas.json';
+  a.download = 'ecosmart_' + new Date().toISOString().split('T')[0] +
+               (sinDatos ? '_imagenes_sin_datos.json' : '_imagenes_elegidas.json');
   a.click();
   setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 4000);
   if (typeof toast === 'function') {
-    toast('📤 Exportadas ' + c.txt + ' · ' + dstMB(blob.size) + ' — el archivo tiene datos de pacientes');
+    toast('\ud83d\udce4 Exportadas ' + c.txt + ' \u00b7 ' + dstMB(blob.size) +
+          (sinDatos ? ' \u2014 sin nombre ni documento' : ' \u2014 el archivo tiene datos de pacientes'));
   }
-  igSelRes('Archivo de ' + dstMB(blob.size) + '. Tiene imágenes y datos de pacientes: guardalo con el ' +
-           'mismo cuidado que una historia clínica.');
+  igSelRes(sinDatos
+    ? ('Archivo de ' + dstMB(blob.size) + ', sin nombre ni documento. ' + QUEMADO +
+       (sucias ? ' Quedaron afuera ' + sucias + ' archivo(s) a los que no se les pudo quitar los datos t\u00e9cnicos.' : ''))
+    : ('Archivo de ' + dstMB(blob.size) + '. Tiene im\u00e1genes y datos de pacientes: guardalo con el ' +
+       'mismo cuidado que una historia cl\u00ednica.'));
   return true;
 }
+
+/* ══ LOTE 45 · PARTE 2(b) — LA FICHA ANÓNIMA, ARMADA POR LISTA BLANCA ═════════════════
+   El sobre del respaldo lleva la ficha del estudio de origen porque su mapa `medios` está
+   indexado POR UUID y el importador adjunta cada bloque al estudio que está importando: sin
+   ficha, las imágenes no pertenecen a nada y se descartan. Por eso la ficha no se puede quitar
+   —se VACÍA—, y se vacía construyendo una nueva desde cero en vez de borrarle campos a la
+   verdadera: una ficha nace hoy con «todos los campos del estudio» y borrar los que molestan
+   deja afuera al que alguien agregue el mes que viene.
+
+   LO QUE VIAJA, Y NADA MÁS:
+     · `id`     — un número; el importador lo reasigna igual. `validarInformeImportado` lo exige.
+     · `uuid`   — la clave que ata cada bloque de `medios` a su estudio. Es aleatorio: no es un
+                   dato del paciente y sin él el archivo no se puede importar.
+     · `nombre` — el IDENTIFICADOR ANÓNIMO, que es lo que el pedido pide: «Estudio N». No es el
+                   nombre del paciente: es un rótulo que esta función inventa.
+     · `ci`     — vacío. El validador lo exige como cadena.
+     · `campos` — SÓLO las medidas, por `_medCamposMedibles()`.
+   Y lo que NO viaja, aunque el validador lo acepte: `fecha_estudio`, `fecha_guardado`,
+   `doc_tipo`, `estudioId`, `archivo_origen` y los ~1000 campos restantes del formulario. La
+   fecha no es «un dato del paciente» en sentido estricto, pero no está declarada en el pedido
+   y una fecha con imágenes vuelve a identificar: lista blanca quiere decir que entra lo
+   declarado, y nada más. Declarado en L45-d. */
+function _igFichaAnonima(inf, n) {
+  const campos = {};
+  try {
+    const permitidos = (typeof _medCamposMedibles === 'function') ? _medCamposMedibles() : [];
+    const src = (inf && inf.campos && typeof inf.campos === 'object') ? inf.campos : {};
+    permitidos.forEach(k => {
+      const v = src[k];
+      if (v === undefined || v === null || v === '') return;
+      /* Sólo números y los textos cortos que un selector de medida produce. Si alguna vez un
+         campo con banda pasara a ser texto libre, esto lo deja afuera en vez de dejarlo pasar. */
+      if (typeof v === 'number') { campos[k] = v; return; }
+      if (typeof v === 'string' && v.length <= 24) campos[k] = v;
+    });
+  } catch (e) {}
+  const out = { id: (inf && typeof inf.id === 'number') ? inf.id : Date.now() + n,
+                nombre: 'Estudio ' + n, ci: '', campos: campos };
+  /* ⚠️ EL `uuid` SE AGREGA SÓLO SI LO HAY, y no con `undefined`: `validarInformeImportado`
+     recorre `Object.keys(inf)`, así que una clave presente con valor `undefined` entra al
+     recorrido y `_uuidValido(undefined)` la rechaza —el archivo entero quedaría sin importar—. */
+  if (inf && inf.uuid) out.uuid = inf.uuid;
+  return out;
+}
+window._igFichaAnonima = _igFichaAnonima;
+
+/* ══ LOTE 45 · PARTE 2(b) — LOS METADATOS DE LA IMAGEN, QUE ES DONDE ESTABA LA FUGA ═══════
+   ⚠️ ESTO LO ENCONTRÓ EL TEST DE FUGA Y NO LA LECTURA, y era una fuga de verdad: con la ficha
+   anónima y la lista blanca de slots ya puestas, el JSON salía con CERO apariciones del nombre
+   y del documento —medido— y aparecían **cinco** al decodificar los `dataURL` y los bytes del
+   cineloop. Un JPEG de ecógrafo puede traer el nombre en un segmento de metadatos (`COM`, `EXIF`
+   de APP1, IPTC de APP13) y esos bytes viajaban enteros: el nivel de arriba estaba limpio y el
+   de adentro no. Las cinco eran una imagen fija, tres cuadros del loop y el póster.
+
+   SE QUITAN LOS SEGMENTOS, NO SE RECOMPRIME. Recodificar por canvas también los borraría, pero
+   degradaría cada cuadro de cada cineloop —pérdida sobre una imagen que después se mide— y
+   costaría una vuelta de codificación por cuadro. Caminar los marcadores es exacto: los datos
+   comprimidos no se tocan ni en un bit.
+
+   ⚠️ APP14 «Adobe» SE CONSERVA, y es la única excepción. No es un lugar donde quepa un nombre
+   —son 12 bytes con el código de transformación de color— y sin él un JPEG de cuatro canales
+   se interpreta con los colores cambiados. Se reconoce por su carga, que empieza con «Adobe»,
+   así que un APP14 que diga otra cosa SÍ se va.
+
+   ⚠️ Y LO QUE NO SE SABE LIMPIAR DEVUELVE `null`, que es el lado seguro: quien llama no lo
+   exporta y lo dice. Hoy se sabe limpiar JPEG y PNG; un BMP no tiene dónde guardar texto y pasa
+   tal cual. Declarado en L45-e. */
+function _igBytesSinMetadatos(u8) {
+  try {
+    if (!u8 || !u8.length) return null;
+    /* ── JPEG ── */
+    if (u8[0] === 0xFF && u8[1] === 0xD8) {
+      const partes = [u8.subarray(0, 2)];
+      let i = 2;
+      while (i < u8.length) {
+        if (u8[i] !== 0xFF) return null;              // flujo que no entiendo: lado seguro
+        let m = u8[i + 1];
+        while (m === 0xFF) { i++; m = u8[i + 1]; }     // relleno de 0xFF entre marcadores
+        if (m === 0xD9) { partes.push(u8.subarray(i)); break; }
+        if (m === 0xDA) { partes.push(u8.subarray(i)); break; }   // SOS: de acá en más son datos
+        const len = (u8[i + 2] << 8) | u8[i + 3];
+        if (!(len >= 2) || i + 2 + len > u8.length) return null;
+        const esApp = (m >= 0xE0 && m <= 0xEF), esCom = (m === 0xFE);
+        let conservar = !(esApp || esCom);
+        if (m === 0xEE) {                              // APP14
+          let t = '';
+          for (let q = 0; q < 5 && i + 4 + q < u8.length; q++) t += String.fromCharCode(u8[i + 4 + q]);
+          if (t === 'Adobe') conservar = true;
+        }
+        if (conservar) partes.push(u8.subarray(i, i + 2 + len));
+        i += 2 + len;
+      }
+      let n = 0; partes.forEach(x => { n += x.length; });
+      const out = new Uint8Array(n);
+      let q = 0; partes.forEach(x => { out.set(x, q); q += x.length; });
+      return out;
+    }
+    /* ── PNG: se tiran los trozos de texto. Cada trozo lleva su propio CRC, así que sacar uno
+       entero no invalida a los demás. ── */
+    if (u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4E && u8[3] === 0x47) {
+      const FUERA = { tEXt: 1, zTXt: 1, iTXt: 1, eXIf: 1, tIME: 1 };
+      const partes = [u8.subarray(0, 8)];
+      let i = 8;
+      while (i + 8 <= u8.length) {
+        const len = (u8[i] << 24 >>> 0) + (u8[i+1] << 16) + (u8[i+2] << 8) + u8[i+3];
+        const tipo = String.fromCharCode(u8[i+4], u8[i+5], u8[i+6], u8[i+7]);
+        const fin = i + 12 + len;
+        if (len < 0 || fin > u8.length) return null;
+        if (!FUERA[tipo]) partes.push(u8.subarray(i, fin));
+        i = fin;
+        if (tipo === 'IEND') break;
+      }
+      let n = 0; partes.forEach(x => { n += x.length; });
+      const out = new Uint8Array(n);
+      let q = 0; partes.forEach(x => { out.set(x, q); q += x.length; });
+      return out;
+    }
+    /* BMP: no tiene contenedor de texto. */
+    if (u8[0] === 0x42 && u8[1] === 0x4D) return u8;
+    return null;
+  } catch (e) { return null; }
+}
+window._igBytesSinMetadatos = _igBytesSinMetadatos;
+
+/* Un `dataURL` limpio, o `null` si no se sabe limpiar. Devuelve el MISMO tipo de medio. */
+function _igDataURLSinMetadatos(du) {
+  try {
+    const t = String(du || '');
+    const coma = t.indexOf(',');
+    if (coma < 0 || t.indexOf(';base64') < 0) return null;
+    const bin = atob(t.slice(coma + 1));
+    const u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    const lim = _igBytesSinMetadatos(u);
+    if (!lim) return null;
+    if (lim === u) return t;
+    return t.slice(0, coma + 1) + _bkB64De(lim);
+  } catch (e) { return null; }
+}
+window._igDataURLSinMetadatos = _igDataURLSinMetadatos;
+
+/* Los fragmentos de un cineloop, limpios, con sus desplazamientos rehechos. `null` si alguno no
+   se supo limpiar: un loop a medio limpiar no sale. */
+function _igFragsSinMetadatos(u8, offs) {
+  try {
+    const O = Array.prototype.slice.call(offs || []);
+    if (!O.length) return null;
+    const limpios = [];
+    for (let i = 0; i < O.length; i++) {
+      const a = O[i], b = (i + 1 < O.length) ? O[i + 1] : u8.length;
+      const lim = _igBytesSinMetadatos(u8.subarray(a, b));
+      if (!lim) return null;
+      limpios.push(lim);
+    }
+    let n = 0; limpios.forEach(x => { n += x.length; });
+    const datos = new Uint8Array(n);
+    const nuevos = [];
+    let q = 0;
+    limpios.forEach(x => { nuevos.push(q); datos.set(x, q); q += x.length; });
+    return { datos: datos, offs: nuevos };
+  } catch (e) { return null; }
+}
+window._igFragsSinMetadatos = _igFragsSinMetadatos;
 window.igSelExportar = igSelExportar;
 
 /* ── Visor de una imagen guardada ──────────────────────────────────────────────────────────── */
@@ -134535,7 +134790,16 @@ function exportarEcoAnalytics() {
 
 // ══════════════ EXPORT de estudios — modal con opciones ══════════════
 // (no toca la lógica de informes ni de laboratorio; solo filtra qué se exporta)
-function exportarInformesJSON() {
+/* ══ LOTE 45 · PARTE 2(a) — EL NIVEL LO ELIGE EL ÍTEM DEL MENÚ, NO UN PANEL ════════════
+   El nivel tiene que sobrevivir entre el ítem del menú y el botón «Exportar» del modal de
+   filtros, que son dos gestos separados: el primero abre el modal y el segundo llama a
+   `exportEjecutar`. Vive acá, en una sola variable, y se LIMPIA al abrir —si no, un segundo
+   paso por el modal por otra puerta heredaría el nivel del paso anterior—.
+   ⚠️ EN `null` SE SIGUE ABRIENDO EL PANEL DE NIVEL, que no es código muerto: lo llaman dos
+   casos de la batería y es el único dueño de la comprobación contra el tope. */
+let _expNivelFijo = null;
+function exportarInformesJSON(nivel) {
+  _expNivelFijo = (nivel === 'informes' || nivel === 'imagenes' || nivel === 'completo') ? nivel : null;
   const informes = getInformes();
   if (!informes.length) { toast('⚠️ No hay informes para exportar'); return; }
   document.getElementById('exp-n-todos').textContent = informes.length;
@@ -134603,8 +134867,45 @@ async function exportEjecutar() {
   catch (e) { console.warn('[backup] medicion', e); }
   _bkProgCerrar();
   if (!med) { toast('❌ No se pudo calcular el tamaño del backup'); return; }
+  /* LOTE 45 · PARTE 2(a): con el nivel elegido en el menú no hay nada que preguntar. La
+     comprobación contra el tope NO se saltea —es la que impide escribir un archivo que el
+     navegador no va a poder volver a leer— y su cartel es corto, con el detalle en el «?». */
+  if (_expNivelFijo) {
+    const nv = _expNivelFijo;
+    const peso = (nv === 'completo') ? med.pesoCompleto
+               : (nv === 'imagenes') ? med.pesoImagenes : med.pesoInformes;
+    if (peso > BK_TOPE_BYTES) {
+      avisoProp('El archivo sería demasiado grande',
+        'Exportalo por rango de fechas o eligiendo estudios.',
+        'Son unos ' + _bkMB(peso) + ' y el tope de un archivo es ' + _bkMB(BK_TOPE_BYTES) + '. ' +
+        'No es una preferencia: un JSON se lee como una sola cadena de texto y el navegador no ' +
+        'admite más. Un archivo más grande se escribiría y no se podría restaurar nunca.');
+      return;
+    }
+    _bkBajar(list, nv, desc);
+    return;
+  }
   _bkPanelNivel(list, desc, med);
 }
+
+/* El único dueño de «generar el archivo y decir qué salió». Lo llaman el panel de nivel y el
+   camino directo del menú: con el cuerpo copiado en los dos, el día que uno gane un aviso el
+   otro se queda viejo —que es la razón por la que esta casa saca dueños únicos—. */
+async function _bkBajar(list, nivel, desc) {
+  _bkProgAbrir('💾 Generando el archivo');
+  let c = null;
+  try { c = await _bkExportar(list, nivel, desc); }
+  catch (e) { console.warn('[backup]', e); }
+  _bkProgCerrar();
+  if (!c) { toast('❌ No se pudo generar el archivo'); return false; }
+  let msg = '✅ ' + c.estudios + ' estudios exportados';
+  if (c.img) msg += ' · ' + c.img + ' imágenes';
+  if (c.cine) msg += ' · ' + c.cine + ' cineloops';
+  if (c.video) msg += ' · ' + c.video + ' videos';
+  toast(msg);
+  return true;
+}
+window._bkBajar = _bkBajar;
 
 /* Selector de nivel. Cada opción declara QUÉ se lleva y CUÁNTO va a pesar; el tamaño se calcula
    antes de elegir, que es el punto — sin el número, «backup completo» es una apuesta. */
@@ -134716,17 +135017,8 @@ function _bkPanelNivel(list, desc, med) {
       return;
     }
     cerrar();
-    _bkProgAbrir('💾 Generando el backup');
-    let c = null;
-    try { c = await _bkExportar(list, nivel, desc); }
-    catch (e) { console.warn('[backup]', e); }
-    _bkProgCerrar();
-    if (!c) { toast('❌ No se pudo generar el backup'); return; }
-    let msg = '✅ ' + c.estudios + ' estudios exportados';
-    if (c.img) msg += ' · ' + c.img + ' imágenes';
-    if (c.cine) msg += ' · ' + c.cine + ' cineloops';
-    if (c.video) msg += ' · ' + c.video + ' videos';
-    toast(msg);
+    /* LOTE 45 · PARTE 2(a): el mismo dueño que usa el camino directo del menú. */
+    await _bkBajar(list, nivel, desc);
   }, 'exportar'));
   caja.appendChild(pie);
   ov.appendChild(caja);
@@ -153996,6 +154288,26 @@ function _medCircCampoApp(id) {
   return !!_MED_CIRC_IDS[id];
 }
 
+/* ══ LOTE 45 · PARTE 2(b) — LA LISTA BLANCA DE «LAS MEDIDAS» SALE DE ACÁ, NO DE UNA SEXTA LISTA
+   El export «sin datos del paciente» lleva «las medidas (números)», y la pregunta era cuáles de
+   los ~1000 campos del formulario son una MEDIDA. La respuesta ya estaba escrita: son los campos
+   del informe a los que una medición del visor puede escribir, o sea exactamente los que
+   `_medCircCampoApp` censa a partir de los CINCO dueños que ya existen —`_D2_BANDA_DE`,
+   `_DOP_BANDA_DE`, `_AIV_APP_DE`, `_MED_APP_DECL` y la terna del Simpson—.
+   ⚠️ SE DERIVA Y NO SE COPIA, que es la única forma de que no se quede vieja: el día que un
+   lote enlace un campo nuevo a un círculo, ese campo entra solo. Una lista tipeada a mano sería
+   la que decide qué sale de la computadora del médico, y es la peor de todas para que envejezca.
+   ⚠️ Y SON TODOS NUMÉRICOS CON BANDA: salen de mapas de BANDAS de plausibilidad, así que no hay
+   entre ellos un campo de texto libre donde pudiera haberse escrito un nombre. */
+function _medCamposMedibles() {
+  try {
+    /* El censo se arma perezoso; esta llamada lo fuerza sin depender de su interno. */
+    _medCircCampoApp('__forzar__');
+    return _MED_CIRC_IDS ? Object.keys(_MED_CIRC_IDS) : [];
+  } catch (e) { return []; }
+}
+window._medCamposMedibles = _medCamposMedibles;
+
 /* (2) EL COLOR SE REFRESCA TAMBIEN CUANDO EL MEDICO EDITA EL CAMPO EN LA APP. El estado del
    circulo es derivado —se compara el campo con la fila— asi que lo unico que faltaba era volver
    a dibujarlo. Un solo oyente delegado, en fase de burbuja y sin cancelar nada: esto solo pinta.
@@ -166392,7 +166704,17 @@ window._medEscalaCartel = _medEscalaCartel;
    este cartel, y una marca nueva dejaría dos formas de buscar lo mismo. Un cartel, una marca.
    ⚠️ Y NO DEVUELVE UNA PROMESA, también deliberado: un aviso no es una decisión. Una promesa que
    sólo un clic resuelve es lo que colgó la pasada de la tanda EQ hora y media en el lote 18. */
-function avisoProp(titulo, texto) {
+/* ══ LOTE 45 — TERCER PARÁMETRO OPCIONAL: EL DETALLE TÉCNICO, PLEGADO ═══════════════
+   La regla de redacción de este lote: cartel corto —una línea de problema y una de qué hacer—
+   y el detalle técnico detrás de un control que hay que abrir. Los 40 llamadores que pasan dos
+   argumentos no cambian en una sola propiedad.
+   ⚠️ ES UN `<details>` NATIVO Y NO UN GLOBO ⓘ, y es deliberado: un globo de esta app abre la
+   tarjeta de `VINFO`, que es un registro con su censo —hoy 177— y con un invariante propio
+   (**TC-500 A3**: ningún globo lleva `title`, porque la explicación vive en su tarjeta). Meter
+   un globo nuevo dentro de un modal que se crea y se destruye obligaría a registrarlo y a
+   montarle su tarjeta POR ENCIMA de un overlay que ya está en la capa del visor. El plegable
+   nativo es el patrón que el lote 23 ya usó cuatro veces en el panel de CeiboLink. */
+function avisoProp(titulo, texto, detalle) {
   const ov = document.createElement('div');
   ov.setAttribute('data-med-aviso', 'ov');
   ov.setAttribute('role', 'dialog');
@@ -166416,7 +166738,22 @@ function avisoProp(titulo, texto) {
   bok.style.cssText = 'padding:5px 16px;font-size:11.5px;min-height:44px;';
   bok.textContent = 'Entendido';
   fbot.appendChild(bok);
-  caja.appendChild(h); caja.appendChild(sub); caja.appendChild(fbot);
+  caja.appendChild(h); caja.appendChild(sub);
+  if (detalle) {
+    const det = document.createElement('details');
+    det.setAttribute('data-med-aviso', 'detalle');
+    det.style.cssText = 'margin-top:9px;';
+    const sm = document.createElement('summary');
+    sm.style.cssText = 'font-size:11px;color:var(--accent2);cursor:pointer;min-height:22px;' +
+      'line-height:22px;list-style:none;';
+    sm.textContent = 'ⓘ Por qué';
+    const cp = document.createElement('div');
+    cp.style.cssText = 'font-size:10.5px;color:var(--text2);line-height:1.5;margin-top:5px;';
+    cp.textContent = String(detalle || '');
+    det.appendChild(sm); det.appendChild(cp);
+    caja.appendChild(det);
+  }
+  caja.appendChild(fbot);
   ov.appendChild(caja);
   let cerrado = false;
   const cerrar = () => {
@@ -198589,8 +198926,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261217-2255';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797558943854;                 /* eco-build-ms */
+const ECO_BUILD    = '20261217-2309';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797559742872;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -198725,7 +199062,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261217-2255</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261217-2309</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
