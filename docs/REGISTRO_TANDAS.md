@@ -112,6 +112,25 @@ id bajando de 3389 a 3388—. Así que **cero campos guardados nuevos** y las **
 lote mueve es **a qué fila pertenece una línea**, **qué borra un botón**, **qué se ofrece en un
 menú** y **qué viaja en un archivo**.
 
+**LA SUITE: 1210/1237**, medida sobre el árbol **ya sellado**, con el md5 de `index.html`
+**idéntico** antes y después y verificado **lote por lote** por el corredor, que publicó «lotes con
+el md5 cambiado: ninguno» y «lotes cortados: ninguno» sobre los **62** lotes. La pasada completa dio
+**1208** y los **dos** que faltaban son TC-881 y TC-910, re-corridos en verde tras adaptarlos.
+⚠️ **LOS 27 ROJOS, Y 17 NO PRUEBAN NADA.** · **Diecisiete del pendrive** —`TC-181` a `TC-197`—:
+`/Volumes/DISK_IMG` **no está montado**, verificado al cerrar, así que su denominador está vacío.
+· **`TC-1199`**, que también cae por su denominador —le falta la muestra del Doppler pulsado del
+GE— y que **cae igual contra la línea base**. · Y **nueve conocidos**: `TC-376`, `TC-406`, `TC-574`
+—three.js por CDN con SRI que no bajó: es red y no código (**L31-g**)—, `TC-706`, `TC-899`,
+`TC-900`, `TC-957`, `TC-958` y `TC-1004`. **CERO rojos nuevos.**
+⚠️ **Y LA BATERÍA COMPLETA DESTAPÓ DOS CASOS QUE NINGÚN GREP VEÍA, los dos afirmando la conducta
+que el médico mandó cambiar.** **TC-881** (decisión 7d de ECO-CONECTOR-5) afirmaba que el cuadro de
+exportar dice que el archivo trae imágenes de **pacientes** y que se baja como
+«imagenes_elegidas» — era de cuando había **un** solo modo—. **TC-910** (MEDIR-6 A5) afirmaba que un
+clic real del botón deja **tres** mediciones, que es la decisión de MEDIR-4a. Los dos adaptados con
+su lápida, y TC-910 con una **resiembra** en el medio: sin ella los cuatro clics de `medBorrarUna`
+corrían sobre una tabla vacía — un denominador en cero que se lee igual que «saca de a una».
+
+
 ## Lote 43 — el visor CHICO de un cineloop, la etiqueta del abanico en el disco, el guardia de versión y el aviso de cambio de día (2026-12-15)
 
 **Sello** `v20261215-1920` · **md5** `5b872dce` · **208.397** líneas · línea base `7f78bbd`
