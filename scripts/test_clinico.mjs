@@ -188985,6 +188985,246 @@ caso('TC-1229', 'Lote 45 (PARTE 2b): el limpiador saca el comentario y el EXIF d
   })();
 `);
 
+caso('TC-1230', 'Lote 46 (PARTE 1, L45-j): el boton «Borrar» tiene UN solo dueño de cableado -- los nueve caminos que repintan la barra no lo reasignan, el nodo nunca se reemplaza, y tocando el boton real sigue sacando todas las lineas y devolviendo cada fila al valor de la app; la guarda lo repone si apareciera sin cablear', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tsO = window.toast; const dichos = [];
+    let nodo = null, origOnclick = null, espiaPuesto = false;
+    try {
+      /* /!\\ LA GUARDA PIDE SOLO LO QUE EXISTE DESDE ANTES -- el borde de captura, el repintado de
+         la barra y el borrado de la vista --, para que contra la linea base el caso caiga por
+         CONDUCTA MEDIDA y no por una pieza que falta: alla los dos cableados existen y el de
+         _medEstado reasigna el onclick en cada repintado, que es exactamente lo que (B1) cuenta. */
+      if (typeof _d2Capturar !== 'function' || typeof _medEstado !== 'function' ||
+          typeof medBorrar !== 'function' || typeof _medEl !== 'function') {
+        return { extra: [['DENOMINADOR: el borde de captura, el repintado y el borrado existen', false,
+          'cap=' + (typeof _d2Capturar) + ' estado=' + (typeof _medEstado) +
+          ' borrar=' + (typeof medBorrar) + ' el=' + (typeof _medEl)]] };
+      }
+      window.toast = m => { dichos.push(String(m||'')); };
+      __t.limpiar();
+      const poneApp = (id, v) => { const el = document.getElementById(id);
+        if (el) { el.value = String(v); el.dispatchEvent(new Event('input', { bubbles:true })); } };
+      poneApp('ddfvi', 50); poneApp('dsfvi', 30);
+      await esp(250);
+      const jpg = new Uint8Array([255,216,255,217]);
+      _cineAbrir([{ nombre:'A', cuadros:3, d:{ frags:[jpg,jpg,jpg], cols:600, filas:500, msCuadro:40,
+        regiones:[{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1,
+                    rx0:0, ry0:0, rvx:0, rvy:0 }] } }]);
+      await esp(600);
+      if (!_vistaA.medOn) document.getElementById('cine-medir').click();
+      await esp(400);
+      const ponerD2 = m => { try { if (_d2Estado().modo !== m) d2Modo(m); } catch (e) {} };
+      medHerramienta('dist'); ponerD2('vi');
+      await esp(250);
+      const lineas = () => (_medLineas||[]).filter(l => !l.calibracion);
+      const filaDe = c => { const F = _d2Filas('vi'); const f = (F||[]).filter(x => x && x[3] === c)[0];
+                            return f ? f[1] : undefined; };
+      const medirEn = (c, mm) => { _d2Estado().destino = c;
+        _medLineas.push(_medSello({ ax:100, ay:100, bx:300, by:100, mm: mm }));
+        return _d2Capturar(mm); };
+
+      nodo = _medEl('cine-med-borrar');
+      ex.push(['(A1) DENOMINADOR: el boton «Borrar» esta en la barra y nace cableado',
+        !!nodo && typeof nodo.onclick === 'function',
+        'boton=' + (nodo ? 'si' : 'no esta') + ' onclick=' + (nodo ? typeof nodo.onclick : '-')]);
+      if (!nodo) return { extra: ex };
+
+      /* /!\\ EL ESPIA VA SOBRE EL onclick DEL NODO, que es la unica forma de contar CUANTOS
+         cableados escriben sobre el mismo boton. Marca y contador: si el nodo se reemplazara en
+         algun repintado, la marca se iria con el viejo y (B2) lo diria. Se desarma en el finally:
+         un accessor dejado puesto se lo come el caso que siga en el mismo lote. */
+      origOnclick = nodo.onclick;
+      let valor = origOnclick, asig = 0;
+      nodo.__tc1230 = 'VIVA';
+      Object.defineProperty(nodo, 'onclick', {
+        get() { return valor; }, set(v) { asig++; valor = v; }, configurable: true
+      });
+      espiaPuesto = true;
+
+      /* ══ (B) LOS CAMINOS QUE REPINTAN LA BARRA ═══════════════════════════════════════════ */
+      const caminos = [];
+      const paso = async (nombre, fn) => { const a0 = asig;
+        try { await fn(); } catch (e) {}
+        await esp(140);
+        caminos.push(nombre + '=' + (asig - a0)); };
+      await paso('medEstado', () => _medEstado());
+      await paso('herr-dist', () => medHerramienta('dist'));
+      await paso('herr-vel',  () => medHerramienta('vel'));
+      await paso('herr-area', () => medHerramienta('area'));
+      await paso('vuelve-dist', () => medHerramienta('dist'));
+      await paso('grupo-2d',  () => medGrupoToggle('2d'));
+      await paso('grupo-dop', () => medGrupoToggle('dop'));
+      await paso('sale-medicion', () => medToggle());
+      await paso('vuelve-medicion', () => medToggle());
+      ex.push(['(B1) L45-j: los nueve repintados de la barra NO vuelven a cablear el boton -- un solo dueño',
+        asig === 0, 'reasignaciones=' + asig + ' por camino: ' + caminos.join(' ')]);
+      const n2 = _medEl('cine-med-borrar');
+      ex.push(['(B2) y es el MISMO nodo, con su marca viva: la barra no lo reemplaza nunca',
+        n2 === nodo && n2.__tc1230 === 'VIVA' && typeof n2.onclick === 'function',
+        'mismo=' + (n2 === nodo) + ' marca=' + (n2 ? String(n2.__tc1230) : '-') +
+        ' onclick=' + (n2 ? typeof n2.onclick : '-')]);
+
+      /* ══ (C) Y DESPUES DE TODO ESO EL BOTON SIGUE BORRANDO TODO ══════════════════════════ */
+      /* /!\\ SE TOCA EL BOTON, NO SE LLAMA A LA FUNCION. Es la leccion que el lote 45 pago: con
+         medBorrarTodo() directo, una mutacion sobre el CABLEADO sobrevive, porque el caso nunca
+         pasa por el. Lo que este bloque pregunta es si el onclick que quedo hace lo que debe. */
+      try { if (!_medOn) medToggle(); } catch (e) {}
+      await esp(200);
+      medHerramienta('dist'); ponerD2('vi');
+      await esp(250);
+      const CAMPOS = ['vi.sivd','vi.ddvi','vi.ppd','vi.sivs','vi.dsvi'];
+      const MM = { 'vi.sivd':10, 'vi.ddvi':48, 'vi.ppd':9, 'vi.sivs':14, 'vi.dsvi':32 };
+      for (const c of CAMPOS) { medirEn(c, MM[c]); await esp(50); }
+      await esp(200);
+      ex.push(['(C0) DENOMINADOR: cinco lineas puestas tras los nueve repintados',
+        lineas().length === 5, 'n=' + lineas().length]);
+      _medEl('cine-med-borrar').click();
+      await esp(350);
+      ex.push(['(C1) UN toque del BOTON REAL se lleva las cinco lineas',
+        lineas().length === 0, 'n=' + lineas().length]);
+      ex.push(['(C2) y las dos filas con valor en la app vuelven a ese valor, en origen «app»',
+        filaDe('vi.ddvi') === '50.0' && filaDe('vi.dsvi') === '30.0' &&
+        _d2Origen('vi.ddvi') === 'app' && _d2Origen('vi.dsvi') === 'app',
+        'ddvi=' + filaDe('vi.ddvi') + '/' + _d2Origen('vi.ddvi') +
+        ' dsvi=' + filaDe('vi.dsvi') + '/' + _d2Origen('vi.dsvi')]);
+
+      /* ══ (D) LA GUARDA: si el nodo apareciera SIN cablear, el repintado lo repone ═════════ */
+      /* Simula el hueco que L45-j temia -- un camino de montaje que no pase por _vCablear -- y es
+         el CONTROL POSITIVO de la linea que quedo en _medEstado. Sin ella el boton quedaria mudo. */
+      nodo.onclick = null;
+      const vacio = typeof nodo.onclick;
+      try { _medEstado(); } catch (e) {}
+      await esp(200);
+      ex.push(['(D1) PUNTO 3: con el nodo vaciado a mano, el repintado lo vuelve a cablear',
+        vacio === 'object' && typeof _medEl('cine-med-borrar').onclick === 'function',
+        'vaciado=' + vacio + ' repuesto=' + typeof _medEl('cine-med-borrar').onclick]);
+      medirEn('vi.ddvi', 48); await esp(160);
+      const nAntes = lineas().length;
+      _medEl('cine-med-borrar').click();
+      await esp(300);
+      ex.push(['(D2) y el boton repuesto borra de verdad, no es un cableado de adorno',
+        nAntes > 0 && lineas().length === 0, 'antes=' + nAntes + ' despues=' + lineas().length]);
+
+      /* ══ (E) CONTROL NEGATIVO: con el boton ya cableado, la guarda NO lo pisa ═════════════ */
+      const aE = asig;
+      for (let k = 0; k < 4; k++) { try { _medEstado(); } catch (e) {} await esp(90); }
+      ex.push(['(E1) CONTROL NEGATIVO: con el boton ya cableado, cuatro repintados mas no lo reasignan',
+        asig === aE, 'reasignaciones=' + (asig - aE)]);
+    } finally {
+      /* el espia se desarma SIEMPRE: con el accessor puesto, el caso que siga en este lote
+         estaria midiendo un onclick que no es el del nodo. */
+      try { if (espiaPuesto && nodo) { const v = nodo.onclick; delete nodo.onclick;
+        nodo.onclick = (typeof v === 'function') ? v : origOnclick; } } catch (e) {}
+      try { if (nodo) delete nodo.__tc1230; } catch (e) {}
+      window.toast = tsO;
+      try { medBorrar(); } catch (e) {}
+      try { _d2Limpiar(); } catch (e) {}
+      try { cineCerrar(); } catch (e) {}
+      try { __t.resetVisor(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1231', 'Lote 46 (PARTE 2, L45-i): en la columna de Imagenes guardadas queda UN solo boton «Para <nombre>» con el modo elegir prendido y algo elegido -- el de la barra, pegado a «Exportar», con su candado y sin disabled -- y NO se pierde con el modo apagado ni sin nada elegido', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tsO = window.toast; const dichos = [];
+    let selAntes = [], elegirAntes = false;
+    try {
+      /* /!\\ LA GUARDA PIDE SOLO LOS DOS PINTORES, que existen desde MEDIR-2 y el lote 41: contra
+         la linea base el caso tiene que caer por el CONTEO de botones -- alla son dos -- y no
+         porque falte una pieza. */
+      if (typeof igSelSidePintar !== 'function' || typeof _anahiBoton !== 'function' ||
+          typeof _igDatosSidePintar !== 'function') {
+        return { extra: [['DENOMINADOR: los pintores de la columna y el del boton existen', false,
+          'sel=' + (typeof igSelSidePintar) + ' anahi=' + (typeof _anahiBoton) +
+          ' datos=' + (typeof _igDatosSidePintar)]] };
+      }
+      window.toast = m => { dichos.push(String(m||'')); };
+      selAntes = (typeof _igSel !== 'undefined') ? _igSel.slice() : [];
+      elegirAntes = (typeof _igElegir !== 'undefined') ? _igElegir : false;
+
+      /* Pinta la columna en un contenedor propio y devuelve lo que hay. El conteo va sobre ESE
+         contenedor y no sobre el documento: con la columna de verdad tambien pintada serian dos
+         contenedores con los mismos botones. */
+      const pintar = async (elegir, sel) => {
+        try { igElegirModo(elegir); } catch (e) {}
+        await esp(300);
+        try { _igSel = sel; } catch (e) {}
+        const c = document.createElement('div');
+        document.body.appendChild(c);
+        try { igSelSidePintar(c); } catch (e) {}
+        await esp(140);
+        const bots = [...c.querySelectorAll('button')].map(b => (b.textContent||'').trim());
+        const anahis = [...c.querySelectorAll('.anahi-btn')];
+        return { c: c, bots: bots, anahis: anahis };
+      };
+
+      /* ══ (A) EL ESTADO DEL DUPLICADO: modo prendido Y algo elegido ═══════════════════════ */
+      const SEM = [{ uuid: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', idx: 0 }];
+      let r = await pintar(true, SEM);
+      ex.push(['(A0) DENOMINADOR: la barra de lo elegido se pinto',
+        r.bots.some(t => t.indexOf('Eliminar') >= 0),
+        'cuenta=' + igSelCuenta().total + ' botones=' + r.bots.join('/')]);
+      ex.push(['(A1) L45-i: con el modo prendido y algo elegido hay UN solo «Para <nombre>», no dos',
+        r.anahis.length === 1, 'n=' + r.anahis.length + ' botones=' + r.bots.join(' / ')]);
+      const iAn = r.bots.findIndex(t => t.indexOf('Para ') >= 0);
+      const iEx = r.bots.findIndex((t, k) => k !== iAn && t.indexOf('Exportar') >= 0);
+      ex.push(['(A2) y el que queda es el de la barra: sigue PEGADO a «Exportar», que es el gesto con el que se confunde',
+        iAn >= 0 && iEx >= 0 && Math.abs(iAn - iEx) === 1,
+        'iAnahi=' + iAn + ' iExportar=' + iEx + ' botones=' + r.bots.join(' / ')]);
+      const b = r.anahis[0];
+      ex.push(['(A3) con su candado y SIN disabled: un boton deshabilitado no emite click y no podria explicarse',
+        !!b && (b.textContent||'').indexOf('\u{1F512}') >= 0 &&
+        b.getAttribute('aria-disabled') === 'true' && b.disabled !== true,
+        'candado=' + (b ? (b.textContent||'').indexOf('\u{1F512}') >= 0 : '-') +
+        ' aria=' + (b ? b.getAttribute('aria-disabled') : '-') +
+        ' disabled=' + (b ? String(b.disabled) : '-')]);
+      /* contesta: el aviso corto o el cartel propio, segun si ya se vio una vez en esta pagina */
+      dichos.length = 0;
+      if (b) b.click();
+      await esp(280);
+      const ovA = document.getElementById('anahi-ov');
+      ex.push(['(A4) y contesta al tocarlo -- cartel propio la primera vez, aviso corto despues',
+        !!ovA || dichos.length === 1,
+        'cartel=' + !!ovA + ' dichos=' + JSON.stringify(dichos.slice(0,2))]);
+      try { if (ovA && ovA.querySelector('button')) ovA.querySelector('button').click(); } catch (e) {}
+      await esp(200);
+      r.c.remove();
+
+      /* ══ (B) LOS CONTROLES NEGATIVOS: no se perdio en los otros dos estados ══════════════ */
+      /* /!\\ ESTOS DOS SON LO QUE SEPARA «corregi la condicion» de «retire la llamada»: contra un
+         arbol que hubiera sacado la llamada del pintor de «Datos» a secas, los dos darian CERO y
+         el boton habria desaparecido de la columna en los dos estados donde hoy es el unico. */
+      r = await pintar(false, []);
+      ex.push(['(B1) CONTROL NEGATIVO: con «Elegir imagenes» APAGADO el boton sigue estando, y es uno solo',
+        r.anahis.length === 1, 'n=' + r.anahis.length + ' botones=' + r.bots.join(' / ')]);
+      r.c.remove();
+      r = await pintar(true, []);
+      ex.push(['(B2) CONTROL NEGATIVO: con el modo prendido y NADA elegido tambien queda uno solo',
+        r.anahis.length === 1, 'n=' + r.anahis.length + ' botones=' + r.bots.join(' / ')]);
+      r.c.remove();
+
+      /* ══ (C) Y NO VOLVIO AL MENU DE EXPORTAR, que es de donde el lote 45 lo saco ═════════ */
+      const menuExp = document.getElementById('igio-menu-exp');
+      ex.push(['(C1) CONTROL: «Para <nombre>» sigue FUERA del menu de Exportar de Informes guardados',
+        !document.getElementById('igio-exp-anahi') &&
+        (!menuExp || !menuExp.querySelector('.anahi-btn')),
+        'id=' + !!document.getElementById('igio-exp-anahi') +
+        ' enMenu=' + (menuExp ? !!menuExp.querySelector('.anahi-btn') : 'no esta el menu')]);
+    } finally {
+      try { _igSel = selAntes; } catch (e) {}
+      try { igElegirModo(elegirAntes); } catch (e) {}
+      try { const o = document.getElementById('anahi-ov');
+            if (o && o.querySelector('button')) o.querySelector('button').click(); } catch (e) {}
+      window.toast = tsO;
+    }
+    return { extra: ex };
+  })();
+`);
+
 
 try {
   const s = await servir(); servidor = s.srv;
