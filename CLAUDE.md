@@ -2844,9 +2844,11 @@ documento del paciente adentro.
 ⚠️ **Y SE LLEVA EL LIMPIADOR DE METADATOS, QUE CIERRA UNA FUGA MEDIDA**: sin él, el nombre del
 paciente viaja **dentro de los píxeles** —en un segmento `COM` o `EXIF` del JPEG—, que es donde el
 test de fuga lo encontró **cinco** veces con el resto del archivo ya limpio.
-**Los cinco commits son independientes**: PARTE 1 `c6f6a5e`, PARTE 2 `6e35bf1`, la cobertura
-`042c0bc`, las adaptaciones con su lápida `eb4aa76` y el segundo cableado de «Borrar» `dade6d1`. Si
-hay que revertir una sola, es un `git revert` de su commit y no de este rango.
+**Los commits que tocan `index.html` son TRES y son independientes**: PARTE 1 `c6f6a5e`, PARTE 2
+`6e35bf1` y el segundo cableado de «Borrar» `dade6d1`. Los otros seis son cobertura y documentación
+—`042c0bc`, `eb4aa76`, `2e9e8a0`, `b29022a`, `3f8a370` y el del resultado de la suite— y **no tocan
+una línea de la app**. Si hay que revertir una sola cosa, es un `git revert` de su commit y no de
+este rango.
 ⚠️ **Y REVERTIR `dade6d1` SOLO DEJA EL BOTÓN «Borrar» BORRANDO DE A UNA** —el segundo cableado
 vuelve a pisar al primero— con TC-1226 en rojo por cinco condiciones, aunque `medBorrarTodo()` siga
 existiendo y dando verde al llamarla directo. Es exactamente el defecto que ese commit cierra.
@@ -4202,8 +4204,10 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 **El lote 45 (2026-12-17) — el vínculo línea ↔ fila, «Borrar» que borra todo, y las exportaciones
 con lista blanca.** Dos partes: cerrar **L44-b** y rehacer las exportaciones. La PARTE 3 —el
 semáforo— no se tocó, por orden expresa. Sello **`v20261217-2350`**, md5 **`ea93c3e3`**, **209.722**
-líneas. Línea base **`661be2e`**, el cierre del lote 44. **Cinco commits. Sin push: lo corre
-Maicol.**
+líneas. Línea base **`661be2e`**, el cierre del lote 44. **NUEVE commits. Sin push: lo corre
+Maicol.** ⚠️ **Y los nueve se cuentan a sí mismos**: los cinco de código y cobertura, el de la
+documentación con la mudanza, el del mapa y las fichas, el de los dos casos que la batería
+destapó y el del resultado de la suite.
 
 **(1) EL VÍNCULO SE ESTAMPA EN EL BORDE DE CAPTURA, NO EN EL SELLO, y ahí estaba la razón por la
 que L44-b llevaba un lote frenado.** Cuando `_medSello` corre, la medición todavía no existe para
