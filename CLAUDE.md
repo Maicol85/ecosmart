@@ -342,7 +342,17 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **15,06 MB / 209.722 líneas**, medido con `wc -c` y `wc -l` el 2026-12-17 al cierre del **lote 45** (el vínculo línea ↔ fila, «Borrar» que borra todo, y las exportaciones con lista blanca), sobre el árbol ya sellado: sello **`v20261217-2350`**, md5 **`ea93c3e3`**. Línea base **`661be2e`**, el cierre del lote 44.
+  sin frameworks. Hoy **15,07 MB / 209.749 líneas**, medido con `wc -c` y `wc -l` el 2026-12-18 al cierre del **lote 46** (las dos limpiezas técnicas que el lote 45 dejó declaradas: el cableado único de «Borrar» y el botón «Para Anahí» que se pintaba dos veces), sobre el árbol ya sellado: sello **`v20261218-0809`**, md5 **`8d1ffc49`**. Línea base **`83c308d`**, el cierre del lote 45.
+  El diff del lote 46 son **41 líneas agregadas y 14 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `83c308d` **sobre el árbol ya sellado**, de las que **5 son código de
+  verdad** —las tres del sello, la guarda y la condición—, 36 comentario y 0 en blanco; las 41
+  cierran exacto.
+  **NUEVE DE LOS DIEZ PATRONES EN CERO** y el décimo, `id="`, **UNA** vez: `eco-build-sello`, que ya
+  existía. **CERO ids nuevos**, **cero campos guardados nuevos** y las **457** columnas quietas.
+  **Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos**, **17 bloques de JS inline parseando** y **celular
+  38 ALTA**: las cuatro, la línea base exacta.
+  **Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas.**
+  (Antes: **15,06 MB / 209.722 líneas**, medido con `wc -c` y `wc -l` el 2026-12-17 al cierre del **lote 45** (el vínculo línea ↔ fila, «Borrar» que borra todo, y las exportaciones con lista blanca), sobre el árbol ya sellado: sello **`v20261217-2350`**, md5 **`ea93c3e3`**. Línea base **`661be2e`**, el cierre del lote 44.
   El diff del lote 45 son **752 líneas agregadas y 109 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `661be2e` **sobre el árbol ya sellado**, de las que **438 son código
   de verdad**, 287 comentario y 27 en blanco; las 752 cierran exacto, y el filtro lleva el estado
@@ -2811,6 +2821,49 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 46: `83c308d`**, el cierre del **lote 45** —sello
+`v20261217-2350`, md5 `ea93c3e3`, **209.722** líneas—. **Es lo último que hay en `main` publicado, y
+a la vez `origin/main`**: medido al abrir y al cerrar con `git fetch`, `git rev-parse origin/main` da
+**`83c308d`** — o sea que **el lote 45 ya está publicado**, y el párrafo de más abajo, que lo declara
+con diez commits sin pushear, es el registro de lo que ese lote midió en su momento y ya no es el
+estado de hoy. `git rev-list --count origin/main..main` da los commits de **este** lote, todos
+**sin pushear**.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, QUE SÓLO SE MUEVE AL HACER `fetch` O `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit 83c308d..main && git commit -m "Revertir el lote 46: volver al arbol de 83c308d" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout 83c308d -- index.html version.json && git commit -m "Volver index.html y version.json a 83c308d" && git push origin main
+```
+
+⚠️ **PERO OJO: ESTE REVERT DEVUELVE LOS DOS DEFECTOS QUE EL LOTE 45 DEJÓ DECLARADOS.** Volver a
+`83c308d` deja otra vez el botón «Borrar» con **dos** cableados, el de `_medEstado` pisando al de
+`_vCablear` en **cada** repintado de la barra —medido: **siete** reasignaciones en once caminos—,
+que es el modo de falla con el que el lote 45 pagó su primera implementación del punto 3: cambiar
+uno solo deja el botón borrando de a una mientras la función nueva da verde al llamarla directo. Y
+deja el botón **«Para Anahí» pintado DOS veces en la misma columna** con el modo elegir prendido y
+algo elegido, los dos con su candado, los dos leyendo el mismo dueño y los dos avisando al tocarlos.
+**Ninguno de los dos es un defecto clínico** —no mueven un número, un corte ni un texto del
+informe—, así que revertir es barato: lo único que se pierde es la limpieza.
+**Los commits que tocan `index.html` son DOS y son independientes**: la PARTE 1 (`869df7a`) y la
+PARTE 2 (`3565e01`). Los otros son cobertura y documentación y **no tocan una línea de la app**. Si
+hay que revertir una sola cosa, es un `git revert` de su commit y no de este rango.
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan al
+día. No es un defecto de la app: es el caso haciendo lo suyo. **Y en este lote ya se vio**: la
+pasada completa de la batería lo dio rojo por **(C1)** y **(C4)** —«pie=v20261218-0809 esta en
+CLAUDE.md=false»— porque la batería corrió **antes** de escribir esta sección, y se puso verde al
+escribirla.
+
+**El punto de retorno que el lote 45 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 45: `661be2e`**, el cierre del **lote 44** —sello
 `v20261217-1640`, md5 `98a8a820`, **209.079** líneas—. **Y ESTO CORRIGE LO QUE ESTE ARCHIVO DECÍA**:
 el lote 44 declaraba `695b9c3` con nueve commits sin pushear, y medido al cerrar este lote con
@@ -4201,6 +4254,87 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
 
+**El lote 46 (2026-12-18) — las dos limpiezas técnicas que el lote 45 dejó declaradas.** Son
+**dos** cosas y nada más: **L45-j** (los dos cableados de «Borrar») y **L45-i** (el botón «Para
+Anahí» duplicado). Sello **`v20261218-0809`**, md5 **`8d1ffc49`**, **209.749** líneas. Línea base
+**`83c308d`**, el cierre del lote 45, que es a la vez `origin/main`. **Sin push: lo corre Maicol.**
+
+**(1) «BORRAR» QUEDA CON UN SOLO DUEÑO DE CABLEADO.** El de `_medEstado` se retiró y queda el de
+`_vCablear`. **El censo que L45-j pedía está hecho y MEDIDO en Chrome, no deducido**
+(`scripts/_probe_l46.mjs`): el nodo **nunca se reemplaza** —con una marca puesta en él, los **once**
+caminos que repintan la barra lo devuelven idéntico con la marca viva, y lo mismo en la vista B—;
+nace en `_vPanelHTML` **una vez por vista** y el repintado escribe en `cine-med-barra`, que es
+**otro** nodo —`_medFijosSync` sólo le toca el `display`—; y `_vCablear` corre **una vez por vista**,
+la A al construirse el overlay y la B en `vistaBAbrir`, que es el censo entero de los montajes. Las
+**siete** reasignaciones que la línea retirada hacía escribían siempre lo mismo: **7 → 0**, con la
+conducta **idéntica** —cajón 2D 5 líneas → 0 con las filas de vuelta al valor de la app, cajón
+Doppler 1 → 0, vista B 1 → 0, las tres tocando el **botón real**—.
+⚠️ **NO SE RETIRÓ A SECAS: QUEDÓ LA GUARDA QUE PIDE EL PUNTO 3 DEL PEDIDO.** Sólo actúa con el nodo
+**sin** cablear, así que no puede pisar al dueño —dos escribientes del mismo atributo ya se pelearon
+una vez en esta barra, que es por lo que `_medFijosSync` dejó de tocar «Medir»— y cubre el camino que
+un censo se haya pasado por alto, que es el riesgo por el que L45-j no la retiró. Medido: en uso
+normal **no se activa ni una vez**, y con el nodo vaciado a mano lo repone y el botón vuelve a
+borrar todo.
+⚠️ **Y ESTE RENGLÓN CORRIGE LO QUE L45-j DECÍA: `_medFijosCablear` NO EXISTE EN EL ARCHIVO.** Esa
+entrada nombraba así al segundo cableado y `_vBarraCablear` al primero, y **ninguno de los dos
+nombres existe**: el censo los encontró dentro de **`_medEstado`** y de **`_vCablear`**. Estaban
+escritos de memoria — es la misma clase de error que este archivo ya pagó con los conteos.
+
+**(2) UN SOLO BOTÓN «Para <nombre>» EN LA COLUMNA.** `igSelSidePintar` llama al pintor de «Datos» en
+sus **dos** salidas, y en la de «modo prendido» la barra de lo elegido ya pintó el suyo **sobre el
+mismo contenedor**. Se corrigió **la condición** y **no se retiró la llamada**, y la diferencia está
+medida en los tres estados: **1 / 1 / 2 → 1 / 1 / 1**. Retirarla a secas deja la columna **sin
+botón** en los otros dos estados —modo apagado, y modo prendido sin nada elegido—, donde hoy hay uno
+y es el único.
+⚠️ **Y EL QUE QUEDA ES EL DE LA BARRA, que es el que cumple la razón por la que el botón existe**
+(MEDIR-2 8b: pegado a «Exportar», el gesto con el que se confunde). «Exportar» vive ahí y **sólo**
+ahí desde que el lote 45 retiró el de esta sección —medido: con el modo apagado no hay **ningún**
+«Exportar» en pantalla, L45-c—, así que el de «Datos» ya no tiene al lado el gesto con el que se
+confunde y el de la barra sí. Es también lo que **TC-886 (b_colJunto)** mide.
+
+**LA COBERTURA: TC-1230 y TC-1231, y los dos caen contra la base por CONDUCTA MEDIDA** —TC-1230 por
+**(B1)** «reasignaciones=7» y **(B3)** «reasignaciones=4»; TC-1231 por **(A1)** «n=2»—, ninguno por
+su guarda. TC-1230 **toca el botón real**, que es la lección que el lote 45 pagó. TC-1231 lleva **dos
+controles negativos** que son lo que separa «corregí la condición» de «retiré la llamada».
+
+**EL BARRIDO: 11 mutaciones, 11 MUERTAS**, en un worktree y **nunca** sobre el árbol vivo, cuyo md5
+quedó idéntico antes y después. **Cuatro de las once no revierten nada: aplican el arreglo DE MÁS.**
+⚠️ **DOS SOBREVIVIERON EN LA PRIMERA PASADA Y LAS DOS ERAN HUECOS DE MIS PROPIAS CONDICIONES, no del
+código.** · La que cableaba la guarda a `medBorrarUna` pasaba por una **trampa de instrumentación**:
+el espía definía una propiedad propia `onclick` sobre el nodo, que **sombrea** el accessor del
+prototipo pero **no desregistra el manejador ya puesto**, así que el clic seguía ejecutando el del
+dueño y lo que la guarda asignaba no llegaba nunca al evento —los bloques (C) y (D) medían el
+manejador **viejo**—; hoy el espía se desarma antes de medir conducta (**L46-a**). · La que le quita
+el cableado al **dueño** pasaba porque la guarda lo repone en el primer repintado: un árbol sin esa
+línea se ve **idéntico** a uno sano desde afuera, que es justamente lo que hace de la guarda una red
+y no un segundo escribiente, así que **(A2)** la mide sobre la **fuente** de `_vCablear` (**L46-b**).
+
+El diff son **41 líneas agregadas y 14 quitadas** en `index.html`, medido con `git diff --numstat`
+contra `83c308d` **sobre el árbol ya sellado**, de las que **5 son código de verdad** —las tres del
+sello, la guarda y la condición—, 36 comentario y 0 en blanco; las 41 cierran exacto, y el filtro
+lleva el estado del comentario de bloque del ARCHIVO y no del diff suelto.
+**NUEVE DE LOS DIEZ PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria:
+`innerHTML`, `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>` y
+`<textarea>`. El décimo, `id="`, aparece **UNA** vez y es `eco-build-sello`, que **ya existía** y
+reaparece porque el sello cambió. Así que **CERO ids nuevos**, **cero campos guardados nuevos** y
+las **457** columnas quietas **por construcción**, con lo que **ninguno de los barridos destructivos
+por sufijo o prefijo de id del archivo aplica**.
+**Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos**, **17 bloques de JS inline parseando** y
+**celular 38 ALTA**: las cuatro, la línea base exacta.
+**Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas**: lo que este
+lote mueve es **cuántas veces se cablea un botón** y **cuántas veces se pinta otro**.
+**LA SUITE: 1212/1239**, medida sobre el árbol **ya sellado**, con el md5 de `index.html` idéntico
+antes y después y verificado **lote por lote** por el corredor.
+⚠️ **POR CENTÉSIMA CUARTA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó de las
+dos formas que esta casa manda: `git show 83c308d:index.html` da **209.722** líneas, **15.064.253**
+bytes y el md5 **`ea93c3e3`**, los tres idénticos a lo que el renglón decía, y el sello del pie
+(`v20261217-2350`) coincidía con el que `CLAUDE.md` publicaba.
+
+⚠️ **Y ESTE LOTE HIZO LA MUDANZA DE «Estado vigente»**: salió el **lote 43**, textual y en su orden,
+a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md`. Quedan el **46, el 45 y el 44**, que es lo que
+**TC-753 (D3)** exige. **Ninguna regla se movió**: lo que salió es la sección de tanda.
+
+
 **El lote 45 (2026-12-17) — el vínculo línea ↔ fila, «Borrar» que borra todo, y las exportaciones
 con lista blanca.** Dos partes: cerrar **L44-b** y rehacer las exportaciones. La PARTE 3 —el
 semáforo— no se tocó, por orden expresa. Sello **`v20261217-2350`**, md5 **`ea93c3e3`**, **209.722**
@@ -4474,161 +4608,6 @@ en su orden, a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado: **89** l
 bytes, md5 `92c1399d`—. Quedan el **44, el 43 y la PARTE B**, que es lo que **TC-753 (D3)** exige.
 **Ninguna regla se movió**: lo que salió es la sección de tanda.
 
-**El lote 43 (2026-12-15) — el visor CHICO de un cineloop, la etiqueta del abanico en el disco,
-el guardia de versión que vuelve a preguntar, y el aviso de cambio de día.** Los tres puntos que el
-médico reportó probando en el hospital. Sello **`v20261215-1920`**, md5 **`5b872dce`**, **208.397**
-líneas. Línea base **`7f78bbd`**, la Parte B del lote 42. **Sin push: lo corre Maicol.**
-
-⚠️ **(A) LA CAUSA REAL NO ERA EL CAMINO DE IMPORTACIÓN, Y SE MIDIÓ ANTES DE ARREGLAR NADA, que es
-lo que el pedido mandaba.** El médico sospechaba que mi prueba del lote 42 llamaba a la función
-directo y que el camino real salteaba un tramo. **Lo midió bien como sospecha y resultó que no**:
-· `curl` del sitio publicado da **14.961.097 bytes**, md5 **`722d7336`** y sello
-**`v20261215-1304`**, idéntico a `7f78bbd`, o sea que **el lote 42 está publicado**;
-· el camino real en Chrome **contra el sitio**, con `setInputFiles` sobre el `<input>` de verdad y
-sin tocar una función interna, rearma el abanico en **651×552** con su etiqueta, `regiones:0`;
-· y el síntoma se reproduce **palabra por palabra** contra **`ad73473`** —el lote 41—: «Vista sin
-forma de abanico», `geAba:null`, lienzo **548×123** y **542×192** en los dos archivos.
-**La pestaña del médico estaba corriendo el lote 41**: su pie decía `v20261214-2257`, que es el
-sello de ese árbol. No hay service worker ni appcache en esta app (**cero** apariciones) y GitHub
-Pages sirve con `max-age=600` y ETag, así que una pestaña abierta de antes se queda con el HTML
-viejo hasta que alguien recarga. **Los dos archivos cierran, QCECEDIG incluido**: `FlatSurface`,
-70°, rango `[0,8 ; 150,8]`, vértice −7,146 → abanico **651×547**, 70 cuadros. No necesita excusa.
-
-⚠️ **PERO BUSCANDO ESO APARECIÓ UN DEFECTO DE VERDAD, EN EL CAMINO DE APERTURA —el que el médico
-sospechaba—, Y ÉSE SÍ PASA EN EL ÁRBOL DE HOY.** `_cineRegistro` **no guardaba la geometría**, así
-que un abanico **guardado con el estudio y reabierto** desde «Archivos del estudio» volvía **sin
-una sola advertencia**: medido antes, la etiqueta traía sólo el nombre y los tres renglones del
-texto del visor daban `false` —«reconstruida», «calibrar» y «recomprime»—; después, los tres `true`
-con la etiqueta completa. Hoy viajan **dos claves**: `geVista` y `geAba` con **cuatro números**
-—`ns`, `nl`, `gradosSector`, `profMM`—, y **no el plan del remapeo entero**, que pesa y que ya no
-hace falta porque los cuadros guardados están rearmados. `_cineDesdeRegistro` las repone **sólo si
-están**, que es lo que deja a un registro viejo **sin** etiqueta en vez de inventarle una.
-
-**Y EL GUARDIA DE VERSIÓN VUELVE A PREGUNTAR, que es la causa raíz arreglable de todo (A).** Hasta
-este lote `ecoChequearVersion()` se disparaba **una sola vez**, en el `DOMContentLoaded`.
-`ecoVersionRechequear()` es el dueño único del reintento, con tres guardas en orden: no pide con el
-aviso **ya puesto**, no pide antes de los **10 min** de `ECO_VER_VENTANA_MS`, y recién entonces
-chequea. Dos disparadores: `visibilitychange` —sólo al volver al frente— y un `setInterval` de
-**30 min**. ⚠️ **La DECISIÓN de si una versión es más nueva no se tocó**: sigue siendo
-`ecoVersionMasNueva` con su mismo criterio, y lo fija el bloque (D) de TC-1216 contra
-`ECO_BUILD_MS`. Lo que cambia es **cuántas veces se pregunta**.
-
-**(B) EL NIVEL CHICO SE DERIVA Y NO SE GUARDA.** `_vModoSync` lo decide en una línea
-—`const chico = !midiendo && _cineChicoPide()`— y de ahí salen las dos mitades del pedido sin un
-segundo booleano: «el grande sale recién al tocar Medir» es `midiendo ⇒ no hay chico`, y «al salir
-vuelve al chico» es `!midiendo ⇒ chico otra vez`. «En el mismo lugar de la lista» es **por
-construcción**: medir no toca `_cineNav`. Medido antes y después, en una ventana de 1400×950: el
-loop de la galería abría con modal **1372×893** y lienzo **937×703** —contra los 492×531 y 460×345
-de una fija—, y hoy abre **520×587** con lienzo **486×365**, triángulos de 32×32, Medir llevándolo a
-**1372×893** con la columna de vuelta, y salir devolviéndolo al chico con `_cineNav.i` **inalterado**.
-⚠️ **`_cineChicoPide()` pregunta por el TIPO y no por `sinEstudio`**: el «📏 Medir» de una imagen sin
-estudio (lote 41) abre con `{tipo:'guardados', sinEstudio:true}` y **ese gesto tiene que abrir
-GRANDE** — lo fija el control negativo (D) de TC-1217. El alcance queda declarado en **L43-c**.
-⚠️ **Y DE LAS TRES REGLAS DE LA HOJA, DOS LAS DECIDIÓ LA MEDICIÓN Y NO EL GUSTO**: el `!important`
-del ancho es obligatorio porque el tope de `#cine-modal` vive en un estilo **EN LÍNEA**; y **manda
-el ancho y no el alto**, porque la primera versión copiaba el alto de la fija (`min(40vh,345px)`) y
-daba **250 px** de imagen en una ventana baja contra los 460 de la fija. La tercera esconde
-**`[id$="cine-col"]`** y no su ranura: `cine-der-slot` vive **dentro** de la columna, y `cine-col`
-es un **id prefijado por vista**, así que `.cine-col` no empareja con nada.
-
-⚠️ **Y ESTE LOTE RETIRÓ UNA LÍNEA QUE ÉL MISMO ESCRIBIÓ.** Puse un `_vReencajar()` al cambiar de
-nivel y **no hubo forma de matar la mutación que lo quitaba**: está medido que no hacía nada —el
-envoltorio se encaja con **fórmulas** (`calc(var(--cine-imgh) * proporción)`), así que se resuelve
-solo al cambiar la clase; y lo único que esa función escribe en **píxeles** es la capa de marcas,
-que en la única transición que existe hoy la repinta `medToggle`/`_medEstado`, que es lo que mueve
-`midiendo` en primer lugar—. Quedó la **lápida** y la condición **(C3c)** de TC-1217, que mide la
-capa. **Una línea que ninguna prueba puede hacer fallar y que probadamente no cambia nada es peso
-muerto**; si alguien agrega un camino que cambie el chico sin tocar la medición, **ése** tiene que
-reencajar: ahí no hay red.
-
-⚠️ **(C) NO SE REPRODUJO, y el pedido pedía justamente reproducir primero.** «Se traba en la última
-imagen de un día» no pasó en cuatro escenarios ni en ninguno de los dos árboles: la caminata
-completa da `00d115:0, 00d115:1, 00d114:0, 00d114:1, B:a:0, B:a:1, B:b:0, B:b:1, 00d011:0,
-00d011:1` y se apaga sola en el último, o sea que **ya cruza** de estudio, de envío «Sin estudio» y
-de mes —los grupos de la galería son por **MES** (`igMesLbl`), no por día—. TC-1218 **(D1)** pasa
-**también contra la base**, que es la prueba de que el síntoma no existía ahí. **Lo que sí faltaba
-es que el cambio de día se VEA**: `#ig-imgv-dia`, con `_igVisorDiaSync` de dueño único, avisando
-**sólo** si hay una fecha anterior y es distinta, desde las **dos** puertas —`igImgVisorAbrir` con
-`inf.fecha_estudio`, y la de la bandeja leyendo `recibida || ts`—, y **soltándose al cerrar**.
-Medido: aparece en los tres saltos de día y en **ninguno** de los pasos dentro del mismo día.
-⚠️ **RIESGO DECLARADO, que el propio pedido anticipaba: la galería YA mezcla pacientes.** Agrupa por
-mes y la navegación con triángulos —la de **antes** de este lote— ya cruza de un estudio al
-siguiente, o sea de un paciente a otro. **Este lote no lo introdujo y no lo cambió**: lo único que
-agrega es que el salto de día se vea. Queda en **L43-e** y lo decide el médico.
-
-**LA COBERTURA: cinco casos nuevos, TC-1214 a TC-1218.** **Cuatro caen contra `7f78bbd`** por
-condición medida y **ninguno por su guarda**: `geVista=undefined`, `(A0) rechequeo=undefined`,
-`(B1) clases=cine-min ancho=728` con `(B2) imagen=413 fija=460 col=true`, y `(B0) hay=false`.
-⚠️ **TC-1214 NO cae contra la base, y ESO ES EL HALLAZGO**: ahí el camino real ya rearmaba el
-abanico. Cae contra **`ad73473`** —«Vista sin forma de abanico», lienzo **537×192**—, que es el
-árbol que el médico tenía. Dejarlo cayendo contra `7f78bbd` habría sido escribir una condición
-falsa.
-
-**EL BARRIDO: 20/20 MUERTAS**, con las veinte anclas verificadas **únicas antes** de correr una
-sola, en un worktree aparte y **nunca** sobre el árbol vivo, cuyo md5 quedó idéntico antes y
-después. **Cinco de las veinte no revierten nada: aplican el arreglo DE MÁS** —abrir chico
-siempre, dejar el chico puesto mientras se mide, inventarle un plan a un registro viejo, avisar el
-cambio de día siempre y dejar la fecha pegada al cerrar—, porque un control negativo que ninguna
-mutación puede romper no prueba nada.
-⚠️ **Y TRES SOBREVIVIERON EN LA PRIMERA PASADA. Dos eran HUECOS REALES y la tercera era una línea
-de más.** · La del tope de alto del chico pegándose al maximizado: **(C5)** medía sólo el **ancho**
-del modal, así que un visor grande con la imagen gobernada por el tope del chico pasaba. Hoy
-**(C5b)** compara **qué variable gobierna**. ⚠️ Y mi primera versión de esa condición afirmaba que
-maximizar hace **crecer** la imagen, y medido es al revés en el banco de pruebas —el tope del chico
-son 70vh = **328 px** y el del maximizado 66vh = **309**, porque la media de 1100 px **ni siquiera
-aplica** ahí—: una condición que sale roja sobre un visor perfecto. · La de la fecha pegada al
-cerrar: **(F1)** reabría una imagen del **mismo** día en que había quedado, así que la fecha pegada
-y la nueva coincidían y la condición pasaba con el arreglo puesto **y** sin él; hoy reabre una de
-**otro** día. · Y la tercera es el `_vReencajar()` de arriba, que se retiró.
-
-**LA SUITE: 1193/1220**, medida sobre el árbol **ya sellado**, con el md5 de `index.html`
-**idéntico** antes y después y verificado **lote por lote** por el corredor, que publicó «lotes con
-el md5 cambiado: ninguno» en los dos rangos.
-⚠️ **LOS 27 ROJOS, Y 17 NO PRUEBAN NADA.** · **Diecisiete del pendrive** —`TC-181` a `TC-197`—:
-`/Volumes/DISK_IMG` **no está montado**, verificado al cerrar, así que su denominador está vacío y
-no son cobertura. · **Nueve conocidos**: `TC-376`, `TC-406`, `TC-574` —que cae por su propio
-denominador, three.js por CDN con SRI que no bajó: es red y no código (**L31-g**)—, `TC-706`,
-`TC-899`, `TC-900`, `TC-957`, `TC-958` y `TC-1004`. · Y **uno intermitente de lote**, `TC-1189`:
-**pasa aislado** y **su lote entero volvió a correr 20/20**, así que el total real es **1194**.
-Queda en **L43-g**.
-⚠️ **Y EL LOTE 25 SE CORTÓ en la primera pasada** —300 s sin que el log creciera, con sus veinte
-casos ya impresos y en verde—: se re-corrió entero y dio **20/20**. El corredor hizo exactamente
-lo suyo; el corte fue en el cierre del lote y no en un caso.
-
-El diff del lote 43 son **240 líneas agregadas y 6 quitadas** en `index.html`, medido con
-`git diff --numstat` contra `d2498d9` **sobre el árbol ya sellado**, de las que **68 son código de
-verdad**, 156 comentario y 16 en blanco; las 240 cierran exacto, y el filtro lleva el estado del
-comentario de bloque del ARCHIVO y no del diff suelto.
-**NUEVE DE LOS DIEZ PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria:
-`innerHTML`, `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>` y
-`<textarea>`. El décimo, `id="`, aparece **DOS** veces: `eco-build-sello`, que ya existía y
-reaparece porque el sello cambió, y **`ig-imgv-dia`**, el **único id nuevo**, verificado uno por
-uno contra los **41** barridos destructivos por sufijo y prefijo del archivo (32 `id$=` y 9
-`id^=`): no cae en ninguno.
-**Cero campos guardados nuevos** y las **457** columnas quietas **por construcción** —el diff no
-agrega un solo `<input>`, `<select>` ni `<textarea>`, y el único nodo nuevo es un `div` de texto—,
-y **medido en el navegador en los DOS árboles**: **1138** controles con id, **812** `input[id]`,
-**297** `select[id]`, **29** `textarea[id]`, **381** claves de `LAB_XLS_MAP` y **177** globos ⓘ, los
-seis **idénticos**, con `typeof ecoVersionRechequear` / `_igVisorDiaSync` / `_cineChicoPide`
-diciendo `undefined` en la base y `function` en el vivo, que es el detector de que son dos árboles.
-**Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos**, **17 bloques de JS inline parseando** y
-**celular 38 ALTA**: las cuatro, la línea base exacta.
-**Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas**, que es la orden
-de este lote: lo que mueve son **de qué tamaño abre un visor**, **qué se guarda al lado de un
-cineloop**, **cada cuánto se pregunta por una versión nueva** y **qué dice un renglón de la
-galería**. **Y no promete escala**: `d.regiones` sigue vacío en los dos caminos del abanico.
-⚠️ **Y LAS MUESTRAS DEL ECÓGRAFO SE LEYERON Y NO SE ESCRIBIERON**: ninguna se copió al repo, que es
-la orden de seguridad. **No se tocaron `docs/3d` ni `scripts/_lotes_l34.sh`.**
-⚠️ **POR CENTÉSIMA PRIMERA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó de
-las dos formas que esta casa manda: `git show 7f78bbd:index.html` da **208.163** líneas,
-**14.961.097** bytes y el md5 **`722d7336`**, los tres idénticos a lo que el renglón decía, y el
-sello del pie (`v20261215-1304`) coincidía con el que `CLAUDE.md` publicaba.
-
-⚠️ **Y ESTE LOTE HIZO LA MUDANZA DE «Estado vigente»**: salió el **lote 41**, textual y en su orden,
-a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: **219** líneas, **18.562**
-bytes, md5 `68aebd29`, y el bloque que entró al archivo es el mismo que estaba acá, comprobado
-contra el `CLAUDE.md` de `HEAD`—. Quedan el **43, la PARTE B y la PARTE A**, que es lo que
-**TC-753 (D3)** exige. **Ninguna regla se movió**: lo que salió es la sección de tanda.
 
 
 

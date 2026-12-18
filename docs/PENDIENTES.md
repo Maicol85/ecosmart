@@ -1,6 +1,83 @@
 # EcoSmart — pendientes vivos
 <!-- L1:INDICE -->
 
+## LOTE 46 (2026-12-18) — las dos limpiezas técnicas que el lote 45 dejó declaradas
+
+Línea base: `83c308d`, el cierre del **lote 45** —sello `v20261217-2350`, md5 `ea93c3e3`, 209.722
+líneas—, que es a la vez `origin/main`: **el lote 45 está pusheado**. **Sin push: lo corre Maicol.**
+El lote entero son **dos** cosas y nada más: **L45-j** (los dos cableados de «Borrar») y **L45-i**
+(el botón «Para Anahí» duplicado). Diff: **41 líneas agregadas y 14 quitadas**, de las que **5 son
+código de verdad** —las tres del sello, la guarda y la condición—.
+
+### Lo que este lote CIERRA
+
+- **L45-j · CERRADO. «Borrar» tiene UN solo dueño de cableado.** El de `_medEstado` se retiró y
+  queda el de `_vCablear`. **El censo que L45-j pedía está hecho y MEDIDO en Chrome, no deducido**:
+  · el nodo **nunca se reemplaza** —con una marca puesta en él, los **once** caminos que repintan la
+    barra (`_medEstado` suelto, cuatro cambios de herramienta, los dos grupos, maximizar,
+    desmaximizar, y salir y volver a medición) lo devuelven idéntico con la marca viva, y lo mismo
+    en la vista B—;
+  · nace en `_vPanelHTML`, **una vez por vista**, y el repintado de la barra escribe en
+    `cine-med-barra`, que es **otro nodo** —`_medFijosSync` sólo le toca el `display`—;
+  · y `_vCablear` corre **una vez por vista**: la A al construirse el overlay (157090) y la B en
+    `vistaBAbrir` (168173), que es el censo entero de los montajes.
+  Las **siete** reasignaciones que la línea retirada hacía escribían siempre lo mismo: medido,
+  **7 → 0**, con la conducta idéntica —cajón 2D 5 líneas → 0 con las filas de vuelta al valor de la
+  app, cajón Doppler 1 → 0, vista B 1 → 0, todas tocando el **botón real**—.
+  ⚠️ **Y NO SE RETIRÓ A SECAS: quedó la GUARDA que pide el punto 3 del pedido.** Sólo actúa con el
+  nodo **sin** cablear, así que no puede pisar al dueño —dos escribientes del mismo atributo ya se
+  pelearon una vez en esta barra, que es por lo que `_medFijosSync` dejó de tocar «Medir»— y cubre
+  el camino que un censo se haya pasado por alto, que es exactamente el riesgo por el que L45-j no
+  la retiró. Medido: en uso normal **no se activa ni una vez**, y con el nodo vaciado a mano lo
+  repone y el botón vuelve a borrar todo. Lo fijan **TC-1230 (B1/B3)** y **(D1/D2)**.
+
+- **L45-i · CERRADO. Queda UN solo botón «Para <nombre>» en la columna.** `igSelSidePintar` llama al
+  pintor de «Datos» en sus **dos** salidas, y en la de «modo prendido» la barra de lo elegido ya
+  pintó el suyo **sobre el mismo contenedor**: de ahí el duplicado. Se corrigió **la condición** y
+  **no se retiró la llamada**, y la diferencia está medida en los tres estados: **1 / 1 / 2 → 1 / 1
+  / 1**. Retirarla a secas deja la columna **sin botón** en los otros dos estados —modo apagado, y
+  modo prendido sin nada elegido—, donde hoy hay uno y es el único.
+  ⚠️ **Y EL QUE QUEDA EN EL TERCER ESTADO ES EL DE LA BARRA, que es el que cumple la razón por la
+  que el botón existe** (MEDIR-2 8b: va pegado a «Exportar», que es el gesto con el que se
+  confunde). «Exportar» vive ahí y **sólo** ahí desde que el lote 45 retiró el de esta sección
+  —medido: con el modo apagado no hay **ningún** «Exportar» en pantalla, L45-c—, así que el de
+  «Datos» ya no tiene al lado el gesto con el que se confunde y el de la barra sí. Es también lo
+  que **TC-886 (b_colJunto)** mide: la adyacencia entre los dos. Lo fija **TC-1231 (A1/A2)**, con
+  sus dos controles negativos **(B1)** y **(B2)**.
+
+### Lo que el barrido de mutaciones encontró, y es de MIS CASOS y no del código
+
+- **L46-a · El espía sobre `onclick` SOMBREA la propiedad pero NO desregistra el manejador.**
+  Definir una propiedad propia `onclick` sobre un elemento con `Object.defineProperty` tapa el
+  accessor del prototipo, pero **el manejador que ya estaba registrado sigue vivo**: el clic ejecuta
+  **ése** y lo que se asigne después queda en la variable del espía sin llegar nunca al evento. Con
+  el espía puesto, los bloques (C) y (D) de TC-1230 medían el manejador **viejo**, y por eso la
+  mutación que cableaba la guarda a `medBorrarUna` **sobrevivía**: su cableado no se ejecutaba
+  jamás. **Lo encontró el barrido y no la lectura.** Hoy el espía se desarma antes de medir
+  conducta. **Vale para cualquier caso futuro que quiera contar cableados.**
+
+- **L46-b · El efecto del dueño y el de la guarda son INDISTINGUIBLES desde afuera, y es por
+  diseño.** La mutación que le quita el cableado a `_vCablear` sobrevivía porque la guarda lo repone
+  en el primer repintado: un árbol sin la línea del dueño se ve **idéntico** a uno sano. Eso no es
+  un defecto de la guarda —es lo que la hace una red y no un segundo escribiente—, pero significa
+  que **lo único que distingue quién lo ató es quién tiene la línea**. Por eso **TC-1230 (A2)** la
+  mide sobre la **fuente** de `_vCablear`, que es el mismo criterio con el que **L45-g** mide el
+  pintor del modal. Con eso el barrido cerró **11/11**.
+
+### Lo que este lote NO tocó, y sigue abierto
+
+- **L45-a (VTI), L45-b (los 20 px), L45-d (la fecha del estudio en «sin datos») y L45-l (el símbolo
+  del rojo) siguen abiertas**: son decisiones del médico y el pedido las deja expresamente fuera de
+  alcance. Tampoco se tocó nada de Anahí —más allá de **cuántas veces se pinta su botón**—, de
+  CeiboLink, del transcriptor ni del formato del paquete.
+- **L45-k sigue abierta** y se volvió a pagar en este lote: `_guardia_backticks.py` ignora la ruta
+  que se le pasa. Se corrió **sin argumento**, que es la regla que esa entrada fija, y cazó dos
+  acentos graves que yo mismo había metido en un comentario de TC-1230.
+- **L45-h sigue como estaba**: `anahiBotonMenuSync` sale siempre por su guarda. Este lote **no la
+  retiró** —no la toca— y `_anahiBoton` sigue siendo el lector vivo de `ANAHI_NOMBRE`, sólo que
+  ahora lo llama **un** lugar en vez de dos en el estado del duplicado.
+
+
 ## LOTE 45 (2026-12-17) — el vínculo línea ↔ fila, «Borrar» que borra todo, y las exportaciones con lista blanca
 
 Línea base: `661be2e`, el cierre del **lote 44**. Sello `v20261217-2309`.
@@ -91,7 +168,7 @@ Línea base: `661be2e`, el cierre del **lote 44**. Sello `v20261217-2309`.
   `detectar_huerfanos.py` no la marca —no es un campo—. **TC-886 (e)** quedó adaptado y mide lo que
   hay: las superficies que quedan leen sus dueños, sin un segundo texto escrito a mano.
 
-- **L45-i · El botón «Para Anahí» se pinta DOS veces en la misma columna, y es PREEXISTENTE.**
+- **[CERRADO L46] L45-i · El botón «Para Anahí» se pinta DOS veces en la misma columna, y es PREEXISTENTE.**
   Medido en los **dos** árboles: con «Elegir imágenes» prendido y algo elegido, `_anahiBoton` se
   llama una vez en la barra de lo elegido y otra en la sección «Datos», así que el botón aparece
   duplicado. Las dos llamadas son de antes de este lote —MEDIR-2 y el lote 41— y **este lote no las
@@ -100,7 +177,7 @@ Línea base: `661be2e`, el cierre del **lote 44**. Sello `v20261217-2309`.
   llevan el candado, los dos leen el dueño y los dos avisan al tocarlos. **Decide el médico** si
   quiere que quede uno solo, y cuál.
 
-- **L45-j · El botón «Borrar» tiene DOS cableados, y el primero quedó redundante.** El de
+- **[CERRADO L46] L45-j · El botón «Borrar» tiene DOS cableados, y el primero quedó redundante.** El de
   `_vBarraCablear` se cablea una sola vez con los fijos de la ZONA 4; el de `_medFijosCablear` corre
   en **cada** repintado de la barra y lo **pisa**. La primera implementación del punto 3 cambió
   **sólo el primero**, así que el botón seguía borrando de a una mientras `medBorrarTodo()` daba

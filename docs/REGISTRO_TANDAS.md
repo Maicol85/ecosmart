@@ -1,3 +1,79 @@
+## Lote 46 — las dos limpiezas técnicas que el lote 45 dejó declaradas (2026-12-18)
+
+**Sello** `v20261218-0809` · **md5** `8d1ffc49` · **209.749** líneas · línea base `83c308d`
+(sello `v20261217-2350`, md5 `ea93c3e3`, 209.722 líneas), el cierre del **lote 45**, que es a la vez
+`origin/main`: **el lote 45 está pusheado**. **Sin push: lo corre Maicol.**
+
+El lote entero son **dos** cosas y nada más: **L45-j** y **L45-i**. Sin cambios de conducta visible
+fuera de lo que esas dos entradas piden, sin campos guardados nuevos y sin cortes clínicos.
+
+**(1) · «BORRAR» QUEDA CON UN SOLO DUEÑO DE CABLEADO (L45-j).** El de `_medEstado` se retiró y queda
+el de `_vCablear`. **El censo que L45-j pedía está hecho y MEDIDO en Chrome, no deducido**
+(`scripts/_probe_l46.mjs`): el nodo **nunca se reemplaza** —con una marca puesta en él, los **once**
+caminos que repintan la barra lo devuelven idéntico con la marca viva, y lo mismo en la vista B—;
+nace en `_vPanelHTML` una vez por vista y el repintado escribe en `cine-med-barra`, que es **otro**
+nodo —`_medFijosSync` sólo le toca el `display`—; y `_vCablear` corre **una vez por vista**, la A al
+construirse el overlay y la B en `vistaBAbrir`, que es el censo entero de los montajes. Las **siete**
+reasignaciones que la línea retirada hacía escribían siempre lo mismo: **7 → 0**, con la conducta
+idéntica —cajón 2D 5 líneas → 0 con las filas de vuelta al valor de la app, cajón Doppler 1 → 0,
+vista B 1 → 0, las tres tocando el **botón real**—.
+⚠️ **NO SE RETIRÓ A SECAS: QUEDÓ LA GUARDA QUE PIDE EL PUNTO 3.** Sólo actúa con el nodo **sin**
+cablear, así que no puede pisar al dueño —dos escribientes del mismo atributo ya se pelearon una vez
+en esta barra, que es por lo que `_medFijosSync` dejó de tocar «Medir»— y cubre el camino que un
+censo se haya pasado por alto, que es el riesgo por el que L45-j no la retiró. Medido: en uso normal
+**no se activa ni una vez**, y con el nodo vaciado a mano lo repone y el botón vuelve a borrar todo.
+⚠️ **Y ESTE RENGLÓN CORRIGE LO QUE L45-j DECÍA: `_medFijosCablear` NO EXISTE.** Esa entrada nombraba
+así al segundo cableado; el censo lo encontró dentro de **`_medEstado`**, y al primero dentro de
+**`_vCablear`** y no de un `_vBarraCablear`, que tampoco existe. Los dos nombres eran de memoria.
+
+**(2) · UN SOLO BOTÓN «Para <nombre>» EN LA COLUMNA (L45-i).** `igSelSidePintar` llama al pintor de
+«Datos» en sus **dos** salidas, y en la de «modo prendido» la barra de lo elegido ya pintó el suyo
+**sobre el mismo contenedor**. Se corrigió **la condición** y **no se retiró la llamada**, y la
+diferencia está medida en los tres estados: **1 / 1 / 2 → 1 / 1 / 1**. Retirarla a secas deja la
+columna **sin botón** en los otros dos estados —modo apagado, y modo prendido sin nada elegido—,
+donde hoy hay uno y es el único.
+⚠️ **Y EL QUE QUEDA ES EL DE LA BARRA, que es el que cumple la razón por la que el botón existe**
+(MEDIR-2 8b: pegado a «Exportar», el gesto con el que se confunde). «Exportar» vive ahí y **sólo**
+ahí desde que el lote 45 retiró el de esta sección —medido: con el modo apagado no hay **ningún**
+«Exportar» en pantalla, L45-c—, así que el de «Datos» ya no tiene al lado el gesto con el que se
+confunde y el de la barra sí. Es también lo que **TC-886 (b_colJunto)** mide.
+
+**(3) · LA COBERTURA: TC-1230 y TC-1231, y los dos caen contra la base por CONDUCTA MEDIDA.**
+TC-1230 por **(B1)** «reasignaciones=7» y **(B3)** «reasignaciones=4»; TC-1231 por **(A1)** «n=2».
+Ninguno cae por su guarda: las dos piden sólo piezas preexistentes. TC-1230 **toca el botón real**,
+que es la lección que el lote 45 pagó. TC-1231 lleva **dos controles negativos** —(B1) con el modo
+apagado y (B2) sin nada elegido— que son lo que separa «corregí la condición» de «retiré la
+llamada»: contra un árbol que hubiera sacado la llamada a secas, los dos darían **cero**.
+
+**(4) · EL BARRIDO: 11 mutaciones, 11 MUERTAS**, en un worktree y **nunca** sobre el árbol vivo,
+cuyo md5 quedó idéntico antes y después. **Cuatro de las once no revierten nada: aplican el arreglo
+DE MÁS** —la guarda pisando siempre, el pintor que no pinta nunca, retirar el de la **barra** en vez
+del de «Datos», y el botón con `disabled`—, porque un control negativo que ninguna mutación puede
+romper no prueba nada.
+⚠️ **DOS SOBREVIVIERON EN LA PRIMERA PASADA Y LAS DOS ERAN HUECOS DE MIS PROPIAS CONDICIONES, no
+del código.** · La que cableaba la guarda a `medBorrarUna` pasaba por una **trampa de
+instrumentación**: el espía definía una propiedad propia `onclick` sobre el nodo, que **sombrea** el
+accessor del prototipo pero **no desregistra el manejador ya puesto**, así que el clic seguía
+ejecutando el del dueño y lo que la guarda asignaba no llegaba nunca al evento —los bloques (C) y
+(D) medían el manejador **viejo**—; hoy el espía se desarma antes de medir conducta (**L46-a**).
+· La que le quita el cableado al **dueño** pasaba porque la guarda lo repone en el primer repintado:
+un árbol sin esa línea se ve **idéntico** a uno sano desde afuera, que es justamente lo que hace de
+la guarda una red y no un segundo escribiente, así que **lo único que distingue quién lo ató es
+quién tiene la línea** y **(A2)** la mide sobre la **fuente** de `_vCablear` (**L46-b**).
+
+**EL DIFF: 41 líneas agregadas y 14 quitadas**, medido con `git diff --numstat` contra `83c308d`
+**sobre el árbol ya sellado**, de las que **5 son código de verdad** —las tres del sello, la guarda
+y la condición—, 36 comentario y 0 en blanco; las 41 cierran exacto, y el filtro lleva el estado del
+comentario de bloque del ARCHIVO y no del diff suelto.
+**NUEVE DE LOS DIEZ PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria:
+`innerHTML`, `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>` y
+`<textarea>`. El décimo, `id="`, aparece **UNA** vez y es `eco-build-sello`, que **ya existía** y
+reaparece porque el sello cambió. Así que **CERO ids nuevos**, **cero campos guardados nuevos** y
+las **457** columnas quietas **por construcción**, con lo que **ninguno de los barridos destructivos
+por sufijo o prefijo de id del archivo aplica**.
+**Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas**: lo que este
+lote mueve es **cuántas veces se cablea un botón** y **cuántas veces se pinta otro**.
+
 ## Lote 45 — el vínculo línea ↔ fila, «Borrar» que borra todo, y las exportaciones con lista blanca (2026-12-17)
 
 **Sello** `v20261217-2350` · **md5** `ea93c3e3` · **209.722** líneas · línea base `661be2e`
