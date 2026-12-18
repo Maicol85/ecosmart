@@ -188331,6 +188331,438 @@ caso('TC-1224', 'Lote 44 (PARTE 5): el semaforo de la escala -- verde con distan
   })();
 `);
 
+/* ====== LOTE 45 -- EL VINCULO LINEA <-> FILA Y LAS DOS EXPORTACIONES ====================== */
+
+caso('TC-1225', 'Lote 45 (PARTE 1, puntos 1, 2, 5 y 6): con cinco mediciones sobre una imagen, la X de la segunda fila saca SU numero y SU linea y no toca las otras cuatro; re-medir deja UNA linea por fila; y una medicion vieja sin vinculo degrada seguro', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tsO = window.toast;
+    try {
+      /* /!\\ LA GUARDA NO PIDE LAS PIEZAS NUEVAS, Y ES A PROPOSITO. Un caso que sale temprano
+         porque el vinculador no existe cae contra CUALQUIER arbol anterior sin medir una sola
+         conducta -- es lo que el lote 44 pago con TC-1219 y TC-1223. Lo unico que se exige es el
+         borde de captura, que existe desde MEDIR-5; todo lo demas se MIDE. */
+      if (typeof _d2Capturar !== 'function' || typeof _d2Filas !== 'function') {
+        return { extra: [['DENOMINADOR: el borde de captura del cajon 2D existe', false,
+          'cap=' + (typeof _d2Capturar) + ' filas=' + (typeof _d2Filas)]] };
+      }
+      window.toast = () => {};
+      __t.limpiar();
+      const CAMPOS = ['vi.sivd','vi.ddvi','vi.ppd','vi.sivs','vi.dsvi'];
+      const MM = { 'vi.sivd':10, 'vi.ddvi':48, 'vi.ppd':9, 'vi.sivs':14, 'vi.dsvi':32 };
+      const jpg = new Uint8Array([255,216,255,217]);
+      _cineAbrir([{ nombre:'A', cuadros:3, d:{ frags:[jpg,jpg,jpg], cols:600, filas:500, msCuadro:40,
+        regiones:[{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1,
+                    rx0:0, ry0:0, rvx:0, rvy:0 }] } }]);
+      await esp(600);
+      if (!_vistaA.medOn) document.getElementById('cine-medir').click();
+      await esp(400);
+      const ponerD2 = m => { try { if (_d2Estado().modo !== m) d2Modo(m); } catch (e) {} };
+      medHerramienta('dist'); ponerD2('vi');
+      await esp(250);
+      const lineas = () => (_medLineas||[]).filter(l => !l.calibracion);
+      const campoDe = c => lineas().filter(l => l.campo === c).length;
+      const quitar = c => (typeof _medQuitarLineasDe === 'function') ? _medQuitarLineasDe(c) : 0;
+      const filaDe = c => { const F = _d2Filas('vi'); const f = (F||[]).filter(x => x && x[3] === c)[0];
+                            return f ? f[1] : undefined; };
+      const medirEn = (c, mm) => { _d2Estado().destino = c;
+        _medLineas.push(_medSello({ ax:100, ay:100, bx:300, by:100, mm: mm }));
+        return _d2Capturar(mm); };
+      for (const c of CAMPOS) { medirEn(c, MM[c]); await esp(50); }
+      await esp(200);
+      ex.push(['(A1) DENOMINADOR: cinco lineas y cinco filas con valor',
+        lineas().length === 5 && CAMPOS.every(c => filaDe(c) != null),
+        'lineas=' + lineas().length + ' filas=' + CAMPOS.map(filaDe).join('/')]);
+      ex.push(['(A2) PUNTO 1: cada linea quedo atada a SU campo, una y solo una',
+        CAMPOS.every(c => campoDe(c) === 1),
+        'atadas=' + CAMPOS.map(c => c + ':' + campoDe(c)).join(' ')]);
+      d2Borrar('vi.ddvi'); await esp(250);
+      ex.push(['(B1) PUNTO 2: se fue SU linea y quedaron las otras cuatro',
+        lineas().length === 4 && campoDe('vi.ddvi') === 0,
+        'lineas=' + lineas().length + ' ddvi=' + campoDe('vi.ddvi')]);
+      ex.push(['(B2) PUNTO 2: las otras cuatro filas no se tocaron',
+        ['vi.sivd','vi.ppd','vi.sivs','vi.dsvi'].every(c => filaDe(c) != null && campoDe(c) === 1),
+        'filas=' + ['vi.sivd','vi.ppd','vi.sivs','vi.dsvi'].map(c => c + ':' + filaDe(c) + '/' + campoDe(c)).join(' ')]);
+      ex.push(['(B3) PUNTO 2: y el campo del informe NO se toco',
+        _medAppNum('vi.ddvi') == null, 'app=' + String(_medAppNum('vi.ddvi'))]);
+      medBorrar(); await esp(150); try { _d2Limpiar(); } catch (e) {}
+      await esp(150);
+      medirEn('vi.ddvi', 48); await esp(120);
+      medirEn('vi.ddvi', 55); await esp(150);
+      ex.push(['(C1) PUNTO 5: re-medir un campo ya medido deja UNA linea, no dos',
+        lineas().length === 1 && campoDe('vi.ddvi') === 1 && lineas()[0].mm === 55,
+        'n=' + lineas().length + ' mm=' + (lineas()[0] ? lineas()[0].mm : '-')]);
+      medBorrar(); await esp(150); try { _d2Limpiar(); } catch (e) {}
+      await esp(150);
+      _d2Poner('vi.ddvi', 48); try { _d2MarcarOrigen('vi.ddvi'); } catch (e) {}
+      _medLineas.push({ ax:100, ay:100, bx:300, by:100, mm:48 });
+      try { _d2Render(); } catch (e) {}
+      await esp(200);
+      const antes = lineas().length;
+      d2Borrar('vi.ddvi'); await esp(220);
+      ex.push(['(D1) PUNTO 6: una medicion vieja sin vinculo no se migra y la X no le toca la linea',
+        antes === 1 && lineas().length === 1 && quitar('vi.ddvi') === 0,
+        'antes=' + antes + ' despues=' + lineas().length]);
+      medBorrar(); await esp(150);
+      _medLineas.push(_medSello({ ax:1, ay:1, bx:2, by:2, mm:12 }));
+      if (typeof _medVincular === 'function') _medVincular('vi.sivd');
+      const y1 = campoDe('vi.sivd');
+      if (typeof _medVincular === 'function') _medVincular('vi.ddvi');
+      ex.push(['(E1) CONTROL NEGATIVO: vincular sin una medicion nueva no le roba la linea a la anterior',
+        y1 === 1 && campoDe('vi.sivd') === 1 && campoDe('vi.ddvi') === 0,
+        'sivd=' + campoDe('vi.sivd') + ' ddvi=' + campoDe('vi.ddvi')]);
+    } finally {
+      window.toast = tsO;
+      try { medBorrar(); } catch (e) {}
+      try { _d2Limpiar(); } catch (e) {}
+      try { cineCerrar(); } catch (e) {}
+      await esp(200);
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1226', 'Lote 45 (PARTE 1, puntos 3 y 4): «Borrar» saca TODAS las lineas de un clic y devuelve cada fila al valor de la app -- su title lo dice -- y el renglon «en la app: X» es un boton con teclado que trae el valor de vuelta sin tocar el campo del informe', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const tsO = window.toast; const dichos = [];
+    try {
+      /* /!\\ MISMO CRITERIO QUE TC-1225: la guarda pide lo que existe desde antes y el resto se
+         MIDE, para que el caso caiga por conducta y no por una pieza que falta. */
+      if (typeof _d2Capturar !== 'function' || typeof medBorrar !== 'function') {
+        return { extra: [['DENOMINADOR: el borde de captura y el borrado de la vista existen', false,
+          'cap=' + (typeof _d2Capturar) + ' borrar=' + (typeof medBorrar)]] };
+      }
+      const borrarTodo = () => (typeof medBorrarTodo === 'function') ? medBorrarTodo()
+                             : (typeof medBorrarUna === 'function' ? medBorrarUna() : false);
+      window.toast = m => { dichos.push(String(m||'')); };
+      __t.limpiar();
+      const poneApp = (id, v) => { const el = document.getElementById(id);
+        if (el) { el.value = String(v); el.dispatchEvent(new Event('input', { bubbles:true })); } };
+      poneApp('ddfvi', 50); poneApp('dsfvi', 30);
+      await esp(250);
+      const jpg = new Uint8Array([255,216,255,217]);
+      _cineAbrir([{ nombre:'A', cuadros:3, d:{ frags:[jpg,jpg,jpg], cols:600, filas:500, msCuadro:40,
+        regiones:[{ ux:3, uy:3, dx:0.05, dy:0.05, x0:0, y0:0, x1:600, y1:500, tipo:1,
+                    rx0:0, ry0:0, rvx:0, rvy:0 }] } }]);
+      await esp(600);
+      if (!_vistaA.medOn) document.getElementById('cine-medir').click();
+      await esp(400);
+      const ponerD2 = m => { try { if (_d2Estado().modo !== m) d2Modo(m); } catch (e) {} };
+      medHerramienta('dist'); ponerD2('vi');
+      await esp(250);
+      const lineas = () => (_medLineas||[]).filter(l => !l.calibracion);
+      const filaDe = c => { const F = _d2Filas('vi'); const f = (F||[]).filter(x => x && x[3] === c)[0];
+                            return f ? f[1] : undefined; };
+      const medirEn = (c, mm) => { _d2Estado().destino = c;
+        _medLineas.push(_medSello({ ax:100, ay:100, bx:300, by:100, mm: mm }));
+        return _d2Capturar(mm); };
+      const bb = _medEl('cine-med-borrar');
+      const ti = bb ? String(bb.getAttribute('title')||'') : '';
+      ex.push(['(A1) PUNTO 3: el title ya no promete «una por clic» y dice que devuelve las filas',
+        ti.indexOf('UNA medici') < 0 && /todas las l\\u00edneas/i.test(ti) && /valor de la app/i.test(ti),
+        'title=' + JSON.stringify(ti).slice(0, 130)]);
+      const CAMPOS = ['vi.sivd','vi.ddvi','vi.ppd','vi.sivs','vi.dsvi'];
+      const MM = { 'vi.sivd':10, 'vi.ddvi':48, 'vi.ppd':9, 'vi.sivs':14, 'vi.dsvi':32 };
+      for (const c of CAMPOS) { medirEn(c, MM[c]); await esp(50); }
+      await esp(200);
+      ex.push(['(B0) DENOMINADOR: cinco lineas puestas', lineas().length === 5, 'n=' + lineas().length]);
+      const r1 = borrarTodo(); await esp(350);
+      ex.push(['(B1) PUNTO 3: UN clic se lleva las cinco lineas',
+        r1 === true && lineas().length === 0, 'devolvio=' + r1 + ' n=' + lineas().length]);
+      ex.push(['(B2) PUNTO 3: las dos filas con valor en la app vuelven a ese valor, en origen «app»',
+        filaDe('vi.ddvi') === '50.0' && filaDe('vi.dsvi') === '30.0' &&
+        _d2Origen('vi.ddvi') === 'app' && _d2Origen('vi.dsvi') === 'app',
+        'ddvi=' + filaDe('vi.ddvi') + '/' + _d2Origen('vi.ddvi') +
+        ' dsvi=' + filaDe('vi.dsvi') + '/' + _d2Origen('vi.dsvi')]);
+      ex.push(['(B3) PUNTO 3: las tres sin valor en la app quedan vacias',
+        ['vi.sivd','vi.ppd','vi.sivs'].every(c => filaDe(c) == null),
+        'filas=' + ['vi.sivd','vi.ppd','vi.sivs'].map(filaDe).join('/')]);
+      ex.push(['(B4) PUNTO 3: y los campos del informe NO se tocaron',
+        _medAppNum('vi.ddvi') === 50 && _medAppNum('vi.dsvi') === 30,
+        'app=' + _medAppNum('vi.ddvi') + '/' + _medAppNum('vi.dsvi')]);
+      ex.push(['(B5) CONTROL NEGATIVO: un segundo clic sobre la imagen limpia no hace nada',
+        borrarTodo() === false, 'segundo=' + String(borrarTodo())]);
+      try { _d2Limpiar(); } catch (e) {}
+      await esp(150);
+      try { _medCebarDesdeApp(); } catch (e) {}
+      await esp(200);
+      d2Borrar('vi.ddvi'); await esp(280);
+      const cj = document.getElementById('d2-cajon');
+      const bt = cj ? cj.querySelector('[data-med-appfila="vi.ddvi"]') : null;
+      ex.push(['(C1) PUNTO 4: el renglon es un BOTON alcanzable con el teclado, no un div',
+        !!bt && bt.tagName === 'BUTTON' && bt.tabIndex === 0 &&
+        /^en la app:/.test((bt.textContent||'').trim()),
+        'tag=' + (bt ? bt.tagName : 'no esta') + ' tab=' + (bt ? bt.tabIndex : '-') +
+        ' txt=' + (bt ? JSON.stringify((bt.textContent||'').trim()) : '-')]);
+      if (bt) {
+        const rb = bt.getBoundingClientRect();
+        const tr = bt.closest('tr');
+        const vb = tr ? tr.querySelector('[data-d2-corr]') : null;
+        const rv = vb ? vb.getBoundingClientRect() : null;
+        ex.push(['(C2) PUNTO 4: y su area NO se solapa con la del boton del valor, que esta pegado arriba',
+          !!rv && (rb.bottom <= rv.top + 0.5 || rb.top >= rv.bottom - 0.5),
+          'nota=' + rb.top.toFixed(1) + '-' + rb.bottom.toFixed(1) +
+          ' valor=' + (rv ? rv.top.toFixed(1) + '-' + rv.bottom.toFixed(1) : 'no esta')]);
+        dichos.length = 0;
+        bt.click(); await esp(320);
+        ex.push(['(C3) PUNTO 4: al tocarlo el valor vuelve a su fila, en verde y con origen «app»',
+          filaDe('vi.ddvi') === '50.0' && _d2Origen('vi.ddvi') === 'app' &&
+          (function(){ const e = _medCircEstado('vi.ddvi', filaDe('vi.ddvi')); return !!(e && e.ok); })(),
+          'fila=' + filaDe('vi.ddvi') + ' origen=' + _d2Origen('vi.ddvi')]);
+        ex.push(['(C4) PUNTO 4: y NO escribe ni borra el campo del informe',
+          _medAppNum('vi.ddvi') === 50, 'app=' + String(_medAppNum('vi.ddvi'))]);
+      }
+      ex.push(['(D1) CONTROL NEGATIVO: sin valor en la app no hay renglon tocable',
+        (typeof _medAppAFilaPosible !== 'function' || _medAppAFilaPosible('vi.sivs') === false) &&
+        !(cj && cj.querySelector('[data-med-appfila="vi.sivs"]')),
+        'posible=' + (typeof _medAppAFilaPosible === 'function' ? _medAppAFilaPosible('vi.sivs') : 'no hay')]);
+    } finally {
+      window.toast = tsO;
+      try { medBorrar(); } catch (e) {}
+      try { _d2Limpiar(); } catch (e) {}
+      try { cineCerrar(); } catch (e) {}
+      await esp(200);
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1227', 'Lote 45 (PARTE 2a): el menu de Exportar ofrece los DOS niveles como items propios -- sin el intermedio y sin «Para Anahi» -- el panel de nivel sobrevive como dueño del tope, y el cartel lleva su detalle tecnico detras de un plegable', `
+  return (async () => {
+    const ex = [];
+    const menu = document.getElementById('igio-menu-exp');
+    if (!menu) return { extra: [['DENOMINADOR: el menu de Exportar existe', false, 'no esta']] };
+    const ops = [...menu.querySelectorAll('button')].map(b => (b.textContent||'').trim());
+    const cortos = ops.map(t => t.split(String.fromCharCode(10))[0].trim());
+    ex.push(['(A1) PUNTO a: estan los DOS items, uno por nivel, nombrando lo que se llevan',
+      ops.some(t => t.indexOf('Estudios con todos los campos') >= 0) &&
+      ops.some(t => t.indexOf('Estudios con campos + im\\u00e1genes y videos') >= 0),
+      'ops=' + cortos.join(' | ').slice(0, 220)]);
+    ex.push(['(A2) PUNTO a: y el rotulo «JSON», que nombraba el formato y no lo que se lleva, se fue',
+      !cortos.some(t => t.slice(-4) === 'JSON'),
+      'conJSON=' + cortos.filter(t => t.indexOf('JSON') >= 0).join('/')]);
+    ex.push(['(A3) PUNTO a: «Para Anahi» ya no esta en ESTE menu',
+      !document.getElementById('igio-exp-anahi') && !menu.querySelector('.anahi-btn'),
+      'id=' + !!document.getElementById('igio-exp-anahi') + ' clase=' + !!menu.querySelector('.anahi-btn')]);
+    ex.push(['(A4) CONTROL NEGATIVO: el de «Imagenes guardadas» no se toco -- su pintor y su cartel siguen',
+      typeof _anahiBoton === 'function' && typeof anahiCartel === 'function',
+      'boton=' + (typeof _anahiBoton) + ' cartel=' + (typeof anahiCartel)]);
+    const h = menu.innerHTML;
+    ex.push(['(B1) PUNTO a: el item pasa el nivel, asi que no hay un panel que preguntarlo',
+      h.indexOf("exportarInformesJSON('informes')") >= 0 &&
+      h.indexOf("exportarInformesJSON('completo')") >= 0,
+      'informes=' + (h.indexOf("exportarInformesJSON('informes')") >= 0) +
+      ' completo=' + (h.indexOf("exportarInformesJSON('completo')") >= 0)]);
+    ex.push(['(B2) PUNTO a: el intermedio NO se ofrece desde el menu',
+      h.indexOf("exportarInformesJSON('imagenes')") < 0,
+      'imagenes=' + (h.indexOf("exportarInformesJSON('imagenes')") >= 0)]);
+    ex.push(['(B3) PUNTO a: el panel de nivel sobrevive -- no es codigo muerto y es el dueño del tope',
+      typeof _bkPanelNivel === 'function' && typeof _bkBajar === 'function',
+      'panel=' + (typeof _bkPanelNivel) + ' bajar=' + (typeof _bkBajar)]);
+    /* /!\\ EL PUENTE DE CARTELES DE LA BATERIA REEMPLAZA avisoProp POR UN STUB QUE LLAMA A alert,
+       asi que medir el cartel de verdad exige soltarlo y reponerlo. Sin esto la condicion mide el
+       stub -- cero nodos -- y se lee igual que «el plegable no esta». */
+    const medirCartel = () => {
+      try { __t.propPuenteOff(); } catch (e) {}
+      try {
+        [...document.querySelectorAll('[data-med-aviso="ov"]')].forEach(x => x.remove());
+        avisoProp('T', 'corto', 'el detalle largo');
+        const ov = document.querySelector('[data-med-aviso="ov"]');
+        const det = ov ? ov.querySelector('[data-med-aviso="detalle"]') : null;
+        const r = { hayOv: !!ov, tag: det ? det.tagName : 'no',
+                    cerrado: det ? det.open === false : null,
+                    sinTitle: det ? !det.hasAttribute('title') && !det.querySelector('[title]') : null,
+                    sum: det ? ((det.querySelector('summary')||{}).textContent || '') : '',
+                    txt: det ? (det.textContent || '') : '' };
+        if (ov) ov.remove();
+        return r;
+      } catch (e) { return { err: String(e && e.message || e) }; }
+      finally { try { __t.propPuenteOn(); } catch (e2) {} }
+    };
+    const mc = medirCartel();
+    ex.push(['(C1) el cartel lleva su detalle detras de un plegable CERRADO, sin title y con el texto adentro',
+      mc.tag === 'DETAILS' && mc.cerrado === true && mc.sinTitle === true &&
+      mc.sum.indexOf('Por qu') >= 0 && mc.txt.indexOf('el detalle largo') >= 0,
+      'ov=' + mc.hayOv + ' tag=' + mc.tag + ' cerrado=' + mc.cerrado + ' sinTitle=' + mc.sinTitle +
+      ' sum=' + JSON.stringify(mc.sum) + ' err=' + (mc.err || '-')]);
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1228', 'Lote 45 (PARTE 2b): «Imagenes guardadas» queda con UN solo «Exportar» -- el duplicado de «Datos» se fue y su ayuda corta se queda -- y la ficha anonima sale por LISTA BLANCA, con las medidas y sin una sola palabra del paciente', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const elegirAntes = (typeof _igElegir !== 'undefined') ? _igElegir : false;
+    let selAntes = [];
+    try {
+      if (typeof _igDatosSidePintar !== 'function' || typeof igSelSidePintar !== 'function') {
+        return { extra: [['DENOMINADOR: los dos pintores de la columna existen', false,
+          'datos=' + (typeof _igDatosSidePintar) + ' sel=' + (typeof igSelSidePintar)]] };
+      }
+      selAntes = (typeof _igSel !== 'undefined') ? _igSel.slice() : [];
+      try { igElegirModo(false); } catch (e) {}
+      await esp(250);
+      let c1 = document.createElement('div'); document.body.appendChild(c1);
+      try { igSelSidePintar(c1); } catch (e) {}
+      let bots = [...c1.querySelectorAll('button')].map(b => (b.textContent||'').trim());
+      const impOff = bots.filter(t => t.indexOf('Importar') >= 0).length;
+      const expOff = bots.filter(t => t.indexOf('Exportar') >= 0).length;
+      const ayOff = c1.querySelector('#ig-datos-ayuda-exp');
+      ex.push(['(A1) PUNTO b: con «Elegir imagenes» apagado NO hay ningun boton de exportar',
+        expOff === 0, 'exportar=' + expOff + ' botones=' + bots.join('/')]);
+      ex.push(['(A2) CONTROL NEGATIVO: «Importar» NO se toco -- sigue visible con el modo apagado',
+        impOff === 1, 'importar=' + impOff]);
+      ex.push(['(A3) PUNTO b: y la ayuda corta se queda, diciendo como exportar',
+        !!ayOff && ayOff.textContent.indexOf('Elegir im') >= 0,
+        'ayuda=' + (ayOff ? JSON.stringify(ayOff.textContent.slice(0,70)) : 'no esta')]);
+      c1.remove();
+      /* /!\\ SIN ALGO ELEGIDO LA BARRA NO SE PINTA -- igSelSidePintar la saca cuando la cuenta es
+         cero -- asi que medir ahi daria cero botones: un denominador vacio que se lee igual que
+         «el boton no esta». Y se pone JUSTO ANTES de pintar, porque igElegirModo repinta. */
+      try { igElegirModo(true); } catch (e) {}
+      await esp(300);
+      _igSel = [{ uuid: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', idx: 0 }];
+      let c2 = document.createElement('div'); document.body.appendChild(c2);
+      try { igSelSidePintar(c2); } catch (e) { ex.push(['(B-err) el pintor lanzo', false, String(e && e.message || e)]); }
+      bots = [...c2.querySelectorAll('button')].map(b => (b.textContent||'').trim());
+      ex.push(['(B0) DENOMINADOR: la barra de lo elegido se pinto',
+        bots.some(t => t.indexOf('Eliminar') >= 0),
+        'sel=' + (_igSel||[]).length + ' cuenta=' + igSelCuenta().total + ' botones=' + bots.join('/')]);
+      ex.push(['(B1) PUNTO b: con el modo prendido hay UN solo «Exportar», no dos',
+        bots.filter(t => t.indexOf('Exportar') >= 0).length === 1,
+        'exportar=' + bots.filter(t => t.indexOf('Exportar') >= 0).length + ' botones=' + bots.join('/')]);
+      ex.push(['(B2) PUNTO b: «Exportar las elegidas» -- el duplicado de «Datos» -- ya no existe',
+        !bots.some(t => t.indexOf('Exportar las elegidas') >= 0), 'botones=' + bots.join('/')]);
+      c2.remove();
+      ex.push(['(C1) PUNTO b: la ficha anonima, los dos limpiadores y la lista blanca existen',
+        typeof _igFichaAnonima === 'function' && typeof _igBytesSinMetadatos === 'function' &&
+        typeof _igFragsSinMetadatos === 'function' && typeof _medCamposMedibles === 'function',
+        'ficha=' + (typeof _igFichaAnonima) + ' bytes=' + (typeof _igBytesSinMetadatos) +
+        ' frags=' + (typeof _igFragsSinMetadatos) + ' campos=' + (typeof _medCamposMedibles)]);
+      /* una ficha envenenada a mano: nombre, documento, fecha, centro y un texto libre */
+      const suc = { id: 7, uuid: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', nombre: 'QXFUGA Fulano',
+                    ci: 'QX111', doc_tipo: 'CI', fecha_estudio: '2026-01-02',
+                    fecha_guardado: '2026-01-02T10:00:00.000Z', estudioId: 'EST-1',
+                    campos: { ddfvi: '52', nombre: 'QXFUGA Fulano', ci: 'QX111',
+                              medico_solicitante: 'QXFUGA Fulano', centro_nombre: 'QXCENTRO' } };
+      /* /!\\ CON GUARDA: sin ella un arbol sin esta funcion LANZA y el caso cae sin medir las
+         conductas de arriba, que son las que de verdad distinguen los dos arboles. */
+      const an = (typeof _igFichaAnonima === 'function') ? _igFichaAnonima(suc, 1) : {};
+      const claves = Object.keys(an).sort().join(',');
+      const ser = JSON.stringify(an);
+      const cps = an.campos || {};
+      ex.push(['(D1) PUNTO b: la ficha anonima sale con CINCO claves y ninguna mas',
+        claves === 'campos,ci,id,nombre,uuid', 'claves=' + claves]);
+      ex.push(['(D2) PUNTO b: con un identificador anonimo, sin documento y sin fecha',
+        an.nombre === 'Estudio 1' && an.ci === '' && an.fecha_estudio === undefined,
+        'nombre=' + an.nombre + ' ci=' + JSON.stringify(an.ci) + ' fecha=' + an.fecha_estudio]);
+      ex.push(['(D3) PUNTO b: LISTA BLANCA -- la medida viaja y el texto libre no',
+        cps.ddfvi === '52' && cps.medico_solicitante === undefined &&
+        cps.centro_nombre === undefined && cps.nombre === undefined,
+        'ddfvi=' + cps.ddfvi + ' solic=' + cps.medico_solicitante +
+        ' centro=' + cps.centro_nombre + ' nombre=' + cps.nombre]);
+      ex.push(['(D4) PUNTO b: y el nombre no esta en NINGUNA parte de la ficha serializada',
+        ser.indexOf('QXFUGA') < 0 && ser.indexOf('QX111') < 0 && ser.indexOf('QXCENTRO') < 0,
+        'ser=' + ser.slice(0, 170)]);
+      ex.push(['(D5) PUNTO b: la lista blanca se DERIVA de los dueños que ya existen, no se tipea',
+        (function(){ if (typeof _medCamposMedibles !== 'function') return false;
+          const L = _medCamposMedibles();
+          return Array.isArray(L) && L.length > 30 && L.indexOf('ddfvi') >= 0 &&
+                 L.indexOf('medico_solicitante') < 0 && L.indexOf('nombre') < 0; })(),
+        'n=' + (typeof _medCamposMedibles === 'function' ? (_medCamposMedibles()||[]).length : 'no hay')]);
+    } finally {
+      try { _igSel = selAntes; } catch (e) {}
+      try { igElegirModo(elegirAntes); } catch (e) {}
+      await esp(200);
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1229', 'Lote 45 (PARTE 2b): el limpiador saca el comentario y el EXIF de un JPEG y los trozos de texto de un PNG sin tocar los datos comprimidos, conserva el APP14 de Adobe, rehace los offsets de un cine y lo que no sabe limpiar devuelve null', `
+  return (async () => {
+    const ex = [];
+    /* /!\\ SIN SALIDA TEMPRANA: el denominador de este caso es el JPEG de prueba -- que se arma
+       igual en cualquier arbol -- y lo que se mide es si el nombre SOBREVIVE. Con el limpiador
+       ausente, (A2) cae diciendo que sobrevive, que es la conducta y no una pieza que falta. */
+    const limpiar = u => (typeof _igBytesSinMetadatos === 'function') ? _igBytesSinMetadatos(u) : null;
+    const txt = u => { let s2 = ''; for (let i = 0; i < u.length; i++) s2 += String.fromCharCode(u[i]); return s2; };
+    const bytesDe = s2 => { const o = new Uint8Array(s2.length);
+      for (let i = 0; i < s2.length; i++) o[i] = s2.charCodeAt(i); return o; };
+    const seg = (m, carga) => { const n = carga.length + 2;
+      const o = new Uint8Array(4 + carga.length);
+      o[0] = 255; o[1] = m; o[2] = (n >> 8) & 255; o[3] = n & 255; o.set(carga, 4); return o; };
+    const partes = [ new Uint8Array([255,216]),
+      seg(0xFE, bytesDe('QXFUGA Fulano QX111')),
+      seg(0xE1, bytesDe('Exif' + String.fromCharCode(0,0) + 'QXFUGA')),
+      seg(0xEE, bytesDe('Adobe' + String.fromCharCode(100,0,0,0,0,0))),
+      seg(0xDB, new Uint8Array(65)),
+      new Uint8Array([255,218,0,8,1,1,0,0,63,0]),
+      bytesDe('DATOSCOMPRIMIDOSQXnoesunnombre'),
+      new Uint8Array([255,217]) ];
+    let n = 0; partes.forEach(x => { n += x.length; });
+    const jpg = new Uint8Array(n); let q = 0; partes.forEach(x => { jpg.set(x, q); q += x.length; });
+    const lim = limpiar(jpg);
+    ex.push(['(A1) DENOMINADOR: el JPEG de prueba trae el nombre en DOS segmentos',
+      (txt(jpg).split('QXFUGA').length - 1) === 2, 'veces=' + (txt(jpg).split('QXFUGA').length - 1)]);
+    ex.push(['(A2) PUNTO b: el limpiador se lleva el COM y el EXIF, y el nombre no queda',
+      !!lim && txt(lim).indexOf('QXFUGA') < 0 && txt(lim).indexOf('QX111') < 0,
+      'quedan=' + (lim ? (txt(lim).split('QXFUGA').length - 1) : 'null (no hay limpiador)')]);
+    ex.push(['(A3) PUNTO b: el APP14 de Adobe SE CONSERVA -- sin el, un JPEG de cuatro canales cambia de color',
+      !!lim && txt(lim).indexOf('Adobe') >= 0, 'adobe=' + (lim ? txt(lim).indexOf('Adobe') : 'null')]);
+    ex.push(['(A4) PUNTO b: los datos comprimidos NO se tocan ni en un bit -- no se recomprime',
+      !!lim && txt(lim).indexOf('DATOSCOMPRIMIDOSQXnoesunnombre') >= 0 &&
+      lim[lim.length-2] === 255 && lim[lim.length-1] === 217,
+      'datos=' + (lim ? (txt(lim).indexOf('DATOSCOMPRIMIDOS') >= 0) : 'null')]);
+    ex.push(['(A5) CONTROL NEGATIVO: la tabla de cuantificacion, que NO es metadato, se conserva',
+      !!lim && lim.length < jpg.length && (function(){
+        for (let i = 0; i + 1 < lim.length; i++) if (lim[i] === 255 && lim[i+1] === 0xDB) return true;
+        return false; })(),
+      'largo=' + (lim ? lim.length : 'null') + ' de ' + jpg.length]);
+    const crc = new Uint8Array([0,0,0,0]);
+    const chunk = (tipo, carga) => { const o = new Uint8Array(12 + carga.length);
+      const L = carga.length;
+      o[0] = (L >>> 24) & 255; o[1] = (L >>> 16) & 255; o[2] = (L >>> 8) & 255; o[3] = L & 255;
+      for (let i = 0; i < 4; i++) o[4+i] = tipo.charCodeAt(i);
+      o.set(carga, 8); o.set(crc, 8 + L); return o; };
+    const pp = [ new Uint8Array([137,80,78,71,13,10,26,10]),
+      chunk('IHDR', new Uint8Array(13)),
+      chunk('tEXt', bytesDe('Comment' + String.fromCharCode(0) + 'QXFUGA Fulano')),
+      chunk('IDAT', bytesDe('PIXELESQX')),
+      chunk('IEND', new Uint8Array(0)) ];
+    let m2 = 0; pp.forEach(x => { m2 += x.length; });
+    const png = new Uint8Array(m2); let q2 = 0; pp.forEach(x => { png.set(x, q2); q2 += x.length; });
+    const lp = limpiar(png);
+    ex.push(['(B1) PUNTO b: de un PNG se van los trozos de texto y quedan IHDR, IDAT e IEND',
+      !!lp && txt(lp).indexOf('QXFUGA') < 0 && txt(lp).indexOf('IHDR') >= 0 &&
+      txt(lp).indexOf('PIXELESQX') >= 0 && txt(lp).indexOf('IEND') >= 0 &&
+      txt(lp).indexOf('tEXt') < 0,
+      'quedan=' + (lp ? JSON.stringify(txt(lp).replace(/[^ -~]/g, '.')).slice(0,100) : 'null')]);
+    ex.push(['(C1) PUNTO b: lo que no sabe limpiar devuelve null, que es el lado seguro',
+      typeof _igBytesSinMetadatos === 'function' &&
+      limpiar(bytesDe('RIFFxxxxAVI QXFUGA')) === null && limpiar(new Uint8Array(0)) === null,
+      'riff=' + limpiar(bytesDe('RIFFxxxxAVI QXFUGA')) + ' vacio=' + limpiar(new Uint8Array(0))]);
+    ex.push(['(C2) CONTROL NEGATIVO: un BMP pasa tal cual, porque no tiene donde guardar texto',
+      (function(){ const b = bytesDe('BMxxxxxxxxxxxx'); return limpiar(b) === b; })(),
+      'bmp=' + (function(){ const b = bytesDe('BMxxxxxxxxxxxx'); return limpiar(b) === b; })()]);
+    const fragsLim = (u, o) => (typeof _igFragsSinMetadatos === 'function') ? _igFragsSinMetadatos(u, o) : null;
+    const dos = new Uint8Array(jpg.length * 2);
+    dos.set(jpg, 0); dos.set(jpg, jpg.length);
+    const r = fragsLim(dos, [0, jpg.length]);
+    ex.push(['(D1) PUNTO b: los dos cuadros de un cine salen limpios y con sus offsets rehechos',
+      !!r && !!lim && r.offs.length === 2 && r.offs[0] === 0 && r.offs[1] === lim.length &&
+      r.datos.length === lim.length * 2 && txt(r.datos).indexOf('QXFUGA') < 0,
+      'offs=' + (r ? r.offs.join(',') : 'null') + ' largo=' + (r ? r.datos.length : '-')]);
+    ex.push(['(D2) PUNTO b: y si UN cuadro no se sabe limpiar, el loop entero devuelve null',
+      typeof _igFragsSinMetadatos === 'function' && (function(){
+        const mal = new Uint8Array(jpg.length + 8);
+        mal.set(jpg, 0); mal.set(bytesDe('RIFFQXFU'), jpg.length);
+        return fragsLim(mal, [0, jpg.length]) === null; })(),
+      'null=' + (typeof _igFragsSinMetadatos === 'function')]);
+    return { extra: ex };
+  })();
+`);
 
 
 try {
