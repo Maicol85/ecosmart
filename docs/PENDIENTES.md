@@ -113,6 +113,17 @@ Línea base: `661be2e`, el cierre del **lote 44**. Sello `v20261217-2309`.
   — es cobertura que no se puede tener, no cobertura que falta. **Decide el médico** si quiere que
   se consolide en uno.
 
+- **L45-k · `_guardia_backticks.py` IGNORA la ruta que se le pasa.** Su `P` apunta siempre a
+  `scripts/test_clinico.mjs`, así que `python3 scripts/_guardia_backticks.py <otra_ruta>` **mide el
+  archivo de siempre y no el que se le nombró**. No dio nunca un falso verde en el uso documentado
+  —la ruta que todo el mundo le pasa es justamente esa—, pero **sí lo da sobre una copia**: un
+  worktree, un archivo temporal, el árbol de una mutación. Medido en este lote: con ocho acentos
+  graves inyectados en el cuerpo de TC-910, corrido **sin** argumento los caza y sale 1; corrido con
+  la ruta de una copia envenenada dice «ningún acento grave». **No se arregló acá** porque es una
+  herramienta compartida y el pedido de este lote no la toca. **La regla de uso, mientras tanto:
+  correrlo SIN argumento, y no redirigir su salida** — encadenado con `>/dev/null && node --check`,
+  su rojo se pierde y lo que se lee es la salida del comando anterior.
+
 ### El TEST DE FUGA encontró una fuga de verdad, y la cerró
 
 - **Primera pasada: CERO en el texto y CINCO dentro de los píxeles.** Con la ficha anónima y la

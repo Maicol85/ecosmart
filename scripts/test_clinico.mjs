@@ -144151,16 +144151,35 @@ caso('TC-881', 'ECO-CONECTOR-5 decisiones 7d, 8 y 9: exportar SOLO lo elegido co
       /* EL TAMANIO, ANTES DE GENERAR. */
       R.b_diceTamanio = (R.b_texto.indexOf('KB') > -1 || R.b_texto.indexOf('MB') > -1);
       R.b_sinArchivoTodavia = bajados.length === 0;
-      /* EL AVISO DE DATOS DE PACIENTES, con las dos cosas que la decision 7d pide. */
-      R.b_avisaPacientes = R.b_cuerpo.indexOf('im') > -1 && R.b_cuerpo.indexOf('pacientes') > -1;
-      R.b_avisaDibujado = R.b_cuerpo.indexOf('DIBUJADO SOBRE') > -1;
+      /* LAPIDA - LOTE 45, PARTE 2(b): ESTE BLOQUE AFIRMABA UN CUERPO QUE DABA POR HECHO QUE EL
+         ARCHIVO LLEVA DATOS DE PACIENTES -- la decision 7d de ECO-CONECTOR-5, que es de cuando
+         habia UN solo modo de exportar--. El medico lo partio en DOS modos y dejo marcado de
+         entrada el SEGURO, asi que el cuerpo ya no puede afirmar eso: lo afirma la opcion «Con los
+         datos del estudio», que es una de las dos. Lo que el pedido del lote 45 SI mantiene, y con
+         esas palabras, es el aviso del nombre quemado en el pixel -- y lo pide para LOS DOS modos,
+         no solo para el que lleva datos --. Asi que las tres claves se vuelven a medir sobre lo que
+         hay: las dos opciones con su marca, la segura marcada, y el aviso del quemado una sola vez
+         para las dos. El texto cambio de mayusculas: antes decia «DIBUJADO SOBRE la imagen» y hoy
+         «dibujado sobre la imagen por el ecografo», que es la frase que el pedido escribe.
+         La conducta nueva la fija TC-1228 (E1/E2) y el modo «sin datos» lo mide la sonda de fuga. */
+      R.b_opSin = R.b_cuerpo.indexOf('sin nombre ni documento del paciente') > -1;
+      R.b_opCon = R.b_cuerpo.indexOf('Con los datos del estudio') > -1;
+      R.b_avisaPacientes = R.b_opSin && R.b_opCon &&
+                           R.b_cuerpo.indexOf('el nombre, el documento y los datos del estudio') > -1;
+      R.b_avisaDibujado = R.b_cuerpo.indexOf('dibujado sobre la imagen por el ec') > -1;
       R.b_avisaFicha = R.b_cuerpo.indexOf('documento') > -1;
       __t.ec5Apretar('Exportar');
       R.b_ok = await p;
       await __t.ec5Esp(300);
       R.b_archivos = bajados.length;
       R.b_nombre = (bajados[0] || {}).nombre || '';
-      R.b_esJson = R.b_nombre.indexOf('.json') > -1 && R.b_nombre.indexOf('imagenes_elegidas') > -1;
+      /* LOTE 45: el nombre del archivo depende del modo, y el modo por omision es el SEGURO, asi
+         que lo que se baja sin tocar nada es «..._imagenes_sin_datos.json». El de siempre
+         —«imagenes_elegidas»— es el del otro modo. Se aceptan los dos y se exige el de este. */
+      R.b_esJson = R.b_nombre.indexOf('.json') > -1 &&
+                   (R.b_nombre.indexOf('imagenes_sin_datos') > -1 ||
+                    R.b_nombre.indexOf('imagenes_elegidas') > -1);
+      R.b_modoPorOmision = R.b_nombre.indexOf('imagenes_sin_datos') > -1;
       clnkAvisoCerrar();
 
       /* ── (B2) CANCELAR LA EXPORTACION NO GENERA NINGUN ARCHIVO ────────────────────────
@@ -144267,8 +144286,11 @@ caso('TC-881', 'ECO-CONECTOR-5 decisiones 7d, 8 y 9: exportar SOLO lo elegido co
       ['(B) pregunta ANTES de generar',                        R.b_preguntoAntes === true, R.b_titulo],
       ['(B) diciendo el tamanio',                              R.b_diceTamanio === true, R.b_texto.slice(0, 110)],
       ['(B) y todavia sin generar el archivo',                 R.b_sinArchivoTodavia === true, R.b_sinArchivoTodavia],
-      ['(B) el aviso dice que trae imagenes de PACIENTES',     R.b_avisaPacientes === true, R.b_cuerpo.slice(0, 130)],
-      ['(B) que el nombre puede estar DIBUJADO SOBRE la imagen', R.b_avisaDibujado === true, R.b_avisaDibujado],
+      ['(B) LOTE 45: el cuadro ofrece los DOS modos, y el que lleva datos lo dice',
+                                                              R.b_avisaPacientes === true, R.b_cuerpo.slice(0, 130)],
+      ['(B) que el nombre puede estar dibujado SOBRE la imagen, para los DOS modos',
+                                                              R.b_avisaDibujado === true, R.b_avisaDibujado],
+      ['(B) LOTE 45: y sin tocar nada baja el modo SEGURO',    R.b_modoPorOmision === true, R.b_nombre],
       ['(B) y que lleva el documento del estudio de origen',   R.b_avisaFicha === true, R.b_avisaFicha],
       ['(B) y recien al aceptar se baja UN archivo',           R.b_archivos === 1, R.b_archivos],
       ['(B) con nombre de seleccion y en JSON',                R.b_esJson === true, R.b_nombre],
@@ -149029,11 +149051,39 @@ caso('TC-910', 'MEDIR-6 A5: «Borrar» saca UNA medicion por clic empezando por 
       const btn = document.getElementById('cine-med-borrar');
       R.hayBoton = !!btn;
       R.botonVisible = btn ? (getComputedStyle(btn).display !== 'none') : null;
+      /* LAPIDA - LOTE 45, PARTE 1 (punto 3): UN CLIC DEL BOTON DEJABA TRES, Y HOY DEJA CERO.
+         Esta condicion afirmaba la decision de MEDIR-4a -- «Borra UNA medicion por clic, empezando
+         por la ultima» --, que vivia escrita en el title del propio boton y que L44-b dejo
+         declarada como «decide el medico». El medico la dio vuelta en el lote 45: el boton borra
+         TODAS las lineas y cada fila vuelve al valor de la app.
+         Lo que NO cambio, y es la mitad de este caso que importa, es medBorrarUna: sigue
+         existiendo, sigue expuesta y sigue sacando de a UNA cruzando las cinco colecciones por su
+         numero de llegada -- es lo que las cuatro condiciones de abajo miden, llamandola directo --.
+         Lo que se invierte es lo que hace EL BOTON. La conducta nueva la fija TC-1226 (B1/B5), que
+         lo toca; aca se mide que un clic deja la tabla vacia y que LA CALIBRACION SOBREVIVE, que es
+         lo unico que no puede cambiar: perderla obligaria a recalibrar por apretar un boton. */
       if (btn) { btn.click(); await esperar(140); }
       R.trasUnClic = cuenta();
-      /* Y lo que se fue es la ULTIMA, o sea el tiempo: no un area ni la primera linea. */
+      R.calTrasClic = _vCon(_vistaA, () => (_medLineas || []).filter(x => x.calibracion).length);
       R.tiemposTrasClic = _vCon(_vistaA, () => (_medTiempos || []).length);
       R.areasTrasClic = _vCon(_vistaA, () => (_medAreas || []).length);
+      /* Y se vuelve a sembrar para medir medBorrarUna, que es lo que el boton ya no llama: sin
+         esto los cuatro clics de abajo corren sobre una tabla vacia -- un denominador en cero que
+         se lee igual que «saca de a una». */
+      _vCon(_vistaA, () => {
+        _medLineas.push(sello({ ax:2, ay:2, bx:8, by:8, mm:33 }));
+        _medVels.push(sello({ x:3, y:3, cms:120, ms:1.2, mmHg:5.8 }));
+        _medAreas.push(sello({ pts:[{x:1,y:1}], cm2:4.4, est:null }));
+        _medTiempos.push(sello({ ax:4, ay:4, bx:7, ms:300, lpm:null }));
+      });
+      await esperar(120);
+      R.resembradas = cuenta();
+      /* El primer clic de medBorrarUna saca la ULTIMA, o sea el tiempo: no un area ni la linea. */
+      borrarUna();
+      await esperar(80);
+      R.unaDeja3 = cuenta();
+      R.tiemposTrasUna = _vCon(_vistaA, () => (_medTiempos || []).length);
+      R.areasTrasUna = _vCon(_vistaA, () => (_medAreas || []).length);
 
       /* Los tres clics siguientes la van sacando en orden inverso de llegada. */
       borrarUna();
@@ -149085,9 +149135,14 @@ caso('TC-910', 'MEDIR-6 A5: «Borrar» saca UNA medicion por clic empezando por 
       ['y la calibracion sin sello, porque no es una medicion',  R.calSinSello === true, R.calSinSello],
       ['DENOMINADOR: el boton existe y esta a la vista',         R.hayBoton === true && R.botonVisible === true,
                                                                   R.hayBoton + '/' + R.botonVisible],
-      ['un clic real deja TRES, no cero',                        R.trasUnClic === 3, R.trasUnClic],
-      ['y lo que se fue es la ULTIMA (el tiempo)',               R.tiemposTrasClic === 0 && R.areasTrasClic === 1,
-                                                                  R.tiemposTrasClic + '/' + R.areasTrasClic],
+      ['LOTE 45: un clic real del BOTON deja la tabla VACIA, no tres',
+                                                                R.trasUnClic === 0, R.trasUnClic],
+      ['LOTE 45: y la calibracion sobrevive a ese clic',         R.calTrasClic === 1, R.calTrasClic],
+      ['DENOMINADOR: se resembraron las cuatro para medir medBorrarUna',
+                                                                R.resembradas === 4, R.resembradas],
+      ['medBorrarUna deja TRES, no cero',                       R.unaDeja3 === 3, R.unaDeja3],
+      ['y lo que se fue es la ULTIMA (el tiempo)',               R.tiemposTrasUna === 0 && R.areasTrasUna === 1,
+                                                                  R.tiemposTrasUna + '/' + R.areasTrasUna],
       ['el segundo clic saca el area',                           R.areasTras2 === 0, R.areasTras2],
       ['el tercero la velocidad',                                R.velsTras3 === 0, R.velsTras3],
       ['y el cuarto deja la tabla vacia',                        R.trasCuatro === 0, R.trasCuatro],
