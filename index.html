@@ -166132,16 +166132,29 @@ function _medEstado() {
      siempre inerte— serían un control que a veces no hace nada. El rótulo lo pone
      `_medFijosSync`, que es quien sabe en qué herramienta estamos. */
   _on(rc, () => (_medHerr === 'vel') ? medCalibrarVelocidad() : medRecalibrar());
-  /* ⚠️ LOTE 45 · PARTE 1 (punto 3) — ESTE ES EL SEGUNDO CABLEADO DEL MISMO BOTÓN, Y ES EL QUE
-     MANDA. El otro está en `_vBarraCablear` (busca `on('cine-med-borrar'`), se cablea una sola vez
-     con los fijos de la ZONA 4; éste corre después, en cada repintado de la barra, y lo **pisa**.
-     Cambiar sólo aquél dejaba el botón borrando de a UNA mientras la función nueva daba verde al
-     llamarla directo — y así salió de la primera implementación de este punto.
-     **Lo encontró el barrido de mutaciones**: la que revierte el cableado del otro lugar
-     SOBREVIVÍA, porque TC-1226 llamaba a `medBorrarTodo()` en vez de tocar el botón. Hoy el caso
-     toca el botón, que es sobre lo que el punto 3 habla. Los dos cableados apuntan al mismo dueño.
+  /* ══ LOTE 46 · PARTE 1 (L45-j) — «Borrar» TIENE UN SOLO DUEÑO DE CABLEADO ═══════════════════
+     ⚠️ ACÁ VIVÍA EL SEGUNDO CABLEADO DEL MISMO BOTÓN, y era el que mandaba: `_vCablear` lo ata una
+     sola vez con los fijos de la ZONA 4 —busca `on('cine-med-borrar'`— y éste lo RE-ATABA en cada
+     repintado de la barra, pisándolo. El lote 45 lo pagó: su primera implementación del punto 3
+     cambió sólo el de `_vCablear`, así que el botón seguía borrando de a UNA mientras
+     `medBorrarTodo()` daba verde al llamarla directo — y lo encontró el barrido de mutaciones, no
+     la lectura. Quedó declarado en L45-j, sin retirar, porque consolidar exigía el censo que esta
+     tanda hizo.
+     ⚠️ SE CONSOLIDA PORQUE ESTÁ MEDIDO EN CHROME, NO DEDUCIDO. Con una marca puesta en el nodo y un
+     espía sobre su `onclick`, los ONCE caminos que repintan esta barra —`_medEstado` suelto, cuatro
+     cambios de herramienta, los dos grupos, maximizar, desmaximizar, y salir y volver a medición—
+     devuelven el MISMO nodo con la marca viva, y lo mismo en la vista B. El nodo no se reemplaza
+     nunca: nace en `_vPanelHTML`, una vez por vista, y el repintado de la barra escribe en
+     `cine-med-barra`, que es otro nodo. Y `_vCablear` corre una vez POR VISTA —la A al construirse
+     el overlay, la B en `vistaBAbrir`—, que es el censo entero de los montajes. Las SIETE
+     reasignaciones que esta línea hacía escribían siempre lo mismo.
+     ⚠️ LO QUE QUEDA NO ES UN SEGUNDO ESCRIBIENTE: es la GUARDA que pide el punto 3 del pedido. Sólo
+     actúa con el nodo SIN cablear, así que no puede pisar al dueño —dos escribientes del mismo
+     atributo ya se pelearon una vez en esta misma barra, que es por lo que `_medFijosSync` dejó de
+     tocar «Medir»— y cubre el camino que un censo se haya pasado por alto, que es exactamente el
+     riesgo por el que L45-j no la retiró. Medido: en uso normal no se activa NI UNA VEZ.
      `medBorrarUna` SIGUE EXISTIENDO y expuesta: la llaman dos casos de la batería. */
-  _on(bb, medBorrarTodo);
+  if (bb && !bb.onclick) bb.onclick = _vBind(_V0, medBorrarTodo);
   const sxc = _medEl('cine-str-conf'), sxr = _medEl('cine-str-reset');
   /* El input de etiqueta guarda y NO repinta: repintar en cada tecla reconstruye la barra y
      el foco se pierde en la primera letra. */
@@ -198944,8 +198957,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261217-2350';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797562239680;                 /* eco-build-ms */
+const ECO_BUILD    = '20261218-0754';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797591249175;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -199080,7 +199093,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261217-2350</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261218-0754</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
