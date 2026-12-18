@@ -1,3 +1,117 @@
+## Lote 45 — el vínculo línea ↔ fila, «Borrar» que borra todo, y las exportaciones con lista blanca (2026-12-17)
+
+**Sello** `v20261217-2350` · **md5** `ea93c3e3` · **209.722** líneas · línea base `661be2e`
+(sello `v20261217-1640`, md5 `98a8a820`, 209.079 líneas), el cierre del **lote 44**.
+**Sin push: lo corre Maicol.** El formato del paquete está en `docs/FORMATO_PAQUETE_ANAHI.md`.
+
+Dos partes: cerrar **L44-b** —el vínculo entre una línea dibujada y su fila de la tabla— y rehacer
+las exportaciones. La PARTE 3 (el semáforo) no se tocó, por orden expresa.
+
+**(1) · EL VÍNCULO SE ESTAMPA EN EL BORDE DE CAPTURA, NO EN EL SELLO.** Es la razón por la que
+L44-b estaba frenado y es lo que lo destraba: cuando `_medSello` corre, la medición todavía no
+existe para la tabla —el `poner` del borde puede **rechazarla** por banda—, así que atarla ahí
+ataría mediciones que nunca entraron. `_medVincular(campo)` lo hace desde `_d2Capturar` y
+`_dopCapturar`, toma la de **mayor `n`** y **sólo si todavía no tiene campo** —la guarda contra que
+una escritura a mano ate una línea vieja—, y de paso **retira la anterior de ese campo**, que es el
+punto 5. Los dos bordes atan por su cuenta: `_dopCapturar` tiene **cinco** ramas que anotan
+(`atado`) y `_d2Capturar` una.
+⚠️ **Y UNA PREMISA DEL PEDIDO RESULTÓ FALSA, medida antes de tocar nada** (`_probe_l45p1.mjs`
+contra `661be2e`): el «cartel de reemplazo existente» del punto 5 **no existe** —`hayCartel:
+false`—; re-medir dejaba **2 líneas para 1 fila** y ningún cartel. Lo que el punto pedía de verdad
+—1 a 1— sí se hizo. **No se agregó un cartel**: el pedido no lo pide. Declarado en **L45-f**.
+
+**(2) · «BORRAR» BORRA TODO, Y ES UNA DECISIÓN DEL MÉDICO QUE REVIERTE LA DE MEDIR-4a.**
+`medBorrarTodo()` es la función nueva; `medBorrarUna` y `medBorrar` **quedan vivas y expuestas**,
+la primera con su lápida. Medido: antes **cinco clics** para vaciar la imagen y la fila conservando
+el número medido; hoy **un** clic, 5 → 0 líneas, las dos filas con valor en la app volviendo a
+**50,0** y **30,0** con origen `app`, las tres sin valor vacías, los campos del informe **intactos**
+y un segundo clic devolviendo `false`. El `title` del botón se cambió, que es donde vivía la
+decisión vieja.
+
+⚠️ **Y EL BOTÓN TENÍA DOS CABLEADOS: MI PRIMERA IMPLEMENTACIÓN CAMBIÓ UNO SOLO.** El de
+`_vBarraCablear` se cablea una vez con los fijos de la ZONA 4; el de `_medFijosCablear` corre en
+**cada** repintado de la barra y lo **pisa**. O sea que el botón **seguía borrando de a una**
+mientras `medBorrarTodo()` daba verde al llamarla directo — medido con el caso tocando el botón:
+cinco líneas puestas, un clic, quedaban **cuatro**. **Lo encontró el barrido de mutaciones y no la
+lectura**: la que revertía el primer cableado **sobrevivió**, porque TC-1226 llamaba a la función en
+vez de tocar el botón. Hoy el caso toca el botón —que es sobre lo que el punto 3 habla— y los dos
+cableados apuntan al mismo dueño. El primero **no se retiró** y sobre él no hay mutación a
+propósito: una que lo revierta sola no se puede matar, porque el segundo la tapa. **L45-j.**
+
+**(3) · EL RENGLÓN «en la app: X» ES UN BOTÓN, Y NO LLEVA LOS 44 px.** `_medCircNotaHTML` recibe el
+campo y, si `_medAppAFilaPosible`, pinta un `<button data-med-appfila>`; el gesto tiene un dueño
+único, `_medAppAFilaClic`, que atienden las **dos** delegaciones. ⚠️ **Sin la clase `med-fbot`, a
+propósito**: el botón del valor está pegado **arriba**, a 22 px, así que un `::after` de 44 px se
+solaparía con él y el dedo cargaría el valor de la app cuando quiso corregir el medido. Medido:
+**cero solape**, y lo fija **TC-1226 (C2)**. Declarado en **L45-b**.
+
+**(4) · LAS EXPORTACIONES.** El menú de «Informes guardados» ofrece los **dos** niveles como ítems
+propios —«Estudios con todos los campos» y «Estudios con campos + imágenes y videos»—; el
+intermedio sale del menú pero la **importación sigue aceptando** archivos viejos de cualquier
+nivel; `_bkPanelNivel` **sobrevive** como dueño del tope y `_bkBajar` es el dueño único de
+generar+avisar. «Para Anahí» salió de ese menú. En «Imágenes guardadas» quedó **un** «Exportar»,
+con un modal de dos opciones y **la segura marcada de entrada**, y los dos modos avisando que el
+nombre puede venir quemado en el píxel.
+⚠️ **LISTA BLANCA Y NO LISTA NEGRA, que el pedido exige con esas palabras, y hay dos vías de fuga
+que no se ven como tales**: `nota` es **texto libre** que escribe el médico, y `cineClave` lleva el
+**nombre del archivo** del ecógrafo, que en varios equipos es el del paciente. Con una lista negra
+las dos habría que acordarse de sacarlas y el campo que alguien agregue el mes que viene viajaría
+solo. La ficha anónima sale con **cinco** claves y sus `campos` filtrados por `_medCamposMedibles()`,
+que se **deriva** de `_D2_BANDA_DE`, `_DOP_BANDA_DE`, `_AIV_APP_DE`, `_MED_APP_DECL` y
+`_SIMP_CIRC_CAMPOS` — no se tipea.
+
+**(5) · EL TEST DE FUGA ENCONTRÓ UNA FUGA DE VERDAD.** Primera pasada: **cero** apariciones en el
+texto del archivo y **CINCO** al decodificar los píxeles —1 imagen fija, 3 cuadros y 1 póster—. El
+nombre viajaba en un segmento `COM` del JPEG. Se agregó `_igBytesSinMetadatos`, que camina los
+marcadores y tira `APPn` y `COM` **conservando el APP14 de Adobe** —sin él, un JPEG de cuatro
+canales cambia de color— y los trozos de texto de un PNG, **sin tocar un bit de los datos
+comprimidos**; lo que no sabe limpiar devuelve `null` y **no sale**. Segunda pasada: **CERO y
+CERO**, con control positivo en modo «con los datos» dando **4 y 3**. Y se **vuelve a importar**:
+el estudio entra como «Estudio 1», con sus medidas y el cineloop con sus **13 números de
+`regiones`**, o sea **medible** sin recalibrar.
+
+**(6) · LO QUE LA BATERÍA DESTAPÓ, Y UNO OBLIGÓ A TOCAR EL CÓDIGO.** **TC-1206 (B2/B4)** afirmaba
+que «Exportar» se ve con el modo elegir apagado: es la decisión del punto 4 del lote 41, que este
+pedido da vuelta. **TC-886** perdía **catorce** condiciones y **once no eran de lo que cambié a
+propósito**: al retirar `#igio-exp-anahi` se fue el único `.anahi-btn` que vivía en el **marcado**,
+así que `querySelector('.anahi-btn')` devolvía `null` y los bloques (a) y (c) medían sobre un
+denominador vacío. El caso ahora **pinta la columna** antes de buscarlo. Y su (e) decía «las TRES
+superficies leen el dueño único»: hoy son **dos**, medido —`ANAHI_NOMBRE` se lee en exactamente dos
+lugares y `anahiBotonMenuSync` hoy sale siempre por su guarda—, con su lápida en `index.html`
+(**L45-h**). ⚠️ **Y al medirlo apareció un duplicado PREEXISTENTE**, verificado en los **dos**
+árboles: con el modo prendido y algo elegido, `_anahiBoton` se llama **dos veces** en la misma
+columna. No es de este lote y no se tocó (**L45-i**).
+
+**EL BARRIDO: 27 mutaciones, 27 MUERTAS**, con las anclas verificadas **únicas antes** de correr una
+sola, en un worktree aparte y **nunca** sobre el árbol vivo, cuyo md5 quedó idéntico antes y después
+de cada pasada. **Seis de las 27 no revierten nada: aplican el arreglo DE MÁS.**
+⚠️ **Y DOS SOBREVIVIERON EN LAS DOS PRIMERAS PASADAS, LAS DOS POR HUECOS REALES.** La **17**
+—pintar el renglón tocable aunque la app no tenga el valor— pasaba porque **(D1) no podía
+romperse**: sin valor en la app tampoco hay texto que poner, así que `_medCircNotaHTML` sale en su
+primera línea y ninguna mutación de la guarda cambia nada. El caso de verdad es el de una fila que
+**sí** tiene valor y **no** tiene dónde devolverlo —las del volumen de la AI y las del Simpson
+llevan círculo y campo del informe pero no son de ningún cajón—; con **(D2)** y **(D3)** murió. Y la
+**11** —el cableado de «Borrar»— destapó el **defecto de código** de arriba: no era un hueco de
+cobertura, era un arreglo a medio aplicar.
+
+**EL DIFF**: **752 líneas agregadas y 109 quitadas** en `index.html`, medido con
+`git diff --numstat` contra `661be2e` **sobre el árbol ya sellado**, de las que **438 son código de
+verdad**, 287 comentario y 27 en blanco; las 752 cierran exacto, y el filtro lleva el estado del
+comentario de bloque del **archivo** y no del diff suelto.
+**NUEVE DE LOS DIEZ PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria:
+`innerHTML`, `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>` y
+`<textarea>`. El décimo, `id="`, aparece **UNA** vez y es `eco-build-sello`, que ya existía.
+**CERO ids nuevos** y **UNO retirado**, `igio-exp-anahi` —lo que explica el censo de elementos con
+id bajando de 3389 a 3388—. Así que **cero campos guardados nuevos** y las **457** columnas quietas
+**por construcción**, medido en el navegador en los **dos** árboles: **812** `input[id]`, **297**
+`select[id]`, **29** `textarea[id]`, **381** claves de `LAB_XLS_MAP` y **177** globos ⓘ, los cinco
+**idénticos**.
+**Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos**, **17 bloques de JS inline parseando** y
+**celular 38 ALTA**: las cuatro, la línea base exacta.
+**Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas.** Lo que este
+lote mueve es **a qué fila pertenece una línea**, **qué borra un botón**, **qué se ofrece en un
+menú** y **qué viaja en un archivo**.
+
 ## Lote 43 — el visor CHICO de un cineloop, la etiqueta del abanico en el disco, el guardia de versión y el aviso de cambio de día (2026-12-15)
 
 **Sello** `v20261215-1920` · **md5** `5b872dce` · **208.397** líneas · línea base `7f78bbd`

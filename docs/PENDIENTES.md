@@ -81,6 +81,38 @@ Línea base: `661be2e`, el cierre del **lote 44**. Sello `v20261217-2309`.
   **TC-1227 (B1)**, que mide el `innerHTML` del menú. **El pintado real sí está medido**, pero por
   la sonda y no por la batería.
 
+- **L45-h · `anahiBotonMenuSync` queda sin nodo: sale siempre por su guarda.** Al retirar
+  `#igio-exp-anahi` del menú de Exportar —que es lo que la PARTE 2(a) manda— esa función perdió el
+  único nodo que escribía. **El botón NO desapareció de la aplicación**: sigue en la columna de
+  «Imágenes guardadas», lo pinta `_anahiBoton`, y hoy es el **único lector vivo** de
+  `ANAHI_NOMBRE` —medido: la constante se lee en exactamente dos lugares del archivo y ése es el
+  otro—. **No se retiró, a propósito**: la guarda ya la tenía, así que no cuesta nada, y el día que
+  el médico quiera reponer ese ítem alcanza con el nodo. Lleva su lápida en `index.html` y
+  `detectar_huerfanos.py` no la marca —no es un campo—. **TC-886 (e)** quedó adaptado y mide lo que
+  hay: las superficies que quedan leen sus dueños, sin un segundo texto escrito a mano.
+
+- **L45-i · El botón «Para Anahí» se pinta DOS veces en la misma columna, y es PREEXISTENTE.**
+  Medido en los **dos** árboles: con «Elegir imágenes» prendido y algo elegido, `_anahiBoton` se
+  llama una vez en la barra de lo elegido y otra en la sección «Datos», así que el botón aparece
+  duplicado. Las dos llamadas son de antes de este lote —MEDIR-2 y el lote 41— y **este lote no las
+  tocó**: lo único que cambió es que la condición de TC-886 ahora lo **ve**, porque pasó a contar
+  los botones en vez de buscar el primero. Es cosmético y no cambia ninguna conducta: los dos
+  llevan el candado, los dos leen el dueño y los dos avisan al tocarlos. **Decide el médico** si
+  quiere que quede uno solo, y cuál.
+
+- **L45-j · El botón «Borrar» tiene DOS cableados, y el primero quedó redundante.** El de
+  `_vBarraCablear` se cablea una sola vez con los fijos de la ZONA 4; el de `_medFijosCablear` corre
+  en **cada** repintado de la barra y lo **pisa**. La primera implementación del punto 3 cambió
+  **sólo el primero**, así que el botón seguía borrando de a una mientras `medBorrarTodo()` daba
+  verde al llamarla directo — **lo encontró el barrido de mutaciones**, porque la que revertía ese
+  primer cableado **sobrevivió**. Hoy los **dos** apuntan a `medBorrarTodo`, así que no pueden
+  divergir. **El primero no se retiró**: confirmar que `_medFijosCablear` corre en *todos* los
+  caminos que muestran la barra exige un censo de cada llamada a su repintado, y una línea retirada
+  de más deja el botón sin cableado en el camino que se haya pasado por alto. Por eso tampoco hay
+  una mutación sobre él: una que lo revierta sola **no se puede matar**, porque el segundo la tapa
+  — es cobertura que no se puede tener, no cobertura que falta. **Decide el médico** si quiere que
+  se consolide en uno.
+
 ### El TEST DE FUGA encontró una fuga de verdad, y la cerró
 
 - **Primera pasada: CERO en el texto y CINCO dentro de los píxeles.** Con la ficha anónima y la

@@ -39,6 +39,159 @@ escribio. Todo lo demas es texto movido byte por byte.
 
 ---
 
+### Lote 42 · PARTE B (2026-12-15) — archivado por el lote 45
+
+**El lote 42 · PARTE B (2026-12-15) — el abanico de los loops 2D del GE Vivid iq: la geometría
+estaba en el archivo, se leyó, se comprobó contra el propio equipo y se rearma.** Cierra **L40-a**.
+Sello **`v20261215-1304`**, md5 **`722d7336`**, **208.163** líneas. Línea base **`db407ab`**, la
+Parte A de este mismo lote. **PUSHEADO por Maicol el mismo 2026-12-15** —`ad73473..7f78bbd`, con
+Semgrep en 0 ERROR—, así que es lo que la página sirve hoy y el pie muestra `v20261215-1304`.
+
+⚠️ **B1 DESMINTIÓ DOS COSAS ANTES DE ESCRIBIR UNA LÍNEA, Y LAS DOS SE MIDIERON.** Primera: la
+clave `(7FE1,1048)` del diccionario **NO es un identificador, es un contador global del archivo** —
+`FlatSurface` aparece con la clave **273** en un archivo, **274** en otro y **291** en un tercero, y
+toda la lista acompaña, así que leer por número de clave da basura en casi todos: la clave 426
+devuelve la profundidad en uno y el **frame rate** en otro—. Segunda: **tampoco se lee por
+posición** —el molde es de 169 ítems, un archivo trae 170 y los dos datos `CF` traen 150 y 155—.
+Se lee **por elemento y longitud**, y las cuatro firmas se verificaron **únicas en los 60**:
+el rango en `(7FE1,1077)` FD de 16 bytes, el vértice en `(7FE1,1087)` FD de 32, la superficie en
+`(7FE1,1057)` LT y las dimensiones en `(7FE1,1086)` SL de 16.
+⚠️ **Y EL ÁNGULO NO TIENE FIRMA PROPIA**: `(7FE1,1052)` FD de 8 bytes aparece **42** veces en un
+solo dato y `(7FE1,1051)` FL **87**. Se resuelve por **comprobación cruzada** —el único radián que
+tiene un grado que le corresponda dentro de 0,05—, y eso da **exactamente uno en los 60**; el único
+otro par que cruzaba era 0,0 rad con 0,0 grados, que el rango de un sector real excluye. **El
+lector de Python con el que se investigó acertaba el ángulo POR ACCIDENTE**, quedándose con el
+último candidato. `_dcmGeGeo` no.
+
+**CUÁL EJE ES CUÁL, MEDIDO Y NO SUPUESTO.** El perfil de brillo medio **por columna** cae de **124
+a 55** con el índice —atenuación, o sea 548 **muestras a lo largo del haz**— y el **por fila** es
+**simétrico con los extremos bajos**, 61 → 97 → 64 —apodización lateral, o sea 192 **líneas de
+barrido**—. Al revés el abanico saldría girado 90°, y una comparación de geometría no lo vería. Y
+la cuenta cierra exacto: **548 × 192 × 47 = 4.945.152** bytes.
+
+**B2 · LA COMPROBACIÓN CONTRA LA VERDAD CORRIGIÓ EL MODELO, que es para lo que existe.** La
+profundidad útil es la **RESTA** `rango[1] − rango[0]` y no `rango[1]` crudo: con el crudo el fondo
+del sector salía **4,4 px largo** y con la resta sale **2,0 px corto, IDÉNTICO en las nueve
+geometrías planas** —nueve profundidades, de 120,8 a 200,8 mm, y nueve escalas distintas—. Que el
+error sea **el mismo** en las nueve es la prueba de que es un offset de **convención de borde** y no
+un error de modelo, que variaría con la profundidad; y la resta da **exactamente** la profundidad
+declarada en los 52 datos planos. Queda en **L42-f**.
+
+Los bordes, medidos en píxeles sobre la imagen quieta que el propio equipo dibuja (decodificada a
+BMP con `sips`, sin dependencias) y comparados con lo que la geometría predice:
+
+| geometría | prof mm | izq med/p90 | der med/p90 | arco med/p90 | fondo |
+|---|---|---|---|---|---|
+| Flat 70° 548×192 | 140,8 | 0,81 / 2,95 | 0,33 / 0,83 | 5,12 / 7,39 | **−2,0** |
+| Flat 70° 548×192 | 120,8 | 1,09 / 1,86 | 0,32 / 0,85 | 7,22 / 11,77 | **−2,0** |
+| Flat 70° 542×192 | 150,8 | 1,06 / 6,50 | 0,54 / 2,99 | 12,58 / 19,81 | **−2,0** |
+| Flat 70° 548×192 | 180,8 | 1,15 / 12,23 | 0,45 / 1,42 | 3,29 / 15,58 | **−2,0** |
+| Flat 70° 548×123 | 200,8 | 1,16 / 4,67 | 0,37 / 1,27 | 2,60 / 17,69 | **−2,0** |
+| Flat 70° 548×192 | 160,8 | 0,30 / 5,42 | 0,94 / 9,07 | 2,99 / 10,63 | **−2,0** |
+| Flat 70° 548×192 | 130,8 | 0,29 / 1,05 | 0,85 / 1,28 | 4,70 / 9,81 | **−2,0** |
+| Flat 70° 546×192 | 170,8 | 1,11 / 10,76 | 0,38 / 1,79 | 2,27 / 9,47 | **−2,0** |
+| **Curved 70° 548×126** | 80,0 | 1,12 / 1,73 | 0,33 / 0,93 | **22,55** | **+432,5** |
+
+Y una verificación **independiente del cuadro**: el perfil radial del rearmado —promediando los 47
+cuadros— contra el de la quieta, sobre el mismo (r, θ), da **correlación 0,955 a 0,998** en cinco
+loops, con error medio de 0,031 a 0,092 sobre 24 bandas de profundidad. Una banda corrida
+desalinearía la curva entera.
+⚠️ **LA QUIETA NO ES NINGUNO DE LOS CUADROS DEL LOOP, y eso se midió**: la correlación de contenido
+con los 47 va de 0,15 a 0,29, con un máximo suave en los cuadros 18-25, que es la fase del ciclo.
+Por eso el perfil **angular** sale disperso (0,29 a 0,86) y **no se usa como prueba**: ese eje lo
+prueban los bordes laterales. Queda en **L42-h**.
+
+**B3 · SE REARMA, Y SÓLO DONDE CIERRA.** `_dcmGeAbanicoPlan` devuelve el plan o `null`, y cuando es
+`null` **no cambia una sola línea** del camino del lote 40. `_dcmGeAbanicoPintar` hace el remapeo
+bilineal (r, θ) → (muestra, línea) dentro de una **rama** de `_dcmCrudoAFrags` que comparte el
+`toDataURL`, el respiro por cuadro y el manejo de falta de memoria. **No hay un decodificador nuevo
+ni un reproductor nuevo.**
+⚠️ **`CurvedSurface` NO SE REARMA, y es una decisión medida**: sus bordes laterales cierran igual
+de bien (mediana 1,0 a 1,35 px) pero su radio exterior queda mal por **337 a 432 px**, porque ahí
+el rango arranca en el radio de curvatura del transductor (38,5 a 47,2 mm) y el vértice vale −0,8 mm
+en vez de −7,146. Siete datos de las muestras, que **se quedan en rectángulo** con la etiqueta del
+lote 40 — la orden es no estimar lo que no cierra. Queda en **L42-d**.
+⚠️ **Y EL «2D CON COLOR» SE REARMA EN BLANCO Y NEGRO**: lo que esta app reproduce de esos archivos
+es su dato `2D`, que es `FlatSurface` y cierra; el dato `CF` con el mapa de velocidades tiene su
+propia geometría y **sigue sin leerse**, igual que en el lote 40. Queda en **L42-e**.
+
+**B4 · LA ETIQUETA Y EL TEXTO DICEN QUÉ ES, con un dueño único.** `_cineGeAyuda` tiene **dos**
+textos, porque con el abanico rearmado la frase del lote 40 —«los guarda sin la forma de abanico»—
+pasaría a ser **falsa de la imagen que el médico está viendo**. El de abanico dice, en esas
+palabras, que **NO es la imagen original del equipo**, que es una vista **reconstruida**
+**interpolando** los datos con la geometría que el archivo declara, y nombra el sector y la
+profundidad; los **dos** siguen diciendo que se recomprime a JPEG y que la escala del archivo no
+aplica. **Y NO SE PROMETE ESCALA**: `d.regiones` sigue vacío, porque las del archivo describen la
+quieta de 1016×708 que se descarta y aplicarlas a un cuadro rearmado daría una calibración
+**plausible y equivocada**. **Sin botones nuevos**: cero controles en el diff.
+
+**LA SONDA, A/B EN CHROME REAL CON LOS ARCHIVOS DE VERDAD** (`scripts/_probe_l42b.mjs`, que los lee
+del disco y **nada más**):
+
+| | Parte B | base `db407ab` |
+|---|---|---|
+| geometría leída | FlatSurface, 70°, [0,8 ; 140,8] mm, −7,146 mm | **nada**: `sup ""`, `ang 0`, `rango null`, `vert null` |
+| plan | 661×553, R0 27,97, R1 575,97, prof 140 | **null** |
+| los frags | **661×553** | 548×192 |
+| las cuatro esquinas | **0, 0, 0, 0** | **143,3 / 29,4 / 118,5 / 26** (con señal: rectángulo) |
+| borde lateral medido | pred 82,0 · medido 82 · **error 0,0 px** | — |
+| etiqueta | «Vista de abanico reconstruida e interpolada» | «Vista sin forma de abanico» |
+| texto del visor | el nuevo, completo | **vacío** (`_cineGeAyuda` no existe) |
+| regiones (escala) | **0** | 0 |
+
+Y los **tres controles** en el árbol nuevo: un `CurvedSurface` sale en **rectángulo** (548×126, con
+las cuatro esquinas con señal y la etiqueta del lote 40), un **2D con color** sí se rearma (651×552,
+200 mm, error 0,5 px) y un **espectro** sigue saliendo como quieta, intacto.
+
+**LA SUITE: 1195/1221**, medida sobre el árbol **ya sellado**, con el md5 de `index.html`
+**idéntico** antes y después y verificado **lote por lote** por el corredor, que publicó «lotes con
+el md5 cambiado: ninguno» y «lotes cortados: ninguno» sobre los **63** lotes.
+⚠️ **LOS 26 ROJOS QUE QUEDAN, Y 17 NO PRUEBAN NADA.** · **Diecisiete del pendrive** —`TC-181` a
+`TC-197`—: `/Volumes/DISK_IMG` **no está montado**, verificado al cerrar, así que su denominador
+está vacío y no son cobertura. · **Nueve conocidos**: `TC-376`, `TC-406`, `TC-574` —que cae por su
+propio denominador, three.js por CDN con SRI que no bajó: es red y no código (**L31-g**)—, `TC-706`,
+`TC-899`, `TC-900`, `TC-957`, `TC-958` y `TC-1004`. **Ninguno nuevo**, y los tres intermitentes de
+**L39-g** y **L31-g** —`TC-1013`, `TC-1023` y `TC-1028`— salieron **verdes** en esta pasada.
+
+**LA BATERÍA COMPLETA DESTAPÓ DOS CASOS DEL LOTE 40, Y LOS DOS TENÍAN RAZÓN.** `TC-1198` y
+`TC-1201` afirmaban la etiqueta y el tamaño del **rectángulo**, que es exactamente lo que esta
+parte cambió a propósito. **No se relajaron: quedaron más fuertes.** `TC-1198` (A3) sigue
+afirmando que el cuadro sale del grupo privado —537×192, y explícitamente **no** 1016×708— y
+**ahora además** que el plan del abanico está y es mayor; (C2) afirma que el lienzo del visor mide
+**lo que el plan dice**; (C4) suma que la ayuda diga que **no es la imagen original**.
+⚠️ **Y MI PRIMERA ADAPTACIÓN DE (A3) SALIÓ ROJA CON RAZÓN**: exigía que `d.cols` ya fuera el del
+abanico, y ese bloque corre **antes** de la conversión, donde todavía es el rectángulo. El número
+no estaba mal en el código: estaba mal en mi condición.
+⚠️ **Y UN ACENTO GRAVE DENTRO DE MIS PROPIOS COMENTARIOS COSTÓ TRES VUELTAS EN ESTA PARTE, con
+`scripts/_guardia_backticks.py` ya escrito y a mano.** Es la sexta vez que esta casa paga esa
+trampa. **La regla, ahora explícita: después de tocar `test_clinico.mjs`, correr ese guardia ANTES
+que `node --check`** — lo caza en un segundo y dice la línea, mientras que el `SyntaxError` de Node
+apunta decenas de líneas antes del culpable.
+
+**LA COBERTURA: tres casos nuevos, TC-1211 a TC-1213**, que miden **funciones puras** con los
+valores de geometría medidos en los archivos reales —los loops pesan 14 MB y lo que hay que fijar
+es una **regla**, no un decodificador—. Los tres caen contra `db407ab` por su **denominador**, que
+acá **es** el hallazgo: allá las funciones no existen y el abanico no se rearma.
+
+**EL BARRIDO: 16/16 MUERTAS**, con las 16 anclas verificadas **únicas antes** de correr una sola,
+en un worktree aparte y con el md5 del árbol vivo **idéntico** antes y después. **Dos de las 16 no
+revierten nada: aplican el arreglo DE MÁS.**
+⚠️ **Y TRES SOBREVIVIERON EN LA PRIMERA PASADA, LAS TRES POR HUECOS REALES DE COBERTURA, no por
+estar mal escritas.** Las dos guardas de tamaño **se cubrían mutuamente** —un bloque de 8×4 cae por
+el tope de salida **y** por el de bloque chico, así que ninguna mutación sola cambiaba nada— y
+(E1)/(E2)/(E3) ponían las claves en `null` con el objeto `geo` **presente**, así que el valor por
+omisión de la tercera nunca actuaba. Se agregaron **(E5)**, **(E6)** y **(E7)**, cada una aislando
+**una** guarda, y las tres murieron.
+
+
+⚠️ **Y ESTA PARTE HIZO LA MUDANZA DE «Estado vigente»**: salió el **lote 40**, textual y en su
+orden, a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: 130 líneas, 10.365
+bytes, md5 `27e8c3dd`, y el bloque que entró al archivo es el mismo que estaba acá—. Quedan la
+**PARTE B, la PARTE A y el 41**, que es lo que **TC-753 (D3)** exige. **Ninguna regla se movió**:
+lo que salió es la sección de tanda.
+
+---
+
 ### Lote 41 (2026-12-14) — archivado por el lote 43
 
 **El lote 41 (2026-12-14) — los DOS VISORES DE IMAGENES: las imagenes sin estudio dentro de la
