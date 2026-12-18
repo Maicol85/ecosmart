@@ -151939,7 +151939,7 @@ function _vPanelHTML(p, esB) {
            `aria-pressed` y la clase los pone `_vModoSync`, que es el único que los escribe. */
         btn('cine-medir', 'btn-ghost', '📏 Medir', '', 'Muestra las herramientas de medición y calibración.') +
         btn('cine-med-recal', 'btn-ghost', 'Recalibrar', '', 'Fija la escala a mano sobre una referencia conocida de la imagen.') +
-        btn('cine-med-borrar', 'btn-ghost', 'Borrar', '', 'Borra UNA medición por clic, empezando por la última. La calibración manual se conserva.') +
+        btn('cine-med-borrar', 'btn-ghost', 'Borrar', '', 'Borra todas las líneas de esta imagen y devuelve cada fila al valor de la app. La calibración manual se conserva.') +
         /* ⚠️ LOS DOS CON `cine-b-alto` SON LOS QUE EL PEDIDO DESTACA: mas altos y con el color de
            acento. La clase sale de la hoja de estilos y no de un estilo en linea para que el
            alto y el color vivan en UN lugar — con dos botones escribiendolo cada uno, el dia que
@@ -153590,6 +153590,165 @@ function _medXQuitar(campo, origenPrevio, poner, marcar) {
 }
 window._medXQuitar = _medXQuitar;
 
+/* ══ LOTE 45 · PARTE 1 — CADA LÍNEA DIBUJADA QUEDA ATADA A LA FILA DONDE SE MIDIÓ ═════
+   Cierra **L44-b**, que quedó frenado con dos razones medidas. La primera era real: `_medSello`
+   anotaba sólo un número de llegada, así que borrar una línea no podía saber qué fila limpiar
+   —y al revés—. La segunda era una decisión del médico, y el médico la dio vuelta: «Borrar»
+   borra todo. El `title` del botón se actualizó en el mismo commit, porque era ahí donde esa
+   decisión vivía escrita.
+
+   LO MEDIDO ANTES DE TOCAR NADA, en Chrome real con cinco mediciones sobre una imagen
+   (`scripts/_probe_l45p1.mjs`, contra `661be2e`):
+     · la ✕ de la 2.ª fila dejaba la fila en «—» y **las cinco líneas seguían dibujadas** (5 → 5);
+     · «Borrar» necesitaba **cinco clics** y, con la imagen ya sin una sola línea, la fila
+       conservaba el número medido —que es el «número rojo que queda» del reporte—;
+     · re-medir un campo ya medido dejaba **dos líneas para una fila**;
+     · y `l.campo` salía `undefined` en las cinco: el sello no anotaba destino.
+
+   ⚠️ EL VÍNCULO SE ESTAMPA EN EL BORDE DE CAPTURA Y NO EN `_medSello`, y la diferencia importa:
+   cuando la medición se crea **todavía no se sabe si va a entrar** —`_d2Capturar` y el `poner` de
+   `_dopCapturar` normalizan y pueden RECHAZAR por banda—, y el archivo documenta que el `push` va
+   antes a propósito para que lo que el médico marcó se vea aunque el cajón no lo guarde. Estampar
+   en el sello haría que una medición rechazada quedara atada a una fila que nunca recibió su
+   número: la ✕ de esa fila borraría una línea de otra cosa.
+
+   ⚠️ Y SÓLO SE ESTAMPA LA DE MAYOR `n` SI TODAVÍA NO TIENE CAMPO. Es la guarda que impide que
+   una escritura a mano —o cualquier camino que llame a un `poner` sin que nadie haya medido— ate
+   una línea vieja a otra fila. Sin ella, corregir un número a mano después de medir otra cosa le
+   robaría la línea a la medición anterior.
+
+   ⚠️ UNA MEDICIÓN QUE ESCRIBE MÁS DE UN CAMPO SE ATA AL QUE EL MÉDICO ARMÓ, y no a sus
+   compañeros: el VTI aórtico llena además el gradiente medio y, si estaba vacía, la Vmax. La ✕
+   de esas dos filas se comporta como antes —no encuentra línea y no quita ninguna—, que es la
+   misma degradación segura que una medición vieja sin vínculo. Declarado en L45-a. */
+function _medColecciones() {
+  try { return [_medLineas, _medAreas, _medVels, _medTiempos, _medVtis]; }
+  catch (e) { return []; }
+}
+
+/* Ata la ÚLTIMA medición de esta vista al campo que acaba de recibir su número, y de paso
+   RETIRA la que ese campo tenía antes —punto 5 del pedido: re-medir no puede dejar dos líneas
+   para una fila—. Devuelve si ató algo. La línea de calibración nunca entra: no es una medición. */
+function _medVincular(campo) {
+  try {
+    if (!campo) return false;
+    const arrs = _medColecciones();
+    let mejor = null, bn = -Infinity;
+    arrs.forEach(a => {
+      (a || []).forEach(o => {
+        if (!o || o.calibracion) return;
+        const n = (typeof o.n === 'number') ? o.n : 0;
+        if (n >= bn) { bn = n; mejor = o; }
+      });
+    });
+    if (!mejor || mejor.campo !== undefined) return false;
+    /* La anterior de ESE campo se va, para que línea y fila queden 1 a 1. */
+    arrs.forEach((a, ci) => {
+      for (let i = (a || []).length - 1; i >= 0; i--) {
+        const o = a[i];
+        if (o && o !== mejor && o.campo === campo) a.splice(i, 1);
+      }
+    });
+    mejor.campo = campo;
+    try { _medPintar(); } catch (e) {}
+    return true;
+  } catch (e) { return false; }
+}
+window._medVincular = _medVincular;
+
+/* Quita de la imagen las mediciones atadas a ESA fila y ninguna otra. Devuelve cuántas sacó:
+   cero quiere decir «esta fila no tiene línea propia» —una medición vieja, o una fila
+   compañera— y entonces la ✕ se comporta como se comportaba antes. */
+function _medQuitarLineasDe(campo) {
+  let n = 0;
+  try {
+    if (!campo) return 0;
+    _medColecciones().forEach(a => {
+      for (let i = (a || []).length - 1; i >= 0; i--) {
+        const o = a[i];
+        if (o && !o.calibracion && o.campo === campo) { a.splice(i, 1); n++; }
+      }
+    });
+    if (n) { try { _medPintar(); } catch (e) {} try { _medEstado(); } catch (e) {} }
+  } catch (e) {}
+  return n;
+}
+window._medQuitarLineasDe = _medQuitarLineasDe;
+
+/* Los campos que hoy tienen una línea atada, sin repetir. Lo usa «Borrar» para saber qué filas
+   devolver al valor de la app. */
+function _medCamposConLinea() {
+  const out = [];
+  try {
+    _medColecciones().forEach(a => {
+      (a || []).forEach(o => {
+        if (o && !o.calibracion && o.campo && out.indexOf(o.campo) < 0) out.push(o.campo);
+      });
+    });
+  } catch (e) {}
+  return out;
+}
+window._medCamposConLinea = _medCamposConLinea;
+
+/* Qué cajón es el dueño de una fila. `_D2_ROT` es el mapa de rótulos del cajón 2D y es la
+   misma pregunta que `d2Armar` se hace antes de armar un destino: si el campo no está ahí, es
+   del cajón Doppler. Guardas `typeof` porque los dos viven más abajo en el archivo. */
+function _medFilaEs2D(campo) {
+  try { return !!(campo && typeof _D2_ROT === 'object' && _D2_ROT[campo]); } catch (e) { return false; }
+}
+
+/* Borra UNA fila por el camino que ya existía —`d2Borrar` / `dopBorrar`—, que es el que vacía
+   el valor, suelta la marca de origen y devuelve la fila al valor de la app si lo hay. No se
+   copia nada de esas dos funciones: se las llama. */
+function _medFilaBorrar(campo) {
+  try {
+    if (!campo) return false;
+    if (_medFilaEs2D(campo)) { if (typeof d2Borrar === 'function') { d2Borrar(campo); return true; } return false; }
+    if (typeof dopBorrar === 'function') { dopBorrar(campo); return true; }
+  } catch (e) {}
+  return false;
+}
+window._medFilaBorrar = _medFilaBorrar;
+
+/* ══ PUNTO 4 — «EN LA APP: X» VUELVE A SU FILA AL TOCARLO ═════════════════════════
+   Es EXACTAMENTE el mismo gesto que la ✕ hace en el caso 1 —poner en la fila el valor que el
+   campo del informe ya tiene, en verde y con origen «app»—, así que llama al MISMO dueño,
+   `_medXQuitar`, con `origenPrevio` en `null`. No hay un segundo camino que pueda divergir.
+   ⚠️ NO ESCRIBE NI BORRA UN SOLO CAMPO DEL FORMULARIO, por construcción: ese dueño LEE el campo
+   del informe y nunca lo escribe, y está declarado en su propia nota.
+   Devuelve `false` cuando la fila no se puede alimentar —un área, el volumen de la AI, una fila
+   calculada—, y entonces el texto no se dibuja como botón: ver `_medCircNotaHTML`. */
+function _medAppAFila(campo) {
+  try {
+    if (!campo) return false;
+    if (_medFilaEs2D(campo)) {
+      if (typeof _d2Poner !== 'function' || typeof _medXQuitar !== 'function') return false;
+      const ok = _medXQuitar(campo, null, _d2Poner, _d2MarcarOrigen);
+      if (ok) { try { _d2Render(); } catch (e) {} try { _dopRepintarAjeno(campo); } catch (e) {} }
+      return ok;
+    }
+    if (typeof _dopPonerMedido !== 'function' || typeof _medXQuitar !== 'function') return false;
+    const ok = _medXQuitar(campo, null, _dopPonerMedido, _dopMarcarOrigen);
+    if (ok) { try { _dopRender(); } catch (e) {} }
+    return ok;
+  } catch (e) { return false; }
+}
+window._medAppAFila = _medAppAFila;
+
+/* Si una fila puede recibir el valor de la app —o sea, si el texto «en la app: X» tiene que
+   dibujarse como botón—. Se pregunta por el CAJÓN y no se intenta escribir: dibujar el botón
+   probando el gesto cambiaría la fila al pintarla. */
+function _medAppAFilaPosible(campo) {
+  try {
+    if (!campo || typeof _medAppNum !== 'function' || _medAppNum(campo) == null) return false;
+    if (_medFilaEs2D(campo)) return typeof _d2Poner === 'function' && !!_d2Ref(campo);
+    if (typeof _dopEstado !== 'function') return false;
+    const E = _dopEstado(); const p = String(campo).split('.');
+    return !!(E && E[p[0]] && Object.prototype.hasOwnProperty.call(E[p[0]], p[1]));
+  } catch (e) { return false; }
+}
+window._medAppAFilaPosible = _medAppAFilaPosible;
+
 /* El estado del circulo de una fila. `null` quiere decir «esta fila no lleva circulo».
    /!\ LOTE 25 - TAREA 5 - SE COMPARA Y SE ESCRIBE **LO QUE EL VISOR MUESTRA**. El renglon
    anterior decia que se comparaba con UN decimal «que es con el que las dos puntas publican»,
@@ -153719,12 +153878,49 @@ window._medCircHTML = _medCircHTML;
    la de arriba de ella el contenido de una fila de un valor. El Simpson -que compara TRES campos
    a la vez- le pasa su propia lista por `_simpCircNota`, asi que hay un solo lugar donde dice
    «en la app: » y un solo estilo. */
-function _medCircNotaHTML(txt) {
+/* ══ LOTE 45 · PARTE 1 (punto 4) — «EN LA APP: X» SE TOCA Y EL VALOR VUELVE A SU FILA ═════
+   El texto sigue teniendo UN SOLO DUEÑO y un solo estilo; lo que gana es un segundo parámetro
+   OPCIONAL, el campo. Con campo —y sólo si esa fila se puede alimentar— el renglón se dibuja
+   como botón; sin campo sale exactamente como salía, que es lo que deja intactos a los otros
+   dos llamadores: el canal `f[10]` de la PSAP y la PmAD —filas CALCULADAS, de sólo lectura— y
+   la lista del Simpson, que no publica un campo sino varios valores que diferen.
+   ⚠️ NO ES UN BOTÓN NUEVO EN LA FILA: es el mismo texto que ya estaba, que pasa a responder al
+   toque y al teclado. El pedido lo pide con esas palabras —«sin botón nuevo»—.
+   ⚠️ Y NO LLEVA LA CLASE `med-fbot`, que es la que da el área táctil de 44 px por un `::after`
+   absoluto. Acá sería dañina: este renglón vive PEGADO debajo del botón del valor, dentro de la
+   misma celda, y dos áreas de 44 px a esa distancia se solapan —es la cuenta de MEDIR-3 que
+   este archivo documenta dos veces—. Queda con su propia caja; su tamaño está medido y
+   declarado en L45-b. */
+function _medCircNotaHTML(txt, campo) {
   if (!txt) return '';
-  return '<div style="font-size:9px;color:var(--text2);font-weight:400;white-space:nowrap;">' +
-    'en la app: ' + escHtml(txt) + '</div>';
+  const cuerpo = 'en la app: ' + escHtml(txt);
+  let puede = false;
+  try { puede = !!(campo && typeof _medAppAFilaPosible === 'function' && _medAppAFilaPosible(campo)); }
+  catch (e) { puede = false; }
+  if (!puede)
+    return '<div style="font-size:9px;color:var(--text2);font-weight:400;white-space:nowrap;">' +
+      cuerpo + '</div>';
+  return '<button type="button" data-med-appfila="' + escHtml(String(campo)) + '" ' +
+    'title="Toc\u00e1 para traer este valor a la fila." ' +
+    'style="display:block;font-size:9px;color:var(--text2);font-weight:400;white-space:nowrap;' +
+    'background:none;border:none;padding:2px 3px;margin:0 0 0 -3px;min-height:20px;' +
+    'text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:2px;' +
+    'text-decoration-style:dotted;">' + cuerpo + '</button>';
 }
 window._medCircNotaHTML = _medCircNotaHTML;
+
+/* El gesto, con un solo dueño para los dos cajones: lo llaman las dos delegaciones. */
+function _medAppAFilaClic(campo) {
+  try {
+    if (typeof _medAppAFila !== 'function') return;
+    if (_medAppAFila(campo)) {
+      if (typeof toast === 'function') toast('\u2713 El valor de la app volvi\u00f3 a su fila');
+      return;
+    }
+    if (typeof toast === 'function') toast('No se pudo traer ese valor a la fila. Est\u00e1 en su campo, en la app.');
+  } catch (e) {}
+}
+window._medAppAFilaClic = _medAppAFilaClic;
 
 /* La linea chica que dice que hay cargado en el informe cuando no coincide (punto b).
    ══ PARTE 3 — Y TAMBIEN CUANDO LA FILA ESTA VACIA Y LA APP TIENE EL VALOR ═══════════════════
@@ -153740,7 +153936,8 @@ function _medCircNota(campo, visorVal) {
   if (!e || e.app == null) return '';
   if (e.ok && e.caso !== 'solo-app') return '';
   /* LOTE 25 - TAREA 5: con los mismos decimales de la fila, por lo mismo. */
-  return _medCircNotaHTML(e.app.toFixed((typeof _medDecDe === 'function') ? _medDecDe(campo) : 1));
+  /* LOTE 45 · PARTE 1 (punto 4): este llamador SÍ conoce el campo, así que su renglón se toca. */
+  return _medCircNotaHTML(e.app.toFixed((typeof _medDecDe === 'function') ? _medDecDe(campo) : 1), campo);
 }
 
 /* ══ LOTE 19 - TAREA 3 - EL COLOR SE REFRESCA, Y HAY UN SOLO DUEÑO DE DONDE SE DIBUJA ═══════
@@ -155098,7 +155295,13 @@ function _vCablear(V) {
   /* Los fijos de la ZONA 4 son estáticos: se cablean una sola vez, acá. Antes vivían dentro
      de la barra —que se reconstruye en cada medición— y había que volver a atarlos siempre. */
   on('cine-med-recal',  () => (_medHerr === 'vel') ? medCalibrarVelocidad() : medRecalibrar());
-  on('cine-med-borrar', medBorrarUna);   // A5: saca UNA medicion por clic, no todas
+  /* ══ LOTE 45 · PARTE 1 (punto 3) — «BORRAR» BORRA TODO, Y LO DECIDIÓ EL MÉDICO ═════════
+     Hasta el lote 44 este botón llamaba a `medBorrarUna` —deshacer de a uno, la decisión de
+     MEDIR-4a que vivía escrita en su propio `title`—. L44-b la dejó declarada como «decide el
+     médico» y el médico la dio vuelta: borra todas las líneas y las filas vuelven al valor de
+     la app. `medBorrarUna` SIGUE EXISTIENDO y expuesta —la llaman dos casos de la batería—,
+     igual que `medBorrar` quedó cuando A5 le sacó el botón: el reparto es el mismo. */
+  on('cine-med-borrar', medBorrarTodo);
   on('cine-med-cap',    medCapturarConMedicion);
   const et = q('cine-cap-etiq');
   if (et) et.oninput = _vBind(V, () => { _medEtiqueta = et.value; });
@@ -166740,7 +166943,14 @@ function medBorrar() {
 }
 window.medBorrar = medBorrar;
 
-/* ══ A5 (MEDIR-6) — «BORRAR» SACA UNA MEDICIÓN POR CLIC, EMPEZANDO POR LA ÚLTIMA ═══════════════
+/* ══ A5 (MEDIR-6) — «BORRAR» SACABA UNA MEDICIÓN POR CLIC, EMPEZANDO POR LA ÚLTIMA ═════
+   ⚠️ LÁPIDA DEL LOTE 45: EL BOTÓN YA NO LLAMA A ESTA FUNCIÓN. La decisión de MEDIR-6 que el
+   párrafo de abajo describe —deshacer de a uno— la dio vuelta el médico el 2026-12-17, después
+   de probar la tabla en el hospital: ««Borrar» borra todo». El botón llama hoy a
+   `medBorrarTodo`, que además devuelve cada fila al valor de la app. `medBorrarUna` queda
+   expuesta y SIN TOCAR —la llaman dos casos de la batería—, que es el mismo reparto con el que
+   `medBorrar` sobrevivió cuando A5 le sacó el botón a ella. Lo que sigue describe por qué esta
+   función elige «la última», que no cambió.════════
    Hasta hoy el botón vaciaba las cinco colecciones de un saque, así que una sola medición mal
    trazada costaba todas las demás de esa imagen. Hoy es un deshacer.
    El orden entre colecciones lo da el sello de `_medSello` (ver arriba): sin él, «la última» no
@@ -166773,6 +166983,41 @@ function medBorrarUna() {
   return true;
 }
 window.medBorrarUna = medBorrarUna;
+
+/* ══ LOTE 45 · PARTE 1 (punto 3) — «BORRAR»: TODAS LAS LÍNEAS, Y LAS FILAS A LA APP ════════
+   Lo que el médico midió y reportó: con «Borrar» de a uno la imagen quedaba limpia y la tabla
+   seguía mostrando el número medido —en rojo, porque no coincide con el informe— sin una sola
+   línea que lo respaldara. Medido contra `661be2e`: cinco clics para vaciar la imagen y la fila
+   con «48.0» puesta y cero líneas.
+   ⚠️ LAS FILAS SE DEVUELVEN POR EL CAMINO DE LA ✕ Y NO POR UNO NUEVO: `_medFilaBorrar` llama a
+   `d2Borrar` / `dopBorrar`, que son las que vacían el valor, sueltan la marca de origen y
+   reponen el de la app si lo hay. Así «Borrar» no puede dejar la fila en un estado que la ✕ no
+   deje —que es cómo nació el círculo verde sobre un guión del lote 44—.
+   ⚠️ Y NO TOCA NI ESCRIBE UN CAMPO DEL FORMULARIO, por construcción: el único camino que llega
+   al informe desde acá es `_medXQuitar`, que lo LEE.
+   ⚠️ LOS CAMPOS SE JUNTAN ANTES DE BORRAR NADA: `_medFilaBorrar` quita la línea de su fila, así
+   que recorrer la lista mientras se vacía dejaría campos sin visitar.
+   ⚠️ UNA MEDICIÓN VIEJA —sin vínculo— se borra igual: la barre `medBorrar`. Lo que no puede
+   hacer es devolver su fila, porque no se sabe cuál es. Degradación segura, punto 6 del pedido.
+   La línea de calibración no entra, igual que antes.
+   Devuelve si borró algo, para que un clic sobre una imagen sin mediciones no reviente. */
+function medBorrarTodo() {
+  let algo = false;
+  /* Un gesto a medio hacer se cancela primero, por lo mismo que en `medBorrarUna`: los puntos
+     sueltos y el trazo en curso son lo más reciente que hay en pantalla. */
+  try { if ((_medPuntos || []).length) { _medPuntos = []; algo = true; } } catch (e) {}
+  try { if (_medTrazo) { _medTrazo = null; algo = true; } } catch (e) {}
+  let campos = [];
+  try { campos = (typeof _medCamposConLinea === 'function') ? _medCamposConLinea() : []; } catch (e) {}
+  try {
+    const quedan = _medColecciones().some(a => (a || []).some(o => o && !o.calibracion));
+    if (quedan) algo = true;
+  } catch (e) {}
+  campos.forEach(c => { try { _medFilaBorrar(c); } catch (e) {} });
+  try { medBorrar(); } catch (e) {}
+  return algo;
+}
+window.medBorrarTodo = medBorrarTodo;
 
 /* Entra en modo calibración de velocidad. Se ofrece siempre con la herramienta de velocidad
    activa —no sólo cuando falta la escala— porque el médico puede ver que la del archivo está
@@ -170661,6 +170906,10 @@ function _dopCapturar(tipo, d) {
   const E = _dopEstado();
   const dest = E.destino;
   E.destino = null;
+  /* LOTE 45 · PARTE 1: la fila a la que la medición fue a parar de verdad. La escribe cada rama
+     —la armada cuando `poner` la aceptó, la genérica cuando cayó ahí— y la lee una sola línea
+     al final, para que no haya cinco llamadas al vinculador que puedan divergir. */
+  let atado = null;
   /* Escribe en el destino armado, sea de la válvula que sea. Antes era una cadena de `if` por
      campo aórtico; con cuatro acordeones eso son veinte ramas y la que se olvide manda la
      medición a la fila genérica EN SILENCIO — el médico armó el campo, midió, y el número
@@ -170685,10 +170934,12 @@ function _dopCapturar(tipo, d) {
     const ok = dest && _DOP_HERR[dest] === 'vel' &&
                poner(dest, _DOP_VEL_CMS[dest] ? d.ms * 100 : d.ms);
     if (!ok) { E.gen.vel = abs(d.ms); E.gen.grad = d.mmHg;
-               _dopMarcarOrigen('gen.vel'); _dopMarcarOrigen('gen.grad'); }
+               _dopMarcarOrigen('gen.vel'); _dopMarcarOrigen('gen.grad'); atado = 'gen.vel'; }
+    else atado = dest;
   } else if (tipo === 'tiempo') {
     const ok = dest && _DOP_HERR[dest] === 'tiempo' && poner(dest, d.ms);
-    if (!ok) { E.gen.tiempo = abs(d.ms); _dopMarcarOrigen('gen.tiempo'); }
+    if (!ok) { E.gen.tiempo = abs(d.ms); _dopMarcarOrigen('gen.tiempo'); atado = 'gen.tiempo'; }
+    else atado = dest;
   } else if (tipo === 'thp') {
     /* ══ LOTE 29 - TAREA 2 — EL THP ENTRA POR SU PROPIO TIPO ═══════════════════════════════
        ⚠️ TIENE QUE SER UN TIPO PROPIO Y NO -tiempo-, y es todo el punto del lote: con el mismo
@@ -170698,9 +170949,10 @@ function _dopCapturar(tipo, d) {
        ⚠️ Y LA FILA DE RESCATE ES `gen.thp` Y NO `gen.tiempo`: un THP publicado como -Tiempo-
        seria indistinguible de un intervalo en la tabla que se guarda en la biblioteca. */
     const ok = dest && _DOP_HERR[dest] === 'thp' && poner(dest, d.ms);
-    if (!ok) { E.gen.thp = abs(d.ms); _dopMarcarOrigen('gen.thp'); }
+    if (!ok) { E.gen.thp = abs(d.ms); _dopMarcarOrigen('gen.thp'); atado = 'gen.thp'; }
+    else atado = dest;
   } else if (tipo === 'fc') {
-    E.gen.fc = abs(d.lpm); _dopMarcarOrigen('gen.fc');
+    E.gen.fc = abs(d.lpm); _dopMarcarOrigen('gen.fc'); atado = 'gen.fc';
   } else if (tipo === 'vti') {
     const ok = dest && _DOP_HERR[dest] === 'vti' && poner(dest, d.cm);
     if (ok) {
@@ -170714,8 +170966,15 @@ function _dopCapturar(tipo, d) {
          Vmax de regurgitación, y escribirlo en `mit.vmaxIm` publicaría la onda E como si fuera
          el jet de la insuficiencia — dos hallazgos distintos bajo el mismo rótulo. */
       if (dest === 'ao.vtiAo' && E.ao.vmax == null && d.picoCms != null) poner('ao.vmax', d.picoCms / 100);
-    } else { E.gen.vti = abs(d.cm); _dopMarcarOrigen('gen.vti'); }
+      /* El vínculo va al campo que el médico armó y NO a sus compañeros —el gradiente medio y
+         la Vmax—: una línea, una fila. La ✕ de esas dos se comporta como antes. Ver L45-a. */
+      atado = dest;
+    } else { E.gen.vti = abs(d.cm); _dopMarcarOrigen('gen.vti'); atado = 'gen.vti'; }
   }
+  /* LOTE 45 · PARTE 1 (punto 1): la medición recién dibujada queda atada a la fila que de verdad
+     recibió su número —la armada, o la genérica de rescate—. Si `poner` la rechazó por banda,
+     `atado` queda en `null` y no se ata nada: la línea se ve y no pertenece a ninguna fila. */
+  try { if (atado && typeof _medVincular === 'function') _medVincular(atado); } catch (e) {}
   _dopRender();
 }
 window._dopCapturar = _dopCapturar;
@@ -171241,21 +171500,38 @@ function dopBorrar(campo) {
   const _orig = E.origen ? E.origen[campo] : null;
   obj[p[1]] = null;
   delete E.origen[campo];
+  /* ══ LOTE 45 · PARTE 1 (punto 2) — Y SE VA SU LÍNEA, SÓLO LA SUYA ══════════════════
+     Un solo dueño para los dos cajones, y el mismo que «Borrar» usa fila por fila. Las demás
+     líneas de la imagen no se tocan: `_medQuitarLineasDe` empareja por el campo estampado y no
+     por posición. Con una medición vieja —sin vínculo— devuelve 0 y la ✕ hace lo de siempre. */
+  try { if (typeof _medQuitarLineasDe === 'function') _medQuitarLineasDe(campo); } catch (e) {}
   try {
     if (typeof _medXQuitar === 'function')
-      _medXQuitar(campo, _orig, function (c, v) {
-        const q = String(c).split('.');
-        if (!(E[q[0]] && Object.prototype.hasOwnProperty.call(E[q[0]], q[1]))) return false;
-        const n = (typeof _dopNormalizar === 'function') ? _dopNormalizar(c, v) : v;
-        if (n == null) return false;
-        E[q[0]][q[1]] = n;
-        return true;
-      }, _dopMarcarOrigen);
+      _medXQuitar(campo, _orig, _dopPonerMedido, _dopMarcarOrigen);
   } catch (e) {}
   _dopRender();
   _dopRepintarAjeno(campo);
 }
 window.dopBorrar = dopBorrar;
+
+/* El `poner` del cajón Doppler cuando el número vuelve del campo del informe. Vivía escrito a
+   mano dentro de `dopBorrar`; salió a su propio nombre porque el punto 4 del pedido —tocar
+   «en la app: X»— necesita EXACTAMENTE el mismo camino, y dos copias de una normalización por
+   banda divergen el día que una gane una guarda.
+   ⚠️ NORMALIZA Y PUEDE RECHAZAR, que es el motivo por el que existe: si el formulario tuviera
+   un número fuera de banda, la fila queda vacía en vez de mostrarlo como si estuviera medido. */
+function _dopPonerMedido(campo, v) {
+  try {
+    const E = _dopEstado();
+    const q = String(campo).split('.');
+    if (!(E[q[0]] && Object.prototype.hasOwnProperty.call(E[q[0]], q[1]))) return false;
+    const n = (typeof _dopNormalizar === 'function') ? _dopNormalizar(campo, v) : v;
+    if (n == null) return false;
+    E[q[0]][q[1]] = n;
+    return true;
+  } catch (e) { return false; }
+}
+window._dopPonerMedido = _dopPonerMedido;
 
 /* ⚠️ SI EL CAMPO ES DESTINO DE UN ALIAS, EL CAJÓN 2D TAMBIÉN TIENE QUE REPINTARSE. `_dopLimpiar`
    ya lo hacía para el borrado masivo y declara por qué: con los dos cajones visibles a la vez
@@ -172648,8 +172924,12 @@ function _dopObservar() {
        escucha `_d2Observar`. Dejar la rama aca seria un manejador para un boton que este
        contenedor ya no contiene -- exactamente lo que `data-dop-pvc` dejo declarado al retirarse
        en el lote 25. El GESTO no se copio: vive en `_dopVciColClic`, que es su dueño unico. */
-    const b = ev.target && ev.target.closest ? ev.target.closest('[data-dop-modo],[data-dop-armar],[data-dop-corr],[data-dop-borrar],[data-dop-acc]') : null;
+    const b = ev.target && ev.target.closest ? ev.target.closest('[data-dop-modo],[data-dop-armar],[data-dop-corr],[data-dop-borrar],[data-dop-acc],[data-med-appfila]') : null;
     if (!b || !cont.contains(b) || b.disabled) return;
+    /* LOTE 45 · PARTE 1 (punto 4): el renglón «en la app: X». El GESTO no se copia —los dos
+       cajones llaman a `_medAppAFilaClic`, que es su dueño único—, igual que `data-dop-vcicol`. */
+    const af = b.getAttribute('data-med-appfila');
+    if (af) { if (typeof _medAppAFilaClic === 'function') _medAppAFilaClic(af); return; }
     const m = b.getAttribute('data-dop-modo');
     if (m) { dopModo(m); return; }
     const a = b.getAttribute('data-dop-armar');
@@ -173314,6 +173594,8 @@ function d2Borrar(campo) {
   const _orig = (typeof _d2Origen === 'function') ? _d2Origen(campo) : null;
   _d2Poner(campo, null);
   _d2BorrarOrigen(campo);
+  /* LOTE 45 · PARTE 1 (punto 2): y se va su línea, sólo la suya. Mismo dueño que `dopBorrar`. */
+  try { if (typeof _medQuitarLineasDe === 'function') _medQuitarLineasDe(campo); } catch (e) {}
   try {
     if (typeof _medXQuitar === 'function')
       _medXQuitar(campo, _orig, _d2Poner, _d2MarcarOrigen);
@@ -173360,6 +173642,9 @@ function _d2Capturar(mm) {
   }
   E.destino = null;
   _d2MarcarOrigen(dest);
+  /* LOTE 45 · PARTE 1 (punto 1): la línea que acaba de dibujarse queda atada a ESTA fila. Va
+     DESPUÉS de que `_d2Poner` dijo que sí —una medición rechazada por banda no ata nada—. */
+  try { if (typeof _medVincular === 'function') _medVincular(dest); } catch (e) {}
   _d2Render();
   return true;
 }
@@ -173841,8 +174126,11 @@ function _d2Observar() {
   if (!cont || _d2ObsNodo === cont) return;
   _d2ObsNodo = cont;
   cont.addEventListener('click', ev => {
-    const b = ev.target && ev.target.closest ? ev.target.closest('[data-d2-modo],[data-dop-vcicol],[data-d2-armar],[data-d2-corr],[data-d2-borrar],[data-d2-acc]') : null;
+    const b = ev.target && ev.target.closest ? ev.target.closest('[data-d2-modo],[data-dop-vcicol],[data-d2-armar],[data-d2-corr],[data-d2-borrar],[data-d2-acc],[data-med-appfila]') : null;
     if (!b || !cont.contains(b) || b.disabled) return;
+    /* LOTE 45 · PARTE 1 (punto 4): mismo dueño que en el cajón Doppler. */
+    const af = b.getAttribute('data-med-appfila');
+    if (af) { if (typeof _medAppAFilaClic === 'function') _medAppAFilaClic(af); return; }
     const m = b.getAttribute('data-d2-modo');
     if (m) { d2Modo(m); return; }
     /* ══ LOTE 28 - TAREA 3 — EL COLAPSO DE LA VCI, QUE AHORA SE PINTA EN ESTA TABLA ══════════
@@ -198301,8 +198589,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261217-1640';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797536442081;                 /* eco-build-ms */
+const ECO_BUILD    = '20261217-2255';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797558943854;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -198437,7 +198725,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261217-1640</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261217-2255</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
