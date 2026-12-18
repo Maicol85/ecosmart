@@ -4204,7 +4204,7 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 **El lote 45 (2026-12-17) — el vínculo línea ↔ fila, «Borrar» que borra todo, y las exportaciones
 con lista blanca.** Dos partes: cerrar **L44-b** y rehacer las exportaciones. La PARTE 3 —el
 semáforo— no se tocó, por orden expresa. Sello **`v20261217-2350`**, md5 **`ea93c3e3`**, **209.722**
-líneas. Línea base **`661be2e`**, el cierre del lote 44. **NUEVE commits. Sin push: lo corre
+líneas. Línea base **`661be2e`**, el cierre del lote 44. **DIEZ commits. Sin push: lo corre
 Maicol.** ⚠️ **Y los nueve se cuentan a sí mismos**: los cinco de código y cobertura, el de la
 documentación con la mudanza, el del mapa y las fichas, el de los dos casos que la batería
 destapó y el del resultado de la suite.
