@@ -144939,6 +144939,43 @@ caso('TC-886', 'MEDIR-2 bloque F: la comunidad de desarrollo de IA va BLOQUEADA 
       R.a_sinCasillas = document.querySelectorAll('.anahi-cel, .anahi-chk').length === 0;
       R.a_colsTabla = (() => { const t = document.querySelector('#d2-cajon table.med-tabla');
         return t ? t.querySelectorAll('thead th').length : -1; })();
+      /* /!\\ LOTE 45, PARTE 2(a): HAY QUE PINTAR LA COLUMNA ANTES DE BUSCAR EL DISPARADOR, y es
+         consecuencia medida de este lote. Hasta el 44 el PRIMER .anahi-btn del documento era
+         #igio-exp-anahi, que vivia en el MARCADO y por lo tanto existia desde que la pagina
+         carga; al retirarlo del menu de Exportar, el unico boton que queda lo PINTA
+         _anahiBoton dentro de la columna de «Imagenes guardadas», asi que sin pintarla
+         document.querySelector('.anahi-btn') devuelve null y los bloques (a) y (c) caen sobre
+         un denominador vacio -- que se lee igual que «el boton no esta en la app», y no es eso.
+         Tambien se siembra _igSel: con la cuenta en cero la barra de lo elegido no se pinta y
+         «Exportar» no esta, que es lo que (b) necesita para medir la adyacencia.
+         El boton NO se movio de lugar: esta donde estaba, en esa columna. */
+      const selAntes886 = (typeof _igSel !== 'undefined') ? _igSel.slice() : [];
+      const elegirAntes886 = (typeof _igElegir !== 'undefined') ? _igElegir : false;
+      try { igElegirModo(true); } catch (e) {}
+      await esperar(300);
+      try { _igSel = [{ uuid: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', idx: 0 }]; } catch (e) {}
+      const contAn = document.createElement('div');
+      document.body.appendChild(contAn);
+      try { igSelSidePintar(contAn); } catch (e) { R.a_pintErr = String(e && e.message || e); }
+      await esperar(120);
+      /* Se mide ACA, con la columna recien pintada y antes de que (b) pinte la suya: contado en
+         todo el documento serian dos contenedores con el mismo boton.
+         /!\\ Y SON DOS, NO UNO, Y ES PREEXISTENTE -- medido en los DOS arboles: con el modo elegir
+         prendido y algo elegido, _anahiBoton se llama dos veces en la misma columna -- una en la
+         barra de lo elegido y otra en la seccion «Datos» -- asi que el boton aparece duplicado.
+         Las dos llamadas son de antes del lote 45 (MEDIR-2 y el lote 41) y este lote no las toco.
+         Lo que esta condicion pregunta es si hay un nombre TIPEADO: se exige que haya al menos uno
+         y que TODOS digan lo mismo que el dueño. El duplicado queda declarado en PENDIENTES
+         como L45-i. */
+      R.e_lectoresNombre = (function () {
+        try { return [...contAn.querySelectorAll('.anahi-btn')]
+          .filter(b2 => (b2.textContent||'').indexOf(nom()) >= 0).length; } catch (e) { return -1; }
+      })();
+      R.e_todosElDueno = (function () {
+        try { const t = [...contAn.querySelectorAll('.anahi-btn')];
+          return t.length > 0 && t.every(b2 => (b2.textContent||'').indexOf('Para ' + nom()) >= 0);
+        } catch (e) { return false; }
+      })();
       const dispara = () => document.querySelector('.anahi-btn');
       R.a_diag = (() => { let g = 'n/d', on = 'n/d', dv = 'n/d', h = 'n/d', md = 'n/d';
         try { g = String(_medGrupoAbierto()); } catch (e) {}
@@ -144986,29 +145023,40 @@ caso('TC-886', 'MEDIR-2 bloque F: la comunidad de desarrollo de IA va BLOQUEADA 
 
       /* -- (b) EL BOTON EN LAS DOS PANTALLAS -- */
       cineCerrar(); await esperar(300);
-      /* b1 — el menu de Exportar de Estudios guardados */
+      /* b1 — el menu de Exportar de Estudios guardados.
+         LAPIDA - LOTE 45, PARTE 2(a): ESTE BLOQUE AFIRMABA QUE EL BOTON ESTA EN ESE MENU, con su
+         candado, nombrando la comunidad y marcado como no disponible -- tres condiciones (b) que
+         este caso daba por buenas desde MEDIR-2. El medico lo saco en el lote 45: «Se saca «Para
+         Anahi» de este menu», porque ese menu paso a ofrecer los dos niveles de estudios como
+         items propios y un item bloqueado en el medio de dos que si funcionan confunde el gesto.
+         El boton NO desaparecio de la aplicacion: sigue en la columna de «Imagenes guardadas»
+         -- (b) de mas abajo, sin tocar -- con su candado y su aviso, que es donde el medico lo
+         tiene a mano. Lo que sigue se INVIERTE y se mide: en este menu ya no hay ninguna salida
+         bloqueada. Tambien lo fija TC-1227 (A3), y (A4) de ese caso comprueba que el de la otra
+         pantalla no se toco. */
       const bm = document.getElementById('igio-exp-anahi');
-      R.b_menu = !!bm;
-      R.b_menuRot = bm ? (bm.textContent||'').trim() : '';
-      R.b_menuCandado = String(R.b_menuRot||'').indexOf('🔒') >= 0;
-      R.b_menuNombra = String(R.b_menuRot||'').indexOf(nom()) >= 0;
-      R.b_menuAria = bm ? bm.getAttribute('aria-disabled') : '';
-      /* Y esta junto a las demas salidas de «Exportar», o sea DENTRO de ese menu. */
-      R.b_menuJuntoAExportar = !!bm && !!bm.closest('#igio-menu-exp');
+      const menuExp = document.getElementById('igio-menu-exp');
+      R.b_menuFuera = !bm && !!menuExp && !menuExp.querySelector('.anahi-btn');
+      R.b_menuOps = menuExp
+        ? [...menuExp.querySelectorAll('button')].map(b2 => (b2.textContent||'').trim().split(String.fromCharCode(10))[0]).join(' | ')
+        : 'no esta el menu';
+      R.b_menuSinCandado = !!menuExp &&
+        ![...menuExp.querySelectorAll('button')].some(b2 => (b2.textContent||'').indexOf('🔒') >= 0);
       /* b2 — la columna de Imagenes guardadas */
       /* ⚠️ LA COLUMNA SALE TEMPRANO SI EL MODO ELEGIR ESTA APAGADO -y ahi solo pinta la ayuda-,
          asi que hay que prenderlo o la medicion cae sobre un contenedor de dos nodos: un
          denominador vacio que se lee igual que «el boton no esta». */
-      const elegirAntes = (typeof _igElegir !== 'undefined') ? _igElegir : false;
-      try { igElegirModo(true); } catch (e) {}
-      await esperar(300);
+      /* El modo ya esta prendido y _igSel sembrado desde el bloque (a): ver su nota. */
       let cont = document.createElement('div');
       document.body.appendChild(cont);
       try { igSelSidePintar(cont); } catch (e) { R.b_err = String(e && e.message || e); }
       const bots = [...cont.querySelectorAll('button')].map(b2 => (b2.textContent||'').trim());
       R.b_col = bots.join(' / ');
       const iAn = bots.findIndex(t => t.indexOf('Para ' + nom()) >= 0);
-      const iEx = bots.findIndex(t => t.indexOf('Exportar las elegidas') >= 0);
+      /* LOTE 45, PARTE 2(b): el vecino se llamaba «Exportar las elegidas» y hoy es «Exportar» a
+         secas -- el duplicado de la seccion «Datos» se retiro y quedo UNO solo, el de este panel.
+         Se busca por «Exportar» y se excluye el de Anahi, que tambien lo contiene. */
+      const iEx = bots.findIndex((t, k) => k !== iAn && t.indexOf('Exportar') >= 0);
       R.b_colHay = iAn >= 0;
       R.b_colJunto = iAn >= 0 && iEx >= 0 && Math.abs(iAn - iEx) === 1;
       R.b_colCandado = iAn >= 0 && bots[iAn].indexOf('🔒') >= 0;
@@ -145021,9 +145069,11 @@ caso('TC-886', 'MEDIR-2 bloque F: la comunidad de desarrollo de IA va BLOQUEADA 
       const ov2 = document.getElementById('anahi-ov');
       if (ov2 && ov2.querySelector('button')) ov2.querySelector('button').click();
       cont.remove();
-      /* El modo elegir se repone: dejarlo prendido le cambia el gesto de la galeria a los casos
-         que vienen despues en el mismo lote. */
-      try { igElegirModo(elegirAntes); } catch (e) {}
+      /* El modo elegir y lo elegido se reponen: dejarlos puestos le cambia el gesto de la
+         galeria a los casos que vienen despues en el mismo lote. */
+      try { contAn.remove(); } catch (e) {}
+      try { _igSel = selAntes886; } catch (e) {}
+      try { igElegirModo(elegirAntes886); } catch (e) {}
 
       /* -- (d) EL BLOQUE DE CONFIGURACION, SIN BOTON DE ACEPTAR -- */
       const sec = document.getElementById('cfg-card-anahi');
@@ -145038,8 +145088,21 @@ caso('TC-886', 'MEDIR-2 bloque F: la comunidad de desarrollo de IA va BLOQUEADA 
       /* No se puede reasignar una constante, asi que lo que se comprueba es que las tres
          superficies lo LEAN del dueño y no lo lleven tipeado: las tres contienen el valor del
          dueño, y ninguna contiene un nombre distinto escrito a mano. */
-      R.e_tresLoLeen = R.b_menuNombra && R.b_colHay &&
-                       (String(R.c_tit||'').indexOf('CeiboMed') >= 0);
+      /* LAPIDA - LOTE 45, PARTE 2(a): ERAN TRES SUPERFICIES Y HOY SON DOS, y esta medido, no
+         deducido: ANAHI_NOMBRE se lee en EXACTAMENTE dos lugares del archivo -- _anahiBoton, que
+         pinta el boton de la columna, y anahiBotonMenuSync, que buscaba #igio-exp-anahi y hoy sale
+         siempre por su guarda porque ese nodo se retiro --. O sea que del nombre queda UN lector
+         vivo. Lo que no cambio es que nadie lo tenga tipeado: las superficies que quedan lo leen
+         de su dueño. Se mide lo que hay: el boton de la columna nombra al dueño del NOMBRE, el
+         cartel y el bloque de Configuracion leen los dueños del TITULO y del CUERPO -- el bloque
+         no nombra a Anahi y nunca lo nombro, asi que pedirselo seria pedirle algo falso -- y el
+         texto del bloque es el mismo cuerpo que el cartel, que es lo que prueba que no hay dos
+         textos escritos a mano. Declarado en PENDIENTES como L45-h. */
+      R.e_tresLoLeen = R.b_colHay &&
+                       (String(R.c_tit||'').indexOf('CeiboMed') >= 0) &&
+                       (String(R.d_tit||'').indexOf(String(R.c_tit||'')) >= 0) &&
+                       (String(R.c_cuerpo||'').length > 60 &&
+                        String(R.d_txt||'').indexOf(String(R.c_cuerpo||'')) >= 0);
 
       /* -- (f) CERO ENVIOS Y CERO ESCRITURAS -- */
       R.f_ls = claves() === lsAntes;
@@ -145068,9 +145131,8 @@ caso('TC-886', 'MEDIR-2 bloque F: la comunidad de desarrollo de IA va BLOQUEADA 
       ['(c) «Entendido» SOLO cierra: no acepta nada',       R.c_cerro && R.c_estadoIgual && R.c_lsIgual, R.c_cerro + '/' + R.c_estadoIgual + '/' + R.c_lsIgual],
       ['(c) la segunda vez va el aviso corto',              R.c_segundaCorta === true, R.c_segundaToast],
       ['(c) y ya no el cartel entero',                      R.c_segundaSinCartel === true, R.c_segundaSinCartel],
-      ['(b) el boton esta en el menu de Exportar',          R.b_menu && R.b_menuJuntoAExportar, R.b_menuRot],
-      ['(b) con candado y nombrando la comunidad',          R.b_menuCandado && R.b_menuNombra, R.b_menuRot],
-      ['(b) y marcado como no disponible',                  R.b_menuAria === 'true', String(R.b_menuAria)],
+      ['(b) LOTE 45: el boton YA NO esta en el menu de Exportar', R.b_menuFuera === true, R.b_menuOps],
+      ['(b) LOTE 45: y ese menu no tiene ninguna salida bloqueada', R.b_menuSinCandado === true, R.b_menuOps],
       ['(b) y en la columna de Imagenes guardadas',         R.b_colHay === true, R.b_col],
       ['(b) PEGADO a Exportar',                             R.b_colJunto === true, R.b_col],
       ['(b) con su candado',                                R.b_colCandado === true, R.b_colCandado],
@@ -145079,7 +145141,13 @@ caso('TC-886', 'MEDIR-2 bloque F: la comunidad de desarrollo de IA va BLOQUEADA 
       ['(d) que dice que todavia no esta activa',           R.d_dice === true, String(R.d_txt||'').slice(0, 90)],
       ['(d) SIN boton de aceptar',                          R.d_sinBotones === true, R.d_sinBotones],
       ['(d) y sin ningun campo',                            R.d_sinCampos === true, R.d_sinCampos],
-      ['(e) las tres superficies leen el dueño unico',      R.e_tresLoLeen === true, R.e_tresLoLeen],
+      ['(e) LOTE 45: las superficies que quedan leen los dueños unicos, sin un segundo texto a mano',
+                                                            R.e_tresLoLeen === true,
+                                                            'col=' + R.b_colHay + ' tit=' + JSON.stringify(String(R.d_tit||'').slice(0,50)) +
+                                                            ' cuerpoIgual=' + (String(R.d_txt||'').indexOf(String(R.c_cuerpo||'')) >= 0)],
+      ['(e) LOTE 45: el nombre lo lee la columna, y TODOS sus botones lo leen del dueño',
+                                                            R.e_lectoresNombre >= 1 && R.e_todosElDueno === true,
+                                                            'botones=' + R.e_lectoresNombre + ' todosDelDueno=' + R.e_todosElDueno],
       ['(f) DENOMINADOR: habia claves en disco',            R.f_lsAntes > 0, R.f_lsAntes],
       ['(f) y no se escribio ni una nueva',                 R.f_ls === true, R.f_ls],
       ['(f) CERO llamadas de red en todo el camino',        R.red.length === 0, R.f_red]
@@ -186080,22 +186148,25 @@ caso('TC-1206', 'Lote 41 (puntos 4 y 9): Importar y Exportar se ven en la column
       ex.push(['(B1) PUNTO 4: Importar se ve sin prender nada, y activo',
         imp.length === 1 && imp[0].getAttribute('aria-disabled') !== 'true',
         'imp=' + imp.length + ' off=' + (imp.length ? imp[0].getAttribute('aria-disabled') : '-')]);
-      ex.push(['(B2) PUNTO 4: Exportar tambien se ve, y queda APAGADO porque no hay nada elegido',
-        exp.length === 1 && exp[0].getAttribute('aria-disabled') === 'true',
-        'exp=' + exp.length + ' off=' + (exp.length ? exp[0].getAttribute('aria-disabled') : '-')]);
+      /* LAPIDA - LOTE 45, PARTE 2(b): (B2) AFIRMABA QUE «Exportar» SE VE CON EL MODO APAGADO,
+         apagado y con su toast explicando el bloqueo, que es la decision del punto 4 de ESTE lote
+         41. El medico la dio vuelta en el lote 45: pidio «un solo boton Exportar, el del panel de
+         elegidas», asi que el duplicado de la seccion «Datos» se retiro y con el modo apagado NO
+         hay ningun control de exportar. Lo que NO cambio es la otra mitad de este punto 4, que es
+         la que importaba de verdad: «Importar» sigue visible y activo sin prender nada -(B1), sin
+         tocar-, porque importar un pendrive no puede depender de un modo que no tiene nada que ver
+         con importar. (B4), que media el toast de ese boton, se fue con el boton. Y la ayuda corta
+         de (B3) SE QUEDA -hoy se pinta SIEMPRE, no solo cuando no hay nada elegido-, asi que el
+         medico sigue leyendo donde se exporta. La conducta nueva la fija TC-1228 (A1/A2/A3), y lo
+         que se pierde esta declarado en PENDIENTES como L45-c. */
+      ex.push(['(B2) LOTE 45: con el modo apagado NO hay boton de exportar -- quedo UNO solo, el del panel de elegidas',
+        exp.length === 0,
+        'exp=' + exp.length + ' botones=' + bots.map(b => (b.textContent||'').trim()).join('/')]);
       /* la ayuda corta que el pedido pide, en pantalla sin tocar nada */
       const ay = document.getElementById('ig-datos-ayuda-exp');
       ex.push(['(B3) y debajo queda la ayuda corta que dice como elegir',
         !!(ay && ay.textContent.indexOf('Elegir im') > -1),
         'ayuda=' + (ay ? ay.textContent.slice(0, 60) : 'no esta')]);
-      /* y el toque lo DICE, que es la otra mitad: con el modo elegir apagado el renglon
-         #ig-sel-res no existe -lo pinta la rama de ese modo- asi que sin el toast el unico
-         control que puede explicar el bloqueo no haria nada. Medido: eso era lo que pasaba. */
-      const toastOrig = window.toast; let dichoT = '';
-      window.toast = m => { dichoT = String(m || ''); };
-      try { exp[0].click(); await esp(200); } finally { window.toast = toastOrig; }
-      ex.push(['(B4) y tocarlo lo DICE, en vez de no hacer nada',
-        dichoT.indexOf('Elegir im') > -1, 'dicho=' + JSON.stringify(dichoT).slice(0, 70)]);
       /* ══ (C) PUNTO 9: NADA DE ESTO TOCA EL CENSO, EL EXCEL NI EL PDF ══════════════════════ */
       const a1 = censo();
       ex.push(['(C1) el censo de controles con id no se movio',
@@ -188411,10 +188482,46 @@ caso('TC-1225', 'Lote 45 (PARTE 1, puntos 1, 2, 5 y 6): con cinco mediciones sob
       ex.push(['(E1) CONTROL NEGATIVO: vincular sin una medicion nueva no le roba la linea a la anterior',
         y1 === 1 && campoDe('vi.sivd') === 1 && campoDe('vi.ddvi') === 0,
         'sivd=' + campoDe('vi.sivd') + ' ddvi=' + campoDe('vi.ddvi')]);
+      /* /!\\ EL CAJON DOPPLER ES EL OTRO BORDE, Y TIENE CINCO RAMAS QUE ATAN -- la armada, la
+         velocidad generica, el tiempo, el THP y el VTI -- contra UNA sola del 2D. Sin estas tres
+         condiciones el vinculador del Doppler no esta probado: el barrido de mutaciones del lote
+         lo encontro antes de correr, no despues. Se mide por el borde de verdad (_dopCapturar),
+         igual que arriba, y no por la herramienta de pantalla. */
+      medBorrar(); await esp(150);
+      try { _dopLimpiar(); } catch (e) {}
+      await esp(150);
+      if (typeof _dopCapturar === 'function' && typeof _dopEstado === 'function') {
+        try { if (_dopEstado().modo !== 'mit') dopModo('mit'); } catch (e) {}
+        await esp(150);
+        const vels = () => (_medVels || []);
+        const velDe = c => vels().filter(v => v && v.campo === c).length;
+        const medirVel = (c, cms) => { _dopEstado().destino = c;
+          _medVels.push(_medSello({ x:200, y:200, cms: cms, ms: cms / 100,
+                                    mmHg: 4 * (cms/100) * (cms/100) }));
+          return _dopCapturar('vel', { ms: cms / 100, mmHg: 4 * (cms/100) * (cms/100) }); };
+        medirVel('mit.ondaE', 80); await esp(120);
+        medirVel('mit.ondaA', 50); await esp(200);
+        ex.push(['(F0) DENOMINADOR: dos velocidades puestas en el cajon Doppler',
+          vels().length === 2 && _dopEstado().mit.ondaE != null && _dopEstado().mit.ondaA != null,
+          'n=' + vels().length + ' E=' + _dopEstado().mit.ondaE + ' A=' + _dopEstado().mit.ondaA]);
+        ex.push(['(F1) PUNTO 1: el borde del Doppler tambien ata cada medicion a SU campo',
+          velDe('mit.ondaE') === 1 && velDe('mit.ondaA') === 1,
+          'E=' + velDe('mit.ondaE') + ' A=' + velDe('mit.ondaA')]);
+        dopBorrar('mit.ondaE'); await esp(250);
+        ex.push(['(F2) PUNTO 2: la X del Doppler saca SU velocidad y deja la otra con su fila',
+          vels().length === 1 && velDe('mit.ondaE') === 0 && velDe('mit.ondaA') === 1 &&
+          _dopEstado().mit.ondaA != null,
+          'n=' + vels().length + ' E=' + velDe('mit.ondaE') + ' A=' + velDe('mit.ondaA') +
+          ' valA=' + _dopEstado().mit.ondaA]);
+      } else {
+        ex.push(['(F0) DENOMINADOR: el borde de captura del cajon Doppler existe', false,
+          'cap=' + (typeof _dopCapturar)]);
+      }
     } finally {
       window.toast = tsO;
       try { medBorrar(); } catch (e) {}
       try { _d2Limpiar(); } catch (e) {}
+      try { _dopLimpiar(); } catch (e) {}
       try { cineCerrar(); } catch (e) {}
       await esp(200);
     }
@@ -188517,6 +188624,25 @@ caso('TC-1226', 'Lote 45 (PARTE 1, puntos 3 y 4): «Borrar» saca TODAS las line
         (typeof _medAppAFilaPosible !== 'function' || _medAppAFilaPosible('vi.sivs') === false) &&
         !(cj && cj.querySelector('[data-med-appfila="vi.sivs"]')),
         'posible=' + (typeof _medAppAFilaPosible === 'function' ? _medAppAFilaPosible('vi.sivs') : 'no hay')]);
+      /* /!\\ (D1) SOLA NO PROBABA NADA, Y LO ENCONTRO EL BARRIDO DE MUTACIONES: sin valor en la app
+         tampoco hay TEXTO que poner, asi que _medCircNotaHTML sale en su primera linea y ninguna
+         mutacion de la guarda puede cambiar el resultado. El caso de verdad es el de una fila que
+         SI tiene valor en la app y NO tiene donde devolverlo: las del volumen de la AI y las del
+         Simpson llevan circulo y campo del informe, pero no son filas de ninguno de los dos
+         cajones -- ni de _D2_ROT ni de _dopEstado -- asi que ahi el renglon tiene que seguir
+         siendo un div. */
+      poneApp('ai_vol', 42); await esp(260);
+      const hayAiv = (typeof _medAppNum === 'function') && _medAppNum('aiv.bi') != null;
+      const htmlAiv = (typeof _medCircNotaHTML === 'function') ? _medCircNotaHTML('42.0', 'aiv.bi') : '';
+      ex.push(['(D2) DENOMINADOR: el volumen de la AI tiene valor en la app y nota que mostrar',
+        hayAiv && htmlAiv.indexOf('en la app:') >= 0,
+        'app=' + (typeof _medAppNum === 'function' ? String(_medAppNum('aiv.bi')) : 'no hay') +
+        ' html=' + JSON.stringify(htmlAiv.slice(0, 40))]);
+      ex.push(['(D3) CONTROL NEGATIVO: una fila que no es de ningun cajon no se hace tocable aunque la app tenga el valor',
+        (typeof _medAppAFilaPosible !== 'function' || _medAppAFilaPosible('aiv.bi') === false) &&
+        htmlAiv.indexOf('<button') < 0 && htmlAiv.indexOf('data-med-appfila') < 0,
+        'posible=' + (typeof _medAppAFilaPosible === 'function' ? _medAppAFilaPosible('aiv.bi') : 'no hay') +
+        ' boton=' + (htmlAiv.indexOf('<button') >= 0)]);
     } finally {
       window.toast = tsO;
       try { medBorrar(); } catch (e) {}
@@ -188671,6 +188797,26 @@ caso('TC-1228', 'Lote 45 (PARTE 2b): «Imagenes guardadas» queda con UN solo «
           return Array.isArray(L) && L.length > 30 && L.indexOf('ddfvi') >= 0 &&
                  L.indexOf('medico_solicitante') < 0 && L.indexOf('nombre') < 0; })(),
         'n=' + (typeof _medCamposMedibles === 'function' ? (_medCamposMedibles()||[]).length : 'no hay')]);
+      /* /!\\ ESTAS DOS SE MIDEN SOBRE LA FUENTE DEL PINTOR Y NO SOBRE EL DOM, Y SE DECLARA EN VEZ
+         DE DISIMULARLO: el modal lo pinta un cierre de dentro de igSelExportar, que sale ANTES de
+         abrirlo si no hay imagenes de verdad guardadas en IndexedDB -- j.fijas vacio --, asi que
+         llegar al cuadro exige sembrar un estudio y sus blobs, que es lo que hace la sonda de fuga
+         y no un caso de la bateria. Es el mismo criterio que (B1) de TC-1227, que mide el
+         innerHTML del menu. Lo que NO se mide aca es el pintado: eso lo mide la sonda. */
+      const fsrc = (typeof igSelExportar === 'function') ? String(igSelExportar) : '';
+      const Q = String.fromCharCode(39);
+      const marcaSin = 'rd.checked = (clave === ' + Q + 'sin' + Q + ')';
+      const iniSin = 'let modo = ' + Q + 'sin' + Q;
+      ex.push(['(E1) PUNTO b: el modal arranca con la opcion SEGURA marcada, no con la que lleva datos',
+        fsrc.indexOf(marcaSin) >= 0 && fsrc.indexOf(iniSin) >= 0,
+        'checked=' + (fsrc.indexOf(marcaSin) >= 0) + ' inicial=' + (fsrc.indexOf(iniSin) >= 0) +
+        ' largo=' + fsrc.length]);
+      ex.push(['(E2) PUNTO b: y los DOS modos avisan que el nombre puede venir quemado en el pixel',
+        /El nombre puede estar dibujado sobre la imagen por el ec/.test(fsrc) &&
+        fsrc.indexOf('data-igexp-quemado') >= 0 &&
+        fsrc.indexOf('cu.appendChild(av)') > fsrc.indexOf('mk(' + Q + 'con' + Q),
+        'frase=' + /El nombre puede estar dibujado/.test(fsrc) +
+        ' marca=' + (fsrc.indexOf('data-igexp-quemado') >= 0)]);
     } finally {
       try { _igSel = selAntes; } catch (e) {}
       try { igElegirModo(elegirAntes); } catch (e) {}

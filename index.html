@@ -153038,6 +153038,15 @@ function anahiCfgSync() {
 }
 window.anahiCfgSync = anahiCfgSync;
 
+/* ⚠️ LÁPIDA — LOTE 45 · PARTE 2(a): SU NODO YA NO EXISTE, así que esta función sale siempre por
+   su primera guarda. `#igio-exp-anahi` vivía en el menú de Exportar de «Estudios guardados» y el
+   médico lo sacó de ahí («Se saca «Para Anahí» de este menú»), porque ese menú pasó a ofrecer los
+   dos niveles de estudios como ítems propios y un ítem bloqueado entre dos que sí funcionan
+   confunde el gesto. **El botón NO desapareció de la aplicación**: sigue en la columna de
+   «Imágenes guardadas», lo pinta `_anahiBoton`, y ése es hoy el ÚNICO lector vivo de
+   `ANAHI_NOMBRE` — medido: la constante se lee en dos lugares y éste es el otro.
+   NO SE RETIRA, y es a propósito: la guarda ya la tenía, así que no cuesta nada, y el día que el
+   médico quiera reponer ese ítem alcanza con el nodo. Declarado en PENDIENTES como L45-h. */
 function anahiBotonMenuSync() {
   const b = document.getElementById('igio-exp-anahi');
   if (!b) return;
@@ -198926,8 +198935,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261217-2309';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797559742872;                 /* eco-build-ms */
+const ECO_BUILD    = '20261217-2343';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797561815392;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -199062,7 +199071,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261217-2309</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261217-2343</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

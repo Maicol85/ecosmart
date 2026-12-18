@@ -1,6 +1,119 @@
 # EcoSmart — pendientes vivos
 <!-- L1:INDICE -->
 
+## LOTE 45 (2026-12-17) — el vínculo línea ↔ fila, «Borrar» que borra todo, y las exportaciones con lista blanca
+
+Línea base: `661be2e`, el cierre del **lote 44**. Sello `v20261217-2309`.
+**Sin push: lo corre Maicol.** El formato del paquete está en `docs/FORMATO_PAQUETE_ANAHI.md`.
+
+### Lo que este lote CIERRA
+
+- **L44-b · CERRADO.** «Borrar» borra **todas** las líneas de la imagen de un clic y cada fila
+  vuelve al valor de la app; la ✕ de una fila saca **su** número y **su** línea y ninguna otra. Las
+  dos razones que lo habían frenado se resolvieron: **(1)** el vínculo ya no se estampa en
+  `_medSello` —que corre cuando todavía no se sabe si la medición va a entrar— sino en el **borde
+  de captura**, `_d2Capturar` y `_dopCapturar`, que es donde `poner` ya dijo que sí; **(2)** la
+  contradicción con la decisión de MEDIR-4a la **resolvió el médico** en el pedido de este lote
+  («Maicol decide que «Borrar» borra todo»), así que el `title` del botón se cambió y la decisión
+  vieja quedó con su lápida en el comentario de `medBorrarUna`, que sigue viva y expuesta.
+
+### Una premisa del pedido resultó FALSA, y se midió antes de tocar nada
+
+- **L45-f · El «cartel de reemplazo existente» del punto 5 NO EXISTE.** El pedido dice «re-medir un
+  campo ya medido (cartel de reemplazo existente): medí qué pasa hoy con la línea anterior». Medido
+  en Chrome real contra `661be2e` con `scripts/_probe_l45p1.mjs`: re-medir deja **2 líneas para 1
+  fila** y **`hayCartel: false`** — no sale ningún cartel, ni de reemplazo ni de nada. Lo que el
+  punto pedía de verdad —que línea y fila queden 1 a 1— sí se hizo: `_medVincular` retira la
+  anterior de ese campo antes de atar la nueva, y lo mide **TC-1225 (C1)**. **No se agregó un
+  cartel**: el pedido no lo pide y agregar una pregunta donde hoy no hay ninguna es una decisión
+  del médico.
+
+### Lo declarado y no hecho, con su motivo
+
+- **L45-a · El VTI se ata SÓLO al campo que el médico armó, no a sus compañeros.** `_dopCapturar`
+  con `tipo === 'vti'` escribe hasta **tres** filas: el VTI armado, y de paso el gradiente medio y
+  la Vmax que el mismo trazo produce. Sólo la primera queda atada, así que la ✕ del gradiente medio
+  o de la Vmax **no** se lleva la línea —se comporta como una medición vieja, que es la degradación
+  segura del punto 6—. Atar las tres a un mismo trazo rompería el 1 a 1 que el punto 5 pide: una
+  línea quedaría atada a tres filas y la primera ✕ se la llevaría de las otras dos. **Decide el
+  médico** si prefiere que la ✕ de cualquiera de las tres limpie el trazo entero.
+
+- **L45-b · El renglón «en la app: X» mide 20 px de alto, no 44.** El punto 4 pide que sea tocable
+  y accesible por teclado, y lo es —es un `<button>` con `tabIndex 0`—, pero **no** lleva la clase
+  `med-fbot` que da el área táctil de 44 px del resto de la casa. Medido: el botón del valor de la
+  fila está pegado **arriba**, a 22 px, así que un `::after` de 44 px se solaparía con él y el dedo
+  del médico cargaría el valor de la app cuando quiso corregir el medido — que es peor que un
+  blanco chico. **TC-1226 (C2)** fija que las dos áreas no se solapan. Si el médico quiere los 44
+  px, hay que mover el botón del valor, y eso cambia la fila entera.
+
+- **L45-c · Con «Elegir imágenes» APAGADO ya no hay ningún control de exportar en pantalla.** Es lo
+  que el punto (b) manda —«un solo botón Exportar, el del panel de elegidas»— y lo que se pierde es
+  la decisión del **punto 4 del lote 41**, que había puesto ese botón visible con el modo apagado a
+  propósito. Lo que **no** se perdió es la guía: la ayuda corta `#ig-datos-ayuda-exp` se queda y
+  ahora se pinta **siempre**, diciendo que se exporta prendiendo «Elegir imágenes». **TC-1206**
+  quedó adaptado con su lápida, y **TC-1228 (A1/A3)** fija la conducta nueva. **«Importar» NO se
+  tocó**: sigue visible y activo con el modo apagado, que es la mitad de ese punto 4 que importaba
+  de verdad —importar un pendrive no puede depender de prender un modo que no tiene nada que ver
+  con importar—.
+
+- **L45-d · La fecha del estudio NO viaja en el modo «sin datos», y eso tiene un costo.** La ficha
+  anónima lleva cinco claves —`id`, `uuid`, `nombre: 'Estudio N'`, `ci: ''` y `campos`— y la fecha
+  queda afuera por la regla del pedido («no viajan nombre, documento, fecha de nacimiento ni ningún
+  otro dato del paciente»). La fecha del **estudio** no es la de nacimiento, pero con el nombre
+  fuera es el dato que más acerca a identificar a alguien, así que se eligió el lado seguro. **El
+  costo medido**: al reimportar, el estudio entra sin fecha y la lista de Guardados lo agrupa por
+  la fecha de importación. **Decide el médico** si quiere que viaje.
+
+- **L45-e · Lo que el limpiador no sabe limpiar NO SALE, y se dice cuántos quedaron afuera.**
+  `_igBytesSinMetadatos` entiende JPEG, PNG y BMP; cualquier otro formato devuelve `null` y esa
+  imagen **no entra** al archivo «sin datos». No se exporta en crudo «porque total es raro»: un
+  formato que no se sabe leer es exactamente donde puede estar el nombre. El contador `sucias` lo
+  dice al final en una línea, y con **todas** sucias no se genera nada. Hoy no hay un formato
+  guardado que caiga ahí —las fijas son JPEG o PNG y los cineloops son JPEG—, así que la rama está
+  implementada y **no se pinta**: medido, no deducido.
+
+- **L45-g · El modal de dos opciones se mide SOBRE LA FUENTE del pintor y no sobre el DOM.** El
+  cuadro lo pinta un cierre de dentro de `igSelExportar`, que sale **antes** de abrirlo si no hay
+  imágenes de verdad guardadas en IndexedDB —`j.fijas` vacío—, así que llegar al cuadro desde la
+  batería exige sembrar un estudio y sus blobs, que es lo que hace `scripts/_probe_l45fuga.mjs` y
+  no un caso. **TC-1228 (E1/E2)** mide `String(igSelExportar)` y afirma que la opción segura nace
+  marcada y que el aviso del nombre quemado se pinta para los dos modos; es el mismo criterio que
+  **TC-1227 (B1)**, que mide el `innerHTML` del menú. **El pintado real sí está medido**, pero por
+  la sonda y no por la batería.
+
+### El TEST DE FUGA encontró una fuga de verdad, y la cerró
+
+- **Primera pasada: CERO en el texto y CINCO dentro de los píxeles.** Con la ficha anónima y la
+  lista blanca de slots ya puestas, el JSON salía sin una sola aparición del nombre ni del
+  documento —medido sobre el texto entero— y aparecían **cinco** al decodificar los `dataURL` y los
+  bytes del cineloop: 1 imagen fija, 3 cuadros y 1 póster. El nombre viajaba en un segmento `COM`
+  del JPEG. **Lo encontró la sonda y no la lectura.**
+- **Segunda pasada: CERO y CERO**, con el limpiador puesto. Control positivo en modo «con los
+  datos»: **4 y 3** apariciones, o sea que la sonda distingue escenarios y no está diciendo que no
+  a todo. El archivo bajó de 21.460 a 17.960 bytes.
+- **Y se vuelve a importar**: el estudio entra como «Estudio 1» con `ci: ''`, sus dos medidas
+  (`ddfvi: "52"`, `dsfvi: "34"`), la imagen fija y el cineloop con sus **13 números de `regiones`**,
+  o sea **medible**: se puede seguir midiendo sin recalibrar. El cineloop recibe el nombre por
+  omisión «cineloop», porque el del archivo es una vía de fuga y no viaja.
+
+### Lo que sigue abierto de antes, y este lote NO tocó
+
+- **L42-a — «Exportar las elegidas» no incluye las imágenes sin estudio.** Sigue abierto: este lote
+  cambió **qué se lleva** el exportador, no **qué puede llevar**, y el sobre sigue indexado por uuid
+  de estudio. Una imagen sin estudio sigue sin tener dónde ponerse.
+- **L44-l** (el gris «no se pudo determinar» del semáforo, implementado y sin pintarse) sigue
+  abierto: la PARTE 3 de este pedido dice expresamente que el semáforo no se toca.
+- **L44-e** (la escala heredada en memoria), **L44-f** (el rótulo «Imágenes fijas») y **L44-d** (las
+  capturas viejas sin migrar): sin tocar.
+
+### Lo que NO se tocó, por orden expresa
+
+`docs/3d`, `scripts/_lotes_l34.sh`, el programa de Anahí, CeiboLink, el transcriptor, la política
+de calibración del eje de tiempo, el envío por Supabase y la migración de capturas viejas: **cero**.
+El formato de guardado tampoco: las dos claves que entran al sobre exportado —`sinDatos` y
+`anonimo`— viajan **en el archivo** y no en IndexedDB, así que ningún estudio guardado cambia de
+forma. **Y cero cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas.**
+
 ## Lote 43 (2026-12-15) — el visor CHICO de un cineloop, la etiqueta del abanico en el disco, el guardia de versión y el aviso de cambio de día
 
 Línea base: `7f78bbd`, el cierre de la **PARTE B del lote 42**. Sello `v20261215-1920`.
