@@ -189261,6 +189261,342 @@ caso('TC-1231', 'Lote 46 (PARTE 2, L45-i): en la columna de Imagenes guardadas q
   })();
 `);
 
+/* ══ LOTE 47 — LOS DOCUMENTOS DEL INFORME ════════════════════════════════════════════════════
+   Tres casos, uno por tarea. Los tres CAEN contra el arbol anterior por una condicion MEDIDA y no
+   por su guarda: la guarda pide solo piezas que ya existian (docAbrir, docMaquetar, docDefActual,
+   docDatosHoja, docBloquesHoja, docCerrar, docImprimir, docCerrarPreguntando).
+   /!\ LOS TRES CIERRAN LA HOJA EN SU `finally`. #doc-ov lleva role="dialog", asi que una hoja
+   abierta se la deja a los casos que siguen en su lote -- es exactamente lo que TC-955 pago con
+   el panel de Evidencia, que colgo TC-990 y reviento TC-991 pasando los dos aislados-.
+   /!\ Y LOS TRES ESPIAN EL CONSTRUCTOR DE jsPDF antes de tocar un boton que baja el PDF: sin eso
+   `doc.save` dispara una descarga de verdad en cada corrida de la bateria. */
+
+caso('TC-1232', 'Lote 47 (TAREA 1): con el informe SIN paciente los tres consentimientos salen como formulario en blanco -- cero fechas de hoy en el papel, rayas para el nombre, el documento y el dia/mes/anio -- mientras la constancia y el consentimiento CON paciente salen exactamente como antes, con las mismas hojas', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const nomEl = document.getElementById('nombre'), ciEl = document.getElementById('ci');
+    const nomAntes = nomEl ? nomEl.value : '', ciAntes = ciEl ? ciEl.value : '';
+    try {
+      if (typeof docAbrir !== 'function' || typeof docDatos !== 'function' ||
+          typeof docMaquetar !== 'function' || typeof docDefActual !== 'function' ||
+          typeof docDatosHoja !== 'function' || typeof docBloquesHoja !== 'function' ||
+          typeof docCerrar !== 'function' || typeof window.jspdf === 'undefined') {
+        return { extra: [['DENOMINADOR: el modulo de documentos y jsPDF estan', false,
+          'abrir=' + (typeof docAbrir) + ' maq=' + (typeof docMaquetar) +
+          ' jspdf=' + (typeof window.jspdf)]] };
+      }
+      /* Lee el PAPEL de un documento: las cadenas de las operaciones de dibujo.
+         /!\ UNA LINEA JUSTIFICADA ES UN 'tw' Y NO TIENE o.s: sus palabras viven en o.ws.
+         Contando solo o.s el papel sale CORTO -- la frase de la constancia no aparece-. */
+      const papelDe = (k) => {
+        docAbrir(k);
+        const def = docDefActual(), D = docDatosHoja();
+        const maq = docMaquetar(def, D, docBloquesHoja(k, D));
+        const ls = [];
+        if (maq) maq.hojas.forEach(ops => ops.forEach(o => {
+          if (o.s !== undefined && o.s !== null) ls.push(String(o.s));
+          else if (o.ws) ls.push(o.ws.map(w => String(w.s)).join(' '));
+        }));
+        const pant = (document.getElementById('doc-hoja') || {}).innerText || '';
+        docCerrar();
+        return { txt: ls.join(' | '), n: maq ? maq.n : null, pant: String(pant) };
+      };
+      const veces = (s2, sub) => { if (!sub) return 0; let n = 0, i = 0;
+        while (true) { const j = s2.indexOf(sub, i); if (j < 0) break; n++; i = j + sub.length; } return n; };
+
+      /* ══ (A) SIN PACIENTE ═══════════════════════════════════════════════════════════════ */
+      if (nomEl) { nomEl.value = ''; nomEl.dispatchEvent(new Event('input', { bubbles: true })); }
+      if (ciEl) { ciEl.value = ''; ciEl.dispatchEvent(new Event('input', { bubbles: true })); }
+      await esp(320);
+      /* /!\ NI UNA LLAMADA PELADA A LA FUNCION NUEVA EN TODO EL CASO. Un docSinPaciente(D)
+         suelto tira ReferenceError contra el arbol anterior y el caso cae por EXCEPCION, sin
+         medir una sola condicion -- que se lee igual que «cae por su guarda»-. Se consulta por
+         typeof y lo que mide el caso es el PAPEL. */
+      const sinPacDe = (D) => (typeof docSinPaciente === 'function') ? docSinPaciente(D) : null;
+      const D0 = docDatos();
+      ex.push(['(A0) DENOMINADOR: la app se lee SIN paciente y la fecha de hoy existe',
+        !D0.pac && !D0.docn && !!D0.fecha,
+        'pac=' + JSON.stringify(D0.pac) + ' docn=' + JSON.stringify(D0.docn) +
+        ' fecha=' + D0.fecha]);
+      const hoy = D0.fecha;
+      const frase = 'a los ' + D0.dia + ' dias del mes de ' + D0.mes + ' de ' + D0.anio;
+      const fraseAc = 'a los ' + D0.dia + ' d\u00EDas del mes de ' + D0.mes + ' de ' + D0.anio;
+      const sin = {}; ['cve', 'ete', 'burb'].forEach(k => { sin[k] = papelDe(k); });
+      const cons0 = papelDe('constancia');
+
+      ['cve', 'ete', 'burb'].forEach(k => {
+        ex.push(['(A1 ' + k + ') cero fechas de hoy en el PAPEL -- eran tres: el pacid y las dos de la tabla de firmas',
+          veces(sin[k].txt, hoy) === 0, 'hoy=' + hoy + ' veces=' + veces(sin[k].txt, hoy)]);
+        ex.push(['(A2 ' + k + ') cero fechas de hoy en la hoja de PANTALLA',
+          veces(sin[k].pant, hoy) === 0, 'veces=' + veces(sin[k].pant, hoy)]);
+        ex.push(['(A3 ' + k + ') la frase de firma va con rayas y NO con el dia de hoy',
+          veces(sin[k].txt, frase) === 0 && veces(sin[k].txt, fraseAc) === 0 &&
+          sin[k].txt.indexOf('a los ___ d') >= 0,
+          'conHoy=' + (veces(sin[k].txt, frase) + veces(sin[k].txt, fraseAc)) +
+          ' conRaya=' + (sin[k].txt.indexOf('a los ___ d') >= 0)]);
+        ex.push(['(A4 ' + k + ') la linea del paciente queda con rayas LARGAS para escribir a mano',
+          sin[k].txt.indexOf('Paciente: ________________________') >= 0 &&
+          sin[k].txt.indexOf(': ______________') >= 0,
+          'pacid=' + JSON.stringify((sin[k].txt.split(' | ').filter(t => t.indexOf('Paciente:') === 0)[0] || ''))]);
+      });
+      /* /!\ LA CONSTANCIA NO ENTRA EN LA REGLA: fecha con 'ciudadfecha' y con {{fecha}}, que no se
+         tocan. Si alguna vez saliera con rayas, este control lo dice. */
+      ex.push(['(A5) CONTROL: la CONSTANCIA sin paciente sigue con su fecha de hoy -- dos veces, como antes',
+        veces(cons0.txt, hoy) === 2 && cons0.n === 1,
+        'veces=' + veces(cons0.txt, hoy) + ' hojas=' + cons0.n]);
+      /* /!\ UN SOLO PREDICADO Y ES EL DE LA APP: guardarInforme decide «no hay paciente» con
+         «no hay nombre Y no hay ci», o sea hay paciente si hay NOMBRE O DOCUMENTO. Con dos
+         predicados, el consentimiento y el guardado opinarian distinto sobre el mismo estudio. */
+      ex.push(['(A6) y la regla es UNA: hay paciente si hay nombre O documento, la misma que usa el guardado',
+        typeof docSinPaciente === 'function' &&
+        sinPacDe({ pac: '', docn: '' }) === true &&
+        sinPacDe({ pac: 'X', docn: '' }) === false &&
+        sinPacDe({ pac: '', docn: '9' }) === false &&
+        sinPacDe({ pac: '   ', docn: '  ' }) === true,
+        'existe=' + (typeof docSinPaciente) +
+        ' vacio=' + sinPacDe({ pac: '', docn: '' }) +
+        ' soloNombre=' + sinPacDe({ pac: 'X', docn: '' }) +
+        ' soloCI=' + sinPacDe({ pac: '', docn: '9' }) +
+        ' blancos=' + sinPacDe({ pac: '   ', docn: '  ' })]);
+
+      /* ══ (B) CON PACIENTE: TODO IGUAL QUE ANTES ═════════════════════════════════════════ */
+      if (nomEl) { nomEl.value = 'Prueba Apellido'; nomEl.dispatchEvent(new Event('input', { bubbles: true })); }
+      if (ciEl) { ciEl.value = '1234567-8'; ciEl.dispatchEvent(new Event('input', { bubbles: true })); }
+      await esp(320);
+      const D1 = docDatos();
+      ex.push(['(B0) DENOMINADOR: ahora la app se lee CON paciente',
+        !!D1.pac, 'pac=' + JSON.stringify(D1.pac)]);
+      const con = {}; ['cve', 'ete', 'burb'].forEach(k => { con[k] = papelDe(k); });
+      ['cve', 'ete', 'burb'].forEach(k => {
+        ex.push(['(B1 ' + k + ') CON paciente vuelven las tres fechas de hoy y la frase con el dia',
+          veces(con[k].txt, hoy) === 3 &&
+          (veces(con[k].txt, frase) + veces(con[k].txt, fraseAc)) === 1,
+          'hoy=' + veces(con[k].txt, hoy) +
+          ' frase=' + (veces(con[k].txt, frase) + veces(con[k].txt, fraseAc))]);
+        ex.push(['(B2 ' + k + ') y CERO rayas: con paciente el papel sale exactamente como antes',
+          veces(con[k].txt, '__/__/____') === 0 &&
+          veces(con[k].txt, '________________________') === 0 &&
+          con[k].txt.indexOf('Paciente: Prueba Apellido \u00B7 CI: 1234567-8') >= 0,
+          'rayaFecha=' + veces(con[k].txt, '__/__/____') +
+          ' rayaPac=' + veces(con[k].txt, '________________________')]);
+        /* /!\ LA CANTIDAD DE HOJAS ES LA CONDICION QUE DE VERDAD IMPORTA: el consentimiento de
+           burbujas cerraba su ultima hoja de texto con 5,3 mm de aire (P30-b), asi que una raya
+           mas larga que el dato podria haberlo empujado a una hoja nueva. */
+        ex.push(['(B3 ' + k + ') la cantidad de HOJAS no cambia entre con y sin paciente',
+          sin[k].n === con[k].n && con[k].n === 3,
+          'sinPac=' + sin[k].n + ' conPac=' + con[k].n]);
+      });
+    } finally {
+      try { docCerrar(); } catch (e) {}
+      try { if (nomEl) { nomEl.value = nomAntes; nomEl.dispatchEvent(new Event('input', { bubbles: true })); } } catch (e) {}
+      try { if (ciEl) { ciEl.value = ciAntes; ciEl.dispatchEvent(new Event('input', { bubbles: true })); } } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1233', 'Lote 47 (TAREA 2): el clic en la zona oscura de al lado de la hoja CIERRA el documento -- el punto cae en .doc-hoja-wrap y no en #doc-ov, que es por lo que antes no cerraba -- y con correcciones a mano sin entregar PREGUNTA en vez de cerrar; el clic sobre la hoja no cierra y el editor de modelos sigue sin cerrarse afuera', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    try {
+      if (typeof docAbrir !== 'function' || typeof docCerrar !== 'function' ||
+          typeof docCerrarPreguntando !== 'function' || typeof docSinEntregar !== 'function' ||
+          !document.getElementById('doc-ov') || !document.querySelector('.doc-hoja-wrap')) {
+        return { extra: [['DENOMINADOR: la hoja, su envoltorio y el cierre que pregunta estan', false,
+          'ov=' + !!document.getElementById('doc-ov') +
+          ' wrap=' + !!document.querySelector('.doc-hoja-wrap') +
+          ' preg=' + (typeof docCerrarPreguntando)]] };
+      }
+      const ov = document.getElementById('doc-ov');
+      const conf = document.getElementById('doc-conf');
+      /* El punto a la IZQUIERDA de la hoja, dentro del envoltorio: es la zona oscura de al lado.
+         /!\ SE PREGUNTA QUE HAY EN ESE PUNTO ANTES DE TOCARLO: sin eso, un overlay encima -- el de
+         login es el caso clasico-- dejaria el clic cayendo en otra cosa y el caso mediria sobre un
+         denominador vacio. */
+      const fondo = () => {
+        const h = document.getElementById('doc-hoja');
+        const w = document.querySelector('.doc-hoja-wrap');
+        const rh = h.getBoundingClientRect(), rw = w.getBoundingClientRect();
+        const px = Math.max(2, Math.round(rh.left / 2));
+        const py = Math.round(rw.top + rw.height / 2);
+        const el = document.elementFromPoint(px, py);
+        return { el: el, quien: el ? (el.id || el.className || el.tagName) : 'nada',
+                 punto: px + ',' + py };
+      };
+
+      /* ══ (A) SIN CORRECCIONES: CIERRA DIRECTO ═══════════════════════════════════════════ */
+      docAbrir('cve');
+      await esp(220);
+      ex.push(['(A0) DENOMINADOR: la hoja esta abierta', !ov.hidden, 'hidden=' + ov.hidden]);
+      let f = fondo();
+      ex.push(['(A1) el punto de al lado de la hoja cae en .doc-hoja-wrap y NO en #doc-ov -- es por lo que event.target===this solo no alcanzaba',
+        !!f.el && f.el.classList && f.el.classList.contains('doc-hoja-wrap'),
+        'elemento=' + f.quien + ' punto=' + f.punto]);
+      if (f.el) f.el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+      await esp(220);
+      ex.push(['(A2) y al tocarlo la hoja CIERRA', !!ov.hidden, 'hidden=' + ov.hidden]);
+      ex.push(['(A3) sin preguntar: no habia nada sin entregar',
+        !conf || !!conf.hidden, 'conf=' + (conf ? conf.hidden : 'no esta')]);
+      if (!ov.hidden) docCerrar();
+
+      /* ══ (B) CON UNA CORRECCION A MANO: PREGUNTA Y NO PIERDE NADA ═══════════════════════ */
+      docAbrir('cve');
+      await esp(220);
+      const edi = document.getElementById('doc-hoja').querySelector('[contenteditable][data-doc-i]');
+      if (edi) {
+        edi.textContent = String(edi.textContent || '') + ' correccion';
+        edi.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      await esp(220);
+      ex.push(['(B0) DENOMINADOR: la hoja quedo con una correccion a mano sin entregar',
+        docSinEntregar() === true, 'sinEntregar=' + docSinEntregar() + ' editable=' + !!edi]);
+      f = fondo();
+      if (f.el) f.el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+      await esp(260);
+      ex.push(['(B1) con cambios sin guardar PREGUNTA en vez de cerrar',
+        !!conf && !conf.hidden && !ov.hidden,
+        'pregunto=' + (conf ? !conf.hidden : 'no esta') + ' hojaCerrada=' + ov.hidden]);
+      ex.push(['(B2) y el foco arranca en la respuesta NO destructiva, «Seguir editando»',
+        document.activeElement === document.getElementById('doc-conf-seguir'),
+        'foco=' + ((document.activeElement || {}).id || '-')]);
+      try { docConfCerrar(); } catch (e) {}
+      await esp(200);
+      ex.push(['(B3) «Seguir editando» deja la hoja abierta con su correccion puesta',
+        !ov.hidden && docSinEntregar() === true,
+        'abierta=' + !ov.hidden + ' sinEntregar=' + docSinEntregar()]);
+
+      /* ══ (C) CONTROL NEGATIVO: EL CLIC SOBRE LA HOJA NO CIERRA ══════════════════════════ */
+      /* /!\ ES LO QUE SEPARA «el fondo cierra» de «cualquier clic cierra»: sin esta condicion, un
+         arbol que cerrara con el clic de adentro -- con el medico escribiendo-- daria verde. */
+      const hj = document.getElementById('doc-hoja');
+      hj.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+      await esp(200);
+      ex.push(['(C1) CONTROL NEGATIVO: el clic SOBRE la hoja no cierra ni pregunta',
+        !ov.hidden && (!conf || !!conf.hidden),
+        'abierta=' + !ov.hidden + ' pregunto=' + (conf ? !conf.hidden : '-')]);
+      if (edi) { try { const b = document.getElementById('doc-conf-ok'); if (conf && !conf.hidden && b) b.click(); } catch (e) {} }
+      docCerrar();
+      await esp(160);
+
+      /* ══ (D) CONTROL: EN EL EDITOR DE MODELOS EL CLIC AFUERA SIGUE SIN CERRAR (PANT-33 B2) ═ */
+      ex.push(['(D1) CONTROL: docCerrarPreguntando sigue saliendo temprano en modo «modelo» -- el medico esta escribiendo el texto de su institucion y un clic al costado no puede costarle el trabajo',
+        String(docCerrarPreguntando).indexOf("=== 'modelo'") >= 0,
+        'tieneLaGuarda=' + (String(docCerrarPreguntando).indexOf("=== 'modelo'") >= 0)]);
+    } finally {
+      try { const c = document.getElementById('doc-conf'); if (c) c.hidden = true; } catch (e) {}
+      try { docCerrar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1234', 'Lote 47 (TAREA 3): hay un boton «Descargar» al lado de «Imprimir» que baja el MISMO PDF con el titulo del documento como nombre de archivo y sin un solo dato del paciente, sin abrir ninguna ventana de impresion; «Imprimir» conserva su nombre de siempre y los dos salen del mismo emisor', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const nomEl = document.getElementById('nombre'), ciEl = document.getElementById('ci');
+    const nomAntes = nomEl ? nomEl.value : '', ciAntes = ciEl ? ciEl.value : '';
+    const prO = window.print;
+    const JP = (window.jspdf || {}).jsPDF;
+    let bajados = [], nprint = 0;
+    try {
+      if (typeof docAbrir !== 'function' || typeof docImprimir !== 'function' ||
+          typeof docDefActual !== 'function' || !JP) {
+        return { extra: [['DENOMINADOR: el modulo de documentos y jsPDF estan', false,
+          'abrir=' + (typeof docAbrir) + ' imprimir=' + (typeof docImprimir) + ' jspdf=' + !!JP]] };
+      }
+      /* /!\ EL ESPIA VA SOBRE EL CONSTRUCTOR Y NO SOBRE EL PROTOTIPO, y se midio por que: con el
+         prototipo parcheado la primera sonda conto CERO llamadas a save con el papel armandose
+         igual. Y es obligatorio: sin el, cada corrida de la bateria baja tres PDF de verdad. */
+      window.jspdf.jsPDF = function () {
+        const d = new JP(arguments[0]);
+        d.save = function (n) { bajados.push(String(n)); return d; };
+        return d;
+      };
+      window.print = function () { nprint++; };
+      if (nomEl) { nomEl.value = 'Prueba Apellido'; nomEl.dispatchEvent(new Event('input', { bubbles: true })); }
+      if (ciEl) { ciEl.value = '1234567-8'; ciEl.dispatchEvent(new Event('input', { bubbles: true })); }
+      await esp(320);
+
+      /* ══ (A) EL BOTON ESTA, Y ESTA AL LADO DE «IMPRIMIR» ════════════════════════════════ */
+      const b = document.getElementById('doc-descargar');
+      ex.push(['(A1) hay un boton «Descargar»', !!b && (b.textContent || '').indexOf('Descargar') >= 0,
+        'existe=' + !!b + ' rotulo=' + JSON.stringify(b ? (b.textContent || '').trim() : '-')]);
+      const acc = document.getElementById('doc-acc-informe');
+      const bots = acc ? [].slice.call(acc.querySelectorAll('button')).map(x => (x.textContent || '').trim()) : [];
+      const iD = bots.findIndex(t => t.indexOf('Descargar') >= 0);
+      const iI = bots.findIndex(t => t.indexOf('Imprimir') >= 0);
+      ex.push(['(A2) y va JUNTO a «Imprimir», que es donde la orden lo pide',
+        iD >= 0 && iI >= 0 && Math.abs(iD - iI) === 1,
+        'iDescargar=' + iD + ' iImprimir=' + iI + ' botones=' + bots.join(' / ')]);
+      ex.push(['(A3) el boton NO es un control de formulario: no entra al censo de campos del estudio ni al Excel',
+        !!b && b.tagName === 'BUTTON' && b.getAttribute('type') === 'button',
+        'tag=' + (b ? b.tagName : '-') + ' type=' + (b ? b.getAttribute('type') : '-')]);
+
+      /* ══ (B) BAJA EL PDF, CON EL TITULO Y SIN DATOS DEL PACIENTE ════════════════════════ */
+      /* /!\ NI UNA LLAMADA PELADA A LA FUNCION NUEVA: contra el arbol anterior un
+         docNombreArchivo(...) suelto tira ReferenceError y el caso cae por EXCEPCION, sin medir
+         una sola condicion. Se consulta por typeof y se mide el NOMBRE. */
+      const nomArch = (d) => (typeof docNombreArchivo === 'function') ? docNombreArchivo(d) : '';
+      const nombres = {};
+      ['constancia', 'cve', 'ete', 'burb'].forEach(k => {
+        docAbrir(k);
+        nombres[k] = nomArch(docDefActual());
+        docCerrar();
+      });
+      ex.push(['(B1) el nombre del archivo es el TITULO del documento, uno distinto por documento',
+        nombres.constancia === 'Constancia.pdf' &&
+        nombres.cve.indexOf('cardioversi') >= 0 && nombres.cve.indexOf('.pdf') > 0 &&
+        nombres.ete.indexOf('ETE') >= 0 && nombres.burb.indexOf('burbujas') >= 0,
+        JSON.stringify(nombres)]);
+      /* Pide que el nombre EXISTA y ademas que no lleve nada del paciente: sin la primera mitad,
+         una cadena vacia pasaria la condicion sin haber nombrado nada. */
+      ex.push(['(B2) y NINGUNO lleva el nombre ni el documento del paciente -- un PDF se ve en una lista de descargas y se manda por correo con ese nombre',
+        ['constancia', 'cve', 'ete', 'burb'].every(k =>
+          nombres[k].length > 4 && nombres[k].indexOf('.pdf') > 0 &&
+          nombres[k].indexOf('Prueba') < 0 && nombres[k].indexOf('Apellido') < 0 &&
+          nombres[k].indexOf('1234567') < 0),
+        JSON.stringify(nombres)]);
+      docAbrir('cve');
+      await esp(200);
+      bajados = []; nprint = 0;
+      if (b) b.click();
+      await esp(420);
+      ex.push(['(B3) tocando el boton REAL se baja UN pdf con ese nombre',
+        bajados.length === 1 && bajados[0] === nombres.cve,
+        'bajados=' + JSON.stringify(bajados) + ' esperado=' + JSON.stringify(nombres.cve)]);
+      /* /!\ ESTO ES LO QUE DISTINGUE «genera el PDF directo» de «abre la ventana de impresion»:
+         la orden pedia decir cual de las dos, y la medida es window.print en cero. */
+      ex.push(['(B4) sin abrir ninguna ventana de impresion: el PDF se genera directo con jsPDF, que ya esta cargado',
+        nprint === 0, 'print=' + nprint]);
+      ex.push(['(B5) y la hoja queda ENTREGADA, asi que tocar afuera despues cierra sin preguntar',
+        typeof docSinEntregar === 'function' && docSinEntregar() === false,
+        'sinEntregar=' + (typeof docSinEntregar === 'function' ? docSinEntregar() : '-')]);
+
+      /* ══ (C) «IMPRIMIR» NO CAMBIO, Y LOS DOS SALEN DEL MISMO EMISOR ═════════════════════ */
+      bajados = [];
+      docImprimir();
+      await esp(420);
+      ex.push(['(C1) CONTROL: «Imprimir» conserva su nombre de archivo de siempre, documento_<clave>_<fecha>.pdf',
+        bajados.length === 1 && bajados[0].indexOf('documento_cve_') === 0 &&
+        bajados[0].indexOf('.pdf') > 0,
+        'bajados=' + JSON.stringify(bajados)]);
+      const usaEmisor = (f) => (typeof f === 'function') && String(f).indexOf('docPdfBajar') >= 0;
+      ex.push(['(C2) y los dos botones salen del MISMO emisor: un solo docPdfBajar, no dos copias del maquetador',
+        typeof docPdfBajar === 'function' && usaEmisor(window.docDescargar) && usaEmisor(docImprimir),
+        'emisor=' + (typeof docPdfBajar) +
+        ' descargaLoUsa=' + usaEmisor(window.docDescargar) +
+        ' imprimeLoUsa=' + usaEmisor(docImprimir)]);
+    } finally {
+      try { docCerrar(); } catch (e) {}
+      try { if (JP) window.jspdf.jsPDF = JP; } catch (e) {}
+      window.print = prO;
+      try { if (nomEl) { nomEl.value = nomAntes; nomEl.dispatchEvent(new Event('input', { bubbles: true })); } } catch (e) {}
+      try { if (ciEl) { ciEl.value = ciAntes; ciEl.dispatchEvent(new Event('input', { bubbles: true })); } } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
 
 try {
   const s = await servir(); servidor = s.srv;
