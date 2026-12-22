@@ -7267,8 +7267,20 @@ window.cerrarSesionReal = cerrarSesionReal;
      ⚠️ PANT-33 (B2): EN MODO «modelo» EL CLIC AFUERA NO CIERRA. Lo pide la orden, y tiene su
      motivo: ahi el medico esta escribiendo el texto de su institucion y un clic al costado de
      la hoja no puede costarle el trabajo. `docCerrarPreguntando` sale temprano en ese modo. -->
+<!-- ⚠️ LOTE 47: EL CLIC AL COSTADO DE LA HOJA NO CERRABA, Y ESTA MEDIDO POR QUE. Con
+     `event.target===this` SOLO, este manejador no se dispara NUNCA: #doc-ov es una columna flex
+     que .doc-bar y .doc-hoja-wrap llenan entera, asi que el punto que queda a la izquierda de la
+     hoja -- medido en Chrome a 1440 px: hoja en x=323..1117, envoltorio en x=0..1440--
+     `document.elementFromPoint` lo devuelve como `doc-hoja-wrap` y la guarda contesta «no es el
+     fondo». De ahi sale «se cierran solo con el boton Cerrar» del reporte del medico.
+     El `event.target===this` SE CONSERVA LITERAL y la condicion se AMPLIA al lado: la cadena
+     exacta es lo que hace que `enhanceClickables` SALTEE este div («overlay:
+     clic-afuera-para-cerrar, no es boton»), y sin ella se volveria un `role="button"` con
+     `tabindex=0` encima de un dialogo. Lo demas lo decide `docFondoHoja`, que es el unico dueño
+     de «este clic cayo en el fondo oscuro» -- un segundo manejador sobre el envoltorio seria el
+     mismo defecto de dos cableados que el lote 46 vino a cerrar-. -->
 <div id="doc-ov" hidden role="dialog" aria-modal="true" aria-labelledby="doc-ov-tit"
-     onclick="if(event.target===this)docCerrarPreguntando();">
+     onclick="if(event.target===this||docFondoHoja(event.target))docCerrarPreguntando();">
   <div class="doc-bar">
     <span class="doc-bar-tit" id="doc-ov-tit">Documento</span>
     <!-- ⚠️ EL ID NO PUEDE TERMINAR EN «-aviso», Y ESTO NO ES UN GUSTO. limpiarCampos -- o sea
@@ -7298,6 +7310,13 @@ window.cerrarSesionReal = cerrarSesionReal;
       <label class="doc-bar-chk doc-oculto" id="cfg-doc-firma-wrap"><input type="checkbox" id="cfg-doc-firma"> Incluir firma del médico</label>
       <button type="button" class="btn btn-save" onclick="docGuardarImagen()">🖼️ Guardar en Imágenes</button>
       <button type="button" class="btn btn-ghost" id="doc-quitar" hidden onclick="docQuitarImagen()">Quitar de Imágenes</button>
+      <!-- ⚠️ LOTE 47: «Descargar» GENERA EL PDF DIRECTO, sin abrir ninguna ventana de impresion
+           y sin una libreria nueva. Va al lado de «Imprimir» -- que es donde la orden lo pide-- y
+           NO lleva prefijo `cfg-` ni es un control de formulario: es un `<button>`, asi que no
+           entra al censo de campos del estudio ni a las 457 columnas del Excel. El id no termina
+           en `-aviso`, `-badge`, `-arrow` ni `-ref-fuente` y no arranca con ninguno de los nueve
+           prefijos que `limpiarCampos` barre, verificado uno por uno contra los 41 barridos. -->
+      <button type="button" class="btn btn-primary" id="doc-descargar" onclick="docDescargar()">⬇️ Descargar</button>
       <button type="button" class="btn btn-green" onclick="docImprimir()">🖨️ Imprimir</button>
       <button type="button" class="btn btn-ghost" id="doc-x" onclick="docCerrar()" aria-label="Cerrar el documento">✕</button>
     </span>
@@ -123080,9 +123099,67 @@ window.docDatos = docDatos;
    de palabras del cuerpo. */
 const DOC_CLAVES_AZUL = Object.freeze(['pac', 'inst', 'ciudad', 'docn', 'est', 'med', 'mat', 'fecha', 'esp']);
 
+/* ── EL INFORME SIN PACIENTE: EL CONSENTIMIENTO SALE COMO FORMULARIO EN BLANCO (lote 47) ──
+   ⚠️ UNA SOLA REGLA, Y ES LA QUE LA APP YA TENIA. `guardarInforme` decide «no hay paciente» con
+   `!nombre && !ci` -- o sea hay paciente si hay NOMBRE O DOCUMENTO-, y esos dos campos son
+   exactamente los que `docDatos` lee como `pac` y `docn`. Se consulta esa regla a traves de los
+   datos del modulo y NO se escribe una segunda: con dos predicados, el dia que uno cambie el
+   consentimiento y el guardado opinarian distinto sobre el mismo estudio.
+   ⚠️ Y NO SE PREGUNTA POR EL TIPO DE DOCUMENTO. Las rayas entran donde entra la FECHA DE FIRMA
+   -- el bloque `pacid`, la fila «Fecha» de la tabla de firmas y la frase «a los {{dia}} dias del
+   mes de {{mes}} de {{anio}}»-, que son piezas que SOLO llevan los consentimientos. La constancia
+   fecha con `ciudadfecha` y con `{{fecha}}`, que no se tocan, asi que sale igual que siempre sin
+   una rama propia. Medido en Chrome con el informe en blanco: en el papel, la constancia publica
+   2 fechas de hoy antes y despues, y cada consentimiento pasa de 3 a 0.
+   ⚠️ LO QUE SE MANTIENE: el logo, la institucion, la ciudad y los datos del medico. Ninguno sale
+   de `pac` ni de `docn`, asi que esta regla no los toca -- y si el medico los saco de
+   Configuracion no salen, que es decision suya y ya era asi-. */
+const DOC_RAYA_FECHA = '__/__/____';
+const DOC_RAYA_PAC = '________________________';
+const DOC_RAYA_CI = '______________';
+/* Las tres rayas de la frase de firma, con el largo que la orden escribe:
+   «a los ___ dias del mes de ______ de ____». */
+const DOC_RAYA_DMA = Object.freeze({ dia: '___', mes: '______', anio: '____' });
+
+function docSinPaciente(D) {
+  const d = D || {};
+  return !(String(d.pac == null ? '' : d.pac).trim() ||
+           String(d.docn == null ? '' : d.docn).trim());
+}
+window.docSinPaciente = docSinPaciente;
+
+/* El unico dueño de «que fecha lleva un consentimiento»: la de hoy con paciente, una raya para
+   llenar a mano sin el. Lo consultan los CUATRO lugares donde la fecha de firma se dibuja -- el
+   `pacid` y la fila «Fecha» de la tabla de firmas, cada uno en sus dos superficies-. */
+function docFechaTxt(D) {
+  return docSinPaciente(D) ? DOC_RAYA_FECHA : String((D || {}).fecha || '____');
+}
+window.docFechaTxt = docFechaTxt;
+
+/* El nombre y el documento del paciente, con la raya LARGA -- la que se puede llenar a lapicera--
+   solo cuando no hay paciente. Con paciente cargado y un campo vacio queda el '____' de siempre:
+   la orden pide que con paciente todo salga exactamente como hoy. */
+function docPacTxt(D) {
+  const v = String(((D || {}).pac) || '').trim();
+  return v || (docSinPaciente(D) ? DOC_RAYA_PAC : '____');
+}
+function docDocnTxt(D) {
+  const v = String(((D || {}).docn) || '').trim();
+  return v || (docSinPaciente(D) ? DOC_RAYA_CI : '____');
+}
+window.docPacTxt = docPacTxt;
+window.docDocnTxt = docDocnTxt;
+
 /* Reemplaza los marcadores. Un dato vacio deja su raya, nunca el marcador crudo. */
 function docSust(txt, D) {
+  const sinPac = docSinPaciente(D);
   return String(txt == null ? '' : txt).replace(/\{\{([a-z]+)\}\}/g, function (_m, k) {
+    /* Sin paciente, el dia, el mes y el anio de la frase de firma salen como rayas: un
+       consentimiento se firma el dia que lo firma el paciente, no el dia que se imprimio.
+       ⚠️ `hasOwnProperty` Y NO `!== undefined`: la llave sale de `[a-z]+`, asi que un
+       `{{constructor}}` en el texto de un modelo propio emparejaria con la cadena de
+       prototipos y devolveria una funcion. */
+    if (sinPac && Object.prototype.hasOwnProperty.call(DOC_RAYA_DMA, k)) return DOC_RAYA_DMA[k];
     const v = D[k];
     return (v === undefined || v === null || String(v).trim() === '') ? '____' : String(v);
   });
@@ -124820,14 +124897,18 @@ function docMaquetar(def, D, bloques) {
       /* 16 mm y no 14: R10 pide al menos 16 para que entre una firma a mano. La pantalla ya
          llevaba 17 (`.doc-tf-alta`), asi que lo que estaba corto era el papel. */
       ['Firma', '', '', 16],
-      ['Aclaración', docSan(D.pac || '____'), '', 7.6],
-      ['Cédula', docSan((D.docl || 'CI') + ': ' + (D.docn || '____')), '', 7.6],
-      ['Fecha', docSan(D.fecha), '', 7.6]
+      ['Aclaración', docSan(docPacTxt(D)), '', 7.6],
+      ['Cédula', docSan((D.docl || 'CI') + ': ' + docDocnTxt(D)), '', 7.6],
+      /* ⚠️ SON DOS FECHAS Y NO UNA: esta es la del PACIENTE y `filas[3][2]`, mas abajo, la del
+         MEDICO. Las dos son la fecha de firma, asi que las dos pasan por el mismo dueño -- la
+         orden pide que sin paciente no quede ninguna fecha de hoy en el consentimiento, y la
+         tabla de firmas es donde estaban las otras dos-. */
+      ['Fecha', docSan(docFechaTxt(D)), '', 7.6]
     ];
     const medAcl = docSan((D.med || '____') + (D.esp ? ' · ' + D.esp : ''));
     filas[1][2] = medAcl;
     filas[2][2] = docSan('Matrícula: ' + (D.mat || '____'));
-    filas[3][2] = docSan(D.fecha);
+    filas[3][2] = docSan(docFechaTxt(D));
     const altoTot = 6.2 + filas.reduce(function (a, f) { return a + f[3]; }, 0);
     if (!cabe(altoTot)) nueva();
     let yy = y;
@@ -124905,9 +124986,11 @@ function docMaquetar(def, D, bloques) {
       if (!cabe(LH)) nueva();
       y += LH * 0.9;
       cur().push({ k: 't', x: G.ML, y: y, sz: SZ, b: false, i: false, col: null,
-                   s: docSan('Paciente: ' + (D.pac || '____') + ' · ' + (D.docl || 'CI') + ': ' + (D.docn || '____')) });
+                   s: docSan('Paciente: ' + docPacTxt(D) + ' · ' + (D.docl || 'CI') + ': ' + docDocnTxt(D)) });
+      /* La CIUDAD se mantiene -- sale de Configuracion y no del paciente-; la que se vuelve raya
+         sin paciente es la fecha. */
       cur().push({ k: 'r', y: y, sz: SZ, b: false, i: false, col: null,
-                   s: docSan((D.ciudad || '____') + ', ' + D.fecha) });
+                   s: docSan((D.ciudad || '____') + ', ' + docFechaTxt(D)) });
       y += LH * 0.25; return;
     }
     if (b.t === 'sec') {
@@ -125338,6 +125421,18 @@ function docSinEntregar() {
 }
 window.docSinEntregar = docSinEntregar;
 
+/* ⚠️ EL UNICO DUEÑO DE «ESTE CLIC CAYO EN EL FONDO OSCURO» (lote 47). La zona oscura de al lado
+   de la hoja es `.doc-hoja-wrap` -- el envoltorio con `justify-content:center` que deja la hoja
+   en el medio-, no `#doc-ov`: el overlay es una columna flex que la barra y ese envoltorio llenan
+   entera. Se pregunta por la CLASE y no por un `id` nuevo, que ademas evita tener que pasarlo por
+   los 41 barridos destructivos por sufijo y prefijo de id del archivo.
+   La hoja y todo lo de adentro quedan afuera por construccion: ahi el `target` es `#doc-hoja` o
+   uno de sus hijos editables, nunca el envoltorio. */
+function docFondoHoja(t) {
+  return !!(t && t.classList && t.classList.contains('doc-hoja-wrap'));
+}
+window.docFondoHoja = docFondoHoja;
+
 function docCerrarPreguntando() {
   if (!_docAbierto) return;
   /* B2: en el editor de modelos el clic afuera NO cierra. */
@@ -125506,9 +125601,9 @@ function docHojaHTML(bloques, D, editable) {
       return;
     }
     if (b.t === 'pacid') {
-      out += '<div class="doc-pacid"><span>Paciente: <span class="doc-dato">' + escHtml(D.pac || '____') +
-        '</span> · ' + escHtml(D.docl || 'CI') + ': <span class="doc-dato">' + escHtml(D.docn || '____') +
-        '</span></span><span class="doc-dato">' + escHtml((D.ciudad || '____') + ', ' + D.fecha) + '</span></div>';
+      out += '<div class="doc-pacid"><span>Paciente: <span class="doc-dato">' + escHtml(docPacTxt(D)) +
+        '</span> · ' + escHtml(D.docl || 'CI') + ': <span class="doc-dato">' + escHtml(docDocnTxt(D)) +
+        '</span></span><span class="doc-dato">' + escHtml((D.ciudad || '____') + ', ' + docFechaTxt(D)) + '</span></div>';
       return;
     }
     if (b.t === 'sec') {
@@ -125570,9 +125665,9 @@ function docHojaHTML(bloques, D, editable) {
       const medAcl = (D.med || '____') + (D.esp ? ' · ' + D.esp : '');
       out += '<table class="doc-tf"><thead><tr><th>Paciente</th><th>Testigo</th><th>Médico</th></tr></thead><tbody>' +
         '<tr><th class="doc-tf-r">Firma</th><td class="doc-tf-alta"></td><td class="doc-tf-alta"></td></tr>' +
-        '<tr><th class="doc-tf-r">Aclaración</th><td class="doc-dato">' + escHtml(D.pac || '____') + '</td><td class="doc-dato">' + escHtml(medAcl) + '</td></tr>' +
-        '<tr><th class="doc-tf-r">Cédula</th><td class="doc-dato">' + escHtml((D.docl || 'CI') + ': ' + (D.docn || '____')) + '</td><td class="doc-dato">' + escHtml('Matrícula: ' + (D.mat || '____')) + '</td></tr>' +
-        '<tr><th class="doc-tf-r">Fecha</th><td class="doc-dato">' + escHtml(D.fecha) + '</td><td class="doc-dato">' + escHtml(D.fecha) + '</td></tr>' +
+        '<tr><th class="doc-tf-r">Aclaración</th><td class="doc-dato">' + escHtml(docPacTxt(D)) + '</td><td class="doc-dato">' + escHtml(medAcl) + '</td></tr>' +
+        '<tr><th class="doc-tf-r">Cédula</th><td class="doc-dato">' + escHtml((D.docl || 'CI') + ': ' + docDocnTxt(D)) + '</td><td class="doc-dato">' + escHtml('Matrícula: ' + (D.mat || '____')) + '</td></tr>' +
+        '<tr><th class="doc-tf-r">Fecha</th><td class="doc-dato">' + escHtml(docFechaTxt(D)) + '</td><td class="doc-dato">' + escHtml(docFechaTxt(D)) + '</td></tr>' +
         '</tbody></table>';
       return;
     }
@@ -125679,19 +125774,62 @@ function docEditado(ev) {
   st.entregado = false;
 }
 
-/* ── IMPRIMIR: SOLO LA HOJA ───────────────────────────────────────────────────────────────── */
-function docImprimir() {
+/* ── BAJAR LA HOJA COMO PDF: UN SOLO EMISOR PARA LOS DOS BOTONES (lote 47) ──────────────────
+   «Imprimir» y «Descargar» bajan EL MISMO PDF y lo unico que cambia es el nombre del archivo y el
+   renglon de estado. Con dos copias de estas seis lineas, el dia que el maquetador cambie una
+   queda vieja -- es la misma razon por la que este modulo tiene UN maquetador y tres emisores-.
+   ⚠️ `entregado` SE PRENDE EN LOS DOS: es el estado que mira `docSinEntregar`, asi que bajar el
+   documento y despues tocar afuera cierra sin preguntar, que es lo correcto -- ya no hay nada que
+   perder-. Sin esto, «Descargar» dejaria la hoja preguntando por un trabajo ya entregado. */
+function docPdfBajar(nombrar, rotulo) {
   if (!_docAbierto) return;
   const def = docDefActual(), st = _docEst[_docAbierto], D = docDatosHoja();
   const maq = docMaquetar(def, D, docBloquesHoja(_docAbierto, D));
   if (!maq) { docEstado('No se pudo armar el documento: la biblioteca PDF no está disponible.'); return; }
   const doc = docOpsAPdf(def, maq);
-  const nom = 'documento_' + def.clave + '_' + new Date().toISOString().split('T')[0] + '.pdf';
-  doc.save(nom);
+  doc.save(nombrar(def));
   st.entregado = true;
-  docEstado('Documento generado: ' + maq.n + (maq.n === 1 ? ' hoja.' : ' hojas.'));
+  docEstado(rotulo + ': ' + maq.n + (maq.n === 1 ? ' hoja.' : ' hojas.'));
+}
+window.docPdfBajar = docPdfBajar;
+
+/* ⚠️ EL NOMBRE DEL ARCHIVO SALE DEL TITULO DEL DOCUMENTO Y NUNCA DE `D`: ni el nombre ni el
+   documento del paciente entran ahi. Un PDF se baja a la carpeta de descargas y se ve en una
+   lista -- y se manda por correo con ese nombre-, asi que el nombre del archivo es una superficie
+   mas, y la orden lo pide expresamente.
+   El guion largo pasa a guion y se sacan los caracteres que un sistema de archivos no acepta; los
+   acentos se conservan, que es lo que el titulo del documento dice. */
+function docNombreArchivo(def) {
+  let t = String((def && def.tit) || '')
+    .replace(/[\u2013\u2014]/g, '-')
+    .replace(/[\/\\:*?"<>|\u0000-\u001f]/g, ' ')
+    .replace(/\s+/g, ' ').trim().slice(0, 80).replace(/[. ]+$/, '');
+  if (!t) t = 'Documento';
+  return t + '.pdf';
+}
+window.docNombreArchivo = docNombreArchivo;
+
+/* ── IMPRIMIR: SOLO LA HOJA ─────────────────────────────────────────────────────────────────
+   ⚠️ ESTE BOTON NO IMPRIME: BAJA EL PDF, y esta medido -- `window.print` cero llamadas,
+   `doc.save('documento_cve_2026-12-22.pdf')` una-. Su nombre de archivo y su renglon de estado
+   quedan EXACTAMENTE como estaban: lo unico que cambia es que las seis lineas de abajo pasaron a
+   `docPdfBajar`, que «Descargar» comparte. Que los dos botones bajen el mismo PDF esta declarado
+   en el reporte del lote y lo decide el medico. */
+function docImprimir() {
+  docPdfBajar(function (def) {
+    return 'documento_' + def.clave + '_' + new Date().toISOString().split('T')[0] + '.pdf';
+  }, 'Documento generado');
 }
 window.docImprimir = docImprimir;
+
+/* ── DESCARGAR: EL MISMO PDF, CON EL NOMBRE DEL DOCUMENTO ───────────────────────────────────
+   ⚠️ SE GENERA EL PDF DIRECTO Y NO SE ABRE NINGUNA VENTANA DE IMPRESION, y se midio por que se
+   puede: jsPDF YA esta cargado -- por CDN con su hash SRI, como las otras cinco librerias-- y
+   `docOpsAPdf` arma el documento desde la MISMA lista de operaciones que dibuja la hoja de
+   pantalla, asi que la maquetacion no se mueve un milimetro. No hace falta una libreria nueva, ni
+   cargar nada de internet al apretar el boton, ni un cartel de «Guardar como PDF». */
+function docDescargar() { docPdfBajar(docNombreArchivo, 'Documento descargado'); }
+window.docDescargar = docDescargar;
 
 function docEstado(txt) {
   const e = document.getElementById('doc-estado');
@@ -198971,8 +199109,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261218-0809';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797592164522;                 /* eco-build-ms */
+const ECO_BUILD    = '20261222-1925';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797978346098;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -199107,7 +199245,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261218-0809</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261222-1925</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
