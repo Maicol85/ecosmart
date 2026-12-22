@@ -39,6 +39,11 @@ documento de la misma lista de operaciones que la hoja. El nombre sale del **tí
 **Cobertura:** TC-1232, TC-1233 y TC-1234, los tres cayendo contra la base por condición medida (13,
 3 y 7). **Barrido:** 17 mutaciones, 17 muertas, en worktree y con el md5 del vivo intacto.
 
+**Suite:** 1228/1242 sobre el árbol ya sellado, md5 idéntico antes y después y verificado lote por
+lote; 63 lotes, ninguno cortado. **Los 14 rojos caen igual contra la línea base: cero rojos nuevos**,
+medido —seis del pendrive (montado, pero con el primer archivo volviendo vacío), TC-1199 por su
+denominador, TC-1013 el intermitente de lote, y seis conocidos—. TC-753 verde.
+
 **Mapa:** `docs/mapa/l47-documentos-fecha-descargar.md` · **fichas:**
 `docs/mapa/tests-fichas-1232.md` · **declarado:** `docs/PENDIENTES.md` → L47-a, L47-b, L47-c.
 

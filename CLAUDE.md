@@ -4424,6 +4424,23 @@ palabra del texto de los consentimientos ni de su maquetación**: medido A/B con
 los cuatro documentos dan el **mismo** conteo de operaciones de dibujo —constancia 11, cve 148, ete
 196, burb 150— y las mismas hojas; sin paciente, las hojas tampoco se mueven (**3 → 3** y **1 → 1**),
 que importaba porque el de burbujas cerraba su última hoja de texto con **5,3 mm** de aire (`P30-b`).
+**LA SUITE: 1228/1242**, medida sobre el árbol **ya sellado**, con el md5 de `index.html`
+**idéntico** antes y después —`b9da7b39`— y verificado **lote por lote** por el corredor, que publicó
+«lotes con el md5 cambiado: ninguno» y «lotes cortados: ninguno» sobre los **63** lotes.
+⚠️ **LOS 14 ROJOS, Y LOS 14 CAEN IGUAL CONTRA LA LÍNEA BASE: CERO ROJOS NUEVOS**, medido y no
+supuesto —los siete que no estaban en la lista conocida se corrieron **aislados y contra
+`5b86e44`** y los siete fallan allá también—. · **Seis del pendrive** —`TC-180`, `TC-187`, `TC-190`,
+`TC-191`, `TC-193` y `TC-196`—: esta vez `/Volumes/DISK_IMG` **sí** estaba montado y once de los
+diecisiete pasaron, pero el primer archivo vuelve **vacío** (`e3b0c442`, el sha de un buffer de cero
+bytes), así que esos seis siguen midiendo sobre un denominador que no es el que esperan.
+· **`TC-1199`**, que también cae por su denominador —le falta la muestra del Doppler pulsado del GE—.
+· **`TC-1013`**, el intermitente de lote que **L39-g** y **L31-g** ya declaran. · Y **seis
+conocidos**: `TC-376`, `TC-406`, `TC-574` —three.js por CDN con SRI que no bajó: es red y no código—,
+`TC-706`, `TC-899` y `TC-900`. **`TC-957`, `TC-958` y `TC-1004`, que la lista conocida trae, salieron
+VERDES.**
+⚠️ **Y `TC-753` SALIÓ VERDE**, que es el caso que mide el sello del pie contra el que `CLAUDE.md`
+publica, el renglón de tamaño y que las secciones de tanda de «Estado vigente» sean **exactamente
+tres**: es lo que obligó a la mudanza del lote 44 en este mismo lote.
 ⚠️ **POR CENTÉSIMA QUINTA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó de las
 dos formas que esta casa manda: `git show 5b86e44:index.html` da **209.749** líneas, **15.066.919**
 bytes y el md5 **`8d1ffc49`**, los tres idénticos a lo que el renglón decía, y el sello del pie
