@@ -1,3 +1,49 @@
+## Lote 47 — el consentimiento sin paciente, el clic afuera y el botón «Descargar» (2026-12-22)
+
+**Sello** `v20261222-1925` · **md5** `b9da7b39` · **209.887** líneas · línea base `5b86e44`
+(sello `v20261218-0809`, md5 `8d1ffc49`, 209.749 líneas), el cierre del **lote 46**, que es a la vez
+`origin/main`: **el lote 46 está pusheado** —lo que corrige lo que `CLAUDE.md` declaraba—.
+**Sin push: lo corre Maicol.**
+
+Tres cosas del botón «Documentos» del Informe y nada más. **Ni una palabra del texto de los
+consentimientos ni de la constancia**, y ni una medida de su maquetación.
+
+**(1) · EL CONSENTIMIENTO SIN PACIENTE SALE COMO FORMULARIO EN BLANCO.** `docSinPaciente(D)` es el
+**único** predicado y es el que la app ya tenía: `guardarInforme` decide «no hay paciente» con
+`!nombre && !ci`, leído acá a través de `D.pac` y `D.docn`. Las rayas entran en las **tres** piezas
+que llevan la fecha de firma —el `pacid`, las **dos** celdas «Fecha» de la tabla de firmas y la frase
+«a los `___` días del mes de `______` de `____`»—, en sus **dos** superficies. Medido con el informe
+en blanco: cada consentimiento pasa de **3 fechas de hoy a 0** en el papel y de 3 a 0 en la pantalla.
+**La constancia no se tocó** —fecha con `ciudadfecha` y `{{fecha}}`— y sigue con sus 2, sin una rama
+propia. Se mantienen el logo, la institución, la ciudad y los datos del médico.
+
+**(2) · EL CLIC EN LA ZONA OSCURA DE AL LADO CIERRA LA HOJA.** El manejador que PANT-31 puso en
+`#doc-ov` **no se disparaba nunca**: el overlay es una columna flex que `.doc-bar` y `.doc-hoja-wrap`
+llenan entera. Medido a 1440 px: `elementFromPoint(162, 481)` devuelve **`doc-hoja-wrap`** y la hoja
+se quedaba abierta. Lo cierra `docFondoHoja`, el único dueño, con el `event.target===this` conservado
+**literal** —la cadena que hace que `enhanceClickables` saltee el div—. Con correcciones a mano
+pregunta; el clic sobre la hoja no cierra; el editor de modelos sigue sin cerrarse afuera (PANT-33
+B2, declarado en **L47-b**).
+
+**(3) · EL BOTÓN «⬇️ Descargar».** ⚠️ Se midió que **«Imprimir» no imprime: baja el PDF**
+(`window.print` cero, `doc.save` una). De las dos opciones se hizo la **primera**: el PDF directo,
+sin ventana de impresión y sin librería nueva, porque jsPDF ya está cargado y `docOpsAPdf` arma el
+documento de la misma lista de operaciones que la hoja. El nombre sale del **título** y nunca de `D`.
+**Un solo emisor** (`docPdfBajar`) para los dos botones. Los dos bajan el mismo PDF: declarado en
+**L47-a** con las dos salidas para que las decida el médico.
+
+**Diff:** 159 agregadas / 21 quitadas, 67 de código —tres el sello—, 84 comentario, 8 en blanco.
+**Un id nuevo**, `doc-descargar`. **Cero** campos guardados y **457** columnas quietas. Semgrep
+126/0, sin huérfanos, 17 bloques parseando, celular 38 ALTA. **Cero cortes clínicos.**
+
+**Cobertura:** TC-1232, TC-1233 y TC-1234, los tres cayendo contra la base por condición medida (13,
+3 y 7). **Barrido:** 17 mutaciones, 17 muertas, en worktree y con el md5 del vivo intacto.
+
+**Mapa:** `docs/mapa/l47-documentos-fecha-descargar.md` · **fichas:**
+`docs/mapa/tests-fichas-1232.md` · **declarado:** `docs/PENDIENTES.md` → L47-a, L47-b, L47-c.
+
+---
+
 ## Lote 46 — las dos limpiezas técnicas que el lote 45 dejó declaradas (2026-12-18)
 
 **Sello** `v20261218-0809` · **md5** `8d1ffc49` · **209.749** líneas · línea base `83c308d`

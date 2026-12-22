@@ -1,6 +1,107 @@
 # EcoSmart — pendientes vivos
 <!-- L1:INDICE -->
 
+## LOTE 47 (2026-12-22) — el consentimiento sin paciente, el clic afuera y el botón «Descargar»
+
+Línea base: `5b86e44`, el cierre del **lote 46** —sello `v20261218-0809`, md5 `8d1ffc49`, 209.749
+líneas—. ⚠️ **Y ESTO CORRIGE LO QUE `CLAUDE.md` DECLARABA**: el lote 46 decía «Sin push: lo corre
+Maicol», y medido al abrir este lote con `git fetch`, `git rev-parse origin/main` da **`5b86e44`**
+con `git rev-list --count origin/main..main` en **CERO** — o sea que **Maicol pusheó el lote 46** y
+lo que la página sirve hoy tiene el pie en `v20261218-0809`. **Sin push: lo corre Maicol.**
+Diff: **159 líneas agregadas y 21 quitadas**, de las que **67 son código de verdad** —3 de ellas las
+del sello—, 84 comentario y 8 en blanco.
+
+### Lo que este lote CIERRA
+
+- **TAREA 1 · El consentimiento sin paciente sale como formulario en blanco.** `docSinPaciente(D)`
+  es el **único** predicado, y es el que la app ya tenía: `guardarInforme` decide «no hay paciente»
+  con `!nombre && !ci`, leído acá a través de `D.pac` y `D.docn`. Las rayas entran en las **tres**
+  piezas que llevan la fecha de firma —el `pacid`, las **dos** celdas «Fecha» de la tabla de firmas
+  y la frase «a los `___` días del mes de `______` de `____`»—, en sus **dos** superficies.
+  Medido en Chrome con el informe en blanco: cada consentimiento pasa de **3 fechas de hoy a 0** en
+  el papel y de 3 a 0 en la pantalla; la línea del paciente queda con rayas largas.
+  **La constancia no se tocó** y sigue con sus 2 fechas de hoy, sin una rama propia: fecha con
+  `ciudadfecha` y con `{{fecha}}`, que esta tarea no toca.
+- **TAREA 2 · El clic en la zona oscura de al lado cierra la hoja.** El manejador que PANT-31 puso
+  en `#doc-ov` **no se disparaba nunca**: el overlay es una columna flex que `.doc-bar` y
+  `.doc-hoja-wrap` llenan entera, así que el punto al costado de la hoja pertenece al envoltorio.
+  Medido a 1440 px: hoja en `x = 323..1117` y `elementFromPoint(162, 481)` devuelve
+  **`doc-hoja-wrap`**, con la hoja quedándose abierta. Lo cierra `docFondoHoja`, el **único** dueño
+  de «este clic cayó en el fondo», con el `event.target===this` conservado **literal** en el
+  atributo —es la cadena exacta que hace que `enhanceClickables` saltee el div—.
+  Con correcciones a mano sin entregar **pregunta**, como antes, y el clic **sobre** la hoja no
+  cierra.
+- **TAREA 3 · El botón «⬇️ Descargar», con el PDF directo.** Se hizo la **primera** opción: jsPDF
+  ya está cargado y `docOpsAPdf` arma el documento desde la misma lista de operaciones que la hoja
+  de pantalla, así que la maquetación no se mueve un milímetro y no hace falta ninguna ventana de
+  impresión. Medido: `window.print` en **cero**. El nombre sale del **título** del documento
+  —`Consentimiento informado - cardioversión eléctrica.pdf`— y **nunca de `D`**: ni el nombre ni el
+  documento del paciente entran ahí.
+
+### Lo que se midió y DIO VUELTA una premisa del pedido
+
+- **«🖨️ Imprimir» no imprime: BAJA EL PDF.** Medido con el espía sobre el constructor de jsPDF:
+  `window.print` **cero** llamadas y `doc.save('documento_cve_2026-12-22.pdf')` **una**. O sea que el
+  pedido («hoy para bajar un documento hay que tocar Imprimir y recién ahí se abre el documento»)
+  describe exactamente eso: el botón ya descarga, y lo que confunde es el rótulo.
+- **El menú del botón «Documentos» YA cerraba al tocar afuera**, medido antes de tocar nada: lo hace
+  un oyente de documento que mira `closest('.doc-menu-wrap')`. Lo que no cerraba era la **hoja**.
+- **La línea del paciente ya tenía rayas**, pero de cuatro guiones bajos (`Paciente: ____ · CI: ____`),
+  que no se puede llenar a lapicera. Pasó a 24 y 14.
+
+### Lo que queda DECLARADO y no se tocó
+
+### L47-a — «Imprimir» y «Descargar» bajan el MISMO PDF, y sólo cambia el nombre
+
+Medido: los dos llaman a `docPdfBajar`, que termina en `doc.save`. «Imprimir» baja
+`documento_cve_2026-12-22.pdf` y «Descargar»
+`Consentimiento informado - cardioversión eléctrica.pdf`. **No es un defecto heredado: es lo que el
+pedido pide** —«agregá un botón Descargar junto a Imprimir»— sobre un botón que ya descargaba.
+
+**No se tocó «Imprimir»**, ni su rótulo ni su nombre de archivo, porque cambiar lo que hace un botón
+que el médico usa todos los días es decisión suya. **Las dos salidas, para que las decida:**
+
+1. **«Imprimir» pasa a imprimir de verdad.** Se puede sin librería nueva: `doc.autoPrint()` de jsPDF
+   más `output('bloburl')` en un iframe oculto levanta el diálogo de impresión del navegador. **El
+   riesgo está medido en la contra**: si en su equipo ese camino no levanta el diálogo, pierde la
+   única forma que tiene hoy de obtener el PDF por ese botón.
+2. **Se renombra «Imprimir»** a algo que diga lo que hace, o se retira y queda sólo «Descargar». Es
+   de una línea y sin riesgo, pero cambia un nombre de archivo que puede estar en la rutina del
+   médico.
+
+### L47-b — El editor de MODELOS de Configuración sigue sin cerrarse al tocar afuera
+
+Es una decisión expresa de **PANT-33 (B2)**, por orden del médico: ahí está escribiendo el texto de
+su institución y un clic al costado de la hoja no puede costarle el trabajo. `docCerrarPreguntando`
+sale temprano en modo `modelo`, y este lote **no la tocó**.
+
+El pedido dice «si el médico estaba editando un modelo con cambios sin guardar, usá la misma
+pregunta de confirmación que ya existe (`docCerrarPreguntando`)», y se leyó como las **correcciones
+a mano sobre la hoja del Informe** —que desde PANT-32 los cuatro documentos son «modelos
+editables»—, que es exactamente lo que `docCerrarPreguntando` ya hace y lo que TC-1233 (B) mide.
+**Si lo que quería decir es el editor de Configuración, es una línea: sacarle la salida temprana.**
+Lo fija el control **TC-1233 (D1)**, que mide que la guarda sigue ahí.
+
+### L47-c — Las rayas quedan dentro de `doc-dato`, el azul de «esto vino de la app»
+
+En la hoja de **pantalla**, el `pacid` y la tabla de firmas pintan su valor dentro de un
+`<span class="doc-dato">`, que es el azul de «este dato lo puso la app». Con las rayas adentro, el
+azul queda sobre algo que la app **no** sabe. **Ya era así** antes de este lote, con los `'____'`
+de cuatro guiones, así que no es una regresión y no se tocó: el papel y la imagen no conocen esa
+clase. Si molesta, es sacarle la clase a los dos nodos cuando `docSinPaciente` dice que sí.
+
+### Lo que este lote NO tocó, y está verificado
+
+- **Ni una palabra del texto de los consentimientos ni de la constancia**, y ni una medida de su
+  maquetación: cuerpo, interlineado, márgenes, saltos de hoja y la regla de «la declaración junto a
+  las firmas» quedan donde estaban. Medido A/B con un paciente cargado: los cuatro documentos dan el
+  **mismo** conteo de operaciones de dibujo —constancia 11, cve 148, ete 196, burb 150— y las mismas
+  hojas.
+- **La cantidad de hojas tampoco cambia sin paciente**: 3 → 3 en los tres consentimientos y 1 → 1 en
+  la constancia. Importaba porque el de burbujas cerraba su última hoja de texto con **5,3 mm** de
+  aire (`P30-b`).
+- **Cero cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas.**
+
 ## LOTE 46 (2026-12-18) — las dos limpiezas técnicas que el lote 45 dejó declaradas
 
 Línea base: `83c308d`, el cierre del **lote 45** —sello `v20261217-2350`, md5 `ea93c3e3`, 209.722
