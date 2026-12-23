@@ -132160,7 +132160,12 @@ caso('TC-797', 'PANT-31: el cierre -- el clic en el fondo cierra, con correccion
   q('(DENOM) antes de imprimir seguia pendiente', docSinEntregar());
   let imp = null;
   try { docImprimir(); imp = 'ok'; } catch (e) { imp = String(e.message).slice(0, 60); }
-  await esp(450);
+  /* ⚠️ LOTE 49: «Imprimir» YA NO BAJA EL PDF, ABRE EL DIALOGO, y por eso la espera dejo de ser
+     un plazo fijo: entregado se prende cuando el iframe del PDF termina de cargar, no en la
+     misma vuelta. Con el esp(450) de antes el caso quedaba a merced de cuanto tarde el visor
+     de PDF del navegador: verde casi siempre y rojo a veces, que es lo peor que puede pasar.
+     Se espera a la CONDICION -- hasta 6 s-- y no a un reloj. */
+  for (let _i = 0; _i < 60 && docSinEntregar(); _i++) await esp(100);
   /* ⚠️ DOS RAMAS, Y LAS DOS AFIRMAN UNA PROPIEDAD REAL. En un lote, otro caso puede dejar
      window.jspdf.jsPDF envuelto por su espia, y ahi el doc que devuelve no tiene save: medido,
      «doc.save is not a function», con este caso VERDE aislado y ROJO en su lote. La primera
@@ -189590,20 +189595,24 @@ caso('TC-1234', 'Lote 47 (TAREA 3): hay un boton «Descargar» al lado de «Impr
         typeof docSinEntregar === 'function' && docSinEntregar() === false,
         'sinEntregar=' + (typeof docSinEntregar === 'function' ? docSinEntregar() : '-')]);
 
-      /* ══ (C) «IMPRIMIR» NO CAMBIO, Y LOS DOS SALEN DEL MISMO EMISOR ═════════════════════ */
-      bajados = [];
+      /* ══ (C) «DESCARGAR» ES EL UNICO QUE BAJA ══════════════════════════════════════════
+         ⚠️ ESTAS DOS CONDICIONES AFIRMABAN LA CONDUCTA QUE EL LOTE 49 CAMBIA POR ORDEN. Decian
+         que «Imprimir» conserva su nombre de archivo de siempre y que los DOS botones salen de
+         docPdfBajar; desde el lote 49 «Imprimir» no baja nada -- abre el dialogo de impresion--
+         y el unico que llama al emisor es «Descargar». Lo que esta tarea fijaba sigue fijado: el
+         nombre del archivo y que el PDF se arme sin una ventana de impresion, que es (B1) a (B4).
+         Lo que «Imprimir» hace hoy lo miden TC-1240 y TC-1241. */
+      bajados = []; nprint = 0;
       docImprimir();
       await esp(420);
-      ex.push(['(C1) CONTROL: «Imprimir» conserva su nombre de archivo de siempre, documento_<clave>_<fecha>.pdf',
-        bajados.length === 1 && bajados[0].indexOf('documento_cve_') === 0 &&
-        bajados[0].indexOf('.pdf') > 0,
+      ex.push(['(C1) «Descargar» es el UNICO que baja un archivo: «Imprimir» ya no baja nada (lote 49)',
+        bajados.length === 0,
         'bajados=' + JSON.stringify(bajados)]);
       const usaEmisor = (f) => (typeof f === 'function') && String(f).indexOf('docPdfBajar') >= 0;
-      ex.push(['(C2) y los dos botones salen del MISMO emisor: un solo docPdfBajar, no dos copias del maquetador',
-        typeof docPdfBajar === 'function' && usaEmisor(window.docDescargar) && usaEmisor(docImprimir),
+      ex.push(['(C2) y el emisor sigue siendo UNO: «Descargar» lo usa, y no hay dos copias del maquetador',
+        typeof docPdfBajar === 'function' && usaEmisor(window.docDescargar),
         'emisor=' + (typeof docPdfBajar) +
-        ' descargaLoUsa=' + usaEmisor(window.docDescargar) +
-        ' imprimeLoUsa=' + usaEmisor(docImprimir)]);
+        ' descargaLoUsa=' + usaEmisor(window.docDescargar)]);
     } finally {
       try { docCerrar(); } catch (e) {}
       try { if (JP) window.jspdf.jsPDF = JP; } catch (e) {}
@@ -190227,6 +190236,310 @@ caso('TC-1239', 'Lote 48: la identidad del paciente normaliza mayusculas, tildes
       && MP({ nombre:'', ci:'' }, { nombre:'', ci:'' }) === false,
       'rayas=' + MP({ nombre:'—', ci:'—' }, { nombre:'—', ci:'—' }) +
       ' vacios=' + MP({ nombre:'', ci:'' }, { nombre:'', ci:'' })]);
+    return { extra: ex };
+  })();
+`);
+
+/* ══════════════════════════════════════════════════════════════════════════════════════════
+   LOTE 49 · PARTE A — «IMPRIMIR» ABRE EL DIALOGO DE IMPRESION (cierra L47-a).  Dos casos.
+
+   ⚠️ LOS DOS ESPIAN EL CONSTRUCTOR DE jsPDF Y RESTAURAN `window.print`. Sin el espia, cada
+   corrida de la bateria bajaria un PDF de verdad; y sin restaurar, los casos que siguen en el
+   lote miden sobre un `print` ajeno. Es la misma receta de TC-1232 a TC-1234.
+   ⚠️ Y LOS DOS CIERRAN LA HOJA EN SU `finally`: `#doc-ov` lleva `role="dialog"` y una hoja
+   abierta se la deja a los 50 casos que siguen -- la trampa de TC-955 con el panel de Evidencia-.
+   ⚠️ QUE EL DIALOGO DE IMPRESION SE PINTE DE VERDAD NO SE PUEDE MEDIR DESDE EL JS DE LA PAGINA,
+   y no se finge: la bateria mide que el PDF se arme, que el iframe con el blob quede montado,
+   que `contentWindow.print()` NO TIRE -- eso lo prueba el renglon de estado, que solo se escribe
+   despues de la llamada-- y que NO se baje ningun archivo. La ventana de verdad se midio aparte,
+   con los targets del navegador: con ventana aparece `page chrome://print/`, que antes del clic
+   no existe, y en el arbol anterior no aparece ninguno.
+   ══════════════════════════════════════════════════════════════════════════════════════════ */
+
+caso('TC-1240', 'Lote 49 (PARTE A): «Imprimir» manda el documento al dialogo de impresion del navegador y NO baja un PDF -- el mismo papel de docOpsAPdf en un iframe oculto con su blob, el titulo sin un dato del paciente, las mismas hojas que «Descargar», con paciente y sin paciente--, y «Descargar» sigue bajando el PDF directo', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const nomEl = document.getElementById('nombre'), ciEl = document.getElementById('ci');
+    const nomAntes = nomEl ? nomEl.value : '', ciAntes = ciEl ? ciEl.value : '';
+    const prO = window.print;
+    const JP = (window.jspdf || {}).jsPDF;
+    let bajados = [], nprint = 0, props = null;
+    try {
+      if (typeof docAbrir !== 'function' || typeof docImprimir !== 'function' ||
+          typeof docMaquetar !== 'function' || !JP) {
+        return { extra: [['DENOMINADOR: el modulo de documentos y jsPDF estan', false,
+          'abrir=' + (typeof docAbrir) + ' imprimir=' + (typeof docImprimir) + ' jspdf=' + !!JP]] };
+      }
+      window.jspdf.jsPDF = function () {
+        const d = new JP(arguments[0]);
+        d.save = function (n) { bajados.push(String(n)); return d; };
+        const osp = d.setProperties;
+        if (osp) d.setProperties = function (pp) { props = pp; return osp.apply(d, arguments); };
+        return d;
+      };
+      window.print = function () { nprint++; };
+      if (nomEl) { nomEl.value = 'Prueba Apellido'; nomEl.dispatchEvent(new Event('input', { bubbles: true })); }
+      if (ciEl) { ciEl.value = '1234567-8'; ciEl.dispatchEvent(new Event('input', { bubbles: true })); }
+      await esp(320);
+
+      /* Cuantas hojas tiene cada documento, para el A/B de maquetacion de (C). */
+      const hojasDe = (k) => {
+        docAbrir(k);
+        const def = docDefActual(), D = docDatosHoja();
+        const m = docMaquetar(def, D, docBloquesHoja(k, D));
+        const r = m ? { n: m.n, ops: m.hojas.reduce((a, h) => a + h.length, 0) } : null;
+        docCerrar();
+        return r;
+      };
+
+      /* ══ (A) CON PACIENTE: ABRE EL DIALOGO Y NO BAJA NADA ══════════════════════════════ */
+      docAbrir('cve');
+      await esp(250);
+      bajados = []; nprint = 0; props = null;
+      /* El boton REAL y no la funcion: lo que el medico reporto es lo que hace el boton. */
+      const bImp = [].slice.call(document.querySelectorAll('#doc-acc-informe .btn'))
+        .filter(x => (x.textContent || '').indexOf('Imprimir') >= 0)[0];
+      ex.push(['(A1) DENOMINADOR: el boton «Imprimir» esta en la barra de la hoja',
+        !!bImp, 'existe=' + !!bImp]);
+      if (bImp) bImp.click();
+      await esp(260);
+      /* ⚠️ LAS DOS FRASES VALEN, Y NO ES LAXITUD: el iframe del PDF puede cargar en la misma
+         vuelta -- medido: a veces el estado ya dice «Se abrio» a los 260 ms--, asi que exigir
+         «Abriendo» seria exigir que el navegador tarde. Lo que esta condicion fija es que el
+         boton NO se queda mudo: escribe el renglon de estado del gesto de imprimir. */
+      const est0 = (document.getElementById('doc-estado') || {}).textContent || '';
+      ex.push(['(A2) el PDF se arma y el estado habla del dialogo de impresion',
+        est0.indexOf('Abriendo el diálogo de impresión') === 0 ||
+        est0.indexOf('Se abrió el diálogo de impresión') === 0,
+        'estado=' + JSON.stringify(est0)]);
+      const ifr = document.querySelector('[data-doc-imp]');
+      ex.push(['(A3) el papel va a un IFRAME OCULTO con el blob del PDF, no a la carpeta de descargas',
+        !!ifr && String(ifr.getAttribute('src') || '').indexOf('blob:') === 0 &&
+        getComputedStyle(ifr).visibility === 'hidden',
+        'ifr=' + !!ifr + ' src=' + (ifr ? String(ifr.getAttribute('src') || '').slice(0, 5) : '-') +
+        ' visibility=' + (ifr ? getComputedStyle(ifr).visibility : '-')]);
+      /* ⚠️ ESTE ES EL RENGLON QUE PRUEBA QUE SE LLAMO A LA IMPRESION: se escribe DESPUES de
+         contentWindow.print(), asi que si la llamada tirara o el iframe no cargara, lo que
+         habria aca es el cartel de la salida y no esta frase. */
+      for (let i = 0; i < 60 && ((document.getElementById('doc-estado') || {}).textContent || '').indexOf('Abriendo') === 0; i++) await esp(100);
+      const est = (document.getElementById('doc-estado') || {}).textContent || '';
+      ex.push(['(A4) y la impresion se PIDIO: el estado dice que el dialogo se abrio, con las hojas del documento',
+        est.indexOf('Se abrió el diálogo de impresión') === 0 && est.indexOf('3 hojas') > 0,
+        'estado=' + JSON.stringify(est)]);
+      ex.push(['(A5) NO se bajo ningun archivo -- que es lo que este boton hacia hasta el lote 48--',
+        bajados.length === 0, 'bajados=' + JSON.stringify(bajados)]);
+      ex.push(['(A6) y no se imprime la PANTALLA: window.print de la aplicacion queda sin tocar',
+        nprint === 0, 'print=' + nprint]);
+      ex.push(['(A7) el titulo del PDF -- lo que el dialogo sugiere al guardar-- es el del documento y no lleva un dato del paciente',
+        !!props && typeof props.title === 'string' && props.title.length > 4 &&
+        props.title.indexOf('Prueba') < 0 && props.title.indexOf('Apellido') < 0 &&
+        props.title.indexOf('1234567') < 0 && props.title.indexOf('.pdf') < 0,
+        'props=' + JSON.stringify(props)]);
+      /* ══ (A4b) LA LLAMADA A LA IMPRESION, CONTADA DE VERDAD ════════════════════════════
+         ⚠️ EL RENGLON DE ESTADO NO ALCANZA: se escribe DESPUES de la llamada, asi que sacarle el
+         w.print() al codigo lo dejaria diciendo «Se abrio» igual -- medido, esa mutacion
+         sobrevivia-. El print del PDF vive en OTRO realm y no se puede parchear desde aca
+         antes de que cargue... pero el iframe si: un observador de mutaciones corre en microtarea
+         -- o sea ANTES del evento load, que es una tarea-- y ahi se le pone a ESE nodo un
+         contentWindow propio. Lo que se cuenta es la llamada que el codigo hace. */
+      let nImp = 0;
+      const falsa = { print: function () { nImp++; }, focus: function () {} };
+      const obs = new MutationObserver(function (muts) {
+        muts.forEach(function (m) {
+          [].slice.call(m.addedNodes).forEach(function (nd) {
+            if (nd.nodeType === 1 && nd.getAttribute && nd.getAttribute('data-doc-imp')) {
+              try { Object.defineProperty(nd, 'contentWindow', { configurable: true, get: function () { return falsa; } }); } catch (e) {}
+            }
+          });
+        });
+      });
+      obs.observe(document.body, { childList: true });
+      docImprimir();
+      for (let i = 0; i < 60 && nImp === 0; i++) await esp(100);
+      obs.disconnect();
+      ex.push(['(A4b) y la llamada a la impresion se CUENTA: el codigo le pide imprimir a la ventana del PDF, una vez',
+        nImp === 1, 'print en el iframe=' + nImp]);
+
+      ex.push(['(A8) y la hoja queda ENTREGADA, asi que tocar afuera despues cierra sin preguntar',
+        typeof docSinEntregar === 'function' && docSinEntregar() === false,
+        'sinEntregar=' + (typeof docSinEntregar === 'function' ? docSinEntregar() : '-')]);
+      ex.push(['(A9) CONTROL: «Descargar» sigue bajando el PDF directo, sin pasar por el dialogo',
+        (function () { bajados = []; docDescargar(); return bajados.length === 1 && bajados[0].indexOf('.pdf') > 0; })(),
+        'bajados=' + JSON.stringify(bajados)]);
+      docCerrar();
+      await esp(200);
+      ex.push(['(A10) y cerrar la hoja suelta el PDF que habia quedado cargado para imprimir',
+        !document.querySelector('[data-doc-imp]'),
+        'ifr=' + !!document.querySelector('[data-doc-imp]')]);
+
+      /* ══ (B) SIN PACIENTE: el consentimiento en blanco tambien se imprime ═══════════════ */
+      if (nomEl) { nomEl.value = ''; nomEl.dispatchEvent(new Event('input', { bubbles: true })); }
+      if (ciEl) { ciEl.value = ''; ciEl.dispatchEvent(new Event('input', { bubbles: true })); }
+      await esp(320);
+      docAbrir('cve');
+      await esp(250);
+      ex.push(['(B1) DENOMINADOR: sin nombre ni documento la hoja sale como formulario en blanco (lote 47)',
+        typeof docSinPaciente === 'function' && docSinPaciente(docDatosHoja()) === true,
+        'sinPaciente=' + (typeof docSinPaciente === 'function' ? docSinPaciente(docDatosHoja()) : '-')]);
+      bajados = []; nprint = 0;
+      docImprimir();
+      for (let i = 0; i < 60 && ((document.getElementById('doc-estado') || {}).textContent || '').indexOf('Se abrió') !== 0; i++) await esp(100);
+      ex.push(['(B2) y se imprime igual: el dialogo se pide, no se baja nada y window.print sigue sin tocarse',
+        ((document.getElementById('doc-estado') || {}).textContent || '').indexOf('Se abrió el diálogo') === 0 &&
+        bajados.length === 0 && nprint === 0,
+        'estado=' + JSON.stringify((document.getElementById('doc-estado') || {}).textContent || '') +
+        ' bajados=' + bajados.length + ' print=' + nprint]);
+      docCerrar();
+      await esp(150);
+
+      /* ══ (C) LA MAQUETACION NO SE MOVIO UN MILIMETRO ═══════════════════════════════════ */
+      if (nomEl) { nomEl.value = 'Prueba Apellido'; nomEl.dispatchEvent(new Event('input', { bubbles: true })); }
+      if (ciEl) { ciEl.value = '1234567-8'; ciEl.dispatchEvent(new Event('input', { bubbles: true })); }
+      await esp(320);
+      const H = { constancia: hojasDe('constancia'), cve: hojasDe('cve'), ete: hojasDe('ete'), burb: hojasDe('burb') };
+      /* Las cuatro cifras estan medidas sobre el arbol del lote 48, ANTES de este cambio. */
+      ex.push(['(C1) los cuatro documentos salen con las mismas hojas y las mismas operaciones de dibujo que antes del lote 49',
+        !!H.constancia && H.constancia.n === 1 && H.constancia.ops === 11 &&
+        !!H.cve && H.cve.n === 3 && H.cve.ops === 148 &&
+        !!H.ete && H.ete.n === 3 && H.ete.ops === 196 &&
+        !!H.burb && H.burb.n === 3 && H.burb.ops === 150,
+        JSON.stringify(H)]);
+      /* ⚠️ autoPrint NO SE USA A PROPOSITO: donde las dos vias andan, el medico veria DOS
+         dialogos para un documento. La condicion lo fija para que nadie lo agregue de paso. */
+      ex.push(['(C2) y se imprime por UNA sola via: el iframe, sin la accion de apertura del PDF que abriria un segundo dialogo',
+        String(window.docImprimir || '').indexOf('autoPrint') < 0 &&
+        String(window.docImprimir || '').indexOf('contentWindow') > 0,
+        'autoPrint=' + (String(window.docImprimir || '').indexOf('autoPrint') >= 0) +
+        ' contentWindow=' + (String(window.docImprimir || '').indexOf('contentWindow') > 0)]);
+      /* ⚠️ LA RED DE CONTENCION SE MIDE EN LA FUENTE, y se declara: un iframe que NO carga no
+         avisa de ninguna forma -- ni load ni error-, asi que sin un reloj el boton se quedaria en
+         «Abriendo…» para siempre y no hay forma de provocarlo desde el JS de la pagina sin
+         esperar el plazo entero. Lo que esta condicion impide es que alguien lo saque de paso. */
+      ex.push(['(C3) y hay un reloj que contesta si el iframe no carga: el boton no puede quedarse en «Abriendo…» para siempre',
+        String(window.docImprimir || '').indexOf('setTimeout') > 0 &&
+        String(window.docImprimir || '').indexOf('docImpCartel') > 0,
+        'reloj=' + (String(window.docImprimir || '').indexOf('setTimeout') > 0) +
+        ' salida=' + (String(window.docImprimir || '').indexOf('docImpCartel') > 0)]);
+    } finally {
+      try { docCerrar(); } catch (e) {}
+      try { if (typeof docImprimirLimpiar === 'function') docImprimirLimpiar(); } catch (e) {}
+      try { if (JP) window.jspdf.jsPDF = JP; } catch (e) {}
+      window.print = prO;
+      try { if (nomEl) { nomEl.value = nomAntes; nomEl.dispatchEvent(new Event('input', { bubbles: true })); } } catch (e) {}
+      try { if (ciEl) { ciEl.value = ciAntes; ciEl.dispatchEvent(new Event('input', { bubbles: true })); } } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1241', 'Lote 49 (PARTE A): cuando el dialogo de impresion no se puede abrir, el boton lo dice en un cartel corto y ofrece «Descargar el PDF» -- que baja el documento de verdad--, la hoja NO queda dada por entregada, y en WebKit de Apple la app no afirma que se imprimio', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const nomEl = document.getElementById('nombre');
+    const nomAntes = nomEl ? nomEl.value : '';
+    const JP = (window.jspdf || {}).jsPDF;
+    const prO = window.print;
+    try {
+      if (typeof docAbrir !== 'function' || typeof docImprimir !== 'function' || !JP) {
+        return { extra: [['DENOMINADOR: el modulo de documentos y jsPDF estan', false,
+          'abrir=' + (typeof docAbrir) + ' imprimir=' + (typeof docImprimir) + ' jspdf=' + !!JP]] };
+      }
+      window.print = function () {};
+      if (nomEl) { nomEl.value = 'Prueba Apellido'; nomEl.dispatchEvent(new Event('input', { bubbles: true })); }
+      await esp(300);
+      docAbrir('cve');
+      await esp(250);
+      ex.push(['(A1) DENOMINADOR: sin fallas no hay ningun cartel de salida en la hoja',
+        !document.querySelector('[data-doc-impfall]'),
+        'cartel=' + !!document.querySelector('[data-doc-impfall]')]);
+      /* ⚠️ LA HOJA SE CORRIGE A MANO, Y ES EL DENOMINADOR DE (B5): docSinEntregar pide
+         st.editado ademas de no entregado, asi que sobre una hoja intacta contesta que no hay
+         nada pendiente en los DOS arboles y la condicion no probaria nada. Misma receta que
+         TC-797. */
+      const pp = document.getElementById('doc-hoja').querySelector('p.doc-p[contenteditable="true"]');
+      if (pp) { pp.innerText = pp.innerText + ' corregido a mano'; pp.dispatchEvent(new Event('input', { bubbles: true })); }
+      await esp(160);
+      ex.push(['(A2) DENOMINADOR: la correccion quedo registrada, asi que la hoja esta pendiente de entrega',
+        typeof docSinEntregar === 'function' && docSinEntregar() === true,
+        'sinEntregar=' + (typeof docSinEntregar === 'function' ? docSinEntregar() : '-')]);
+
+      /* ══ (B) LA RUTA DE FALLA, SIN UNA PUERTA DE PRUEBA EN LA APP ══════════════════════
+         Se hace tirar a la salida del PDF, que es lo que pasa de verdad cuando el navegador no
+         deja armar la URL del documento. Un interruptor en la aplicacion para esto seria codigo
+         que solo existe para el test. */
+      let bajados = [];
+      window.jspdf.jsPDF = function () {
+        const d = new JP(arguments[0]);
+        d.save = function (n) { bajados.push(String(n)); return d; };
+        d.output = function () { throw new Error('prueba: el navegador no deja armar el PDF'); };
+        return d;
+      };
+      let tiro = null;
+      try { docImprimir(); } catch (e) { tiro = String(e && e.message || e); }
+      await esp(400);
+      ex.push(['(B1) el boton no se rompe: la falla no sale como excepcion a la pantalla',
+        tiro === null, 'excepcion=' + JSON.stringify(tiro)]);
+      const ca = document.querySelector('[data-doc-impfall]');
+      ex.push(['(B2) sale un cartel corto que DICE que no se pudo abrir el dialogo en este navegador',
+        !!ca && ca.getAttribute('data-doc-impfall') === 'no' &&
+        (ca.textContent || '').indexOf('No se pudo abrir el diálogo de impresión') >= 0,
+        'cartel=' + (ca ? ca.getAttribute('data-doc-impfall') : '-') +
+        ' txt=' + JSON.stringify(ca ? (ca.textContent || '').trim().slice(0, 70) : '-')]);
+      const bo = ca ? ca.querySelector('button') : null;
+      ex.push(['(B3) y ofrece «Descargar el PDF», asi que nunca queda sin forma de obtener el documento',
+        !!bo && (bo.textContent || '').indexOf('Descargar el PDF') >= 0,
+        'boton=' + JSON.stringify(bo ? (bo.textContent || '').trim() : '-')]);
+      ex.push(['(B4) y no quedo ningun iframe colgado ni se bajo nada por su cuenta',
+        !document.querySelector('[data-doc-imp]') && bajados.length === 0,
+        'ifr=' + !!document.querySelector('[data-doc-imp]') + ' bajados=' + JSON.stringify(bajados)]);
+      /* ⚠️ FAIL-CLOSED: una impresion que no salio NO cuenta como entregada, asi que la hoja
+         sigue preguntando al cerrar. Es la misma regla que TC-797 fija para el camino viejo. */
+      ex.push(['(B5) la hoja NO queda dada por entregada: una impresion que no salio no es un documento entregado',
+        typeof docSinEntregar !== 'function' || docSinEntregar() === true,
+        'sinEntregar=' + (typeof docSinEntregar === 'function' ? docSinEntregar() : '-')]);
+      /* El boton del cartel tiene que bajar el PDF de verdad: con el espia sano. */
+      window.jspdf.jsPDF = function () {
+        const d = new JP(arguments[0]);
+        d.save = function (n) { bajados.push(String(n)); return d; };
+        return d;
+      };
+      bajados = [];
+      if (bo) bo.click();
+      await esp(400);
+      ex.push(['(B6) y tocandolo se baja el PDF con el nombre del documento, sin un dato del paciente',
+        bajados.length === 1 && bajados[0].indexOf('.pdf') > 0 &&
+        bajados[0].indexOf('Prueba') < 0 && bajados[0].indexOf('1234567') < 0,
+        'bajados=' + JSON.stringify(bajados)]);
+      ex.push(['(B7) y el cartel se va con el renglon de estado del documento bajado: no quedan los dos hablando del mismo gesto',
+        !document.querySelector('[data-doc-impfall]'),
+        'cartel=' + !!document.querySelector('[data-doc-impfall]')]);
+
+      /* ══ (C) EL MOTOR QUE NO SE PUEDE CONFIRMAR ════════════════════════════════════════
+         Un unico dueno contesta si este navegador abre el dialogo con un PDF embebido. En
+         WebKit de Apple -- Safari y todos los navegadores de iPhone y iPad-- la impresion de un
+         PDF embebido no esta soportada y la llamada puede volver sin error y sin abrir nada: la
+         app NO afirma ahi que se imprimio, deja el cartel con la salida. Medido en el WebKit de
+         Playwright, que es el mismo motor y no es Safari. */
+      ex.push(['(C1) hay UN solo dueno de «este navegador abre el dialogo», y contesta por el motor',
+        typeof window.docImprimirConfirma === 'function',
+        'confirma=' + (typeof window.docImprimirConfirma)]);
+      ex.push(['(C2) en este Chrome contesta que SI, que es lo que hace que el estado afirme que el dialogo se abrio',
+        typeof window.docImprimirConfirma === 'function' && docImprimirConfirma() === true &&
+        /^Apple/.test(String(navigator.vendor || '')) === false,
+        'confirma=' + (typeof window.docImprimirConfirma === 'function' ? docImprimirConfirma() : '-') +
+        ' vendor=' + JSON.stringify(String(navigator.vendor || ''))]);
+      ex.push(['(C3) y lo decide por el motor de Apple, no por una lista de navegadores',
+        String(window.docImprimirConfirma || '').indexOf('vendor') > 0 &&
+        String(window.docImprimirConfirma || '').indexOf('Apple') > 0,
+        'fuente=' + JSON.stringify(String(window.docImprimirConfirma || '').slice(0, 120))]);
+    } finally {
+      try { docCerrar(); } catch (e) {}
+      try { if (typeof docImpCartelCerrar === 'function') docImpCartelCerrar(); } catch (e) {}
+      try { if (typeof docImprimirLimpiar === 'function') docImprimirLimpiar(); } catch (e) {}
+      try { if (JP) window.jspdf.jsPDF = JP; } catch (e) {}
+      window.print = prO;
+      try { if (nomEl) { nomEl.value = nomAntes; nomEl.dispatchEvent(new Event('input', { bubbles: true })); } } catch (e) {}
+    }
     return { extra: ex };
   })();
 `);

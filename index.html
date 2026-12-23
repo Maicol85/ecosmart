@@ -6573,6 +6573,11 @@ html.light-mode .amilo-root{
 #doc-estado{flex:0 0 auto;padding:6px 12px;font-size:11.5px;color:var(--text2);background:var(--bg3);
   border-bottom:1px solid var(--border);}
 #doc-estado[hidden]{display:none;}
+/* El cartel de salida cuando el dialogo de impresion no se pudo abrir (lote 49). Mismo lugar y
+   mismo peso visual que el renglon de estado, con el boton al lado. */
+.doc-impfall{flex:0 0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:7px 12px;font-size:11.5px;color:var(--text);background:var(--bg3);
+  border-bottom:1px solid var(--border);}
 /* ⚠️ `align-items:flex-start` NO ES COSMETICA: ES EL DEFECTO QUE EL MEDICO REPORTO.
    Este envoltorio es `display:flex`, y sin esta linea su `align-items` computa `normal`, o sea
    STRETCH: la hoja recibe un alto DEFINIDO igual al alto de la caja del envoltorio -783 px
@@ -125496,6 +125501,8 @@ function docAbrir(clave) {
 window.docAbrir = docAbrir;
 
 function docCerrar() {
+  /* Cerrar la hoja suelta el PDF que quedo cargado para imprimir (lote 49). */
+  try { docImprimirLimpiar(); } catch (e) {}
   const ov = document.getElementById('doc-ov');
   if (ov) ov.hidden = true;
   const c = document.getElementById('doc-conf');
@@ -125877,12 +125884,13 @@ function docEditado(ev) {
 }
 
 /* ── BAJAR LA HOJA COMO PDF: UN SOLO EMISOR PARA LOS DOS BOTONES (lote 47) ──────────────────
-   «Imprimir» y «Descargar» bajan EL MISMO PDF y lo unico que cambia es el nombre del archivo y el
-   renglon de estado. Con dos copias de estas seis lineas, el dia que el maquetador cambie una
-   queda vieja -- es la misma razon por la que este modulo tiene UN maquetador y tres emisores-.
-   ⚠️ `entregado` SE PRENDE EN LOS DOS: es el estado que mira `docSinEntregar`, asi que bajar el
-   documento y despues tocar afuera cierra sin preguntar, que es lo correcto -- ya no hay nada que
-   perder-. Sin esto, «Descargar» dejaria la hoja preguntando por un trabajo ya entregado. */
+   ⚠️ EL LOTE 47 LO ESCRIBIO COMO «UN SOLO EMISOR PARA LOS DOS BOTONES», Y EL 49 LO DEJO CON UN
+   SOLO LLAMADOR: «Imprimir» ya no baja nada -- abre el dialogo de impresion--, asi que el unico
+   que llama aca es «Descargar». La funcion se queda separada del boton a proposito: es la salida
+   que ofrece el cartel de «no se pudo imprimir».
+   ⚠️ `entregado` SE PRENDE ACA Y EN `docImprimir`: es el estado que mira `docSinEntregar`, asi
+   que bajar el documento -- o mandarlo a imprimir-- y despues tocar afuera cierra sin preguntar,
+   que es lo correcto: ya no hay nada que perder. */
 function docPdfBajar(nombrar, rotulo) {
   if (!_docAbierto) return;
   const def = docDefActual(), st = _docEst[_docAbierto], D = docDatosHoja();
@@ -125911,16 +125919,129 @@ function docNombreArchivo(def) {
 }
 window.docNombreArchivo = docNombreArchivo;
 
-/* ── IMPRIMIR: SOLO LA HOJA ─────────────────────────────────────────────────────────────────
-   ⚠️ ESTE BOTON NO IMPRIME: BAJA EL PDF, y esta medido -- `window.print` cero llamadas,
-   `doc.save('documento_cve_2026-12-22.pdf')` una-. Su nombre de archivo y su renglon de estado
-   quedan EXACTAMENTE como estaban: lo unico que cambia es que las seis lineas de abajo pasaron a
-   `docPdfBajar`, que «Descargar» comparte. Que los dos botones bajen el mismo PDF esta declarado
-   en el reporte del lote y lo decide el medico. */
+/* ── IMPRIMIR: ABRE EL DIALOGO DE IMPRESION DEL NAVEGADOR (lote 49 — cierra L47-a) ──────────
+   Hasta el lote 48 este boton BAJABA el mismo PDF que «Descargar», medido -- `window.print` cero
+   llamadas, `doc.save('documento_cve_2026-12-22.pdf')` una--, que es lo que L47-a dejaba abierto.
+
+   ⚠️ SE IMPRIME EL PDF QUE YA SE GENERA, NO LA PANTALLA. La maquetacion no se mueve un milimetro
+   porque el papel es EL MISMO objeto de `docOpsAPdf`: las mismas hojas, los mismos margenes en
+   milimetros y el mismo cuerpo en puntos. Es tambien lo que esta casa decidio hace tandas y
+   `amiloImprimirPDF` dejo escrito: `window.print()` sobre la aplicacion captura la interfaz
+   entera. Sin librerias nuevas y sin cargar nada de internet al apretar el boton: jsPDF ya esta
+   cargado y `URL.createObjectURL` es del navegador.
+
+   ⚠️ EL PDF VA A UN IFRAME OCULTO Y SE IMPRIME CON `contentWindow.print()`, UNA SOLA VIA. jsPDF
+   ofrece ademas `autoPrint()`, que mete una accion de apertura en el PDF para que el visor
+   imprima solo; NO se usa, y no es un olvido: donde las dos andan -- Chrome es una-- el medico
+   veria DOS dialogos para un documento. La via del iframe es ademas la unica OBSERVABLE desde el
+   JS: si el navegador no puede, `print` no esta o tira, y eso se puede contar y contestar.
+
+   ⚠️ EL TITULO DEL PDF ES LO QUE EL DIALOGO SUGIERE AL GUARDAR, asi que es una superficie mas y
+   sale de `docNombreArchivo` -- o sea del TITULO DEL DOCUMENTO-- y nunca de `D`: ni el nombre ni
+   el documento del paciente entran ahi. */
+let _docImpIfr = null, _docImpUrl = null;
+
+/* El unico dueño de «este navegador abre el dialogo con un PDF en un iframe».
+   ⚠️ ES UNA PREGUNTA POR EL MOTOR Y NO UNA DETECCION DE CAPACIDAD, porque para esto no hay:
+   `print` existe igual en el navegador que despues no hace nada. En WebKit de Apple -- Safari, y
+   tambien cualquier navegador de iPhone o iPad, que son todos WebKit-- la impresion de un PDF
+   embebido no esta soportada, asi que la llamada puede volver sin error y sin abrir nada. Ahi la
+   app NO afirma que se imprimio: deja el cartel con la salida. No apaga el intento -- si ese
+   motor lo soporta, el dialogo se abre igual--: lo unico que cambia es que no se da por hecho. */
+function docImprimirConfirma() {
+  return !/^Apple/.test(String((navigator && navigator.vendor) || ''));
+}
+window.docImprimirConfirma = docImprimirConfirma;
+
+/* El cartel corto de salida. Vive al lado del renglon de estado, adentro del overlay, y se crea
+   al vuelo: sin `id`, asi no entra a ninguno de los 41 barridos por sufijo o prefijo del archivo.
+   `dudoso` elige entre las dos unicas frases: no se pudo, o no se puede confirmar. */
+function docImpCartel(dudoso) {
+  const es = document.getElementById('doc-estado');
+  if (!es || !es.parentNode) return;
+  docImpCartelCerrar();
+  const n = document.createElement('div');
+  n.className = 'doc-impfall';
+  n.setAttribute('data-doc-impfall', dudoso ? 'dudoso' : 'no');
+  n.setAttribute('role', 'status');
+  const t = document.createElement('span');
+  t.textContent = dudoso
+    ? 'Si no se abrió el diálogo de impresión, descargá el PDF y mandalo a imprimir desde el visor.'
+    : 'No se pudo abrir el diálogo de impresión en este navegador.';
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'btn btn-primary';
+  b.textContent = '⬇️ Descargar el PDF';
+  b.onclick = function () { docDescargar(); };
+  n.appendChild(t); n.appendChild(b);
+  es.parentNode.insertBefore(n, es.nextSibling);
+}
+window.docImpCartel = docImpCartel;
+
+function docImpCartelCerrar() {
+  const v = document.querySelector('[data-doc-impfall]');
+  if (v && v.parentNode) v.parentNode.removeChild(v);
+}
+window.docImpCartelCerrar = docImpCartelCerrar;
+
+/* El iframe y su URL se sueltan al imprimir de nuevo y al cerrar la hoja, y no al terminar de
+   imprimir: mientras el dialogo esta abierto el documento tiene que seguir cargado. */
+function docImprimirLimpiar() {
+  if (_docImpIfr && _docImpIfr.parentNode) _docImpIfr.parentNode.removeChild(_docImpIfr);
+  _docImpIfr = null;
+  if (_docImpUrl) { try { URL.revokeObjectURL(_docImpUrl); } catch (e) {} _docImpUrl = null; }
+}
+window.docImprimirLimpiar = docImprimirLimpiar;
+
 function docImprimir() {
-  docPdfBajar(function (def) {
-    return 'documento_' + def.clave + '_' + new Date().toISOString().split('T')[0] + '.pdf';
-  }, 'Documento generado');
+  if (!_docAbierto) return;
+  const def = docDefActual(), st = _docEst[_docAbierto], D = docDatosHoja();
+  const maq = docMaquetar(def, D, docBloquesHoja(_docAbierto, D));
+  if (!maq) { docEstado('No se pudo armar el documento: la biblioteca PDF no está disponible.'); return; }
+  const doc = docOpsAPdf(def, maq);
+  try { doc.setProperties({ title: docNombreArchivo(def).replace(/\.pdf$/, '') }); } catch (e) {}
+  docImprimirLimpiar();
+  let url = null;
+  try { url = doc.output('bloburl'); } catch (e) { url = null; }
+  if (!url) { docEstado(''); docImpCartel(false); return; }
+  _docImpUrl = String(url);
+  const ifr = document.createElement('iframe');
+  ifr.setAttribute('data-doc-imp', '1');
+  ifr.setAttribute('aria-hidden', 'true');
+  ifr.setAttribute('tabindex', '-1');
+  ifr.style.cssText = 'position:fixed;left:-10000px;top:0;width:1px;height:1px;border:0;visibility:hidden;';
+  let resuelto = false;
+  /* El reloj es la OTRA mitad de la deteccion: un iframe que no carga no avisa de ninguna forma,
+     asi que sin el, el boton se quedaria en «Abriendo…» para siempre. */
+  const reloj = setTimeout(function () {
+    if (resuelto) return;
+    resuelto = true; docEstado(''); docImpCartel(false);
+  }, 8000);
+  ifr.onerror = function () {
+    if (resuelto) return;
+    clearTimeout(reloj); resuelto = true; docEstado(''); docImpCartel(false);
+  };
+  ifr.onload = function () {
+    clearTimeout(reloj);
+    if (resuelto) return;
+    resuelto = true;
+    try {
+      const w = ifr.contentWindow;
+      if (!w || typeof w.print !== 'function') throw new Error('sin print');
+      w.focus();
+      w.print();
+    } catch (e) { docEstado(''); docImpCartel(false); return; }
+    st.entregado = true;
+    if (docImprimirConfirma()) {
+      docEstado('Se abrió el diálogo de impresión: ' + maq.n + (maq.n === 1 ? ' hoja.' : ' hojas.'));
+    } else {
+      docEstado('');
+      docImpCartel(true);
+    }
+  };
+  ifr.src = _docImpUrl;
+  document.body.appendChild(ifr);
+  _docImpIfr = ifr;
+  docEstado('Abriendo el diálogo de impresión…');
 }
 window.docImprimir = docImprimir;
 
@@ -125934,6 +126055,9 @@ function docDescargar() { docPdfBajar(docNombreArchivo, 'Documento descargado');
 window.docDescargar = docDescargar;
 
 function docEstado(txt) {
+  /* El cartel de la salida de impresion se va con cualquier renglon de estado nuevo: los dos
+     hablan del mismo gesto, y `docImprimir` lo vuelve a abrir DESPUES de escribir el estado. */
+  try { docImpCartelCerrar(); } catch (e) {}
   const e = document.getElementById('doc-estado');
   if (!e) return;
   e.textContent = txt || '';
@@ -199443,8 +199567,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261222-2242';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797990173074;                 /* eco-build-ms */
+const ECO_BUILD    = '20261223-0124';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797999870423;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -199579,7 +199703,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261222-2242</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261223-0124</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
