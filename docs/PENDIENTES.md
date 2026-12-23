@@ -26360,7 +26360,19 @@ vecindad.
 Dos partes independientes. La **A** cerró `L47-a`. Lo que la **B** dejó declarado va abajo.
 Mapa de la tanda: `docs/mapa/l49-imprimir-sinpaciente.md`.
 
-### L49-a — PARADO: medir una imagen SIN estudio y que la medición viaje con ella (punto 6)
+### L49-a — [DECIDIDO 2026-12-23] «Medir sin guardar»: la medición de una imagen SIN paciente no se guarda con ella (punto 6)
+
+⚠️ **DECISIÓN DEL MÉDICO, 2026-12-23 — QUEDA COMO «MEDIR SIN GUARDAR», que es la salida (D).**
+Se **puede medir** en una imagen sin paciente, y la medición **no se guarda con la imagen**. Para
+conservarla, **la imagen se asigna a un estudio y se mide ahí**. **No se ataca ninguna de las cuatro
+salidas**: ni la (A) —guardarla sólo mientras no tiene paciente—, ni la (B) —la clave nueva en la
+casilla de imagen del estudio, o sea el formato de guardado—, ni la (C), que ya estaba descartada.
+**No se toca `index.html`.**
+
+**Y esto cierra el punto 6 del lote 49: no es deuda, es la conducta elegida.** El párrafo de abajo
+queda como el registro de lo que se midió y de las opciones que se le pusieron delante, que es lo
+que esta casa no borra; lo que ya no corresponde es tratarlo como algo pendiente de hacer. **No
+reabrirlo por iniciativa propia.**
 
 **El punto se frenó y se declara: el resto del lote se hizo igual.** La orden misma lo autoriza
 —«si no se puede sin agregar campos nuevos al estudio, sin columnas nuevas de Excel o sin romper
@@ -26394,7 +26406,8 @@ Guardarla «con la imagen» pide **dos** cosas, y la segunda es la que lo frena:
   escribiría datos clínicos en campos del paciente sin que el médico apruebe cada uno, que es
   exactamente lo que la regla de «no tocar contenido clínico sin reportar» prohíbe.
 - **(D) Queda como está**: «Medir» anda en la sesión y el círculo manda el valor al campo del
-  estudio abierto, que es lo que hace desde el lote 41. Cero riesgo y cero promesa nueva.
+  estudio abierto, que es lo que hace desde el lote 41. Cero riesgo y cero promesa nueva. **← ELEGIDA el
+  2026-12-23.**
 
 ### L49-b — Seis funciones de la bandeja quedaron sin llamadores
 
