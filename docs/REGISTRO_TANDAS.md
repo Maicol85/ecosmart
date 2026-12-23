@@ -1,3 +1,100 @@
+## Lote 48 — guardar sin duplicar (2026-12-22)
+
+**Sello** `v20261222-2242` · **md5** `79efa5d4` · **210.221** líneas · línea base `98709a3`
+(sello `v20261222-1925`, md5 `b9da7b39`, 209.887 líneas), el cierre del **lote 47**, que es a la vez
+`origin/main`: **el lote 47 está pusheado** —lo que corrige lo que `CLAUDE.md` declaraba—.
+**Sin push: lo corre Maicol.**
+
+**LO QUE SE ENCONTRÓ, medido en Chrome antes de tocar nada** (`scripts/_probe_l48.mjs`, con
+pacientes ficticios): (a) guardar tres veces un estudio nuevo dejaba **1 → 2 → 3** fichas del mismo
+paciente con la misma fecha, y `_ettEditandoId` quedaba en `null`; (b) abrir desde Guardados,
+«Sobreescribir» y guardar dos veces más dejaba **1 → 2 → 3**, con el atado en `null` **justo después
+de contestar** el cartel —de ahí el «se olvida» del reporte—; (c) guardar y apretar «Nuevo estudio»
+abría el cartel con `display:flex`, porque `_hayAlgoSinGuardar()` responde «¿hay algo en el
+formulario y en las imágenes?» y un estudio recién guardado tiene las dos cosas llenas.
+
+**(1) · EL ATADO REUSA `window._ettEditandoId`, que es el mecanismo que la app ya tenía** —lo
+escriben `editarInforme` y `cargarEstudioPorId` desde siempre—. Lo único que el lote agrega es que
+**los tres caminos de guardado también lo escriban**, dentro del callback y sólo con éxito: si el
+guardado falló, la ficha no existe y atar el estudio a ella dejaría el próximo «Reescribir»
+apuntando a un id que no está en la base.
+
+**(2) · UNA SOLA PREGUNTA, Y SIEMPRE QUE YA EXISTA.** `_guardFichaIdx` mira dos cosas en orden: el
+atado, y el mismo paciente con la misma fecha ya guardado —esto último por `_dupBuscarClave`, el
+dueño que los tres importadores ya usan—. El cartel es **el de antes** con una condición más ancha
+para abrirlo; lleva `data-guard-dup` y sus tres botones, `data-gd-sobre`, `data-gd-nuevo` y
+`data-gd-cancel`, **marcas propias y no «el primer `[role=dialog]` visible»**. «Reescribir» conserva
+`id`, `estudioId` y `uuid`; «Guardar como segundo estudio» crea una ficha nueva **y le pasa el
+atado**; «Cancelar» no cambia nada, el atado incluido. Medido: 1 / 2 / 1 fichas respectivamente, con
+los tres identificadores conservados en la primera.
+⚠️ **EL ORDEN NO ES CAPRICHOSO:** con el estudio atado manda esa ficha aunque haya otra del mismo
+paciente y fecha — resolver por clave podría devolver la otra, que es justamente lo que «Guardar como
+segundo estudio» produce, y reescribiría la que el médico no estaba mirando.
+
+**(3) · LA GUARDA QUE SUELTA EL ATADO AL CARGAR OTRO PACIENTE es lo más importante del lote.**
+`_guardAtadoIdx` lo suelta si la ficha ya no está en la base y si **ya no es el mismo paciente**.
+Sin ella, abrir el estudio de A, escribir encima los datos de B y apretar «Reescribir» **reemplaza
+la ficha de A con los datos de B conservando su id y su uuid** — A desaparece y sus imágenes, que
+cuelgan del uuid, pasan al registro de B. Es textualmente el fallo que `limpiarCampos` documenta
+haber reproducido. Hasta hoy la única defensa era que `guardarInforme` apagaba el atado en los dos
+botones del cartel; el punto 1 pide lo contrario, así que la defensa vive **en el consumidor** y no
+en un listener: así cubre cualquier camino que cambie el paciente. Se pregunta con
+`_dupMismoPaciente` y **no con una comparación de cadenas**: corregirle una tilde al nombre no es
+cargar otro paciente.
+
+**(4) · EL AVISO DE OTRA FECHA.** `_guardOtrasFechas` cuenta los estudios del mismo paciente en
+otras fechas y publica la más reciente en dd/mm/aaaa; se calcula **antes** de insertar —después,
+`nuevoInforme` se contaría a sí mismo— y reusa `_dupMismoPaciente`, así que **un homónimo con otro
+documento no se cuenta**. No bloquea, no pregunta y **no es un diálogo nativo**: corre justo después
+de un guardado con éxito, que es el camino que más casos de la batería recorren.
+
+**(5) · LA MARCA DE CAMBIOS, Y `_hayAlgoSinGuardar` NO SE TOCA.** `_guardSucio` se cuelga del hook
+que ya existe —los listeners `input`/`change` del autoguardado—, filtra por
+`_CAMPOS_FUERA_DEL_ESTUDIO` para que un ajuste de Config no cuente, mira las imágenes por
+`_imgEditado`, se limpia **al guardar con éxito** en los tres caminos y se va con el estudio en
+«Nuevo estudio». El predicado viejo queda intacto porque lo miran además `beforeunload` y «Cerrar
+sesión», que no están en el pedido (**L48-a**). **No se puede perder trabajo**: editar un solo campo
+después de guardar vuelve a prender la marca y el cartel vuelve a salir.
+
+**(6) · LA NORMALIZACIÓN, CON UN SOLO DUEÑO.** `_dupNombreNorm` y `_dupDocNorm` salieron de adentro
+de `_dupKeys`, que ahora las llama, y el nombre pasa a ignorar tildes y espacios repetidos —antes
+«Ana Perez», «Ana Pérez» y «Ana  Perez» eran **tres** claves—. Eso alcanza a los tres importadores,
+y está **medido A/B**: **sólo agrega** coincidencias (cuatro casos pasan de `−1` a resolver), nunca
+quita, los dos controles negativos siguen en `−1`, y **la regla del documento no se mueve**. Queda
+declarado en **L48-b**: toca la deduplicación de la importación. **No toca nada guardado**: las
+claves se derivan y no se persisten.
+
+**LA COBERTURA: TC-1235 a TC-1239**, y los cinco caen contra la línea base **por condición medida y
+ninguno por su guarda** —las guardas piden sólo lo preexistente y los dueños nuevos se consultan por
+`typeof`—, con la conducta vieja registrada: `atado=null`, `n=1,2,3`, `cartel=true` tras guardar y
+las tres claves distintas.
+**EL BARRIDO: 30 mutaciones dirigidas, 30 MUERTAS**, en un worktree y nunca sobre el árbol vivo,
+cuyo md5 quedó idéntico antes y después. **Cinco de las 30 no revierten nada: aplican el arreglo DE
+MÁS.**
+⚠️ **LA PRIMERA PASADA DEJÓ SEIS SUPERVIVIENTES Y LOS SEIS ERAN HUECOS DE LOS CASOS, no del
+código**: la rama de la clave no se ejercitaba nunca —con el atado puesto, la primera mitad contesta
+siempre—, faltaba el escenario de la ficha borrada, el de tocar sólo las imágenes y el de una clave
+con un documento con puntos, y **M13 estaba TAPADA por el propio código** —mientras la fecha no se
+toca, la clave encuentra la ficha igual y por fuera se ve lo mismo—. Los seis se cerraron con
+condiciones nuevas; M13 la cierra corregir el nombre **y la fecha** a la vez.
+
+⚠️ **HUBO QUE BLINDAR EL HELPER `guardar()` DE LA BATERÍA**, y sin eso se cuelga entera: el cartel
+ahora puede salir aunque el estudio no venga de Guardados, y un caso que deje un estudio sin borrar
+le cambia el escenario al siguiente. Clickea «Guardar como segundo estudio», que es exactamente lo
+que ese helper hacía antes del lote 48.
+
+**Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos** y **17 bloques de JS inline parseando**:
+las tres, la línea base exacta. **CERO ids nuevos en el marcado** —los tres `id="save-*"` del cartel
+ya existían— y **UNO** que crea el JS, `guard-otrafecha`, verificado contra los **41** barridos
+destructivos por sufijo y prefijo. **Cero `<input>`, `<select>` y `<textarea>`**, así que **cero
+campos guardados nuevos** y las **457** columnas quietas por construcción.
+**Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas**: lo que este
+lote mueve es **cuántas fichas quedan al guardar**, **a qué ficha pertenece el estudio abierto**,
+**qué pregunta la app** y **cuándo avisa que hay algo sin guardar**.
+
+El mapa está en `docs/mapa/l48-guardar-sin-duplicar.md` y las fichas en
+`docs/mapa/tests-fichas-1235.md`.
+
 ## Lote 47 — el consentimiento sin paciente, el clic afuera y el botón «Descargar» (2026-12-22)
 
 **Sello** `v20261222-1925` · **md5** `b9da7b39` · **209.887** líneas · línea base `5b86e44`

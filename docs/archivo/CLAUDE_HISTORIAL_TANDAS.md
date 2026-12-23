@@ -39,6 +39,130 @@ escribio. Todo lo demas es texto movido byte por byte.
 
 ---
 
+### Lote 45 (2026-12-17) — archivado por el lote 48
+
+**El lote 45 (2026-12-17) — el vínculo línea ↔ fila, «Borrar» que borra todo, y las exportaciones
+con lista blanca.** Dos partes: cerrar **L44-b** y rehacer las exportaciones. La PARTE 3 —el
+semáforo— no se tocó, por orden expresa. Sello **`v20261217-2350`**, md5 **`ea93c3e3`**, **209.722**
+líneas. Línea base **`661be2e`**, el cierre del lote 44. **DIEZ commits. Sin push: lo corre
+Maicol.** ⚠️ **Y los nueve se cuentan a sí mismos**: los cinco de código y cobertura, el de la
+documentación con la mudanza, el del mapa y las fichas, el de los dos casos que la batería
+destapó y el del resultado de la suite.
+
+**(1) EL VÍNCULO SE ESTAMPA EN EL BORDE DE CAPTURA, NO EN EL SELLO, y ahí estaba la razón por la
+que L44-b llevaba un lote frenado.** Cuando `_medSello` corre, la medición todavía no existe para
+la tabla —el `poner` del borde puede **rechazarla** por banda—, así que atarla ahí ataría
+mediciones que nunca entraron. `_medVincular(campo)` lo hace desde `_d2Capturar` y `_dopCapturar`,
+toma la de **mayor `n`** y **sólo si todavía no tiene campo** —la guarda contra que una escritura a
+mano ate una línea vieja— y de paso **retira la anterior de ese campo**, que es el punto 5. Los dos
+bordes atan por su cuenta: `_dopCapturar` tiene **cinco** ramas que anotan (`atado`) y `_d2Capturar`
+una.
+Medido antes y después con `_probe_l45p1.mjs` / `_probe_l45p1b.mjs`: con cinco mediciones, la ✕ de
+la segunda fila pasa de dejar **las cinco líneas dibujadas** a llevarse **sólo la suya** —5 → 4, con
+las otras cuatro con su fila y su línea—, y el campo del informe sin tocar.
+⚠️ **UNA PREMISA DEL PEDIDO RESULTÓ FALSA**, medida antes de tocar nada: el «cartel de reemplazo
+existente» del punto 5 **no existe** —`hayCartel: false`—, y re-medir dejaba **2 líneas para 1
+fila**. Lo que el punto pedía de verdad —1 a 1— sí se hizo. **No se agregó un cartel.** **L45-f.**
+
+**(2) «BORRAR» BORRA TODO, Y REVIERTE UNA DECISIÓN DE MEDIR-4a QUE EL MÉDICO DIO VUELTA ÉL MISMO.**
+Antes, **cinco** clics para vaciar la imagen y la fila conservando el número medido; hoy **un**
+clic: 5 → 0, las dos filas con valor en la app volviendo a **50,0** y **30,0** con origen `app`, las
+tres sin valor vacías, los campos del informe **intactos** y un segundo clic sin efecto. El `title`
+se cambió, que es donde vivía la decisión vieja, y `medBorrarUna` queda viva con su lápida.
+⚠️ **Y EL BOTÓN TENÍA DOS CABLEADOS: MI PRIMERA IMPLEMENTACIÓN CAMBIÓ UNO SOLO.** El de
+`_vBarraCablear` se cablea una vez; el de `_medFijosCablear` corre en **cada** repintado de la barra
+y lo **pisa**. O sea que el botón **seguía borrando de a una** mientras `medBorrarTodo()` daba verde
+al llamarla directo. **Lo encontró el barrido de mutaciones y no la lectura**: la que revertía el
+primer cableado **sobrevivió**, porque TC-1226 llamaba a la función en vez de tocar el botón. Hoy el
+caso **toca el botón** —que es sobre lo que el punto 3 habla— y los dos cableados apuntan al mismo
+dueño. **L45-j.**
+
+**(3) EL RENGLÓN «en la app: X» ES UN BOTÓN, Y NO LLEVA LOS 44 px.** `_medAppAFilaClic` es el dueño
+único del gesto y lo atienden las **dos** delegaciones. ⚠️ **Sin la clase `med-fbot`, a propósito**:
+el botón del valor está pegado **arriba**, a 22 px, así que un `::after` de 44 px se solaparía y el
+dedo cargaría el valor de la app cuando quiso corregir el medido. Medido: **cero solape**, y lo fija
+**TC-1226 (C2)**. **L45-b.**
+
+**(4) LAS EXPORTACIONES.** El menú de «Informes guardados» ofrece los **dos** niveles como ítems
+propios; el intermedio sale del menú pero **la importación sigue aceptando** archivos viejos de
+cualquier nivel; `_bkPanelNivel` **sobrevive** como dueño del tope y `_bkBajar` es el dueño único de
+generar+avisar. «Para Anahí» salió de ese menú. En «Imágenes guardadas» quedó **un** «Exportar», con
+un modal de dos opciones y **la segura marcada de entrada**, y los dos modos avisando que el nombre
+puede venir quemado en el píxel.
+⚠️ **LISTA BLANCA Y NO LISTA NEGRA, que el pedido exige con esas palabras, y hay dos vías de fuga
+que no se ven como tales**: `nota` es **texto libre** que escribe el médico y `cineClave` lleva el
+**nombre del archivo** del ecógrafo, que en varios equipos es el del paciente. Con una lista negra
+habría que acordarse de las dos, y el campo que alguien agregue el mes que viene viajaría solo. La
+ficha anónima sale con **cinco** claves y sus `campos` filtrados por `_medCamposMedibles()`, que se
+**deriva** de `_D2_BANDA_DE`, `_DOP_BANDA_DE`, `_AIV_APP_DE`, `_MED_APP_DECL` y `_SIMP_CIRC_CAMPOS`.
+
+**(5) EL TEST DE FUGA ENCONTRÓ UNA FUGA DE VERDAD.** Primera pasada: **cero** apariciones en el
+texto del archivo y **CINCO** al decodificar los píxeles —1 imagen fija, 3 cuadros y 1 póster—. El
+nombre viajaba en un segmento `COM` del JPEG. `_igBytesSinMetadatos` camina los marcadores y tira
+`APPn` y `COM` **conservando el APP14 de Adobe** —sin él, un JPEG de cuatro canales cambia de
+color— y los trozos de texto de un PNG, **sin tocar un bit de los datos comprimidos**; lo que no
+sabe limpiar devuelve `null` y **no sale**, con su contador. Segunda pasada: **CERO y CERO**, con
+control positivo en modo «con los datos» dando **4 y 3**. Y **se vuelve a importar**: el estudio
+entra como «Estudio 1», con sus medidas y el cineloop con sus **13 números de `regiones`**, o sea
+**medible** sin recalibrar. El formato quedó en `docs/FORMATO_PAQUETE_ANAHI.md`.
+
+**(6) LO QUE LA BATERÍA DESTAPÓ.** **TC-1206 (B2/B4)** afirmaba que «Exportar» se ve con el modo
+elegir apagado: es la decisión del punto 4 del lote 41, que este pedido da vuelta. **TC-886** perdía
+**catorce** condiciones y **once no eran de lo que cambié a propósito**: al retirar
+`#igio-exp-anahi` se fue el único `.anahi-btn` que vivía en el **marcado**, así que
+`querySelector('.anahi-btn')` devolvía `null` y (a) y (c) medían sobre un denominador vacío. El caso
+ahora **pinta la columna** antes de buscarlo. Su (e) decía «las TRES superficies leen el dueño
+único»: hoy son **dos**, medido, con su lápida (**L45-h**). ⚠️ **Y apareció un duplicado
+PREEXISTENTE**, verificado en los **dos** árboles: con el modo prendido y algo elegido,
+`_anahiBoton` se llama **dos veces** en la misma columna. No es de este lote (**L45-i**).
+
+**EL BARRIDO: 27 mutaciones, 27 MUERTAS**, con las anclas verificadas **únicas antes** de correr una
+sola, en un worktree aparte y **nunca** sobre el árbol vivo, cuyo md5 quedó idéntico antes y después
+de cada pasada. **Seis de las 27 no revierten nada: aplican el arreglo DE MÁS.**
+⚠️ **Y DOS SOBREVIVIERON EN LAS DOS PRIMERAS PASADAS, LAS DOS POR HUECOS REALES.** La **17**
+—pintar el renglón tocable sin valor en la app— pasaba porque **(D1) no podía romperse**: sin valor
+tampoco hay texto que poner, así que `_medCircNotaHTML` sale en su primera línea; el caso de verdad
+es una fila que **sí** tiene valor y **no** tiene dónde devolverlo —las del volumen de la AI y las
+del Simpson—, y con **(D2)/(D3)** murió. La **11** —el cableado de «Borrar»— destapó el defecto de
+código de arriba.
+
+El diff son **752 líneas agregadas y 109 quitadas** contra `661be2e` **sobre el árbol ya sellado**,
+de las que **438 son código de verdad**, 287 comentario y 27 en blanco; las 752 cierran exacto.
+**NUEVE DE LOS DIEZ PATRONES EN CERO** y el décimo, `id="`, **UNA** vez: `eco-build-sello`, que ya
+existía. **CERO ids nuevos y UNO retirado**, `igio-exp-anahi`. **Cero campos guardados nuevos** y
+las **457** columnas quietas, medido en los dos árboles: **812** `input[id]`, **297** `select[id]`,
+**29** `textarea[id]`, **381** claves de `LAB_XLS_MAP` y **177** globos ⓘ, los cinco **idénticos**.
+**Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos**, **17 bloques de JS inline parseando** y
+**celular 38 ALTA**: las cuatro, la línea base exacta.
+**Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas.**
+**LA SUITE: 1210/1237**, medida sobre el árbol **ya sellado**, con el md5 de `index.html`
+**idéntico** antes y después y verificado **lote por lote** por el corredor, que publicó «lotes con
+el md5 cambiado: ninguno» y «lotes cortados: ninguno» sobre los **62** lotes. La pasada completa dio
+**1208** y los **dos** que faltaban son TC-881 y TC-910, re-corridos en verde tras adaptarlos.
+⚠️ **LOS 27 ROJOS, Y 17 NO PRUEBAN NADA.** · **Diecisiete del pendrive** —`TC-181` a `TC-197`—:
+`/Volumes/DISK_IMG` **no está montado**, verificado al cerrar, así que su denominador está vacío.
+· **`TC-1199`**, que también cae por su denominador —le falta la muestra del Doppler pulsado del
+GE— y que **cae igual contra la línea base**. · Y **nueve conocidos**: `TC-376`, `TC-406`, `TC-574`
+—three.js por CDN con SRI que no bajó: es red y no código (**L31-g**)—, `TC-706`, `TC-899`,
+`TC-900`, `TC-957`, `TC-958` y `TC-1004`. **CERO rojos nuevos.**
+⚠️ **Y LA BATERÍA COMPLETA DESTAPÓ DOS CASOS QUE NINGÚN GREP VEÍA, los dos afirmando la conducta
+que el médico mandó cambiar.** **TC-881** (decisión 7d de ECO-CONECTOR-5) afirmaba que el cuadro de
+exportar dice que el archivo trae imágenes de **pacientes** y que se baja como
+«imagenes_elegidas» — era de cuando había **un** solo modo—. **TC-910** (MEDIR-6 A5) afirmaba que un
+clic real del botón deja **tres** mediciones, que es la decisión de MEDIR-4a. Los dos adaptados con
+su lápida, y TC-910 con una **resiembra** en el medio: sin ella los cuatro clics de `medBorrarUna`
+corrían sobre una tabla vacía — un denominador en cero que se lee igual que «saca de a una».
+⚠️ **POR CENTÉSIMA TERCERA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó de
+las dos formas que esta casa manda: `git show 661be2e:index.html` da **209.079** líneas,
+**15.024.382** bytes y el md5 **`98a8a820`**, los tres idénticos a lo que el renglón decía, y el
+sello del pie (`v20261217-1640`) coincidía con el que `CLAUDE.md` publicaba.
+
+⚠️ **Y ESTE LOTE HIZO LA MUDANZA DE «Estado vigente»**: salió la **PARTE B del lote 42**, textual y
+en su orden, a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: **148** líneas,
+**11.671** bytes, md5 `2e7416f8`, y el bloque que entró al archivo es el mismo que estaba acá,
+comprobado contra el `CLAUDE.md` de `HEAD`—. Quedan el **45, el 44 y el 43**, que es lo que
+**TC-753 (D3)** exige. **Ninguna regla se movió**: lo que salió es la sección de tanda.
+
 ### Lote 44 (2026-12-17) — archivado por el lote 47
 
 **El lote 44 (2026-12-17) — carteles cortos, importadores que reconocen el contenido, la tabla de

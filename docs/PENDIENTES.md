@@ -1,6 +1,103 @@
 # EcoSmart — pendientes vivos
 <!-- L1:INDICE -->
 
+## LOTE 48 (2026-12-22) — guardar sin duplicar
+
+Línea base: `98709a3`, el cierre del **lote 47** —sello `v20261222-1925`, md5 `b9da7b39`, 209.887
+líneas—. ⚠️ **Y ESTO CORRIGE LO QUE `CLAUDE.md` DECLARABA**: el lote 47 decía «Sin push: lo corre
+Maicol», y medido al cerrar este lote con `git fetch`, `git rev-parse origin/main` da **`98709a3`**
+con `git rev-list --count origin/main..main` en **CERO** — o sea que **Maicol pusheó el lote 47** y
+lo que la página sirve hoy tiene el pie en `v20261222-1925`. **Sin push: lo corre Maicol.**
+Sello: **`v20261222-2242`**, md5 **`79efa5d4`**, **210.221** líneas.
+Diff: **355 líneas agregadas y 21 quitadas**, de las que **145 son código de verdad** —3 de ellas
+las del sello—, 191 comentario y 19 en blanco; las 355 cierran exacto.
+
+### Lo que este lote CIERRA
+
+Los tres defectos del reporte, reproducidos en Chrome antes de tocar nada y medidos después:
+
+| | antes | después |
+|---|---|---|
+| **(a)** Guardar ×3 en un estudio nuevo | **1 → 2 → 3 fichas** | **1 → 1 → 1** |
+| **(b)** abrir de Guardados → Sobreescribir → Guardar ×2 | 1 → **2 → 3**, atado en `null` al contestar | 1 → **1 → 1**, atado conservado |
+| **(c)** guardar y apretar «Nuevo estudio» | el cartel sale | no sale; vuelve a salir al tocar un campo |
+
+Más los cuatro puntos: el atado reusando `window._ettEditandoId`, la pregunta única con sus tres
+salidas, el aviso de otra fecha y la marca de cambios. El mapa está en
+`docs/mapa/l48-guardar-sin-duplicar.md`; las fichas, en `docs/mapa/tests-fichas-1235.md`.
+
+### Lo que se midió y DIO VUELTA una premisa de mi propia sonda
+
+⚠️ **DOS RENGLONES DE LA MEDICIÓN INICIAL ERAN FALSOS POR EL DENOMINADOR, y se declara en vez de
+dejarlo pasar.** (c) daba «no hay cambios» tras tocar un campo porque la sonda escribía en
+**`vi_ddvi`, un id que no existe en este archivo**; y (d)/(e) daban una sola ficha porque la sonda
+**vaciaba la base** entre los dos guardados. Las dos se volvieron a medir con el denominador
+comprobado. Es la tercera vez que esta casa paga la misma lección.
+
+### Lo que queda DECLARADO y no se tocó
+
+### L48-a — Cerrar la pestaña y «Cerrar sesión» siguen avisando después de guardar
+
+El punto 4 habla de **«Nuevo estudio»**, y ahí se aplicó: la condición nueva vive en
+`nuevoEstudio()`. **`_hayAlgoSinGuardar` no se tocó**, y es deliberado: lo miran además
+`_beforeUnloadAviso` —cerrar la pestaña o la ventana— y «Cerrar sesión».
+
+Medido: después de guardar, `_hayAlgoSinGuardar()` sigue devolviendo `true` —el formulario y las
+imágenes están llenos— así que **cerrar la pestaña con ⌘W sigue mostrando el diálogo del navegador**
+aunque no haya nada sin guardar.
+
+**No se arregló por dos motivos.** Primero, el pedido no lo nombra. Segundo, y más importante: en
+esa puerta la app **no puede ofrecer «Guardar»** —el diálogo lo pone el navegador y no se puede
+personalizar—, así que lo único que se decide es SI aparece, y el propio archivo tiene escrita la
+regla de que ahí preguntar de más cuesta un clic y preguntar de menos cuesta el estudio.
+
+**Lo que haría falta para cerrarlo:** cablear `_guardHayCambios()` también en
+`_beforeUnloadAviso` y en `_neAbrir('sesion')`. Son dos líneas. **Lo decide el médico**, porque
+cambia lo que pasa al cerrar la pestaña, que es la salida que más se usa sin pensarla.
+
+### L48-b — La normalización afina la identidad del paciente, y eso alcanza a los tres importadores
+
+`_dupNombreNorm` quita diacríticos y colapsa espacios, que es lo que el pedido pide con esas
+palabras. Como `_dupKeys` lo usa, el cambio llega a los tres importadores (JSON, Excel y el que
+reconoce un respaldo por su contenido).
+
+**Medido A/B contra la línea base, con el detector de que son dos árboles:** la normalización
+**sólo agrega** coincidencias —sin tilde, con tilde, espacio doble y un espacio pasan de `−1` a
+resolver al estudio que ya está— y **nunca quita**: nombre igual, sólo mayúsculas y mismo documento
+dan idéntico, y los dos controles negativos (otra fecha, otro paciente) siguen en `−1`. La regla del
+documento de `_dupBuscarClave` **no se movió**: un homónimo con otro documento sigue en `−1`.
+
+**Lo que esto significa en la práctica:** un par de estudios que hoy se duplican al reimportar un
+backup puede pasar a reconocerse como el mismo. Es lo que el pedido pide, pero **toca la
+deduplicación de la importación**, que `CLAUDE.md` marca como «sólo con orden expresa». Queda
+declarado para que el médico lo sepa, con la medición al lado. **No toca nada guardado**: las claves
+se derivan en cada pasada y no se persisten, así que ningún estudio en disco cambia de forma.
+
+### L48-c — La pregunta sale aunque no haya cambios, y es lo contrario de lo que decide el punto 4
+
+**No es un defecto: es la decisión expresa del médico**, escrita en el pedido con esas palabras
+(«Esto pasa SIEMPRE, aunque no haya cambios desde el último guardado»). Queda declarada acá porque
+las dos reglas del lote se contradicen a primera vista y la próxima sesión va a querer
+«arreglarlo»:
+
+- **«Nuevo estudio»** pregunta sólo si hay cambios → protege de **perder** trabajo, y sin trabajo
+  nuevo no hay nada que perder.
+- **«Guardar»** pregunta siempre que ya exista → protege de **duplicar** una ficha, que pasa
+  exactamente igual con el formulario intacto.
+
+**Miran cosas distintas.** No unificarlas.
+
+### L48-d — El borde de `_dupMismoPaciente` cuando a una ficha le falta el documento
+
+La regla es la de `_dupBuscarClave`: manda el documento, y el nombre vale sólo cuando a alguna de
+las dos fichas le falta. Eso deja un borde declarado: si la ficha guardada **tiene** documento y el
+médico lo **borra** de la pantalla dejando el nombre, las dos se siguen reconociendo por el nombre y
+el atado sobrevive.
+
+Es razonable —el nombre coincide y el documento vacío no contradice nada— y es lo que hace que
+corregir un documento mal tipeado no duplique la ficha. **No se cambió.** Lo que no cubre: dos
+homónimos sin documento son el mismo paciente para esta regla, y eso ya era así antes del lote 48 en
+las claves de duplicado.
 ## LOTE 47 (2026-12-22) — el consentimiento sin paciente, el clic afuera y el botón «Descargar»
 
 Línea base: `5b86e44`, el cierre del **lote 46** —sello `v20261218-0809`, md5 `8d1ffc49`, 209.749
