@@ -7,7 +7,12 @@ Línea base: `98709a3`, el cierre del **lote 47** —sello `v20261222-1925`, md5
 líneas—. ⚠️ **Y ESTO CORRIGE LO QUE `CLAUDE.md` DECLARABA**: el lote 47 decía «Sin push: lo corre
 Maicol», y medido al cerrar este lote con `git fetch`, `git rev-parse origin/main` da **`98709a3`**
 con `git rev-list --count origin/main..main` en **CERO** — o sea que **Maicol pusheó el lote 47** y
-lo que la página sirve hoy tiene el pie en `v20261222-1925`. **Sin push: lo corre Maicol.**
+lo que la página sirve hoy tiene el pie en `v20261222-1925`.
+⚠️ **Y EL LOTE 48 TAMBIÉN QUEDÓ PUSHEADO ANTES DE CERRAR LA SESIÓN**, así que esta línea se escribió
+diciendo «sin push» y quedó falsa el mismo día: Maicol lo corrió mientras se escribía la bitácora.
+Medido commit por commit, los cinco son ancestros de `origin/main` y el pie de
+`origin/main:index.html` dice **`v20261222-2242`**. Sin pushear queda sólo el commit que congela
+**L48-a**.
 Sello: **`v20261222-2242`**, md5 **`79efa5d4`**, **210.221** líneas.
 Diff: **355 líneas agregadas y 21 quitadas**, de las que **145 son código de verdad** —3 de ellas
 las del sello—, 191 comentario y 19 en blanco; las 355 cierran exacto.

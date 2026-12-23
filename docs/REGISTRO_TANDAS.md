@@ -3,7 +3,9 @@
 **Sello** `v20261222-2242` · **md5** `79efa5d4` · **210.221** líneas · línea base `98709a3`
 (sello `v20261222-1925`, md5 `b9da7b39`, 209.887 líneas), el cierre del **lote 47**, que es a la vez
 `origin/main`: **el lote 47 está pusheado** —lo que corrige lo que `CLAUDE.md` declaraba—.
-**Sin push: lo corre Maicol.**
+⚠️ **Y EL LOTE 48 TAMBIÉN**: Maicol lo pusheó mientras se escribía la bitácora de cierre, verificado
+commit por commit con `git merge-base --is-ancestor` y con el pie de `origin/main:index.html` en
+`v20261222-2242`. Sin pushear queda sólo el commit que congela **L48-a**.
 
 **LO QUE SE ENCONTRÓ, medido en Chrome antes de tocar nada** (`scripts/_probe_l48.mjs`, con
 pacientes ficticios): (a) guardar tres veces un estudio nuevo dejaba **1 → 2 → 3** fichas del mismo

@@ -2906,9 +2906,14 @@ sale publicado.
 `v20261222-1925`, md5 `b9da7b39`, **209.887** líneas—. **Es lo último que hay en `main`, y a la vez
 `origin/main`**: medido al cerrar con `git fetch`, `git rev-parse origin/main` da **`98709a3`** y
 `git rev-list --count origin/main..main` daba **CERO** antes de este lote — o sea que **Maicol
-pusheó el lote 47**, lo que **corrige lo que este archivo declaraba** («Sin push: lo corre Maicol»),
-y lo que la página sirve hoy tiene el pie en `v20261222-1925`. Los commits de **este** lote quedan
-**sin pushear**.
+pusheó el lote 47**, lo que **corrige lo que este archivo declaraba** («Sin push: lo corre Maicol»).
+⚠️ **Y EL LOTE 48 TAMBIÉN QUEDÓ PUSHEADO ANTES DE CERRAR LA SESIÓN, así que este renglón se escribió
+primero diciendo que no y quedó falso el mismo día.** Maicol lo pusheó mientras se escribía la
+bitácora de cierre, y está medido commit por commit con `git merge-base --is-ancestor`: los
+**cinco** —`5c34dd2`, `8fef2da`, `41a4845`, `1883918` y `91735b4`— son ancestros de `origin/main`, y
+`git show origin/main:index.html` trae el pie en **`v20261222-2242`**. O sea que **lo que la página
+sirve hoy ES el lote 48**. El único commit sin pushear es el que congela **L48-a** por decisión del
+médico, que no toca `index.html`.
 ⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, QUE SÓLO SE MUEVE AL HACER `fetch` O `push`**:
 si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
 revertir nada. Para volver atrás SIN reescribir historia:
@@ -4420,7 +4425,11 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 recuerde a qué ficha corresponde el estudio abierto, que pregunte siempre que ya exista, que avise
 si el paciente tiene estudios en otra fecha, y que «Nuevo estudio» sólo pregunte si hay cambios sin
 guardar. Sello **`v20261222-2242`**, md5 **`79efa5d4`**, **210.221** líneas. Línea base **`98709a3`**,
-el cierre del lote 47, que es a la vez `origin/main`. **Sin push: lo corre Maicol.**
+el cierre del lote 47, que es a la vez `origin/main`.
+⚠️ **Y ESTE LOTE YA ESTÁ PUSHEADO**: Maicol lo corrió mientras se escribía la bitácora de cierre, y
+está verificado commit por commit —los cinco son ancestros de `origin/main`— con el pie de
+`origin/main:index.html` en **`v20261222-2242`**. Queda sin pushear sólo el commit que congela
+**L48-a**, que no toca `index.html`.
 
 **LO QUE SE ENCONTRÓ, MEDIDO EN CHROME ANTES DE TOCAR NADA** (`scripts/_probe_l48.mjs`, con
 pacientes ficticios, y sirve para los dos árboles): **(a)** guardar tres veces un estudio nuevo
