@@ -65,6 +65,21 @@ regla de que ahí preguntar de más cuesta un clic y preguntar de menos cuesta e
 `_beforeUnloadAviso` y en `_neAbrir('sesion')`. Son dos líneas. **Lo decide el médico**, porque
 cambia lo que pasa al cerrar la pestaña, que es la salida que más se usa sin pensarla.
 
+⚠️ **DECIDIDO POR EL MÉDICO EL 2026-12-23: QUEDA COMO ESTÁ, Y NO ES UN OLVIDO.** El aviso al cerrar
+la pestaña y al cerrar sesión **no se toca por ahora**; se revisa **después de que el médico use unos
+días la marca nueva de «cambios sin guardar»** y vea si le sobra o le falta aviso en esas dos
+puertas.
+
+**Por qué esperar es lo correcto acá:** la marca es de hoy y todavía no tiene uso real detrás. Si
+resulta que en «Nuevo estudio» se queda corta —un camino que prende la marca y nadie previó, o uno
+que no la prende y debería—, cablearla además en las dos salidas donde la app **no puede ofrecer
+«Guardar»** multiplicaría el problema por tres en vez de mostrarlo en una. Primero se mide en la
+práctica dónde acierta y dónde no; después se extiende.
+
+**Para la próxima sesión:** esto NO se arregla por iniciativa propia. Mientras tanto la conducta es
+la de siempre —cerrar la pestaña sigue mostrando el diálogo del navegador aunque se acabe de
+guardar— y eso es deliberado, no una regresión.
+
 ### L48-b — La normalización afina la identidad del paciente, y eso alcanza a los tres importadores
 
 `_dupNombreNorm` quita diacríticos y colapsa espacios, que es lo que el pedido pide con esas
