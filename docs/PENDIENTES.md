@@ -26,6 +26,16 @@ Más los cuatro puntos: el atado reusando `window._ettEditandoId`, la pregunta �
 salidas, el aviso de otra fecha y la marca de cambios. El mapa está en
 `docs/mapa/l48-guardar-sin-duplicar.md`; las fichas, en `docs/mapa/tests-fichas-1235.md`.
 
+### Lo que midió la verificación
+
+**La suite: 1234/1247** sobre el árbol ya sellado, con el md5 idéntico antes y después y verificado
+lote por lote (63 lotes, ninguno cortado, ninguno con el md5 cambiado). **Los 13 rojos son un
+subconjunto exacto de los 14 que declaró el lote 47: cero rojos nuevos** —seis del pendrive con
+`GEMS_IMG` vacío, `TC-1199` por su denominador, y seis conocidos—; `TC-1013` salió verde.
+**El barrido: 30 mutaciones dirigidas, 30 muertas.** **Semgrep 126 / 0 ERROR**, **sin huérfanos
+nuevos**, **17 bloques de JS inline parseando** y **celular 38 ALTA**: las cuatro, la línea base
+exacta.
+
 ### Lo que se midió y DIO VUELTA una premisa de mi propia sonda
 
 ⚠️ **DOS RENGLONES DE LA MEDICIÓN INICIAL ERAN FALSOS POR EL DENOMINADOR, y se declara en vez de

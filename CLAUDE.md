@@ -4576,6 +4576,26 @@ bytes y el md5 **`b9da7b39`**, los tres idénticos a lo que el renglón decía, 
 «sin push: lo corre Maicol» y `git rev-parse origin/main` da **`98709a3`** con cero commits sin
 pushear. Maicol lo pusheó entre lotes.
 
+**LA SUITE: 1234/1247**, medida sobre el árbol **ya sellado**, con el md5 de `index.html`
+**idéntico** antes y después —`79efa5d4`— y verificado **lote por lote** por el corredor, que
+publicó «lotes con el md5 cambiado: ninguno» y «lotes cortados: ninguno» sobre los **63** lotes.
+**Los cinco casos nuevos salieron verdes en la pasada completa**, no sólo aislados.
+⚠️ **LOS 13 ROJOS, Y LOS 13 SON UN SUBCONJUNTO EXACTO DE LOS 14 QUE DECLARÓ EL LOTE 47: CERO ROJOS
+NUEVOS**, comparado caso por caso y no supuesto. · **Seis del pendrive** —`TC-180`, `TC-187`,
+`TC-190`, `TC-191`, `TC-193` y `TC-196`—: `/Volumes/DISK_IMG` estaba montado con el DICOMDIR
+legible, pero **`GEMS_IMG` tiene CERO archivos**, así que esos seis siguen midiendo sobre un
+denominador vacío. · **`TC-1199`**, que también cae por su denominador —le falta la muestra del
+Doppler pulsado del GE—. · Y **seis conocidos**: `TC-376`, `TC-406`, `TC-574` —three.js por CDN con
+SRI que no bajó: es red y no código (**L31-g**)—, `TC-706`, `TC-899` y `TC-900`. **`TC-1013`, el
+intermitente de lote que el lote 47 trae en su lista, salió VERDE.**
+⚠️ **Y `TC-753` SALIÓ VERDE**, que es el caso que mide el sello del pie contra el que `CLAUDE.md`
+publica, el renglón de tamaño y que las secciones de tanda de «Estado vigente» sean **exactamente
+tres**: es lo que obligó a la mudanza del lote 45 en este mismo lote.
+**Y celular 38 ALTA**, la línea base exacta: son los `input.ind-chk` de 15×15 px de los acordeones
+de Evidencia (el **M5-n** que decide el médico) y los cuatro botones del encabezado — **ninguno de
+este lote**, y es por construcción: el único control que agrega es el `<button class="btn
+btn-ghost">` del cartelito del aviso, que el barrido no marca.
+
 ⚠️ **Y ESTE LOTE HIZO LA MUDANZA DE «Estado vigente»**: salió el **lote 45**, textual y en su orden,
 a `docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: **121** líneas, **10.616**
 bytes, md5 `62b68725`, y el bloque que entró al archivo es el mismo que estaba acá—. Quedan el **48,
