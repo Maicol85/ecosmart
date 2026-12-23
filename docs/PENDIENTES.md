@@ -178,7 +178,21 @@ del sello—, 84 comentario y 8 en blanco.
 
 ### Lo que queda DECLARADO y no se tocó
 
-### L47-a — «Imprimir» y «Descargar» bajan el MISMO PDF, y sólo cambia el nombre
+### L47-a — [CERRADO 2026-12-23, lote 49 PARTE A] «Imprimir» y «Descargar» bajaban el MISMO PDF
+
+**Se tomó la salida 1**, por orden del médico: «Imprimir» ahora **abre el diálogo de impresión del
+navegador** con el documento cargado, y «Descargar» quedó intacto bajando el PDF directo. Lo que
+sigue es el texto original de la entrada, que es el que describe lo que había.
+
+⚠️ **Y la contra que esta entrada advertía se cubrió, no se ignoró**: si el diálogo no se puede
+abrir, el botón lo dice en un cartel corto y ofrece **«⬇️ Descargar el PDF»**, así que el documento
+nunca queda inalcanzable. En el motor de Apple —el de Safari— la app **no afirma** que se imprimió.
+Todo en `docs/mapa/l49-imprimir-sinpaciente.md` §§ 1-6; lo fijan **TC-1240** y **TC-1241**.
+⚠️ **Lo que NO se pudo probar es Safari de verdad**: desde acá no hay forma de manejarlo. Se probó
+su **motor** (WebKit) y ahí la rama de Apple hace lo que dice. **Queda para que lo mire el médico en
+su Mac.**
+
+---
 
 Medido: los dos llaman a `docPdfBajar`, que termina en `doc.save`. «Imprimir» baja
 `documento_cve_2026-12-22.pdf` y «Descargar»
@@ -26338,3 +26352,124 @@ grepeando por el nombre de la función, y encontró uno (TC-1027). Los otros cin
 otras palabras —«lo saca del informe», «lo borra»—, así que el grep no los veía. **La batería
 completa al cierre es la única red que los caza**, y por eso se corre entera y no por lotes de
 vecindad.
+
+---
+
+## LOTE 49 (2026-12-23) — «Imprimir» imprime, y las imágenes sin paciente en un solo lugar
+
+Dos partes independientes. La **A** cerró `L47-a`. Lo que la **B** dejó declarado va abajo.
+Mapa de la tanda: `docs/mapa/l49-imprimir-sinpaciente.md`.
+
+### L49-a — PARADO: medir una imagen SIN estudio y que la medición viaje con ella (punto 6)
+
+**El punto se frenó y se declara: el resto del lote se hizo igual.** La orden misma lo autoriza
+—«si no se puede sin agregar campos nuevos al estudio, sin columnas nuevas de Excel o sin romper
+las mediciones que ya existen, PARÁ ese punto y reportá las opciones»— y es exactamente lo que pasa.
+
+**Lo que se encontró, medido y no deducido:** hoy una medición **no se persiste en ninguna parte**.
+Vive en el estado de módulo de cada vista del visor —`_medLineas`, `_medAreas`, `_medVels`,
+`_medVtis`, `_medTiempos`, accesores sobre `_V`— y `_medSello` sólo le pone un número de llegada.
+Lo único que sobrevive al cierre del visor es **el valor que el médico manda a un campo del
+informe** con el círculo, y ese campo es **un campo del estudio** y **una columna del Excel**.
+`igImgVisorMedir` ya abre el visor de medición para una imagen de la bandeja, así que **medir
+funciona**; lo que no existe es dónde guardar el resultado.
+
+Guardarla «con la imagen» pide **dos** cosas, y la segunda es la que lo frena:
+1. una clave nueva en el registro `clnkb_*` de la bandeja — **barata**: no es un estudio, no entra
+   al censo del estudio ni a las 457 columnas;
+2. **otra clave en la casilla de imagen del estudio** cuando la imagen se asigna, para que la
+   medición viaje con ella — y eso **es cambiar el formato con el que se guardan los estudios**,
+   que este mismo lote tiene prohibido en su encabezado.
+
+**Las cuatro salidas, para que las decida el médico:**
+
+- **(A) Se guarda sólo mientras la imagen no tiene paciente**, y al asignarla se pierde, con un
+  aviso que lo diga. No toca el formato del estudio. Es media verdad: la promesa del punto 6 es
+  justamente que viaje.
+- **(B) Se agrega UNA clave opcional a la casilla de imagen del estudio.** Es lo que el punto pide
+  de verdad. **Necesita el OK explícito**, porque es el formato de guardado. Un estudio viejo no la
+  tiene y se lee igual —la clave es opcional—, pero habría que medir los tres importadores y el
+  Excel antes de tocarla.
+- **(C) Al asignar, los valores se escriben en los campos del informe del estudio.** **Se descarta**:
+  escribiría datos clínicos en campos del paciente sin que el médico apruebe cada uno, que es
+  exactamente lo que la regla de «no tocar contenido clínico sin reportar» prohíbe.
+- **(D) Queda como está**: «Medir» anda en la sesión y el círculo manda el valor al campo del
+  estudio abierto, que es lo que hace desde el lote 41. Cero riesgo y cero promesa nueva.
+
+### L49-b — Seis funciones de la bandeja quedaron sin llamadores
+
+`clnkbElegirModo`, `clnkbSelTodas`, `clnkbBorrarElegidas`, `clnkbSelCuenta`, `clnkbSelPorEnvio` y
+`clnkbSel` las cableaba `_clnkbBarra`, la barra «Elegir archivos / Todas / Ninguna» que el punto 3
+manda retirar. **Se dejaron en pie y se declaran en vez de borrarlas**, por lo que esta tanda ya
+pagó una vez con `_clnkbVerFija`: el censo va antes de borrar, y retirarlas es trabajo de limpieza
+que no pide este pedido. `detectar_huerfanos.py` no las marca —mira campos, no funciones—.
+
+### L49-c — El cartel y los avisos siguen diciendo «Sin estudio», no «Sin paciente asignado»
+
+El grupo se llama **«Sin paciente asignado»**, que es lo que el punto 2 pide, pero tres textos que
+corren al lado siguen con el nombre viejo: la **franja de la celda** («sin estudio»), el aviso de
+`igSelAlAbierto` («salieron de «Sin estudio»») y la pregunta de `igSelEliminar` («de «Sin
+estudio»»). **No se tocaron a propósito**: son tres textos de pantalla que varios casos de la
+batería afirman palabra por palabra, y cambiarlos es una tanda de texto, no de conducta. **Es
+cosmético y conviene unificarlo**, pero que lo decida el médico.
+
+### L49-d — «Desde imágenes guardadas» dice «Se COPIAN» y una imagen sin paciente se MUEVE
+
+El aviso de `imgDesdeGuardadas` —«Se COPIAN: siguen guardadas en su estudio de origen»— es cierto
+para una imagen de **otro estudio** y **falso** para una sin paciente, que sale de «Sin paciente
+asignado» (decisión del médico del 2026-12-15, lote 42). El aviso es **uno solo** para los dos
+casos. Verificado que el botón **funciona** —lleva a Guardados, pone la vista de imágenes, prende
+el modo elegir y ofrece las cinco sueltas, y traer una la saca de la bandeja (3 → 2)—; lo que está
+mal es la mitad del texto. Mismo criterio que **L49-c**: texto, y lo decide el médico.
+
+### L49-e — Safari de verdad no se pudo probar
+
+Se probó su **motor** (WebKit 2370, por Playwright) y ahí la rama de Apple hace lo que dice:
+`vendor` «Apple Computer, Inc.», `docImprimirConfirma()` → `false`, el cartel con su salida, cero
+descargas y cero `window.print`. **Safari como aplicación no se puede manejar desde acá.** Queda
+para que lo mire el médico en su Mac: si el diálogo no se abre, el cartel y «⬇️ Descargar el PDF»
+son la red, y están medidos.
+
+### L49-f — `_clnkbVerFija` sigue viva sólo por la vista previa de CeiboLink
+
+Se borró en este lote y **el censo posterior encontró dos llamadores vivos** —`clnkPrevAbrir`, por
+sus dos caminos—, así que se repuso textual desde `git show HEAD:index.html`. **Si algún día la
+vista previa cambia de visor, esa función y `CLNKB_MEDIR_MSG` se van con ella**, y con ellas el
+último lugar donde sobrevive el renglón «Para medir, asignala a un estudio» —que ahí sigue siendo
+cierto, porque una imagen de la vista previa todavía no está guardada en ningún lado—.
+
+### L49-g — La sonda no pudo contar las celdas de un estudio guardado, en NINGUNO de los dos árboles
+
+En la verificación del punto «las imágenes de estudios guardados quedan idénticas»
+(`scripts/_probe_l49c.mjs`, parte 4), el conteo de `.ig-img-th` del estudio sembrado dio **0 en el
+árbol vivo y 0 en el base** — probablemente el pintado perezoso de la grilla en ese arnés. **Se
+declara en vez de darlo por bueno.** Lo que sí se comparó, y es idéntico byte por byte entre los dos
+árboles, es el encabezado del grupo: `▾── Diciembre 2026 (2 imágenes) ──`, con el estudio guardado
+en los dos. La cobertura de verdad de eso es **TC-1243 (A1/A6)**, que siembra un estudio con imagen
+y mide que el pie sigue contando las sin paciente **aparte**.
+
+### L49-h — Las teclas ← → del visor de imágenes andan también para una imagen DE UN ESTUDIO
+
+El agregado del lote 49 pide que las flechas pasen de imagen **en el visor de «Sin paciente
+asignado»**, y el arreglo las cablea en el **único** oyente de teclado de ese visor, que es el mismo
+para las dos clases de imagen. **O sea que ahora andan también para una imagen de un estudio**, que
+es más de lo que el pedido nombra y se declara en vez de callarlo.
+
+**No se acotó a propósito**, y el motivo es el mismo por el que el arreglo va por `igVisorIr`: los
+triángulos ya navegaban para las dos, así que acotar la tecla a una sola clase dejaría la tecla y el
+botón haciendo cosas distintas en la misma pantalla — que es exactamente la clase de divergencia que
+los «dos cableados» del lote 46 vinieron a limpiar. Lo mide **TC-1245 (C1)**, con la imagen de un
+estudio.
+
+**Lo que NO cambió**: el visor de **cineloop** sigue con sus propias flechas, que son «cuadro
+anterior / siguiente» (`cineCuadro`), y el guardián las respeta — con `#cine-ov` a la vista, la tecla
+no navega entre imágenes.
+
+### L49-i — El lightbox `clnkb-ver` no tenía forma de pasar de imagen, y por eso el médico cerraba y volvía a entrar
+
+Queda escrito porque explica el reporte y porque la función sigue viva (**L49-f**): en el árbol
+publicado, una imagen sin paciente abría `clnkb-ver`, que dice «imagen 1 de 3» y tiene **cinco
+botones y ninguno de anterior/siguiente**. El punto 5 de este lote la manda al visor de la galería,
+que sí navega. **Si algún día la vista previa de CeiboLink vuelve a usar ese lightbox para algo que
+tenga varias imágenes, le falta esa navegación** — hoy lo usa con el primer parámetro vacío, o sea
+sobre un archivo suelto, donde no hay grupo que recorrer.

@@ -24812,34 +24812,19 @@ setTimeout(()=>{ eeBullInited.basal=true; eeRenderBull('basal'); eeImgRender(); 
            Mezclarlos rompería el único significado que hoy tienen los slots. -->
       <div id="cine-strip" style="margin-top:14px;"></div>
 
-      <!-- ══ LA BANDEJA: IMÁGENES SIN ESTUDIO (ECO-CONECTOR-2, decisión 6) ════════════════
-           Hasta hoy toda imagen vivía DENTRO de un estudio. Esto es el lugar para las que
-           llegaron de CeiboLink y el médico guardó sin estudio abierto.
-
-           ⚠️ NACE OCULTA Y SÓLO SE VE SI HAY ALGO. Una sección vacía permanente en la pestaña
-           que más se usa es ruido, y además promete una función que no hace falta.
-
-           ⚠️ VA ACÁ Y NO EN LA GRILLA DE SLOTS, y es la misma razón por la que los cineloops
-           tienen su propia tira: un slot es «lo que sale en el PDF». Esto NO sale en el PDF, no
-           sale en el PPT, no viaja con ningún estudio y no lo lee ningún emisor. Mezclarlo con
-           los slots rompería el único significado que los slots tienen.
-
-           ⚠️ Y NO LLEVA NI UN `input`, `select` NI `textarea`: así queda fuera del censo del
-           estudio, del Excel y de `detectar_huerfanos` por construcción y no por una lista. El
-           prefijo propio es `clnkb-`. -->
-      <div id="clnkb-sec" style="display:none;margin-top:16px;padding-top:12px;
-           border-top:1px solid var(--border);">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          <b style="font-size:12.5px;">🖼 Imágenes sin estudio</b>
-          <span id="clnkb-cnt" style="font-size:10.5px;color:var(--text2);"></span>
-        </div>
-        <p style="font-size:10.5px;color:var(--text2);line-height:1.5;margin:0 0 8px;">
-          Llegaron del ecógrafo y se guardaron en este dispositivo sin estudio. <b>No salen en
-          ningún informe ni PDF</b> y no pertenecen a ningún paciente: quedan ací hasta que las
-          uses o las borres.
-        </p>
-        <div id="clnkb-lista"></div>
-      </div>
+      <!-- ══ LÁPIDA (lote 49, PARTE B · punto 1) — ACÁ VIVÍA «🖼 Imágenes sin estudio» ═══════
+           Era la MISMA bandeja que Guardados → Imágenes guardadas ya mostraba, con las mismas
+           acciones y las mismas miniaturas: medido, dos envíos con «📎 Asignar a un estudio» y
+           «Borrar» de los dos lados y los mismos cinco archivos. Y seguía acá después de «Nuevo
+           estudio», que es lo que el médico vio: la pantalla del estudio abierto mostrando
+           imágenes que no son de ningún paciente.
+           ⚠️ NO ERA PARTE DEL FLUJO EN VIVO, y se midió antes de sacarlo: escribir en la bandeja
+           NO toca el estudio abierto —`imgSlots` 0 → 0—, así que lo que llega del ecógrafo y va
+           «a la biblioteca» no entraba acá ni entra ahora. Lo único que esta sección hacía era
+           PINTAR ese depósito una segunda vez.
+           Las imágenes sin paciente viven ahora en un solo lugar: el grupo «Sin paciente
+           asignado» de la galería. Para traer una suelta al estudio está «Desde imágenes
+           guardadas», que no se tocó. -->
 
       <!-- SIN `accept`, igual que el input de «Importar DICOM» y por la misma razón: el filtro
            del selector es por tipo MIME derivado de la EXTENSIÓN, y los archivos del pendrive
@@ -28771,21 +28756,17 @@ setTimeout(()=>{ eeBullInited.basal=true; eeRenderBull('basal'); eeImgRender(); 
              distinto. Lo que se esconde al cambiar de vista es sólo la lista de estudios y las
              tres acciones que son suyas (Eliminar todos, Exportar e Importar). -->
         <div id="ig-img-view" style="display:none;">
-          <!-- ⚠️ «SIN ESTUDIO» VA ARRIBA DE TODO Y SE ESCONDE SOLO (ECO-CONECTOR-3, decisión 7).
-               Es el depósito de lo que llegó del ecógrafo y todavía no es de nadie: hasta esta
-               tanda vivía sólo en la pestaña Imágenes, que es justo donde el médico NO va a
-               buscar algo que no pertenece al estudio abierto. Acá, en cambio, está al lado de
-               todo lo guardado. Nace oculto y `igBandejaRender` lo muestra sólo si hay algo: una
-               sección vacía permanente se vuelve invisible a fuerza de estar siempre.
-               Nada de acá entra a ningún estudio sin que el médico elija uno. -->
-          <div id="ig-bandeja" style="display:none;margin:0 0 14px;padding:12px 14px;
-               border:1.5px dashed var(--border);border-radius:10px;background:var(--bg2);">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <b style="font-size:13px;">🗂 Sin estudio</b>
-              <span id="ig-bandeja-cnt" style="font-size:10.5px;color:var(--text2);"></span>
-            </div>
-            <div id="ig-bandeja-lista"></div>
-          </div>
+          <!-- ══ LÁPIDA (lote 49, PARTE B · puntos 2, 3 y 4) — ACÁ VIVÍA «🗂 Sin estudio» ═════
+               Era un bloque de ANCHO COMPLETO por encima de la grilla, con una fila por envío
+               —el nombre del equipo, la cuenta, la fecha, «📎 Asignar a un estudio», «Borrar» y
+               su propia barra de «Elegir archivos / Todas / Ninguna»—. Tres cosas estaban mal y
+               las tres se midieron: separaba por pendrive y por hora lo que es una sola pila;
+               era un SEGUNDO mecanismo para elegir y borrar al lado del panel lateral; y, por ser
+               de ancho completo, empujaba el panel 391 px hacia abajo —`aside.top` 719 contra el
+               bloque terminando en 705—, así que el panel dejaba de estar al costado.
+               Hoy esas imágenes son celdas del grupo «Sin paciente asignado» de la grilla, que es
+               lo primero que se ve, y el único mecanismo para elegirlas, borrarlas y asignarlas es
+               el panel lateral. -->
           <div class="ig-img-main">
             <div id="ig-img-lista"></div>
             <aside class="ig-img-side" id="ig-img-side">
@@ -28871,6 +28852,18 @@ setTimeout(()=>{ eeBullInited.basal=true; eeRenderBull('basal'); eeImgRender(); 
              `igImgVisorExtender`. -->
         <button type="button" class="btn btn-ghost" id="ig-imgv-asig" style="min-height:44px;display:none;"
                 title="Asignar este envío a un estudio guardado o al abierto">📎 Asignar a un estudio</button>
+        <!-- LOTE 49 · PARTE B · punto 5 — BORRAR UNA IMAGEN SIN PACIENTE, DESDE SU VISOR.
+             Hasta el lote 48 el unico lugar donde se podia borrar DE A UNA era el lightbox de la
+             bandeja, que se retiro con su fila: sin esto, el medico tendria que salir del visor,
+             prender «Elegir imagenes» y marcarla. Llama a `clnkbBorrarUna`, el mismo dueno que
+             tenia aquel boton, asi que no hay un segundo camino de borrado. Nace oculto y solo lo
+             muestra `igImgVisorExtender` para una imagen sin paciente.
+             ⚠️ EL ID NO CAE EN NINGUNO DE LOS 41 BARRIDOS DESTRUCTIVOS por sufijo o prefijo del
+             archivo, verificado uno por uno: no termina en `-aviso`, `-badge`, `-arrow` ni
+             `-ref-fuente`, no es uno de los 32 sufijos `cine-*` y no arranca con ninguno de los
+             nueve prefijos que `limpiarCampos` barre. -->
+        <button type="button" class="btn btn-ghost" id="ig-imgv-del" style="min-height:44px;display:none;"
+                title="Borrar esta imagen de «Sin paciente asignado»">🗑 Borrar esta imagen</button>
       </div>
       <p id="ig-imgv-pie" style="font-size:11px;color:var(--text2);line-height:1.5;margin:7px 0 0;"></p>
       <!-- LOTE 41 · PUNTO 1 — el cartel azul de «esto no corresponde a un estudio». Nace oculto
@@ -130931,6 +130924,11 @@ window.igMesesReset = igMesesReset;
 
 let igVista = 'inf';                      /* 'inf' | 'img' — «Informes guardados» por omisión */
 const igImgMesesAbiertos = new Set();     /* juego PROPIO: plegar un mes acá no plega el de allá */
+/* ══ LOTE 49 · PARTE B · punto 2 — EL GRUPO DE LAS IMÁGENES SIN PACIENTE ═══════════════════
+   El rótulo ES la clave del grupo: la grilla agrupa por rótulo, así que con una sola constante
+   no puede haber dos nombres para el mismo grupo. Va arriba de todo y nace abierto. */
+const IG_GRUPO_SINPAC = 'Sin paciente asignado';
+let _igSinPacPlegado = false;
 let _igImgFiltro = 'all';                 /* all | img | vid | star — la columna derecha */
 let _igImgIndice = null;                  /* null = sin leer todavía */
 let _igImgCargando = null;                /* la lectura en vuelo, para no lanzar dos */
@@ -131720,6 +131718,9 @@ function igImgMesToggle(btn) {
   btn.setAttribute('aria-expanded', String(!cerrado));
   if (cerrado) igImgMesesAbiertos.delete(mes);
   else { igImgMesesAbiertos.add(mes); igImgLlenarMes(grupo); }
+  /* El grupo sin paciente nace abierto, así que hay que ACORDARSE de que el médico lo plegó: sin
+     esto, el repintado siguiente lo volvería a abrir. */
+  if (mes === IG_GRUPO_SINPAC) _igSinPacPlegado = !!cerrado;
 }
 window.igImgMesToggle = igImgMesToggle;
 
@@ -131829,19 +131830,33 @@ function igImgPintar(estudios) {
      el mismo motivo por el que los cineloops se cuentan aparte desde ECO-CONECTOR-4. El pie dice
      las tres cosas. */
   let mostradasBand = 0;
-  (Array.isArray(_igBandIndice) ? _igBandIndice : []).forEach(x => {
+  /* ══ LOTE 49 · PARTE B · punto 2 — UN SOLO GRUPO, ARRIBA DE TODO ══════════════════════════
+     Hasta el lote 48 cada envio caia en el grupo del MES en que llego, asi que una pila que para
+     el medico es una sola quedaba partida por pendrive y por hora: medido, dos envios del mismo
+     pendrive en dos grupos distintos. Ahora van todas juntas en un grupo propio, «Sin paciente
+     asignado», que se pone PRIMERO -- lo hace el reordenamiento de mas abajo--.
+     ⚠️ EL ORDEN DENTRO DEL GRUPO ES EL MISMO QUE TENIA LA BANDEJA: el envio mas nuevo arriba,
+     que es el que el medico acaba de guardar. Lo que se mezcla son los envios entre si, no el
+     orden de llegada.
+     ⚠️ Y LA NUMERACION ES PROPIA DEL GRUPO, 1..N, Y NO TOCA LA DE LAS IMAGENES DE LOS ESTUDIOS:
+     esas se numeran con `nro`, que cuenta slots de estudios guardados, y correrla cambiaria el
+     numero de TODAS las imagenes del medico -- es la regla que el lote 41 dejo escrita-. Estas no
+     suman a `totalImgs` ni a `mostradas` por lo mismo, y el pie las sigue contando aparte. */
+  const _bandOrd = (Array.isArray(_igBandIndice) ? _igBandIndice : []).slice()
+    .sort((a, b) => String(b.recibida || b.ts || '') < String(a.recibida || a.ts || '') ? -1 : 1);
+  _bandOrd.forEach(x => {
     const its = _igBandItems(x);
     if (!its.length) return;
-    const kb = igMesLbl(String(x.recibida || x.ts || ''));
-    if (!mesOrden.has(kb)) mesOrden.set(kb, String(x.recibida || x.ts || '').slice(0, 7));
+    const kb = IG_GRUPO_SINPAC;
     its.forEach(it => {
       /* Una fija pasa «Todas» e «Imagenes»; un cineloop pasa «Todas» y «Videos». La estrella
          queda afuera de las dos, por lo mismo que la de un cineloop: se guarda por SLOT con
          `CeiboImg.marcar(uuid, idx, …)` y esto no tiene slot donde escribirla. */
       if (it.loop ? !igLoopPasaTipo() : !igImgPasaTipo({ video: false, star: false })) return;
       if (!grupos.has(kb)) grupos.set(kb, []);
-      grupos.get(kb).push(it);
       mostradasBand++;
+      it.n = mostradasBand;
+      grupos.get(kb).push(it);
     });
   });
 
@@ -131849,7 +131864,10 @@ function igImgPintar(estudios) {
      final. Sin esto, un mes que solo tengan las imagenes sin estudio aparece despues de todos
      los demas por el orden de insercion del Map. */
   if (mostradasBand) {
-    const ks = Array.from(grupos.keys()).sort((a, b) => {
+    /* ⚠️ EL GRUPO SIN PACIENTE SALE DEL ORDENAMIENTO POR MES Y SE PONE PRIMERO A MANO: no tiene
+       mes del cual colgarse -- es lo que el punto 2 pide, «arriba de todo»--, y dejarlo dentro del
+       `sort` lo mandaba al final, porque su clave no esta en `mesOrden`. */
+    const ks = Array.from(grupos.keys()).filter(k2 => k2 !== IG_GRUPO_SINPAC).sort((a, b) => {
       const va = mesOrden.get(a) || '', vb = mesOrden.get(b) || '';
       if (!va && !vb) return 0;
       if (!va) return 1;
@@ -131857,9 +131875,14 @@ function igImgPintar(estudios) {
       return va < vb ? 1 : (va > vb ? -1 : 0);
     });
     const orden = new Map();
+    if (grupos.has(IG_GRUPO_SINPAC)) orden.set(IG_GRUPO_SINPAC, grupos.get(IG_GRUPO_SINPAC));
     ks.forEach(k2 => orden.set(k2, grupos.get(k2)));
     grupos.clear();
     orden.forEach((v2, k2) => grupos.set(k2, v2));
+    /* ⚠️ Y NACE ABIERTO, al reves que los meses: el bloque que reemplaza mostraba las miniaturas
+       siempre, asi que dejarlo plegado seria esconder lo que hoy esta a la vista. Si el medico lo
+       pliega, se queda plegado -- `_igSinPacPlegado`-- hasta que vuelva a entrar a la vista. */
+    if (!_igSinPacPlegado && grupos.has(IG_GRUPO_SINPAC)) igImgMesesAbiertos.add(IG_GRUPO_SINPAC);
   }
 
   /* LOTE 41 · PUNTO 5 — y la lista plana, en el mismo orden en que se va a pintar.
@@ -132105,6 +132128,7 @@ function igVistaCambiar(v) {
   if (n === igVista) return;
   igVista = n;
   igImgMesesAbiertos.clear();
+  _igSinPacPlegado = false;
   if (n === 'img') igImgInvalidar();   /* al entrar se relee: pudo guardarse una imagen */
   document.querySelectorAll('[data-ig-vista]').forEach(b => {
     b.setAttribute('aria-pressed', b.dataset.igVista === n ? 'true' : 'false');
@@ -132357,7 +132381,8 @@ function igSelSidePintar(cont) {
     const ay = document.createElement('div');
     ay.style.cssText = 'font-size:10.5px;line-height:1.5;margin:4px 0 10px;';
     ay.textContent = 'Al prenderlo, cada toque sobre una miniatura la marca. Después podés ' +
-                     'eliminarlas, copiarlas a otro estudio o exportarlas.';
+                     'eliminarlas, copiarlas a otro estudio o exportarlas. Las de «Sin paciente ' +
+                     'asignado» se asignan a un estudio desde acá, y salen de ese grupo.';
     cont.appendChild(ay);
     /* LOTE 41 · PUNTO 4 — «Datos» también con el modo elegir apagado. */
     _igDatosSidePintar(cont);
@@ -132395,9 +132420,23 @@ function igSelSidePintar(cont) {
     barra.style.cssText = 'margin-bottom:6px;';
     _igSelBtn(barra, '🗑 Eliminar', 'Borra sólo lo elegido, de su estudio de origen',
               () => igSelEliminar(), 'btn btn-danger');
-    _igSelBtn(barra, '📎 Al estudio abierto', 'Copia lo elegido al estudio que está en pantalla',
+    /* ══ LOTE 49 · PARTE B · punto 3 — «ASIGNAR A UN ESTUDIO», DESDE EL PANEL ════════════════
+       El pedido pide que «Asignar a un estudio» -- el boton que vivia en cada fila de la bandeja--
+       pase al panel, para lo elegido. ESTOS DOS SON ESE BOTON: una imagen sin paciente no se
+       COPIA a un estudio, se MUEVE -- decision del medico del 2026-12-15, y lo hace `igSelAlAbierto`
+       / `igSelAGuardado` desde el lote 42--, asi que lo unico que faltaba era que lo dijeran.
+       ⚠️ SE CAMBIA EL ROTULO, NO SE AGREGA UN TERCER BOTON: con un «Asignar» aparte habria DOS
+       cableados para el mismo gesto, que es exactamente lo que el lote 46 tuvo que venir a
+       limpiar con «Borrar». Y solo cambia cuando TODO lo elegido es sin paciente: con la
+       seleccion mezclada, «Copia» sigue siendo la palabra correcta para la otra mitad. */
+    const _sinPac = c.total > 0 && c.sinEst === c.total;
+    _igSelBtn(barra, _sinPac ? '📎 Asignar al estudio abierto' : '📎 Al estudio abierto',
+              _sinPac ? 'Asigna lo elegido al estudio que está en pantalla: sale de «Sin paciente asignado»'
+                      : 'Copia lo elegido al estudio que está en pantalla',
               () => igSelAlAbierto());
-    _igSelBtn(barra, '🗂 A un estudio guardado', 'Copia lo elegido a otro estudio guardado',
+    _igSelBtn(barra, _sinPac ? '🗂 Asignar a un estudio guardado' : '🗂 A un estudio guardado',
+              _sinPac ? 'Asigna lo elegido a un estudio guardado: sale de «Sin paciente asignado»'
+                      : 'Copia lo elegido a otro estudio guardado',
               () => igSelAGuardado());
     cont.appendChild(barra);
     _igSelBtn(barra, '📤 Exportar', 'Genera un archivo con sólo lo elegido',
@@ -133386,9 +133425,38 @@ function igImgVisorCablear() {
   const ov = document.getElementById('ig-imgv-ov');
   if (ov) ov.addEventListener('click', ev => { if (ev.target === ov) igImgVisorCerrar(); });
   document.addEventListener('keydown', ev => {
-    if (ev.key !== 'Escape') return;
     const o = document.getElementById('ig-imgv-ov');
-    if (o && o.classList.contains('open')) igImgVisorCerrar();
+    if (!o || !o.classList.contains('open')) return;
+    if (ev.key === 'Escape') { igImgVisorCerrar(); return; }
+    /* ══ LOTE 49 · AGREGADO — LAS TECLAS ← Y → PASAN DE IMAGEN ════════════════════════════════
+       El médico reportó que en el visor de una imagen bajada del pendrive «no puede pasar a la
+       siguiente con la flecha» y tiene que cerrar y volver a entrar. Medido, eran DOS cosas y
+       sólo una era la que él veía: en el árbol publicado esa imagen abría el lightbox
+       `clnkb-ver`, que dice «imagen 1 de 3» y **no tiene un solo botón de anterior/siguiente** —o
+       sea que cerrar y volver a entrar era, literalmente, la única forma—; eso lo cierra el punto
+       5 de este lote, que la manda al visor de la galería, donde los dos triángulos **sí** andan
+       —medido: 1→2→3→4→5 cruzando los dos envíos y de vuelta, con los extremos apagados—. Lo que
+       seguía faltando es ESTO: en el visor de imágenes **las flechas del teclado no hacían
+       nada**, ni para una imagen sin paciente ni para una de un estudio.
+       ⚠️ VA POR `igVisorIr`, EL DUEÑO ÚNICO, y no por un camino propio: ese es el que guarda la
+       nota tipeada antes de moverse, el que vuelve el tamaño al normal, el que no da la vuelta en
+       los extremos y el que salta al visor de cineloop cuando la entrada que sigue es un loop.
+       Con un segundo camino, el día que «la imagen siguiente» cambie uno de los dos quedaría
+       abriendo otra cosa.
+       ⚠️ NO ACTÚA CON EL FOCO EN UN CAMPO DE TEXTO —la nota del visor es un `textarea`—: ahí la
+       flecha mueve el cursor, y robársela haría que escribir una nota saltara de imagen.
+       ⚠️ NI CON EL VISOR DE CINELOOP ENCIMA: ahí ← y → son «cuadro anterior / siguiente», que es
+       otro dueño (`cineCuadro`) y una tecla no puede significar dos cosas a la vez.
+       ⚠️ Y LLEVA `preventDefault`: sin él la página de atrás se desplaza con la misma tecla. */
+    if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const a = document.activeElement;
+    if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT' || a.tagName === 'SELECT' ||
+              a.isContentEditable)) return;
+    const cv = document.getElementById('cine-ov');
+    if (cv && getComputedStyle(cv).display !== 'none') return;
+    ev.preventDefault();
+    try { igVisorIr(ev.key === 'ArrowLeft' ? -1 : 1); } catch (e) {}
   });
   const adj = document.getElementById('ig-imgv-adj');
   if (adj) adj.addEventListener('click', () => igVisorAdjuntar());
@@ -133402,6 +133470,43 @@ function igImgVisorCablear() {
     const k = _igVisor.bandK | 0;
     igImgVisorCerrar();
     igVisorAsignarAlcance(id, k);
+  });
+  /* ══ LOTE 49 · PARTE B · punto 5 — «BORRAR ESTA IMAGEN» ═══════════════════════════════════
+     Llama a `clnkbBorrarUna`, el MISMO dueño que tenía el botón del lightbox retirado, así que la
+     pregunta de confirmación y el toast son los que ya había — el pedido manda conservarlos.
+     ⚠️ EL VISOR SE CIERRA ANTES: la imagen que está mirando deja de existir, y dejarlo abierto lo
+     dejaría pintando un `dataURL` de algo borrado. Después se repinta la galería, que es lo que
+     saca la celda del grupo. */
+  const bDel = document.getElementById('ig-imgv-del');
+  if (bDel) bDel.addEventListener('click', async () => {
+    if (!_igVisor || !_igVisor.band) return;
+    if (typeof clnkbBorrarUna !== 'function' || typeof borrConfirmar !== 'function') return;
+    const id = _igVisor.band;
+    const k = _igVisor.bandK | 0;
+    /* El total sale del índice que la galería ya tiene en la mano, igual que `_igBandOrigenDe`:
+       no se vuelve a leer la base para un número de un texto. */
+    let total = 0;
+    try {
+      const _b = (Array.isArray(_igBandIndice) ? _igBandIndice : [])
+                   .filter(x => x && String(x.id) === String(id))[0] || null;
+      total = _b ? (_b.n | 0) : 0;
+    } catch (e) { total = 0; }
+    /* ⚠️ LA PREGUNTA ES LA QUE YA HABÍA, palabra por palabra, y el pedido manda conservarla. */
+    if (!(await borrConfirmar('¿Borrar la imagen ' + (k + 1) + (total ? ' de ' + total : '') + ' de este envío?',
+        ['Se borra de «Sin paciente asignado» y NO SE PUEDE RECUPERAR.',
+         'Las demás del envío quedan donde están.'], 'Borrar'))) return;
+    const r = await clnkbBorrarUna(id, 'img', k);
+    igImgVisorCerrar();
+    if (typeof toast === 'function') {
+      toast(r && r.ok
+        ? (r.vacio ? '🗑 Era la última: el envío salió de «Sin paciente asignado»'
+                   : '🗑 Imagen borrada — quedan ' + r.quedan + ' en el envío')
+        : ('❌ No se pudo borrar: ' + ((r && r.motivo) || 'error')));
+    }
+    /* El repintado, por su DUEÑO ÚNICO: `clnkbRepintarTodo` es lo que el lote 46 dejó como el
+       único lugar donde se dice «la bandeja cambió, repintá». Con las dos líneas copiadas acá,
+       el día que ese repintado necesite un paso más este camino quedaría sin él. */
+    if (typeof clnkbRepintarTodo === 'function') clnkbRepintarTodo();
   });
   /* LOTE 41 · PUNTO 5 — los dos triángulos. Los dos pasan por `igVisorIr`, su dueño único. */
   const bAnt = document.getElementById('ig-imgv-ant');
@@ -133680,7 +133785,7 @@ function igImgVisorAbrirBandeja(idEnvio, k) {
   const tit = document.getElementById('ig-imgv-tit');
   const info = document.getElementById('ig-imgv-info');
   const pie = document.getElementById('ig-imgv-pie');
-  if (tit) tit.textContent = 'Imagen sin estudio';
+  if (tit) tit.textContent = 'Imagen sin paciente asignado';
   /* La franja gris de arriba. Dice lo que la app SABE y nada más: el origen sale de
      `igBandOrigenTxt`, que devuelve cadena vacía cuando el registro no lo distingue. */
   const org = (typeof igBandOrigenTxt === 'function') ? igBandOrigenTxt(_igBandOrigenDe(idEnvio)) : '';
@@ -133969,7 +134074,7 @@ function igImgVisorExtender(uuid, idx, meta) {
       const e = document.getElementById(id);
       if (e) e.style.display = 'none';
     });
-    ['ig-imgv-grande', 'ig-imgv-asig', 'ig-imgv-medir'].forEach(id => {
+    ['ig-imgv-grande', 'ig-imgv-asig', 'ig-imgv-medir', 'ig-imgv-del'].forEach(id => {
       const e = document.getElementById(id);
       if (e) e.style.display = '';
     });
@@ -133984,6 +134089,9 @@ function igImgVisorExtender(uuid, idx, meta) {
   /* Y «Asignar a un estudio» se esconde SIEMPRE fuera del modo sin estudio: los dos botones no
      pueden verse a la vez, porque uno lleva al estudio de la imagen y el otro dice que no tiene. */
   { const _ba = document.getElementById('ig-imgv-asig'); if (_ba) _ba.style.display = 'none'; }
+  /* Y «Borrar esta imagen» por lo mismo: sólo existe para una imagen sin paciente. Una imagen de
+     un estudio se borra desde el panel o desde el tacho de su celda, que es donde ya estaba. */
+  { const _bd = document.getElementById('ig-imgv-del'); if (_bd) _bd.style.display = 'none'; }
   /* ⚠️ «📏 Medir» NO APARECE SOBRE UN VIDEO, y sobre una imagen queda exactamente igual. No se
      mide sobre video —`medFijaClic` exige `slot._dcmId`, que un video no tiene— así que el botón
      llevaba al médico a un visor que iba a rechazarlo: un control que promete lo que el método
@@ -199567,8 +199675,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261223-0124';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797999870423;                 /* eco-build-ms */
+const ECO_BUILD    = '20261223-0323';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1798007029833;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -199703,7 +199811,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261223-0124</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261223-0323</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
@@ -207011,54 +207119,24 @@ async function clnkbBorrarElegidas() {
 window.clnkbBorrarElegidas = clnkbBorrarElegidas;
 
 /* La barra del modo elegir, ARRIBA de la lista. Una sola funcion para las dos pantallas. */
-function _clnkbBarra(lis) {
-  var f = _clnkNodo('div', 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;' +
-    'padding:4px 0 7px;border-bottom:1px solid var(--border);margin-bottom:4px;');
-  var lab = document.createElement('label');
-  /* ⚠️ 44 px DE ALTO EN LA ETIQUETA, Y NO 30: la casilla mide 13 px y el que la toca con el dedo
-     toca la ETIQUETA, que es la que conmuta la casilla. Es el piso tactil que este archivo le
-     exige a todo lo demas, y los 41 `input.ind-chk` de los acordeones de Evidencia son
-     exactamente la deuda que el barrido de celular viene informando (M5-n). */
-  lab.style.cssText = 'display:flex;gap:6px;align-items:center;min-height:44px;font-size:11.5px;';
-  var chk = document.createElement('input');
-  chk.type = 'checkbox';
-  chk.checked = _clnkbElegir;
-  chk.setAttribute('data-clnkb-elegir', '1');
-  chk.style.cssText = 'width:auto;margin:0;';
-  chk.addEventListener('change', function () { clnkbElegirModo(chk.checked); });
-  lab.appendChild(chk);
-  lab.appendChild(document.createTextNode(' Elegir archivos'));
-  f.appendChild(lab);
-  if (_clnkbElegir) {
-    [['☑ Todas', true], ['☐ Ninguna', false]].forEach(function (d) {
-      var b = _clnkNodo('button', 'padding:4px 10px;font-size:10.5px;', d[0]);
-      b.type = 'button'; b.className = 'btn btn-ghost';
-      b.setAttribute('data-clnkb-sel', d[1] ? 'todas' : 'ninguna');
-      b.title = d[1] ? 'Marca todos los archivos que están a la vista' : 'Desmarca todo';
-      b.addEventListener('click', function () { clnkbSelTodas(d[1]); });
-      f.appendChild(b);
-    });
-    var n = clnkbSelCuenta();
-    f.appendChild(_clnkNodo('span', 'font-size:11px;font-weight:700;',
-      n ? ('Elegidos: ' + n) : 'Todavía no elegiste nada'));
-    if (n) {
-      var bb = _clnkNodo('button', 'padding:4px 11px;font-size:10.5px;margin-left:auto;',
-        '🗑 Borrar lo elegido');
-      bb.type = 'button'; bb.className = 'btn btn-danger';
-      bb.setAttribute('data-clnkb-borrar-sel', '1');
-      bb.addEventListener('click', function () { clnkbBorrarElegidas(); });
-      f.appendChild(bb);
-    }
-  } else {
-    f.appendChild(_clnkNodo('span', 'font-size:10.5px;color:var(--text2);',
-      'Al prenderlo, cada toque sobre una miniatura la marca en vez de abrirla.'));
-  }
-  lis.appendChild(f);
-}
+/* ══ LÁPIDA (lote 49, PARTE B · punto 3) — ACÁ VIVÍA «Elegir archivos / Todas / Ninguna» ═══
+   Era el SEGUNDO mecanismo para elegir y borrar imágenes sin paciente, al lado del panel lateral
+   de la galería, que hace lo mismo y además las exporta y las asigna. Dos mecanismos sobre el
+   mismo depósito es lo que el pedido manda cerrar: queda uno, el del panel. Con las dos secciones
+   que la llamaban retiradas, esto no tenía dónde dibujarse. */
 
+/* ══ LOTE 49 · PARTE B — EL ÚNICO DUEÑO DE «REPINTAR LO QUE MUESTRA LAS IMÁGENES SIN PACIENTE»
+   Antes repintaba las dos secciones de la bandeja; las dos se retiraron, así que lo que hay que
+   repintar ahora es LA GALERÍA, que es donde esas imágenes viven como celdas del grupo «Sin
+   paciente asignado».
+   ⚠️ VA ACÁ Y NO EN LAS DOS LÁPIDAS, y la razón es una recursión: `igBandejaRender` lo llama
+   `igImgSync`, que corre DENTRO de `renderInformesGuardados`. Con el repintado dentro de la
+   lápida, cada pintado de la galería pediría otro pintado de la galería.
+   ⚠️ Y `igImgInvalidar` VA PRIMERO: el índice que la grilla lee quedó viejo, y sin invalidarlo
+   el repintado vuelve a dibujar la imagen que se acaba de borrar. */
 function clnkbRepintarTodo() {
-  try { if (typeof clnkbRender === 'function') clnkbRender(); } catch (e) {}
-  try { if (typeof igBandejaRender === 'function') igBandejaRender(); } catch (e) {}
+  try { if (typeof igImgInvalidar === 'function') igImgInvalidar(); } catch (e) {}
+  try { if (typeof renderInformesGuardados === 'function') renderInformesGuardados(); } catch (e) {}
 }
 window.clnkbRepintarTodo = clnkbRepintarTodo;
 
@@ -207084,56 +207162,15 @@ function _clnkbCuenta(x) {
 }
 window._clnkbCuenta = _clnkbCuenta;
 
-async function clnkbRender() {
-  var sec = document.getElementById('clnkb-sec');
-  var lis = document.getElementById('clnkb-lista');
-  var cnt = document.getElementById('clnkb-cnt');
-  if (!sec || !lis) return 0;
-  var l = await clnkbListar();
-  lis.textContent = '';
-  if (!l.length) { sec.style.display = 'none'; if (cnt) cnt.textContent = ''; return 0; }
-  sec.style.display = '';
-  _clnkbBarra(lis);                 // C1 · el modo elegir, el mismo en las dos pantallas
-  var tot = l.reduce(function (a, x) { return a + (x.n || 0) + (x.nLoops || 0); }, 0);
-  if (cnt) cnt.textContent = '(' + l.length + (l.length === 1 ? ' envío' : ' envíos') + ' · ' +
-                             tot + (tot === 1 ? ' archivo' : ' archivos') + ')';
-  /* El más nuevo arriba: es el que el médico acaba de guardar. */
-  l.sort(function (a, b) { return String(b.ts || '') < String(a.ts || '') ? -1 : 1; });
-  l.forEach(function (x) {
-    var f = _clnkNodo('div',
-      'display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;' +
-      'border-bottom:1px solid var(--border);');
-    var eq = document.createElement('bdi');
-    eq.style.cssText = 'font-size:12px;font-weight:700;';
-    eq.textContent = x.equipo || 'Equipo desconocido';
-    f.appendChild(eq);
-    /* Cuenta POR TIPO y el peso de los cineloops: son decenas de MB y el médico tiene que ver
-       qué ocupa lo que tiene ahí antes de decidir si lo asigna o lo borra. */
-    f.appendChild(_clnkNodo('span', 'font-size:11px;color:var(--text2);',
-      _clnkbCuenta(x) + (_clnkFecha(x.recibida) ? ' · ' + _clnkFecha(x.recibida) : '')));
-    /* ══ TAREA F · LAS MISMAS ACCIONES QUE EL BLOQUE DE GUARDADOS ════════════════════════
-       Las dos pantallas muestran el MISMO envio: con acciones distintas serian dos pantallas
-       peleando, que es lo que `_clnkbCuenta` ya evita para el texto. */
-    var acc = _clnkNodo('span', 'margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;');
-    var bA = _clnkNodo('button', 'padding:3px 10px;font-size:10.5px;', '📎 Asignar a un estudio');
-    bA.type = 'button'; bA.className = 'btn btn-ghost';
-    bA.onclick = function () { clnkbAsignarPreguntar(x.id); };
-    acc.appendChild(bA);
-    var b = _clnkNodo('button', 'padding:3px 10px;font-size:10.5px;', 'Borrar');
-    b.type = 'button'; b.className = 'btn btn-ghost';
-    b.setAttribute('data-clnkb-borrar', x.id);
-    acc.appendChild(b);
-    f.appendChild(acc);
-    /* ══ TAREA F · LA FILA DE MINIATURAS ══════════════════════════════════════════════════
-       Esta seccion mostraba texto y «Borrar» y nada mas: el medico decidia sobre un envio SIN
-       PODER MIRAR que habia adentro. El pintor es el MISMO que el del bloque de Guardados
-       —`_igBandMiniaturas`, que dibuja de `thumbs` y `posters`, o sea sin materializar un solo
-       byte de cineloop— asi que las dos pantallas no pueden divergir. */
-    try { f.appendChild(_igBandMiniaturas(x)); } catch (e) {}
-    lis.appendChild(f);
-  });
-  return l.length;
-}
+/* ══ LÁPIDA (lote 49, PARTE B · punto 1) — ACÁ PINTABA LA BANDEJA DE LA PANTALLA IMÁGENES ══
+   Dibujaba una fila por envío con «📎 Asignar a un estudio», «Borrar», la barra de «Elegir
+   archivos / Todas / Ninguna» y la misma fila de miniaturas que el bloque de Guardados. Su
+   sección salió del marcado, así que esto quedaba sin nada que pintar.
+   ⚠️ LA FUNCIÓN SE QUEDA Y DEVUELVE 0, no se retira: la llaman SIETE lugares —`showTab`, los dos
+   importadores, `clnkbRepintarTodo`, el borrado y la asignación—, y cambiarlos a todos para
+   quitar tres líneas es mover siete piezas por una. Devolver 0 es lo que ya hacía cuando la
+   bandeja estaba vacía, así que ningún llamador ve algo nuevo. */
+async function clnkbRender() { return 0; }
 window.clnkbRender = clnkbRender;
 
 /* ══════════════════════════════════════════════════════════════════════════════════════════
@@ -207161,71 +207198,21 @@ function _igBandNodo(tag, css, txt) {
   return e;
 }
 
-async function igBandejaRender() {
-  var sec = document.getElementById('ig-bandeja');
-  var lis = document.getElementById('ig-bandeja-lista');
-  var cnt = document.getElementById('ig-bandeja-cnt');
-  if (!sec || !lis) return 0;
-  var l = [];
-  try { l = await clnkbListar(); } catch (e) { l = []; }
-  lis.textContent = '';
-  if (!l.length) { sec.style.display = 'none'; if (cnt) cnt.textContent = ''; return 0; }
-  sec.style.display = '';
-  _clnkbBarra(lis);                 // C1 · el modo elegir, el mismo en las dos pantallas
-  var tot = l.reduce(function (a, x) { return a + (x.n || 0) + (x.nLoops || 0); }, 0);
-  var by = l.reduce(function (a, x) { return a + (x.bytesLoops || 0); }, 0);
-  if (cnt) cnt.textContent = '(' + l.length + (l.length === 1 ? ' envío' : ' envíos') + ' · ' +
-    tot + (tot === 1 ? ' archivo' : ' archivos') + (by ? ' · ' + dstMB(by) : '') + ')';
-  l.sort(function (a, b) { return String(b.ts || '') < String(a.ts || '') ? -1 : 1; });
-  l.forEach(function (x) {
-    var f = _igBandNodo('div', 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;' +
-      'padding:7px 0;border-bottom:1px solid var(--border);');
-    /* El apodo del equipo lo escribió una persona: `textContent` impide que se EJECUTE y `bdi`
-       impide que se LEA AL REVÉS. Es la misma regla que la fila de equipos del panel. */
-    var eq = document.createElement('bdi');
-    eq.style.cssText = 'font-size:12.5px;font-weight:700;';
-    eq.textContent = x.equipo || 'Equipo desconocido';
-    f.appendChild(eq);
-    f.appendChild(_igBandNodo('span', 'font-size:11px;color:var(--text2);',
-      _clnkbCuenta(x) + (_clnkFecha(x.recibida) ? ' · ' + _clnkFecha(x.recibida) : '')));
-    var acc = _igBandNodo('span', 'margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;');
-    var bA = _igBandNodo('button', 'padding:4px 11px;font-size:10.5px;', '📎 Asignar a un estudio');
-    bA.type = 'button'; bA.className = 'btn btn-ghost';
-    bA.onclick = function () { clnkbAsignarPreguntar(x.id); };
-    acc.appendChild(bA);
-    var bB = _igBandNodo('button', 'padding:4px 11px;font-size:10.5px;', 'Borrar');
-    bB.type = 'button'; bB.className = 'btn btn-ghost';
-    bB.setAttribute('data-clnkb-borrar', x.id);
-    acc.appendChild(bB);
-    f.appendChild(acc);
-    /* ⚠️ LA FILA DE MINIATURAS (ECO-CONECTOR-4, decisión 3) ─────────────────────────────────
-       Hasta esta tanda el médico tenía que elegir entre «Asignar» y «Borrar» SIN PODER MIRAR
-       qué había adentro del envío. Ahora cada archivo tiene su miniatura y al tocarla se abre.
-       ⚠️ SE DIBUJA DE `thumbs` Y `posters`, QUE YA VINIERON EN LA LISTA: ni un solo byte de
-       cineloop se materializa para pintar esto. Es la misma regla por la que existe
-       `CeiboImg.indice`. */
-    f.appendChild(_igBandMiniaturas(x));
-    lis.appendChild(f);
-  });
-  return l.length;
-}
+/* ══ LÁPIDA (lote 49, PARTE B · puntos 2, 3 y 4) — ACÁ PINTABA EL BLOQUE «🗂 Sin estudio» ══
+   Una fila por envío, con el equipo, la cuenta, el peso de los cineloops, la fecha, los dos
+   botones y la barra de elegir. Su bloque salió del marcado por las tres razones que la lápida
+   de allá declara. Las mismas imágenes son hoy celdas del grupo «Sin paciente asignado».
+   ⚠️ SE QUEDA Y DEVUELVE 0 por lo mismo que `clnkbRender`: la llaman OCHO lugares. */
+async function igBandejaRender() { return 0; }
 window.igBandejaRender = igBandejaRender;
 
 /* La fila de miniaturas de UN envío. Las fijas primero y los cineloops después, que es el
    mismo orden en que `clnkbAsignar` los reparte: así el número que el médico ve acá significa
    lo mismo en las dos pantallas. */
-function _igBandMiniaturas(x) {
-  var tira = _igBandNodo('div', 'flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;' +
-    'margin-top:2px;');
-  var nI = x.n || 0, nL = x.nLoops || 0;
-  var k;
-  for (k = 0; k < nI; k++) tira.appendChild(_igBandMini(x.id, 'img', k, (x.thumbs || [])[k] || '', '', 0));
-  for (k = 0; k < nL; k++) {
-    tira.appendChild(_igBandMini(x.id, 'loop', k, (x.posters || [])[k] || '',
-      ((x.cuadros || [])[k] || 0) + ' cuadros', (x.bytesPorLoop || [])[k] || 0));
-  }
-  return tira;
-}
+/* ══ LÁPIDA (lote 49, PARTE B · puntos 1 y 2) — ACÁ SE DIBUJABA LA FILA DE MINIATURAS ══════
+   Una miniatura por archivo del envío, por tanda, en las dos secciones retiradas. Las mismas
+   imágenes son hoy celdas de la grilla, en un solo grupo y en una sola fila continua, que es lo
+   que el punto 2 pide con todas las letras. */
 
 /* ⚠️ UN BOTÓN Y NO UN `div` CON `onclick`: así lo alcanza la regla táctil global de este
    archivo —`button, [role=button], .btn, …` con su piso de 44 px— y lo anuncia el lector de
@@ -207322,11 +207309,27 @@ async function clnkbVer(idEnvio, clase, k, nav) {
   }
   var im = (reg.imgs || [])[k];
   if (!im || !im.dataURL) { if (typeof toast === 'function') toast('❌ No se pudo leer esa imagen'); return false; }
-  _clnkbVerFija(idEnvio, im.dataURL, k, (reg.imgs || []).length, String(reg.equipo || ''));
-  return true;
+  /* ══ LOTE 49 · PARTE B · punto 5 — UNA FIJA SIN PACIENTE VA AL VISOR DE LA GALERÍA ════════
+     Antes abría `_clnkbVerFija`, un lightbox propio con «📏 Medir» APAGADO y el renglón «Para
+     medir, asignala a un estudio». Las dos cosas eran ciertas cuando se escribió y dejaron de
+     serlo en el lote 41, que puso «Medir» andando para una imagen sin estudio: desde entonces el
+     médico tenía dos visores para la misma imagen diciendo cosas opuestas. Queda UNO, el de la
+     galería, que es el que mide, el que tiene los triángulos y el que ahora deja borrarla. */
+  if (typeof igImgVisorAbrirBandeja === 'function') return !!igImgVisorAbrirBandeja(idEnvio, k);
+  return false;
 }
 window.clnkbVer = clnkbVer;
 
+/* ══ LOTE 49 · PARTE B · punto 5 — ESTE LIGHTBOX YA NO ES EL DE UNA IMAGEN SIN PACIENTE ════
+   ⚠️ SE IBA A RETIRAR Y EL CENSO LO SALVÓ: tiene DOS llamadores vivos que no son la bandeja
+   —`clnkPrevAbrir`, la vista previa de CeiboLink, por sus dos caminos (el archivo común y el
+   DICOM), los dos con el primer parámetro VACÍO, que es lo que apaga las acciones del envío—.
+   Lo que sí cambió es que una imagen sin paciente YA NO LLEGA ACÁ: `clnkbVer` la manda al visor
+   de la galería, que mide, tiene los triángulos y ahora la borra.
+   ⚠️ Y EL RENGLÓN «Para medir, asignala a un estudio» SE QUEDA SÓLO EN ESTE CAMINO, donde sigue
+   siendo cierto: una imagen de la vista previa todavía no está guardada en ningún lado, así que
+   no hay nada sobre lo que medir. En el visor de una imagen sin paciente ese texto no existe, que
+   es lo que el pedido manda. */
 /* ══ TAREA G (PROMPT 7) · POR QUE UNA FIJA NO SE MIDE ACA ═════════════════════════════════
    El medico probo medir sobre una fija de la vista previa y NO PASABA NADA, y es literal: este
    lightbox no tiene —ni tenia— un boton de medir, asi que no habia nada que tocar ni nada que
@@ -207629,8 +207632,7 @@ async function clnkbAsignar(id, inf, items) {
       fallos.slice(0, 8).map(function (x) { return '· ' + x; }).join('\n\n') +
       '\n\nEl envío sigue en «Sin estudio» para que lo puedas volver a intentar.');
   }
-  try { await igBandejaRender(); } catch (e) {}
-  try { await clnkbRender(); } catch (e) {}
+  clnkbRepintarTodo();
   try { if (typeof cineStripRender === 'function') await cineStripRender(); } catch (e) {}
   try { clnkRefrescar(); } catch (e) {}      // decisión 2
   return n;
@@ -207654,11 +207656,8 @@ if (!window._clnkbCableado) {
       if (!si) return;
       clnkbBorrar(id).then(function () {
         if (typeof toast === 'function') toast('🗑 Envío borrado');
-        clnkbRender();
-        /* Las DOS pantallas que muestran la bandeja se repintan: la de la pestaña Imágenes y el
-           bloque «Sin estudio» de Guardados. Con una sola, la otra seguiría ofreciendo un botón
-           «Asignar» sobre un envío que ya no existe. */
-        try { if (typeof igBandejaRender === 'function') igBandejaRender(); } catch (e) {}
+        /* LOTE 49 · PARTE B — el repintado va por su dueño único, que ahora es la galería. */
+        clnkbRepintarTodo();
       });
     });
   });
@@ -209026,8 +209025,7 @@ async function dstABandeja(ctx) {
   dstResumen({ titulo: 'Qué entró a «Imágenes sin estudio»', total: l.length,
                ok: imgs.length + loops.length, esperando: esperando, origen: ctx.origen,
                lineas: fallos.concat(_junt3) });
-  try { clnkbRender(); } catch (e) {}
-  try { if (typeof igBandejaRender === 'function') igBandejaRender(); } catch (e) {}
+  clnkbRepintarTodo();
   try { clnkRefrescar(); } catch (e) {}      // decisión 2
   return imgs.length + loops.length;
 }

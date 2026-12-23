@@ -6796,6 +6796,81 @@ nuevos; celular 38 ALTA; 17 bloques de JS inline parseando. Sello `v20261217-153
 nuevo**, `cine-escsem`, que no cae en ninguno de los 41 barridos destructivos; cero campos guardados
 nuevos; **cero cortes clínicos**.
 
+**Los diez casos que el lote puso en rojo, y por qué.** La primera pasada completa dio 1215/1253:
+`TC-850`, `TC-859`, `TC-867`, `TC-868`, `TC-869`, `TC-870`, `TC-871`, `TC-976`, `TC-990` y
+`TC-1207` afirmaban, con otras palabras, **la conducta que la PARTE B retira** —la sección de la
+pestaña Imágenes, el bloque «Sin estudio» de Guardados, el lightbox `clnkb-ver`, el botón «Borrar»
+por tanda, el modo elegir de la bandeja—. **Los diez estaban verdes contra la línea base**, medido
+uno por uno en el worktree, así que el rojo era de este lote y no una regresión ajena. **Ocho se
+adaptaron** a medir lo mismo donde ahora vive, y dos —`TC-869` y `TC-870`— pasaban **aislados** y
+eran colateral de lote; **los diez verdes juntos** al cerrar. El reparto está en el mapa, § 19.
+
 **Lo que no se tocó, y era parte de la orden.** La política de calibración del tiempo, «Para Anahí»,
 CeiboLink, el transcriptor, el puntero del mouse del hospital, el formato de los respaldos y lo que
 exportan; `docs/3d`, `scripts/_lotes_l34.sh` y la rama `respaldo-pant32`.
+
+---
+
+## Lote 49 — 2026-12-23 · «Imprimir» imprime, y las imágenes sin paciente en un solo lugar
+
+**Qué pidió el médico.** Dos partes independientes, la A completa con su verificación y su commit y
+recién después la B. **A:** «Imprimir» de los documentos abre el **diálogo de impresión** —hoy baja
+el mismo PDF que «Descargar»— sin librerías nuevas, conservando la maquetación exacta, con una
+**salida** si el diálogo no se puede abrir y sin datos del paciente en el nombre sugerido; él trabaja
+en **Safari** en su Mac. **B:** primero medir y reportar dónde terminan hoy las imágenes importadas
+sin paciente y qué hace el flujo en vivo, y después dejarlas **sólo en la biblioteca general**:
+retirar el bloque de la pantalla Imágenes del estudio, un único grupo «Sin paciente asignado» arriba
+de todo con todo mezclado y numerado en continuidad, un único mecanismo para elegir y borrar —el
+panel lateral—, el panel siempre al costado, el visor con «Borrar esta imagen» y «Medir» habilitado,
+y que una medición hecha sin estudio viaje con la imagen.
+
+**Qué se encontró.** «Imprimir» llamaba a `docPdfBajar` y bajaba el archivo (`window.print` cero,
+`doc.save` una). Las imágenes sin paciente vivían en **un** almacén pintado en **dos** pantallas con
+**las mismas acciones**, seguían en la pantalla del estudio **después de «Nuevo estudio»**, estaban
+partidas en grupos de mes y empujaban el panel lateral **debajo**. El flujo en vivo **no toca el
+estudio abierto**, así que el bloque de esa pantalla no era parte necesaria de él.
+
+**Qué cambió.** **A:** `docImprimir` arma el mismo papel de `docOpsAPdf`, lo deja en un `blob:` y lo
+imprime desde un **iframe oculto** —sin `autoPrint`, que en Chrome abriría dos diálogos—, con un
+reloj de 8 s, el título sacado del nombre del documento y un cartel corto con «⬇️ Descargar el PDF»
+cuando no se puede confirmar la apertura; en el motor de Apple la app **no afirma** que imprimió.
+«Descargar» no se tocó. **B:** los dos bloques salieron del marcado y sus pintores quedaron en
+`return 0`; un grupo único «Sin paciente asignado», primero y abierto, numerado 1..N; el panel como
+único mecanismo, con «Asignar a un estudio» bajado a él **renombrando los dos botones que ya
+estaban**; y el visor con «🗑 Borrar esta imagen», que reusa `clnkbBorrarUna` y conserva su pregunta.
+
+**Qué se agregó a mitad del lote.** El médico reportó que en el visor de una imagen bajada del
+pendrive **no puede pasar a la siguiente con la flecha**. Medido, eran dos cosas: en el árbol
+publicado esa imagen abría el lightbox `clnkb-ver`, que dice «imagen 1 de 3» y **no tiene un solo
+botón de anterior/siguiente** —y las celdas de la galería estaban en grupos de mes cerrados, así que
+el visor que sí navega no estaba a mano—, lo que **ya lo cierra el punto 5**; y además **las teclas
+← y → no hacían nada** en el visor de imágenes, para ninguna clase de imagen. Lo segundo se arregló
+cableándolas en el **mismo** oyente de `keydown` del visor y por **`igVisorIr`**, el dueño único de
+los triángulos, con cuatro guardas: sólo con el visor abierto, no con el foco en un campo de texto,
+no con el visor de cineloop encima, y `preventDefault`. Medido antes y después: triángulos
+`A/0 → A/1 → A/2 → B/0 → B/1` y de vuelta, extremos apagados, visor abierto; teclas de «(ninguna)» a
+andar. Alcanza también a una imagen de un estudio, declarado en **L49-h**.
+
+**Qué quedó parado.** El punto 6 —que la medición viaje con la imagen— en **L49-a**, con sus cuatro
+salidas: guardarla pide una clave nueva en la casilla de imagen **del estudio**, que es cambiar el
+formato de guardado, prohibido por el propio pedido. El resto del lote se hizo igual.
+
+**Qué se verificó.** `_probe_l49a` y `_probe_l49c` en Chrome real con datos ficticios, más el A/B
+contra el árbol base; la apertura del diálogo **medida por CDP** (`page chrome://print/`) con su
+control negativo; la rama de Apple medida en **WebKit** —no en Safari, que no se puede manejar desde
+acá y queda declarado—; seis casos nuevos **TC-1240 a TC-1245**, los seis cayendo contra la línea
+base por condición medida, más TC-797 y TC-1234 adaptados; **35 mutaciones dirigidas, 35 muertas**,
+en un worktree y con el árbol vivo intacto, siete aplicando el arreglo **de más** y una siendo una
+fuga del nombre del paciente; Semgrep 126 WARNING / 0 ERROR; sin huérfanos nuevos; celular 38 ALTA;
+17 bloques de JS inline parseando; y la **batería completa en lotes: 1225/1253**, con los 63 lotes
+corridos, «lotes cortados: ninguno», «lotes con el md5 cambiado: ninguno» y los **28 rojos todos
+conocidos** —dieciocho del pendrive, que no estaba montado; TC-1199 por su denominador; TC-376,
+TC-406, TC-574 (three.js por CDN), TC-706, TC-899, TC-900; y TC-957, TC-958 y TC-1004,
+preexistentes—: **cero rojos nuevos**. Sello `v20261223-0323`, md5 `365b42d2`, 210.343 líneas; diff de
+363 líneas agregadas y 241 quitadas, de las que 163 son código. **Un solo id nuevo**, `ig-imgv-del`,
+verificado contra los 41 barridos destructivos, y **seis retirados**; cero campos guardados nuevos;
+**cero cortes clínicos**.
+
+**Lo que no se tocó, y era parte de la orden.** Cómo llegan las imágenes en vivo desde el ecógrafo
+(CeiboLink) y el formato con el que se guardan los estudios; «Descargar»; el texto y la maquetación
+de los documentos; `docs/3d`, `scripts/_lotes_l34.sh` y la rama `respaldo-pant32`. **Sin push.**
