@@ -420,6 +420,24 @@ const PRELUDIO = `
         // Si aparecio la card de severidades, confirmarla: el guardado real cuelga de ahi.
         const cf = document.getElementById('rev-confirm');
         if (cf) cf.click();
+        /* ⚠️ LOTE 48 · Y EL CARTEL DE «este estudio ya esta guardado», QUE DESDE ESTE LOTE PUEDE
+           SALIR AUNQUE EL ESTUDIO NO SE HAYA ABIERTO DESDE GUARDADOS: ahora tambien sale con otra
+           ficha del mismo paciente y la misma fecha ya en la base. Un caso que deje un estudio sin
+           borrar le cambia el escenario al siguiente, y SIN ESTA LINEA ese cartel se queda abierto
+           esperando un clic que nadie da: \`alTerminar\` no corre, el await no vence nunca y la
+           bateria entera se cuelga -- que es la trampa que CLAUDE.md ya tiene escrita con
+           \`borrConfirmar\` y que costo una hora y media en la tanda EQ.
+           Se elige «Guardar como segundo estudio» porque es EXACTAMENTE lo que este helper hacia
+           antes del lote 48: insertar una ficha nueva. Asi ningun caso cambia de escenario.
+           Se busca por su marca propia y no como «el primer [role=dialog] visible», por lo mismo
+           que EQ tuvo que aprender: con uno que dejo abierto otro caso del lote, ese seria el
+           ajeno. Va en un timeout porque el cartel se crea despues de confirmar la card. */
+        setTimeout(() => {
+          try {
+            const gd = document.querySelector('[data-guard-dup]');
+            if (gd) { const b = gd.querySelector('[data-gd-nuevo]'); if (b) b.click(); }
+          } catch (e) {}
+        }, 60);
       });
     },
     /* «Nuevo estudio» de verdad es un modal de confirmacion; lo que ese modal termina
@@ -189593,6 +189611,622 @@ caso('TC-1234', 'Lote 47 (TAREA 3): hay un boton «Descargar» al lado de «Impr
       try { if (nomEl) { nomEl.value = nomAntes; nomEl.dispatchEvent(new Event('input', { bubbles: true })); } } catch (e) {}
       try { if (ciEl) { ciEl.value = ciAntes; ciEl.dispatchEvent(new Event('input', { bubbles: true })); } } catch (e) {}
     }
+    return { extra: ex };
+  })();
+`);
+
+/* ══════════════════════════════════════════════════════════════════════════════════════════
+   LOTE 48 — GUARDAR SIN DUPLICAR.  Cinco casos.  PACIENTES FICTICIOS.
+
+   Los cinco entran por `guardarInforme` DE VERDAD, con su card de severidades y su cartel, y
+   TOCAN LOS BOTONES del cartel en vez de llamar a las funciones: lo que el medico reporto es que
+   los botones no alcanzaban para no duplicar, asi que llamar a la funcion por dentro mediria otra
+   cosa — es lo que el lote 45 pago con «Borrar» y su segundo cableado.
+
+   ⚠️ LOS CINCO VACIAN LA BASE AL ENTRAR Y AL SALIR, y es obligatorio: la pregunta nueva depende
+   de lo que YA hay guardado, asi que un estudio que sobrevive de otro caso cambia el escenario y
+   el caso mide otra cosa. Se restauran los informes que habia.
+   ⚠️ Y CIERRAN TODO CARTEL QUE HAYAN ABIERTO en su `finally`: un `[data-guard-dup]` que queda
+   abierto se lo lleva puesto el helper `guardar()` del preludio y los 50 casos que siguen en el
+   lote. Es la trampa de TC-955 con el panel de Evidencia.
+   ══════════════════════════════════════════════════════════════════════════════════════════ */
+
+caso('TC-1235', 'Lote 48 (puntos 1 y 2): despues de CUALQUIER guardado el estudio queda atado a su ficha, y volver a guardar abre UNA sola pregunta con tres salidas — reescribir conserva id, estudioId y uuid; segundo estudio crea una ficha nueva y le pasa el atado; cancelar no cambia nada', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const previos = getInformes();
+    const atAntes = window._ettEditandoId;
+    try {
+      /* ⚠️ LA GUARDA PIDE SOLO LO PREEXISTENTE. Pedir aca el dueno del lote 48 haria que el caso
+         saliera temprano contra la linea base, o sea que caeria por su guarda y no por una
+         conducta medida — y un caso asi no prueba que el arreglo haga algo. */
+      if (typeof guardarInforme !== 'function' || typeof CeiboStore === 'undefined') {
+        return { extra: [['DENOMINADOR: guardarInforme y el store estan', false,
+          'guardar=' + (typeof guardarInforme) + ' store=' + (typeof CeiboStore)]] };
+      }
+      const fijar = (id, v) => { const e = document.getElementById(id); if (e) { e.value = v;
+        try { e.dispatchEvent(new Event('input', { bubbles: true })); } catch (x) {} } };
+      const limpio = async () => { await CeiboStore.setLocal([]); window._ettEditandoId = null;
+        limpiarCampos(true); await esp(260); };
+      /* toca el BOTON del cartel; los timers se cancelan al resolver, porque si sobreviven
+         clickean el cartel del guardado SIGUIENTE — lo pago la sonda de este lote. */
+      const guardar = (resp) => new Promise(res => {
+        let listo = false; const tms = [];
+        const fin = (ok, via) => { if (!listo) { listo = true; tms.forEach(clearTimeout);
+          res({ ok: ok === true, via: via }); } };
+        try { guardarInforme(ok => fin(ok, 'cb')); } catch (e) { res({ ok:false, error:String(e) }); return; }
+        tms.push(setTimeout(() => {
+          const cf = document.getElementById('rev-confirm'); if (cf) cf.click();
+          tms.push(setTimeout(() => {
+            const nv = document.querySelector('[data-guard-dup]');
+            if (nv) { const b = nv.querySelector(resp === 'sobre' ? '[data-gd-sobre]'
+                     : resp === 'nuevo' ? '[data-gd-nuevo]' : '[data-gd-cancel]');
+                      if (b) b.click(); else fin(false, 'sin boton'); }
+            tms.push(setTimeout(() => fin(false, 'timeout'), 3000));
+          }, 240));
+        }, 240));
+      });
+      const sembrar = async (n, c, f) => { await limpio(); fijar('nombre', n); fijar('ci', c);
+        fijar('fecha', f); return guardar(null); };
+
+      /* ══ (A) EL ATADO SE ESCRIBE EN EL PRIMER GUARDADO ═════════════════════════════════ */
+      const g0 = await sembrar('Paciente Ficticio Alfa', '90000001', '2026-02-02');
+      const f0 = getInformes()[0];
+      ex.push(['(A1) DENOMINADOR: el primer guardado dejo UNA ficha', g0.ok === true && getInformes().length === 1,
+        'ok=' + g0.ok + ' via=' + g0.via + ' n=' + getInformes().length]);
+      ex.push(['(A2) y el estudio queda ATADO a esa ficha — antes del lote 48 quedaba en null',
+        !!f0 && window._ettEditandoId === f0.id,
+        'atado=' + window._ettEditandoId + ' ficha=' + (f0 ? f0.id : 'sin ficha')]);
+
+      /* ══ (B) LA PREGUNTA SALE, ES UNA SOLA Y TIENE LAS TRES SALIDAS ════════════════════ */
+      let abierto = null;
+      await new Promise(res => {
+        guardarInforme(() => {});
+        setTimeout(() => { const cf = document.getElementById('rev-confirm'); if (cf) cf.click();
+          setTimeout(() => { abierto = document.querySelector('[data-guard-dup]'); res(); }, 260); }, 200);
+      });
+      const nCarteles = document.querySelectorAll('[data-guard-dup]').length;
+      ex.push(['(B1) al volver a guardar se abre la pregunta, y es UNA SOLA', !!abierto && nCarteles === 1,
+        'abierto=' + !!abierto + ' n=' + nCarteles]);
+      ex.push(['(B2) con las TRES salidas: reescribir, segundo estudio y cancelar',
+        !!abierto && !!abierto.querySelector('[data-gd-sobre]') && !!abierto.querySelector('[data-gd-nuevo]')
+        && !!abierto.querySelector('[data-gd-cancel]'),
+        'sobre=' + !!(abierto && abierto.querySelector('[data-gd-sobre]')) +
+        ' nuevo=' + !!(abierto && abierto.querySelector('[data-gd-nuevo]')) +
+        ' cancel=' + !!(abierto && abierto.querySelector('[data-gd-cancel]'))]);
+      const rot = abierto ? Array.from(abierto.querySelectorAll('button')).map(b => b.textContent) : [];
+      ex.push(['(B3) y los rotulos son los que el medico pidio',
+        rot.length === 3 && rot[0].indexOf('Reescribir el que ya est') >= 0
+        && rot[1].indexOf('Guardar como segundo estudio') >= 0 && rot[2].indexOf('Cancelar') >= 0,
+        'rotulos=' + JSON.stringify(rot)]);
+      if (abierto) { const c = abierto.querySelector('[data-gd-cancel]'); if (c) c.click(); }
+      await esp(300);
+
+      /* ══ (C) CANCELAR NO CAMBIA NADA ══════════════════════════════════════════════════ */
+      ex.push(['(C1) «Cancelar» deja la base como estaba y conserva el atado',
+        getInformes().length === 1 && window._ettEditandoId === f0.id,
+        'n=' + getInformes().length + ' atado=' + window._ettEditandoId]);
+
+      /* ══ (D) REESCRIBIR CONSERVA id, estudioId Y uuid ═════════════════════════════════ */
+      const gS = await guardar('sobre');
+      const f1 = getInformes()[0];
+      ex.push(['(D1) «Reescribir» deja UNA sola ficha y conserva id, estudioId y uuid — es lo que no desconecta las imagenes',
+        gS.ok === true && getInformes().length === 1 && !!f1 && f1.id === f0.id
+        && f1.estudioId === f0.estudioId && f1.uuid === f0.uuid,
+        'ok=' + gS.ok + ' n=' + getInformes().length + ' id=' + (f1 && f1.id === f0.id) +
+        ' eid=' + (f1 && f1.estudioId === f0.estudioId) + ' uuid=' + (f1 && f1.uuid === f0.uuid)]);
+      ex.push(['(D2) y el estudio sigue atado a ella', window._ettEditandoId === f0.id,
+        'atado=' + window._ettEditandoId]);
+
+      /* ══ (E) SEGUNDO ESTUDIO CREA FICHA NUEVA Y SE LLEVA EL ATADO ═════════════════════ */
+      const gN = await guardar('nuevo');
+      const todos = getInformes();
+      const nueva = todos.filter(i => i.id !== f0.id)[0] || null;
+      ex.push(['(E1) «Guardar como segundo estudio» deja DOS fichas y conserva la original',
+        gN.ok === true && todos.length === 2 && todos.some(i => i.id === f0.id),
+        'ok=' + gN.ok + ' n=' + todos.length + ' originalSigue=' + todos.some(i => i.id === f0.id)]);
+      ex.push(['(E2) y el estudio abierto pasa a estar atado a la ficha NUEVA — antes quedaba en null y el guardado siguiente volvia a duplicar',
+        !!nueva && window._ettEditandoId === nueva.id && window._ettEditandoId !== f0.id,
+        'atado=' + window._ettEditandoId + ' nueva=' + (nueva ? nueva.id : 'sin ficha')]);
+
+      /* ══ (F) UN ATADO QUE APUNTA A UNA FICHA BORRADA SE SUELTA ════════════════════════
+         El medico borra la ficha desde Guardados con su estudio todavia en pantalla. Sin esta
+         guarda el cartel se abre para ofrecer reescribir algo que no existe, y «Reescribir» se
+         cae a insertar — o sea duplica en silencio justo por el camino que se eligio para NO
+         duplicar. Lo encontro el barrido de mutaciones: TC-1235 no cubria este escenario. */
+      const idVivo = window._ettEditandoId;
+      /* La base queda VACIA con el atado todavia apuntando a la ficha que se borro. Es el
+         escenario que de verdad distingue: con el atado resolviendo a un indice sin verificar,
+         la ficha que el cartel intenta nombrar no existe en el array y el guardado se cae. */
+      await CeiboStore.setLocal([]);
+      await esp(300);
+      ex.push(['(F1) DENOMINADOR: la base quedo vacia y el estudio sigue atado a la ficha borrada',
+        getInformes().length === 0 && window._ettEditandoId === idVivo,
+        'n=' + getInformes().length + ' atado=' + window._ettEditandoId]);
+      let errF = '';
+      const gF = await guardar(null).catch(e => { errF = String(e); return { ok:false }; });
+      await esp(320);
+      ex.push(['(F2) el atado invalido se SUELTA y el estudio se guarda como ficha nueva, sin caerse al nombrar una ficha que no existe',
+        gF.ok === true && getInformes().length === 1 && !errF
+        && window._ettEditandoId !== idVivo && getInformes().some(i => i.id === window._ettEditandoId),
+        'ok=' + gF.ok + ' n=' + getInformes().length + ' atado=' + window._ettEditandoId +
+        ' err=' + (errF || 'ninguno')]);
+    } finally {
+      try { document.querySelectorAll('[data-guard-dup]').forEach(n => n.remove()); } catch (e) {}
+      try { document.querySelectorAll('#guard-otrafecha').forEach(n => n.remove()); } catch (e) {}
+      try { await CeiboStore.setLocal(previos); } catch (e) {}
+      window._ettEditandoId = atAntes;
+      try { limpiarCampos(true); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1236', 'Lote 48 (punto 2): guardar tres veces seguidas pregunta las tres y deja UNA sola ficha; un paciente DISTINTO con la misma fecha no pregunta; y escribir otro paciente encima de un estudio abierto SUELTA el atado en vez de reescribirle la ficha al primero', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const previos = getInformes();
+    const atAntes = window._ettEditandoId;
+    try {
+      /* La guarda pide solo lo preexistente: ver la nota de TC-1235. */
+      if (typeof guardarInforme !== 'function' || typeof CeiboStore === 'undefined') {
+        return { extra: [['DENOMINADOR: guardarInforme y el store estan', false,
+          'guardar=' + (typeof guardarInforme) + ' store=' + (typeof CeiboStore)]] };
+      }
+      const fijar = (id, v) => { const e = document.getElementById(id); if (e) { e.value = v;
+        try { e.dispatchEvent(new Event('input', { bubbles: true })); } catch (x) {} } };
+      const limpio = async () => { await CeiboStore.setLocal([]); window._ettEditandoId = null;
+        limpiarCampos(true); await esp(260); };
+      const soloForm = async () => { window._ettEditandoId = null; limpiarCampos(true); await esp(260); };
+      let vioCartel = [];
+      /* ⚠️ EL CARTEL SE ANOTA EN FALSO AL ARRANCAR Y SE SUBE A VERDADERO AL VERLO, y se midio por
+         que: anotarlo dentro del timer dejaba la lista CORTA. Sin cartel, el callback de
+         guardarInforme llega en ~300 ms y cancela los timers, asi que el anotador no corria nunca
+         y un guardado que no pregunto no dejaba ninguna entrada — la lista de tres guardados daba
+         dos elementos y la condicion fallaba por el denominador, no por la conducta. */
+      const guardar = (resp) => new Promise(res => {
+        let listo = false; const tms = []; const slot = vioCartel.push(false) - 1;
+        const fin = (ok, via) => { if (!listo) { listo = true; tms.forEach(clearTimeout);
+          res({ ok: ok === true, via: via }); } };
+        try { guardarInforme(ok => fin(ok, 'cb')); } catch (e) { res({ ok:false, error:String(e) }); return; }
+        tms.push(setTimeout(() => {
+          const cf = document.getElementById('rev-confirm'); if (cf) cf.click();
+          tms.push(setTimeout(() => {
+            const nv = document.querySelector('[data-guard-dup]');
+            if (nv) vioCartel[slot] = true;
+            if (nv) { const b = nv.querySelector(resp === 'sobre' ? '[data-gd-sobre]'
+                     : resp === 'nuevo' ? '[data-gd-nuevo]' : '[data-gd-cancel]');
+                      if (b) b.click(); else fin(false, 'sin boton'); }
+            tms.push(setTimeout(() => fin(false, 'timeout'), 3000));
+          }, 240));
+        }, 240));
+      });
+
+      /* ══ (A) TRES GUARDADOS SEGUIDOS: tres preguntas, UNA ficha ═══════════════════════ */
+      await limpio();
+      fijar('nombre', 'Paciente Ficticio Beta'); fijar('ci', '90000002'); fijar('fecha', '2026-03-03');
+      vioCartel = [];
+      const g1 = await guardar('sobre'); const n1 = getInformes().length;
+      const g2 = await guardar('sobre'); const n2 = getInformes().length;
+      const g3 = await guardar('sobre'); const n3 = getInformes().length;
+      ex.push(['(A1) DENOMINADOR: los tres guardados terminaron', g1.ok && g2.ok && g3.ok,
+        'ok=' + [g1.ok, g2.ok, g3.ok].join(',') + ' via=' + [g1.via, g2.via, g3.via].join(',')]);
+      ex.push(['(A2) el 2o y el 3er guardado preguntaron (el 1o no: todavia no habia nada)',
+        vioCartel.length === 3 && vioCartel[0] === false && vioCartel[1] === true && vioCartel[2] === true,
+        'carteles=' + JSON.stringify(vioCartel)]);
+      ex.push(['(A3) y con «Reescribir» queda UNA sola ficha — antes del lote 48 quedaban TRES',
+        n1 === 1 && n2 === 1 && n3 === 1, 'n=' + [n1, n2, n3].join(',')]);
+
+      /* ══ (B) OTRO PACIENTE CON LA MISMA FECHA NO PREGUNTA ═════════════════════════════ */
+      await soloForm();
+      fijar('nombre', 'Paciente Ficticio Gamma'); fijar('ci', '90000003'); fijar('fecha', '2026-03-03');
+      vioCartel = [];
+      const gB = await guardar(null);
+      ex.push(['(B1) un paciente DISTINTO con la misma fecha NO pregunta y se guarda aparte',
+        gB.ok === true && vioCartel.length === 1 && vioCartel[0] === false && getInformes().length === 2,
+        'ok=' + gB.ok + ' cartel=' + JSON.stringify(vioCartel) + ' n=' + getInformes().length]);
+
+      /* ══ (C) ESCRIBIR OTRO PACIENTE ENCIMA SUELTA EL ATADO ════════════════════════════ */
+      await limpio();
+      fijar('nombre', 'Paciente Ficticio Delta'); fijar('ci', '90000004'); fijar('fecha', '2026-03-04');
+      const gC = await guardar(null);
+      const fD = getInformes()[0];
+      ex.push(['(C1) DENOMINADOR: la ficha de Delta quedo guardada y atada',
+        gC.ok === true && !!fD && window._ettEditandoId === fD.id,
+        'ok=' + gC.ok + ' atado=' + window._ettEditandoId]);
+      /* el medico escribe OTRO paciente encima, sin «Nuevo estudio» */
+      fijar('nombre', 'Paciente Ficticio Epsilon'); fijar('ci', '90000005');
+      vioCartel = [];
+      const gD = await guardar(null);
+      const base = getInformes();
+      const dSigue = base.filter(i => i.id === fD.id)[0] || null;
+      ex.push(['(C2) con otro paciente en pantalla NO se ofrece reescribir la ficha del primero',
+        vioCartel.length === 1 && vioCartel[0] === false, 'cartel=' + JSON.stringify(vioCartel)]);
+      ex.push(['(C3) la ficha del primero queda INTACTA — sin esta guarda, «Reescribir» le pisaba los datos conservando su id y su uuid, y sus imagenes pasaban al otro paciente',
+        !!dSigue && dSigue.ci === '90000004' && dSigue.nombre === 'Paciente Ficticio Delta'
+        && base.length === 2,
+        'n=' + base.length + ' ciDelta=' + (dSigue ? dSigue.ci : 'no esta') +
+        ' nomDelta=' + (dSigue ? dSigue.nombre : '-')]);
+      ex.push(['(C4) y el atado paso a la ficha nueva', window._ettEditandoId !== fD.id
+        && base.some(i => i.id === window._ettEditandoId),
+        'atado=' + window._ettEditandoId + ' eraDelta=' + fD.id]);
+
+      /* ══ (D) CORREGIRLE UNA TILDE AL NOMBRE NO ES OTRO PACIENTE ═══════════════════════ */
+      await limpio();
+      fijar('nombre', 'Maria Jose Ficticia'); fijar('ci', ''); fijar('fecha', '2026-03-05');
+      const gE = await guardar(null);
+      const fM = getInformes()[0];
+      fijar('nombre', 'María José Ficticia');
+      const gF = await guardar('sobre');
+      const fin = getInformes();
+      ex.push(['(D1) corregirle una tilde al nombre no suelta el atado: sigue siendo UNA ficha, la misma',
+        gE.ok && gF.ok && fin.length === 1 && !!fM && fin[0].id === fM.id,
+        'n=' + fin.length + ' mismoId=' + (fin[0] && fM && fin[0].id === fM.id)]);
+      ex.push(['(D2) y el nombre corregido es el que queda guardado',
+        fin.length === 1 && fin[0].nombre === 'María José Ficticia', 'nombre=' + (fin[0] || {}).nombre]);
+      ex.push(['(D3) y el ATADO sigue puesto', fin.length === 1 && window._ettEditandoId === fin[0].id,
+        'atado=' + window._ettEditandoId + ' ficha=' + (fin[0] || {}).id]);
+
+      /* ══ (D bis) CORREGIR EL NOMBRE **Y** LA FECHA: el atado es lo unico que queda ══════
+         Es el escenario que separa «mismo paciente» de una comparacion de cadenas, y el barrido
+         de mutaciones mostro que hacia falta: mientras la fecha no se toca, la rama de la clave
+         encuentra la ficha igual y TAPA el defecto — el atado se suelta, la clave lo repone y por
+         fuera se ve lo mismo. Al cambiar tambien la fecha, la clave ya no coincide con nada y lo
+         UNICO que impide duplicar es que el atado haya sobrevivido a la correccion del nombre. */
+      await limpio();
+      fijar('nombre', 'Jose Maria Ficticio'); fijar('ci', ''); fijar('fecha', '2026-03-07');
+      const gT1 = await guardar(null);
+      const fT = getInformes()[0];
+      ex.push(['(D4) DENOMINADOR: una ficha, atada, sin documento — el nombre es lo unico que identifica',
+        gT1.ok === true && getInformes().length === 1 && !!fT && window._ettEditandoId === fT.id,
+        'ok=' + gT1.ok + ' n=' + getInformes().length + ' atado=' + window._ettEditandoId]);
+      fijar('nombre', 'José María Ficticio'); fijar('fecha', '2026-03-09');
+      vioCartel = [];
+      const gT2 = await guardar('sobre');
+      const finT = getInformes();
+      ex.push(['(D5) corregir el nombre y la fecha a la vez sigue siendo el MISMO estudio: pregunta y «Reescribir» deja una sola ficha, con la fecha nueva',
+        vioCartel.length === 1 && vioCartel[0] === true && gT2.ok === true && finT.length === 1
+        && !!fT && finT[0].id === fT.id && finT[0].fecha_estudio === '2026-03-09',
+        'cartel=' + JSON.stringify(vioCartel) + ' ok=' + gT2.ok + ' n=' + finT.length +
+        ' mismoId=' + (!!fT && finT[0] && finT[0].id === fT.id) +
+        ' fecha=' + (finT[0] || {}).fecha_estudio]);
+
+      /* ══ (E) SIN ATADO, LA PREGUNTA LA DISPARA EL MISMO PACIENTE Y LA MISMA FECHA ══════
+         Es el camino del medico que guarda, aprieta «Nuevo estudio» y vuelve a cargar al mismo
+         paciente con la misma fecha — sin pasar por Guardados, asi que el atado NO existe. Es la
+         segunda mitad de la pregunta del punto 2, y el barrido de mutaciones mostro que ninguna
+         condicion la tocaba: con el atado puesto la primera mitad contesta y la rama de la clave
+         no llega a correr nunca. */
+      await limpio();
+      fijar('nombre', 'Paciente Ficticio Nu'); fijar('ci', '90000016'); fijar('fecha', '2026-03-06');
+      const gN1 = await guardar(null);
+      const nFicha = getInformes()[0];
+      /* «Nuevo estudio» de verdad: suelta el atado, y el medico vuelve a cargar al mismo */
+      limpiarCampos(true); await esp(260);
+      fijar('nombre', 'Paciente Ficticio Nu'); fijar('ci', '90000016'); fijar('fecha', '2026-03-06');
+      ex.push(['(E1) DENOMINADOR: el estudio NO esta atado a ninguna ficha, y la que hay es del mismo paciente y la misma fecha',
+        window._ettEditandoId == null && gN1.ok === true && getInformes().length === 1,
+        'atado=' + window._ettEditandoId + ' n=' + getInformes().length]);
+      vioCartel = [];
+      const gN2 = await guardar('sobre');
+      ex.push(['(E2) la pregunta sale igual, sin atado, y «Reescribir» deja UNA sola ficha — la misma',
+        vioCartel.length === 1 && vioCartel[0] === true && gN2.ok === true
+        && getInformes().length === 1 && !!nFicha && getInformes()[0].id === nFicha.id,
+        'cartel=' + JSON.stringify(vioCartel) + ' ok=' + gN2.ok + ' n=' + getInformes().length +
+        ' mismoId=' + (!!nFicha && getInformes()[0] && getInformes()[0].id === nFicha.id)]);
+    } finally {
+      try { document.querySelectorAll('[data-guard-dup]').forEach(n => n.remove()); } catch (e) {}
+      try { document.querySelectorAll('#guard-otrafecha').forEach(n => n.remove()); } catch (e) {}
+      try { await CeiboStore.setLocal(previos); } catch (e) {}
+      window._ettEditandoId = atAntes;
+      try { limpiarCampos(true); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1237', 'Lote 48 (punto 3): en el primer guardado de un estudio, si el paciente ya tiene fichas pero ninguna de esa fecha, se guarda igual y sale un aviso corto con cuantas y la fecha de la ultima — sin bloquear ni preguntar; y un homonimo con otro documento no se cuenta', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const previos = getInformes();
+    const atAntes = window._ettEditandoId;
+    try {
+      /* La guarda pide solo lo preexistente: ver la nota de TC-1235. El dueno del aviso se
+         consulta por typeof en cada condicion, asi que contra la linea base el caso cae por lo
+         que MIDE -- que no hay aviso y que el calculo no existe-- y no por salir temprano. */
+      if (typeof guardarInforme !== 'function' || typeof CeiboStore === 'undefined') {
+        return { extra: [['DENOMINADOR: guardarInforme y el store estan', false,
+          'guardar=' + (typeof guardarInforme) + ' store=' + (typeof CeiboStore)]] };
+      }
+      const OTRAS = (b, i) => (typeof _guardOtrasFechas === 'function') ? _guardOtrasFechas(b, i) : 'NO EXISTE';
+      const fijar = (id, v) => { const e = document.getElementById(id); if (e) { e.value = v;
+        try { e.dispatchEvent(new Event('input', { bubbles: true })); } catch (x) {} } };
+      const limpio = async () => { await CeiboStore.setLocal([]); window._ettEditandoId = null;
+        limpiarCampos(true); await esp(260); };
+      const soloForm = async () => { window._ettEditandoId = null; limpiarCampos(true); await esp(260); };
+      const guardar = () => new Promise(res => {
+        let listo = false; const tms = [];
+        const fin = (ok) => { if (!listo) { listo = true; tms.forEach(clearTimeout); res(ok === true); } };
+        try { guardarInforme(fin); } catch (e) { res(false); return; }
+        tms.push(setTimeout(() => { const cf = document.getElementById('rev-confirm'); if (cf) cf.click();
+          tms.push(setTimeout(() => fin(false), 3000)); }, 240));
+      });
+
+      /* ══ (A) EL CALCULO, SIN TOCAR LA BASE ════════════════════════════════════════════ */
+      const bb = [{ id:1, nombre:'Paciente Ficticio Zeta', ci:'90000006', fecha_estudio:'2026-01-10' },
+                  { id:2, nombre:'Paciente Ficticio Zeta', ci:'90000006', fecha_estudio:'2026-05-20' },
+                  { id:3, nombre:'Paciente Ficticio Zeta', ci:'90000099', fecha_estudio:'2026-06-30' },
+                  { id:4, nombre:'Otro Ficticio',          ci:'90000007', fecha_estudio:'2026-05-20' }];
+      const r = OTRAS(bb, { id:9, nombre:'Paciente Ficticio Zeta', ci:'90000006', fecha_estudio:'2026-09-09' });
+      ex.push(['(A1) cuenta los estudios del MISMO paciente en otras fechas y publica la ultima',
+        !!r && r.n === 2 && r.ultima === '2026-05-20', 'r=' + JSON.stringify(r)]);
+      ex.push(['(A2) y NO cuenta al homonimo con otro documento: son dos pacientes, no uno',
+        !!r && r.n === 2, 'n=' + (r ? r.n : 'null') + ' (con el homonimo serian 3)']);
+      const rMisma = OTRAS(bb, { id:9, nombre:'Paciente Ficticio Zeta', ci:'90000006', fecha_estudio:'2026-05-20' });
+      ex.push(['(A3) CONTROL: con la misma fecha que una ficha suya, esa no se cuenta — ahi la pregunta es la del punto 2, no este aviso',
+        !!rMisma && rMisma.n === 1 && rMisma.ultima === '2026-01-10', 'r=' + JSON.stringify(rMisma)]);
+      ex.push(['(A4) CONTROL NEGATIVO: un paciente sin ninguna ficha previa no dispara el aviso',
+        OTRAS(bb, { id:9, nombre:'Nadie Ficticio', ci:'90000008', fecha_estudio:'2026-09-09' }) === null,
+        'r=' + JSON.stringify(OTRAS(bb, { id:9, nombre:'Nadie Ficticio', ci:'90000008', fecha_estudio:'2026-09-09' }))]);
+
+      /* ══ (B) POR EL CAMINO DEL MEDICO ════════════════════════════════════════════════ */
+      await limpio();
+      fijar('nombre', 'Paciente Ficticio Eta'); fijar('ci', '90000010'); fijar('fecha', '2026-07-01');
+      const gA = await guardar();
+      await soloForm();
+      try { document.querySelectorAll('#guard-otrafecha').forEach(n => n.remove()); } catch (e) {}
+      fijar('nombre', 'Paciente Ficticio Eta'); fijar('ci', '90000010'); fijar('fecha', '2026-11-15');
+      const gB = await guardar();
+      await esp(320);
+      const av = document.getElementById('guard-otrafecha');
+      const txt = av ? String(av.textContent || '') : '';
+      ex.push(['(B1) DENOMINADOR: las dos fichas del mismo paciente quedaron guardadas',
+        gA === true && gB === true && getInformes().length === 2,
+        'g=' + gA + ',' + gB + ' n=' + getInformes().length]);
+      ex.push(['(B2) sale el aviso, dice CUANTAS y la fecha de la ultima en dd/mm/aaaa',
+        !!av && txt.indexOf('ya tiene 1 estudio guardado') >= 0 && txt.indexOf('01/07/2026') >= 0,
+        'texto=' + JSON.stringify(txt.slice(0, 120))]);
+      ex.push(['(B3) y NO bloquea: no es un dialogo nativo ni pide una decision — lleva un solo boton para cerrarlo',
+        !!av && av.querySelectorAll('button').length === 1 && av.getAttribute('role') !== 'dialog',
+        'botones=' + (av ? av.querySelectorAll('button').length : 'sin aviso')]);
+      /* ══ (C) CONTROL NEGATIVO POR EL CAMINO DEL MEDICO: un paciente nuevo no avisa ════ */
+      try { if (av) av.remove(); } catch (e) {}
+      await soloForm();
+      fijar('nombre', 'Paciente Ficticio Theta'); fijar('ci', '90000011'); fijar('fecha', '2026-11-15');
+      const gC = await guardar();
+      await esp(320);
+      ex.push(['(C1) CONTROL: un paciente sin fichas previas se guarda SIN aviso',
+        gC === true && !document.getElementById('guard-otrafecha'),
+        'ok=' + gC + ' aviso=' + !!document.getElementById('guard-otrafecha')]);
+    } finally {
+      try { document.querySelectorAll('[data-guard-dup]').forEach(n => n.remove()); } catch (e) {}
+      try { document.querySelectorAll('#guard-otrafecha').forEach(n => n.remove()); } catch (e) {}
+      try { await CeiboStore.setLocal(previos); } catch (e) {}
+      window._ettEditandoId = atAntes;
+      try { limpiarCampos(true); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1238', 'Lote 48 (punto 4): «Nuevo estudio» no pregunta si se acaba de guardar y nada se toco despues, vuelve a preguntar en cuanto se edita un solo campo, y si el guardado FALLA la marca de cambios se conserva', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const previos = getInformes();
+    const atAntes = window._ettEditandoId;
+    const setO = CeiboStore.setLocal;
+    try {
+      /* La guarda pide solo lo preexistente: ver la nota de TC-1235. */
+      if (typeof nuevoEstudio !== 'function' || typeof CeiboStore === 'undefined') {
+        return { extra: [['DENOMINADOR: «Nuevo estudio» y el store estan', false,
+          'nuevo=' + (typeof nuevoEstudio) + ' store=' + (typeof CeiboStore)]] };
+      }
+      const hayC = () => (typeof _guardHayCambios === 'function') ? _guardHayCambios() : 'NO EXISTE';
+      const fijar = (id, v) => { const e = document.getElementById(id); if (e) { e.value = v;
+        try { e.dispatchEvent(new Event('input', { bubbles: true })); } catch (x) {} } };
+      const limpio = async () => { await CeiboStore.setLocal([]); window._ettEditandoId = null;
+        limpiarCampos(true); await esp(260); };
+      const guardar = () => new Promise(res => {
+        let listo = false; const tms = [];
+        const fin = (ok) => { if (!listo) { listo = true; tms.forEach(clearTimeout); res(ok === true); } };
+        try { guardarInforme(fin); } catch (e) { res(false); return; }
+        tms.push(setTimeout(() => { const cf = document.getElementById('rev-confirm'); if (cf) cf.click();
+          tms.push(setTimeout(() => {
+            const nv = document.querySelector('[data-guard-dup]');
+            if (nv) { const b = nv.querySelector('[data-gd-nuevo]'); if (b) b.click(); }
+            tms.push(setTimeout(() => fin(false), 3000));
+          }, 240)); }, 240));
+      });
+      const cartelNE = () => { const m = document.getElementById('modal-nuevo-estudio');
+        return !!(m && m.style.display === 'flex'); };
+
+      /* ══ (A) TRAS GUARDAR, «NUEVO ESTUDIO» NO PREGUNTA ════════════════════════════════ */
+      await limpio();
+      fijar('nombre', 'Paciente Ficticio Iota'); fijar('ci', '90000012'); fijar('fecha', '2026-04-04');
+      fijar('siv', '10');
+      ex.push(['(A1) DENOMINADOR: con el formulario cargado y sin guardar, HAY cambios',
+        hayC() === true, 'hayCambios=' + hayC()]);
+      const gA = await guardar();
+      await esp(260);
+      ex.push(['(A2) DENOMINADOR: el guardado termino bien', gA === true && getInformes().length === 1,
+        'ok=' + gA + ' n=' + getInformes().length]);
+      const haySinG = (typeof _hayAlgoSinGuardar === 'function') ? _hayAlgoSinGuardar() : null;
+      ex.push(['(A3) el predicado viejo sigue diciendo que HAY algo —el formulario esta lleno— y por eso no alcanzaba: es lo que hacia salir el cartel despues de guardar',
+        haySinG === true, 'hayAlgoSinGuardar=' + haySinG]);
+      ex.push(['(A4) pero la marca de cambios quedo limpia', hayC() === false,
+        'hayCambios=' + hayC()]);
+      nuevoEstudio();
+      await esp(240);
+      ex.push(['(A5) y «Nuevo estudio» abre el estudio nuevo DIRECTO, sin cartel', !cartelNE(),
+        'cartel=' + cartelNE()]);
+      try { _neCerrar(); } catch (e) {}
+
+      /* ══ (B) EDITAR UN SOLO CAMPO DESPUES DE GUARDAR VUELVE A ACTIVAR EL AVISO ════════ */
+      await limpio();
+      fijar('nombre', 'Paciente Ficticio Kappa'); fijar('ci', '90000013'); fijar('fecha', '2026-04-05');
+      const gB = await guardar();
+      await esp(260);
+      ex.push(['(B1) DENOMINADOR: guardado y limpio', gB === true && hayC() === false,
+        'ok=' + gB + ' hayCambios=' + hayC()]);
+      const campo = document.getElementById('siv');
+      ex.push(['(B2) DENOMINADOR: el campo que se toca EXISTE — con un id inventado la respuesta es false sin que nada este roto',
+        !!campo, 'siv=' + !!campo]);
+      fijar('siv', '14');
+      await esp(160);
+      ex.push(['(B3) editar UN solo campo vuelve a prender la marca: por aca no se puede perder trabajo',
+        hayC() === true && campo && campo.value === '14',
+        'hayCambios=' + hayC() + ' valor=' + (campo ? campo.value : '-')]);
+      nuevoEstudio();
+      await esp(240);
+      ex.push(['(B4) y el cartel «Hay imagenes y datos sin guardar» vuelve a salir, con sus tres opciones',
+        cartelNE(), 'cartel=' + cartelNE()]);
+      try { _neCerrar(); } catch (e) {}
+
+      /* ══ (C) UN CAMPO QUE NO ES DEL ESTUDIO NO CUENTA ════════════════════════════════ */
+      await limpio();
+      fijar('nombre', 'Paciente Ficticio Lambda'); fijar('ci', '90000014'); fijar('fecha', '2026-04-06');
+      const gC = await guardar();
+      await esp(260);
+      const falso = document.createElement('input');
+      falso.id = 'cfg-prueba-l48';
+      document.body.appendChild(falso);
+      falso.value = 'x'; falso.dispatchEvent(new Event('input', { bubbles: true }));
+      await esp(140);
+      ex.push(['(C1) CONTROL NEGATIVO: tocar un campo de configuracion (prefijo cfg-) NO cuenta como cambio del estudio',
+        gC === true && hayC() === false, 'ok=' + gC + ' hayCambios=' + hayC()]);
+      try { falso.remove(); } catch (e) {}
+
+      /* ══ (D) SI EL GUARDADO FALLA, LA MARCA SE CONSERVA ══════════════════════════════ */
+      await limpio();
+      fijar('nombre', 'Paciente Ficticio Mu'); fijar('ci', '90000015'); fijar('fecha', '2026-04-07');
+      fijar('siv', '15');
+      const antesF = hayC();
+      CeiboStore.setLocal = () => Promise.resolve(false);
+      const gD = await guardar();
+      CeiboStore.setLocal = setO;
+      await esp(200);
+      ex.push(['(D1) DENOMINADOR: habia cambios y el guardado dijo que NO quedo persistido',
+        antesF === true && gD === false, 'antes=' + antesF + ' ok=' + gD]);
+      ex.push(['(D2) la marca de cambios se CONSERVA: un fallo de cuota no puede dejar a «Nuevo estudio» borrando el estudio sin preguntar',
+        hayC() === true, 'hayCambios=' + hayC()]);
+      ex.push(['(D3) y el estudio NO queda atado a una ficha que no existe',
+        window._ettEditandoId == null, 'atado=' + window._ettEditandoId]);
+
+      /* ══ (E) «NUEVO ESTUDIO» LIMPIA LA MARCA, ASI QUE NO CRUZA DE ESTUDIO A ESTUDIO ════
+         Sin esto la marca del estudio anterior sobrevive, y abrir uno guardado —que repone los
+         campos con .value, sin despachar eventos— dejaria a «Nuevo estudio» preguntando sobre un
+         estudio que el medico no toco. Lo encontro el barrido de mutaciones. */
+      await limpio();
+      fijar('nombre', 'Paciente Ficticio Xi'); fijar('ci', '90000017'); fijar('fecha', '2026-04-08');
+      fijar('siv', '9');
+      ex.push(['(E1) DENOMINADOR: hay cambios sin guardar', hayC() === true, 'hayCambios=' + hayC()]);
+      limpiarCampos(true); await esp(240);
+      ex.push(['(E2) «Nuevo estudio» se lleva la marca con el estudio: el siguiente arranca limpio',
+        hayC() === false, 'hayCambios=' + hayC()]);
+
+      /* ══ (F) LAS IMAGENES CUENTAN COMO CAMBIO, aunque no se toque un solo campo ════════
+         El medico importa del pendrive y todavia no escribio nada. El barrido mostro que ninguna
+         condicion lo medía: en los otros escenarios el formulario ya estaba cargado, asi que la
+         marca de los campos contestaba primero. */
+      await limpio();
+      fijar('nombre', 'Paciente Ficticio Omicron'); fijar('ci', '90000018'); fijar('fecha', '2026-04-09');
+      const gE = await guardar();
+      await esp(240);
+      ex.push(['(F1) DENOMINADOR: guardado y con la marca limpia', gE === true && hayC() === false,
+        'ok=' + gE + ' hayCambios=' + hayC()]);
+      const imgPrev = (typeof _imgEditado !== 'undefined') ? _imgEditado : null;
+      if (typeof imgMarcarEditado === 'function') { _imgEditado = true; }
+      ex.push(['(F2) tocar SOLO las imagenes cuenta como cambio: el aviso de «Nuevo estudio» tiene que salir igual',
+        hayC() === true, 'hayCambios=' + hayC() + ' imgEditado=' + _imgEditado]);
+      try { if (imgPrev !== null) _imgEditado = imgPrev; } catch (e) {}
+    } finally {
+      try { CeiboStore.setLocal = setO; } catch (e) {}
+      try { document.querySelectorAll('[data-guard-dup]').forEach(n => n.remove()); } catch (e) {}
+      try { document.querySelectorAll('#guard-otrafecha').forEach(n => n.remove()); } catch (e) {}
+      try { const f = document.getElementById('cfg-prueba-l48'); if (f) f.remove(); } catch (e) {}
+      try { _neCerrar(); } catch (e) {}
+      try { await CeiboStore.setLocal(previos); } catch (e) {}
+      window._ettEditandoId = atAntes;
+      try { limpiarCampos(true); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1239', 'Lote 48: la identidad del paciente normaliza mayusculas, tildes y espacios desde UN solo dueno —el que usan las claves de duplicado y los tres importadores—, y la regla del documento no se mueve: dos homonimos con documentos distintos siguen siendo dos pacientes', `
+  return (async () => {
+    const ex = [];
+    /* La guarda pide solo lo PREEXISTENTE -- las claves de duplicado, su indice y su buscador
+       estan desde antes del lote 48--, asi que contra la linea base este caso cae por las claves
+       y los indices que MIDE y no por salir temprano. Los duenos nuevos se consultan por typeof. */
+    if (typeof _dupKeys !== 'function' || typeof _dupIndice !== 'function'
+        || typeof _dupBuscar !== 'function') {
+      return { extra: [['DENOMINADOR: las claves de duplicado y su indice estan', false,
+        'keys=' + (typeof _dupKeys) + ' indice=' + (typeof _dupIndice) + ' buscar=' + (typeof _dupBuscar)]] };
+    }
+    const NN = (x) => (typeof _dupNombreNorm === 'function') ? _dupNombreNorm(x) : 'NO EXISTE';
+    const DN = (x) => (typeof _dupDocNorm === 'function') ? _dupDocNorm(x) : 'NO EXISTE';
+    const MPf = (a, b) => (typeof _dupMismoPaciente === 'function') ? _dupMismoPaciente(a, b) : 'NO EXISTE';
+    /* ══ (A) EL DUENO ═════════════════════════════════════════════════════════════════ */
+    const formas = ['Ana Perez', 'Ana Pérez', 'ANA PÉREZ', 'Ana  Perez', '  Ana Pérez  '];
+    const normas = formas.map(NN);
+    ex.push(['(A1) las cinco formas del mismo nombre normalizan a una sola',
+      new Set(normas).size === 1 && normas[0] === 'ana perez', 'normas=' + JSON.stringify(normas)]);
+    ex.push(['(A2) CONTROL NEGATIVO: dos nombres distintos NO normalizan igual',
+      NN('Ana Perez') !== NN('Ana Peres'),
+      'a=' + NN('Ana Perez') + ' b=' + NN('Ana Peres')]);
+    ex.push(['(A3) el documento sigue siendo la forma compacta sin puntos, guiones ni espacios',
+      DN('1.234.567-8') === '12345678' && DN(' 1 234 5678 ') === '12345678',
+      'a=' + DN('1.234.567-8') + ' b=' + DN(' 1 234 5678 ')]);
+
+    /* ══ (B) Y LAS CLAVES SALEN DE AHI, no de una segunda copia ══════════════════════ */
+    const k = (n, c) => _dupKeys({ nombre: n, ci: c, fecha_estudio: '2026-01-01' }).join('|');
+    ex.push(['(B1) la clave de nombre es la misma con tilde, sin tilde y con dos espacios — antes del lote 48 eran TRES claves distintas',
+      k('Ana Pérez', '') === k('Ana Perez', '') && k('Ana Perez', '') === k('Ana  Perez', ''),
+      'tilde=' + k('Ana Pérez', '') + ' sin=' + k('Ana Perez', '') + ' dos=' + k('Ana  Perez', '')]);
+    ex.push(['(B3) y la clave de DOCUMENTO sale del mismo dueno: con puntos y guion da la misma que sin ellos',
+      _dupKeys({ nombre:'X', ci:'1.234.567-8', fecha_estudio:'2026-01-01' })[0]
+        === _dupKeys({ nombre:'Y', ci:'12345678', fecha_estudio:'2026-01-01' })[0]
+      && _dupKeys({ nombre:'X', ci:'1.234.567-8', fecha_estudio:'2026-01-01' })[0] === 'D:12345678|2026-01-01',
+      'conPuntos=' + _dupKeys({ nombre:'X', ci:'1.234.567-8', fecha_estudio:'2026-01-01' })[0] +
+      ' sin=' + _dupKeys({ nombre:'Y', ci:'12345678', fecha_estudio:'2026-01-01' })[0]]);
+    ex.push(['(B2) CONTROL: la clave lleva la FECHA adentro, asi que el mismo paciente en otra fecha no la comparte',
+      _dupKeys({ nombre:'Ana Perez', ci:'', fecha_estudio:'2026-02-02' }).join('|') !== k('Ana Perez', ''),
+      'otra=' + _dupKeys({ nombre:'Ana Perez', ci:'', fecha_estudio:'2026-02-02' }).join('|')]);
+
+    /* ══ (C) LOS IMPORTADORES: SOLO AGREGA COINCIDENCIAS, NUNCA QUITA ════════════════ */
+    const base = [{ id:1, nombre:'Ana Pérez',  ci:'',    fecha_estudio:'2026-01-01' },
+                  { id:2, nombre:'Juan Gomez', ci:'111', fecha_estudio:'2026-02-02' },
+                  { id:3, nombre:'Luis  Diaz', ci:'',    fecha_estudio:'2026-04-04' }];
+    const m = _dupIndice(base);
+    const B = (n, c, f) => _dupBuscar(m, { nombre:n, ci:c, fecha_estudio:f });
+    ex.push(['(C1) un nombre que difiere SOLO en la tilde o en los espacios resuelve al estudio que ya esta',
+      B('Ana Perez', '', '2026-01-01') === 0 && B('Luis Díaz', '', '2026-04-04') === 2
+      && B('Ana  Pérez', '', '2026-01-01') === 0 && B('Luis Diaz', '', '2026-04-04') === 2,
+      'sinTilde=' + B('Ana Perez', '', '2026-01-01') + ' conTilde=' + B('Luis Díaz', '', '2026-04-04') +
+      ' dosEsp=' + B('Ana  Pérez', '', '2026-01-01') + ' unEsp=' + B('Luis Diaz', '', '2026-04-04')]);
+    ex.push(['(C2) LA REGLA DEL DOCUMENTO NO SE MOVIO: dos homonimos con documentos distintos siguen siendo dos pacientes, y uno no reescribe al otro',
+      B('Juan Gómez', '222', '2026-02-02') === -1, 'homonimo=' + B('Juan Gómez', '222', '2026-02-02')]);
+    ex.push(['(C3) y con el MISMO documento resuelve aunque el nombre no se parezca',
+      B('J G', '111', '2026-02-02') === 1, 'mismoDoc=' + B('J G', '111', '2026-02-02')]);
+    ex.push(['(C4) CONTROL NEGATIVO: otra fecha y otro paciente siguen sin resolver a nada',
+      B('Ana Pérez', '', '2026-03-03') === -1 && B('Pedro Ruiz', '', '2026-01-01') === -1,
+      'otraFecha=' + B('Ana Pérez', '', '2026-03-03') + ' otroPac=' + B('Pedro Ruiz', '', '2026-01-01')]);
+
+    /* ══ (D) «ES EL MISMO PACIENTE» REUSA LA MISMA REGLA ════════════════════════════ */
+    const MP = (a, b) => MPf(a, b);
+    ex.push(['(D1) el predicado sin fecha usa la misma regla: manda el documento, el nombre es respaldo',
+      MP({ nombre:'X', ci:'111' }, { nombre:'Y', ci:'1.1.1' }) === true
+      && MP({ nombre:'Juan Gomez', ci:'111' }, { nombre:'Juan Gómez', ci:'222' }) === false
+      && MP({ nombre:'Ana Pérez', ci:'' }, { nombre:'ana perez', ci:'' }) === true,
+      'doc=' + MP({ nombre:'X', ci:'111' }, { nombre:'Y', ci:'1.1.1' }) +
+      ' homonimo=' + MP({ nombre:'Juan Gomez', ci:'111' }, { nombre:'Juan Gómez', ci:'222' }) +
+      ' nombre=' + MP({ nombre:'Ana Pérez', ci:'' }, { nombre:'ana perez', ci:'' })]);
+    ex.push(['(D2) CONTROL NEGATIVO: sin nombre ni documento utilizables no hay identidad, y la raya que guarda el informe no es un dato',
+      MP({ nombre:'—', ci:'—' }, { nombre:'—', ci:'—' }) === false
+      && MP({ nombre:'', ci:'' }, { nombre:'', ci:'' }) === false,
+      'rayas=' + MP({ nombre:'—', ci:'—' }, { nombre:'—', ci:'—' }) +
+      ' vacios=' + MP({ nombre:'', ci:'' }, { nombre:'', ci:'' })]);
     return { extra: ex };
   })();
 `);
