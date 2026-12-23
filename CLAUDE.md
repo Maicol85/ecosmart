@@ -2953,10 +2953,17 @@ sale publicado.
 `v20261222-2242`, md5 `79efa5d4`, **210.221** líneas, verificado con `git show 7b1a098:index.html`—.
 **Es lo último que está publicado, y a la vez `origin/main`**: medido al cerrar con `git fetch`,
 `git rev-parse origin/main` da **`7b1a098`** y `git rev-list --count origin/main..main` da los
-commits de **este** lote. **Sin push: lo corre Maicol.**
-⚠️ **Y LA PARTE A YA ESTÁ COMMITEADA Y SIN PUSHEAR** (`38356d7`), así que el rango de abajo se lleva
-**las dos partes**. Si hay que volver atrás sólo la **B**, es un `git revert` de su commit de código
-y no de este rango.
+commits de **este** lote.
+⚠️ **PERO EL LOTE 49 YA QUEDÓ PUSHEADO, así que este párrafo se escribió primero diciendo «Sin push:
+lo corre Maicol» y quedó FALSO EL MISMO DÍA.** Maicol lo pusheó mientras se anotaba la decisión de
+`L49-a`, y está medido commit por commit con `git merge-base --is-ancestor`: **`38356d7`** (PARTE A) y
+**`709fc00`** (PARTE B) son los dos ancestros de `origin/main`, y `git show origin/main:index.html`
+trae el pie en **`v20261223-0323`** con md5 **`365b42d2`**. O sea que **lo que la página sirve hoy ES
+el lote 49**. El único commit sin pushear es el que anota la decisión de `L49-a`, que **no toca
+`index.html`**.
+⚠️ **Y LAS DOS PARTES ESTÁN COMMITEADAS POR SEPARADO** —la A en `38356d7` y la B en `709fc00`—, así
+que el rango de abajo se lleva **las dos**. Si hay que volver atrás sólo la **B**, es un
+`git revert` de su commit y no de este rango.
 ⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, QUE SÓLO SE MUEVE AL HACER `fetch` O `push`**:
 si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
 revertir nada. Para volver atrás SIN reescribir historia:
