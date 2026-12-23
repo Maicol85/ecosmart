@@ -75765,6 +75765,13 @@ function limpiarCampos(silencioso) {
      tanda. guardarInforme sólo lo limpia al confirmar una de las dos opciones del modal, así
      que ninguna otra ruta lo apagaba. */
   window._ettEditandoId = null;
+  /* LOTE 48 · y con el atado se va la marca de cambios: el estudio nuevo arranca limpio, igual
+     que `_imgEditado` en `imgRestaurar`. Sin esta linea, «Nuevo estudio» dejaba la marca puesta
+     del estudio anterior y el PROXIMO «Nuevo estudio» preguntaba sobre un formulario que el
+     medico no habia tocado — que es la mitad del defecto que el punto 4 viene a cerrar, por la
+     otra puerta. Va junto al atado porque las dos cosas describen «a que estudio pertenece lo
+     que hay en pantalla». */
+  if (typeof _guardLimpioTrasGuardar === 'function') { try { _guardLimpioTrasGuardar(); } catch (e) {} }
   /* El id hermano, por el mismo motivo. Hoy es latente: `eeStudyUrl`, `eeQrDataURL`,
      `eeQrEnabled` y `cfgToggleQr` no tienen un solo call site y **tampoco existe la casilla
      `#cfg-qr`** — la función del QR está entera y desconectada de punta a punta. (Un
@@ -76511,6 +76518,22 @@ function nuevoEstudio() {
      `_hayAlgoSinGuardar` mira las TRES cosas que se pierden: formulario, imágenes de los slots
      y cineloops encolados. Falla CERRADO. */
   if (!_hayAlgoSinGuardar()) { neContinuarSinGuardar(); return; }
+  /* ══ LOTE 48 · PUNTO 4 · Y TAMPOCO SI NO HAY CAMBIOS DESDE EL ULTIMO GUARDADO ════════════
+     El medico reporto que esto preguntaba aunque se acabara de guardar, y es exacto: la linea de
+     arriba responde «¿hay algo en el formulario y en las imágenes?», y un estudio recien
+     guardado tiene las dos cosas llenas — medido en Chrome, el cartel salia con `display:flex`.
+     Lo que se pierde al limpiar no es «lo que hay», es «lo que todavia no se escribio».
+
+     ⚠️ ES UNA CONDICION MAS Y NO UN REEMPLAZO: la de arriba se queda, y las dos tienen que
+     decir que si para que se pregunte. Sobre un formulario virgen no hay nada que perder aunque
+     la marca este sucia —tocar y borrar un campo la deja puesta—, y sobre un estudio guardado e
+     intacto tampoco. `_guardHayCambios` falla CERRADO: ante un error contesta que si hay.
+
+     ⚠️ Y NO SE PUEDE PERDER TRABAJO POR ACA, que es lo unico que importa de este cambio: editar
+     un solo campo despues de guardar vuelve a prender la marca —lo hace el listener de
+     `input`/`change`— y el cartel vuelve a salir. Tocar una imagen, encolar un cineloop o dejar
+     algo de CeiboLink por confirmar, tambien: las tres entran por `_guardHayCambios`. */
+  if (!_guardHayCambios()) { neContinuarSinGuardar(); return; }
   _neAbrir('nuevo');
 }
 // Alias retrocompatible: cualquier llamada a limpiar() ahora abre el modal de confirmación
@@ -81485,6 +81508,80 @@ function _hayAlgoSinGuardar() {
 }
 window._hayAlgoSinGuardar = _hayAlgoSinGuardar;
 
+/* ══ LOTE 48 · LA MARCA DE «HAY CAMBIOS DESDE EL ULTIMO GUARDADO» ═══════════════════════════
+   El medico reporto que «Nuevo estudio» avisa «Hay imágenes y datos sin guardar» aunque se
+   acabe de guardar. MEDIDO en Chrome antes de tocar nada: guardar y apretar «Nuevo estudio»
+   abre el cartel —`display:flex`— con `_hayAlgoSinGuardar()` en `true`. Y es correcto que lo
+   diga: ese predicado responde «¿hay algo en el formulario y en las imágenes?», no «¿hay algo
+   SIN GUARDAR?». Un estudio recien guardado tiene las dos cosas llenas.
+
+   ⚠️ POR ESO `_hayAlgoSinGuardar` NO SE TOCA, y es deliberado: lo miran ademas `beforeunload`
+   —cerrar la pestana, donde la app NO puede ofrecer «Guardar» porque el dialogo lo pone el
+   navegador— y «Cerrar sesion», que no estan en este pedido. Hacerlo depender de esta marca
+   cambiaria los tres caminos de una vez. Del lado de cerrar la pestana, preguntar de mas cuesta
+   un clic y preguntar de menos cuesta el estudio, que es la regla que ese predicado ya tiene
+   escrita. Lo que el punto 4 pide es una condicion MAS en «Nuevo estudio», y ahi va.
+
+   ⚠️ Y SE CUELGA DEL HOOK QUE YA EXISTE, no de un par de listeners nuevos: `_autosaveInit` ya
+   escucha `input` y `change` en captura sobre todo el documento para el autoguardado. Dos pares
+   de listeners sobre el mismo evento son dos listas paralelas que se afinan por separado.
+
+   ⚠️ SOLO CUENTAN LOS CAMPOS DEL ESTUDIO. El listener alcanza TODO el documento —la contrasena
+   del login, los filtros de Guardados, los campos de Config—, y sin el filtro abrir Config y
+   mover un ajuste dejaria «Nuevo estudio» preguntando sobre un estudio que nadie toco.
+   `_CAMPOS_FUERA_DEL_ESTUDIO` es la regex que esa pregunta ya tiene resuelta; se consulta, no se
+   copia. Un control sin `id` no cuenta: no es un campo del estudio.
+
+   Arranca en FALSO: al cargar la pagina no hay cambios del medico. El borrador del autoguardado
+   que `_autosaveRestore` repone tampoco la prende —repone con `.value` sin despachar eventos—, y
+   es lo correcto: ese borrador es de una sesion anterior y «Nuevo estudio» tiene su propio aviso
+   para el, el que dice «Se restauró un borrador sin guardar». */
+var _guardSucio = false;
+function _guardMarcarSucio() { _guardSucio = true; }
+window._guardMarcarSucio = _guardMarcarSucio;
+/* El que mira el listener: decide si el evento cuenta como cambio del estudio. Aparte de
+   `_guardMarcarSucio` para que un caso pueda probar el FILTRO sin fabricar eventos. */
+function _guardEventoCuenta(ev) {
+  try {
+    var el = ev && ev.target;
+    if (!el || !el.id) return false;
+    if (_CAMPOS_FUERA_DEL_ESTUDIO.test(el.id)) return false;
+    return true;
+  } catch (e) { return false; }
+}
+window._guardEventoCuenta = _guardEventoCuenta;
+function _guardSucioDesdeEvento(ev) { if (_guardEventoCuenta(ev)) _guardMarcarSucio(); }
+/* ¿Hay cambios que un guardado todavia no recogio? Las imagenes entran por `_imgEditado`, que es
+   el dueno de «el medico toco las imagenes» y tiene once call sites; los cineloops encolados y lo
+   que CeiboLink dejo por confirmar, por sus propias listas — las tres cosas se pierden en «Nuevo
+   estudio» y ninguna la ve un evento de formulario.
+   ⚠️ FALLA CERRADO, igual que `_hayAlgoSinGuardar` y por el mismo motivo: ante un error contesta
+   que SI hay cambios, o sea que se pregunta. Preguntar de mas cuesta un clic. */
+function _guardHayCambios() {
+  try {
+    if (_guardSucio) return true;
+    if (typeof _imgEditado !== 'undefined' && _imgEditado) return true;
+    if (typeof _cinePendientes !== 'undefined' && _cinePendientes.length) return true;
+    if (typeof _clnkPorConfirmar !== 'undefined' && _clnkPorConfirmar.length) return true;
+    return false;
+  } catch (e) { return true; }
+}
+window._guardHayCambios = _guardHayCambios;
+/* Se limpia al guardar CON EXITO y no antes: lo llaman los tres caminos de guardado desde dentro
+   de su callback, con `_ok` en verdadero. Si el guardado falla la marca se conserva, que es lo
+   que el punto 4 pide con esas palabras — y es lo unico que evita que un fallo de cuota deje al
+   medico con «Nuevo estudio» borrandole el estudio sin preguntar.
+   ⚠️ `_imgEditado` SE APAGA ACA TAMBIEN. Sin eso la marca de imagenes sobrevive al guardado y
+   «Nuevo estudio» seguiria preguntando: `imgPersistir` corre en el mismo callback y es el que
+   deja las imagenes escritas, asi que despues de el no hay nada de imagenes sin guardar. Es la
+   misma linea que `imgRestaurar` ya hace al abrir un estudio («arranca limpio para este
+   estudio»). */
+function _guardLimpioTrasGuardar() {
+  _guardSucio = false;
+  try { if (typeof _imgEditado !== 'undefined') _imgEditado = false; } catch (e) {}
+}
+window._guardLimpioTrasGuardar = _guardLimpioTrasGuardar;
+
 /* ── CERRAR LA PESTAÑA: la tercera puerta ────────────────────────────────────────────────
    «Nuevo estudio» y «Cerrar sesión» ya preguntaban; cerrar la pestaña o la ventana no avisaba
    NADA. Es la salida que el médico usa sin pensarla —⌘W— y la única de las tres donde la app
@@ -81652,6 +81749,11 @@ function _autosaveInit(){
   }
   document.addEventListener('input', _autoSaveDebounced, true);
   document.addEventListener('change', _autoSaveDebounced, true);
+  /* LOTE 48 · la marca de cambios se cuelga del MISMO hook del autoguardado — ver la nota de
+     `_guardMarcarSucio`. Dos listeners propios sobre el mismo evento serian dos listas
+     paralelas, y la segunda es la que se queda vieja. */
+  document.addEventListener('input', _guardSucioDesdeEvento, true);
+  document.addEventListener('change', _guardSucioDesdeEvento, true);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _autosaveInit);
 else _autosaveInit();
@@ -130155,36 +130257,78 @@ function guardarInforme(onDone) {
     fecha_guardado: new Date().toISOString(),
     campos
   };
-  if (window._ettEditandoId) {
-    const idEditando = window._ettEditandoId;
+  /* ══ LOTE 48 · UNA SOLA PREGUNTA, Y SIEMPRE QUE YA EXISTA ═══════════════════════════════
+     ANTES: la pregunta salia SOLO con `_ettEditandoId` puesto, o sea solo si el estudio se habia
+     abierto desde Guardados. Guardar tres veces seguidas un estudio nuevo dejaba TRES fichas del
+     mismo paciente con la misma fecha —medido en Chrome: 1, 2, 3— y, peor, contestar el cartel
+     ponia `_ettEditandoId` en `null` en sus DOS botones, asi que despues de sobreescribir la app
+     se olvidaba de la ficha y los dos guardados siguientes volvian a duplicar —medido: 1, 2, 3
+     otra vez, con el atado en `null` justo despues de contestar—.
+
+     AHORA el cartel es UNO SOLO y lo decide `_guardFichaIdx`, que mira las dos cosas: la ficha a
+     la que el estudio esta atado y, si no hay, el mismo paciente con la misma fecha ya guardado.
+     Mismo estilo y mismas reglas que el de antes — es el de antes, con una condicion mas ancha
+     para abrirlo y un tercer motivo por el que puede abrirse.
+
+     ⚠️ PREGUNTA AUNQUE NO HAYA CAMBIOS DESDE EL ULTIMO GUARDADO, por decision expresa del
+     medico. Es lo contrario de lo que decide el punto 4 para «Nuevo estudio», y es a proposito:
+     alla la pregunta protege de PERDER trabajo —sin trabajo nuevo no hay nada que perder y
+     preguntar entrena a cerrar sin leer—, y aca protege de DUPLICAR una ficha, que pasa
+     exactamente igual con el formulario intacto. Las dos reglas miran cosas distintas.
+
+     ⚠️ SIN PACIENTE NO APLICA, con el MISMO predicado que ya decide «hay paciente» en esta
+     funcion: `nombre || ci`. Si no hay ninguno de los dos, el guardado ya se rechazo arriba, asi
+     que llegar aca con `hayPaciente` en falso es imposible por construccion; la condicion queda
+     escrita igual porque es la regla, y una guarda que depende de que otra rama de la misma
+     funcion no cambie es la que se rompe sola. */
+  const _hayPaciente = !!(nombre || ci);
+  const _fIdx = _hayPaciente ? _guardFichaIdx(informes, nuevoInforme) : -1;
+  if (_fIdx >= 0) {
+    const idEditando = informes[_fIdx].id;
+    /* El motivo con el que se abrio: lo unico que cambia es el renglon que lo explica. */
+    const _porAtado = (window._ettEditandoId != null && informes[_fIdx].id === window._ettEditandoId);
     const ov2 = document.createElement('div');
+    /* ⚠️ MARCA PROPIA Y NO «el primer [role=dialog] visible»: con un cartel que otro camino dejo
+       abierto, buscar por rol encuentra el ajeno. Es lo que la tanda EQ pago con `data-borr-conf`
+       y lo que esta escrito en las trampas de CLAUDE.md. Los tres botones llevan la suya. */
+    ov2.setAttribute('data-guard-dup', _porAtado ? 'atado' : 'fecha');
     ov2.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;';
-    ov2.innerHTML='<div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;max-width:380px;width:100%;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,0.5);">'+
-      '<div style="font-size:15px;font-weight:700;color:var(--accent2);margin-bottom:12px;">💾 Guardar informe</div>'+
-      '<p style="font-size:12px;color:var(--text2);margin:0 0 16px;">¿Qué querés hacer con este informe?</p>'+
+    /* Todo lo del paciente entra por `escHtml`: el nombre lo tipea una persona. */
+    const _nomV = escHtml(informes[_fIdx].nombre || '—');
+    const _fecV = escHtml(informes[_fIdx].fecha_estudio || '—');
+    ov2.innerHTML='<div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;max-width:400px;width:100%;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,0.5);">'+
+      '<div style="font-size:15px;font-weight:700;color:var(--accent2);margin-bottom:12px;">💾 Este estudio ya está guardado</div>'+
+      '<p style="font-size:12px;color:var(--text2);margin:0 0 8px;">Ya hay una ficha de <b>'+_nomV+'</b> con fecha <b>'+_fecV+'</b>.</p>'+
+      '<p style="font-size:12px;color:var(--text2);margin:0 0 16px;">¿Qué querés hacer?</p>'+
       '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">'+
-        '<button id="save-overwrite" class="btn btn-primary">🔄 Sobreescribir informe original</button>'+
-        '<button id="save-new" class="btn btn-green">➕ Guardar como nuevo</button>'+
-        '<button id="save-cancel" class="btn btn-ghost">Cancelar</button>'+
+        '<button id="save-overwrite" data-gd-sobre class="btn btn-primary">🔄 Reescribir el que ya está</button>'+
+        '<button id="save-new" data-gd-nuevo class="btn btn-green">➕ Guardar como segundo estudio</button>'+
+        '<button id="save-cancel" data-gd-cancel class="btn btn-ghost">Cancelar</button>'+
       '</div>'+
     '</div>';
     document.body.appendChild(ov2);
-    ov2.querySelector('#save-cancel').onclick=()=>ov2.remove();
+    /* ⚠️ «Cancelar» NO CAMBIA NADA, y eso incluye el atado: el estudio sigue perteneciendo a la
+       misma ficha que antes de preguntar. Tampoco limpia la marca de cambios —no se guardo—. */
+    ov2.querySelector('#save-cancel').onclick=()=>{ ov2.remove(); if (onDone) onDone(false); };
     ov2.querySelector('#save-new').onclick=()=>{
       ov2.remove();
-      window._ettEditandoId = null;
       informes.unshift(nuevoInforme);
       eeCurrentInformeId = nuevoInforme.estudioId;
       _guardarConSemaforo(informes, _okN => {
-        if (_okN) { imgPersistir(nuevoInforme.uuid); _esqAlGuardar(); toast('💾 Informe guardado como nuevo'); _autosaveDescartar(); }   // el error lo avisa CeiboStore
+        /* ⚠️ EL ATADO PASA A LA FICHA NUEVA, que es lo que el punto 2 pide con esas palabras.
+           Antes se ponia en `null`: el estudio quedaba sin dueno y el guardado siguiente
+           duplicaba otra vez. Se escribe DENTRO del callback y solo con exito, igual que la
+           marca de cambios: si el guardado fallo, la ficha nueva no existe y atar el estudio a
+           ella dejaria el proximo «Reescribir» apuntando a un id que no esta en la base. */
+        if (_okN) { window._ettEditandoId = nuevoInforme.id; _guardLimpioTrasGuardar();
+                    imgPersistir(nuevoInforme.uuid); _esqAlGuardar(); toast('💾 Informe guardado como nuevo'); _autosaveDescartar(); }
         if (onDone) onDone(_okN);
       });
     };
     ov2.querySelector('#save-overwrite').onclick=()=>{
       ov2.remove();
-      window._ettEditandoId = null;
       const idx = informes.findIndex(i => i.id === idEditando);
-      /* El uuid del registro original se conserva, igual que estudioId: «Sobreescribir» es la
+      /* El uuid del registro original se conserva, igual que estudioId: «Reescribir» es la
          MISMA ficha con datos corregidos, no una nueva. Si acá entrara el uuid recién generado
          de `nuevoInforme`, editar un estudio le cambiaría la clave estable y desconectaría sus
          imágenes — exactamente el fallo que este campo viene a evitar, y por la vía más
@@ -130195,20 +130339,158 @@ function guardarInforme(onDone) {
         uuid: _uuidValido(informes[idx].uuid) ? informes[idx].uuid : nuevoInforme.uuid };
       else informes.unshift(nuevoInforme);
       eeCurrentInformeId = (idx >= 0) ? informes[idx].estudioId : nuevoInforme.estudioId;
+      const _reg = (idx >= 0) ? informes[idx] : nuevoInforme;
       _guardarConSemaforo(informes, _okO => {
-        if (_okO) { imgPersistir((idx >= 0 ? informes[idx] : nuevoInforme).uuid); _esqAlGuardar(); toast('🔄 Informe sobreescrito correctamente'); _autosaveDescartar(); }
+        if (_okO) { window._ettEditandoId = _reg.id; _guardLimpioTrasGuardar();
+                    imgPersistir(_reg.uuid); _esqAlGuardar(); toast('🔄 Informe sobreescrito correctamente'); _autosaveDescartar(); }
         if (onDone) onDone(_okO);
       });
     };
   } else {
     informes.unshift(nuevoInforme);
     eeCurrentInformeId = nuevoInforme.estudioId;
+    /* ══ PUNTO 3 · EL AVISO DE QUE EL PACIENTE YA TIENE ESTUDIOS EN OTRA FECHA ═══════════
+       Se calcula ANTES de guardar: despues, `nuevoInforme` ya esta en la lista y se contaria a
+       si mismo. No bloquea ni pregunta — es el primer guardado de este estudio y no hay nada
+       que decidir: la ficha que ya existe es de OTRA fecha y tiene que seguir existiendo. */
+    const _otras = _hayPaciente ? _guardOtrasFechas(informes, nuevoInforme) : null;
     return _guardarConSemaforo(informes, _ok => {
-      if (_ok) { imgPersistir(nuevoInforme.uuid); _esqAlGuardar(); toast('💾 Informe guardado correctamente'); _autosaveDescartar(); }
+      if (_ok) { window._ettEditandoId = nuevoInforme.id; _guardLimpioTrasGuardar();
+                 imgPersistir(nuevoInforme.uuid); _esqAlGuardar(); toast('💾 Informe guardado correctamente'); _autosaveDescartar();
+                 /* El aviso va DESPUES del toast de exito y no en su lugar: lo primero que el
+                    medico tiene que leer es que su estudio quedo guardado. `toast` reescribe un
+                    unico elemento —lo documenta la trampa del PPT—, asi que dos seguidos dejan
+                    ver solo el ultimo: este sale aparte, en su propio cartelito que no bloquea. */
+                 if (_otras && _otras.n > 0) _guardAvisoOtraFecha(_otras.n, _otras.ultima); }
       if (onDone) onDone(_ok);
     });
   }
 }
+
+/* ══ LOTE 48 · A QUE FICHA LE CORRESPONDE ESTE ESTUDIO ══════════════════════════════════════
+   Devuelve el INDICE en `informes` de la ficha que «Reescribir» pisaria, o -1 si no hay ninguna.
+   Dos motivos, en este orden:
+     1. EL ATADO. `window._ettEditandoId` es el mecanismo que la app YA tiene para «el estudio
+        abierto corresponde a esta ficha» —lo escriben `editarInforme` y `cargarEstudioPorId`
+        desde siempre— y el punto 1 del pedido dice expresamente que se reuse y no se invente un
+        segundo. Lo unico que el lote 48 agrega es que los TRES caminos de guardado tambien lo
+        escriban, que es lo que faltaba.
+        ⚠️ SE VERIFICA QUE EL ID SIGA EN LA BASE. Un atado que apunta a una ficha borrada desde
+        Guardados haria salir el cartel para ofrecer reescribir algo que no existe; y
+        «Reescribir» se caeria a `unshift`, o sea duplicaria en silencio justo por el camino que
+        el medico eligio para NO duplicar.
+     2. EL MISMO PACIENTE CON LA MISMA FECHA, que es lo que cubre el estudio nuevo guardado dos
+        veces. Lo resuelve `_dupBuscarClave`, el dueno que los tres importadores ya usan: lleva
+        la fecha adentro, manda el documento y el nombre solo vale cuando a una de las dos fichas
+        le falta. Reescribir esa regla aca seria la cuarta copia.
+   ⚠️ EL ORDEN NO ES CAPRICHOSO: con el estudio atado a una ficha manda esa, aunque haya otra del
+   mismo paciente y fecha. El medico abrio ESA y es la que espera corregir; resolver por clave
+   podria devolver la otra —la base deja tener dos del mismo paciente y fecha, que es justamente
+   lo que «Guardar como segundo estudio» produce— y reescribiria la que no estaba mirando. */
+function _guardFichaIdx(informes, inf) {
+  try {
+    const i = _guardAtadoIdx(informes, inf);
+    if (i >= 0) return i;
+    const m = _dupIndice(informes);
+    const r = _dupBuscar(m, inf);
+    return (typeof r === 'number' && r >= 0) ? r : -1;
+  } catch (e) { console.warn('[guardFichaIdx]', e); return -1; }
+}
+window._guardFichaIdx = _guardFichaIdx;
+
+/* ══ LOTE 48 · EL ATADO SE SUELTA SOLO SI DEJO DE CORRESPONDER ══════════════════════════════
+   Indice de la ficha atada, o -1. Dos cosas lo invalidan, y las dos SUELTAN `_ettEditandoId`:
+
+   · QUE LA FICHA YA NO ESTE. Se borra desde Guardados mientras su estudio sigue en pantalla.
+     Sin esto el cartel se abriria para ofrecer reescribir algo que no existe, y «Reescribir» se
+     caeria a `unshift` — o sea duplicaria en silencio justo por el camino que el medico eligio
+     para NO duplicar.
+
+   · QUE YA NO SEA EL MISMO PACIENTE. Es lo que el pedido llama «se desata al cargar otro
+     paciente», y es la guarda mas importante de este lote: sin ella, abrir el estudio de A,
+     escribir encima los datos de B y apretar «Reescribir» REEMPLAZA la ficha de A con los datos
+     de B conservando su id y su uuid — A desaparece de la base y sus imagenes, que cuelgan del
+     uuid, pasan a pertenecer al registro de B. No es hipotetico: es textualmente el fallo que
+     `limpiarCampos` documenta haber reproducido, y que «destruyo un paciente de prueba».
+     Hasta hoy la unica defensa era que `guardarInforme` apagaba el atado en los dos botones del
+     cartel; este lote deja de apagarlo —el punto 1 pide lo contrario— asi que la defensa tiene
+     que vivir aca, en el consumidor, y no en un listener: cubre cualquier camino que cambie el
+     paciente, no solo los que despachan un evento.
+     ⚠️ Y SE PREGUNTA CON `_dupMismoPaciente`, LA MISMA REGLA DE IDENTIDAD DE TODO EL ARCHIVO, no
+     con una comparacion de cadenas: corregirle una tilde o un espacio al nombre NO es cargar
+     otro paciente, y con `!==` pelado cada correccion de ortografia soltaria el atado y el
+     guardado siguiente duplicaria la ficha.
+
+   ⚠️ SE SUELTA, NO SE IGNORA. Dejar el id puesto y devolver -1 deja un atado invalido vivo para
+   el proximo lector —`generarInformeConEvolucion` lo mira para excluir un estudio de su propia
+   evolucion longitudinal— y el proximo guardado volveria a evaluarlo. */
+function _guardAtadoIdx(informes, inf) {
+  const at = window._ettEditandoId;
+  if (at == null) return -1;
+  const i = (informes || []).findIndex(x => x && x.id === at);
+  if (i < 0) { window._ettEditandoId = null; return -1; }
+  if (inf && !_dupMismoPaciente(informes[i], inf)) { window._ettEditandoId = null; return -1; }
+  return i;
+}
+window._guardAtadoIdx = _guardAtadoIdx;
+
+/* Cuantos estudios de ESTE paciente hay ya guardados en OTRAS fechas, y cual es la mas reciente.
+   `inf` todavia NO esta en `informes` cuando se llama — ver la nota del llamador.
+   La fecha que se publica es la del ESTUDIO y no la de guardado: es la que el medico reconoce,
+   y es la que la ficha muestra en Guardados. Se cae a `fecha_guardado` solo si falta. */
+function _guardOtrasFechas(informes, inf) {
+  try {
+    const f = String(inf.fecha_estudio || '').trim();
+    const prev = (informes || []).filter(x => x && x.id !== inf.id
+                                           && String(x.fecha_estudio || '').trim() !== f
+                                           && _dupMismoPaciente(x, inf));
+    if (!prev.length) return null;
+    const fechas = prev.map(x => String(x.fecha_estudio || x.fecha_guardado || '').slice(0, 10))
+                       .filter(Boolean).sort();
+    return { n: prev.length, ultima: fechas.length ? fechas[fechas.length - 1] : '' };
+  } catch (e) { console.warn('[guardOtrasFechas]', e); return null; }
+}
+window._guardOtrasFechas = _guardOtrasFechas;
+
+/* El cartelito del aviso. NO es un `alert` nativo y no bloquea: la trampa de CLAUDE.md dice que
+   ningun camino que un caso recorra abre un dialogo nativo, y este corre justo despues de un
+   guardado con exito, que es el camino que mas casos recorren de toda la bateria. Se destruye al
+   cerrarlo —asi no deja un id que los barridos de «Nuevo estudio» puedan alcanzar— y se va solo
+   a los diez segundos: es informativo, no una decision.
+   Todo entra por `textContent`: ni un dato en `innerHTML`. */
+function _guardAvisoOtraFecha(n, ultima) {
+  try {
+    var prev = document.getElementById('guard-otrafecha');
+    if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+    var d = document.createElement('div');
+    d.id = 'guard-otrafecha';
+    d.setAttribute('data-guard-otrafecha', String(n));
+    d.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:99998;max-width:340px;'
+      + 'background:var(--bg2);border:1px solid var(--border);border-left:4px solid var(--accent2);'
+      + 'border-radius:10px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,0.45);'
+      + 'font-size:12px;color:var(--text2);line-height:1.5;';
+    var p = document.createElement('div');
+    /* dd/mm/aaaa, que es como el medico lee una fecha. Sin fecha utilizable no se inventa una:
+       se dice el numero, que es el dato que importa. */
+    var fTxt = '';
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ultima || ''));
+    if (m) fTxt = m[3] + '/' + m[2] + '/' + m[1];
+    p.textContent = 'Este paciente ya tiene ' + n + ' estudio' + (n === 1 ? '' : 's')
+      + ' guardado' + (n === 1 ? '' : 's')
+      + (fTxt ? '; el último es del ' + fTxt : '') + '.';
+    d.appendChild(p);
+    var b = document.createElement('button');
+    b.className = 'btn btn-ghost';
+    b.style.cssText = 'margin-top:10px;width:100%;justify-content:center;';
+    b.textContent = 'Entendido';
+    b.onclick = function () { try { d.parentNode.removeChild(d); } catch (e) {} };
+    d.appendChild(b);
+    document.body.appendChild(d);
+    setTimeout(function () { try { if (d.parentNode) d.parentNode.removeChild(d); } catch (e) {} }, 10000);
+    return true;
+  } catch (e) { return false; }
+}
+window._guardAvisoOtraFecha = _guardAvisoOtraFecha;
 
 /* ── Filtros de Guardados ──
    Antes había DOS pipelines que escribían en la misma lista: el buscador y las fechas
@@ -135458,17 +135740,69 @@ function hcAbrir() {
 window.hcAbrir = hcAbrir;
 
 function _dupSinDato(s) { return !/[\p{L}\p{N}]/u.test(s); }
+/* ══ LOTE 48 · LA NORMALIZACION DE IDENTIDAD, CON UN SOLO DUENO ══════════════════════════
+   `_dupKeys` armaba las dos claves con la normalizacion escrita A MANO adentro, y el pedido del
+   lote 48 necesita la MISMA pregunta —«es el mismo paciente?»— desde `guardarInforme`, que hasta
+   hoy no la hacia. Escribirla alla de nuevo es la lista paralela de siempre: el dia que una se
+   afine, la otra se queda vieja y el guardado y los importadores dejan de opinar lo mismo sobre
+   quien es quien. Asi que la normalizacion sale a DOS funciones y `_dupKeys` las llama.
+
+   ⚠️ Y SE AFINA, QUE ES LO QUE EL PEDIDO PIDE: «normalizando mayusculas, tildes y espacios». El
+   nombre bajaba a minusculas y nada mas, asi que «Ana Perez» y «Ana Pérez» eran dos pacientes y
+   «Ana  Perez» con dos espacios, un tercero — medido antes de tocar: las tres daban tres claves
+   distintas. Ahora dan una.
+   ⚠️ ESO ALCANZA A LOS TRES IMPORTADORES, y es un cambio de conducta declarado y medido, no un
+   efecto de borde: la normalizacion SOLO PUEDE AGREGAR coincidencias —quita distinciones, no
+   agrega—, asi que un par que hoy se duplica puede pasar a reconocerse como el mismo estudio.
+   Nunca al reves: dos fichas que hoy se reconocen siguen reconociendose. Y la regla del
+   documento de `_dupBuscarClave` no se mueve, asi que dos homonimos CON documentos distintos
+   siguen siendo dos pacientes aunque el nombre normalice igual.
+   ⚠️ NO TOCA NADA GUARDADO: las claves se DERIVAN en cada pasada y no se persisten, asi que
+   ningun estudio en disco cambia de forma y el round-trip del backup queda intacto.
+
+   El documento no se movio: era —y sigue siendo— la forma compacta sin puntos, guiones ni
+   espacios, que es lo mismo que `_buscaDoc` hace para el buscador. Son dos copias a proposito:
+   `_buscaDoc` vive en el bloque de Referencias y aca no se la alcanza. */
+function _dupDocNorm(s) {
+  return String(s == null ? '' : s).trim().replace(/[.\-\s]/g, '').toLowerCase();
+}
+/* `\s` no cubre el espacio no separable que a veces llega pegado de un copiar y pegar, y un
+   nombre con uno adentro normalizaria distinto del mismo nombre tipeado: se lo nombra aparte. */
+function _dupNombreNorm(s) {
+  return String(s == null ? '' : s)
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\s\u00a0]+/g, ' ')
+    .trim().toLowerCase();
+}
 function _dupKeys(i) {
   const f = String(i.fecha_estudio || '').trim();
-  let ci = String(i.ci || '').trim().replace(/[.\-\s]/g, '');
+  let ci = _dupDocNorm(i.ci);
   if (_dupSinDato(ci)) ci = '';
-  let nom = String(i.nombre || '').trim().toLowerCase();
+  let nom = _dupNombreNorm(i.nombre);
   if (_dupSinDato(nom)) nom = '';
   const ks = [];
-  if (ci) ks.push('D:' + ci.toLowerCase() + '|' + f);
+  if (ci) ks.push('D:' + ci + '|' + f);
   if (nom) ks.push('N:' + nom + '|' + f);
   return ks;
 }
+/* ══ LOTE 48 · «ES EL MISMO PACIENTE?» SIN MIRAR LA FECHA ════════════════════════════════
+   Lo necesita el punto 3 del pedido: avisar que el paciente ya tiene estudios en OTRAS fechas.
+   `_dupKeys` no sirve para eso —lleva la fecha adentro, que es justo lo que hay que ignorar— y
+   `_dupBuscarClave` tampoco, por lo mismo. Lo que SI se reusa es su regla, entera y con el
+   mismo razonamiento: manda el documento, y el nombre vale solo cuando a alguna de las dos
+   fichas le falta. Sin esa condicion, «Juan Gomez CI 111» y «Juan Gomez CI 222» —homonimos, no
+   el mismo paciente— se contarian el uno al otro, y el aviso le diria al medico que el paciente
+   que tiene delante ya tiene estudios que son de otra persona. */
+function _dupMismoPaciente(a, b) {
+  const da = _dupDocNorm(a && a.ci), db = _dupDocNorm(b && b.ci);
+  const ca = !!da && !_dupSinDato(da), cb = !!db && !_dupSinDato(db);
+  if (ca && cb) return da === db;
+  const na = _dupNombreNorm(a && a.nombre), nb = _dupNombreNorm(b && b.nombre);
+  if (!na || !nb || _dupSinDato(na) || _dupSinDato(nb)) return false;
+  return na === nb;
+}
+window._dupNombreNorm = _dupNombreNorm; window._dupDocNorm = _dupDocNorm;
+window._dupMismoPaciente = _dupMismoPaciente;
 /* Mapa clave→índice sobre los estudios ya guardados, y el buscador que lo consulta con
    TODAS las claves del entrante. Los tres importadores lo arman igual; acá está una sola
    vez para que no vuelvan a divergir. Primera clave que gana se queda con el índice: si un
@@ -199109,8 +199443,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261222-1925';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1797978346098;                 /* eco-build-ms */
+const ECO_BUILD    = '20261222-2242';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1797990173074;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -199245,7 +199579,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261222-1925</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261222-2242</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
