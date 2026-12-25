@@ -60,7 +60,7 @@ tres guías**, y está medido en el PDF:
 
 Lo fija **TC-1248 (A8)**. **No reabrirlo por iniciativa propia.**
 
-### L50-b — PARADO, decide el médico: «con elementos de disfunción diastólica»
+### L50-b — [DECIDIDO 2026-12-25] queda «con parámetros sugestivos de presión de llenado elevada»
 
 El pedido proponía, para la FA con datos insuficientes y algún parámetro alterado, escribir
 «Patrón de llenado diastólico monofásico **con elementos de disfunción diastólica**». **La fuente no
@@ -72,11 +72,12 @@ de disfunción diastólica», que es otra cosa.
 **Qué se implementó**: la palabra de la guía — «Patrón de llenado diastólico monofásico, con
 **parámetros sugestivos de presión de llenado elevada**.».
 
-**Qué decide el médico**: si prefiere su redacción. Si la elige, es **un cambio de texto de una
-línea** en `_diastFAFrase`, y hay que declarar en el mapa que la frase es de la app y no de la
-guía — porque la guía habla de presión y no de disfunción.
+**DECIDIDO por el médico el 2026-12-25**: queda la redacción que tiene respaldo en la fuente —«con
+parámetros sugestivos de presión de llenado elevada»—. **No se cambia.** Su propuesta original
+(«con elementos de disfunción diastólica») **no se implementa**, porque la guía habla de presión de
+llenado y no de disfunción. **No reabrirlo por iniciativa propia.**
 
-### L50-c — PARADO, decide el médico: el EN SUMA en FA
+### L50-c — [DECIDIDO 2026-12-25, a revisar con el uso] el EN SUMA en FA queda como está
 
 **El EN SUMA no se tocó**, y es a propósito. El único desenlace de FA que le escribe una línea
 sigue siendo la **presión elevada**, con su «(con FA)». El patrón monofásico **no** entra: el EN
@@ -87,21 +88,91 @@ Lo mismo con los dos desenlaces nuevos: la **presión normal** de la FA y los **
 sugestivos** de la ASE 2016 escriben en el cuerpo y **no** en el EN SUMA. Lo fija **TC-1248 (A5)**
 y **TC-1249 (A8)**, y la mutación **M21** es agregarle el renglón.
 
-**Qué decide el médico**: si alguno de los tres tiene que ir también al EN SUMA.
+**DECIDIDO por el médico el 2026-12-25**: el EN SUMA **queda como está** —sólo la presión elevada—.
+Lo revisa él **después de unos días de uso**, así que esta entrada **no se cierra**: queda abierta
+con la conducta vigente escrita, y si decide mover algo, lo dirá él. **No cambiarlo por iniciativa
+propia.**
 
-### L50-d — PARADO, decide el médico: los BADGES y el PPT
+### L50-d — [CERRADO 2026-12-25] el PPT ya no publica una frase por la negativa
 
 **Los badges de pantalla no se tocaron** —«Incompleto», «Datos insuficientes», «No estimable»,
 «Indeterminado», «FA — Datos insuficientes», «FA — sin regla de conteo»—, porque son el **veredicto
 del protocolo** y la pantalla es donde el médico ve por qué el informe no afirma nada. El pedido
 alcanza «las salidas» del informe.
 
-⚠️ **PERO EL PPT PUBLICA EL BADGE**, y eso es una superficie de papel: la fila «Función diastólica»
-sale de `_pptSinGuia(_pptSpan('dd-interp'))`, así que una diapositiva puede decir «No estimable» o
-«Datos insuficientes». **Queda declarado y no corregido**: sacarlo es cambiar lo que se ve en
-pantalla, o hacer que el PPT lea otra cosa que el badge, y ninguna de las dos la pidió el médico.
+⚠️ **Y EL PPT PUBLICABA EL BADGE**, que es una superficie de papel: la fila «Función diastólica»
+salía de `_pptSinGuia(_pptSpan('dd-interp'))`, así que una diapositiva decía «No estimable» o
+«Datos insuficientes». **El médico lo vio y ordenó sacarlo el 2026-12-25, sin tocar la pantalla.**
 
-### L50-f — PARADO, decide el médico: ¿«presión en aurícula izquierda» o «presión de llenado del VI»?
+**Qué se hizo.** El emisor de la fila pasa a ser **`_pptDiastFila`**, un dueño único cuya regla sale
+del que el lote 50 ya había dejado: **la fila existe si el PAPEL afirma algo**. En ritmo sinusal eso
+es, literalmente, `_diastResult.texto` con contenido —los tres estados negativos son **exactamente**
+los tres a los que este lote les puso `texto` vacío—, así que **no hay una segunda lista de estados
+que mantener** y un estado nuevo hereda la regla. Con la cadena vacía, el armador de filas del PPT
+no empuja nada y **la fila no se dibuja**.
+En **FA** el papel siempre afirma el patrón, así que esa regla no alcanza: ahí la decisión la toma
+**cada desenlace**, al lado de su badge, con `R.pptTxt` —los dos cuyo badge dice lo que no se pudo,
+`sinRegla` y `noConcluye`, ponen `DIAST_FA_MONOFASICO`, que es la **misma constante** que usa el
+informe—. Se hizo así y no con una lista en el emisor para que un sexto desenlace futuro elija por
+sí mismo.
+El rótulo de la BSE 2024 `normal_sin_eprima` se **partió en dos piezas** —«Presión normal» y
+«, relajación no valorada — BSE 2024»—: la pantalla publica las dos y la diapositiva sólo la que
+afirma. **El badge no cambió un byte**, y partirlo en vez de recortarlo con un `split` es lo que
+impide que el badge y la fila diverjan cuando alguien reescriba el rótulo.
+
+**«Indeterminado» SE QUEDA** en las tres guías y en FA, por el mismo motivo de siempre: no es «no se
+pudo calcular», es el desenlace que la guía imprime —**Tabla 5 del folio 295** de la ASE/EACVI 2016,
+«f. Indeterminate», y la casilla propia de la **Figura 17 de la BSE 2024**, pág. 36—. Su `texto`
+tiene contenido, así que la regla de arriba lo deja pasar **sin una excepción escrita**.
+
+**Lo que midió esto.** A/B de las 18 escenas contra `9badc65`: **nueve filas con una frase por la
+negativa en el árbol de antes y CERO en éste**, con **cero** cambios en la clave, el texto, el EN
+SUMA y el badge — o sea que **la pantalla no se tocó**, que es la orden. Cobertura: **TC-1251**, que
+cae contra ese árbol por **ocho condiciones medidas** (A3, A4, A5, A6, C1, C2, D2 y E2) y mide además
+la **diapositiva de verdad**, con el armador real y el descargador interceptado. Barrido: **11
+mutaciones dirigidas, 11 muertas**, tres de ellas aplicando el arreglo **de más**.
+⚠️ **Y LA PRIMERA VERSIÓN DE (E) MEDÍA SOBRE UNA DIAPOSITIVA QUE NO EXISTÍA**: el lector de TC-269
+recorre `o.text`, y una **tabla** de PptxGenJS guarda sus celdas en `arrTabRows` —la fila de la
+diastólica vive justamente en una tabla—; encima, el denominador «aparece la palabra Doppler» lo
+cumple **la portada**, que se llama «Ecocardiograma Doppler Color». Las dos cosas quedaron
+corregidas: serializador propio con tope de profundidad, y el denominador pide una **fila vecina**
+de la tabla.
+
+**LA SUITE, VUELTA A CORRER ENTERA AL CERRAR L50-d: 1230/1259**, sobre el árbol ya sellado
+(`v20261225-1708`, md5 `1186b47b`), con el md5 idéntico antes y después y verificado lote por lote:
+**63 de 63 lotes corridos, ninguno cortado, ninguno con el md5 cambiado**. **Los 29 rojos son el
+mismo conjunto exacto de la primera pasada: cero rojos nuevos** —18 del pendrive con `/Volumes`
+listando sólo `Macintosh HD`, `TC-1199`, los tres del CDN de three.js, cinco preexistentes y
+`TC-1013`—. El total sube de 1258 a 1259 por `TC-1251`, y cierran: 1230 + 29 = 1259. Los quince
+casos que importan —`TC-1251`, los cinco del lote 50, los ocho adaptados y `TC-753`— salieron
+**verdes en la pasada completa**, verificados uno por uno en el log.
+
+### L50-g — la cláusula «con parámetros sugestivos» no entra a la fila del PPT
+
+Con la ASE/EACVI 2016 en FA y al menos un parámetro positivo, el **informe** escribe «Patrón de
+llenado diastólico monofásico, con parámetros sugestivos de presión de llenado elevada.» y la **fila
+de la diapositiva** publica sólo «Patrón de llenado diastólico monofásico»: la segunda mitad no
+entra, porque la fila es una **celda de tabla** de una diapositiva y el renglón completo no cabe sin
+romper la grilla. **No se pierde ningún número medido** —los parámetros de FA salen en sus propias
+filas— y el informe, el PDF y el texto copiable sí la llevan entera. Si el médico la quiere también
+en la diapositiva, es un cambio de una línea en `_diastFASinRegla`.
+
+### L50-h — `TC-1013` es intermitente, y NO es del lote 50 — medido
+
+El lote 50 lo contó entre sus 29 rojos y el lote 49 declaraba 28; el médico pidió medirlo contra la
+base. **Medido, 10 pasadas aisladas por árbol**: contra `6b61ffe` sale verde **7 de 10**, y en el
+árbol del lote 50 **9 de 10** —o sea que falla **más seguido en la base**, así que el renglón del
+lote 49 no estaba mal: es una **moneda**, y el caso no es una regresión de este lote—.
+Siempre cae por las dos condiciones del Escape: «el primer Esc SALE de pantalla completa» y «el
+segundo Esc sí cierra». **La lentitud quedó descartada**: se cambió el reloj fijo de 420 ms por un
+sondeo acotado a 3 s de la propia condición —que no afloja nada, porque si el estado no cambia
+vence y la condición queda roja igual— y el rojo **sigue saliendo 1 de cada 10**. O sea que el
+Escape **se pierde**, no llega tarde. El caso quedó además con un diagnóstico de qué capas hay
+abiertas antes del primer Escape.
+**Queda abierto para una tanda futura**: es un caso de pantalla completa del visor, no de este
+lote, y arreglarlo es tocar el manejador de Escape del visor.
+
+### L50-f — [DECIDIDO 2026-12-25] queda «Presión de llenado del VI normal»
 
 El punto 1 del pedido dice, textual: «Cuando la presión en aurícula izquierda es normal, queda solo
 **«Presión en aurícula izquierda normal»**». **La app no dice eso**: dice **«Presión de llenado del
@@ -114,15 +185,15 @@ usa la suya:
   pressure*, y sus casillas dicen «Normal LAP» y «Elevated LAP».
 
 Renombrar la frase de ritmo sinusal a «presión en aurícula izquierda» sería decir que se estimó algo
-que esa figura no estima. **Queda como está y se declara**: si el médico quiere su redacción, es un
-cambio de texto en `normalSinGrado`, `noEstimable` y las dos de la BSE, y hay que decidir si también
-cambia en FA —donde «aurícula izquierda» sí sería lo que la guía dice—.
+que esa figura no estima. **DECIDIDO por el médico el 2026-12-25: queda «Presión de llenado del VI
+normal». No se cambia.** **No reabrirlo por iniciativa propia.**
 
-### L50-e — los estudios YA GUARDADOS siguen mostrando la frase vieja
+### L50-e — [DECIDIDO 2026-12-25] los estudios YA GUARDADOS conservan el texto viejo: no se migran
 
 Un estudio guardado conserva su `campos.informe_texto` **textual**, así que reabrir uno de antes del
 2026-12-25 sigue mostrando «No se puede graduar…» y las demás. **No se migra** —regla fija de la
-casa— y se declara acá para que nadie lo lea como una regresión. Para que un estudio viejo salga con
+casa, **confirmada por el médico el 2026-12-25**— y se declara acá para que nadie lo lea como una
+regresión. Para que un estudio viejo salga con
 el texto nuevo hay que **regenerar el informe** con el botón.
 
 ---

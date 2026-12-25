@@ -372,7 +372,15 @@ lugar. **Y ninguno de los dos archivos de tests se tocó**, por lo mismo de siem
 o por encima; las fichas de los cinco casos salieron a `docs/mapa/tests-fichas-1246.md` (**8,8 KB**)
 y su puntero vive en la tabla de arriba, que es donde se busca. **La próxima tanda que toque
 `tests-punteros-tandas.md` tiene que partirlo** — hace trece tandas que lo dice.
-⚠️ **Y `CLAUDE.md` pesa hoy 482 KB**, medido con `wc -c`. La mudanza de este lote sacó 119 líneas
+⚠️ **Y AL CERRAR EL AGREGADO L50-d LOS DOS MAPAS QUE CRECIERON SE MIDIERON ANTES DE ESCRIBIR, que
+es la regla, y a los dos les sobra lugar**: `l50-diastolica-sin-negativas.md` va de **7,7 a 12,5 KB**
+y `tests-fichas-1246.md` de **8,8 a 12,1 KB**. **Ninguno de los dos archivos de tests se tocó** —
+`tests-punteros-tandas.md` **36,4 KB** y `tests-fichas.md` **34,2**, los dos en el techo o por
+encima—, y **no hubo mudanza de «Estado vigente»**: L50-d es el **mismo lote 50**, así que su
+agregado va DENTRO de esa sección y siguen siendo tres, que es lo que **TC-753 (D3)** exige.
+⚠️ **Y `CLAUDE.md` pesa hoy 490 KB**, medido con `wc -c` al cerrar L50-d.
+
+⚠️ **Y `CLAUDE.md` pesaba 482 KB al cerrar la primera pasada del lote 50**, medido con `wc -c`. La mudanza de ese lote sacó 119 líneas
 (el lote 47) y el lote agregó su propia sección, así que el archivo **sigue creciendo neto**: la
 regla de las tres tandas lo acota, pero no lo achica. **Medirlo con `wc -c` antes de presupuestar
 contexto.**
@@ -396,7 +404,28 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **15,12 MB / 210.443 líneas**, medido con `wc -c` y `wc -l` el 2026-12-25 al cierre del **lote 50** (función diastólica y fibrilación auricular en el informe: la frase negativa fuera de todas las salidas, y el patrón monofásico con lo que la guía afirme), sobre el árbol ya sellado: sello **`v20261225-1157`**, md5 **`cfe6c9e1`**. Línea base **`6b61ffe`**, el cierre del lote 49, que es a la vez `origin/main`.
+  sin frameworks. Hoy **15,12 MB / 210.505 líneas**, medido con `wc -c` y `wc -l` el 2026-12-25 al cierre del **lote 50 con su L50-d** (función diastólica y fibrilación auricular en el informe: la frase negativa fuera de todas las salidas, el patrón monofásico con lo que la guía afirme, y la fila del PPT publicando lo que el papel afirma), sobre el árbol ya sellado: sello **`v20261225-1708`**, md5 **`1186b47b`**. Línea base **`6b61ffe`**, el cierre del lote 49, que es a la vez `origin/main`.
+  ⚠️ **ES EL SEGUNDO SELLO DEL LOTE Y EL PRIMERO NO VALE COMO LÍNEA BASE**: el primero,
+  `v20261225-1157` con md5 `cfe6c9e1` y 210.443 líneas, es el del árbol con el que corrió la primera
+  pasada de la suite. Después entró **L50-d, que el médico ordenó al ver el resultado**: la fila
+  «Función diastólica» del PPT seguía publicando el badge de pantalla, así que una diapositiva decía
+  «No estimable». Todo lo que se mide se mide sobre ESTE.
+  El diff de **L50-d** son **69 líneas agregadas y 7 quitadas** contra `9badc65` **sobre el árbol ya
+  sellado**, de las que **21 son código de verdad** —tres de ellas las del sello—, 43 comentario y 5
+  en blanco; las 69 cierran exacto, y el filtro lleva el estado del comentario de bloque **del
+  ARCHIVO y de los DOS tipos** —`/* */` y `<!-- -->`—.
+  **NUEVE DE LOS DIEZ PATRONES EN CERO** sobre las líneas agregadas; el décimo, `id="`, **UNA** vez
+  y es `eco-build-sello`, que ya existía. **CERO ids nuevos**, **cero campos guardados nuevos** y las
+  **457** columnas quietas **por construcción**.
+  **Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos**, **17 bloques de JS inline parseando**
+  y **celular 38 ALTA**: las cuatro, la línea base exacta.
+  ⚠️ **Y CERO CORTES CLÍNICOS OTRA VEZ, con la misma prueba**: en el A/B de las **18 escenas** contra
+  `9badc65`, las **18 claves**, los **18 textos**, los **18 EN SUMA** y los **18 badges** salen
+  **idénticos** — o sea que **la pantalla no se tocó**, que era la orden. Lo único que cambia son
+  **nueve filas de la diapositiva**, que pasan de llevar una frase por la negativa a no llevar
+  ninguna.
+  (Antes: **15,12 MB / 210.443 líneas**, al cierre de la primera pasada del **lote 50**: sello
+  **`v20261225-1157`**, md5 **`cfe6c9e1`**.
   El diff del lote son **144 líneas agregadas y 44 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `6b61ffe` **sobre el árbol ya sellado**, de las que **33 son código
   de verdad** —tres de ellas las del sello—, 107 comentario y 4 en blanco; las 144 cierran exacto,
@@ -418,8 +447,9 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
   ⚠️ **Y CERO CORTES CLÍNICOS, CERO UMBRALES, CERO FÓRMULAS DE SEVERIDAD Y CERO BANDAS, con la
   prueba más fuerte que este archivo tiene**: en el A/B de **18 escenas** contra `6b61ffe`, las
   **18 claves** y los **18 badges** salen **idénticos** —o sea que ningún algoritmo, ninguna
-  pastilla y ningún veredicto se movió—; lo que cambia son **14 textos del cuerpo** y **UN** renglón
-  del EN SUMA. Lo único clínico que el lote agrega es **qué se escribe en el papel**.
+  pastilla y ningún veredicto se movió—; lo que cambia son **14 textos del cuerpo**, **UN** renglón
+  del EN SUMA y, con el agregado L50-d, **nueve filas de la diapositiva**. Lo único clínico que el
+  lote agrega es **qué se escribe en el papel**.
   (Antes: **15,11 MB / 210.343 líneas**, medido con `wc -c` y `wc -l` el 2026-12-23 al cierre del **lote 49** (dos partes más un agregado: «Imprimir» abre el diálogo de impresión, las imágenes sin paciente viven sólo en la biblioteca, y las flechas y las teclas ← → pasan de imagen en su visor), sobre el árbol ya sellado: sello **`v20261223-0323`**, md5 **`365b42d2`**. Línea base **`7b1a098`**, el cierre del lote 48, que es a la vez `origin/main`.
   El diff del lote entero son **363 líneas agregadas y 241 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `7b1a098` **sobre el árbol ya sellado**, de las que **163 son código
@@ -3011,6 +3041,14 @@ Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la d
 git checkout 6b61ffe -- index.html version.json && git commit -m "Volver index.html y version.json a 6b61ffe" && git push origin main
 ```
 
+⚠️ **Y AL CERRAR EL AGREGADO L50-d EL PUNTO DE RETORNO SIGUE SIENDO `6b61ffe`**, re-medido con
+`git fetch`: `git rev-parse origin/main` da **`6b61ffe`** y `git rev-list --count origin/main..main`
+da los commits de **este** lote, todos **sin pushear**. Lo que cambia es que ahora el rango se lleva
+**dos** commits de código: el del lote 50 y el de L50-d. Si hay que volver atrás **sólo** la fila del
+PPT, es un `git revert` de su commit y no de este rango — y eso devuelve la diapositiva diciendo
+«No estimable», «Incompleto», «Datos insuficientes», «FA — Datos insuficientes», «FA — sin regla de
+conteo» y «Presión normal, relajación no valorada» en la fila «Función diastólica», que son las
+**nueve** filas que L50-d limpió.
 ⚠️ **PERO OJO: ESTE REVERT DEVUELVE EL INFORME HABLANDO POR LA NEGATIVA, Y EN FA LO DEJA MUDO.**
 Volver a `6b61ffe` deja otra vez, en el cuerpo del informe **y en el PDF**: «Presión de llenado del
 VI normal. **No se puede graduar la disfunción diastólica con los datos disponibles.**» —el ejemplo
@@ -4675,9 +4713,10 @@ propone para un informe, y la BSE 2024 le da su casilla en la Figura 17 de la p�
 **TC-1246 (D4)** por las dos ramas de esa guía y la mutación **M25** es borrarlo.
 ⚠️ **Y LOS BADGES DE PANTALLA TAMPOCO SE TOCARON** —«Incompleto», «No estimable», «Datos
 insuficientes», «FA — sin regla de conteo»—, porque son el veredicto del protocolo y la pantalla es
-donde el médico ve por qué el informe no afirma nada. **Pero el PPT publica el badge**
-(`_pptSinGuia(_pptSpan('dd-interp'))`), así que esa superficie sí lleva «No estimable»: queda
-declarado y **no** corregido en **L50-d**, porque sacarlo es cambiar la pantalla.
+donde el médico ve por qué el informe no afirma nada. **Pero el PPT publicaba el badge**
+(`_pptSinGuia(_pptSpan('dd-interp'))`), así que esa superficie sí llevaba «No estimable» — y **el
+médico ordenó sacarlo el mismo día**: es el agregado L50-d de más abajo, que dejó la pantalla
+intacta y cerró esa entrada.
 ⚠️ **Y LOS ESTUDIOS YA GUARDADOS NO SE MIGRAN** (**L50-e**): conservan su `campos.informe_texto`
 textual, así que reabrir uno viejo sigue mostrando la frase de ese día. Para que salga el texto nuevo
 hay que regenerar el informe.
@@ -4756,6 +4795,74 @@ bytes, md5 `6e4cc1cf`—. Quedan el **50, el 49 y el 48**, que es lo que **TC-75
 dos formas que esta casa manda: `git show 6b61ffe:index.html` da **210.343** líneas, **15.111.208**
 bytes y el md5 **`365b42d2`**, los tres idénticos a lo que el renglón decía, y el sello del pie
 (`v20261223-0323`) coincidía con el que `CLAUDE.md` publicaba.
+
+**EL AGREGADO L50-d (2026-12-25) — la fila del PPT publica lo que el papel afirma.** El médico leyó
+el reporte, decidió las cinco entradas paradas y ordenó **una sola corrección**: sacar «No estimable»
+de la fila «Función diastólica» de la diapositiva, **sin tocar la pantalla**. Sello
+**`v20261225-1708`**, md5 **`1186b47b`**, **210.505** líneas.
+
+**LAS CINCO DECISIONES, anotadas en `docs/PENDIENTES.md`.** **L50-b**: queda la redacción con
+respaldo en la fuente —«con parámetros sugestivos de presión de llenado elevada»—, **no** «con
+elementos de disfunción diastólica». **L50-c**: el EN SUMA queda como está (sólo la presión
+elevada); el médico lo revisa **después de unos días de uso**, así que esa entrada **queda abierta**
+con la conducta vigente escrita. **L50-e**: los estudios guardados **no se migran**. **L50-f**: queda
+«Presión de llenado del VI normal». **L50-d**: corregido.
+
+**EL DUEÑO ÚNICO ES `_pptDiastFila`, Y SU REGLA SALE DEL QUE EL LOTE 50 YA HABÍA DEJADO**: la fila
+existe si el **papel** afirma algo. En ritmo sinusal eso es, literalmente, `_diastResult.texto` con
+contenido — los tres estados negativos son **exactamente** los tres a los que el lote 50 les puso
+`texto` vacío, así que **no hay una segunda lista de estados que mantener** y un estado nuevo hereda
+la regla. Con la cadena vacía, el armador de filas del PPT no empuja nada y la fila **no se dibuja**.
+En **FA** el papel siempre afirma el patrón, así que esa regla no alcanza: ahí decide **cada
+desenlace**, al lado de su badge, con `R.pptTxt` —`sinRegla` y `noConcluye` ponen
+`DIAST_FA_MONOFASICO`, la **misma constante** que usa el informe—, y `diastFAPintar` la copia a
+`_diastResult`. El rótulo de la BSE `normal_sin_eprima` se **partió en dos piezas** —«Presión normal»
+y «, relajación no valorada — BSE 2024»—: la pantalla publica las dos, la diapositiva sólo la que
+afirma, y el badge **no cambió un byte**. Partirlo en vez de recortarlo con un `split` es lo que
+impide que el badge y la fila diverjan cuando alguien reescriba el rótulo.
+⚠️ **«INDETERMINADO» SE QUEDA SIN UNA EXCEPCIÓN ESCRITA**: su `texto` tiene contenido, así que la
+regla lo deja pasar sola. Es el desenlace que la guía imprime —Tabla 5 del folio 295 y la casilla de
+la Figura 17 de la BSE 2024—. El mapa, en `docs/mapa/l50-diastolica-sin-negativas.md` § «La FILA DEL
+PPT».
+
+**LO QUE MIDIÓ ESTO. Nueve filas con una frase por la negativa antes y CERO después**, sobre las
+mismas 18 escenas, con **cero** cambios en la clave, en el texto, en el EN SUMA y en el **badge**.
+Cobertura: **TC-1251**, que cae contra `9badc65` por **ocho condiciones medidas** —(A3), (A4), (A5),
+(A6), (C1), (C2), (D2) y (E2)— y verifica además **la diapositiva de verdad**, con el armador real
+`_pptDesdeFormulario` y `_pptxDescargarSaneado` interceptado. Barrido: **11 mutaciones dirigidas, 11
+MUERTAS**, tres de ellas aplicando el arreglo **de más** —entre ellas sacarle al **badge** su mitad
+negativa, que es cambiar la pantalla—.
+⚠️ **Y LA PRIMERA VERSIÓN DE LA PRUEBA DE LA DIAPOSITIVA MEDÍA SOBRE UNA QUE NO EXISTÍA, POR DOS
+DEFECTOS A LA VEZ**: el lector de TC-269 recorre `o.text` y una **tabla** de PptxGenJS guarda sus
+celdas en **`arrTabRows`**, así que la tabla entera era invisible; y el denominador «aparece la
+palabra Doppler» lo cumple **la portada del mazo**, que se llama «Ecocardiograma Doppler Color».
+Juntos daban verde a «no aparece No estimable» sobre una diapositiva vacía. Y **tres anclas de
+mutación dieron x0** por un acento que mi texto no tenía («patron» contra «patrón»): un ancla que no
+empareja se lee igual que una mutación que sobrevive.
+
+**LA SUITE, VUELTA A CORRER ENTERA: 1230/1259**, sobre el árbol ya sellado, con el md5 de
+`index.html` **idéntico** antes y después —`1186b47b`— y verificado **lote por lote** por el
+corredor, que publicó «lotes con el md5 cambiado: ninguno», «lotes cortados: ninguno» y **63 de 63
+corridos** —o sea que esta vez no se cortó ninguno, al revés que en la primera pasada—.
+⚠️ **LOS 29 ROJOS SON EL MISMO CONJUNTO EXACTO QUE EL DE LA PRIMERA PASADA: CERO ROJOS NUEVOS**,
+comparado caso por caso y no supuesto. **Dieciocho del pendrive** —`TC-180` a `TC-197`, con
+`/Volumes` listando sólo `Macintosh HD`, así que miden sobre un denominador vacío y **no son
+cobertura**—, `TC-1199` por su denominador, `TC-376`/`TC-406`/`TC-574` por el CDN de three.js,
+`TC-706`, `TC-899`, `TC-900`, `TC-957`, `TC-1004` y `TC-1013`, el intermitente que **L50-h** acaba de
+medir. El total sube de 1258 a 1259 porque entra `TC-1251`, y las cuentas cierran: **1230 + 29 =
+1259**.
+**Y los quince casos que importan salieron verdes EN LA PASADA COMPLETA**, verificados uno por uno en
+el log: `TC-1251`, los cinco del lote 50 (`TC-1246` a `TC-1250`), los ocho adaptados (`TC-27`,
+`TC-453`, `TC-454`, `TC-458`, `TC-519`, `TC-925`, `TC-948`, `TC-950`) y `TC-753`.
+
+**`TC-1013` NO ES DEL LOTE 50, Y ESTÁ MEDIDO (L50-h).** El médico señaló que el lote 49 declaraba 28
+rojos y el lote 50 contó 29. **Medido, 10 pasadas aisladas por árbol**: contra `6b61ffe` sale verde
+**7 de 10** y en el árbol del lote 50 **9 de 10** — o sea que falla **más seguido en la base**, así
+que el renglón del lote 49 no estaba mal y el caso es una **moneda**, no una regresión. Cae siempre
+por las dos condiciones del Escape. **La lentitud quedó descartada**: se cambió el reloj fijo de
+420 ms por un sondeo acotado a 3 s de la propia condición —que no afloja nada, porque si el estado
+no cambia vence y la condición queda roja igual— y el rojo **sigue saliendo 1 de cada 10**, o sea que
+el Escape **se pierde** en vez de llegar tarde. Queda abierto para una tanda futura.
 
 **El lote 49 (2026-12-23) — «Imprimir» imprime, y las imágenes sin paciente viven en un solo lugar.**
 Dos partes independientes: la **A** cierra `L47-a` y la **B** saca las imágenes sin paciente de la

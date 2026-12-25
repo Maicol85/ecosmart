@@ -94,3 +94,74 @@ frase cambia.**
 
 ⚠️ **Y `TC-1233` NO ES DE ESTE LOTE**: pasa **aislado** y es colateral de lote, como `TC-1013` en el
 lote 47.
+
+---
+
+## La FILA DEL PPT: lo que el papel afirma — L50-d (2026-12-25)
+
+El lote 50 sacó la frase negativa del informe y del PDF y **dejó el PPT con ella**: la fila
+«Función diastólica» de la tabla de datos leía el **cuadro gris de pantalla** (`#dd-interp`), que
+publica **diez rótulos** entre las tres guías y donde tres de ellos dicen lo que NO se pudo hacer.
+El médico lo vio y ordenó sacarlos **sin tocar la pantalla**.
+
+**El dueño único es `_pptDiastFila`**, y su regla sale del dueño que el lote 50 ya había dejado:
+**la fila existe si el papel afirma algo.**
+
+```
+1 · si el desenlace puso `pptTxt`  → la fila publica eso
+2 · si el ritmo es FA              → la fila publica el badge sin el nombre de la guía
+3 · si no                          → el badge, pero SÓLO con `_diastResult.texto` con contenido
+```
+
+El paso 3 es el que hace todo el trabajo en ritmo sinusal, y **no tiene una lista de estados**: los
+tres negativos son exactamente los tres a los que el lote 50 les puso `texto` vacío, así que un
+estado nuevo hereda la regla. Con la cadena vacía, el armador de filas del PPT
+(`const fila = (arr,k,val,suf) => { const t=_pptTxt(val); if(t) arr.push(...) }`) **no empuja nada**
+y la fila no se dibuja.
+
+### Las diez escenas, antes y después
+
+| clave | badge de PANTALLA (no se tocó) | fila del PPT antes | fila del PPT hoy |
+|---|---|---|---|
+| `noEstimable` | No estimable — ASE 2025 | No estimable | *(sin fila)* |
+| `incompleto` | Incompleto — ASE 2025 | Incompleto | *(sin fila)* |
+| `insuf` (ASE 2025 y 2016) | Datos insuficientes — … | Datos insuficientes | *(sin fila)* |
+| `presion_insuficiente` | Datos insuficientes — faltan variables… | el rótulo entero | *(sin fila)* |
+| `normal_sin_eprima` | Presión normal, relajación no valorada — BSE 2024 | el rótulo entero | Presión normal |
+| `noConcluye` (FA) | FA — Datos insuficientes (…) | FA — Datos insuficientes | Patrón de llenado diastólico monofásico |
+| `sinRegla` (FA) | FA — sin regla de conteo (…) | FA — sin regla de conteo | Patrón de llenado diastólico monofásico |
+| `g2` / `normal` / `g1` … | DD Grado II — ASE 2025 … | igual | **igual** |
+| `indetComb` / `indet` / `indeterminado` | Indeterminado — … | Indeterminado | **igual** |
+| `elevada` / `normal` (FA) | FA — Presión de llenado elevada (…) | igual | **igual** |
+
+### Las tres decisiones de diseño, y por qué
+
+- **En FA decide cada desenlace, no el emisor.** `R.pptTxt` lo ponen `_diastFASinRegla` y
+  `_diastFANoConcluye`, al lado de su badge, con `DIAST_FA_MONOFASICO` —la **misma constante** que
+  usa el informe—. Una lista de claves en el emisor habría dejado la elección lejos de donde vive
+  «qué puede afirmar este desenlace», y un sexto desenlace futuro habría quedado afuera en silencio.
+  `diastFAPintar` copia `pptTxt` a `_diastResult`: **sin esa copia el emisor no lo ve.**
+- **El rótulo de la BSE se PARTIÓ, no se recortó.** En `calcularBSE2024`, la rama
+  `normal_sin_eprima` arma `const bPpt = 'Presión normal'` y después
+  `const b = bPpt + ', relajación no valorada — BSE 2024'`. El badge es **byte por byte el mismo**;
+  lo que cambia es que ahora la mitad que afirma tiene nombre. Recortarlo con un `split(',')` en el
+  emisor habría dejado dos lugares que pueden divergir el día que alguien reescriba el rótulo.
+  Lo propaga `diastBSE2024Evaluar` (`R.pptTxt = R.res.pptTxt || null`) y después `calcDiastolBSE2024`.
+- **«Indeterminado» se queda, sin una excepción escrita.** Su `texto` tiene contenido, así que la
+  regla 3 lo deja pasar sola. Es el desenlace que la guía imprime —Tabla 5 del folio 295,
+  «f. Indeterminate», y la casilla de la Figura 17 de la BSE 2024, pág. 36—.
+
+### Lo que midió esto
+
+A/B de las **18 escenas** contra `9badc65`: **nueve filas con una frase por la negativa antes y CERO
+después**, con **cero** cambios en la clave, en el texto, en el EN SUMA y en el **badge** — o sea
+que la pantalla no se tocó. Cobertura en **TC-1251**, que cae contra ese árbol por **ocho
+condiciones medidas** y verifica además la **diapositiva de verdad**. Barrido: **11 mutaciones
+dirigidas, 11 muertas**, tres de ellas aplicando el arreglo de más.
+
+⚠️ **Y LA PRIMERA VERSIÓN DE LA PRUEBA DE LA DIAPOSITIVA MEDÍA SOBRE UNA QUE NO EXISTÍA, dos veces
+seguidas.** El lector de TC-269 recorre `o.text`, y una **tabla** de PptxGenJS guarda sus celdas en
+`arrTabRows`, así que la tabla entera era invisible; y el denominador «aparece la palabra Doppler»
+lo cumple **la portada del mazo**, que se llama «Ecocardiograma Doppler Color». Con los dos
+defectos juntos, «no aparece No estimable» daba verde sobre una diapositiva vacía. Hoy el caso
+serializa el objeto entero con tope de profundidad y pide una **fila vecina** de la tabla.

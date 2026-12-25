@@ -88,8 +88,20 @@ const R = await pg.evaluate(`(async () => {
     /* el renglon de la diastolica tal como sale en el cuerpo */
     const reng = cuerpo.split('\\n').filter(l => /diast|llenado|monof/i.test(l));
     const bdg = (document.getElementById('dd-interp') || {}).textContent || '';
+    /* LA FILA DEL PPT (L50-d). crudo es lo que el emisor publicaba en el arbol base --el badge
+       sin el nombre de la guia-- y ppt lo que publica hoy. Cadena vacia = la fila NO sale,
+       porque el helper de fila del PPT no empuja un valor vacio.
+       (SIN ACENTOS GRAVES: esto viaja dentro de un template literal.) */
+    let crudo = 'SIN _pptSinGuia', fppt = 'SIN _pptDiastFila';
+    try { const _el = document.getElementById('dd-interp');
+          const _v = _el && _el.querySelector('.calc-val, .badge');
+          let _t = String((_v ? _v.textContent : (_el ? _el.textContent : '')) || '').replace(/\\s+/g, ' ').trim();
+          if (_t === '\u2014' || _t === '-') _t = '';
+          crudo = window._pptSinGuia(_t); } catch (e) { crudo = 'ERR ' + e.message; }
+    try { fppt = (typeof window._pptDiastFila === 'function') ? window._pptDiastFila() : crudo; } catch (e) { fppt = 'ERR ' + e.message; }
     out[nombre] = { badge: bdg.trim(), clave: d.clave || null, ritmo: d.ritmo || null, algo: d.algoritmo || null,
                     texto: d.texto, suma: d.textoSuma, faSinFrase: !!d.faSinFrase,
+                    pptCrudo: crudo, ppt: fppt, pptTxt: d.pptTxt || null,
                     renglon: reng, nPdf: pt.length, negativas: donde };
   };
 

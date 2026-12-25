@@ -161911,15 +161911,31 @@ caso('TC-1013', 'P11 (1.6): cambiar de tamanio no pierde lo medido y el milimetr
       return Math.round(p.left-q.left) + ',' + Math.round(p.top-q.top) + ' ' +
              Math.round(p.width-q.width) + 'x' + Math.round(p.height-q.height); })();
     R.calzado = R.calce === '0,0 0x0';
-    /* ── Esc ── el primero sale del tamanio; el segundo cierra */
+    /* ── Esc ── el primero sale del tamanio; el segundo cierra.
+       ⚠️ ESTE CASO ES INTERMITENTE Y ESTA MEDIDO, EN AISLADO Y EN LOS DOS ARBOLES: 10 pasadas
+       contra la base 6b61ffe dan 7 verdes y 10 en el arbol del lote 50 dan 9, siempre por estas
+       dos condiciones. O sea que NO es del lote 50 --falla MAS seguido en la base-- y el renglon
+       de «28 rojos» del lote 49 no estaba mal: es una moneda.
+       LA ESPERA POR LA CONDICION se puso para descartar la lentitud como causa, y la descarto:
+       con el sondeo acotado a 3 s el rojo sigue saliendo 1 de cada 10, asi que el Esc se PIERDE y
+       no llega tarde. Queda declarado en docs/PENDIENTES.md -> L50-h.
+       El sondeo no afloja nada: si el estado no cambia, vence y la condicion queda roja igual. */
+    const hasta = async (f, ms) => { const t0 = Date.now();
+      while (Date.now() - t0 < ms) { try { if (f()) return true; } catch (e) {} await esperar(60); }
+      return false; };
+    /* Lo que hay ABIERTO justo antes del Esc: si el primero se lo lleva otra capa, todo se corre
+       un lugar y las dos condiciones del Esc salen rojas sin que el tamanio tenga la culpa. */
+    R.capas = Array.prototype.filter.call(document.querySelectorAll('[role=dialog], .modal, .ov'),
+      function (e) { const st = getComputedStyle(e); return st.display !== 'none' && st.visibility !== 'hidden'; })
+      .map(function (e) { return e.id || e.className; }).join('|') || 'ninguna';
     document.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape', bubbles:true, cancelable:true }));
-    await esperar(420);
+    await hasta(() => cineMaxActivo() === false, 3000);
     R.trasUnoMax = cineMaxActivo();
     R.trasUnoAbierto = !!($('cine-ov') && $('cine-ov').style.display !== 'none');
     R.trasUnoMm = lin().length ? lin()[0].mm : null;
     R.conservaTrasEsc = R.trasUnoMm === R.mmAntes;
     document.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape', bubbles:true, cancelable:true }));
-    await esperar(420);
+    await hasta(() => !!($('cine-ov') && $('cine-ov').style.display === 'none'), 3000);
     R.trasDosAbierto = !!($('cine-ov') && $('cine-ov').style.display !== 'none');
     try { medApagar(); cineCerrar(); } catch (e) {}
     return { extra: [
@@ -161929,7 +161945,7 @@ caso('TC-1013', 'P11 (1.6): cambiar de tamanio no pierde lo medido y el milimetr
       ['no se perdio ninguna medida', R.nLineas === true, lin().length],
       ['la medicion sigue encendida y con su herramienta', R.medOn && R.herr, R.medOn + '/' + _medHerr],
       ['el overlay de trazos sigue calzado sobre la imagen', R.calzado === true, R.calce],
-      ['el primer Esc SALE de pantalla completa', R.enMax === true && R.trasUnoMax === false, R.enMax + ' -> ' + R.trasUnoMax],
+      ['el primer Esc SALE de pantalla completa', R.enMax === true && R.trasUnoMax === false, R.enMax + ' -> ' + R.trasUnoMax + ' capas=' + R.capas],
       ['y NO cierra el visor', R.trasUnoAbierto === true, R.trasUnoAbierto],
       ['ni pierde lo medido', R.conservaTrasEsc === true, R.trasUnoMm],
       ['el segundo Esc si cierra', R.trasDosAbierto === false, R.trasDosAbierto]
@@ -191749,6 +191765,174 @@ caso('TC-1250', 'Lote 50: el respaldo «Funcion diastolica no valorada por datos
     ex.push(['(C1) CONTROL: con el algoritmo concluyendo, la linea de funcion diastolica sigue saliendo entera',
       g3.clave === 'g2' && String(g3.cuerpo).indexOf('Disfunción diastólica grado II') >= 0,
       'clave=' + g3.clave + ' en el cuerpo=' + (String(g3.cuerpo).indexOf('Disfunción diastólica grado II') >= 0)]);
+    __t.limpiar();
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1251', 'Lote 50-d: la fila «Funcion diastolica» del PPT publica lo que el PAPEL afirma -- con «No estimable», «Incompleto» o «Datos insuficientes» la fila NO SALE, en FA los dos badges de «no se pudo» publican el patron monofasico, y la pantalla (badge y ventana) no se toca', `
+  return (async () => {
+    const ex = []; const S = (id, v) => __t.set(id, v);
+    const escena = (algo, ritmo, campos) => {
+      __t.limpiar();
+      S('nombre', 'Fila PPT L50d'); S('ci', '0000000'); S('peso', '70'); S('talla', '170');
+      S('diast_algoritmo', algo); S('diast_ritmo', ritmo);
+      Object.keys(campos || {}).forEach(k => S(k, campos[k]));
+      calcDiastol();
+      const d = window._diastResult || {};
+      /* ⚠️ SIN EL DUENO SE MIDE LO QUE EL EMISOR VIEJO PUBLICABA --el badge sin el nombre de la
+         guia-- y no se devuelve un «no existe»: asi cada condicion cae contra el arbol base POR
+         EL VALOR MEDIDO de la fila y no por la guarda, que es la unica forma de que el caso mida
+         el cambio. La lectura replica la de _pptSpan: la raya larga cuenta como vacio. */
+      let fila = 'ERROR';
+      try {
+        if (typeof window._pptDiastFila === 'function') fila = window._pptDiastFila();
+        else {
+          const _el = document.getElementById('dd-interp');
+          const _v = _el && _el.querySelector('.calc-val, .badge');
+          let _t = String((_v ? _v.textContent : (_el ? _el.textContent : '')) || '').replace(/\\s+/g, ' ').trim();
+          if (_t === '\u2014' || _t === '-') _t = '';
+          fila = window._pptSinGuia(_t);
+        }
+      } catch (e) { fila = 'ERROR ' + (e && e.message); }
+      return { clave: d.clave || null, texto: String(d.texto == null ? '' : d.texto),
+               badge: (__t.txt('dd-interp') || '').replace(/\\s+/g, ' ').trim(), fila: fila };
+    };
+
+    ex.push(['(A1) DENOMINADOR: existe el dueno de la fila del PPT',
+      typeof window._pptDiastFila === 'function', 'tipo=' + (typeof window._pptDiastFila)]);
+
+    /* ── (A) LOS TRES NEGATIVOS DE RITMO SINUSAL: la fila no sale ── la cadena vacia es lo que
+       hace que el helper de fila del PPT no empuje nada, asi que la diapositiva no la dibuja. */
+    const noEst = escena('ase2025', 'sinusal', { e_sep: '5', e_lat: '6', onda_e: '55', vmax_it: '2.0' });
+    ex.push(['(A2) DENOMINADOR: la escena es la de «No estimable» y el badge de PANTALLA lo sigue diciendo',
+      noEst.clave === 'noEstimable' && noEst.badge.indexOf('No estimable') >= 0,
+      'clave=' + noEst.clave + ' badge=' + JSON.stringify(noEst.badge)]);
+    ex.push(['(A3) y la fila del PPT queda VACIA, o sea que la diapositiva no la dibuja -- es el renglon que el medico pidio sacar',
+      noEst.fila === '', 'fila=' + JSON.stringify(noEst.fila)]);
+
+    const inc = escena('ase2025', 'sinusal', {});
+    ex.push(['(A4) «Incompleto» tampoco sale a la diapositiva, con el badge de pantalla intacto',
+      inc.clave === 'incompleto' && inc.badge.indexOf('Incompleto') >= 0 && inc.fila === '',
+      'clave=' + inc.clave + ' badge=' + JSON.stringify(inc.badge) + ' fila=' + JSON.stringify(inc.fila)]);
+
+    const insuf = escena('ase2025', 'sinusal', { e_sep: '5', e_lat: '6' });
+    ex.push(['(A5) «Datos insuficientes» tampoco',
+      insuf.clave === 'insuf' && insuf.badge.indexOf('Datos insuficientes') >= 0 && insuf.fila === '',
+      'clave=' + insuf.clave + ' badge=' + JSON.stringify(insuf.badge) + ' fila=' + JSON.stringify(insuf.fila)]);
+
+    const bseIns = escena('bse2024', 'sinusal', {});
+    ex.push(['(A6) y el «Datos insuficientes» de la BSE 2024, que es otro rotulo y otra guia, tampoco',
+      bseIns.clave === 'presion_insuficiente' && bseIns.fila === '',
+      'clave=' + bseIns.clave + ' fila=' + JSON.stringify(bseIns.fila)]);
+
+    /* ── (B) CONTROL NEGATIVO: lo que el papel SI afirma sigue saliendo, palabra por palabra ── */
+    const g2 = escena('ase2025', 'sinusal', { onda_e: '120', onda_a: '80', e_sep: '5', e_lat: '6', vmax_it: '3.0', ai_vol: '80' });
+    ex.push(['(B1) CONTROL: un grado sigue saliendo a la diapositiva, sin el nombre de la guia',
+      g2.clave === 'g2' && g2.fila === 'DD Grado II',
+      'clave=' + g2.clave + ' fila=' + JSON.stringify(g2.fila)]);
+    const indet = escena('ase2025', 'sinusal', { onda_e: '120', onda_a: '50', e_sep: '8', e_lat: '10', vmax_it: '3.0', ai_vol: '80' });
+    ex.push(['(B2) CONTROL: «Indeterminado» SE QUEDA -- no es «no se pudo calcular», es el desenlace que la guia imprime (Tabla 5 del folio 295, «f. Indeterminate»)',
+      indet.clave === 'indetComb' && indet.fila === 'Indeterminado',
+      'clave=' + indet.clave + ' fila=' + JSON.stringify(indet.fila)]);
+    const normSG = escena('ase2025', 'sinusal', { e_sep: '5', e_lat: '6', onda_e: '55', vmax_it: '2.0', triv: '90' });
+    ex.push(['(B3) CONTROL: la presion de llenado normal sin grado sigue saliendo',
+      normSG.clave === 'normalSinGrado' && normSG.fila === 'Presión de llenado normal',
+      'clave=' + normSG.clave + ' fila=' + JSON.stringify(normSG.fila)]);
+
+    /* ── (C) EN FA EL PAPEL SIEMPRE AFIRMA EL PATRON, asi que la fila no desaparece: los dos
+       desenlaces cuyo badge dice lo que NO se pudo publican el patron monofasico. ── */
+    const faNada = escena('ase2025', 'fa', {});
+    ex.push(['(C1) FA sin ningun dato: la fila publica el patron monofasico y NO «Datos insuficientes», con el badge de pantalla intacto',
+      faNada.clave === 'noConcluye' && faNada.fila === 'Patrón de llenado diastólico monofásico' &&
+      faNada.badge.indexOf('Datos insuficientes') >= 0,
+      'clave=' + faNada.clave + ' fila=' + JSON.stringify(faNada.fila) + ' badge=' + JSON.stringify(faNada.badge)]);
+    const faSinRegla = escena('ase2016', 'fa', { vmax_it: '3.1' });
+    ex.push(['(C2) FA con la ASE/EACVI 2016: la fila publica el patron y NO «sin regla de conteo»',
+      faSinRegla.clave === 'sinRegla' && faSinRegla.fila === 'Patrón de llenado diastólico monofásico' &&
+      faSinRegla.badge.indexOf('sin regla de conteo') >= 0,
+      'clave=' + faSinRegla.clave + ' fila=' + JSON.stringify(faSinRegla.fila) + ' badge=' + JSON.stringify(faSinRegla.badge)]);
+    const faAlta = escena('ase2025', 'fa', { onda_e: '110', e_sep: '8', vmax_it: '3.0', tde: '150' });
+    ex.push(['(C3) CONTROL: en FA con presion elevada el badge SI afirma, y la fila lo publica igual que antes',
+      faAlta.clave === 'elevada' && faAlta.fila === 'FA — Presión de llenado elevada',
+      'clave=' + faAlta.clave + ' fila=' + JSON.stringify(faAlta.fila)]);
+    const faIndet = escena('bse2024', 'fa', { onda_e: '110', e_sep: '8' });
+    ex.push(['(C4) CONTROL: «FA — Presion de llenado indeterminada» SE QUEDA, por el mismo motivo que (B2)',
+      faIndet.clave === 'indeterminada' && faIndet.fila === 'FA — Presión de llenado indeterminada',
+      'clave=' + faIndet.clave + ' fila=' + JSON.stringify(faIndet.fila)]);
+
+    /* ── (D) EL ROTULO PARTIDO DE LA BSE: la pantalla publica las dos mitades y la diapositiva
+       solo la que afirma. El badge no cambio un byte, que es la orden «no toques la pantalla». ── */
+    const bseSE = escena('bse2024', 'sinusal', { onda_e: '70', onda_a: '60', e_sep: '9', e_lat: '11', vmax_it: '2.0', ai_vol: '40' });
+    ex.push(['(D1) la PANTALLA sigue diciendo «Presion normal, relajacion no valorada — BSE 2024», palabra por palabra',
+      bseSE.clave === 'normal_sin_eprima' && bseSE.badge === 'Presión normal, relajación no valorada — BSE 2024',
+      'clave=' + bseSE.clave + ' badge=' + JSON.stringify(bseSE.badge)]);
+    ex.push(['(D2) y la fila del PPT publica solo la mitad que afirma, sin el «no valorada»',
+      bseSE.fila === 'Presión normal',
+      'fila=' + JSON.stringify(bseSE.fila)]);
+
+    /* ── (E) LA DIAPOSITIVA DE VERDAD ── con el armador real y el descargador interceptado, que es
+       la misma costura de TC-269. Si PptxGenJS no bajo del CDN la condicion lo dice y no se finge.
+       La espera de hasta 8 s es la de TC-269: el bundle viene por CDN con defer y tarda. */
+    for (let i = 0; i < 80 && typeof PptxGenJS === 'undefined'; i++) await new Promise(r => setTimeout(r, 100));
+    if (typeof PptxGenJS === 'undefined') {
+      ex.push(['(E0) DENOMINADOR: PptxGenJS cargo por CDN (sin esto (E) no prueba nada)', false, 'no llego -- (E) no corrio']);
+    } else if (typeof _pptDesdeFormulario !== 'function') {
+      ex.push(['(E0) DENOMINADOR: existe el armador del PPT', false, 'falta _pptDesdeFormulario']);
+    } else {
+      const _desc = window._pptxDescargarSaneado; const _tst = window.toast;
+      let capt = null;
+      window._pptxDescargarSaneado = function (P2) { capt = P2; return Promise.resolve({ saneado: true, quitadas: 0 }); };
+      window.toast = function () {};
+      /* ⚠️ EL LECTOR DE TC-269 NO VE LAS TABLAS, y por eso la primera version de (E) media sobre
+         una diapositiva que no existia: lee 'o.text', y una tabla de PptxGenJS guarda sus celdas
+         en 'arrTabRows'. La fila de la diastolica vive justamente en una tabla. Se recorre el
+         objeto entero con un serializador propio --JSON.stringify puede tirar por una referencia
+         circular, asi que se arma a mano y se corta en profundidad--. */
+      const _plano = (o, prof) => {
+        if (o == null || prof > 6) return '';
+        if (typeof o === 'string' || typeof o === 'number') return ' ' + o;
+        if (Array.isArray(o)) return o.map(x => _plano(x, prof + 1)).join('');
+        if (typeof o !== 'object') return '';
+        let r = '';
+        for (const k in o) { if (k === 'options' || k === '_opts') continue;
+          try { r += _plano(o[k], prof + 1); } catch (e) {} }
+        return r;
+      };
+      const hojas = () => { const P = capt; const sl = P ? (P.slides || P._slides || []) : [];
+        return sl.map(s2 => _plano(s2._slideObjects || s2.data || [], 0)).join(' ~ '); };
+      const mazo = async (algo, ritmo, campos) => {
+        const e = escena(algo, ritmo, campos);
+        const c = { nombre: 'Fila PPT L50d', informe_texto: 'Cuerpo de prueba.' };
+        Object.keys(campos || {}).forEach(k => { c[k] = campos[k]; });
+        c['diast_algoritmo'] = algo; c['diast_ritmo'] = ritmo;
+        capt = null;
+        try { await _pptDesdeFormulario({ id: 0, nombre: 'Fila PPT L50d', fecha_estudio: '2026-12-25', campos: c }, 'azul', 'Dr. Prueba'); }
+        catch (err) { return { e: e, todo: 'ERROR ' + (err && err.message), n: 0 }; }
+        await new Promise(r => setTimeout(r, 700));
+        const t = hojas();
+        return { e: e, todo: t, n: t.length };
+      };
+      const mNoEst = await mazo('ase2025', 'sinusal', { e_sep: '5', e_lat: '6', onda_e: '55', vmax_it: '2.0' });
+      /* ⚠️ EL DENOMINADOR NO PUEDE SER LA PALABRA «Doppler»: la portada del mazo se llama
+         «Ecocardiograma Doppler Color», asi que esa palabra esta aunque la tabla de datos no se
+         haya dibujado -- es como paso la primera version de este caso--. Se pide el ROTULO DEL
+         GRUPO de la tabla, que solo existe si la tabla salio, y una fila vecina con su valor. */
+      ex.push(['(E1) DENOMINADOR: el mazo se genero y la TABLA de datos se dibujo -- la fila vecina del e-prima septal, que es donde vive la de la diastolica',
+        mNoEst.n > 1000 && mNoEst.todo.indexOf("e' septal") >= 0,
+        'largo=' + mNoEst.n + ' vecina=' + (mNoEst.todo.indexOf("e' septal") >= 0)]);
+      ex.push(['(E2) EN LA DIAPOSITIVA DE VERDAD no aparece «No estimable», y la fila entera NO SE DIBUJA -- su rotulo tampoco esta',
+        mNoEst.todo.indexOf('No estimable') < 0 && mNoEst.todo.indexOf('Función diastólica') < 0,
+        'no estimable=' + (mNoEst.todo.indexOf('No estimable') >= 0) +
+        ' rotulo=' + (mNoEst.todo.indexOf('Función diastólica') >= 0)]);
+      const mG2 = await mazo('ase2025', 'sinusal', { onda_e: '120', onda_a: '80', e_sep: '5', e_lat: '6', vmax_it: '3.0', ai_vol: '80' });
+      ex.push(['(E3) CONTROL en la diapositiva de verdad: el grado SI sale, asi que (E2) no pasa por una tabla vacia',
+        mG2.todo.indexOf('DD Grado II') >= 0 && mG2.todo.indexOf('Función diastólica') >= 0,
+        'grado=' + (mG2.todo.indexOf('DD Grado II') >= 0) + ' rotulo=' + (mG2.todo.indexOf('Función diastólica') >= 0) +
+        ' largo=' + mG2.n]);
+      window._pptxDescargarSaneado = _desc; window.toast = _tst;
+    }
+
     __t.limpiar();
     return { extra: ex };
   })();

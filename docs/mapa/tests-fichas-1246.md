@@ -1,4 +1,4 @@
-# Fichas de los casos TC-1246 a TC-1250 — lote 50 (2026-12-25)
+# Fichas de los casos TC-1246 a TC-1251 — lote 50 (2026-12-25)
 
 > **Archivo propio y no una sección de los otros dos**, por la razón de siempre, medida antes de
 > escribir: `tests-punteros-tandas.md` está en **36,4 KB** y `tests-fichas.md` en **34,2 KB**, los
@@ -126,6 +126,52 @@ de ritmo sinusal que lo alcanzaba es `_bseSinDatos` de la BSE 2024, que deja `te
 
 **Cae contra la línea base por TRES condiciones**: (A1), (A5) y (B1) —más (B2), que ahí tira
 `ERROR window._diastFAFrase is not a function`—.
+
+---
+
+## TC-1251 — la fila del PPT publica lo que el papel afirma (L50-d)
+
+Cae contra `9badc65` por **ocho condiciones medidas** —(A3), (A4), (A5), (A6), (C1), (C2), (D2) y
+(E2)— y por una guarda, (A1). **El valor de la fila se mide en los dos árboles**: sin
+`_pptDiastFila` el caso replica lo que el emisor viejo publicaba —el badge sin el nombre de la
+guía, con la raya larga contando como vacío— en vez de devolver «no existe», que es lo único que
+hace que cada condición caiga por el **valor** y no por la guarda.
+
+| bloque | qué mide |
+|---|---|
+| (A1) | denominador: existe el dueño `_pptDiastFila` |
+| (A2) | denominador: la escena es la de «No estimable» **y el badge de pantalla lo sigue diciendo** |
+| (A3) | la fila queda **vacía** → la diapositiva no la dibuja (es el renglón que el médico pidió sacar) |
+| (A4) (A5) (A6) | lo mismo con «Incompleto», con los dos «Datos insuficientes» de la ASE y con el de la BSE |
+| (B1) (B2) (B3) | **controles**: el grado, «Indeterminado» y la presión normal sin grado siguen saliendo |
+| (C1) (C2) | en FA los dos badges de «no se pudo» publican el **patrón monofásico**, con el badge intacto |
+| (C3) (C4) | **controles**: la presión elevada y la indeterminada de FA siguen publicando su badge |
+| (D1) | la **pantalla** sigue diciendo «Presión normal, relajación no valorada — BSE 2024», palabra por palabra |
+| (D2) | y la fila publica sólo «Presión normal» |
+| (E1) | denominador: el mazo se generó y **la tabla se dibujó** —pide una fila vecina de la tabla— |
+| (E2) | **en la diapositiva de verdad** no aparece «No estimable» y el **rótulo de la fila tampoco** |
+| (E3) | **control** en la diapositiva de verdad: con un grado, el rótulo y «DD Grado II» sí están |
+
+El bloque (E) usa la costura de **TC-269**: el armador real `_pptDesdeFormulario` con
+`_pptxDescargarSaneado` interceptado, y una espera de hasta 8 s por el bundle de PptxGenJS, que
+viene por CDN. Si no baja, **(E0) lo dice y no se finge**.
+
+⚠️ **DOS TRAMPAS PAGADAS EN ESTE CASO, LAS DOS DEL DENOMINADOR.** El lector de TC-269 recorre
+`o.text` y una **tabla** de PptxGenJS guarda sus celdas en `arrTabRows`, así que la tabla entera
+era invisible; y «aparece la palabra Doppler» lo cumple **la portada**, que se llama
+«Ecocardiograma Doppler Color». Juntas daban verde sobre una diapositiva vacía. Y una tercera, de
+sintaxis: un **apóstrofe escapado** (`e\' septal`) dentro del cuerpo —que es un template literal—
+cierra la cadena del rótulo de la condición y tira `SyntaxError`.
+
+### El barrido de L50-d: 11 mutaciones dirigidas, 11 MUERTAS
+
+Revertir el cableado del emisor, sacar la compuerta de ritmo sinusal, ignorar `pptTxt`, sacárselo a
+`sinRegla` o a `noConcluye`, no copiarlo en `diastFAPintar` o en la BSE, publicar el rótulo entero
+de la BSE, y **tres que aplican el arreglo de más**: vaciar la fila siempre, escribir el patrón a
+mano en vez de usar la constante, y sacarle al **badge** su mitad negativa —que es cambiar la
+pantalla—. Las once matan **TC-1251**, con el md5 del árbol vivo idéntico antes y después.
+⚠️ **Tres anclas dieron x0 en la primera pasada** por un acento que mi texto no tenía («patron»
+contra «patrón»): un ancla que no empareja se lee igual que una mutación que sobrevive.
 
 ---
 

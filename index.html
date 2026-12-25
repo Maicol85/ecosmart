@@ -40673,6 +40673,9 @@ function diastBSE2024Evaluar() {
   R.badgeHtml = R.res.badge;
   R.texto     = R.res.texto;
   R.textoSuma = R.res.textoSuma;
+  /* Lo que la fila del PPT publica cuando NO puede ser el badge (L50-d); null en las demás
+     categorías, y entonces el emisor usa el badge sin el nombre de la guía, como siempre. */
+  R.pptTxt    = R.res.pptTxt || null;
   /* ⚠️ EL RÓTULO DE LA VENTANA SALE DEL MISMO TEXTO DE BADGE QUE EL CUADRO, no de un mapa
      paralelo. La primera versión de este commit sí tenía ese mapa (`BSE_VENT_TIT`) y la sonda
      lo delató: la categoría `normal` se llama «Normal» en la vía A y «Presión de llenado
@@ -40710,6 +40713,8 @@ function calcDiastolBSE2024() {
   window._bse2024 = R.res;
   window._diastResult = { texto: R.texto, textoSuma: R.textoSuma,
                           badge: R.badgeHtml, algoritmo: 'bse2024',
+                          /* L50-d: ver `_pptDiastFila`. */
+                          pptTxt: R.pptTxt || null,
                           /* La BSE 2024 no escribe grados: su categoría va igual, y el selector
                              del Valsalva la lee y no la reconoce, que es lo correcto. */
                           clave: (R.res && R.res.categoria) || null, ritmo: 'sinusal' };
@@ -43946,6 +43951,12 @@ function _diastFAIndet(R, det) {
 function _diastFASinRegla(R, det, haySugestivo) {
   R.clave = 'sinRegla'; R.cls = 'gray';
   R.badgeTxt = 'FA — sin regla de conteo (' + R.guia + ')';
+  /* ⚠️ L50-d: LA DIAPOSITIVA NO PUBLICA ESTE BADGE. «sin regla de conteo» dice lo que la guía no
+     tiene, y el papel —informe, PDF y PPT— describe: ahí va el patrón monofásico, que es lo único
+     que este desenlace afirma. El badge y la ventana 🧭 lo siguen diciendo. Lo que el papel sí
+     agrega con al menos un parámetro positivo —«con parámetros sugestivos…»— queda en el informe
+     y no entra a la fila de la diapositiva, que es una celda de tabla: declarado en L50-g. */
+  R.pptTxt = DIAST_FA_MONOFASICO;
   /* El rótulo de la ventana es el del badge SIN el sufijo de la guía, igual que los otros
      cuatro desenlaces: si los dos se escriben distinto, la comprobación de que el cuadro y la
      ventana dicen lo mismo deja de poder hacerse comparando los textos. El porqué va en la nota. */
@@ -43968,6 +43979,8 @@ function _diastFASinRegla(R, det, haySugestivo) {
 function _diastFANoConcluye(R, det) {
   R.clave = 'noConcluye'; R.cls = 'gray';
   R.badgeTxt = 'FA — Datos insuficientes (' + R.guia + ')';
+  /* ⚠️ L50-d: igual que `sinRegla`, la diapositiva publica el patrón y no «Datos insuficientes». */
+  R.pptTxt = DIAST_FA_MONOFASICO;
   R.ventanaTit = 'FA — Datos insuficientes';
   /* ⚠️ ÉSTE ES EL CASO DEL PUNTO 3a DE LA ORDEN: en FA sin ningún dato diastólico cargado, la
      Figura 8 no puede concluir nada y el papel dice EXACTAMENTE «Patrón de llenado diastólico
@@ -44014,6 +44027,9 @@ function diastFAPintar(R) {
   if (dd) dd.innerHTML = b;
   window._diastResult = { texto: R.texto || null, textoSuma: R.textoSuma || null,
                           badge: b, algoritmo: R.algoritmo, faSinFrase: true,
+                          /* `pptTxt` lo pone el desenlace cuando su badge dice lo que NO se pudo;
+                             sin copiarlo acá el emisor del PPT no lo ve (L50-d). */
+                          pptTxt: R.pptTxt || null,
                           clave: R.clave, ritmo: 'fa' };
   return R;
 }
@@ -44907,8 +44923,14 @@ function calcularBSE2024(eprima, presion, det) {
        porque la Tabla 2 necesita la edad (y el sexo en 18-40). No se extrapola ningún corte: el
        aviso ámbar de al lado dice qué completar. */
     const par = det && det.length ? det.join(', ') : 'parámetros disponibles';
-    const b = 'Presión normal, relajación no valorada — BSE 2024';
-    return { categoria: 'normal_sin_eprima', badge: badge('gray', b), badgeTxt: b,
+    /* ⚠️ EL RÓTULO SE ARMA EN DOS PIEZAS POR L50-d, y el badge no cambia un byte: la primera es
+       lo que la guía AFIRMA y la segunda lo que no se pudo valorar. La pantalla publica las dos
+       —es donde corresponde pedir la edad—; la fila de la diapositiva publica sólo la primera,
+       porque el papel describe lo hallado y no lo que falta. Partido y no recortado con un
+       `split`: así el badge y la fila no pueden divergir cuando alguien reescriba el rótulo. */
+    const bPpt = 'Presión normal';
+    const b = bPpt + ', relajación no valorada — BSE 2024';
+    return { categoria: 'normal_sin_eprima', badge: badge('gray', b), badgeTxt: b, pptTxt: bPpt,
              /* ⚠️ L50: SALE «No se valoró la relajación: falta …». La presión normal SÍ está
                 establecida y se informa entera, con sus parámetros; lo que no se pudo valorar no
                 se escribe. El aviso ámbar de la pantalla sigue diciendo qué completar, que es
@@ -142038,6 +142060,43 @@ const _PPT_GUIA_RE = /\s*[—-]\s*(?:ASE|BSE|EACVI)[^()]*$|\s*\((?:ASE|BSE|EACVI
 function _pptSinGuia(t) { return String(t == null ? '' : t).replace(_PPT_GUIA_RE, '').trim(); }
 window._pptSinGuia = _pptSinGuia;
 
+/* ══ LA FILA DE FUNCIÓN DIASTÓLICA DEL PPT — LO QUE EL PAPEL AFIRMA (L50-d, 2026-12-25) ══════
+   ⚠️ EL BADGE DE PANTALLA NO ES EL TEXTO DEL PAPEL, Y ÉSE ERA EL DEFECTO. La fila leía el
+   cuadro gris `#dd-interp`, que publica DIEZ rótulos entre las tres guías, y tres de ellos
+   dicen lo que NO se pudo hacer —«Incompleto», «Datos insuficientes», «No estimable»—: el lote
+   50 sacó esas frases del informe y del PDF, y la diapositiva se quedó con ellas. El médico lo
+   vio y ordenó sacarlas (L50-d).
+
+   LA REGLA ES UNA SOLA Y SALE DEL DUEÑO QUE EL LOTE 50 YA DEJÓ: la fila existe si el PAPEL
+   afirma algo. En ritmo sinusal eso es, literalmente, `_diastResult.texto` con contenido — los
+   tres estados negativos son exactamente los tres a los que el lote 50 les puso `texto` vacío,
+   así que no hay una segunda lista de estados que mantener y un estado nuevo hereda la regla.
+   Con la cadena vacía, `fila()` no empuja nada y la fila no sale.
+
+   ⚠️ «INDETERMINADO» SE QUEDA, en las tres guías: no es «no se pudo calcular», es el desenlace
+   que la guía imprime —Tabla 5 del folio 295 de la ASE/EACVI 2016, «f. Indeterminate», y la
+   casilla propia de la Figura 17 de la BSE 2024 (pág. 36)—. Su `texto` tiene contenido, así que
+   la regla de arriba ya lo deja pasar sin una excepción escrita.
+
+   ⚠️ EN FA EL PAPEL SIEMPRE AFIRMA EL PATRÓN, así que `texto` nunca viene vacío y esa regla no
+   alcanza: ahí la decisión la toma CADA DESENLACE, al lado de su badge, con `R.pptTxt` —los dos
+   que publican un badge de «no se pudo» (`sinRegla` y `noConcluye`) ponen el patrón monofásico,
+   que es la constante que el informe usa y lo único que el papel afirma en esos dos—. Se hace
+   así y no con una lista acá para que el día que se agregue un sexto desenlace la elección le
+   toque a él y no a este emisor.
+
+   LA PANTALLA NO SE TOCA, que es la orden: `#dd-interp`, la ventana 🧭 y la Evidencia siguen
+   diciendo lo mismo, con el nombre de la guía y su folio. Lo que cambia es sólo la diapositiva. */
+function _pptDiastFila() {
+  const txt = _pptSinGuia(_pptSpan('dd-interp'));
+  const R = (typeof window !== 'undefined' && window._diastResult) || null;
+  if (!R) return txt;
+  if (R.pptTxt) return R.pptTxt;
+  if (R.ritmo === 'fa') return txt;
+  return (R.texto && String(R.texto).trim()) ? txt : '';
+}
+window._pptDiastFila = _pptDiastFila;
+
 function _pptEsImagen(s) { return !!(s && s.dataURL && !s.videoId && _imgSrcOK(s.dataURL)); }
 
 /* Lee las imágenes del estudio a exportar. Devuelve `null` si NO se pudieron leer —distinto de
@@ -142765,8 +142824,11 @@ function _pptDesdeFormulario(inf, tema, presentador){
        ocho de las nueve escenas. La orden nombra «Incompleto — ASE 2025»; esto aplica el mismo
        principio al unico lugar por el que los nueve pasan al papel, y queda reportado.
        LA PANTALLA NO SE TOCA: `#dd-interp` sigue diciendo lo mismo, y el ⓘ y la Evidencia de la
-       diastolica siguen citando la ASE 2025 con su folio. */
-    fila(IZQ,'Función diastólica', _pptSinGuia(_pptSpan('dd-interp')));
+       diastolica siguen citando la ASE 2025 con su folio.
+       ⚠️ Y DESDE L50-d EL VALOR LO DA `_pptDiastFila`, no el span pelado: tres de los diez
+       rotulos que ese span publica dicen lo que NO se pudo hacer, y el papel describe. El porque
+       y la regla, en el comentario de esa funcion. */
+    fila(IZQ,'Función diastólica', _pptDiastFila());
     grupo(IZQ,'Doppler / función diastólica', n);
 
     n = DER.length;
@@ -199775,8 +199837,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261225-1157';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1798210678791;                 /* eco-build-ms */
+const ECO_BUILD    = '20261225-1708';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1798229317982;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -199911,7 +199973,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261225-1157</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261225-1708</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
