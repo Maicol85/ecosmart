@@ -39,6 +39,130 @@ escribio. Todo lo demas es texto movido byte por byte.
 
 ---
 
+### Lote 47 (2026-12-22) — archivado por el lote 50
+
+**El lote 47 (2026-12-22) — el consentimiento sin paciente, el clic en la zona oscura de al lado, y
+el botón «Descargar».** Tres cosas del botón «Documentos» del Informe y nada más. Sello
+**`v20261222-1925`**, md5 **`b9da7b39`**, **209.887** líneas. Línea base **`5b86e44`**, el cierre del
+lote 46, que es a la vez `origin/main`. **Sin push: lo corre Maicol.**
+
+**(1) EL INFORME SIN PACIENTE: EL CONSENTIMIENTO SALE COMO FORMULARIO EN BLANCO.** `docSinPaciente(D)`
+es el **único** predicado y es el que la app **ya tenía**: `guardarInforme` decide «no hay paciente»
+con `!nombre && !ci` —o sea hay paciente si hay **nombre O documento**—, y esos dos campos son
+exactamente los que `docDatos` lee como `pac` y `docn`. **No se escribió una segunda regla**: con dos
+predicados, el consentimiento y el guardado opinarían distinto sobre el mismo estudio.
+⚠️ **Y NO SE PREGUNTA POR EL TIPO DE DOCUMENTO.** Las rayas entran donde entra la **fecha de firma**,
+que son tres piezas y las tres las llevan **sólo los consentimientos**: el bloque `pacid`, las **dos**
+celdas «Fecha» de la tabla de firmas y la frase «a los `___` días del mes de `______` de `____`», cada
+una en sus **dos** superficies. La **constancia** fecha con `ciudadfecha` y con `{{fecha}}`, que no se
+tocan, así que sale igual que siempre **sin una rama propia**.
+Medido en Chrome con el informe en blanco: cada consentimiento pasa de **3 fechas de hoy a 0** en el
+papel y de 3 a 0 en la pantalla, y la constancia publica **2** antes y después.
+⚠️ **Y LO QUE SE MANTIENE SE MANTIENE**: el logo, la institución, la ciudad y los datos del médico.
+Ninguno sale de `pac` ni de `docn`.
+
+**(2) EL CLIC EN LA ZONA OSCURA DE AL LADO CIERRA LA HOJA, Y NO CERRABA AUNQUE EL MARCADO DIJERA QUE
+SÍ.** PANT-31 puso `onclick="if(event.target===this)docCerrarPreguntando();"` en `#doc-ov` con el
+comentario «EL CLIC AFUERA CIERRA», y **ese manejador no se disparaba nunca**: el overlay es una
+columna flex que `.doc-bar` y `.doc-hoja-wrap` llenan entera, así que el punto al costado de la hoja
+pertenece al **envoltorio**. Medido a 1440 px: hoja en `x = 323..1117`, envoltorio en `x = 0..1440`, y
+`document.elementFromPoint(162, 481)` devuelve **`doc-hoja-wrap`** con la hoja quedándose abierta. De
+ahí sale «se cierran hoy solo con el botón Cerrar» del reporte.
+Lo cierra **`docFondoHoja`**, el único dueño de «este clic cayó en el fondo oscuro»; un segundo
+manejador sobre el envoltorio habría sido el mismo defecto de **dos cableados** que el lote 46 vino a
+cerrar.
+⚠️ **`event.target===this` SE CONSERVA LITERAL EN EL ATRIBUTO**, y no es un gusto: esa cadena exacta
+es lo que hace que `enhanceClickables` **saltee** este div («overlay: clic-afuera-para-cerrar, no es
+botón»), y sin ella el div se volvería un `role="button"` con `tabindex=0` encima de un diálogo.
+⚠️ **Y SE PREGUNTA POR LA CLASE Y NO POR UN `id` NUEVO**, que además evita pasarlo por los 41
+barridos destructivos del archivo.
+Lo que **no** cambió: con correcciones a mano sin entregar **pregunta** —`docCerrarPreguntando` con el
+foco en «Seguir editando»—, el clic **sobre** la hoja no cierra, y el **editor de modelos de
+Configuración** sigue sin cerrarse al tocar afuera, que es una decisión expresa de PANT-33 (B2)
+declarada en **L47-b**.
+
+**(3) EL BOTÓN «⬇️ Descargar», Y QUÉ HACE «IMPRIMIR» DE VERDAD.** ⚠️ **UNA PREMISA DEL PEDIDO SE DIO
+VUELTA AL MEDIRLA: «🖨️ Imprimir» NO IMPRIME, BAJA EL PDF.** Medido con el espía sobre el constructor
+de jsPDF: `window.print` **cero** llamadas y `doc.save('documento_cve_2026-12-22.pdf')` **una**.
+De las dos opciones que la orden plantea se hizo **la primera**: el PDF se genera **directo**, sin
+ventana de impresión y sin librería nueva, porque **se puede** —jsPDF ya está cargado, por CDN con su
+hash SRI, y `docOpsAPdf` arma el documento desde la **misma** lista de operaciones que dibuja la hoja
+de pantalla, así que la maquetación no se mueve un milímetro—. Lo mide **TC-1234 (B4)**.
+El nombre sale del **título** del documento —`Consentimiento informado - cardioversión eléctrica.pdf`—
+y **nunca de `D`**: ni el nombre ni el documento del paciente entran ahí, porque un PDF se ve en una
+lista de descargas y se manda por correo con ese nombre.
+⚠️ **UN SOLO EMISOR PARA LOS DOS BOTONES** (`docPdfBajar`): lo único que cambia es el nombre del
+archivo y el rótulo del estado, y con dos copias de esas seis líneas el día que el maquetador cambie
+una queda vieja. **«Imprimir» no se tocó** —ni su rótulo ni su nombre de archivo—, así que los dos
+botones bajan el mismo PDF: está declarado en **L47-a**, con las dos salidas para que las decida el
+médico.
+
+**LA COBERTURA: TC-1232, TC-1233 y TC-1234, y los tres caen contra la línea base por CONDICIÓN
+MEDIDA** —TC-1232 por trece, TC-1233 por tres y TC-1234 por siete—, ninguno por su guarda.
+⚠️ **Y LAS PRIMERAS VERSIONES DE DOS DE ELLOS CAÍAN POR EXCEPCIÓN**, con
+`ReferenceError: docSinPaciente is not defined` y `docNombreArchivo is not defined`: una llamada
+pelada a la función nueva tira antes de medir una sola condición, que se lee igual que «cae por su
+guarda». Hoy se consulta por `typeof` y lo que miden es el **papel**.
+⚠️ **LOS TRES CIERRAN LA HOJA EN SU `finally`** —`#doc-ov` lleva `role="dialog"` y una hoja abierta se
+la deja a los que siguen en su lote, que es lo que TC-955 pagó con el panel de Evidencia— **y los tres
+espían el CONSTRUCTOR de jsPDF**: sin eso, cada corrida de la batería baja tres PDF de verdad.
+
+**EL BARRIDO: 17 mutaciones, 17 MUERTAS**, en un worktree y **nunca** sobre el árbol vivo, cuyo md5
+quedó idéntico antes y después. **Cuatro de las 17 no revierten nada: aplican el arreglo DE MÁS** —la
+regla con paciente, la constancia perdiendo su fecha, cualquier clic contando como fondo, y abrir la
+ventana de impresión además de bajar—, y una, **M15**, es una **fuga**: el nombre del archivo
+llevándose el nombre del paciente.
+
+El diff son **159 líneas agregadas y 21 quitadas** contra `5b86e44` **sobre el árbol ya sellado**, de
+las que **67 son código de verdad** —tres de ellas las del sello—, 84 comentario y 8 en blanco; las
+159 cierran exacto.
+**NUEVE DE LOS DIEZ PATRONES EN CERO** y el décimo, `id="`, **DOS** veces: `eco-build-sello`, que ya
+existía, y **`doc-descargar`**, el **único id nuevo**, verificado uno por uno contra los 41 barridos
+—no termina en `-aviso`, que es la trampa que PANT-30 pagó con `doc-aviso` en este mismo módulo—.
+**Cero campos guardados nuevos** y las **457** columnas quietas, medido en los dos árboles: **812**
+`input[id]`, **297** `select[id]`, **29** `textarea[id]`, **1138** controles con id, **381** claves de
+`LAB_XLS_MAP` y **177** globos ⓘ, los seis **idénticos**, con los elementos con id subiendo de **3388
+a 3389**.
+**Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos**, **17 bloques de JS inline parseando** y
+**celular 38 ALTA**: las cuatro, la línea base exacta.
+**Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas**, y **ni una
+palabra del texto de los consentimientos ni de su maquetación**: medido A/B con un paciente cargado,
+los cuatro documentos dan el **mismo** conteo de operaciones de dibujo —constancia 11, cve 148, ete
+196, burb 150— y las mismas hojas; sin paciente, las hojas tampoco se mueven (**3 → 3** y **1 → 1**),
+que importaba porque el de burbujas cerraba su última hoja de texto con **5,3 mm** de aire (`P30-b`).
+**LA SUITE: 1228/1242**, medida sobre el árbol **ya sellado**, con el md5 de `index.html`
+**idéntico** antes y después —`b9da7b39`— y verificado **lote por lote** por el corredor, que publicó
+«lotes con el md5 cambiado: ninguno» y «lotes cortados: ninguno» sobre los **63** lotes.
+⚠️ **LOS 14 ROJOS, Y LOS 14 CAEN IGUAL CONTRA LA LÍNEA BASE: CERO ROJOS NUEVOS**, medido y no
+supuesto —los siete que no estaban en la lista conocida se corrieron **aislados y contra
+`5b86e44`** y los siete fallan allá también—. · **Seis del pendrive** —`TC-180`, `TC-187`, `TC-190`,
+`TC-191`, `TC-193` y `TC-196`—: esta vez `/Volumes/DISK_IMG` **sí** estaba montado y once de los
+diecisiete pasaron, pero el primer archivo vuelve **vacío** (`e3b0c442`, el sha de un buffer de cero
+bytes), así que esos seis siguen midiendo sobre un denominador que no es el que esperan.
+· **`TC-1199`**, que también cae por su denominador —le falta la muestra del Doppler pulsado del GE—.
+· **`TC-1013`**, el intermitente de lote que **L39-g** y **L31-g** ya declaran. · Y **seis
+conocidos**: `TC-376`, `TC-406`, `TC-574` —three.js por CDN con SRI que no bajó: es red y no código—,
+`TC-706`, `TC-899` y `TC-900`. **`TC-957`, `TC-958` y `TC-1004`, que la lista conocida trae, salieron
+VERDES.**
+⚠️ **Y `TC-753` SALIÓ VERDE**, que es el caso que mide el sello del pie contra el que `CLAUDE.md`
+publica, el renglón de tamaño y que las secciones de tanda de «Estado vigente» sean **exactamente
+tres**: es lo que obligó a la mudanza del lote 44 en este mismo lote.
+⚠️ **POR CENTÉSIMA QUINTA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó de las
+dos formas que esta casa manda: `git show 5b86e44:index.html` da **209.749** líneas, **15.066.919**
+bytes y el md5 **`8d1ffc49`**, los tres idénticos a lo que el renglón decía, y el sello del pie
+(`v20261218-0809`) coincidía con el que `CLAUDE.md` publicaba.
+⚠️ **PERO EL LOTE 46 SÍ ESTABA PUSHEADO, y eso el renglón no lo decía**: `CLAUDE.md` lo declaraba
+«sin push: lo corre Maicol» y `git rev-parse origin/main` da **`5b86e44`** con cero commits sin
+pushear. Maicol lo pusheó entre lotes.
+
+⚠️ **Y ESTE LOTE HIZO LA MUDANZA DE «Estado vigente»**: salió el **lote 44**, textual y en su orden, a
+`docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: **150** líneas, **13.131** bytes,
+md5 `d39e9b1a`, y el bloque que entró al archivo es el mismo que estaba acá, comprobado contra el
+`CLAUDE.md` de `HEAD`—. Quedan el **47, el 46 y el 45**, que es lo que **TC-753 (D3)** exige.
+**Ninguna regla se movió**: lo que salió es la sección de tanda.
+
+---
+
 ### Lote 46 (2026-12-18) — las dos limpiezas tecnicas que el lote 45 dejo declaradas
 
 **El lote 46 (2026-12-18) — las dos limpiezas técnicas que el lote 45 dejó declaradas.** Son

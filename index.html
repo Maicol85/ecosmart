@@ -43223,10 +43223,15 @@ function diastASE2025Evaluar() {
     R.clave = 'incompleto';
     R.cls = 'gray';
     R.badgeTxt = 'Incompleto — ASE 2025';
-    /* ⚠️ DESCRIPTIVA Y NO UNA INDICACION (AJ2-15, 2026-10-23). Decia «Completar e' septal y/o
-       lateral para clasificar.», que es una orden al lector en un informe FIRMADO. Lo que queda
-       es el HECHO —no se puede clasificar— y qué falta para poder hacerlo, sin pedirlo. */
-    R.texto = 'Función diastólica no clasificable con los datos cargados (falta e\' septal o lateral).';
+    /* ⚠️ EL INFORME NO DICE QUE NO PUEDE (L50, 2026-12-25, orden del médico). Hasta hoy decía
+       «Función diastólica no clasificable con los datos cargados (falta e' septal o lateral).» —y
+       antes del AJ2-15, «Completar e' septal y/o lateral para clasificar.»—. La regla nueva es:
+       si los datos permiten informar algo se informa, y si no alcanzan **el informe no dice que
+       no se puede**. Acá no alcanza ni para iniciar el algoritmo, así que no se escribe nada.
+       ⚠️ LA PANTALLA NO SE TOCA: el badge sigue diciendo «Incompleto — ASE 2025» y la ventana 🧭
+       sigue explicando que sin e' septal ni lateral el algoritmo no arranca. Lo que cambia es el
+       PAPEL, que es lo único que esta orden alcanza. */
+    R.texto = '';
     R.textoSuma = '';
     R.ventanaTit = 'Datos insuficientes';
     R.ventanaDet = 'sin e\' septal ni lateral no se puede iniciar el algoritmo';
@@ -43370,7 +43375,11 @@ function diastASE2025Evaluar() {
       R.clave = 'altaSinEa';
       R.cls = 'orange';
       R.badgeTxt = 'DD — Presión elevada (ASE 2025)';
-      R.texto = 'Presión de llenado elevada. Completar cociente E/A para determinar grado.';
+      /* L50: la AFIRMACIÓN queda y el pedido de datos sale. «Completar cociente E/A para
+         determinar grado» es la misma cosa por la negativa —dice que el grado no se pudo
+         calcular— y el informe no habla de lo que le falta. El grado, sencillamente, no se
+         nombra: el badge y la ventana 🧭 siguen diciendo por qué. */
+      R.texto = 'Presión de llenado elevada.';
       R.textoSuma = 'Disfunción diastólica — presión de llenado elevada.';
     } else if (ea >= 2 && R.ePrimReducida) {
       R.clave = 'g3';
@@ -43407,9 +43416,12 @@ function diastASE2025Evaluar() {
       R.clave = 'indetComb';
       R.cls = 'gray';
       R.badgeTxt = 'Indeterminado — ASE 2025';
+      /* L50: se conserva ENTERA la parte que afirma —presión elevada, la E/A y el estado del
+         e'— y sale la cola «: la combinación no cumple criterios de grado I, II ni III. Grado
+         indeterminado — correlacionar con clínica.», que son dos cosas que el papel no escribe:
+         que el grado no se pudo calcular, y una conducta. */
       R.texto = 'Presión de llenado elevada con E/A ' + ea.toFixed(2) + ' y ' +
-        (R.ePrimReducida ? 'e\' reducida' : 'e\' conservada') +
-        ': la combinación no cumple criterios de grado I, II ni III. Grado indeterminado — correlacionar con clínica.';
+        (R.ePrimReducida ? 'e\' reducida' : 'e\' conservada') + '.';
       R.textoSuma = '';
     }
   };
@@ -43418,11 +43430,15 @@ function diastASE2025Evaluar() {
      Lo que NO se empuja en ninguna rama es el nodo FINAL: ese se deriva de `R.clave` al cerrar. */
   if (soloE) {
     /* Sólo el e' está medido: no hay NINGÚN parámetro de presión, ni principal ni del segundo
-       paso. Es la misma frase de HEAD y nombra exactamente lo que falta. */
+       paso.
+       ⚠️ L50: el papel ya no escribe «Datos insuficientes para clasificar presión de llenado.
+       Completar E/e', Vol AI y/o TR.». Nombrar lo que falta es decir por la negativa que no se
+       pudo calcular, y es además un pedido al lector de un informe FIRMADO. El badge y la
+       ventana 🧭 lo siguen diciendo entero. */
     R.clave = 'insuf';
     R.cls = 'gray';
     R.badgeTxt = 'Datos insuficientes — ASE 2025';
-    R.texto = 'Datos insuficientes para clasificar presión de llenado. Completar E/e\', Vol AI y/o TR.';
+    R.texto = '';
     R.textoSuma = '';
     R.via = 'sin ningún parámetro de presión';
   } else if (todasNeg) {
@@ -43473,9 +43489,14 @@ function diastASE2025Evaluar() {
     R.clave = 'noEstimable';
     R.cls = 'gray';
     R.badgeTxt = 'No estimable — ASE 2025';
-    R.texto = 'No se puede estimar la presión de llenado del VI con los datos disponibles; ' +
-      'completar los parámetros del segundo paso (Vol AI, LARS, S/D o TRIV).';
-    R.textoSuma = 'Presión de llenado del VI no estimable con los datos disponibles.';
+    /* ⚠️ L50: LAS DOS FRASES SALEN DEL PAPEL, y eran las dos por la negativa. El cuerpo decía
+       «No se puede estimar la presión de llenado del VI con los datos disponibles; completar los
+       parámetros del segundo paso (Vol AI, LARS, S/D o TRIV).» y el EN SUMA «Presión de llenado
+       del VI no estimable con los datos disponibles.». Acá la figura no afirma NADA —ni normal ni
+       elevada—, así que el informe no escribe nada: el badge «No estimable — ASE 2025» y la
+       ventana 🧭 con su `via` son los que lo explican. */
+    R.texto = '';
+    R.textoSuma = '';
     R.via = 'segundo paso sin ningún parámetro'
       + (suplEval ? ' · ' + suplEval + ' suplementario(s) evaluado(s) y negativo(s)' : '');
   } else if (seg2Pos >= 1) {
@@ -43492,7 +43513,12 @@ function diastASE2025Evaluar() {
     R.clave = 'normalSinGrado';
     R.cls = 'gray';
     R.badgeTxt = 'Presión de llenado normal — ASE 2025';
-    R.texto = 'Presión de llenado del VI normal. No se puede graduar la disfunción diastólica con los datos disponibles.';
+    /* ⚠️ ÉSTE ES EL EJEMPLO QUE EL MÉDICO DIO (L50): «Presión en aurícula izquierda normal. No se
+       puede calcular la función diastólica con estos datos». Decía «Presión de llenado del VI
+       normal. No se puede graduar la disfunción diastólica con los datos disponibles.» y queda
+       SÓLO la primera oración: la presión normal está establecida por la figura (folio 554) y se
+       informa; que el grado no se pueda graduar no se escribe. */
+    R.texto = 'Presión de llenado del VI normal.';
     R.textoSuma = 'Presión de llenado del VI normal.';
     R.via = 'segundo paso 0 de ' + seg2Eval + (seg2Via === 'TRIV' ? ' (por TRIV)' : '');
   }
@@ -43829,52 +43855,111 @@ function diastFAEvaluarASE2016() {
                              _diastFAEstado(feviDep && D.tde !== null, cTde),
                              _diastFAEstado(D.eeProm !== null, cEe),
                              _diastFAEstado(D.triv !== null, cTriv) ]);
+  /* `c.pos > 0` es la única entrada nueva del L50: con un parámetro evaluable positivo el papel
+     pasa de no decir nada a decir que hay parámetros SUGESTIVOS de presión elevada. El conteo
+     completo sigue yendo a la ventana y no a la frase. */
   _diastFASinRegla(R, c.pos + ' de ' + c.ev + ' parámetros evaluables son sugestivos de presión de llenado elevada'
-                      + (c.sin ? ' · ' + c.sin + ' sin evaluar' : ''));
+                      + (c.sin ? ' · ' + c.sin + ' sin evaluar' : ''),
+                   c.pos > 0);
   return R;
 }
 window.diastFAEvaluarASE2016 = diastFAEvaluarASE2016;
 
-/* Los cuatro desenlaces, en un solo lugar para las tres guías.
-   ⚠️ EL INFORME FIRMADO LLEVA **UNA SOLA FRASE** Y **SÓLO** CON PRESIÓN ELEVADA (decisión de
-   Maicol, 2026-10-12). Con presión normal, indeterminada o no concluyente, `texto` y `textoSuma`
-   quedan VACÍOS y el informe no escribe ni una línea de función diastólica — la pantalla sí
-   muestra el protocolo y el veredicto completo. Por eso el conteo va en `ventanaDet` y no en la
-   frase: lo que explica es el panel, lo que afirma es el papel. */
+/* ══ LA FRASE DE LA FA EN EL PAPEL — UN SOLO DUEÑO (L50, 2026-12-25) ═════════════════════════
+   ⚠️ ESTO REEMPLAZA LA DECISIÓN DEL 2026-10-12, QUE DECÍA «el informe firmado lleva UNA SOLA
+   frase y SÓLO con presión elevada»: con presión normal, indeterminada o sin regla, el papel no
+   escribía NI UNA LÍNEA de función diastólica. La orden del médico del 2026-12-25 es otra: en FA
+   el informe SIEMPRE describe el patrón —«Patrón de llenado diastólico monofásico»— y le agrega,
+   sólo si la guía elegida lo afirma, lo que la guía afirma.
+
+   POR QUÉ EL PATRÓN MONOFÁSICO ES DESCRIPCIÓN Y NO CRITERIO: en fibrilación auricular no hay
+   contracción auricular organizada, así que el llenado mitral no tiene onda A y es monofásico. Lo
+   dicen las dos guías al abrir su sección de FA —la ASE 2025 en el folio 563 («the absence of
+   organized atrial contraction») y la ASE/EACVI 2016 en el folio 295 («the absence of organized
+   atrial activity»)—. No es un corte, no gradúa y no vota: es lo que se ve. Por eso va SIN cita en
+   el papel, que describe.
+
+   LAS CUATRO SALIDAS DE `afirm`, y cada una con lo que la respalda:
+     'elevada'    — la guía elegida concluye presión de llenado elevada por su propio algoritmo
+                    (ASE 2025 Figura 8, folio 563 · BSE 2024 Figura 19, pág. 40).
+     'normal'     — la guía elegida concluye presión de llenado normal por su propio algoritmo.
+                    ⚠️ ESTO ES NUEVO EN EL PAPEL: hasta hoy la presión normal en FA no se escribía.
+                    La ASE 2025 lo habilita en el folio 563: «the accuracy in differentiating
+                    between normal and elevated LV filling pressure was moderate (Figure 8)».
+     'sugestivos' — SÓLO la ASE/EACVI 2016, que no tiene algoritmo: su sección E del folio 295
+                    enumera parámetros y su Key Point 1 dice «Peak TR velocity > 2.8 m/sec is
+                    suggestive of elevated LAP». Se informa con la palabra de la guía
+                    —«sugestivos»— y no como un veredicto.
+     null         — no hay nada que afirmar: queda el patrón monofásico solo.
+
+   ⚠️ EL EN SUMA NO CAMBIA EN FA, y es a propósito: el único desenlace que le escribía una línea
+   era la presión elevada, y sigue siendo el único. El EN SUMA lista HALLAZGOS, y el patrón
+   monofásico de la FA es el contexto del estudio, no un hallazgo del paciente; meterlo le
+   agregaría un renglón a TODO estudio en FA. Queda declarado en `docs/PENDIENTES.md` → L50-c. */
+const DIAST_FA_MONOFASICO = 'Patrón de llenado diastólico monofásico';
+function _diastFAFrase(R, afirm) {
+  const base = DIAST_FA_MONOFASICO;
+  if (afirm === 'elevada') {
+    /* Se conserva ENTERA la afirmación que el papel ya publicaba y sólo se le antepone la
+       descripción del patrón; lo único que sale es el «(con FA)» del cuerpo, que la oración de
+       adelante ya dice. El EN SUMA lo conserva, porque ahí va solo. */
+    R.texto = base + '. Disfunción diastólica con presión de llenado elevada.';
+    R.textoSuma = 'Disfunción diastólica con presión de llenado elevada (con FA).';
+    return;
+  }
+  if (afirm === 'normal')     { R.texto = base + '. Presión de llenado del VI normal.'; R.textoSuma = ''; return; }
+  if (afirm === 'sugestivos') { R.texto = base + ', con parámetros sugestivos de presión de llenado elevada.'; R.textoSuma = ''; return; }
+  R.texto = base + '.'; R.textoSuma = '';
+}
+
+/* Los cinco desenlaces, en un solo lugar para las tres guías. La FRASE del papel la escribe
+   `_diastFAFrase` y no cada uno: con cinco copias, el día que el patrón monofásico cambie de
+   palabras, cuatro quedan viejas. Lo que cada desenlace decide es el BADGE, el color, el rótulo
+   de la ventana 🧭 y QUÉ puede afirmar el papel. */
 function _diastFAElevada(R, det) {
   R.clave = 'elevada'; R.cls = 'red';
   R.badgeTxt = 'FA — Presión de llenado elevada (' + R.guia + ')';
   R.ventanaTit = 'FA — Presión de llenado elevada';
-  R.texto = 'Disfunción diastólica con presión de llenado elevada (con FA).';
-  R.textoSuma = 'Disfunción diastólica con presión de llenado elevada (con FA).';
+  _diastFAFrase(R, 'elevada');
   R.ventanaDet = det;
 }
 function _diastFANormal(R, det) {
   R.clave = 'normal'; R.cls = 'green';
   R.badgeTxt = 'FA — Presión de llenado normal (' + R.guia + ')';
   R.ventanaTit = 'FA — Presión de llenado normal';
-  R.texto = ''; R.textoSuma = '';
+  _diastFAFrase(R, 'normal');
   R.ventanaDet = det;
 }
 function _diastFAIndet(R, det) {
   R.clave = 'indeterminada'; R.cls = 'gray';
   R.badgeTxt = 'FA — Presión de llenado indeterminada (' + R.guia + ')';
   R.ventanaTit = 'FA — Presión de llenado indeterminada';
-  R.texto = ''; R.textoSuma = '';
+  /* Indeterminada NO afirma presión: el papel se queda con el patrón monofásico solo. La
+     categoría sigue viéndose en el badge y en la ventana. */
+  _diastFAFrase(R, null);
   R.ventanaDet = det;
 }
 /* El quinto desenlace, y es de una sola guía: la ASE/EACVI 2016 no combina sus parámetros de FA
    en ninguna regla, así que la app muestra el estado de cada uno y NO afirma nada. No es un
    «indeterminado» —esa es una casilla que las otras dos guías SÍ tienen— sino la ausencia de
    algoritmo, y decirlo con otras palabras sería hacerle decir a la guía algo que no dice. */
-function _diastFASinRegla(R, det) {
+function _diastFASinRegla(R, det, haySugestivo) {
   R.clave = 'sinRegla'; R.cls = 'gray';
   R.badgeTxt = 'FA — sin regla de conteo (' + R.guia + ')';
   /* El rótulo de la ventana es el del badge SIN el sufijo de la guía, igual que los otros
      cuatro desenlaces: si los dos se escriben distinto, la comprobación de que el cuadro y la
      ventana dicen lo mismo deja de poder hacerse comparando los textos. El porqué va en la nota. */
   R.ventanaTit = 'FA — sin regla de conteo';
-  R.texto = ''; R.textoSuma = '';
+  /* ⚠️ L50: SIN ALGORITMO NO HAY VEREDICTO, PERO SÍ HAY ALGO QUE DECIR, y es la propia guía la
+     que lo dice. El Key Point 1 del folio 295 afirma que una velocidad de IT > 2,8 m/s «is
+     suggestive of elevated LAP», y el Key Point 3 enumera las otras medidas «that can be applied»
+     con el mismo sentido. Con AL MENOS UNO de los parámetros evaluables positivo, el papel
+     escribe «con parámetros sugestivos de presión de llenado elevada» —la palabra de la guía— y
+     NO un veredicto de presión elevada: esta guía no combina sus parámetros en ninguna regla.
+     Con ninguno positivo, o con ninguno evaluable, queda el patrón monofásico solo: la sección E
+     no da ninguna regla para afirmar presión NORMAL en fibrilación auricular, así que la app no la
+     afirma. */
+  _diastFAFrase(R, haySugestivo ? 'sugestivos' : null);
   R.ventanaDet = det;
   R.ventanaNota = 'La ASE/EACVI 2016 enumera parámetros sugestivos de presión de llenado elevada en '
                 + 'fibrilación auricular (folio 295) y no los combina en un algoritmo: no hay veredicto que publicar.';
@@ -43884,7 +43969,11 @@ function _diastFANoConcluye(R, det) {
   R.clave = 'noConcluye'; R.cls = 'gray';
   R.badgeTxt = 'FA — Datos insuficientes (' + R.guia + ')';
   R.ventanaTit = 'FA — Datos insuficientes';
-  R.texto = ''; R.textoSuma = '';
+  /* ⚠️ ÉSTE ES EL CASO DEL PUNTO 3a DE LA ORDEN: en FA sin ningún dato diastólico cargado, la
+     Figura 8 no puede concluir nada y el papel dice EXACTAMENTE «Patrón de llenado diastólico
+     monofásico». Nada más: ni que faltan datos, ni qué completar. El badge «FA — Datos
+     insuficientes» y la ventana 🧭 lo siguen diciendo, que es donde corresponde. */
+  _diastFAFrase(R, null);
   R.ventanaDet = det + ' · con los parámetros cargados el algoritmo no llega a un veredicto';
 }
 
@@ -44104,8 +44193,10 @@ function diastASE2016Evaluar() {
     R.filas.push({ crit: 'Onda E', val: e, u: 'cm/s', ok: false });
 
     if (R.total === 0) {
+      /* L50: el papel no pide datos ni dice que no puede clasificar. `texto` en null, igual que
+         la otra rama de datos insuficientes de esta misma guía (la de la 8B). */
       poner('insuf', 'gray', 'Datos insuficientes — ASE 2016',
-            'Completar los parámetros de función diastólica para clasificar.', null,
+            null, null,
             'ninguna de las cuatro variables de la 8A está medida');
       return cerrar('variables de la 8A positivas');
     }
@@ -44779,8 +44870,14 @@ function _bseFrase(k, det) {
 function _bseIndeterminada(det) {
   const par = det && det.length ? det.join(', ') : 'hallazgos discordantes';
   const b = 'Presión indeterminada — BSE 2024';
+  /* ⚠️ L50: SALE LA COLA «; considerar el strain de la AI u otros parámetros.», que es una
+     conducta —y el papel describe, no recomienda (regla fija del 2026-10-31)— y además dice por
+     la negativa que falta algo. LA CATEGORÍA SE QUEDA: «indeterminada» no es «no se pudo
+     calcular», es el desenlace que la Figura 17 de la BSE 2024 (pág. 36) imprime en su propia
+     casilla, y la ASE/EACVI 2016 lo lista textual como conclusión posible en su Tabla 5 (folio
+     295, «f. Indeterminate»). Se informa lo que la guía concluye. */
   return { texto: 'Presión de llenado del VI indeterminada por discordancia entre los parámetros ('
-                  + par + '); considerar el strain de la AI u otros parámetros.',
+                  + par + ').',
            textoSuma: 'Presión de llenado del VI indeterminada.',
            badge: badge('orange', b), badgeTxt: b };
 }
@@ -44812,8 +44909,11 @@ function calcularBSE2024(eprima, presion, det) {
     const par = det && det.length ? det.join(', ') : 'parámetros disponibles';
     const b = 'Presión normal, relajación no valorada — BSE 2024';
     return { categoria: 'normal_sin_eprima', badge: badge('gray', b), badgeTxt: b,
-             texto: 'Presión de llenado del VI normal (' + par + '). No se valoró la relajación: '
-                    + (eprima.motivo === 'rango' ? eprima.que : 'falta ' + eprima.que) + '.',
+             /* ⚠️ L50: SALE «No se valoró la relajación: falta …». La presión normal SÍ está
+                establecida y se informa entera, con sus parámetros; lo que no se pudo valorar no
+                se escribe. El aviso ámbar de la pantalla sigue diciendo qué completar, que es
+                donde corresponde pedirlo. */
+             texto: 'Presión de llenado del VI normal (' + par + ').',
              textoSuma: 'Presión de llenado del VI normal.' };
   }
   if (eprima.alterada) return Object.assign({ categoria: 'alterada_normal' }, _bseFrase('deteriorada_normal', det));
@@ -66556,17 +66656,17 @@ function generarInforme(opts) {
     if (dRes && dRes.texto) {
       diastStr = dRes.texto;
       if (dRes.textoSuma) suma.push(dRes.textoSuma);
-    } else if (fevi !== null && !(dRes && dRes.faSinFrase)) {
-      /* ⚠️ EN FIBRILACIÓN AURICULAR EL RESPALDO SE APAGA, Y NO ES UN DETALLE. La decisión de
-         Maicol (2026-10-12) es que con FA el informe firmado lleva UNA SOLA frase de función
-         diastólica y SÓLO si el protocolo de la guía elegida marca presión de llenado ELEVADA;
-         con presión normal, indeterminada o sin regla de conteo no escribe NINGUNA. Y
-         «Función diastólica no valorada por datos insuficientes.» es una frase de función
-         diastólica: sin esta guarda, todo paciente en FA con la FEVI cargada y presión normal
-         la publicaba. `faSinFrase` lo pone `diastFAPintar`, que es el único camino de la FA.
-         En ritmo sinusal el respaldo queda EXACTAMENTE como estaba. */
-      diastStr = 'Función diastólica no valorada por datos insuficientes.';
     }
+    /* ⚠️ EL RESPALDO SE RETIRÓ ENTERO (L50, 2026-12-25). Acá vivía
+       «Función diastólica no valorada por datos insuficientes.», que se escribía con la FEVI
+       cargada y sin veredicto de la guía — y es la frase negativa en su forma más pura: el
+       informe diciendo que no pudo. Desde esta tanda, cuando el algoritmo no afirma nada el
+       cuerpo del informe no lleva ninguna línea de función diastólica.
+       ⚠️ Y CON ESO `faSinFrase` DEJÓ DE SER LO QUE SOSTENÍA LA DECISIÓN DE LA FA del 2026-10-12:
+       era la guarda que apagaba este respaldo para que un paciente en FA no publicara la frase.
+       La propiedad se conserva —la ponen `diastFAPintar` y la leen casos de la batería— pero ya
+       no decide nada acá: en FA el texto nunca viene vacío, porque `_diastFAFrase` siempre
+       escribe al menos el patrón monofásico. */
     // Geometría + diastólica en la misma oración/fila
     const s3 = [geomStr, diastStr].filter(Boolean).join(' ');
     if (s3) inf.push(s3);
@@ -199675,8 +199775,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261223-0323';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1798007029833;                 /* eco-build-ms */
+const ECO_BUILD    = '20261225-1157';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1798210678791;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -199811,7 +199911,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261223-0323</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261225-1157</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

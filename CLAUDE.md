@@ -144,6 +144,8 @@ grep -nE '^#{1,4} ' docs/historial/CLAUDE_historial_2026-10-01.md > /tmp/idx.txt
 | **Tocar las ASOCIACIONES del Laboratorio o la TABLA DE LAS OCHO VÁLVULAS**: el cociente TAPSE/PSAP en el bloque A, el aviso de par acoplado, las dos estenosis BINARIAS y sus dos denominadores | `docs/mapa/laboratorio-asociaciones-valvulas.md` |
 | **Tocar una TARJETA ⓘ de VÁLVULA o de la FUNCIÓN DIASTÓLICA**: el mecanismo, los dos dueños, `QV_BARRA` y la constante dueña de cada corte, la cosecha de fuentes o la frase de integración | `docs/mapa/valvulas-tarjetas-info.md` |
 | **Tocar la FIBRILACIÓN AURICULAR de la función diastólica**: los tres dueños, sus cortes lado a lado, las tres reglas de conteo o el aviso de frecuencia cardíaca | `docs/mapa/diastolica-fa.md` |
+| **Tocar la FRASE DEL PAPEL en fibrilación auricular** —el patrón monofásico, su dueño único `_diastFAFrase`, las cuatro salidas de `afirm`, por qué en FA no se publica ningún grado, o los cortes de la ASE/EACVI 2016 contra lo que su folio 295 imprime— | `docs/mapa/diastolica-fa.md` § «La FRASE DEL PAPEL en FA» |
+| **Sacar o reponer una frase POR LA NEGATIVA del informe de función diastólica** —las nueve que salieron, el respaldo de `generarInforme`, por qué «indeterminada» se queda, o las cinco superficies de papel enumeradas una por una— | `docs/mapa/l50-diastolica-sin-negativas.md` |
 | **Entender por qué una REFERENCIA conservaba el resultado del valor viejo al borrar el dato**: el dueño común, las DOS causas y los once campos | `docs/mapa/borrado-referencias.md` |
 | **Tocar el FOP, el test de burbuja o el aneurisma del septum**: la escala unificada, el espejo entre Otros y el módulo FOP, el informe esquemático o el aviso de la edad | `docs/mapa/fop-burbuja-unificado.md` |
 | **Tocar la EXCURSIÓN del aneurisma o su frase**: sus DOS controles —`fop_asa_mm` en el FOP y su espejo en «Otros»—, el dueño del espejo o el enganche de la nota | `docs/mapa/d2-correcciones.md` §9 |
@@ -161,7 +163,7 @@ grep -nE '^#{1,4} ' docs/historial/CLAUDE_historial_2026-10-01.md > /tmp/idx.txt
 | **Tocar algo de ECO ESTRÉS, o entender por qué su código sigue en el archivo sin interfaz**: las cinco piezas (A), las compartidas (B), las que tocan algo guardado (C), las TRES compuertas, las CUATRO familias «ee» —tres vivas— o la calculadora de probabilidad pre-test de la ESC 2019 que vive adentro | `docs/mapa/eco-estres-inventario.md` |
 | **Montar un A/B o un barrido de MUTACIÓN, o leer una trampa de instrumentación** | `docs/mapa/arneses-ab-mutacion.md` |
 | **Tocar el BUCLE DEL VIDEO de los dos PPT, los BOTONES de respuesta del panel de Evidencia, la cláusula de la IT sistémica de la TGA o la línea de la MIOCARDIOPATÍA HIPERTRÓFICA del PPT de congénitas**: el árbol de tiempo y su falla cerrada, el dueño único que prepara un mp4, la media query del piso táctil, o `mchConclusion().papel` | `docs/mapa/aj3-bucle-botones.md` |
-| **Agregar o correr un caso de prueba** | `docs/mapa/tests.md` · los casos tanda por tanda en `docs/mapa/tests-punteros-tandas.md` · fichas en `docs/mapa/tests-fichas-1240.md` (TC-1240 a TC-1245), `docs/mapa/tests-fichas-1232.md` (TC-1232 a TC-1234), `docs/mapa/tests-fichas-1225.md` (TC-1225 a TC-1229), `docs/mapa/tests-fichas-1219.md` (TC-1219 a TC-1224), `docs/mapa/tests-fichas-1214.md` (TC-1214 a TC-1218), `docs/mapa/tests-fichas-1102.md` (TC-1102 a TC-1106), `docs/mapa/tests-fichas-1097.md` (TC-1097 a TC-1101), `docs/mapa/tests-fichas-1093.md` (TC-1093 a TC-1096), `docs/mapa/tests-fichas-1089.md` (TC-1089 a TC-1092), `docs/mapa/tests-fichas-1085.md` (TC-1085 a TC-1088), `docs/mapa/tests-fichas-1080.md` (TC-1080 a TC-1084), `docs/mapa/tests-fichas-1051.md` (TC-1051 a TC-1057), `docs/mapa/tests-fichas-1042.md` (TC-1042 a TC-1050), `docs/mapa/tests-fichas-1035.md` (TC-1035 a TC-1041), `docs/mapa/tests-fichas-971.md` (TC-971 a TC-977), `docs/mapa/tests-fichas-872.md` (TC-872 a TC-881), `docs/mapa/tests-fichas-825.md` (TC-825 a TC-831), `docs/mapa/tests-fichas-821.md` (TC-821 a TC-824), `docs/mapa/tests-fichas-813.md` (TC-813 a TC-820), `docs/mapa/tests-fichas-807.md` (TC-807 a TC-812), `docs/mapa/tests-fichas-801.md` (TC-801 a TC-806), `docs/mapa/tests-fichas-795.md` (TC-795 a TC-800), `docs/mapa/tests-fichas-787.md` (TC-787 a TC-794), `docs/mapa/tests-fichas-769.md` (TC-769 a TC-777), `docs/mapa/tests-fichas-577.md` (TC-577 a TC-581), `docs/mapa/tests-fichas-572.md` (TC-572 a TC-576), `docs/mapa/tests-fichas-550.md` (TC-550), `docs/mapa/tests-fichas-538.md` (TC-538), `docs/mapa/tests-fichas-537.md` (TC-537), `docs/mapa/tests-fichas-536.md` (TC-536), `docs/mapa/tests-fichas-535.md` (TC-535), `docs/mapa/tests-fichas-532.md` (TC-532), `docs/mapa/tests-fichas.md` (TC-499 en adelante), `docs/mapa/tests-fichas-496-498.md`, `docs/mapa/tests-fichas-491-495.md` y `docs/mapa/tests-fichas-481-490.md` |
+| **Agregar o correr un caso de prueba** | `docs/mapa/tests.md` · los casos tanda por tanda en `docs/mapa/tests-punteros-tandas.md` · fichas en `docs/mapa/tests-fichas-1246.md` (TC-1246 a TC-1250), `docs/mapa/tests-fichas-1240.md` (TC-1240 a TC-1245), `docs/mapa/tests-fichas-1232.md` (TC-1232 a TC-1234), `docs/mapa/tests-fichas-1225.md` (TC-1225 a TC-1229), `docs/mapa/tests-fichas-1219.md` (TC-1219 a TC-1224), `docs/mapa/tests-fichas-1214.md` (TC-1214 a TC-1218), `docs/mapa/tests-fichas-1102.md` (TC-1102 a TC-1106), `docs/mapa/tests-fichas-1097.md` (TC-1097 a TC-1101), `docs/mapa/tests-fichas-1093.md` (TC-1093 a TC-1096), `docs/mapa/tests-fichas-1089.md` (TC-1089 a TC-1092), `docs/mapa/tests-fichas-1085.md` (TC-1085 a TC-1088), `docs/mapa/tests-fichas-1080.md` (TC-1080 a TC-1084), `docs/mapa/tests-fichas-1051.md` (TC-1051 a TC-1057), `docs/mapa/tests-fichas-1042.md` (TC-1042 a TC-1050), `docs/mapa/tests-fichas-1035.md` (TC-1035 a TC-1041), `docs/mapa/tests-fichas-971.md` (TC-971 a TC-977), `docs/mapa/tests-fichas-872.md` (TC-872 a TC-881), `docs/mapa/tests-fichas-825.md` (TC-825 a TC-831), `docs/mapa/tests-fichas-821.md` (TC-821 a TC-824), `docs/mapa/tests-fichas-813.md` (TC-813 a TC-820), `docs/mapa/tests-fichas-807.md` (TC-807 a TC-812), `docs/mapa/tests-fichas-801.md` (TC-801 a TC-806), `docs/mapa/tests-fichas-795.md` (TC-795 a TC-800), `docs/mapa/tests-fichas-787.md` (TC-787 a TC-794), `docs/mapa/tests-fichas-769.md` (TC-769 a TC-777), `docs/mapa/tests-fichas-577.md` (TC-577 a TC-581), `docs/mapa/tests-fichas-572.md` (TC-572 a TC-576), `docs/mapa/tests-fichas-550.md` (TC-550), `docs/mapa/tests-fichas-538.md` (TC-538), `docs/mapa/tests-fichas-537.md` (TC-537), `docs/mapa/tests-fichas-536.md` (TC-536), `docs/mapa/tests-fichas-535.md` (TC-535), `docs/mapa/tests-fichas-532.md` (TC-532), `docs/mapa/tests-fichas.md` (TC-499 en adelante), `docs/mapa/tests-fichas-496-498.md`, `docs/mapa/tests-fichas-491-495.md` y `docs/mapa/tests-fichas-481-490.md` |
 | **Tocar el DIBUJO ESTÁTICO de la mitral en ETE**: la tabla única de festones por ángulo, la geometría, la línea del plano, el giro, las tres vistas con sus LETRAS DE FESTÓN, **la ORIENTACIÓN de la TRANSGÁSTRICA** o el PDF | `docs/mapa/mitral-dibujo-estatico.md` |
 | **Tocar los CUATRO DIBUJOS DE MEDIDAS TEER, los CRITERIOS TEER y sus cortes, el ESPEJO de la FEVI y el DSFVI del TEER, o las DOS PROFUNDIDADES DE COAPTACIÓN sincronizadas** | `docs/mapa/mitral-teer-criterios.md` |
 | **Tocar algo que la tanda R2 corrigió** (21/10): las cinco opciones del derrame y la traducción del token viejo, el repintado de la VAB con el gesto de la pastilla, los seis puntos de la probabilidad de HTP, el e′ medial en tres tramos, el espesor relativo y el criterio por eco de la amiloidosis, el SGL y la calculadora de cardio-oncología, el síndrome intersticial difuso por zonas, el índice cardiaco y la RVS, o la orejuela | `docs/mapa/tanda-r2-correcciones.md` |
@@ -360,6 +362,21 @@ lo dice.
 lote 46) y el lote agregó su propia sección, así que el archivo **sigue creciendo neto**: la regla de
 las tres tandas lo acota, pero no lo achica. **Medirlo con `wc -c` antes de presupuestar contexto.**
 
+⚠️ **Al 2026-12-25, tras el lote 50, `diastolica.md` CRUZÓ el techo Y SE PARTIÓ EN LA MISMA
+TANDA, que es la primera vez que pasa.** Se midió ANTES de escribir —**31,4 KB**— y aun así la
+sección nueva lo dejó en **35,9 KB**: la sección salió entera a
+`docs/mapa/l50-diastolica-sin-negativas.md` (**5,1 KB**) y el mapa volvió a **32,1 KB** con un
+puntero de seis líneas. El otro que creció, `diastolica-fa.md`, va de **6,6 a 12,5 KB** y le sobra
+lugar. **Y ninguno de los dos archivos de tests se tocó**, por lo mismo de siempre:
+`tests-punteros-tandas.md` está en **36,4 KB** y `tests-fichas.md` en **34,2**, los dos en el techo
+o por encima; las fichas de los cinco casos salieron a `docs/mapa/tests-fichas-1246.md` (**8,8 KB**)
+y su puntero vive en la tabla de arriba, que es donde se busca. **La próxima tanda que toque
+`tests-punteros-tandas.md` tiene que partirlo** — hace trece tandas que lo dice.
+⚠️ **Y `CLAUDE.md` pesa hoy 482 KB**, medido con `wc -c`. La mudanza de este lote sacó 119 líneas
+(el lote 47) y el lote agregó su propia sección, así que el archivo **sigue creciendo neto**: la
+regla de las tres tandas lo acota, pero no lo achica. **Medirlo con `wc -c` antes de presupuestar
+contexto.**
+
 ⚠️ **Al 2026-12-22, tras el lote 48, los DOS archivos nuevos nacieron chicos y se midieron ANTES de
 escribirlos, que es la regla**: `l48-guardar-sin-duplicar.md` **17,0 KB** y `tests-fichas-1235.md`
 **11,5 KB**. **Ninguno de los dos archivos de tests se tocó**, por lo mismo de siempre:
@@ -379,7 +396,31 @@ Sin importaciones automáticas (`@archivo`): un `@` acá vuelve a desbordar la v
 ## Qué es EcoSmart y cómo se trabaja
 
 - App clínica de ecocardiografía en **un solo `index.html`**: HTML + CSS + JS inline, sin build,
-  sin frameworks. Hoy **15,11 MB / 210.343 líneas**, medido con `wc -c` y `wc -l` el 2026-12-23 al cierre del **lote 49** (dos partes más un agregado: «Imprimir» abre el diálogo de impresión, las imágenes sin paciente viven sólo en la biblioteca, y las flechas y las teclas ← → pasan de imagen en su visor), sobre el árbol ya sellado: sello **`v20261223-0323`**, md5 **`365b42d2`**. Línea base **`7b1a098`**, el cierre del lote 48, que es a la vez `origin/main`.
+  sin frameworks. Hoy **15,12 MB / 210.443 líneas**, medido con `wc -c` y `wc -l` el 2026-12-25 al cierre del **lote 50** (función diastólica y fibrilación auricular en el informe: la frase negativa fuera de todas las salidas, y el patrón monofásico con lo que la guía afirme), sobre el árbol ya sellado: sello **`v20261225-1157`**, md5 **`cfe6c9e1`**. Línea base **`6b61ffe`**, el cierre del lote 49, que es a la vez `origin/main`.
+  El diff del lote son **144 líneas agregadas y 44 quitadas** en `index.html`, medido con
+  `git diff --numstat` contra `6b61ffe` **sobre el árbol ya sellado**, de las que **33 son código
+  de verdad** —tres de ellas las del sello—, 107 comentario y 4 en blanco; las 144 cierran exacto,
+  y el filtro lleva el estado del comentario de bloque **del ARCHIVO y de los DOS tipos** —`/* */`
+  y `<!-- -->`—, que es la trampa que el lote 47 pagó por mirar sólo el primero.
+  **NUEVE DE LOS DIEZ PATRONES EN CERO**, contados sobre las líneas agregadas y no de memoria:
+  `innerHTML`, `eval(`, `new Function`, `localStorage`, `fetch(`, `iframe`, `<input>`, `<select>` y
+  `<textarea>`. El décimo, `id="`, aparece **UNA** vez y es `eco-build-sello`, que **ya existía** y
+  reaparece porque el sello cambió.
+  Así que **CERO ids nuevos**, **cero campos guardados nuevos** y las **457** columnas quietas **por
+  construcción** —el diff no agrega un solo control—, con lo que **ninguno de los 41 barridos
+  destructivos por sufijo o prefijo de id del archivo aplica**. Medido en el navegador en los DOS
+  árboles: **3384** elementos con id, **1138** controles con id, **812** `input[id]`, **297**
+  `select[id]`, **29** `textarea[id]`, **381** claves de `LAB_XLS_MAP` y **177** globos ⓘ, los siete
+  **idénticos**, con `typeof _diastFAFrase` diciendo `undefined` en la base y `function` en el vivo,
+  que es el detector de que son dos árboles.
+  **Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos**, **17 bloques de JS inline parseando**
+  y **celular 38 ALTA**: las cuatro, la línea base exacta.
+  ⚠️ **Y CERO CORTES CLÍNICOS, CERO UMBRALES, CERO FÓRMULAS DE SEVERIDAD Y CERO BANDAS, con la
+  prueba más fuerte que este archivo tiene**: en el A/B de **18 escenas** contra `6b61ffe`, las
+  **18 claves** y los **18 badges** salen **idénticos** —o sea que ningún algoritmo, ninguna
+  pastilla y ningún veredicto se movió—; lo que cambia son **14 textos del cuerpo** y **UN** renglón
+  del EN SUMA. Lo único clínico que el lote agrega es **qué se escribe en el papel**.
+  (Antes: **15,11 MB / 210.343 líneas**, medido con `wc -c` y `wc -l` el 2026-12-23 al cierre del **lote 49** (dos partes más un agregado: «Imprimir» abre el diálogo de impresión, las imágenes sin paciente viven sólo en la biblioteca, y las flechas y las teclas ← → pasan de imagen en su visor), sobre el árbol ya sellado: sello **`v20261223-0323`**, md5 **`365b42d2`**. Línea base **`7b1a098`**, el cierre del lote 48, que es a la vez `origin/main`.
   El diff del lote entero son **363 líneas agregadas y 241 quitadas** en `index.html`, medido con
   `git diff --numstat` contra `7b1a098` **sobre el árbol ya sellado**, de las que **163 son código
   de verdad** —tres de ellas las del sello—, 191 comentario y 9 en blanco; las 363 cierran exacto, y
@@ -2949,6 +2990,52 @@ impecable.
 (`source.branch: main`, `path: /`, certificado aprobado). Lo que se pushea a `main` **es** lo que
 sale publicado.
 
+⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 50: `6b61ffe`**, el cierre del **lote 49** —sello
+`v20261223-0323`, md5 `365b42d2`, **210.343** líneas, los tres verificados con
+`git show 6b61ffe:index.html`—. **Es lo último que hay en `main`, y a la vez `origin/main`**: medido
+al cerrar con `git fetch`, `git rev-parse origin/main` da **`6b61ffe`** y
+`git rev-list --count origin/main..main` daba **CERO** antes de este lote, con el pie de
+`origin/main:index.html` en `v20261223-0323` — o sea que **el lote 49 ya está publicado**, que es lo
+que su propio párrafo declara. Los commits de **este** lote quedan **sin pushear**.
+⚠️ **Y LA REFERENCIA ES EL REF LOCAL `origin/main`, QUE SÓLO SE MUEVE AL HACER `fetch` O `push`**:
+si Maicol pusheó algo desde otra máquina, hay que volver a medirlo con un `git fetch` antes de
+revertir nada. Para volver atrás SIN reescribir historia:
+
+```bash
+git revert --no-commit 6b61ffe..main && git commit -m "Revertir el lote 50: volver al arbol de 6b61ffe" && git push origin main
+```
+
+Y si lo que hay que volver atrás es **sólo lo que la página sirve** y no la documentación:
+
+```bash
+git checkout 6b61ffe -- index.html version.json && git commit -m "Volver index.html y version.json a 6b61ffe" && git push origin main
+```
+
+⚠️ **PERO OJO: ESTE REVERT DEVUELVE EL INFORME HABLANDO POR LA NEGATIVA, Y EN FA LO DEJA MUDO.**
+Volver a `6b61ffe` deja otra vez, en el cuerpo del informe **y en el PDF**: «Presión de llenado del
+VI normal. **No se puede graduar la disfunción diastólica con los datos disponibles.**» —el ejemplo
+que dio el médico—, «**No se puede estimar** la presión de llenado del VI con los datos
+disponibles; completar los parámetros del segundo paso…» con su «no estimable» en el **EN SUMA**,
+«**Datos insuficientes para clasificar** presión de llenado. **Completar** E/e′, Vol AI y/o TR.»,
+«Función diastólica **no clasificable** con los datos cargados…», «**Completar** cociente E/A para
+determinar grado.», la cola «la combinación **no cumple criterios de grado** I, II ni III. Grado
+indeterminado — **correlacionar con clínica**», «**No se valoró la relajación**: falta la edad.» y
+«**considerar el strain de la AI** u otros parámetros» de la BSE, más el respaldo «Función
+diastólica **no valorada por datos insuficientes**.». Y en **fibrilación auricular** el informe
+vuelve a **no escribir una sola línea** de función diastólica salvo con presión elevada: se pierden
+el **patrón de llenado monofásico** —que hoy sale siempre—, la **presión normal** y los
+**parámetros sugestivos** de la ASE/EACVI 2016.
+⚠️ **LO QUE EL REVERT NO ROMPE ES NINGÚN CÁLCULO**: medido en 18 escenas, las 18 claves y los 18
+badges son **idénticos** a los dos lados, así que volver atrás cambia **qué se escribe** y no **qué
+se concluye**. **Todo el lote vive en UN solo commit de código**, así que una reversión parcial es
+un `git checkout` de la pieza y no un `git revert` del rango.
+
+⚠️ **Al revertir, el sello del pie vuelve al viejo y `CLAUDE.md` queda publicando el nuevo**, así
+que **TC-753 sale rojo con razón** hasta que el renglón de tamaño y la sección del lote se pongan al
+día. No es un defecto de la app: es el caso haciendo lo suyo.
+
+**El punto de retorno que el lote 49 declaró, textual, queda abajo.**
+
 ⚠️ **PUNTO DE RETORNO VIGENTE AL CERRAR EL LOTE 49: `7b1a098`**, el cierre del **lote 48** —sello
 `v20261222-2242`, md5 `79efa5d4`, **210.221** líneas, verificado con `git show 7b1a098:index.html`—.
 **Es lo último que está publicado, y a la vez `origin/main`**: medido al cerrar con `git fetch`,
@@ -4519,6 +4606,157 @@ pongan al día. No es un defecto de la app: es el caso haciendo lo suyo.
 > `grep -nE "^### "` y se leen por rango con `sed -n`. **Ninguna regla se movio**, otra vez:
 > lo verificado esta en `docs/INVENTARIO_LIMPIEZA_L1.md`.
 
+**El lote 50 (2026-12-25) — función diastólica y fibrilación auricular en el informe.** Dos cosas:
+la frase negativa sale de **todas** las salidas del papel, y en FA el informe pasa de no decir nada a
+**describir el patrón** y agregarle lo que la guía afirme. Sello **`v20261225-1157`**, md5
+**`cfe6c9e1`**, **210.443** líneas. Línea base **`6b61ffe`**, el cierre del lote 49, que es a la vez
+`origin/main`. **Sin push: lo corre Maicol.**
+
+**EL CENSO, QUE ES LO PRIMERO QUE LA ORDEN PEDÍA.** El texto de función diastólica del papel lo
+escribe **el evaluador de cada guía** —`texto` y `textoSuma` de `window._diastResult`— y lo emite
+**un solo lugar**, el bloque de función diastólica de `generarInforme`, que escribe `#informe_texto`
+y `#en_suma`. **Todas** las demás superficies salen de esas dos áreas y no vuelven a derivar la
+frase: el **texto copiable** (`_cwP`/`_cwEscHtml`), el **PDF** (`generarPDFReal`), la **vista previa
+de cuadros** y los **Documentos**. Así que el cambio va en el dueño y no en cada copia.
+**Son NUEVE textos y un respaldo**, medidos en Chrome antes de tocar nada: cinco del ASE 2025
+(`incompleto`, `insuf`, `noEstimable`, `normalSinGrado` con el ejemplo del médico, `altaSinEa` y la
+cola de `indetComb`), dos de la BSE 2024 (`normal_sin_eprima` y la conducta de `indeterminado`), uno
+de la ASE/EACVI 2016 (la rama de la Figura 8A) y el respaldo
+«Función diastólica no valorada por datos insuficientes.» de `generarInforme`.
+⚠️ **Y SEIS DE ELLOS LLEGABAN AL PDF, MEDIDO Y NO SUPUESTO** —y uno, al EN SUMA—: la sonda
+`scripts/_probe_l50.mjs` arma el PDF con su generador real y el constructor de jsPDF envuelto, y en
+la línea base encuentra «No se puede graduar», «No se puede estimar», «no estimable», «Datos
+insuficientes para clasificar», «Completar», «no clasificable», «No se valoró» y «no cumple
+criterios de grado» en `texto`, en el cuerpo y en el papel. Después del lote: **cero en las cinco
+superficies, en las 18 escenas**.
+
+**LO QUE EL PAPEL DICE HOY EN FIBRILACIÓN AURICULAR.** `_diastFAFrase` es el **único** dueño de la
+frase y los **cinco** desenlaces lo llaman; el patrón vive en una sola constante,
+`DIAST_FA_MONOFASICO`. Cuatro salidas: **«Patrón de llenado diastólico monofásico.»** solo —el punto
+3a de la orden, con FA y ningún dato—; **«… Presión de llenado del VI normal.»**; **«…
+Disfunción diastólica con presión de llenado elevada.»**; y, **sólo** para la ASE/EACVI 2016, **«…,
+con parámetros sugestivos de presión de llenado elevada.»**.
+⚠️ **ESTO REVIERTE LA DECISIÓN DEL 2026-10-12**, que decía que en FA el informe firmado llevaba una
+sola frase y **sólo** con presión elevada. Y con el respaldo retirado, **`faSinFrase` dejó de ser lo
+que sostenía esa decisión**: la propiedad se conserva —la ponen `diastFAPintar` y la leen casos de
+la batería— pero ya no decide nada.
+
+**LA BIBLIOGRAFÍA, VERIFICADA EN EL PDF Y NO DE MEMORIA** (`LV-Diastolic-Function-ASE-EACVI-2016.pdf`
+PDF 19 = **folio 295**, regla de folio = página + 276; y `Left-Ventricular-Diastolic-Function.pdf`
+PDF 27 = **folio 563**, folio = página + 536). Las tres respuestas a la pregunta del médico:
+· **(i) ¿un GRADO en FA? NO, en ninguna de las tres.** La **Tabla 4 del folio 295** gradúa con la
+**relación E/A mitral**, que en FA no existe, y la sección E no da ninguna regla de graduación; la
+Figura 8 de la ASE 2025 y la 19 de la BSE concluyen **presión de llenado**. Queda en **L50-a** como
+DECIDIDO, no como deuda.
+· **(ii) ¿«elevada» o «normal»? Depende de la guía.** La ASE 2025 lo habilita textual en el folio
+563 —*«the accuracy in differentiating between normal and elevated LV filling pressure was moderate
+(Figure 8)»*— y la BSE 2024 también. La **ASE/EACVI 2016 NO**: su sección E enumera parámetros
+«sugestivos de presión elevada» y **no da ninguna regla para afirmar presión normal**, así que la app
+no la afirma. Lo fija TC-1249 (A6).
+· **(iii) «con elementos de disfunción diastólica» NO ESTÁ EN LA FUENTE.** Lo que el **Key Point 1
+del folio 295** dice es *«Peak TR velocity > 2.8 m/sec is suggestive of elevated LAP»*, y el **Key
+Point 3** enumera las otras medidas *«that can be applied»*. Se implementó **la palabra de la
+guía** —«parámetros sugestivos de presión de llenado elevada»— y la diferencia queda declarada en
+**L50-b** para que la decida el médico.
+⚠️ **Y UN CORTE DEL PEDIDO NO COINCIDE CON LA GUÍA: el «E/e′ SEPTAL ≥ 11».** La ASE/EACVI 2016
+escribe *«E/e′ ratio (≥11)»* **sin especificar el sitio**; el «septal > 11» es la **Figura 8 de la
+ASE 2025** (folio 563), que es otra guía y acá no se mezclan. Manda la guía: la app usa el cociente
+que su propio cuadro muestra y **lo dice en el rótulo de la fila**. Los otros cuatro cortes del
+pedido —aceleración de la onda E ≥ 1.900 cm/s², TRIV ≤ 65 ms, TD de la onda D venosa ≤ 220 ms y
+E/Vp ≥ 1,4— coinciden **exactos**, y la guía agrega **dos** que el pedido no nombra: la IT > 2,8 m/s
+y el TDE ≤ 160 ms con FEVI deprimida. **Tres de los siete siguen sin campo en esta app** y el lote
+**no agregó ninguno**: el punto 4 de la orden lo prohíbe.
+
+**LO QUE NO SE SACÓ, Y POR QUÉ.** **«Indeterminada» se queda** —«Función diastólica indeterminada.»
+y «Presión de llenado del VI indeterminada por discordancia entre los parámetros (…)»—: no es «no se
+pudo calcular», es el desenlace que las guías **imprimen**. La ASE/EACVI 2016 lo lista **textual** en
+su **Tabla 5 del folio 295** como «**f. Indeterminate**», entre las conclusiones de ejemplo que
+propone para un informe, y la BSE 2024 le da su casilla en la Figura 17 de la pág. 36. Lo fija
+**TC-1246 (D4)** por las dos ramas de esa guía y la mutación **M25** es borrarlo.
+⚠️ **Y LOS BADGES DE PANTALLA TAMPOCO SE TOCARON** —«Incompleto», «No estimable», «Datos
+insuficientes», «FA — sin regla de conteo»—, porque son el veredicto del protocolo y la pantalla es
+donde el médico ve por qué el informe no afirma nada. **Pero el PPT publica el badge**
+(`_pptSinGuia(_pptSpan('dd-interp'))`), así que esa superficie sí lleva «No estimable»: queda
+declarado y **no** corregido en **L50-d**, porque sacarlo es cambiar la pantalla.
+⚠️ **Y LOS ESTUDIOS YA GUARDADOS NO SE MIGRAN** (**L50-e**): conservan su `campos.informe_texto`
+textual, así que reabrir uno viejo sigue mostrando la frase de ese día. Para que salga el texto nuevo
+hay que regenerar el informe.
+
+**LA COBERTURA: TC-1246 a TC-1250, y los cinco caen contra la línea base POR CONDICIÓN MEDIDA** —por
+7, 2, 3, 5 y 3—, **ninguno por su guarda**: los dueños nuevos se consultan por `typeof` y lo que
+miden es el papel. Las fichas, en `docs/mapa/tests-fichas-1246.md`.
+**EL BARRIDO: 26 mutaciones dirigidas, 26 MUERTAS**, en un worktree y **nunca** sobre el árbol vivo,
+cuyo md5 quedó idéntico antes y después. **Siete de las 26 no revierten nada: aplican el arreglo DE
+MÁS** —entre ellas la ASE 2016 afirmando presión normal sin ninguna regla que lo respalde, y el
+borrado de «indeterminada»—.
+⚠️ **CUATRO SOBREVIVIERON EN LA PRIMERA PASADA Y NINGUNA ERA UN AGUJERO DEL CÓDIGO.** Dos eran
+**huecos de mis casos**: la ASE/EACVI 2016 tiene **DOS** ramas de «datos insuficientes» —la de la
+Figura 8B, sin FEVI cargada, y la de la 8A— y mi escena no entraba en la 8A (**M12**); y el estado
+`altaSinEa` del ASE 2025 era la séptima rama y ninguna escena la pisaba (**M24**). Las dos se
+cerraron con las condiciones (D5) y (D6). **M25** tenía el ancla mal escrita. Y **M08 era una
+mutación INERTE**: insertaba sus dos asignaciones *encima* del `R.texto = ''` de la rama, que las
+volvía a pisar cuatro líneas más abajo — **una mutación que no muta se lee igual que «no hay
+cobertura»**.
+⚠️ **Y UNA TRAMPA DE LA CASA SE VOLVIÓ A PAGAR**: un **acento grave** en un comentario mío dentro del
+cuerpo de un caso cerró el template y tiró `SyntaxError: missing ) after argument list`. Sólo lo caza
+`node --check`.
+
+⚠️ **Y UN RÓTULO DEL PEDIDO NO SE CAMBIÓ, Y SE DECLARA**: el punto 1 pedía que quedara «**Presión
+en aurícula izquierda normal**» y la app dice «**Presión de llenado del VI normal.**». No es lo
+mismo: en ritmo sinusal la **Figura 3 (folio 554)** estima *LV filling pressure*, y «aurícula
+izquierda» es lo que estima la **Figura 8 (folio 563)**, que es la de FA. Renombrarlo sería afirmar
+que se midió algo que esa figura no mide. Queda en **L50-f** para que lo decida el médico.
+
+**LA SUITE: 1229/1258**, medida sobre el árbol **ya sellado**, con el md5 de `index.html`
+**idéntico** antes y después —`cfe6c9e1`— y verificado **lote por lote** por el corredor, que
+publicó «lotes con el md5 cambiado: ninguno» sobre los **63** lotes. **Los cinco casos nuevos y los
+ocho adaptados salieron verdes en la pasada completa**, no sólo aislados — verificado uno por uno en
+el log.
+⚠️ **LOS 29 ROJOS SON TODOS CONOCIDOS: CERO ROJOS NUEVOS**, comparado caso por caso y no supuesto.
+· **DIECIOCHO del pendrive** —`TC-180` a `TC-197`—: `/Volumes/DISK_IMG` **no estaba montado**,
+medido con `ls /Volumes`, que sólo lista `Macintosh HD`, así que los dieciocho corren sobre un
+denominador vacío y **no son cobertura**. · **`TC-1199`**, que también cae por su denominador —le
+falta la muestra del Doppler pulsado del GE—. · **`TC-376`, `TC-406`, `TC-574`** —three.js por CDN
+con SRI que no bajó: es red y no código (**L31-g**)—. · **`TC-706`, `TC-899`, `TC-900`, `TC-957`,
+`TC-958` y `TC-1004`**, los seis preexistentes. · Y **`TC-1013`**, el intermitente de lote que
+**L39-g** y **L31-g** ya declaran, que **salió verde en la primera pasada**.
+⚠️ **Y UN LOTE SE CORTÓ: el 24, por 300 s sin que el log creciera** — pero **sus 20 casos
+corrieron y pasaron**: el corredor publicó «cierre del lote 24 — 20/20 ✓» **antes** del corte, así
+que lo que no terminó fue el proceso y no la medición. Es la trampa del `cdp.mjs` que no sale, ya
+escrita en este archivo. Las cuentas cierran: **1229 + 29 = 1258**.
+⚠️ **Y `TC-753` SALIÓ VERDE**, que es el caso que mide el sello del pie contra el que `CLAUDE.md`
+publica, el renglón de tamaño y que las secciones de tanda de «Estado vigente» sean **exactamente
+tres**: es lo que obligó a la mudanza del lote 47 en este mismo lote.
+
+⚠️ **LA PRIMERA PASADA DIO 1221/1258 CON 37 ROJOS, Y NUEVE NO ESTABAN EN LA LISTA CONOCIDA.** Uno, **`TC-1233`**, pasa **aislado**: es colateral de lote. Los otros **OCHO** —`TC-27`,
+`TC-453`, `TC-454`, `TC-458`, `TC-519`, `TC-925`, `TC-948` y `TC-950`— **fallaban aislados y estaban
+verdes contra la línea base**, medido uno por uno en el worktree: o sea que eran **rojos de este
+lote**, y los ocho **afirmaban la conducta vieja con todas las letras** —«No se puede graduar», «No
+se puede estimar», «Completar cociente E/A», «no clasificable», «Datos insuficientes para
+clasificar», «la combinación no cumple criterios de grado I, II ni III», y los cuatro de la FA que
+exigían que el informe **no escribiera ninguna frase**—. **Los ocho se adaptaron**, y la adaptación
+se verificó por los dos lados: verdes en el vivo y **rojos contra la base**, así que miden el cambio
+y no lo aflojan. El reparto de qué afirmaba cada uno está en
+`docs/mapa/l50-diastolica-sin-negativas.md`.
+⚠️ **Y `TC-950` ES EL QUE MÁS ENSEÑA**: su DENOMINADOR era «la palabra «diastólica» está en los dos
+PDF», y la escena de presión normal **dejó de llevarla** —su línea es ahora «Presión de llenado del
+VI normal.», que no la contiene—. Un denominador que se apoya en una palabra de la frase se rompe
+cuando la frase cambia; pasó a apoyarse en la **afirmación**.
+⚠️ **Y EL PENDRIVE ESTABA FUERA**, medido con `ls /Volumes`, que sólo lista `Macintosh HD`: los **18**
+casos de `DISK_IMG` **no prueban nada** en esta pasada y no son cobertura.
+
+⚠️ **Y ESTE LOTE PARTIÓ UN MAPA EN LA MISMA TANDA QUE LO CRUZÓ, que es la primera vez.**
+`diastolica.md` se midió ANTES —**31,4 KB**— y la sección nueva lo dejó en **35,9**: salió entera a
+`docs/mapa/l50-diastolica-sin-negativas.md` (**5,1 KB**) y el mapa volvió a **32,1 KB**.
+⚠️ **Y ESTE LOTE HIZO LA MUDANZA DE «Estado vigente»**: salió el **lote 47**, textual y en su orden, a
+`docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: **119** líneas, **10.256**
+bytes, md5 `6e4cc1cf`—. Quedan el **50, el 49 y el 48**, que es lo que **TC-753 (D3)** exige.
+**Ninguna regla se movió**: lo que salió es la sección de tanda.
+⚠️ **POR CENTÉSIMA OCTAVA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó de las
+dos formas que esta casa manda: `git show 6b61ffe:index.html` da **210.343** líneas, **15.111.208**
+bytes y el md5 **`365b42d2`**, los tres idénticos a lo que el renglón decía, y el sello del pie
+(`v20261223-0323`) coincidía con el que `CLAUDE.md` publicaba.
+
 **El lote 49 (2026-12-23) — «Imprimir» imprime, y las imágenes sin paciente viven en un solo lugar.**
 Dos partes independientes: la **A** cierra `L47-a` y la **B** saca las imágenes sin paciente de la
 pantalla del estudio. Sello **`v20261223-0214`**, md5 **`44734834`**, **210.314** líneas. Línea base
@@ -4920,125 +5158,6 @@ bytes, md5 `62b68725`, y el bloque que entró al archivo es el mismo que estaba 
 el 47 y el 46**, que es lo que **TC-753 (D3)** exige. **Ninguna regla se movió**: lo que salió es la
 sección de tanda.
 
-**El lote 47 (2026-12-22) — el consentimiento sin paciente, el clic en la zona oscura de al lado, y
-el botón «Descargar».** Tres cosas del botón «Documentos» del Informe y nada más. Sello
-**`v20261222-1925`**, md5 **`b9da7b39`**, **209.887** líneas. Línea base **`5b86e44`**, el cierre del
-lote 46, que es a la vez `origin/main`. **Sin push: lo corre Maicol.**
-
-**(1) EL INFORME SIN PACIENTE: EL CONSENTIMIENTO SALE COMO FORMULARIO EN BLANCO.** `docSinPaciente(D)`
-es el **único** predicado y es el que la app **ya tenía**: `guardarInforme` decide «no hay paciente»
-con `!nombre && !ci` —o sea hay paciente si hay **nombre O documento**—, y esos dos campos son
-exactamente los que `docDatos` lee como `pac` y `docn`. **No se escribió una segunda regla**: con dos
-predicados, el consentimiento y el guardado opinarían distinto sobre el mismo estudio.
-⚠️ **Y NO SE PREGUNTA POR EL TIPO DE DOCUMENTO.** Las rayas entran donde entra la **fecha de firma**,
-que son tres piezas y las tres las llevan **sólo los consentimientos**: el bloque `pacid`, las **dos**
-celdas «Fecha» de la tabla de firmas y la frase «a los `___` días del mes de `______` de `____`», cada
-una en sus **dos** superficies. La **constancia** fecha con `ciudadfecha` y con `{{fecha}}`, que no se
-tocan, así que sale igual que siempre **sin una rama propia**.
-Medido en Chrome con el informe en blanco: cada consentimiento pasa de **3 fechas de hoy a 0** en el
-papel y de 3 a 0 en la pantalla, y la constancia publica **2** antes y después.
-⚠️ **Y LO QUE SE MANTIENE SE MANTIENE**: el logo, la institución, la ciudad y los datos del médico.
-Ninguno sale de `pac` ni de `docn`.
-
-**(2) EL CLIC EN LA ZONA OSCURA DE AL LADO CIERRA LA HOJA, Y NO CERRABA AUNQUE EL MARCADO DIJERA QUE
-SÍ.** PANT-31 puso `onclick="if(event.target===this)docCerrarPreguntando();"` en `#doc-ov` con el
-comentario «EL CLIC AFUERA CIERRA», y **ese manejador no se disparaba nunca**: el overlay es una
-columna flex que `.doc-bar` y `.doc-hoja-wrap` llenan entera, así que el punto al costado de la hoja
-pertenece al **envoltorio**. Medido a 1440 px: hoja en `x = 323..1117`, envoltorio en `x = 0..1440`, y
-`document.elementFromPoint(162, 481)` devuelve **`doc-hoja-wrap`** con la hoja quedándose abierta. De
-ahí sale «se cierran hoy solo con el botón Cerrar» del reporte.
-Lo cierra **`docFondoHoja`**, el único dueño de «este clic cayó en el fondo oscuro»; un segundo
-manejador sobre el envoltorio habría sido el mismo defecto de **dos cableados** que el lote 46 vino a
-cerrar.
-⚠️ **`event.target===this` SE CONSERVA LITERAL EN EL ATRIBUTO**, y no es un gusto: esa cadena exacta
-es lo que hace que `enhanceClickables` **saltee** este div («overlay: clic-afuera-para-cerrar, no es
-botón»), y sin ella el div se volvería un `role="button"` con `tabindex=0` encima de un diálogo.
-⚠️ **Y SE PREGUNTA POR LA CLASE Y NO POR UN `id` NUEVO**, que además evita pasarlo por los 41
-barridos destructivos del archivo.
-Lo que **no** cambió: con correcciones a mano sin entregar **pregunta** —`docCerrarPreguntando` con el
-foco en «Seguir editando»—, el clic **sobre** la hoja no cierra, y el **editor de modelos de
-Configuración** sigue sin cerrarse al tocar afuera, que es una decisión expresa de PANT-33 (B2)
-declarada en **L47-b**.
-
-**(3) EL BOTÓN «⬇️ Descargar», Y QUÉ HACE «IMPRIMIR» DE VERDAD.** ⚠️ **UNA PREMISA DEL PEDIDO SE DIO
-VUELTA AL MEDIRLA: «🖨️ Imprimir» NO IMPRIME, BAJA EL PDF.** Medido con el espía sobre el constructor
-de jsPDF: `window.print` **cero** llamadas y `doc.save('documento_cve_2026-12-22.pdf')` **una**.
-De las dos opciones que la orden plantea se hizo **la primera**: el PDF se genera **directo**, sin
-ventana de impresión y sin librería nueva, porque **se puede** —jsPDF ya está cargado, por CDN con su
-hash SRI, y `docOpsAPdf` arma el documento desde la **misma** lista de operaciones que dibuja la hoja
-de pantalla, así que la maquetación no se mueve un milímetro—. Lo mide **TC-1234 (B4)**.
-El nombre sale del **título** del documento —`Consentimiento informado - cardioversión eléctrica.pdf`—
-y **nunca de `D`**: ni el nombre ni el documento del paciente entran ahí, porque un PDF se ve en una
-lista de descargas y se manda por correo con ese nombre.
-⚠️ **UN SOLO EMISOR PARA LOS DOS BOTONES** (`docPdfBajar`): lo único que cambia es el nombre del
-archivo y el rótulo del estado, y con dos copias de esas seis líneas el día que el maquetador cambie
-una queda vieja. **«Imprimir» no se tocó** —ni su rótulo ni su nombre de archivo—, así que los dos
-botones bajan el mismo PDF: está declarado en **L47-a**, con las dos salidas para que las decida el
-médico.
-
-**LA COBERTURA: TC-1232, TC-1233 y TC-1234, y los tres caen contra la línea base por CONDICIÓN
-MEDIDA** —TC-1232 por trece, TC-1233 por tres y TC-1234 por siete—, ninguno por su guarda.
-⚠️ **Y LAS PRIMERAS VERSIONES DE DOS DE ELLOS CAÍAN POR EXCEPCIÓN**, con
-`ReferenceError: docSinPaciente is not defined` y `docNombreArchivo is not defined`: una llamada
-pelada a la función nueva tira antes de medir una sola condición, que se lee igual que «cae por su
-guarda». Hoy se consulta por `typeof` y lo que miden es el **papel**.
-⚠️ **LOS TRES CIERRAN LA HOJA EN SU `finally`** —`#doc-ov` lleva `role="dialog"` y una hoja abierta se
-la deja a los que siguen en su lote, que es lo que TC-955 pagó con el panel de Evidencia— **y los tres
-espían el CONSTRUCTOR de jsPDF**: sin eso, cada corrida de la batería baja tres PDF de verdad.
-
-**EL BARRIDO: 17 mutaciones, 17 MUERTAS**, en un worktree y **nunca** sobre el árbol vivo, cuyo md5
-quedó idéntico antes y después. **Cuatro de las 17 no revierten nada: aplican el arreglo DE MÁS** —la
-regla con paciente, la constancia perdiendo su fecha, cualquier clic contando como fondo, y abrir la
-ventana de impresión además de bajar—, y una, **M15**, es una **fuga**: el nombre del archivo
-llevándose el nombre del paciente.
-
-El diff son **159 líneas agregadas y 21 quitadas** contra `5b86e44` **sobre el árbol ya sellado**, de
-las que **67 son código de verdad** —tres de ellas las del sello—, 84 comentario y 8 en blanco; las
-159 cierran exacto.
-**NUEVE DE LOS DIEZ PATRONES EN CERO** y el décimo, `id="`, **DOS** veces: `eco-build-sello`, que ya
-existía, y **`doc-descargar`**, el **único id nuevo**, verificado uno por uno contra los 41 barridos
-—no termina en `-aviso`, que es la trampa que PANT-30 pagó con `doc-aviso` en este mismo módulo—.
-**Cero campos guardados nuevos** y las **457** columnas quietas, medido en los dos árboles: **812**
-`input[id]`, **297** `select[id]`, **29** `textarea[id]`, **1138** controles con id, **381** claves de
-`LAB_XLS_MAP` y **177** globos ⓘ, los seis **idénticos**, con los elementos con id subiendo de **3388
-a 3389**.
-**Semgrep 126 WARNING / 0 ERROR**, **sin huérfanos nuevos**, **17 bloques de JS inline parseando** y
-**celular 38 ALTA**: las cuatro, la línea base exacta.
-**Y CERO cortes clínicos, cero umbrales, cero fórmulas de severidad y cero bandas**, y **ni una
-palabra del texto de los consentimientos ni de su maquetación**: medido A/B con un paciente cargado,
-los cuatro documentos dan el **mismo** conteo de operaciones de dibujo —constancia 11, cve 148, ete
-196, burb 150— y las mismas hojas; sin paciente, las hojas tampoco se mueven (**3 → 3** y **1 → 1**),
-que importaba porque el de burbujas cerraba su última hoja de texto con **5,3 mm** de aire (`P30-b`).
-**LA SUITE: 1228/1242**, medida sobre el árbol **ya sellado**, con el md5 de `index.html`
-**idéntico** antes y después —`b9da7b39`— y verificado **lote por lote** por el corredor, que publicó
-«lotes con el md5 cambiado: ninguno» y «lotes cortados: ninguno» sobre los **63** lotes.
-⚠️ **LOS 14 ROJOS, Y LOS 14 CAEN IGUAL CONTRA LA LÍNEA BASE: CERO ROJOS NUEVOS**, medido y no
-supuesto —los siete que no estaban en la lista conocida se corrieron **aislados y contra
-`5b86e44`** y los siete fallan allá también—. · **Seis del pendrive** —`TC-180`, `TC-187`, `TC-190`,
-`TC-191`, `TC-193` y `TC-196`—: esta vez `/Volumes/DISK_IMG` **sí** estaba montado y once de los
-diecisiete pasaron, pero el primer archivo vuelve **vacío** (`e3b0c442`, el sha de un buffer de cero
-bytes), así que esos seis siguen midiendo sobre un denominador que no es el que esperan.
-· **`TC-1199`**, que también cae por su denominador —le falta la muestra del Doppler pulsado del GE—.
-· **`TC-1013`**, el intermitente de lote que **L39-g** y **L31-g** ya declaran. · Y **seis
-conocidos**: `TC-376`, `TC-406`, `TC-574` —three.js por CDN con SRI que no bajó: es red y no código—,
-`TC-706`, `TC-899` y `TC-900`. **`TC-957`, `TC-958` y `TC-1004`, que la lista conocida trae, salieron
-VERDES.**
-⚠️ **Y `TC-753` SALIÓ VERDE**, que es el caso que mide el sello del pie contra el que `CLAUDE.md`
-publica, el renglón de tamaño y que las secciones de tanda de «Estado vigente» sean **exactamente
-tres**: es lo que obligó a la mudanza del lote 44 en este mismo lote.
-⚠️ **POR CENTÉSIMA QUINTA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó de las
-dos formas que esta casa manda: `git show 5b86e44:index.html` da **209.749** líneas, **15.066.919**
-bytes y el md5 **`8d1ffc49`**, los tres idénticos a lo que el renglón decía, y el sello del pie
-(`v20261218-0809`) coincidía con el que `CLAUDE.md` publicaba.
-⚠️ **PERO EL LOTE 46 SÍ ESTABA PUSHEADO, y eso el renglón no lo decía**: `CLAUDE.md` lo declaraba
-«sin push: lo corre Maicol» y `git rev-parse origin/main` da **`5b86e44`** con cero commits sin
-pushear. Maicol lo pusheó entre lotes.
-
-⚠️ **Y ESTE LOTE HIZO LA MUDANZA DE «Estado vigente»**: salió el **lote 44**, textual y en su orden, a
-`docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: **150** líneas, **13.131** bytes,
-md5 `d39e9b1a`, y el bloque que entró al archivo es el mismo que estaba acá, comprobado contra el
-`CLAUDE.md` de `HEAD`—. Quedan el **47, el 46 y el 45**, que es lo que **TC-753 (D3)** exige.
-**Ninguna regla se movió**: lo que salió es la sección de tanda.
 
 
 

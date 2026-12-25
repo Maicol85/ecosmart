@@ -1442,17 +1442,22 @@ caso('TC-26', 'La masa VI se clasifica por sexo: ~100 g/m² es HVI en mujer y no
 // ═══ GRUPO 11 — Funcion diastolica ══════════════════════════════════════════════════════════
 /* Sin e' cargada el informe pide el dato en vez de clasificar. Es una compuerta, no un default:
    un «funcion diastolica normal» de fabrica seria una afirmacion sobre algo que nadie midio. */
-/* ADAPTADO el 2026-10-23 (AJ2-15): la frase pasa de «Completar e' septal y/o lateral para
+/* ADAPTADO el 2026-10-23 (AJ2-15): la frase pasaba de «Completar e' septal y/o lateral para
    clasificar.» —una INSTRUCCION DE INTERFAZ en un informe FIRMADO— a la descripcion del estado.
-   El caso no estaba mal escrito: describia la app de ayer. Y GANA una condicion que exige que la
-   instruccion vieja ya no este, que es lo que distingue el cambio de un borrado. */
-caso('TC-27', "Sin e' la diastolica no se clasifica, se describe el estado", `
+   ⚠️ READAPTADO el 2026-12-25 (LOTE 50): ahora NO HAY FRASE. La regla del medico es que, si los
+   datos no alcanzan, el informe NO DICE QUE NO SE PUEDE -- y «Función diastólica no clasificable
+   con los datos cargados» es exactamente eso dicho con otras palabras-. El caso no estaba mal
+   escrito: describia la app de ayer, dos veces. Lo que pasa a exigir es que NINGUNA de las dos
+   frases viejas este, y que el informe SI se haya generado -- la FEVI de la misma oracion-, que
+   es el denominador sin el cual «no aparece» no prueba nada. */
+caso('TC-27', "Sin e' la diastolica no se clasifica y el informe NO dice que no puede (lote 50)", `
   __t.limpiar(); __t.set('fevi','60');
   const r = __t.informe();
   return { inf: r.inf,
-    debe: ["Función diastólica no clasificable con los datos cargados (falta e' septal o lateral)."],
+    debe: ['FEVI 60%'],
     noDebe: ['Función diastólica normal', 'Disfunción diastólica',
-             "Completar e' septal y/o lateral para clasificar."] };
+             "Completar e' septal y/o lateral para clasificar.",
+             'no clasificable', 'no valorada por datos insuficientes'] };
 `);
 
 caso('TC-28', "Diastolica normal: e' conservada, 0/3 parametros positivos", `
@@ -1611,8 +1616,17 @@ caso('TC-453', 'Diastolica ASE 2025: las tres variables de la Figura 3 con su se
      literal ENTERO de la frase, asi que se pone roja igual si alguien le cambia una palabra; el
      conteo, que ahora NO puede estar, lo fija TC-948 por los dos lados. El de la ventana 🧭 no se
      toca: ahi el conteo se queda, porque la ventana explica y el papel afirma. */
-  const EST_A = 'Presión de llenado del VI normal. No se puede graduar la disfunción diastólica con los datos disponibles.';
-  const EST_B = 'No se puede estimar la presión de llenado del VI con los datos disponibles; completar los parámetros del segundo paso (Vol AI, LARS, S/D o TRIV).';
+  /* ⚠️ ADAPTADAS EN EL LOTE 50 (2026-12-25). Decian:
+       EST_A = 'Presión de llenado del VI normal. No se puede graduar la disfunción diastólica con
+                los datos disponibles.'
+       EST_B = 'No se puede estimar la presión de llenado del VI con los datos disponibles;
+                completar los parámetros del segundo paso (Vol AI, LARS, S/D o TRIV).'
+     La regla del medico es que, si los datos no alcanzan, el informe NO DICE QUE NO SE PUEDE. El
+     estado (a) conserva su AFIRMACION -- la presion normal, que la figura SI establece-- y pierde
+     la cola; el estado (b) no afirma nada, asi que el papel no escribe nada y lo que se exige es
+     el VACIO con su denominador al lado. */
+  const EST_A = 'Presión de llenado del VI normal.';
+  const EST_B = '';
 
   return { extra: [
     // ── DENOMINADORES. Sin esto, un cero cuenta como acuerdo y una fila ausente como negativa.
@@ -1686,19 +1700,31 @@ caso('TC-453', 'Diastolica ASE 2025: las tres variables de la Figura 3 con su se
     ['estado (a) en el EN SUMA, literal', i.suma.indexOf('Presión de llenado del VI normal.') > -1, i.suma],
     ['estado (a) NO dice funcion diastolica normal', i.texto.indexOf('Función diastólica normal') < 0, i.texto],
 
-    // ── J · estado (b), literal exacto
-    ['estado (b) en el informe, literal', j.inf.indexOf(EST_B) > -1, j.texto],
-    ['estado (b) en el EN SUMA, literal',
-      j.suma.indexOf('Presión de llenado del VI no estimable con los datos disponibles.') > -1, j.suma],
+    // ── J · estado (b): el papel NO escribe nada (lote 50)
+    ['estado (b) DENOMINADOR: la escena cayo de verdad en «No estimable»',
+      j.badge.indexOf('No estimable') === 0, j.badge],
+    ['estado (b) el informe no escribe ninguna frase de diastolica',
+      j.texto === '' && j.inf.indexOf('No se puede estimar') < 0, JSON.stringify(j.texto)],
+    ['estado (b) y el EN SUMA tampoco',
+      j.tsuma === '' && j.suma.indexOf('no estimable') < 0, JSON.stringify(j.tsuma)],
 
     // ── K · CONTROL NEGATIVO 1
-    ['CN1 con solo el e. se conserva la frase de datos insuficientes',
-      k.texto.indexOf('Datos insuficientes para clasificar presión de llenado') === 0, k.texto],
+    /* ADAPTADO en el lote 50: con solo el e' no hay nada que afirmar, asi que el papel se queda
+       callado y el estado lo dice el BADGE, que no se toco. */
+    ['CN1 con solo el e. el papel no dice nada y el badge sigue diciendo que faltan datos',
+      k.texto === '' && k.badge.indexOf('Datos insuficientes') === 0,
+      JSON.stringify(k.texto) + ' badge=' + k.badge],
 
     // ── L · CONTROL NEGATIVO 2: el grado III exige e' reducida
     ["CN2 E/A 2,00 con e' conservada NO es grado III", l.inf.indexOf('grado III') < 0, l.texto],
-    ['CN2 y queda indeterminado, nombrando la combinacion',
-      l.texto.indexOf('no cumple criterios de grado I, II ni III') > -1, l.texto],
+    /* ADAPTADO en el lote 50: la cola «no cumple criterios de grado I, II ni III. Grado
+       indeterminado — correlacionar con clínica.» salio del papel -- dice que el grado no se pudo
+       calcular, y ademas recomienda-. Lo que se conserva es la AFIRMACION entera, y el
+       indeterminado se sigue viendo en el badge. */
+    ['CN2 y queda indeterminado: la afirmacion entera en el papel, el veredicto en el badge',
+      /^Presión de llenado elevada con E\\/A \\d+\\.\\d\\d y e. conservada\\.$/.test(l.texto) &&
+      l.badge.indexOf('Indeterminado') === 0,
+      JSON.stringify(l.texto) + ' badge=' + l.badge],
 
     // ── M y N · CONTROL NEGATIVO 3 y 4
     ['CN3 con las tres principales negativas el veredicto es normal',
@@ -1763,6 +1789,11 @@ caso('TC-454', 'Diastolica en FIBRILACION AURICULAR: cada guia con SU protocolo 
     /diast[oó]lic|presi[oó]n de llenado|relajaci[oó]n/i.test(l)).join(' | ').replace(/\\s+/g, ' ').trim();
 
   const FRASE = 'Disfunción diastólica con presión de llenado elevada (con FA).';
+  /* ⚠️ LOTE 50 (2026-12-25): EN FA EL INFORME YA NO SE QUEDA CALLADO. Este caso fijaba la decision
+     del 2026-10-12 -- una sola frase y solo con presion elevada-- y la orden del medico la
+     revirtio: ahora el papel SIEMPRE describe el patron y le agrega lo que la guia afirme. Las
+     cinco condiciones de abajo se adaptaron; el EN SUMA NO cambio, asi que FRASE se queda para el. */
+  const MONO = 'Patrón de llenado diastólico monofásico';
   /* Los cuatro del paso 1: onda E, E/e septal, IT o PSAP, y TDE. Con e septal 10 y onda E 120 el
      cociente da 12,0 —positivo en las dos guias— asi que la escena base tiene DOS positivos y la
      decision cae en el segundo paso. */
@@ -1935,20 +1966,29 @@ caso('TC-454', 'Diastolica en FIBRILACION AURICULAR: cada guia con SU protocolo 
       fila(g16.ven, 'Aceleración de la onda E') === 'na' && fila(g16.ven, 'E/Vp') === 'na'
       && g16.ven.filas.filter(f => f.crit.indexOf('no evaluable') > -1).length === 3,
       JSON.stringify(g16.ven.filas.map(f => f.crit + '=' + f.est))],
-    ['ASE 2016 en FA no escribe NINGUNA frase de diastolica en el informe',
-      lineaD(g16.inf) === '' && lineaD(g16.suma) === '', lineaD(g16.inf) + ' || ' + lineaD(g16.suma)],
-    ['ASE 2016 en FA tampoco con el formulario casi vacio', lineaD(g16v.inf) === '', lineaD(g16v.inf)],
+    /* ADAPTADAS EN EL LOTE 50. La ASE/EACVI 2016 no tiene regla de conteo, asi que no publica
+       veredicto; lo que SI dice su Key Point 1 del folio 295 es que un parametro positivo es
+       «suggestive of elevated LAP», y eso es lo que el papel escribe -- con la palabra de la guia-.
+       Sin ninguno positivo, queda el patron solo. El EN SUMA sigue sin llevar nada. */
+    ['ASE 2016 en FA: con un parametro positivo el papel dice que son SUGESTIVOS, y el EN SUMA sigue vacio',
+      lineaD(g16.inf) === MONO + ', con parámetros sugestivos de presión de llenado elevada.' &&
+      lineaD(g16.suma) === '', lineaD(g16.inf) + ' || ' + lineaD(g16.suma)],
+    ['ASE 2016 en FA con el formulario casi vacio: el patron monofasico solo',
+      lineaD(g16v.inf) === MONO + '.', lineaD(g16v.inf)],
 
     // ── LA FRASE DEL INFORME: una sola, y solo con presion elevada
-    ['con presion elevada el informe lleva la frase exacta', lineaD(a4.inf) === FRASE, lineaD(a4.inf)],
-    ['y el EN SUMA lleva la misma', lineaD(a4.suma) === FRASE, lineaD(a4.suma)],
-    ['con presion NORMAL el informe no escribe ninguna frase de diastolica',
-      lineaD(a0.inf) === '' && lineaD(a0.suma) === '', lineaD(a0.inf) + ' || ' + lineaD(a0.suma)],
-    ['con presion INDETERMINADA tampoco',
-      lineaD(a2.inf) === '' && lineaD(a2.suma) === '', lineaD(a2.inf) + ' || ' + lineaD(a2.suma)],
+    ['con presion elevada el informe lleva el patron Y la afirmacion, en dos oraciones',
+      lineaD(a4.inf) === MONO + '. Disfunción diastólica con presión de llenado elevada.', lineaD(a4.inf)],
+    ['y el EN SUMA lleva la frase de siempre, con su «(con FA)»', lineaD(a4.suma) === FRASE, lineaD(a4.suma)],
+    ['con presion NORMAL el informe ahora SI la informa, y el EN SUMA sigue sin llevar nada',
+      lineaD(a0.inf) === MONO + '. Presión de llenado del VI normal.' && lineaD(a0.suma) === '',
+      lineaD(a0.inf) + ' || ' + lineaD(a0.suma)],
+    ['con presion INDETERMINADA queda el patron solo, sin agregar nada',
+      lineaD(a2.inf) === MONO + '.' && lineaD(a2.suma) === '', lineaD(a2.inf) + ' || ' + lineaD(a2.suma)],
     ['CN2 y el respaldo de «no valorada por datos insuficientes» tampoco sale en FA',
       a2.inf.indexOf('no valorada por datos insuficientes') < 0, lineaD(a2.inf)],
-    ['la frase de la BSE es la MISMA: una sola para las tres guias', lineaD(b4.inf) === FRASE, lineaD(b4.inf)],
+    ['la frase de la BSE es la MISMA: el dueno unico es uno solo para las tres guias',
+      lineaD(b4.inf) === MONO + '. Disfunción diastólica con presión de llenado elevada.', lineaD(b4.inf)],
 
     // ── H · el aviso de frecuencia cardiaca
     ['FC 99 no muestra aviso', h99.fcDisp === 'none', h99.fcDisp + ' | ' + h99.fcTxt],
@@ -3138,16 +3178,21 @@ caso('TC-458', 'Diastolica ASE/EACVI 2016 en RITMO SINUSAL: los DOS algoritmos d
       c25.badge.indexOf('ASE 2025') > -1 && /grado II/.test(c25.texto), c25.badge + ' // ' + c25.texto],
     ['CONTROL: la BSE 2024 en sinusal publica lo suyo y nombra su guia',
       cBs.badge.indexOf('BSE 2024') > -1 && /deteriorada/.test(cBs.texto), cBs.badge + ' // ' + cBs.texto],
-    ['CONTROL: la FA de la ASE 2025 sigue con su frase unica',
+    /* ⚠️ ADAPTADAS EN EL LOTE 50 (2026-12-25): en FA el papel describe el patron monofasico y le
+       agrega lo que la guia afirme. Lo que estos tres controles cuidan es que el BADGE no se haya
+       movido y que la frase salga del DUENO UNICO -- la misma para las tres guias-, y eso se
+       conserva: lo unico que cambio es cual es esa frase. */
+    ['CONTROL: la FA de la ASE 2025 sigue con el badge y la frase del dueno unico',
       fa25.badge.indexOf('FA —') === 0 &&
-      fa25.texto === 'Disfunción diastólica con presión de llenado elevada (con FA).',
+      fa25.texto === 'Patrón de llenado diastólico monofásico. Disfunción diastólica con presión de llenado elevada.',
       fa25.badge + ' // ' + fa25.texto],
-    ['CONTROL: la FA de la BSE 2024, idem',
-      faBs.badge.indexOf('FA —') === 0 &&
-      faBs.texto === 'Disfunción diastólica con presión de llenado elevada (con FA).',
+    ['CONTROL: la FA de la BSE 2024, idem -- palabra por palabra la misma frase',
+      faBs.badge.indexOf('FA —') === 0 && faBs.texto === fa25.texto,
       faBs.badge + ' // ' + faBs.texto],
-    ['CONTROL: la FA de la ASE 2016 sigue declarando que la guia no da regla de conteo, sin frase',
-      faBs.badge.indexOf('FA —') === 0 && /sin regla de conteo/.test(fa16.badge) && fa16.texto === '',
+    ['CONTROL: la ASE 2016 sigue declarando que la guia no da regla de conteo, y su papel no publica veredicto',
+      faBs.badge.indexOf('FA —') === 0 && /sin regla de conteo/.test(fa16.badge) &&
+      fa16.texto.indexOf('Patrón de llenado diastólico monofásico') === 0 &&
+      fa16.texto.indexOf('con presión de llenado elevada') < 0,
       fa16.badge + ' // ' + fa16.texto],
 
     // ── J · EL LABORATORIO, REPORTADO Y NO TOCADO ─────────────────────────────────────────────
@@ -89641,10 +89686,15 @@ caso('TC-519', 'Tanda AJ2: «sin datos» no es «no medible» en las cinco super
   const iDia = inf().split('\\n').filter(l => norm(l).indexOf('no clasificable') > -1 || norm(l).indexOf('completar e') > -1)[0] || '';
   ex.push(['(I1) DENOMINADOR: el algoritmo cae en su rama incompleta',
     norm(String(txt('dd-interp'))).indexOf('incompleto') > -1, String(txt('dd-interp'))]);
-  ex.push(['(I2) la frase DESCRIBE y no pide completar un campo',
-    norm(String(dR.texto)).indexOf('no clasificable') > -1 && norm(String(dR.texto)).indexOf('completar e') === -1,
-    String(dR.texto)]);
-  ex.push(['(I3) y es la que baja al informe FIRMADO', iDia.indexOf('no clasificable') > -1, iDia]);
+  /* ⚠️ (I2) Y (I3) ADAPTADAS EN EL LOTE 50 (2026-12-25). La AJ2-15 habia cambiado «Completar e'
+     septal y/o lateral para clasificar.» por «Función diastólica no clasificable con los datos
+     cargados…», y la orden del medico del 2026-12-25 saca tambien esa: si los datos no alcanzan,
+     el informe NO DICE QUE NO SE PUEDE. Lo que la AJ2-15 vino a cerrar sigue exigido -- que no
+     pida completar un campo-- y se le suma que tampoco diga que no pudo. El DENOMINADOR es (I1),
+     que mide que el algoritmo cayo de verdad en la rama incompleta. */
+  ex.push(['(I2) el papel no pide completar un campo NI dice que no se puede clasificar',
+    String(dR.texto) === '' , JSON.stringify(String(dR.texto))]);
+  ex.push(['(I3) y el informe FIRMADO no lleva ninguna de las dos frases', iDia === '', JSON.stringify(iDia)]);
 
   /* == (J) AJ2-6 - LA AORTA NO GRADUA SU DILATACION ========================================
      El dueno se SONDEA: leer la capsula sola no distingue «el rotulo cambio» de «el voto
@@ -150468,10 +150518,14 @@ caso('TC-925', '3A (puntos 7 y 13) ADAPTADO EL 18/11: las frases del informe de 
       R.a16Vals = String(R.m.a16si.texto || '').indexOf('modificable con Valsalva)') > -1
                && String(R.m.a16no.texto || '').indexOf('fijo, no modificable con Valsalva)') > -1;
 
-      /* (F) CONTROL: los indeterminados conservan su frase. */
+      /* (F) CONTROL: los indeterminados.
+         ⚠️ ADAPTADO EN EL LOTE 50 (2026-12-25). Exigia que la frase dijera «Datos insuficientes» o
+         «no clasificable», y la orden del medico saca las dos: si los datos no alcanzan, el informe
+         NO dice que no se puede. Lo que este control cuida -- que las ramas de abajo no se hayan
+         llevado puesto el estado incompleto-- se mide ahora por el BADGE, que no se toco. */
       R.ind = medir('ase2025', 'sinusal', 'nada', '', 60);
-      R.indOk = String(R.ind.texto || '').indexOf('Datos insuficientes') > -1
-             || String(R.ind.texto || '').indexOf('no clasificable') > -1;
+      R.indOk = (R.ind.texto === null || R.ind.texto === '')
+             && String(R.ind.clave || '') === 'incompleto';
     } catch (e) { R.err = String(e && e.message || e).slice(0, 220); }
     return { extra: [
       ['sin excepciones', !R.err, R.err],
@@ -150498,8 +150552,9 @@ caso('TC-925', '3A (puntos 7 y 13) ADAPTADO EL 18/11: las frases del informe de 
                            R.a16Ok === true, R.t16],
       ['y con sus dos variantes del Valsalva',
                            R.a16Vals === true, String(R.m.a16no.texto).slice(0, 110)],
-      ['CONTROL: los indeterminados conservan su frase',
-                           R.indOk === true, String(R.ind.texto).slice(0, 90)]
+      ['CONTROL: con datos insuficientes el papel no escribe nada y la clave sigue siendo «incompleto» (lote 50)',
+                           R.indOk === true,
+                           JSON.stringify(R.ind.texto) + ' clave=' + String(R.ind.clave)]
     ] };
   })();
 `);
@@ -153431,12 +153486,16 @@ caso('TC-948', 'Diastole sin conteos (18/11): las SEIS ramas de la ASE 2025 en r
   /* La frase que cada rama tiene que seguir publicando, SIN el parentesis. Son las seis de HEAD
      menos el conteo: lo demas —la E/A, el patron, el «modificable / fijo» del Valsalva— queda. */
   const FRASE = {
-    altaSinEa: 'Presi\u00f3n de llenado elevada. Completar cociente E/A para determinar grado.',
+    /* ⚠️ ADAPTADA EN EL LOTE 50: decia «Presión de llenado elevada. Completar cociente E/A para
+       determinar grado.» y la segunda oracion salio del papel -- pide un dato y dice que el grado
+       no se pudo calcular-. La AFIRMACION queda entera, que es lo que este caso cuida. */
+    altaSinEa: 'Presi\u00f3n de llenado elevada.',
     g3:        ') con presi\u00f3n de llenado elevada, E/A 2.00.',
     g2:        'Disfunci\u00f3n diast\u00f3lica grado II (patr\u00f3n pseudonormal) con presi\u00f3n de llenado elevada, E/A 1.50.',
     indetComb: 'Presi\u00f3n de llenado elevada con E/A 2.00 y ',
     g1:        'Disfunci\u00f3n diast\u00f3lica grado I (relajaci\u00f3n alterada) con presi\u00f3n de llenado normal, E/A 0.67.',
-    normalSinGrado: 'Presi\u00f3n de llenado del VI normal. No se puede graduar la disfunci\u00f3n diast\u00f3lica con los datos disponibles.'
+    /* ⚠️ IDEM (lote 50): queda «Presión de llenado del VI normal.» y sale la cola. */
+    normalSinGrado: 'Presi\u00f3n de llenado del VI normal.'
   };
   const sinConteo = CLAVES.filter(k => conteoEn(E[k].inf).length === 0);
   const conFrase  = CLAVES.filter(k => E[k].inf.indexOf(FRASE[k]) > -1);
@@ -153448,6 +153507,11 @@ caso('TC-948', 'Diastole sin conteos (18/11): las SEIS ramas de la ASE 2025 en r
     ['todos los campos de todas las escenas existen', faltan.length === 0, faltan.join(' | ')],
     ['las seis escenas publicaron una frase de diastolica',
       CLAVES.every(k => E[k].texto.length > 10), CLAVES.map(k => k + '=' + E[k].texto.length).join(' | ')],
+    /* ⚠️ Y QUE NINGUNA DE LAS SEIS HABLE POR LA NEGATIVA (lote 50): las seis son ramas que
+       AFIRMAN algo, asi que ninguna tiene por que decir que no pudo. */
+    ['ninguna de las seis dice que no se puede calcular, graduar ni estimar',
+      CLAVES.every(k => !/no se puede|Completar|no estimable|no clasificable/i.test(E[k].texto)),
+      CLAVES.filter(k => /no se puede|Completar|no estimable|no clasificable/i.test(E[k].texto)).join(',') || 'limpias'],
     ['y son SEIS frases DISTINTAS: ninguna escena cayo en la rama de otra',
       distintos.length === 6, 'distintas=' + distintos.length],
     ['la linea de la diastolica esta en el informe de las seis',
@@ -153605,13 +153669,20 @@ caso('TC-950', 'Diastole sin conteos (18/11): el PDF generado de verdad no trae 
       ['los dos PDF se generaron', !!g2 && !!ns, 'g2=' + !!g2 + ' ns=' + !!ns],
       /* DENOMINADOR: la linea de la diastolica ESTA en el papel. Sin esto, «no dice el conteo»
          se cumple sobre un PDF que no trae la frase, que es contar sobre cero. */
-      ['la palabra «diastolica» esta en los dos PDF',
-        !!g2 && g2.indexOf('diast\u00f3lica') > -1 && !!ns && ns.indexOf('diast\u00f3lica') > -1,
-        'g2=' + (g2 ? g2.indexOf('diast\u00f3lica') : -1) + ' ns=' + (ns ? ns.indexOf('diast\u00f3lica') : -1)],
+      /* ⚠️ ADAPTADO EN EL LOTE 50 (2026-12-25). La escena de presion normal sin grado publicaba
+         «Presión de llenado del VI normal. No se puede graduar la disfunción diastólica con los
+         datos disponibles.» y la segunda oracion salio del papel por orden del medico: si el grado
+         no se puede calcular, el informe no lo dice. Asi que el DENOMINADOR de esa escena ya no
+         puede ser la palabra «diastólica» -- su linea no la lleva mas-- y pasa a ser su
+         AFIRMACION, que es lo que de verdad prueba que la linea esta en el papel. */
+      ['la linea de la diastolica esta en los dos PDF: el patron en uno y la presion normal en el otro',
+        !!g2 && g2.indexOf('diast\u00f3lica') > -1 &&
+        !!ns && ns.indexOf('Presi\u00f3n de llenado del VI normal') > -1,
+        'g2=' + (g2 ? g2.indexOf('diast\u00f3lica') : -1) + ' ns=' + (ns ? ns.indexOf('Presi\u00f3n de llenado del VI normal') : -1)],
       ['el PDF del grado II nombra el patron pseudonormal',
         !!g2 && g2.indexOf('pseudonormal') > -1, g2 ? g2.indexOf('pseudonormal') : -1],
-      ['el PDF de presion normal dice que no se puede graduar',
-        !!ns && ns.indexOf('No se puede graduar') > -1, ns ? ns.indexOf('No se puede graduar') : -1],
+      ['y el PDF de presion normal YA NO dice que no se puede graduar (lote 50)',
+        !!ns && ns.indexOf('No se puede graduar') === -1, ns ? ns.indexOf('No se puede graduar') : -1],
 
       ['el PDF del grado II no trae ningun conteo', !!g2 && hay(g2).length === 0, hay(g2).join(',')],
       ['el PDF de presion normal sin grado tampoco', !!ns && hay(ns).length === 0, hay(ns).join(',')]
@@ -191318,6 +191389,367 @@ caso('TC-1245', 'Lote 49 (AGREGADO): en el visor de «Sin paciente asignado» lo
       try { igImgInvalidar(); } catch (e) {}
       try { if (typeof renderInformesGuardados === 'function') renderInformesGuardados(); } catch (e) {}
     }
+    return { extra: ex };
+  })();
+`);
+
+/* ══ LOTE 50 — FUNCIÓN DIASTÓLICA Y FIBRILACIÓN AURICULAR EN EL INFORME (2026-12-25) ═════════
+   Los cinco miden el PAPEL y no la pantalla: el cuerpo del informe, el EN SUMA y, en TC-1246, los
+   textos del PDF por su generador real. Los badges y las claves son el CONTROL NEGATIVO: si
+   alguno se movió, lo que cambió no fue una frase sino un veredicto. */
+caso('TC-1246', 'Lote 50 (punto 1): en ritmo sinusal el informe NO dice que no puede -- se fueron «No se puede graduar», «No se puede estimar», «no estimable», «no clasificable», «Datos insuficientes para clasificar» y «Completar...» del cuerpo, del EN SUMA y del PDF-- y lo que el algoritmo SI afirma queda entero', `
+  return (async () => {
+    const ex = []; const esp = ms => new Promise(r => setTimeout(r, ms));
+    const S = (id, v) => __t.set(id, v);
+    const NEG = ['no se puede calcular', 'No se puede graduar', 'No se puede estimar',
+                 'no estimable', 'Datos insuficientes para clasificar', 'no clasificable',
+                 'No se valor', 'no cumple criterios de grado',
+                 'no valorada por datos insuficientes'];
+    /* El PDF por su generador REAL con el constructor de jsPDF envuelto: no se baja nada. */
+    const pdfTxt = () => {
+      if (typeof window.jspdf === 'undefined') return null;
+      const orig = window.jspdf.jsPDF; const t = [];
+      function Env() { const d = new orig(arguments[0]); const oT = d.text;
+        d.text = function (x) { t.push(typeof x === 'string' ? x : (Array.isArray(x) ? x.join(' ') : String(x)));
+          return oT.apply(d, arguments); };
+        d.save = function () { return d; }; return d; }
+      Env.API = orig.API; Env.version = orig.version;
+      window.jspdf.jsPDF = Env;
+      try { generarPDFReal(); } catch (e) { t.push('ERROR ' + (e && e.message)); }
+      finally { window.jspdf.jsPDF = orig; }
+      return t.join(' | ');
+    };
+    const escena = (algo, campos) => {
+      __t.limpiar();
+      S('nombre', 'Diastolica L50'); S('ci', '0000000'); S('peso', '70'); S('talla', '170');
+      S('diast_algoritmo', algo); S('diast_ritmo', 'sinusal');
+      Object.keys(campos).forEach(k => S(k, campos[k]));
+      calcDiastol();
+      const d = window._diastResult || {};
+      const i = __t.informe();
+      return { clave: d.clave || null, badge: (__t.txt('dd-interp') || '').replace(/\\s+/g, ' ').trim(),
+               texto: String(d.texto == null ? '' : d.texto), suma: String(d.textoSuma == null ? '' : d.textoSuma),
+               cuerpo: i.inf, ensuma: i.suma };
+    };
+    const hay = (s, f) => String(s || '').indexOf(f) >= 0;
+    const sucio = (e) => NEG.filter(f => hay(e.texto, f) || hay(e.suma, f) || hay(e.cuerpo, f) || hay(e.ensuma, f));
+
+    /* (A) los cinco estados del ASE 2025 que escribian una frase por la negativa */
+    const inc  = escena('ase2025', {});
+    const ins  = escena('ase2025', { e_sep: '5', e_lat: '6' });
+    const noEs = escena('ase2025', { e_sep: '5', e_lat: '6', onda_e: '55', vmax_it: '2.0' });
+    const nSin = escena('ase2025', { e_sep: '5', e_lat: '6', onda_e: '55', vmax_it: '2.0', triv: '90' });
+    const idc  = escena('ase2025', { onda_e: '120', onda_a: '50', e_sep: '8', e_lat: '10', vmax_it: '3.0', ai_vol: '80' });
+    ex.push(['(A0) DENOMINADOR: las cinco escenas del ASE 2025 cayeron en los cinco estados que se queria medir',
+      inc.clave === 'incompleto' && ins.clave === 'insuf' && noEs.clave === 'noEstimable' &&
+      nSin.clave === 'normalSinGrado' && idc.clave === 'indetComb',
+      [inc.clave, ins.clave, noEs.clave, nSin.clave, idc.clave].join(' / ')]);
+    ex.push(['(A1) ninguna de las cinco deja una frase por la negativa en el cuerpo ni en el EN SUMA',
+      [inc, ins, noEs, nSin, idc].every(e => sucio(e).length === 0),
+      [inc, ins, noEs, nSin, idc].map((e, i) => i + ':' + (sucio(e).join('+') || 'limpio')).join(' · ')]);
+    ex.push(['(A2) con la presion normal establecida queda SOLO la afirmacion: «Presion de llenado del VI normal.»',
+      nSin.texto === 'Presión de llenado del VI normal.' && nSin.suma === 'Presión de llenado del VI normal.',
+      'texto=' + JSON.stringify(nSin.texto) + ' suma=' + JSON.stringify(nSin.suma)]);
+    ex.push(['(A3) sin nada que afirmar el papel no escribe nada: incompleto, insuficiente y no estimable con texto Y EN SUMA vacios',
+      [inc, ins, noEs].every(e => e.texto === '' && e.suma === ''),
+      [inc, ins, noEs].map(e => JSON.stringify(e.texto) + '/' + JSON.stringify(e.suma)).join(' ')]);
+    ex.push(['(A4) el indeterminado conserva la presion elevada, la E/A y el estado del e-prima, y pierde la cola del grado y la conducta',
+      idc.texto === 'Presión de llenado elevada con E/A 2.40 y e\\' conservada.',
+      JSON.stringify(idc.texto)]);
+
+    /* (B) el PDF, que es la superficie que el pedido nombra y que ninguna lectura prueba */
+    const pB = (function () { __t.limpiar();
+      S('nombre', 'Diastolica L50'); S('ci', '0000000'); S('peso', '70'); S('talla', '170');
+      S('diast_algoritmo', 'ase2025'); S('diast_ritmo', 'sinusal');
+      S('e_sep', '5'); S('e_lat', '6'); S('onda_e', '55'); S('vmax_it', '2.0'); S('triv', '90');
+      calcDiastol(); __t.informe(); return pdfTxt(); })();
+    ex.push(['(B1) DENOMINADOR: el PDF se armo y publica la afirmacion que queda',
+      pB !== null && hay(pB, 'Presión de llenado del VI normal'),
+      pB === null ? 'SIN jsPDF' : 'largo=' + pB.length + ' afirma=' + hay(pB, 'Presión de llenado del VI normal')]);
+    ex.push(['(B2) y el PDF no lleva ninguna de las frases por la negativa',
+      pB !== null && NEG.every(f => !hay(pB, f)),
+      pB === null ? 'SIN jsPDF' : (NEG.filter(f => hay(pB, f)).join('+') || 'limpio')]);
+
+    /* (C) CONTROL NEGATIVO: donde el algoritmo SI concluye, no se movio ni una coma */
+    const g2  = escena('ase2025', { onda_e: '120', onda_a: '80', e_sep: '5', e_lat: '6', vmax_it: '3.0', ai_vol: '80' });
+    const nor = escena('ase2025', { onda_e: '80', onda_a: '70', e_sep: '10', e_lat: '12', vmax_it: '2.0', ai_vol: '40' });
+    ex.push(['(C1) CONTROL: el grado II y la funcion normal salen EXACTAMENTE como antes del lote',
+      g2.texto === 'Disfunción diastólica grado II (patrón pseudonormal) con presión de llenado elevada, E/A 1.50.' &&
+      g2.suma === 'Disfunción diastólica grado II — presión de llenado elevada.' &&
+      nor.texto === 'Función diastólica normal.',
+      'g2=' + JSON.stringify(g2.texto) + ' normal=' + JSON.stringify(nor.texto)]);
+    ex.push(['(C2) CONTROL: los badges de pantalla de los siete estados NO se tocaron',
+      inc.badge === 'Incompleto — ASE 2025' && ins.badge === 'Datos insuficientes — ASE 2025' &&
+      noEs.badge === 'No estimable — ASE 2025' && nSin.badge === 'Presión de llenado normal — ASE 2025' &&
+      idc.badge === 'Indeterminado — ASE 2025' && g2.badge === 'DD Grado II — ASE 2025' &&
+      nor.badge === 'Función diastólica normal — ASE 2025',
+      [inc.badge, ins.badge, noEs.badge, nSin.badge, idc.badge, g2.badge, nor.badge].join(' · ')]);
+
+    /* (D) las otras dos guias: la BSE con el e-prima sin valorar y la ASE 2016 sin datos */
+    const bse = escena('bse2024', { onda_e: '70', onda_a: '60', e_sep: '9', e_lat: '11', vmax_it: '2.0', ai_vol: '40' });
+    const a16 = escena('ase2016', {});
+    const bInd = escena('bse2024', { onda_e: '70', onda_a: '60', e_sep: '9', e_lat: '11', vmax_it: '3.2' });
+    ex.push(['(D0) DENOMINADOR: la BSE cayo en «presion normal sin e-prima» y en «indeterminado», y la ASE 2016 en «datos insuficientes»',
+      bse.clave === 'normal_sin_eprima' && bInd.clave === 'indeterminado' && a16.clave === 'insuf',
+      [bse.clave, bInd.clave, a16.clave].join(' / ')]);
+    ex.push(['(D1) la BSE informa la presion normal ENTERA con sus parametros y ya no dice «No se valoro la relajacion»',
+      bse.texto === 'Presión de llenado del VI normal (E/e\\' promedio 7.0, velocidad de la IT 2.0 m/s, Vol AI 22.0 ml/m²).',
+      JSON.stringify(bse.texto)]);
+    ex.push(['(D2) la BSE indeterminada conserva su categoria y sus parametros, y pierde la conducta de la cola',
+      bInd.texto === 'Presión de llenado del VI indeterminada por discordancia entre los parámetros (E/e\\' promedio 7.0, velocidad de la IT 3.2 m/s).',
+      JSON.stringify(bInd.texto)]);
+    ex.push(['(D3) la ASE 2016 sin ninguna variable de la 8A no pide datos: el papel queda vacio',
+      a16.texto === '' && a16.suma === '' && sucio(a16).length === 0,
+      'texto=' + JSON.stringify(a16.texto) + ' sucio=' + (sucio(a16).join('+') || 'limpio')]);
+    /* ⚠️ CONTROL DE LO QUE **NO** SE SACA, y es una decision declarada del lote: «indeterminada»
+       se queda. No es «no se pudo calcular» sino el desenlace que las guias IMPRIMEN -- la ASE/
+       EACVI 2016 lo lista textual en su Tabla 5 del folio 295 como «f. Indeterminate» y la BSE
+       2024 le da su propia casilla en la Figura 17 de la pag. 36-. Si alguien lo borra leyendo
+       la regla de mas, este control se pone rojo. */
+    const a16i = escena('ase2016', { onda_e: '70', onda_a: '70', e_sep: '9', e_lat: '11', vmax_it: '3.2' });
+    const a16u = escena('ase2016', { fevi: '58', vmax_it: '3.2' });
+    ex.push(['(D4) CONTROL: «Funcion diastolica indeterminada.» SE QUEDA -- es la conclusion que la guia imprime, no un «no se pudo»',
+      a16i.clave === 'indet' && a16i.texto === 'Función diastólica indeterminada.' &&
+      a16i.suma === 'Función diastólica indeterminada.' &&
+      a16u.clave === 'indet' && a16u.texto === 'Función diastólica indeterminada.',
+      'por la 8B=' + a16i.clave + '/' + JSON.stringify(a16i.texto) +
+      ' por la 8A=' + a16u.clave + '/' + JSON.stringify(a16u.texto)]);
+    /* ⚠️ LA ASE 2016 TIENE DOS RAMAS DE «DATOS INSUFICIENTES» Y HAY QUE PISAR LAS DOS: la de la
+       Figura 8B -- sin FEVI cargada-- y la de la 8A, que es la que pedia datos. Sin la FEVI el
+       algoritmo no entra en la 8A, asi que (D3) solo cubria una: lo cazo la mutacion M12. */
+    const a16f = escena('ase2016', { fevi: '58' });
+    ex.push(['(D5) la rama de la Figura 8A sin ninguna variable medida TAMPOCO pide datos',
+      a16f.clave === 'insuf' && a16f.texto === '' && sucio(a16f).length === 0,
+      'clave=' + a16f.clave + ' texto=' + JSON.stringify(a16f.texto) + ' sucio=' + (sucio(a16f).join('+') || 'limpio')]);
+    /* ⚠️ Y EL ESTADO «presion elevada SIN la E/A» es la septima rama del ASE 2025, la unica que
+       quedaba sin pisar: la cazo la mutacion M24. */
+    const alta = escena('ase2025', { onda_e: '120', e_sep: '8', e_lat: '10', vmax_it: '3.0', ai_vol: '80' });
+    ex.push(['(D6) con presion elevada y sin la E/A queda la afirmacion sola, sin «Completar cociente E/A para determinar grado»',
+      alta.clave === 'altaSinEa' && alta.texto === 'Presión de llenado elevada.' &&
+      alta.suma === 'Disfunción diastólica — presión de llenado elevada.' && sucio(alta).length === 0,
+      'clave=' + alta.clave + ' texto=' + JSON.stringify(alta.texto) + ' sucio=' + (sucio(alta).join('+') || 'limpio')]);
+    __t.limpiar();
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1247', 'Lote 50 (punto 3a): con fibrilacion auricular marcada y NINGUN dato diastolico, el informe dice EXACTAMENTE «Patron de llenado diastolico monofasico.» -- en las tres guias, sin «llenado monofasico» a secas, sin «monofonico» y sin ninguna frase por la negativa-- y el EN SUMA no gana ningun renglon', `
+  return (async () => {
+    const ex = []; const S = (id, v) => __t.set(id, v);
+    const escena = (algo) => {
+      __t.limpiar();
+      S('nombre', 'FA L50'); S('ci', '0000000'); S('peso', '70'); S('talla', '170');
+      S('diast_algoritmo', algo); S('diast_ritmo', 'fa');
+      calcDiastol();
+      const d = window._diastResult || {};
+      const i = __t.informe();
+      return { clave: d.clave || null, ritmo: d.ritmo || null,
+               texto: String(d.texto == null ? '' : d.texto),
+               suma: String(d.textoSuma == null ? '' : d.textoSuma),
+               cuerpo: i.inf, ensuma: i.suma,
+               badge: (__t.txt('dd-interp') || '').replace(/\\s+/g, ' ').trim() };
+    };
+    const FRASE = 'Patrón de llenado diastólico monofásico.';
+    const a25 = escena('ase2025'), bse = escena('bse2024'), a16 = escena('ase2016');
+    ex.push(['(A1) DENOMINADOR: las tres escenas corrieron por el camino de la FA de su propia guia',
+      a25.ritmo === 'fa' && bse.ritmo === 'fa' && a16.ritmo === 'fa' &&
+      a25.clave === 'noConcluye' && a16.clave === 'sinRegla',
+      [a25.ritmo + '/' + a25.clave, bse.ritmo + '/' + bse.clave, a16.ritmo + '/' + a16.clave].join(' · ')]);
+    ex.push(['(A2) las tres publican la frase EXACTA, con tilde y con punto final',
+      a25.texto === FRASE && bse.texto === FRASE && a16.texto === FRASE,
+      [a25.texto, bse.texto, a16.texto].map(t => JSON.stringify(t)).join(' ')]);
+    ex.push(['(A3) y «Nada mas»: el cuerpo lleva esa sola oracion de funcion diastolica',
+      [a25, bse, a16].every(e => {
+        const l = String(e.cuerpo || '').split('\\n').filter(x => /monof|diast|llenado/i.test(x));
+        return l.length === 1 && l[0].trim() === FRASE;
+      }),
+      [a25, bse, a16].map(e => JSON.stringify(String(e.cuerpo || '').split('\\n').filter(x => /monof|diast|llenado/i.test(x)).join(' // '))).join(' ')]);
+    ex.push(['(A4) no sale «llenado monofasico» a secas ni la errata «monofonico»',
+      [a25, bse, a16].every(e => String(e.cuerpo).indexOf('monofónico') < 0 &&
+                                 String(e.cuerpo).indexOf('Llenado monofásico') < 0),
+      'ok']);
+    ex.push(['(A5) el EN SUMA no gana ningun renglon de funcion diastolica',
+      [a25, bse, a16].every(e => e.suma === '' && !/monof|diast[óo]lic/i.test(String(e.ensuma || ''))),
+      [a25, bse, a16].map(e => JSON.stringify(e.suma)).join(' ')]);
+    ex.push(['(A6) y ninguna frase por la negativa, con el respaldo «Funcion diastolica no valorada por datos insuficientes.» ya retirado',
+      [a25, bse, a16].every(e => String(e.cuerpo).indexOf('no valorada por datos insuficientes') < 0 &&
+                                 String(e.cuerpo).indexOf('Datos insuficientes') < 0),
+      'ok']);
+    /* CONTROL NEGATIVO: la PANTALLA sigue diciendo que faltan datos, que es donde corresponde. */
+    ex.push(['(A7) CONTROL: el badge de pantalla NO se toco y sigue nombrando el estado del algoritmo',
+      a25.badge === 'FA — Datos insuficientes (ASE 2025)' && a16.badge === 'FA — sin regla de conteo (ASE/EACVI 2016)',
+      a25.badge + ' · ' + a16.badge]);
+    /* CONTROL NEGATIVO: en RITMO SINUSAL y sin datos NO aparece el patron monofasico. */
+    __t.limpiar();
+    S('nombre', 'FA L50'); S('ci', '0000000'); S('diast_algoritmo', 'ase2025'); S('diast_ritmo', 'sinusal');
+    calcDiastol(); const sinu = __t.informe();
+    ex.push(['(A8) CONTROL: en ritmo sinusal el patron monofasico NO se escribe',
+      String(sinu.inf || '').indexOf('monofásico') < 0,
+      'cuerpo con monofasico=' + (String(sinu.inf || '').indexOf('monofásico') >= 0)]);
+    __t.limpiar();
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1248', 'Lote 50 (puntos 3b y 3d): en FA con datos, el informe describe el patron monofasico y le agrega SOLO lo que la guia elegida afirma -- presion elevada o presion normal por la Figura 8 de la ASE 2025 (folio 563)-- y con un veredicto indeterminado no agrega nada; el EN SUMA sigue llevando una linea solo con presion elevada', `
+  return (async () => {
+    const ex = []; const S = (id, v) => __t.set(id, v);
+    const escena = (algo, campos) => {
+      __t.limpiar();
+      S('nombre', 'FA L50'); S('ci', '0000000'); S('peso', '70'); S('talla', '170');
+      S('diast_algoritmo', algo); S('diast_ritmo', 'fa');
+      Object.keys(campos).forEach(k => S(k, campos[k]));
+      calcDiastol();
+      const d = window._diastResult || {};
+      const i = __t.informe();
+      return { clave: d.clave || null, texto: String(d.texto == null ? '' : d.texto),
+               suma: String(d.textoSuma == null ? '' : d.textoSuma), cuerpo: i.inf, ensuma: i.suma,
+               badge: (__t.txt('dd-interp') || '').replace(/\\s+/g, ' ').trim() };
+    };
+    const BASE = 'Patrón de llenado diastólico monofásico';
+    const alta = escena('ase2025', { onda_e: '110', e_sep: '8', vmax_it: '3.0', tde: '150' });
+    const norm = escena('ase2025', { onda_e: '80', e_sep: '10', vmax_it: '2.0', tde: '220' });
+    const ind  = escena('bse2024', { onda_e: '110', e_sep: '8' });
+    ex.push(['(A1) DENOMINADOR: las tres escenas cayeron en elevada, normal e indeterminada',
+      alta.clave === 'elevada' && norm.clave === 'normal' && ind.clave === 'indeterminada',
+      [alta.clave, norm.clave, ind.clave].join(' / ')]);
+    ex.push(['(A2) con presion elevada: el patron primero y la afirmacion que el papel ya publicaba, en su propia oracion',
+      alta.texto === BASE + '. Disfunción diastólica con presión de llenado elevada.',
+      JSON.stringify(alta.texto)]);
+    ex.push(['(A3) con presion NORMAL el papel ahora SI la informa, y antes de este lote no escribia nada',
+      norm.texto === BASE + '. Presión de llenado del VI normal.',
+      JSON.stringify(norm.texto)]);
+    ex.push(['(A4) con el veredicto indeterminado no se agrega nada: queda el patron solo',
+      ind.texto === BASE + '.',
+      JSON.stringify(ind.texto)]);
+    ex.push(['(A5) el EN SUMA no cambia en FA: una linea solo con presion elevada, y con «(con FA)»',
+      alta.suma === 'Disfunción diastólica con presión de llenado elevada (con FA).' &&
+      norm.suma === '' && ind.suma === '',
+      'alta=' + JSON.stringify(alta.suma) + ' normal=' + JSON.stringify(norm.suma) + ' indet=' + JSON.stringify(ind.suma)]);
+    ex.push(['(A6) y las tres oraciones llegan al cuerpo del informe, que es lo que se firma',
+      String(alta.cuerpo).indexOf(alta.texto) >= 0 && String(norm.cuerpo).indexOf(norm.texto) >= 0 &&
+      String(ind.cuerpo).indexOf(ind.texto) >= 0,
+      'alta=' + (String(alta.cuerpo).indexOf(alta.texto) >= 0) + ' normal=' + (String(norm.cuerpo).indexOf(norm.texto) >= 0) +
+      ' indet=' + (String(ind.cuerpo).indexOf(ind.texto) >= 0)]);
+    ex.push(['(A7) CONTROL: los tres badges de pantalla NO se movieron',
+      alta.badge === 'FA — Presión de llenado elevada (ASE 2025)' &&
+      norm.badge === 'FA — Presión de llenado normal (ASE 2025)' &&
+      ind.badge === 'FA — Presión de llenado indeterminada (BSE 2024)',
+      [alta.badge, norm.badge, ind.badge].join(' · ')]);
+    ex.push(['(A8) y en FA el informe NUNCA publica un GRADO: ninguna de las tres guias gradua en fibrilacion auricular',
+      [alta, norm, ind].every(e => !/grado\\s*(I|1|2|3|II|III)/i.test(e.texto)),
+      [alta, norm, ind].map(e => JSON.stringify(e.texto)).join(' ')]);
+    __t.limpiar();
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1249', 'Lote 50 (punto 3c): con la ASE/EACVI 2016 en FA -- que no tiene algoritmo-- un parametro evaluable positivo hace que el papel diga «con parametros sugestivos de presion de llenado elevada» (Key Point 1, folio 295), con ninguno positivo queda el patron monofasico solo, y la app NUNCA afirma presion NORMAL por esta guia', `
+  return (async () => {
+    const ex = []; const S = (id, v) => __t.set(id, v);
+    const escena = (campos) => {
+      __t.limpiar();
+      S('nombre', 'FA L50'); S('ci', '0000000'); S('peso', '70'); S('talla', '170');
+      S('diast_algoritmo', 'ase2016'); S('diast_ritmo', 'fa');
+      Object.keys(campos).forEach(k => S(k, campos[k]));
+      calcDiastol();
+      const d = window._diastResult || {};
+      const i = __t.informe();
+      return { clave: d.clave || null, texto: String(d.texto == null ? '' : d.texto),
+               suma: String(d.textoSuma == null ? '' : d.textoSuma), cuerpo: i.inf };
+    };
+    const BASE = 'Patrón de llenado diastólico monofásico';
+    const SUG  = BASE + ', con parámetros sugestivos de presión de llenado elevada.';
+    /* Los cuatro parametros que esta guia SI puede evaluar en esta app, uno por escena. */
+    const it   = escena({ vmax_it: '3.1' });                       // Key Point 1: > 2,8 m/s
+    const itNo = escena({ vmax_it: '2.0' });                       // el mismo, negativo
+    const ee   = escena({ onda_e: '120', e_sep: '10', e_lat: '12' }); // E/e' promedio 10.9 -> negativo
+    const eeSi = escena({ onda_e: '130', e_sep: '10', e_lat: '12' }); // E/e' promedio 11.8 -> positivo (>= 11)
+    const triv = escena({ triv: '60' });                           // Key Point 3: <= 65 ms
+    const nada = escena({});
+    ex.push(['(A1) DENOMINADOR: las seis escenas corrieron por la ASE/EACVI 2016 en FA, que no tiene regla de conteo',
+      [it, itNo, ee, eeSi, triv, nada].every(e => e.clave === 'sinRegla'),
+      [it, itNo, ee, eeSi, triv, nada].map(e => e.clave).join('/')]);
+    ex.push(['(A2) con la velocidad de IT por encima de 2,8 m/s el papel dice que hay parametros SUGESTIVOS de presion elevada',
+      it.texto === SUG, JSON.stringify(it.texto)]);
+    ex.push(['(A3) con el TRIV en 65 ms o menos, lo mismo',
+      triv.texto === SUG, JSON.stringify(triv.texto)]);
+    ex.push(['(A4) y con el E/e-prima en 11 o mas, lo mismo -- la guia escribe el corte SIN sitio',
+      eeSi.texto === SUG, JSON.stringify(eeSi.texto)]);
+    ex.push(['(A5) CONTROL: con los mismos parametros NEGATIVOS no se afirma nada y queda el patron solo',
+      itNo.texto === BASE + '.' && ee.texto === BASE + '.' && nada.texto === BASE + '.',
+      [itNo.texto, ee.texto, nada.texto].map(t => JSON.stringify(t)).join(' ')]);
+    ex.push(['(A6) y NUNCA se afirma presion de llenado NORMAL por esta guia: la seccion E del folio 295 no da ninguna regla para eso',
+      [it, itNo, ee, eeSi, triv, nada].every(e => String(e.texto).indexOf('normal') < 0 &&
+                                                   String(e.cuerpo).indexOf('Presión de llenado del VI normal') < 0),
+      [it, itNo, ee, eeSi, triv, nada].map(e => JSON.stringify(e.texto)).join(' ')]);
+    ex.push(['(A7) tampoco se publica un veredicto de presion elevada a secas: esta guia no combina sus parametros',
+      [it, triv, eeSi].every(e => String(e.texto).indexOf('con presión de llenado elevada') < 0 &&
+                                   String(e.texto).indexOf('sugestivos') >= 0),
+      [it, triv, eeSi].map(e => JSON.stringify(e.texto)).join(' ')]);
+    ex.push(['(A8) y el EN SUMA no lleva ninguna linea por esta guia',
+      [it, itNo, ee, eeSi, triv, nada].every(e => e.suma === ''),
+      [it, itNo, ee, eeSi, triv, nada].map(e => JSON.stringify(e.suma)).join(' ')]);
+    __t.limpiar();
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1250', 'Lote 50: el respaldo «Funcion diastolica no valorada por datos insuficientes.» se retiro del informe -- con la FEVI cargada y sin veredicto de la guia el cuerpo no lleva NINGUNA linea de funcion diastolica-- y el dueno unico de la frase de la FA es _diastFAFrase, de modo que los cinco desenlaces no pueden decir cosas distintas del patron', `
+  return (async () => {
+    const ex = []; const S = (id, v) => __t.set(id, v);
+    /* (A) el respaldo: la FEVI cargada es exactamente la condicion que lo disparaba */
+    const conFevi = (algo, ritmo, campos) => {
+      __t.limpiar();
+      S('nombre', 'Respaldo L50'); S('ci', '0000000'); S('fevi', '58'); S('ddfvi', '48');
+      S('diast_algoritmo', algo); S('diast_ritmo', ritmo);
+      Object.keys(campos || {}).forEach(k => S(k, campos[k]));
+      calcDiastol();
+      const d = window._diastResult || {};
+      const i = __t.informe();
+      return { clave: d.clave || null, texto: String(d.texto == null ? '' : d.texto), cuerpo: i.inf, ensuma: i.suma };
+    };
+    const sin = conFevi('ase2025', 'sinusal', {});
+    ex.push(['(A1) DENOMINADOR: la FEVI quedo cargada y el algoritmo salio sin veredicto, que es la escena que disparaba el respaldo',
+      String(__t.val('fevi')) === '58' && sin.clave === 'incompleto' && sin.texto === '',
+      'fevi=' + __t.val('fevi') + ' clave=' + sin.clave + ' texto=' + JSON.stringify(sin.texto)]);
+    ex.push(['(A2) el cuerpo del informe NO lleva «Funcion diastolica no valorada por datos insuficientes.»',
+      String(sin.cuerpo).indexOf('no valorada por datos insuficientes') < 0,
+      'aparece=' + (String(sin.cuerpo).indexOf('no valorada por datos insuficientes') >= 0)]);
+    ex.push(['(A3) DENOMINADOR: y el informe SI se genero -- la FEVI de la misma oracion esta en el cuerpo',
+      String(sin.cuerpo).indexOf('58') >= 0 && String(sin.cuerpo).length > 80,
+      'largo=' + String(sin.cuerpo).length + ' con la FEVI=' + (String(sin.cuerpo).indexOf('58') >= 0)]);
+    /* ⚠️ LA ESCENA QUE DE VERDAD DISPARABA EL RESPALDO es la BSE 2024 sin ninguna variable de
+       presion: es la UNICA rama de ritmo sinusal cuyo texto ya venia en null antes de este lote
+       -- _bseSinDatos lo deja asi a proposito, justamente para caer en el respaldo--, asi que
+       con la FEVI cargada generarInforme publicaba la frase. La escena de arriba mide la regla
+       nueva; esta mide el RETIRO. */
+    const bse = conFevi('bse2024', 'sinusal', {});
+    ex.push(['(A4) DENOMINADOR: la BSE sin variables de presion deja el texto en null, que es lo que caia en el respaldo',
+      bse.clave === 'presion_insuficiente' && bse.texto === '',
+      'clave=' + bse.clave + ' texto=' + JSON.stringify(bse.texto)]);
+    ex.push(['(A5) y con la FEVI cargada el cuerpo NO publica el respaldo retirado',
+      String(bse.cuerpo).indexOf('no valorada por datos insuficientes') < 0 &&
+      String(bse.cuerpo).indexOf('58') >= 0,
+      'respaldo=' + (String(bse.cuerpo).indexOf('no valorada por datos insuficientes') >= 0) +
+      ' con la FEVI=' + (String(bse.cuerpo).indexOf('58') >= 0)]);
+    /* (B) el dueno unico */
+    ex.push(['(B1) _diastFAFrase existe y es el dueno de la frase, con el patron en una sola constante',
+      typeof window._diastFAFrase === 'function',
+      'tipo=' + (typeof window._diastFAFrase)]);
+    const porDueno = (afirm) => { const R = {}; try { window._diastFAFrase(R, afirm); } catch (e) { return 'ERROR ' + (e && e.message); } return R.texto; };
+    ex.push(['(B2) el dueno arma las cuatro salidas desde la MISMA base, asi que los cinco desenlaces no pueden divergir',
+      porDueno(null) === 'Patrón de llenado diastólico monofásico.' &&
+      porDueno('normal') === 'Patrón de llenado diastólico monofásico. Presión de llenado del VI normal.' &&
+      porDueno('elevada') === 'Patrón de llenado diastólico monofásico. Disfunción diastólica con presión de llenado elevada.' &&
+      porDueno('sugestivos') === 'Patrón de llenado diastólico monofásico, con parámetros sugestivos de presión de llenado elevada.',
+      [porDueno(null), porDueno('normal'), porDueno('elevada'), porDueno('sugestivos')].map(t => JSON.stringify(t)).join(' ')]);
+    /* (C) CONTROL NEGATIVO: con un veredicto de verdad el respaldo nunca hizo falta y la linea sigue */
+    const g3 = conFevi('ase2025', 'sinusal', { onda_e: '120', onda_a: '80', e_sep: '5', e_lat: '6', vmax_it: '3.0', ai_vol: '80' });
+    ex.push(['(C1) CONTROL: con el algoritmo concluyendo, la linea de funcion diastolica sigue saliendo entera',
+      g3.clave === 'g2' && String(g3.cuerpo).indexOf('Disfunción diastólica grado II') >= 0,
+      'clave=' + g3.clave + ' en el cuerpo=' + (String(g3.cuerpo).indexOf('Disfunción diastólica grado II') >= 0)]);
+    __t.limpiar();
     return { extra: ex };
   })();
 `);

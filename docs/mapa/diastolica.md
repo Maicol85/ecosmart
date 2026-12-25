@@ -470,3 +470,14 @@ unificar es la decisión de Maicol y está declarada en `FUENTES.md`. Escena que
 30,0 exacto. El único texto que se mueve en el papel es el rótulo de la celda del PDF.
 Y las tres celdas del cuadro (`ea-val`, `eprom-val`, `ee-val`) vuelven a la raya al borrar su
 insumo. → `docs/mapa/borrado-referencias.md`
+
+---
+
+## El informe NO DICE QUE NO PUEDE — lote 50 (2026-12-25) · **está en otro archivo**
+
+**Regla fija del médico:** si los datos permiten informar algo se informa, y **si no alcanzan, el
+informe no dice que no se puede**. Las **nueve** frases que salieron del papel —con su guía, su
+estado y su texto de antes y de ahora—, el respaldo de `generarInforme` que se retiró, lo que NO se
+sacó («indeterminada», que las guías imprimen) y las cinco superficies enumeradas una por una
+viven en **`docs/mapa/l50-diastolica-sin-negativas.md`**. Acá no entró nada más que este puntero:
+el mapa estaba en 31,4 KB y la sección lo cruzaba.

@@ -1,6 +1,132 @@
 # EcoSmart — pendientes vivos
 <!-- L1:INDICE -->
 
+## LOTE 50 (2026-12-25) — función diastólica y fibrilación auricular en el informe
+
+Línea base: `6b61ffe`, el cierre del **lote 49** —sello `v20261223-0323`, md5 `365b42d2`, 210.343
+líneas, los tres verificados con `git show`—. Sello: **`v20261225-1157`**, md5 **`cfe6c9e1`**,
+**210.443** líneas. Diff: **144 líneas agregadas y 44 quitadas**, de las que **33 son código de
+verdad** —3 de ellas las del sello—, 107 comentario y 4 en blanco; las 144 cierran exacto.
+**Sin push: lo corre Maicol.**
+
+### Lo que este lote CIERRA
+
+1. **La frase negativa salió de todas las salidas del informe.** Nueve textos, en las tres guías,
+   más el respaldo de `generarInforme`. El mapa está en
+   `docs/mapa/l50-diastolica-sin-negativas.md`.
+2. **En FA el informe describe el patrón**: «Patrón de llenado diastólico monofásico», y le agrega
+   sólo lo que la guía elegida afirma. El mapa, en `docs/mapa/diastolica-fa.md` § «La FRASE DEL
+   PAPEL en FA».
+
+Las fichas de `TC-1246` a `TC-1250`, en `docs/mapa/tests-fichas-1246.md`.
+
+### Lo que midió la verificación
+
+**La suite: 1229/1258** sobre el árbol ya sellado, con el md5 idéntico antes y después y verificado
+lote por lote (63 lotes, ninguno con el md5 cambiado). **Los 29 rojos son todos conocidos: cero
+rojos nuevos** —18 del pendrive con `/Volumes/DISK_IMG` **sin montar**, `TC-1199` por su
+denominador, `TC-376`/`TC-406`/`TC-574` por el CDN de three.js, seis preexistentes y `TC-1013`, el
+intermitente de lote—. Los **cinco casos nuevos** y los **ocho adaptados** salieron verdes en la
+pasada completa. El lote 24 se cortó por 300 s sin que el log creciera, pero sus 20 casos
+**corrieron y pasaron** antes del corte.
+**El barrido: 26 mutaciones dirigidas, 26 muertas**, en un worktree, con el md5 del árbol vivo
+idéntico antes y después. **Semgrep 126 / 0 ERROR**, **sin huérfanos nuevos**, **17 bloques de JS
+inline parseando** y **celular 38 ALTA**: las cuatro, la línea base exacta.
+**A/B de 18 escenas contra `6b61ffe`**: **cero claves y cero badges distintos** —ningún veredicto se
+movió—, 14 textos del cuerpo y 1 renglón del EN SUMA cambiados, y **cero frases por la negativa** en
+las cinco superficies (texto, EN SUMA, cuerpo, PDF y las que derivan de ellos).
+
+⚠️ **OCHO CASOS VIEJOS AFIRMABAN LA CONDUCTA VIEJA y hubo que adaptarlos**: `TC-27`, `TC-453`,
+`TC-454`, `TC-458`, `TC-519`, `TC-925`, `TC-948` y `TC-950`. Los ocho fallaban **aislados** y
+estaban **verdes contra la línea base**, así que eran rojos de este lote; adaptados, quedan verdes
+en el vivo y **rojos contra la base**, que es lo que prueba que miden el cambio y no lo aflojan. El
+reparto está en `docs/mapa/l50-diastolica-sin-negativas.md`.
+
+### L50-a — [DECIDIDO 2026-12-25] en FA no se publica ningún GRADO, y la fuente lo respalda
+
+**No es deuda: es la lectura verificada.** La pregunta 3c(i) del pedido era si la bibliografía
+permite informar un grado de disfunción diastólica en fibrilación auricular. **NO, en ninguna de las
+tres guías**, y está medido en el PDF:
+
+- **ASE/EACVI 2016, folio 295.** Su **Tabla 4** («LV relaxation, filling pressures and 2D and
+  Doppler findings according to LV diastolic function») gradúa con la **relación E/A mitral**, que
+  en FA no existe —no hay onda A—. Su **sección E, «Atrial Fibrillation»**, enumera parámetros y
+  **no da ninguna regla de graduación**.
+- **ASE 2025, folio 563, sección H.** Su Figura 8 diferencia *«between normal and elevated LV
+  filling pressure»*: presión, no grado. Y dice textual que *«no single echocardiographic parameter
+  had sufficiently strong association with LV filling pressure to be recommended as a stand-alone
+  marker»*.
+- **BSE 2024, Figura 19, pág. 40.** Concluye presión de llenado.
+
+Lo fija **TC-1248 (A8)**. **No reabrirlo por iniciativa propia.**
+
+### L50-b — PARADO, decide el médico: «con elementos de disfunción diastólica»
+
+El pedido proponía, para la FA con datos insuficientes y algún parámetro alterado, escribir
+«Patrón de llenado diastólico monofásico **con elementos de disfunción diastólica**». **La fuente no
+usa esa frase.** Lo que la ASE/EACVI 2016 dice, en su **Key Point 1 del folio 295**, es *«Peak TR
+velocity > 2.8 m/sec is **suggestive of elevated LAP**»*, y el **Key Point 3** enumera las otras
+medidas *«that can be applied»* con el mismo sentido. O sea: **presión de llenado**, no «elementos
+de disfunción diastólica», que es otra cosa.
+
+**Qué se implementó**: la palabra de la guía — «Patrón de llenado diastólico monofásico, con
+**parámetros sugestivos de presión de llenado elevada**.».
+
+**Qué decide el médico**: si prefiere su redacción. Si la elige, es **un cambio de texto de una
+línea** en `_diastFAFrase`, y hay que declarar en el mapa que la frase es de la app y no de la
+guía — porque la guía habla de presión y no de disfunción.
+
+### L50-c — PARADO, decide el médico: el EN SUMA en FA
+
+**El EN SUMA no se tocó**, y es a propósito. El único desenlace de FA que le escribe una línea
+sigue siendo la **presión elevada**, con su «(con FA)». El patrón monofásico **no** entra: el EN
+SUMA lista **hallazgos**, y el patrón es el contexto del estudio —lo tiene **todo** paciente en
+FA—, así que meterlo le agregaría un renglón a cada EN SUMA de un estudio en FA.
+
+Lo mismo con los dos desenlaces nuevos: la **presión normal** de la FA y los **parámetros
+sugestivos** de la ASE 2016 escriben en el cuerpo y **no** en el EN SUMA. Lo fija **TC-1248 (A5)**
+y **TC-1249 (A8)**, y la mutación **M21** es agregarle el renglón.
+
+**Qué decide el médico**: si alguno de los tres tiene que ir también al EN SUMA.
+
+### L50-d — PARADO, decide el médico: los BADGES y el PPT
+
+**Los badges de pantalla no se tocaron** —«Incompleto», «Datos insuficientes», «No estimable»,
+«Indeterminado», «FA — Datos insuficientes», «FA — sin regla de conteo»—, porque son el **veredicto
+del protocolo** y la pantalla es donde el médico ve por qué el informe no afirma nada. El pedido
+alcanza «las salidas» del informe.
+
+⚠️ **PERO EL PPT PUBLICA EL BADGE**, y eso es una superficie de papel: la fila «Función diastólica»
+sale de `_pptSinGuia(_pptSpan('dd-interp'))`, así que una diapositiva puede decir «No estimable» o
+«Datos insuficientes». **Queda declarado y no corregido**: sacarlo es cambiar lo que se ve en
+pantalla, o hacer que el PPT lea otra cosa que el badge, y ninguna de las dos la pidió el médico.
+
+### L50-f — PARADO, decide el médico: ¿«presión en aurícula izquierda» o «presión de llenado del VI»?
+
+El punto 1 del pedido dice, textual: «Cuando la presión en aurícula izquierda es normal, queda solo
+**«Presión en aurícula izquierda normal»**». **La app no dice eso**: dice **«Presión de llenado del
+VI normal.»**, y así quedó. **No es un olvido, es que las dos cosas no son la misma** y cada guía
+usa la suya:
+
+- En **ritmo sinusal**, la **Figura 3 de la ASE 2025 (folio 554)** estima *LV filling pressure* —la
+  presión de llenado del **ventrículo izquierdo**—, y eso es lo que la app publica.
+- En **fibrilación auricular**, la **Figura 8 (folio 563)** estima **LAP**, *mean left atrial
+  pressure*, y sus casillas dicen «Normal LAP» y «Elevated LAP».
+
+Renombrar la frase de ritmo sinusal a «presión en aurícula izquierda» sería decir que se estimó algo
+que esa figura no estima. **Queda como está y se declara**: si el médico quiere su redacción, es un
+cambio de texto en `normalSinGrado`, `noEstimable` y las dos de la BSE, y hay que decidir si también
+cambia en FA —donde «aurícula izquierda» sí sería lo que la guía dice—.
+
+### L50-e — los estudios YA GUARDADOS siguen mostrando la frase vieja
+
+Un estudio guardado conserva su `campos.informe_texto` **textual**, así que reabrir uno de antes del
+2026-12-25 sigue mostrando «No se puede graduar…» y las demás. **No se migra** —regla fija de la
+casa— y se declara acá para que nadie lo lea como una regresión. Para que un estudio viejo salga con
+el texto nuevo hay que **regenerar el informe** con el botón.
+
+---
+
 ## LOTE 48 (2026-12-22) — guardar sin duplicar
 
 Línea base: `98709a3`, el cierre del **lote 47** —sello `v20261222-1925`, md5 `b9da7b39`, 209.887
