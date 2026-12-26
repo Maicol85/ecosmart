@@ -39,6 +39,230 @@ escribio. Todo lo demas es texto movido byte por byte.
 
 ---
 
+### Lote 50 (2026-12-25) — archivado por el lote 53
+
+**El lote 50 (2026-12-25) — función diastólica y fibrilación auricular en el informe.** Dos cosas:
+la frase negativa sale de **todas** las salidas del papel, y en FA el informe pasa de no decir nada a
+**describir el patrón** y agregarle lo que la guía afirme. Sello **`v20261225-1157`**, md5
+**`cfe6c9e1`**, **210.443** líneas. Línea base **`6b61ffe`**, el cierre del lote 49, que es a la vez
+`origin/main`. **Sin push: lo corre Maicol.**
+
+**EL CENSO, QUE ES LO PRIMERO QUE LA ORDEN PEDÍA.** El texto de función diastólica del papel lo
+escribe **el evaluador de cada guía** —`texto` y `textoSuma` de `window._diastResult`— y lo emite
+**un solo lugar**, el bloque de función diastólica de `generarInforme`, que escribe `#informe_texto`
+y `#en_suma`. **Todas** las demás superficies salen de esas dos áreas y no vuelven a derivar la
+frase: el **texto copiable** (`_cwP`/`_cwEscHtml`), el **PDF** (`generarPDFReal`), la **vista previa
+de cuadros** y los **Documentos**. Así que el cambio va en el dueño y no en cada copia.
+**Son NUEVE textos y un respaldo**, medidos en Chrome antes de tocar nada: cinco del ASE 2025
+(`incompleto`, `insuf`, `noEstimable`, `normalSinGrado` con el ejemplo del médico, `altaSinEa` y la
+cola de `indetComb`), dos de la BSE 2024 (`normal_sin_eprima` y la conducta de `indeterminado`), uno
+de la ASE/EACVI 2016 (la rama de la Figura 8A) y el respaldo
+«Función diastólica no valorada por datos insuficientes.» de `generarInforme`.
+⚠️ **Y SEIS DE ELLOS LLEGABAN AL PDF, MEDIDO Y NO SUPUESTO** —y uno, al EN SUMA—: la sonda
+`scripts/_probe_l50.mjs` arma el PDF con su generador real y el constructor de jsPDF envuelto, y en
+la línea base encuentra «No se puede graduar», «No se puede estimar», «no estimable», «Datos
+insuficientes para clasificar», «Completar», «no clasificable», «No se valoró» y «no cumple
+criterios de grado» en `texto`, en el cuerpo y en el papel. Después del lote: **cero en las cinco
+superficies, en las 18 escenas**.
+
+**LO QUE EL PAPEL DICE HOY EN FIBRILACIÓN AURICULAR.** `_diastFAFrase` es el **único** dueño de la
+frase y los **cinco** desenlaces lo llaman; el patrón vive en una sola constante,
+`DIAST_FA_MONOFASICO`. Cuatro salidas: **«Patrón de llenado diastólico monofásico.»** solo —el punto
+3a de la orden, con FA y ningún dato—; **«… Presión de llenado del VI normal.»**; **«…
+Disfunción diastólica con presión de llenado elevada.»**; y, **sólo** para la ASE/EACVI 2016, **«…,
+con parámetros sugestivos de presión de llenado elevada.»**.
+⚠️ **ESTO REVIERTE LA DECISIÓN DEL 2026-10-12**, que decía que en FA el informe firmado llevaba una
+sola frase y **sólo** con presión elevada. Y con el respaldo retirado, **`faSinFrase` dejó de ser lo
+que sostenía esa decisión**: la propiedad se conserva —la ponen `diastFAPintar` y la leen casos de
+la batería— pero ya no decide nada.
+
+**LA BIBLIOGRAFÍA, VERIFICADA EN EL PDF Y NO DE MEMORIA** (`LV-Diastolic-Function-ASE-EACVI-2016.pdf`
+PDF 19 = **folio 295**, regla de folio = página + 276; y `Left-Ventricular-Diastolic-Function.pdf`
+PDF 27 = **folio 563**, folio = página + 536). Las tres respuestas a la pregunta del médico:
+· **(i) ¿un GRADO en FA? NO, en ninguna de las tres.** La **Tabla 4 del folio 295** gradúa con la
+**relación E/A mitral**, que en FA no existe, y la sección E no da ninguna regla de graduación; la
+Figura 8 de la ASE 2025 y la 19 de la BSE concluyen **presión de llenado**. Queda en **L50-a** como
+DECIDIDO, no como deuda.
+· **(ii) ¿«elevada» o «normal»? Depende de la guía.** La ASE 2025 lo habilita textual en el folio
+563 —*«the accuracy in differentiating between normal and elevated LV filling pressure was moderate
+(Figure 8)»*— y la BSE 2024 también. La **ASE/EACVI 2016 NO**: su sección E enumera parámetros
+«sugestivos de presión elevada» y **no da ninguna regla para afirmar presión normal**, así que la app
+no la afirma. Lo fija TC-1249 (A6).
+· **(iii) «con elementos de disfunción diastólica» NO ESTÁ EN LA FUENTE.** Lo que el **Key Point 1
+del folio 295** dice es *«Peak TR velocity > 2.8 m/sec is suggestive of elevated LAP»*, y el **Key
+Point 3** enumera las otras medidas *«that can be applied»*. Se implementó **la palabra de la
+guía** —«parámetros sugestivos de presión de llenado elevada»— y la diferencia queda declarada en
+**L50-b** para que la decida el médico.
+⚠️ **Y UN CORTE DEL PEDIDO NO COINCIDE CON LA GUÍA: el «E/e′ SEPTAL ≥ 11».** La ASE/EACVI 2016
+escribe *«E/e′ ratio (≥11)»* **sin especificar el sitio**; el «septal > 11» es la **Figura 8 de la
+ASE 2025** (folio 563), que es otra guía y acá no se mezclan. Manda la guía: la app usa el cociente
+que su propio cuadro muestra y **lo dice en el rótulo de la fila**. Los otros cuatro cortes del
+pedido —aceleración de la onda E ≥ 1.900 cm/s², TRIV ≤ 65 ms, TD de la onda D venosa ≤ 220 ms y
+E/Vp ≥ 1,4— coinciden **exactos**, y la guía agrega **dos** que el pedido no nombra: la IT > 2,8 m/s
+y el TDE ≤ 160 ms con FEVI deprimida. **Tres de los siete siguen sin campo en esta app** y el lote
+**no agregó ninguno**: el punto 4 de la orden lo prohíbe.
+
+**LO QUE NO SE SACÓ, Y POR QUÉ.** **«Indeterminada» se queda** —«Función diastólica indeterminada.»
+y «Presión de llenado del VI indeterminada por discordancia entre los parámetros (…)»—: no es «no se
+pudo calcular», es el desenlace que las guías **imprimen**. La ASE/EACVI 2016 lo lista **textual** en
+su **Tabla 5 del folio 295** como «**f. Indeterminate**», entre las conclusiones de ejemplo que
+propone para un informe, y la BSE 2024 le da su casilla en la Figura 17 de la pág. 36. Lo fija
+**TC-1246 (D4)** por las dos ramas de esa guía y la mutación **M25** es borrarlo.
+⚠️ **Y LOS BADGES DE PANTALLA TAMPOCO SE TOCARON** —«Incompleto», «No estimable», «Datos
+insuficientes», «FA — sin regla de conteo»—, porque son el veredicto del protocolo y la pantalla es
+donde el médico ve por qué el informe no afirma nada. **Pero el PPT publicaba el badge**
+(`_pptSinGuia(_pptSpan('dd-interp'))`), así que esa superficie sí llevaba «No estimable» — y **el
+médico ordenó sacarlo el mismo día**: es el agregado L50-d de más abajo, que dejó la pantalla
+intacta y cerró esa entrada.
+⚠️ **Y LOS ESTUDIOS YA GUARDADOS NO SE MIGRAN** (**L50-e**): conservan su `campos.informe_texto`
+textual, así que reabrir uno viejo sigue mostrando la frase de ese día. Para que salga el texto nuevo
+hay que regenerar el informe.
+
+**LA COBERTURA: TC-1246 a TC-1250, y los cinco caen contra la línea base POR CONDICIÓN MEDIDA** —por
+7, 2, 3, 5 y 3—, **ninguno por su guarda**: los dueños nuevos se consultan por `typeof` y lo que
+miden es el papel. Las fichas, en `docs/mapa/tests-fichas-1246.md`.
+**EL BARRIDO: 26 mutaciones dirigidas, 26 MUERTAS**, en un worktree y **nunca** sobre el árbol vivo,
+cuyo md5 quedó idéntico antes y después. **Siete de las 26 no revierten nada: aplican el arreglo DE
+MÁS** —entre ellas la ASE 2016 afirmando presión normal sin ninguna regla que lo respalde, y el
+borrado de «indeterminada»—.
+⚠️ **CUATRO SOBREVIVIERON EN LA PRIMERA PASADA Y NINGUNA ERA UN AGUJERO DEL CÓDIGO.** Dos eran
+**huecos de mis casos**: la ASE/EACVI 2016 tiene **DOS** ramas de «datos insuficientes» —la de la
+Figura 8B, sin FEVI cargada, y la de la 8A— y mi escena no entraba en la 8A (**M12**); y el estado
+`altaSinEa` del ASE 2025 era la séptima rama y ninguna escena la pisaba (**M24**). Las dos se
+cerraron con las condiciones (D5) y (D6). **M25** tenía el ancla mal escrita. Y **M08 era una
+mutación INERTE**: insertaba sus dos asignaciones *encima* del `R.texto = ''` de la rama, que las
+volvía a pisar cuatro líneas más abajo — **una mutación que no muta se lee igual que «no hay
+cobertura»**.
+⚠️ **Y UNA TRAMPA DE LA CASA SE VOLVIÓ A PAGAR**: un **acento grave** en un comentario mío dentro del
+cuerpo de un caso cerró el template y tiró `SyntaxError: missing ) after argument list`. Sólo lo caza
+`node --check`.
+
+⚠️ **Y UN RÓTULO DEL PEDIDO NO SE CAMBIÓ, Y SE DECLARA**: el punto 1 pedía que quedara «**Presión
+en aurícula izquierda normal**» y la app dice «**Presión de llenado del VI normal.**». No es lo
+mismo: en ritmo sinusal la **Figura 3 (folio 554)** estima *LV filling pressure*, y «aurícula
+izquierda» es lo que estima la **Figura 8 (folio 563)**, que es la de FA. Renombrarlo sería afirmar
+que se midió algo que esa figura no mide. Queda en **L50-f** para que lo decida el médico.
+
+**LA SUITE: 1229/1258**, medida sobre el árbol **ya sellado**, con el md5 de `index.html`
+**idéntico** antes y después —`cfe6c9e1`— y verificado **lote por lote** por el corredor, que
+publicó «lotes con el md5 cambiado: ninguno» sobre los **63** lotes. **Los cinco casos nuevos y los
+ocho adaptados salieron verdes en la pasada completa**, no sólo aislados — verificado uno por uno en
+el log.
+⚠️ **LOS 29 ROJOS SON TODOS CONOCIDOS: CERO ROJOS NUEVOS**, comparado caso por caso y no supuesto.
+· **DIECIOCHO del pendrive** —`TC-180` a `TC-197`—: `/Volumes/DISK_IMG` **no estaba montado**,
+medido con `ls /Volumes`, que sólo lista `Macintosh HD`, así que los dieciocho corren sobre un
+denominador vacío y **no son cobertura**. · **`TC-1199`**, que también cae por su denominador —le
+falta la muestra del Doppler pulsado del GE—. · **`TC-376`, `TC-406`, `TC-574`** —three.js por CDN
+con SRI que no bajó: es red y no código (**L31-g**)—. · **`TC-706`, `TC-899`, `TC-900`, `TC-957`,
+`TC-958` y `TC-1004`**, los seis preexistentes. · Y **`TC-1013`**, el intermitente de lote que
+**L39-g** y **L31-g** ya declaran, que **salió verde en la primera pasada**.
+⚠️ **Y UN LOTE SE CORTÓ: el 24, por 300 s sin que el log creciera** — pero **sus 20 casos
+corrieron y pasaron**: el corredor publicó «cierre del lote 24 — 20/20 ✓» **antes** del corte, así
+que lo que no terminó fue el proceso y no la medición. Es la trampa del `cdp.mjs` que no sale, ya
+escrita en este archivo. Las cuentas cierran: **1229 + 29 = 1258**.
+⚠️ **Y `TC-753` SALIÓ VERDE**, que es el caso que mide el sello del pie contra el que `CLAUDE.md`
+publica, el renglón de tamaño y que las secciones de tanda de «Estado vigente» sean **exactamente
+tres**: es lo que obligó a la mudanza del lote 47 en este mismo lote.
+
+⚠️ **LA PRIMERA PASADA DIO 1221/1258 CON 37 ROJOS, Y NUEVE NO ESTABAN EN LA LISTA CONOCIDA.** Uno, **`TC-1233`**, pasa **aislado**: es colateral de lote. Los otros **OCHO** —`TC-27`,
+`TC-453`, `TC-454`, `TC-458`, `TC-519`, `TC-925`, `TC-948` y `TC-950`— **fallaban aislados y estaban
+verdes contra la línea base**, medido uno por uno en el worktree: o sea que eran **rojos de este
+lote**, y los ocho **afirmaban la conducta vieja con todas las letras** —«No se puede graduar», «No
+se puede estimar», «Completar cociente E/A», «no clasificable», «Datos insuficientes para
+clasificar», «la combinación no cumple criterios de grado I, II ni III», y los cuatro de la FA que
+exigían que el informe **no escribiera ninguna frase**—. **Los ocho se adaptaron**, y la adaptación
+se verificó por los dos lados: verdes en el vivo y **rojos contra la base**, así que miden el cambio
+y no lo aflojan. El reparto de qué afirmaba cada uno está en
+`docs/mapa/l50-diastolica-sin-negativas.md`.
+⚠️ **Y `TC-950` ES EL QUE MÁS ENSEÑA**: su DENOMINADOR era «la palabra «diastólica» está en los dos
+PDF», y la escena de presión normal **dejó de llevarla** —su línea es ahora «Presión de llenado del
+VI normal.», que no la contiene—. Un denominador que se apoya en una palabra de la frase se rompe
+cuando la frase cambia; pasó a apoyarse en la **afirmación**.
+⚠️ **Y EL PENDRIVE ESTABA FUERA**, medido con `ls /Volumes`, que sólo lista `Macintosh HD`: los **18**
+casos de `DISK_IMG` **no prueban nada** en esta pasada y no son cobertura.
+
+⚠️ **Y ESTE LOTE PARTIÓ UN MAPA EN LA MISMA TANDA QUE LO CRUZÓ, que es la primera vez.**
+`diastolica.md` se midió ANTES —**31,4 KB**— y la sección nueva lo dejó en **35,9**: salió entera a
+`docs/mapa/l50-diastolica-sin-negativas.md` (**5,1 KB**) y el mapa volvió a **32,1 KB**.
+⚠️ **Y ESTE LOTE HIZO LA MUDANZA DE «Estado vigente»**: salió el **lote 47**, textual y en su orden, a
+`docs/archivo/CLAUDE_HISTORIAL_TANDAS.md` —verificado byte por byte: **119** líneas, **10.256**
+bytes, md5 `6e4cc1cf`—. Quedan el **50, el 49 y el 48**, que es lo que **TC-753 (D3)** exige.
+**Ninguna regla se movió**: lo que salió es la sección de tanda.
+⚠️ **POR CENTÉSIMA OCTAVA VEZ SEGUIDA EL RENGLÓN QUE SE ENCONTRÓ ESTABA BIEN**, y se verificó de las
+dos formas que esta casa manda: `git show 6b61ffe:index.html` da **210.343** líneas, **15.111.208**
+bytes y el md5 **`365b42d2`**, los tres idénticos a lo que el renglón decía, y el sello del pie
+(`v20261223-0323`) coincidía con el que `CLAUDE.md` publicaba.
+
+**EL AGREGADO L50-d (2026-12-25) — la fila del PPT publica lo que el papel afirma.** El médico leyó
+el reporte, decidió las cinco entradas paradas y ordenó **una sola corrección**: sacar «No estimable»
+de la fila «Función diastólica» de la diapositiva, **sin tocar la pantalla**. Sello
+**`v20261225-1708`**, md5 **`1186b47b`**, **210.505** líneas.
+
+**LAS CINCO DECISIONES, anotadas en `docs/PENDIENTES.md`.** **L50-b**: queda la redacción con
+respaldo en la fuente —«con parámetros sugestivos de presión de llenado elevada»—, **no** «con
+elementos de disfunción diastólica». **L50-c**: el EN SUMA queda como está (sólo la presión
+elevada); el médico lo revisa **después de unos días de uso**, así que esa entrada **queda abierta**
+con la conducta vigente escrita. **L50-e**: los estudios guardados **no se migran**. **L50-f**: queda
+«Presión de llenado del VI normal». **L50-d**: corregido.
+
+**EL DUEÑO ÚNICO ES `_pptDiastFila`, Y SU REGLA SALE DEL QUE EL LOTE 50 YA HABÍA DEJADO**: la fila
+existe si el **papel** afirma algo. En ritmo sinusal eso es, literalmente, `_diastResult.texto` con
+contenido — los tres estados negativos son **exactamente** los tres a los que el lote 50 les puso
+`texto` vacío, así que **no hay una segunda lista de estados que mantener** y un estado nuevo hereda
+la regla. Con la cadena vacía, el armador de filas del PPT no empuja nada y la fila **no se dibuja**.
+En **FA** el papel siempre afirma el patrón, así que esa regla no alcanza: ahí decide **cada
+desenlace**, al lado de su badge, con `R.pptTxt` —`sinRegla` y `noConcluye` ponen
+`DIAST_FA_MONOFASICO`, la **misma constante** que usa el informe—, y `diastFAPintar` la copia a
+`_diastResult`. El rótulo de la BSE `normal_sin_eprima` se **partió en dos piezas** —«Presión normal»
+y «, relajación no valorada — BSE 2024»—: la pantalla publica las dos, la diapositiva sólo la que
+afirma, y el badge **no cambió un byte**. Partirlo en vez de recortarlo con un `split` es lo que
+impide que el badge y la fila diverjan cuando alguien reescriba el rótulo.
+⚠️ **«INDETERMINADO» SE QUEDA SIN UNA EXCEPCIÓN ESCRITA**: su `texto` tiene contenido, así que la
+regla lo deja pasar sola. Es el desenlace que la guía imprime —Tabla 5 del folio 295 y la casilla de
+la Figura 17 de la BSE 2024—. El mapa, en `docs/mapa/l50-diastolica-sin-negativas.md` § «La FILA DEL
+PPT».
+
+**LO QUE MIDIÓ ESTO. Nueve filas con una frase por la negativa antes y CERO después**, sobre las
+mismas 18 escenas, con **cero** cambios en la clave, en el texto, en el EN SUMA y en el **badge**.
+Cobertura: **TC-1251**, que cae contra `9badc65` por **ocho condiciones medidas** —(A3), (A4), (A5),
+(A6), (C1), (C2), (D2) y (E2)— y verifica además **la diapositiva de verdad**, con el armador real
+`_pptDesdeFormulario` y `_pptxDescargarSaneado` interceptado. Barrido: **11 mutaciones dirigidas, 11
+MUERTAS**, tres de ellas aplicando el arreglo **de más** —entre ellas sacarle al **badge** su mitad
+negativa, que es cambiar la pantalla—.
+⚠️ **Y LA PRIMERA VERSIÓN DE LA PRUEBA DE LA DIAPOSITIVA MEDÍA SOBRE UNA QUE NO EXISTÍA, POR DOS
+DEFECTOS A LA VEZ**: el lector de TC-269 recorre `o.text` y una **tabla** de PptxGenJS guarda sus
+celdas en **`arrTabRows`**, así que la tabla entera era invisible; y el denominador «aparece la
+palabra Doppler» lo cumple **la portada del mazo**, que se llama «Ecocardiograma Doppler Color».
+Juntos daban verde a «no aparece No estimable» sobre una diapositiva vacía. Y **tres anclas de
+mutación dieron x0** por un acento que mi texto no tenía («patron» contra «patrón»): un ancla que no
+empareja se lee igual que una mutación que sobrevive.
+
+**LA SUITE, VUELTA A CORRER ENTERA: 1230/1259**, sobre el árbol ya sellado, con el md5 de
+`index.html` **idéntico** antes y después —`1186b47b`— y verificado **lote por lote** por el
+corredor, que publicó «lotes con el md5 cambiado: ninguno», «lotes cortados: ninguno» y **63 de 63
+corridos** —o sea que esta vez no se cortó ninguno, al revés que en la primera pasada—.
+⚠️ **LOS 29 ROJOS SON EL MISMO CONJUNTO EXACTO QUE EL DE LA PRIMERA PASADA: CERO ROJOS NUEVOS**,
+comparado caso por caso y no supuesto. **Dieciocho del pendrive** —`TC-180` a `TC-197`, con
+`/Volumes` listando sólo `Macintosh HD`, así que miden sobre un denominador vacío y **no son
+cobertura**—, `TC-1199` por su denominador, `TC-376`/`TC-406`/`TC-574` por el CDN de three.js,
+`TC-706`, `TC-899`, `TC-900`, `TC-957`, `TC-1004` y `TC-1013`, el intermitente que **L50-h** acaba de
+medir. El total sube de 1258 a 1259 porque entra `TC-1251`, y las cuentas cierran: **1230 + 29 =
+1259**.
+**Y los quince casos que importan salieron verdes EN LA PASADA COMPLETA**, verificados uno por uno en
+el log: `TC-1251`, los cinco del lote 50 (`TC-1246` a `TC-1250`), los ocho adaptados (`TC-27`,
+`TC-453`, `TC-454`, `TC-458`, `TC-519`, `TC-925`, `TC-948`, `TC-950`) y `TC-753`.
+
+**`TC-1013` NO ES DEL LOTE 50, Y ESTÁ MEDIDO (L50-h).** El médico señaló que el lote 49 declaraba 28
+rojos y el lote 50 contó 29. **Medido, 10 pasadas aisladas por árbol**: contra `6b61ffe` sale verde
+**7 de 10** y en el árbol del lote 50 **9 de 10** — o sea que falla **más seguido en la base**, así
+que el renglón del lote 49 no estaba mal y el caso es una **moneda**, no una regresión. Cae siempre
+por las dos condiciones del Escape. **La lentitud quedó descartada**: se cambió el reloj fijo de
+420 ms por un sondeo acotado a 3 s de la propia condición —que no afloja nada, porque si el estado
+no cambia vence y la condición queda roja igual— y el rojo **sigue saliendo 1 de cada 10**, o sea que
+el Escape **se pierde** en vez de llegar tarde. Queda abierto para una tanda futura.
+
+---
+
 ### Lote 49 (2026-12-23) — archivado por el lote 52
 
 **El lote 49 (2026-12-23) — «Imprimir» imprime, y las imágenes sin paciente viven en un solo lugar.**

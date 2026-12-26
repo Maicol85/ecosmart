@@ -32366,23 +32366,49 @@ caso('TC-237', 'Simpson: la ventana declarada nombra la etiqueta, y la tabla cie
       /* La tabla vive en el panel UNICO desde el 2026-09-22: se dibuja una sola vez para las
          dos vistas, no una por barra. El invariante de este caso —las filas, los encabezados y
          que el cierre sea el biplano y no el promedio— no cambio. */
+      /* ADAPTADA EN EL LOTE 53 (punto 1, orden del medico del 26/12): la tabla se partio en TRES
+         bloques --Diastole, Sistole y FEVI-- de dos columnas cada uno, porque las nueve columnas
+         anteriores no entraban en el panel (medido: 397 px de tabla en 378 de panel, con el
+         circulo 23 px FUERA). Los numeros son los MISMOS y la relacion entre ellos tambien: lo
+         que cambia es en que celda vive cada uno, asi que el caso los vuelve a juntar por ventana
+         y comprueba las mismas tres igualdades. */
       const barra = document.getElementById('cine-simp-uni');
-      R.filas = [...barra.querySelectorAll('table tbody tr')].map(tr =>
-        [...tr.children].map(td => (td.textContent||'').trim()).join('|'));
-      R.ths = [...barra.querySelectorAll('table thead th')].map(th => (th.textContent||'').trim()).join('|');
-      const bip = R.filas.filter(f => f.indexOf('Biplano') === 0)[0];
-      const mono = R.filas.filter(f => f.indexOf('A4C')===0 || f.indexOf('A2C')===0).map(f=>f.split('|'));
-      if (bip) { const c = bip.split('|');
-        R.veyecOk = Math.abs((parseFloat(c[1]) - parseFloat(c[2])) - parseFloat(c[3])) < 0.15;
-        R.feviOk  = Math.abs((parseFloat(c[3]) / parseFloat(c[1]) * 100) - parseFloat(c[4])) < 0.3;
-        R.bipVfd  = parseFloat(c[1]); }
-      /* La VEyec se comprueba TAMBIEN en una fila monoplanar: la del biplano sale de _simp.res
-         y no de _simpMonoDe, asi que mutar el monoplano no la tocaba. */
-      if (mono.length) { const c2 = mono[0];
-        R.veyecMonoOk = Math.abs((parseFloat(c2[1]) - parseFloat(c2[2])) - parseFloat(c2[3])) < 0.15; }
-      if (mono.length === 2 && bip) {
-        R.promVfd = (parseFloat(mono[0][1]) + parseFloat(mono[1][1])) / 2;
-        R.noEsPromedio = Math.abs(R.promVfd - R.bipVfd) > 0.5; }
+      const celdas = [...barra.querySelectorAll('table tbody tr')].map(tr =>
+        [...tr.children].map(td => (td.textContent||'').trim()));
+      R.filas = celdas.map(c => c.join('|'));
+      /* El indice por bloque y ventana. La celda del rotulo puede traer pegada la nota
+         «en la app: …», asi que la ventana se reconoce por PREFIJO y no por igualdad. */
+      const TIT = ['Diástole', 'Sístole', 'FEVI'];
+      R.cabs = []; const V = { a4c:{}, a2c:{}, bi:{} };
+      let cur = null;
+      celdas.forEach(c => {
+        if (TIT.indexOf(c[0]) >= 0) { cur = c[0]; R.cabs.push(c.join('|')); return; }
+        if (!cur) return;
+        const k = c[0].indexOf('Biplano') === 0 ? 'bi'
+                : c[0].indexOf('A4C') === 0 ? 'a4c'
+                : c[0].indexOf('A2C') === 0 ? 'a2c' : null;
+        if (!k) return;
+        if (cur === 'Diástole') V[k].vfd = parseFloat(c[1]);
+        if (cur === 'Sístole')  V[k].vfs = parseFloat(c[1]);
+        if (cur === 'FEVI')   { V[k].vey = parseFloat(c[1]); V[k].fevi = parseFloat(c[2]); }
+      });
+      R.ventanas = V;
+      R.bloquesOk = R.cabs.length === 3 &&
+        R.cabs[0].indexOf('Diástole|VFD mL') === 0 &&
+        R.cabs[1].indexOf('Sístole|VFS mL') === 0 &&
+        R.cabs[2].indexOf('FEVI|VEyec mL|FEVI %') === 0;
+      R.tresVentanas = ['a4c','a2c','bi'].every(k => V[k].vfd != null && V[k].vfs != null &&
+                                                     V[k].vey != null && V[k].fevi != null);
+      const _cuadra = k => Math.abs((V[k].vfd - V[k].vfs) - V[k].vey) < 0.15;
+      const _fevi   = k => Math.abs((V[k].vey / V[k].vfd * 100) - V[k].fevi) < 0.3;
+      if (R.tresVentanas) {
+        R.veyecOk = _cuadra('bi');
+        R.feviOk  = _fevi('bi');
+        R.bipVfd  = V.bi.vfd;
+        R.veyecMonoOk = _cuadra('a4c');
+        R.promVfd = (V.a4c.vfd + V.a2c.vfd) / 2;
+        R.noEsPromedio = Math.abs(R.promVfd - R.bipVfd) > 0.5;
+      }
     } catch (e) {
       R.err = String(e && e.message || e);
     } finally {
@@ -32410,15 +32436,15 @@ caso('TC-237', 'Simpson: la ventana declarada nombra la etiqueta, y la tabla cie
       ['y el biplano nombra las dos',              (R.etiqBi||'').indexOf('A4C+A2C ·') === 0, R.etiqBi],
       ['declarar una ya asignada va a ESE par',    R.vuelveAlPar0 === true, R.vuelveAlPar0],
       ['y no la duplica en los dos indices',       R.sinDuplicar === true, R.sinDuplicar],
-      /* /!\ ADAPTADA POR EL LOTE 22: la tabla gana una columna al final para el CIRCULO de terna de
-         cada fila, asi que su encabezado cierra con una celda sin rotulo. Lo que esta condicion
-         protege -los cuatro rotulos y su orden- no se afloja: se exige que los cuatro esten, en ese
-         orden, y que lo unico que se agregue sea esa celda vacia. */
-      ['la tabla lleva VFD, VFS, VEyec y FEVI, y una celda final para el circulo',
-        (R.ths || '').indexOf('Ventana|VFD mL|VFS mL|VEyec mL|FEVI %') === 0 &&
-        (R.ths || '').replace('Ventana|VFD mL|VFS mL|VEyec mL|FEVI %', '').split('|').join('') === '',
-        R.ths],
-      ['una fila por ventana mas el biplano',      F.length === 3, F.join(' ~ ')],
+      /* /!\ ADAPTADA POR EL LOTE 22 Y REESCRITA POR EL 53: los cuatro rotulos siguen estando, uno
+         por bloque, y en el mismo orden clinico --diastole, sistole, fraccion--. Lo que se exige es
+         que los TRES bloques esten, con su rotulo de columna, y que cada uno cierre con la celda
+         del circulo. */
+      ['la tabla lleva VFD, VFS, VEyec y FEVI en tres bloques, cada uno con su celda de circulo',
+        R.bloquesOk === true && (R.cabs || []).every(c => c.split('|').length === 4),
+        (R.cabs || []).join(' ~ ')],
+      ['una fila por ventana mas el biplano, en los TRES bloques',
+        R.tresVentanas === true && F.length === 12, F.join(' ~ ')],
       ['VEyec = VFD - VFS en el biplano',          R.veyecOk === true, F.join(' ~ ')],
       ['y tambien en cada monoplanar',             R.veyecMonoOk === true, F.join(' ~ ')],
       ['y la FEVI cierra con esos volumenes',      R.feviOk === true, F.join(' ~ ')],
@@ -32674,6 +32700,8 @@ caso('TC-239', 'Simpson: la tabla viaja con el estudio, vuelve al reabrirlo y no
       /* Idem: la tabla que vuelve al reabrir el estudio se redibuja en el panel unico. */
       const b3 = document.getElementById('cine-simp-uni');
       R.filasVuelven = b3 ? b3.querySelectorAll('table tbody tr').length : -1;
+      R.bloquesVuelven = b3 ? [...b3.querySelectorAll('table tbody tr')]
+        .filter(tr => ['Diástole','Sístole','FEVI'].indexOf((tr.children[0]||{}).textContent) >= 0).length : -1;
       R.diceGuardada = b3 ? (b3.textContent || '').indexOf('guardada con el estudio') >= 0 : false;
     } catch (e) {
       R.err = String(e && e.message || e);
@@ -32704,7 +32732,13 @@ caso('TC-239', 'Simpson: la tabla viaja con el estudio, vuelve al reabrirlo y no
       ['viaja dentro de campos',                   R.enCampos === true, R.enCampos],
       ['limpiarCampos lo vacia',                   R.trasLimpiar === 0, 'largo=' + R.trasLimpiar],
       ['y vuelve al reabrir el estudio',           R.trasReabrir === true, R.trasReabrir],
-      ['la tabla se redibuja sin sesion viva',     R.filasVuelven === 3, 'filas=' + R.filasVuelven],
+      /* ADAPTADA EN EL LOTE 53: la tabla son TRES bloques --un sub-encabezado mas sus filas--, asi
+         que las dos ventanas guardadas mas el biplano dan 3 cabeceras + 9 filas = 12 renglones. Lo
+         que esta condicion protege --que la tabla GUARDADA vuelve a dibujarse sin sesion viva-- no
+         se afloja: se exige el numero exacto y que los tres bloques esten. */
+      ['la tabla se redibuja sin sesion viva, en sus tres bloques',
+        R.filasVuelven === 12 && R.bloquesVuelven === 3,
+        'filas=' + R.filasVuelven + ' bloques=' + R.bloquesVuelven],
       ['y el que queda se llama «Guardar en biblioteca»',
                                                    R.rotPdf.indexOf('Guardar en biblioteca') > -1, R.rotPdf],
       ['y se rotula como guardada',                R.diceGuardada === true, R.diceGuardada]
@@ -33454,9 +33488,21 @@ caso('TC-241', 'Vista B: abre midiendo, y la tabla cruza las dos vistas en los d
       R.panelesSimpson = document.querySelectorAll('#cine-ov #cine-simp-uni').length;
       const rot = f => f.map(x => x.split('|')[0]).join(',');
       R.rotUni = rot(R.tablaUni);
-      const bip = R.tablaUni.filter(f => f.indexOf('Biplano') === 0)[0];
-      if (bip) { const c2 = bip.split('|');
-        R.veyecOk = Math.abs((parseFloat(c2[1]) - parseFloat(c2[2])) - parseFloat(c2[3])) < 0.15; }
+      /* ADAPTADO EN EL LOTE 53: el VFD, el VFS y el VEyec del biplano viven en tres bloques
+         distintos, asi que se juntan por bloque antes de comprobar la resta. La igualdad que se
+         mide es la MISMA. */
+      {
+        const TT = ['Diástole', 'Sístole', 'FEVI']; let cu = null; const B = {};
+        R.tablaUni.forEach(f => { const c2 = f.split('|');
+          if (TT.indexOf(c2[0]) >= 0) { cu = c2[0]; return; }
+          if (cu && c2[0].indexOf('Biplano') === 0) {
+            if (cu === 'Diástole') B.vfd = parseFloat(c2[1]);
+            if (cu === 'Sístole')  B.vfs = parseFloat(c2[1]);
+            if (cu === 'FEVI')     B.vey = parseFloat(c2[1]);
+          } });
+        if (B.vfd != null && B.vfs != null && B.vey != null)
+          R.veyecOk = Math.abs((B.vfd - B.vfs) - B.vey) < 0.15;
+      }
     } catch (e) {
       R.err = String(e && e.message || e);
     } finally {
@@ -33482,7 +33528,10 @@ caso('TC-241', 'Vista B: abre midiendo, y la tabla cruza las dos vistas en los d
       ['  y la de B tambien',                    R.aDerechaB === true, R.diagB],
       ['la columna de acciones vieja NO quedo',  R.sinColumnaVieja === true, R.sinColumnaVieja],
       ['y cada barra cuelga de SU panel',        R.barraEnSuPanel === true, R.barraEnSuPanel],
-      ['la tabla UNICA trae las TRES filas',     R.rotUni === 'A4C,A2C,Biplano', R.rotUni],
+      /* ADAPTADA EN EL LOTE 53: la tabla unica pasa a tres bloques, asi que la lista de rotulos
+         trae los tres titulos y, dentro de cada uno, las tres ventanas en el mismo orden. */
+      ['la tabla UNICA trae las TRES ventanas en los TRES bloques',
+        R.rotUni === 'Diástole,A4C,A2C,Biplano,Sístole,A4C,A2C,Biplano,FEVI,A4C,A2C,Biplano', R.rotUni],
       ['y se dibuja UNA sola vez',               R.panelesSimpson === 1, R.panelesSimpson],
       ['sin ninguna tabla en las barras de vista', R.tablasEnBarras === 0, R.tablasEnBarras],
       ['VEyec = VFD - VFS en el biplano',        R.veyecOk === true, R.tablaUni.join(' ~ ')]
@@ -145127,8 +145176,14 @@ caso('TC-885', 'MEDIR-2 bloque E: la tabla de Simpson publica mL y mL/m² indexa
       const hA = tabla();
       R.a_txt = sinTags(hA);
       R.a_colML = (R.a_txt.indexOf('VFD mL') >= 0);
+      /* ⚠️ ADAPTADO EN EL LOTE 53, Y ES UN CAMBIO DE CONDUCTA: la tabla pasa a TRES BLOQUES de DOS
+         columnas cada uno y la segunda del bloque de la FEVI es el POR CIENTO, asi que la columna
+         «VEyec mL/m²» --que MEDIR-2 habia agregado y este caso fijaba-- YA NO ESTA en pantalla.
+         Lo ordena el punto 1(c) del pedido del medico, y queda declarado en docs/PENDIENTES.md ->
+         L53-a. El indexado de los DOS volumenes se conserva y se exige igual; lo que se agrega es
+         que el del volumen de eyeccion NO esta, para que el caso no afloje: si vuelve, rojo. */
       R.a_colIx = (R.a_txt.indexOf('VFD mL/m²') >= 0) && (R.a_txt.indexOf('VFS mL/m²') >= 0) &&
-                  (R.a_txt.indexOf('VEyec mL/m²') >= 0);
+                  (R.a_txt.indexOf('VEyec mL') >= 0) && (R.a_txt.indexOf('VEyec mL/m²') < 0);
       R.a_diceBsa = R.a_txt.indexOf('superficie corporal del estudio') >= 0;
       R.a_diceValor = R.a_bsa != null && R.a_txt.indexOf(R.a_bsa.toFixed(2) + ' m²') >= 0;
       /* El valor indexado es el volumen DIVIDIDO por la superficie, no otro numero: se busca
@@ -147657,11 +147712,17 @@ caso('TC-897', 'MEDIR-4b bloques B y C: los trazados de las dos vistas conviven 
           return Math.round((a.x - b.x) - ((b.x + b.width) - (a.x + a.width))); })();
         const tb = document.getElementById('cine-simp-uni')
           ? document.getElementById('cine-simp-uni').querySelector('table') : null;
-        R.c2_th = tb ? Array.from(tb.querySelectorAll('thead th')).map(x => (x.textContent||'').trim()).join('|') : '(sin tabla)';
+        /* ⚠️ ADAPTADO EN EL LOTE 53: la tabla pasa a TRES BLOQUES --Diastole, Sistole y FEVI--, asi
+           que ya no hay un <thead> de nueve columnas sino un sub-encabezado por bloque DENTRO del
+           tbody, y las tres ventanas aparecen UNA VEZ POR BLOQUE. Se leen las celdas de
+           encabezado esten donde esten, y de las filas se descartan las de titulo, que no tienen
+           ninguna celda de dato. */
+        R.c2_th = tb ? Array.from(tb.querySelectorAll('th')).map(x => (x.textContent||'').trim()).join('|') : '(sin tabla)';
         R.c2_filas = tb ? Array.from(tb.querySelectorAll('tbody tr')).map(x => {
-          const c = x.querySelector('td'); return c ? (c.textContent||'').trim() : ''; }).join('|') : '(sin tabla)';
-        R.c2_nFilas = tb ? tb.querySelectorAll('tbody tr').length : 0;
-        R.c2_tresFilas = (R.c2_filas === 'A4C|A2C|Biplano');
+          const c = x.querySelector('td'); return c ? (c.textContent||'').trim() : ''; })
+          .filter(x => x !== '').join('|') : '(sin tabla)';
+        R.c2_nFilas = tb ? tb.querySelectorAll('tbody tr td:first-child').length : 0;
+        R.c2_tresFilas = (R.c2_filas === 'A4C|A2C|Biplano|A4C|A2C|Biplano|A4C|A2C|Biplano');
         R.c2_tieneIX = R.c2_th.indexOf('m²') > -1;
         R.c2_sinDesborde = tb ? ((tb.scrollWidth - tb.clientWidth) <= 1) : null;
 
@@ -147772,7 +147833,7 @@ caso('TC-897', 'MEDIR-4b bloques B y C: los trazados de las dos vistas conviven 
                                                                   R.c2_ranura === 'cine-der-slot' &&
                                                                   R.c2_mismaRanura === true,
                                                                   R.c2_enColumna + '/' + R.c2_ranura + ' vs ' + R.c2_ranuraUni],
-      ['(C2) la tabla trae A4C, A2C y Biplano',                  R.c2_tresFilas === true, R.c2_filas],
+      ['(C2) la tabla trae A4C, A2C y Biplano en cada uno de los TRES bloques', R.c2_tresFilas === true, R.c2_filas],
       ['(C2) con columnas en mL y en mL/m2, sin desbordar',      R.c2_tieneIX === true && R.c2_sinDesborde === true,
                                                                   R.c2_th + ' | ' + R.c2_sinDesborde],
       ['(B3b) dos ventanas IGUALES no producen biplano',         R.b3_sinBiplano === true, R.b3_iguales],
@@ -172974,15 +173035,31 @@ caso('TC-1102', 'Lote 19, REESCRITO por el lote 22: el espejo se retiro -clonaba
         ' | B=' + norm(filB ? filB.textContent : '').slice(0, 40)]);
       /* Y EL BOTON DE LA FILA FUNCIONA DE VERDAD, que es el control que distingue una fila viva de
          una foto: el circulo de cada panel lleva la marca delegada y escribe los tres campos. */
-      const cirA = filA ? filA.querySelector('[data-simp-circ]') : null;
+      /* ADAPTADA EN EL LOTE 53 (punto 1): la fila de cada panel lleva TRES circulos --uno por
+         dato-- y cada uno escribe SU campo. Lo que esta condicion protege --que el circulo del
+         panel ACTUA de verdad y no es una foto-- no se afloja: se tocan los tres y se exige que
+         los tres campos queden escritos, mas que cada boton lleve su marca delegada y ningun id. */
+      const cirsA = filA ? Array.prototype.slice.call(filA.querySelectorAll('[data-simp-circ]')) : [];
+      const cirA = cirsA[0] || null;
       const volAntes = String((g('vdfvi') || {}).value || '');
-      if (cirA) { cirA.click(); await esp(560); }
-      ex.push(['(A5) y el circulo DE LA FILA actua: escribe los tres campos del informe',
-        !!cirA && !cirA.id && !!cirA.getAttribute('data-simp-circ') &&
+      /* ⚠ SE VUELVE A BUSCAR EL BOTON EN CADA VUELTA. _medCircRefrescar repinta el panel entero
+         despues de cada escritura, asi que los nodos del snapshot quedan DESPRENDIDOS del
+         documento: con la lista capturada, el segundo y el tercer clic caen en nodos muertos y
+         solo el primer campo se escribe --medido, vdfvi puesto y los otros dos vacios--. */
+      for (const gr of ['vfd', 'vfs', 'fevi']) {
+        const fx = g(pA + 'cine-simp-fila');
+        const cb = fx ? fx.querySelector('[data-simp-grp="' + gr + '"]') : null;
+        if (cb) { cb.click(); await esp(420); }
+      }
+      ex.push(['(A5) y los TRES circulos DE LA FILA actuan: escriben los tres campos del informe',
+        cirsA.length === 3 && cirsA.every(cb => !cb.id && !!cb.getAttribute('data-simp-circ') &&
+          !!cb.getAttribute('data-simp-grp')) &&
         volAntes === '' && String((g('vdfvi') || {}).value || '') !== '' &&
+        String((g('vsfvi') || {}).value || '') !== '' &&
         String((g('fevi') || {}).value || '') !== '',
-        'marca=' + (cirA ? cirA.getAttribute('data-simp-circ') : 'sin boton') +
+        'n=' + cirsA.length + ' grp=' + cirsA.map(cb => cb.getAttribute('data-simp-grp')).join(',') +
         ' vdfvi=' + String((g('vdfvi') || {}).value || '') +
+        ' vsfvi=' + String((g('vsfvi') || {}).value || '') +
         ' fevi=' + String((g('fevi') || {}).value || '')]);
       ['vdfvi','vsfvi','fevi'].forEach(id2 => { const e2 = g(id2); if (e2) { e2.value = '';
         e2.dispatchEvent(new Event('input', { bubbles:true }));
@@ -175093,65 +175170,96 @@ caso('TC-1119', 'Lote 22 (TAREA 1): el Simpson LEAN -- una fila por vista en su 
         !!fA && !!fB && txt(fA).indexOf('A2C') < 0 && txt(fB).indexOf('A4C') < 0,
         'A=' + txt(fA).replace(/\\s+/g,' ').slice(0,46) + ' | B=' + txt(fB).replace(/\\s+/g,' ').slice(0,46)]);
       const cu = Array.prototype.map.call(g('cine-simp-uni').querySelectorAll('[data-simp-circ]'), b => b.getAttribute('data-simp-circ'));
-      ex.push(['(B3) tres circulos en la tabla del medio y uno en cada panel',
-        cu.length === 3 && cu.indexOf('a4c') >= 0 && cu.indexOf('a2c') >= 0 && cu.indexOf('bi') >= 0 &&
-        (fA ? fA.querySelectorAll('[data-simp-circ]').length : 0) === 1 &&
-        (fB ? fB.querySelectorAll('[data-simp-circ]').length : 0) === 1,
-        'uni=' + cu.join(',') + ' pA=' + (fA ? fA.querySelectorAll('[data-simp-circ]').length : 'NO') +
+      /* ADAPTADA EN EL LOTE 53 (punto 1, orden del medico del 26/12): la tabla se partio en TRES
+         bloques --diastolico, sistolico y FEVI-- y cada fila de cada bloque lleva SU circulo, asi
+         que las tres ventanas dan NUEVE circulos en la tabla integrada y TRES en el panel de cada
+         vista. Lo que esta condicion protege --que las tres ventanas estan y que cada panel solo
+         trae la suya-- no se afloja: se exige el reparto exacto por dato. */
+      const cug = Array.prototype.map.call(g('cine-simp-uni').querySelectorAll('[data-simp-circ]'),
+        b => b.getAttribute('data-simp-grp'));
+      const _ct = (arr, v) => arr.filter(x => x === v).length;
+      ex.push(['(B3) NUEVE circulos en la tabla del medio -tres ventanas por tres datos- y tres en cada panel',
+        cu.length === 9 && _ct(cu, 'a4c') === 3 && _ct(cu, 'a2c') === 3 && _ct(cu, 'bi') === 3 &&
+        _ct(cug, 'vfd') === 3 && _ct(cug, 'vfs') === 3 && _ct(cug, 'fevi') === 3 &&
+        (fA ? fA.querySelectorAll('[data-simp-circ]').length : 0) === 3 &&
+        (fB ? fB.querySelectorAll('[data-simp-circ]').length : 0) === 3,
+        'uni=' + cu.join(',') + ' grp=' + cug.join(',') +
+        ' pA=' + (fA ? fA.querySelectorAll('[data-simp-circ]').length : 'NO') +
         ' pB=' + (fB ? fB.querySelectorAll('[data-simp-circ]').length : 'NO')]);
 
       /* (C) SIN MARCADO AUTOMATICO */
-      const cd = k => g('cine-simp-uni').querySelector('[data-simp-circ="' + k + '"]');
+      /* LOTE 53: el circulo se pide por ventana Y por dato. Sin dato cae al del VFD, que es el
+         primero de la fila, para que las condiciones que solo miran el color no cambien. */
+      const cd = (k, gr) => g('cine-simp-uni').querySelector(
+        '[data-simp-circ="' + k + '"][data-simp-grp="' + (gr || 'vfd') + '"]');
+      const cdTodos = k => ['vfd', 'vfs', 'fevi'].map(gr => cd(k, gr));
+      /* Toca los TRES circulos de una ventana, uno por uno: desde el lote 53 cada uno escribe SU
+         campo, asi que «cargar la terna» son tres gestos. Es lo que el medico hace en pantalla. */
+      const tocarTres = async k => { for (const gr of ['vfd', 'vfs', 'fevi']) {
+        const b = cd(k, gr); if (b) { b.click(); await esp(420); } } };
       ex.push(['(C1) el visor NO toco la app por su cuenta: los tres campos vacios y los tres circulos rojos',
         __t.val('vdfvi') === '' && __t.val('vsfvi') === '' && __t.val('fevi') === '' &&
-        cd('a4c').getAttribute('aria-pressed') === 'false' &&
-        cd('a2c').getAttribute('aria-pressed') === 'false' &&
-        cd('bi').getAttribute('aria-pressed') === 'false',
+        ['a4c', 'a2c', 'bi'].every(k => cdTodos(k).every(b => b && b.getAttribute('aria-pressed') === 'false')),
         'vdfvi=' + __t.val('vdfvi') + ' fevi=' + __t.val('fevi') +
-        ' pres=' + cd('a4c').getAttribute('aria-pressed') + '/' + cd('a2c').getAttribute('aria-pressed') + '/' + cd('bi').getAttribute('aria-pressed')]);
+        ' pres=' + ['a4c', 'a2c', 'bi'].map(k => cdTodos(k)
+          .map(b => b ? b.getAttribute('aria-pressed') : 'NO').join('')).join('/')]);
 
       /* (D) MARCAR EL BIPLANO: tres campos y el metodo */
-      cd('bi').click(); await esp(540);
+      /* ADAPTADA EN EL LOTE 53: son TRES circulos y cada uno escribe SU campo. El metodo lo pone
+         el de la FEVI, que es el unico que nombra como se midio la fraccion. */
+      await tocarTres('bi');
       const okBi = __t.val('vdfvi') === bip.m.vfd.toFixed(1) && __t.val('vsfvi') === bip.m.vfs.toFixed(1) &&
                    __t.val('fevi') === bip.m.fevi.toFixed(0) && __t.val('fevi_met') === 'Simpson biplano';
-      ex.push(['(D1) el circulo del biplano escribe VDFVI, VSFVI, FEVI y el metodo «Simpson biplano»',
+      ex.push(['(D1) los tres circulos del biplano escriben VDFVI, VSFVI, FEVI y el metodo «Simpson biplano»',
         okBi, 'vdfvi=' + __t.val('vdfvi') + ' vsfvi=' + __t.val('vsfvi') + ' fevi=' + __t.val('fevi') +
         ' met=' + __t.val('fevi_met') + ' (esperado ' + bip.m.vfd.toFixed(1) + '/' + bip.m.vfs.toFixed(1) + '/' + bip.m.fevi.toFixed(0) + ')']);
-      ex.push(['(D2) EXCLUSIVO: el biplano verde y las dos monoplanares rojas',
-        cd('bi').getAttribute('aria-pressed') === 'true' &&
-        cd('a4c').getAttribute('aria-pressed') === 'false' &&
-        cd('a2c').getAttribute('aria-pressed') === 'false',
-        'bi=' + cd('bi').getAttribute('aria-pressed') + ' a4c=' + cd('a4c').getAttribute('aria-pressed') +
-        ' a2c=' + cd('a2c').getAttribute('aria-pressed')]);
+      ex.push(['(D2) EXCLUSIVO POR DATO: los tres del biplano verdes y los seis de las monoplanares rojos',
+        cdTodos('bi').every(b => b && b.getAttribute('aria-pressed') === 'true') &&
+        ['a4c', 'a2c'].every(k => cdTodos(k).every(b => b && b.getAttribute('aria-pressed') === 'false')),
+        'bi=' + cdTodos('bi').map(b => b ? b.getAttribute('aria-pressed') : 'NO').join('') +
+        ' a4c=' + cdTodos('a4c').map(b => b ? b.getAttribute('aria-pressed') : 'NO').join('') +
+        ' a2c=' + cdTodos('a2c').map(b => b ? b.getAttribute('aria-pressed') : 'NO').join('')]);
+      /* ADAPTADA EN EL LOTE 53: el volumen eyectivo pasa a la PRIMERA columna del bloque de la
+         FEVI, pero sigue SIN circulo propio --el de ese bloque escribe fevi y fevi_met-- y la
+         app lo sigue calculando sola. La condicion lo mide por donde importa: vol_lat vacio con
+         el automatico publicado, y ningun circulo declarando el grupo del volumen latido. */
       ex.push(['(D3) el volumen eyectivo NO lleva circulo y la app lo calcula sola',
-        String(__t.val('vauto-vol-lat') || '').length > 0 && __t.val('vol_lat') === '',
-        'vauto=' + __t.val('vauto-vol-lat') + ' manual=' + __t.val('vol_lat')]);
+        String(__t.val('vauto-vol-lat') || '').length > 0 && __t.val('vol_lat') === '' &&
+        cug.indexOf('vey') < 0 && cug.indexOf('vol_lat') < 0,
+        'vauto=' + __t.val('vauto-vol-lat') + ' manual=' + __t.val('vol_lat') +
+        ' grupos=' + cug.join(',')]);
 
       /* (E) MARCAR LA A4C DESDE SU PANEL: pregunta, escribe monoplano y se da vuelta */
-      const pO = window.preguntaProp; let preg = null;
-      window.preguntaProp = (t, ps) => { preg = String(t) + ' || ' + (ps||[]).join(' | '); return Promise.resolve(true); };
-      const bA = fA ? fA.querySelector('[data-simp-circ]') : null;
-      if (bA) bA.click();
-      await esp(640);
+      /* ADAPTADA EN EL LOTE 53: tres circulos, tres preguntas posibles. Se juntan todas: la que
+         nombra el metodo es la del bloque de la FEVI, que es el unico gesto que lo escribe. */
+      const pO = window.preguntaProp; let pregs = [];
+      window.preguntaProp = (t, ps) => { pregs.push(String(t) + ' || ' + (ps||[]).join(' | ')); return Promise.resolve(true); };
+      for (const gr of ['vfd', 'vfs', 'fevi']) {
+        const bA = fA ? fA.querySelector('[data-simp-grp="' + gr + '"]') : null;
+        if (bA) { bA.click(); await esp(460); }
+      }
       window.preguntaProp = pO;
+      const preg = pregs.join(' ### ');
       const fA4 = F.filter(f => f.mono && f.k === 'a4c')[0];
       ex.push(['(E1) tocar la A4C con otra terna cargada PREGUNTA, y la pregunta nombra «Simpson monoplano»',
         !!preg && preg.indexOf('Simpson monoplano') >= 0, 'preg=' + String(preg).slice(0,110)]);
-      ex.push(['(E2) escribe la terna de la A4C y fija el metodo en «Simpson monoplano»',
+      ex.push(['(E2) los tres circulos de la A4C escriben su terna y fijan el metodo en «Simpson monoplano»',
         !!fA4 && __t.val('vdfvi') === fA4.m.vfd.toFixed(1) && __t.val('fevi') === fA4.m.fevi.toFixed(0) &&
         __t.val('fevi_met') === 'Simpson monoplano',
         'vdfvi=' + __t.val('vdfvi') + ' fevi=' + __t.val('fevi') + ' met=' + __t.val('fevi_met')]);
-      ex.push(['(E3) la exclusividad se da vuelta: la A4C verde y el biplano rojo',
-        cd('a4c').getAttribute('aria-pressed') === 'true' && cd('bi').getAttribute('aria-pressed') === 'false',
-        'a4c=' + cd('a4c').getAttribute('aria-pressed') + ' bi=' + cd('bi').getAttribute('aria-pressed')]);
-      const bA2 = g(pA + 'cine-simp-fila') ? g(pA + 'cine-simp-fila').querySelector('[data-simp-circ]') : null;
+      ex.push(['(E3) la exclusividad se da vuelta: los tres de la A4C verdes y los tres del biplano rojos',
+        cdTodos('a4c').every(b => b && b.getAttribute('aria-pressed') === 'true') &&
+        cdTodos('bi').every(b => b && b.getAttribute('aria-pressed') === 'false'),
+        'a4c=' + cdTodos('a4c').map(b => b ? b.getAttribute('aria-pressed') : 'NO').join('') +
+        ' bi=' + cdTodos('bi').map(b => b ? b.getAttribute('aria-pressed') : 'NO').join('')]);
+      const bA2 = g(pA + 'cine-simp-fila') ? g(pA + 'cine-simp-fila').querySelector('[data-simp-grp="vfd"]') : null;
       ex.push(['(E4) SINCRONIZADOS: el circulo del panel y el de la tabla dicen lo mismo',
         !!bA2 && bA2.getAttribute('aria-pressed') === cd('a4c').getAttribute('aria-pressed'),
         'panel=' + (bA2 ? bA2.getAttribute('aria-pressed') : 'NO') + ' tabla=' + cd('a4c').getAttribute('aria-pressed')]);
 
       /* (F) TOCAR EL VERDE: saca los tres y DEJA el metodo (declarado) */
-      cd('a4c').click(); await esp(520);
-      ex.push(['(F1) tocar el verde saca los TRES valores del informe y la fila queda en el visor',
+      await tocarTres('a4c');
+      ex.push(['(F1) tocar los tres verdes saca los TRES valores del informe y la fila queda en el visor',
         __t.val('vdfvi') === '' && __t.val('vsfvi') === '' && __t.val('fevi') === '' &&
         _simpFilasVivas().filter(f => f.mono && f.k === 'a4c').length === 1,
         'vdfvi=' + __t.val('vdfvi') + ' fevi=' + __t.val('fevi') +
@@ -175204,15 +175312,27 @@ caso('TC-1119', 'Lote 22 (TAREA 1): el Simpson LEAN -- una fila por vista en su 
           /* el gesto: PREGUNTA nombrando lo que el informe ya tiene, y un NO no toca nada */
           try { _simpUniPintar(); } catch (x) {}
           await esp(200);
-          let ped = null;
+          /* ADAPTADO EN EL LOTE 53: los tres gestos, y se juntan TODAS las preguntas. La del VFD
+             nombra el VFD del informe y la del VFS el suyo; juntas tienen que nombrar los dos.
+             Las tres contestan que NO, asi que (H5) sigue midiendo lo mismo. */
+          let peds = [];
           const poM = window.preguntaProp;
-          window.preguntaProp = (t2, ps) => { ped = { t: t2, ps: (ps || []).join(' ') };
+          window.preguntaProp = (t2, ps) => { peds.push({ t: t2, ps: (ps || []).join(' ') });
             return Promise.resolve(false); };
           const bM = g('cine-simp-uni')
-            ? g('cine-simp-uni').querySelector('[data-simp-circ="' + (fM.k || '') + '"]') : null;
+            ? g('cine-simp-uni').querySelector('[data-simp-circ="' + (fM.k || '') + '"][data-simp-grp="vfd"]') : null;
           const pM = bM ? bM.getAttribute('aria-pressed') : null;
-          if (bM) { bM.click(); await esp(600); }
+          for (const gr of ['vfd', 'vfs', 'fevi']) {
+            const b2 = g('cine-simp-uni')
+              ? g('cine-simp-uni').querySelector('[data-simp-circ="' + (fM.k || '') + '"][data-simp-grp="' + gr + '"]') : null;
+            /* ⚠ SOLO LOS QUE ESTAN ROJOS. Desde el lote 53 un circulo VERDE no pregunta: SACA su
+               dato del informe, que es otro gesto. En la escena de (H4) la FEVI del informe ya
+               coincide con la de la fila, asi que su circulo nace verde y tocarlo borraria el
+               campo --que es justo lo que (H5) mide que no pasa diciendo que NO--. */
+            if (b2 && b2.getAttribute('aria-pressed') === 'false') { b2.click(); await esp(440); }
+          }
           window.preguntaProp = poM;
+          const ped = peds.length ? { t: peds.map(x => x.t).join(' / '), ps: peds.map(x => x.ps).join(' ') } : null;
           ex.push(['(H3) el circulo se dibuja ROJO en ese estado',
             pM === 'false', 'pressed=' + String(pM)]);
           ex.push(['(H4) tocarlo PREGUNTA, nombrando lo que el informe ya tiene',
@@ -175232,9 +175352,15 @@ caso('TC-1119', 'Lote 22 (TAREA 1): el Simpson LEAN -- una fila por vista en su 
           window.preguntaProp = (t2, ps) => { ped2 = true; return Promise.resolve(false); };
           try { _simpUniPintar(); } catch (x) {}
           await esp(180);
-          const bM2 = g('cine-simp-uni')
-            ? g('cine-simp-uni').querySelector('[data-simp-circ="' + (fM.k || '') + '"]') : null;
-          if (bM2) { bM2.click(); await esp(600); }
+          for (const gr of ['vfd', 'vfs', 'fevi']) {
+            const b2 = g('cine-simp-uni')
+              ? g('cine-simp-uni').querySelector('[data-simp-circ="' + (fM.k || '') + '"][data-simp-grp="' + gr + '"]') : null;
+            /* ⚠ SOLO LOS QUE ESTAN ROJOS. Desde el lote 53 un circulo VERDE no pregunta: SACA su
+               dato del informe, que es otro gesto. En la escena de (H4) la FEVI del informe ya
+               coincide con la de la fila, asi que su circulo nace verde y tocarlo borraria el
+               campo --que es justo lo que (H5) mide que no pasa diciendo que NO--. */
+            if (b2 && b2.getAttribute('aria-pressed') === 'false') { b2.click(); await esp(440); }
+          }
           window.preguntaProp = poM2;
           ex.push(['(H6) CONTROL: con los tres vacios NO pregunta y escribe los tres',
             ped2 === null && Math.abs(parseFloat(__t.val('vdfvi')) - mM.vfd) < 0.06 &&
@@ -175271,9 +175397,11 @@ caso('TC-1119', 'Lote 22 (TAREA 1): el Simpson LEAN -- una fila por vista en su 
           window.preguntaProp = () => { ped3 = true; return Promise.resolve(false); };
           try { _simpUniPintar(); } catch (x) {}
           await esp(180);
-          const bM3 = g('cine-simp-uni')
-            ? g('cine-simp-uni').querySelector('[data-simp-circ="' + (fM.k || '') + '"]') : null;
-          if (bM3) { bM3.click(); await esp(620); }
+          for (const gr of ['vfd', 'vfs', 'fevi']) {
+            const b3 = g('cine-simp-uni')
+              ? g('cine-simp-uni').querySelector('[data-simp-circ="' + (fM.k || '') + '"][data-simp-grp="' + gr + '"]') : null;
+            if (b3 && b3.getAttribute('aria-pressed') === 'false') { b3.click(); await esp(440); }
+          }
           window.preguntaProp = poM3;
           ex.push(['(H8) con los otros dos VACIOS no pregunta nada y escribe los que faltaban',
             ped3 === null &&
@@ -177400,8 +177528,16 @@ caso('TC-1137', 'Lote 25 (TAREA 1): las tablas de Simpson y del volumen de la AI
       ex.push(['DENOMINADOR: la vista quedo con las DOS ventanas declaradas',
         !!(_vistaA.simp && _vistaA.simp.nombres && _vistaA.simp.nombres[0] && _vistaA.simp.nombres[1]),
         JSON.stringify((_vistaA.simp || {}).nombres || null)]);
-      ex.push(['(B1) su columna muestra las DOS filas de esa vista, no solo la primera',
-        fl.filter(x => /A4C|A2C/.test(x)).length === 2, 'filas=' + JSON.stringify(fl)]);
+      /* ⚠️ ADAPTADO EN EL LOTE 53: la tabla sale en TRES BLOQUES, asi que las dos ventanas de la
+         vista aparecen UNA VEZ EN CADA UNO. Se parte la lista por las filas de titulo --las que
+         traen el rotulo de columna del bloque-- y se exige DOS en cada bloque, que es mas estricto
+         que contar seis sueltas: con el bug viejo --solo la primera fila-- da uno por bloque. */
+      const _blq = [];
+      fl.forEach(x => { if (/VFD mL|VFS mL|VEyec mL/.test(x)) _blq.push([]);
+                        else if (_blq.length) _blq[_blq.length - 1].push(x); });
+      ex.push(['(B1) su columna muestra las DOS filas de esa vista en cada bloque, no solo la primera',
+        _blq.length === 3 && _blq.every(b => b.filter(x => /A4C|A2C/.test(x)).length === 2),
+        'bloques=' + _blq.length + ' filas=' + JSON.stringify(fl)]);
       ex.push(['(B2) y la del biplano, que es del estudio', fl.some(x => /Biplano/.test(x)), '']);
       /* (1d) cada tabla con SU herramienta, y los datos se conservan */
       __t.l25Herr(pA, 'area'); await esp(340);
@@ -192727,31 +192863,43 @@ caso('TC-1259', 'Lote 52 (punto 3): al tocar Simpson la tabla aparece VACIA y co
       ex.push(['(A1) DENOMINADOR: el panel de Simpson esta a la vista y nada medido',
         !!uni() && uni().style.display !== 'none' && _simpFilasTabla().length === 0,
         'display=' + (uni() ? uni().style.display : 'sin nodo') + ' filas=' + _simpFilasTabla().length]);
-      ex.push(['(A2) la TABLA ya esta dibujada, con una fila',
+      /* ADAPTADA EN EL LOTE 53 (punto 1, orden del medico del 26/12): la tabla se partio en TRES
+         bloques, asi que vacia son 3 sub-encabezados + 3 filas de guiones = 6 renglones. Lo que
+         esta condicion protege --que la tabla se VE desde que se toca Simpson-- no se afloja. */
+      ex.push(['(A2) la TABLA ya esta dibujada: tres bloques con su fila de guiones',
         !!uni() && uni().querySelectorAll('table').length === 1 &&
-        uni().querySelectorAll('table tbody tr').length === 1,
+        uni().querySelectorAll('table tbody tr').length === 6,
         'tablas=' + (uni() ? uni().querySelectorAll('table').length : '?') +
         ' filas=' + (uni() ? uni().querySelectorAll('table tbody tr').length : '?')]);
-      const cab = () => Array.from(uni().querySelectorAll('table thead th'))
+      /* Los rotulos ya no viven en un thead: cada bloque declara los suyos en su sub-encabezado. */
+      const cab = () => Array.from(uni().querySelectorAll('table tbody th'))
         .map(t => (t.textContent || '').trim()).filter(Boolean).join('|');
-      ex.push(['(A3) con las columnas del pedido',
+      ex.push(['(A3) con las columnas del pedido, repartidas en los tres bloques',
         cab().indexOf('VFD mL') > -1 && cab().indexOf('VFS mL') > -1 &&
-        cab().indexOf('VEyec mL') > -1 && cab().indexOf('FEVI %') > -1,
+        cab().indexOf('VEyec mL') > -1 && cab().indexOf('FEVI %') > -1 &&
+        cab().indexOf('Diástole') > -1 && cab().indexOf('Sístole') > -1,
         cab()]);
       const celdas = () => Array.from(uni().querySelectorAll('table tbody td'))
         .map(t => (t.textContent || '').trim());
       ex.push(['(A4) y todos sus valores en GUIONES',
-        celdas().slice(1).filter(t => t !== '' && t !== '\u2014').length === 0,
+        celdas().filter(t => t !== '' && t !== '\u2014' && t.indexOf('A4C') < 0 &&
+          t.indexOf('A2C') < 0 && t.indexOf('Ventana') < 0 && t.indexOf('Vista') < 0).length === 0,
         JSON.stringify(celdas())]);
       const cs = () => uni().querySelector('[data-simp-circ]');
-      ex.push(['(A5) la tabla vacia lleva su circulo, y arranca en ROJO',
-        !!cs() && cs().getAttribute('aria-pressed') === 'false',
-        cs() ? ('pressed=' + cs().getAttribute('aria-pressed')) : 'sin circulo']);
+      /* ADAPTADA EN EL LOTE 53: son TRES circulos, uno por bloque, y los tres arrancan rojos. */
+      const css = () => Array.from(uni().querySelectorAll('[data-simp-circ]'));
+      ex.push(['(A5) la tabla vacia lleva UN circulo por bloque, y los tres arrancan en ROJO',
+        css().length === 3 && css().every(b => b.getAttribute('aria-pressed') === 'false') &&
+        css().map(b => b.getAttribute('data-simp-grp')).join(',') === 'vfd,vfs,fevi',
+        'n=' + css().length + ' pres=' + css().map(b => b.getAttribute('aria-pressed')).join(',') +
+        ' grp=' + css().map(b => b.getAttribute('data-simp-grp')).join(',')]);
       toasts.length = 0;
       if (cs()) cs().click();
       await esp(450);
-      ex.push(['(A6) tocarlo dice que todavia no hay par completo y NO escribe ningun campo',
-        toasts.join(' ').indexOf('par di') > -1 &&
+      /* ADAPTADA EN EL LOTE 53: cada circulo dice QUE le falta --el del VFD pide la diastole--, asi
+         que el aviso ya no es uno solo. Lo que se mide es que avisa y que no escribe nada. */
+      ex.push(['(A6) tocarlo dice que falta la fase y NO escribe ningun campo',
+        (toasts.join(' ').indexOf('par di') > -1 || toasts.join(' ').indexOf('diástole confirmada') > -1) &&
         String((g('fevi') || {}).value || '') === '' &&
         String((g('vdfvi') || {}).value || '') === '',
         'toast=' + JSON.stringify(toasts.join(' // ')) +
@@ -192774,11 +192922,19 @@ caso('TC-1259', 'Lote 52 (punto 3): al tocar Simpson la tabla aparece VACIA y co
       ex.push(['(B1) con la diastole confirmada la tabla publica el VFD y lo rotula parcial',
         (uni().textContent || '').indexOf('parcial') > -1,
         (uni().textContent || '').slice(0, 160)]);
-      ex.push(['(B2) un parcial NO lleva circulo: no hay terna que cargar',
-        uni().querySelectorAll('table tbody tr').length === 1 &&
-        uni().querySelectorAll('table tbody [data-simp-circ]').length === 0,
-        'filas=' + uni().querySelectorAll('table tbody tr').length +
-        ' circs=' + uni().querySelectorAll('table tbody [data-simp-circ]').length]);
+      /* ══ INVERTIDA POR EL LOTE 53, Y ES LA REGLA QUE EL MEDICO CAMBIO ═══════════════════════
+         Decia «un parcial NO lleva circulo: no hay terna que cargar», que era la regla vigente
+         hasta el 26/12. La orden del lote 53 la reemplaza: «el circulo del VFD se puede poner en
+         verde apenas esta confirmada la diastole (aunque la sistole no este)». Asi que hoy el
+         parcial SI lleva circulo, y es UNO: el de su bloque. Lo que NO cambia --y se mide acá
+         mismo-- es que con un parcial el informe sigue sin FEVI. */
+      ex.push(['(B2) un parcial lleva el circulo de SU dato y ningun otro',
+        uni().querySelectorAll('table tbody [data-simp-circ]').length === 1 &&
+        (uni().querySelector('table tbody [data-simp-circ]') || {}).getAttribute &&
+        uni().querySelector('table tbody [data-simp-circ]').getAttribute('data-simp-grp') === 'vfd',
+        'circs=' + uni().querySelectorAll('table tbody [data-simp-circ]').length +
+        ' grp=' + Array.from(uni().querySelectorAll('table tbody [data-simp-circ]'))
+          .map(b => b.getAttribute('data-simp-grp')).join(',')]);
       ex.push(['(B3) y con el parcial el informe sigue sin FEVI',
         String((g('fevi') || {}).value || '') === '', JSON.stringify((g('fevi') || {}).value)]);
 
@@ -192794,9 +192950,14 @@ caso('TC-1259', 'Lote 52 (punto 3): al tocar Simpson la tabla aparece VACIA y co
       ex.push(['(C2) que sigue en ROJO hasta que el medico lo toque',
         !!c3 && c3.getAttribute('aria-pressed') === 'false',
         c3 ? ('pressed=' + c3.getAttribute('aria-pressed')) : 'sin circulo']);
-      if (c3) c3.click();
-      await esp(600);
-      ex.push(['(C3) y tocandolo entran los dos volumenes y la FEVI al informe',
+      /* ADAPTADA EN EL LOTE 53: son TRES circulos y cada uno escribe SU campo, asi que cargar los
+         dos volumenes y la FEVI son tres gestos. Se vuelve a buscar el boton en cada vuelta porque
+         el panel se repinta despues de cada escritura. */
+      for (const gr of ['vfd', 'vfs', 'fevi']) {
+        const b4 = uni().querySelector('table tbody [data-simp-grp="' + gr + '"]');
+        if (b4) { b4.click(); await esp(460); }
+      }
+      ex.push(['(C3) y tocando los tres entran los dos volumenes y la FEVI al informe',
         String((g('fevi') || {}).value || '') !== '' &&
         String((g('vdfvi') || {}).value || '') !== '' &&
         String((g('vsfvi') || {}).value || '') !== '',
@@ -192849,9 +193010,16 @@ caso('TC-1260', 'Lote 52 (punto 4): la tabla de Simpson tiene UN solo «Guardar 
       medHerramienta('simpson');
       await esp(700);
       const uni = g('cine-simp-uni');
-      ex.push(['(A1) DENOMINADOR: la tabla guardada volvio, con sus dos filas',
-        !!uni && uni.querySelectorAll('table tbody tr').length === 2,
+      /* ADAPTADA EN EL LOTE 53: tres bloques por dos filas guardadas = 3 sub-encabezados + 6
+         filas = 9 renglones. Lo que se mide sigue siendo que la tabla GUARDADA volvio. */
+      ex.push(['(A1) DENOMINADOR: la tabla guardada volvio, en sus tres bloques',
+        !!uni && uni.querySelectorAll('table tbody tr').length === 9,
         'filas=' + (uni ? uni.querySelectorAll('table tbody tr').length : '?')]);
+      /* LOTE 53: una fila GUARDADA no lleva circulo --no hay con que recalcular su terna--, y con
+         los tres bloques eso son CERO circulos en toda la tabla. */
+      ex.push(['(A1b) y las filas guardadas NO llevan ningun circulo',
+        !!uni && uni.querySelectorAll('table tbody [data-simp-circ]').length === 0,
+        'circs=' + (uni ? uni.querySelectorAll('table tbody [data-simp-circ]').length : '?')]);
       ex.push(['(B1) el boton que pedia el estudio guardado se RETIRO',
         document.querySelectorAll('#cine-ov #cine-simp-bib-u').length === 0,
         'n=' + document.querySelectorAll('#cine-ov #cine-simp-bib-u').length]);
@@ -192894,6 +193062,662 @@ caso('TC-1260', 'Lote 52 (punto 4): la tabla de Simpson tiene UN solo «Guardar 
     return { extra: ex };
   })();
 `);
+
+/* ══ LOTE 53 · TC-1261 a TC-1265 ══════════════════════════════════════════════════════════════
+   Las dos reglas del lote, con imagenes FICTICIAS -lienzos generados aca- y nunca reales.
+   ⚠ El cuerpo de un caso es un template literal: NI UN ACENTO GRAVE adentro, ni en un comentario.
+   ⚠ Y NI UNA BARRA INVERTIDA en una expresion regular escrita aca: el template se la come y el
+     patron mide otra cosa, en silencio. Se usa indexOf.
+   ══════════════════════════════════════════════════════════════════════════════════════════ */
+
+caso('TC-1261', 'Lote 53 (punto 1): la tabla de Simpson sale en TRES bloques -diastolico, sistolico y FEVI- de dos columnas cada uno, con un circulo por bloque, y NO se corta al ancho real del panel; los numeros y el indexado por superficie corporal se conservan', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const aReal = window.avisoProp;
+    window.avisoProp = () => Promise.resolve(true);
+    /* ⚠ LA GUARDA NO PREGUNTA POR LOS DUEÑOS NUEVOS, A PROPOSITO: un caso que sale temprano por
+       un typeof cae contra la linea base por SU GUARDA y no por lo que mide, que es como una
+       cobertura se afloja sin que nada lo delate. Solo se exige lo que existe en los dos arboles. */
+    if (typeof medFijaAbrirIdx !== 'function')
+      return { extra: [['DENOMINADOR: este arbol abre una fija desde la grilla', false, 'falta medFijaAbrirIdx']] };
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(220);
+      __t.set('peso', '72'); __t.set('talla', '172');
+      await esp(220);
+      const cv = document.createElement('canvas'); cv.width = 400; cv.height = 300;
+      const c2 = cv.getContext('2d');
+      imgSlots.length = 0;
+      c2.fillStyle = '#123'; c2.fillRect(0, 0, 400, 300);
+      imgSlots.push({ dataURL: cv.toDataURL('image/jpeg', 0.7), calidad:'media', origen:'estudio' });
+      imgRender(); await esp(300);
+      medFijaAbrirIdx(0); await esp(1300);
+      if (!_medOn) { medToggle(); await esp(300); }
+      _medCalib = { mmPorPx: 0.5, mmPorPxY: 0.5 };
+      medHerramienta('simpson'); await esp(420);
+      const mk = r => { const p = []; for (let k = 0; k < 24; k++) {
+        const a = Math.PI * k / 23; p.push({ x: 200 + r * Math.cos(a), y: 150 + r * 1.6 * Math.sin(a) }); } return p; };
+      const e1 = _simpAceptar(mk(55)); await esp(140); medSimpsonConfirmar(); await esp(320);
+      const e2 = _simpAceptar(mk(38)); await esp(140); medSimpsonConfirmar(); await esp(520);
+      const F = _simpFilasVivas();
+      ex.push(['(A1) DENOMINADOR: hay una fila completa y superficie corporal cargada',
+        !e1 && !e2 && F.length === 1 && getBSA() > 0,
+        'e=' + [e1, e2].filter(Boolean).join('/') + ' filas=' + F.length + ' bsa=' + getBSA()]);
+      if (F.length !== 1) { window.avisoProp = aReal; return { extra: ex }; }
+
+      const uni = g('cine-simp-uni');
+      const tab = uni ? uni.querySelector('table') : null;
+      const celdas = tab ? Array.prototype.map.call(tab.querySelectorAll('tbody tr'),
+        tr => Array.prototype.map.call(tr.children, td => (td.textContent || '').trim())) : [];
+      const TIT = ['Diástole', 'Sístole', 'FEVI'];
+      const cabs = celdas.filter(c => TIT.indexOf(c[0]) >= 0);
+      ex.push(['(B1) la tabla sale en TRES bloques, con sus dos rotulos de columna cada uno',
+        cabs.length === 3 && cabs[0].join('|').indexOf('Diástole|VFD mL|VFD mL/m²') === 0 &&
+        cabs[1].join('|').indexOf('Sístole|VFS mL|VFS mL/m²') === 0 &&
+        cabs[2].join('|').indexOf('FEVI|VEyec mL|FEVI %') === 0,
+        'cabs=' + cabs.map(c => c.join('|')).join(' ~ ')]);
+      const circs = tab ? Array.prototype.map.call(tab.querySelectorAll('[data-simp-circ]'),
+        b => b.getAttribute('data-simp-grp')) : [];
+      ex.push(['(B2) hay UN circulo por bloque y cada uno declara SU dato',
+        circs.length === 3 && circs.join(',') === 'vfd,vfs,fevi', 'grp=' + circs.join(',')]);
+      /* ⚠ EL ANCHO ES LO QUE EL MEDICO REPORTO. Medido en el arbol anterior: 397 px de tabla
+         dentro de un panel de 378, con el borde derecho del circulo 23 px FUERA. */
+      const anchoPanel = uni ? uni.clientWidth : -1;
+      const anchoTabla = tab ? tab.scrollWidth : -1;
+      ex.push(['(B3) la tabla entra entera en el ancho que tiene el panel ahora',
+        anchoTabla > 0 && anchoTabla <= anchoPanel,
+        'tabla=' + anchoTabla + ' panel=' + anchoPanel + ' sobra=' + (anchoPanel - anchoTabla)]);
+      /* ⚠ EL ANCHO DEL PANEL DEPENDE DEL VIEWPORT, y en la bateria no es el de la columna
+         angosta: medido, 692 px aca y 378 px a 1440 px de ventana, que es donde el medico lo vio
+         cortado. Asi que la medicion que importa se hace en una CAJA DE 500 px --el ancho util que
+         el pedido nombra-- con una COPIA de la tabla fuera de pantalla: eso mide el ancho MINIMO
+         del contenido, que es lo que de verdad decide si se corta, y no depende de la ventana.
+         En el arbol anterior esa misma copia daba 392 px con nueve columnas. */
+      let minEnCaja = -1, circEnCaja = false;
+      if (tab) {
+        const caja = document.createElement('div');
+        caja.style.cssText = 'position:fixed;left:-9999px;top:0;width:500px;overflow:hidden;';
+        caja.innerHTML = tab.outerHTML;
+        document.body.appendChild(caja);
+        const t2 = caja.querySelector('table');
+        minEnCaja = t2 ? t2.scrollWidth : -1;
+        const cc = caja.querySelector('[data-simp-circ]');
+        if (cc && t2) circEnCaja = cc.getBoundingClientRect().right <= caja.getBoundingClientRect().right + 0.5;
+        caja.remove();
+      }
+      ex.push(['(B4) y NO se corta en una caja de 500 px, que es el ancho util del panel del visor',
+        minEnCaja > 0 && minEnCaja <= 500 && circEnCaja === true,
+        'min=' + minEnCaja + ' circuloDentro=' + String(circEnCaja)]);
+      const c0 = tab ? tab.querySelector('[data-simp-circ]') : null;
+      const rc = c0 ? c0.getBoundingClientRect() : null;
+      const ru = uni ? uni.getBoundingClientRect() : null;
+      ex.push(['(B5) y el circulo entra: su borde derecho queda DENTRO del panel',
+        !!rc && !!ru && rc.width > 0 && rc.right <= ru.right + 0.5,
+        'circRight=' + (rc ? Math.round(rc.right) : -1) + ' panelRight=' + (ru ? Math.round(ru.right) : -1)]);
+      /* Los numeros, juntados por bloque: las mismas igualdades de siempre. */
+      let cur = null; const V = {};
+      celdas.forEach(c => {
+        if (TIT.indexOf(c[0]) >= 0) { cur = c[0]; return; }
+        if (cur === 'Diástole' && c[0].indexOf('A4C') === 0) { V.vfd = parseFloat(c[1]); V.vfdIx = parseFloat(c[2]); }
+        if (cur === 'Sístole'  && c[0].indexOf('A4C') === 0) { V.vfs = parseFloat(c[1]); }
+        if (cur === 'FEVI'     && c[0].indexOf('A4C') === 0) { V.vey = parseFloat(c[1]); V.fevi = parseFloat(c[2]); }
+      });
+      const m0 = F[0].m;
+      ex.push(['(B6) los numeros son los del dueño: VFD, VFS, VEyec y FEVI, y VEyec = VFD - VFS',
+        Math.abs(V.vfd - m0.vfd) < 0.06 && Math.abs(V.vfs - m0.vfs) < 0.06 &&
+        Math.abs(V.fevi - m0.fevi) < 0.06 && Math.abs((V.vfd - V.vfs) - V.vey) < 0.15,
+        'vfd=' + V.vfd + ' vfs=' + V.vfs + ' vey=' + V.vey + ' fevi=' + V.fevi]);
+      /* Una sola ventana medida => UNA fila por bloque. Es lo que caza una mutacion que meta el
+         parcial de una fase en el bloque equivocado, o que publique la misma fila dos veces. */
+      const _filasPorBloque = [];
+      { let c3 = null; let n3 = 0;
+        celdas.forEach(c => { if (TIT.indexOf(c[0]) >= 0) { if (c3) _filasPorBloque.push(n3);
+            c3 = c[0]; n3 = 0; return; } if (c3) n3++; });
+        if (c3) _filasPorBloque.push(n3); }
+      ex.push(['(B6b) con UNA ventana medida hay exactamente UNA fila en cada bloque',
+        _filasPorBloque.join(',') === '1,1,1', 'filas=' + _filasPorBloque.join(',')]);
+      ex.push(['(B7) el indexado por superficie corporal sigue: VFD/ASC en su columna y la frase en el pie',
+        Math.abs(V.vfdIx - (m0.vfd / getBSA())) < 0.06 &&
+        (uni.textContent || '').indexOf('Indexado por la superficie corporal del estudio') >= 0,
+        'ix=' + V.vfdIx + ' esperado=' + (m0.vfd / getBSA()).toFixed(1)]);
+      /* CONTROL: sin peso ni talla la columna indexada de los dos bloques de volumen se APAGA
+         -rotulo vacio- y la del bloque de la FEVI, que es un por ciento, NO. */
+      __t.set('peso', ''); __t.set('talla', '');
+      await esp(260);
+      try { _simpUniPintar(); } catch (e) {}
+      await esp(260);
+      const tab2 = g('cine-simp-uni') ? g('cine-simp-uni').querySelector('table') : null;
+      const cabs2 = tab2 ? Array.prototype.map.call(tab2.querySelectorAll('tbody tr'),
+        tr => Array.prototype.map.call(tr.children, td => (td.textContent || '').trim()))
+        .filter(c => TIT.indexOf(c[0]) >= 0) : [];
+      ex.push(['(C1) CONTROL: sin superficie corporal la columna indexada se apaga y la del por ciento NO',
+        cabs2.length === 3 && cabs2[0][2] === '' && cabs2[1][2] === '' && cabs2[2][2] === 'FEVI %',
+        'cabs=' + cabs2.map(c => c.join('|')).join(' ~ ')]);
+      /* ══ LA IMAGEN DE LA BIBLIOTECA ════════════════════════════════════════════════════════
+         Se espia fillText --el unico que escribe en ese canvas-- en vez de mirar pixeles: lo que
+         importa es QUE dice la imagen. Tiene que traer los tres bloques, las dos columnas de cada
+         uno con su indexado, y NINGUN circulo (un circulo es un boton de la pantalla). */
+      __t.set('peso', '72'); __t.set('talla', '172');
+      await esp(300);
+      const ftO = CanvasRenderingContext2D.prototype.fillText;
+      const dicho = [];
+      CanvasRenderingContext2D.prototype.fillText = function (t2) {
+        dicho.push(String(t2)); return ftO.apply(this, arguments); };
+      let cvImg = null;
+      try { cvImg = (typeof _simpTablaCanvas === 'function') ? _simpTablaCanvas() : null; }
+      catch (e) { dicho.push('ERROR ' + e.message); }
+      CanvasRenderingContext2D.prototype.fillText = ftO;
+      const D2 = dicho.join(' | ');
+      ex.push(['(D1) la imagen de la biblioteca trae los TRES bloques y sus dos columnas',
+        !!cvImg && D2.indexOf('Diástole') >= 0 && D2.indexOf('Sístole') >= 0 && D2.indexOf('FEVI') >= 0 &&
+        D2.indexOf('VFD mL') >= 0 && D2.indexOf('VFD mL/m²') >= 0 && D2.indexOf('VEyec mL') >= 0,
+        'cv=' + (cvImg ? (cvImg.width + 'x' + cvImg.height) : 'null') + ' txt=' + D2.slice(0, 190)]);
+      ex.push(['(D2) y publica el indexado, que antes no estaba, con la superficie usada',
+        D2.indexOf('Indexado por la superficie corporal del estudio') >= 0 &&
+        D2.indexOf(getBSA().toFixed(2)) >= 0,
+        'txt=' + D2.slice(0, 200)]);
+      ex.push(['(D3) la imagen NO lleva circulos ni los nombra',
+        D2.indexOf('Tocá para') < 0 && D2.indexOf('informe') < 0,
+        'txt=' + D2.slice(0, 160)]);
+    } catch (e) {
+      ex.push(['sin excepciones', false, String(e && e.message || e).slice(0, 160)]);
+    } finally {
+      window.avisoProp = aReal;
+      try { cineDescartar(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1262', 'Lote 53 (punto 1): con SOLO la diastole confirmada, el circulo del VFD existe y carga vdfvi al informe sin tocar vsfvi, fevi ni el metodo; la FEVI no tiene circulo y su bloque dice que falta una fase', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const aReal = window.avisoProp;
+    window.avisoProp = () => Promise.resolve(true);
+    /* ⚠ Sin guarda por los dueños nuevos: ver la nota de TC-1261. */
+    if (typeof medFijaAbrirIdx !== 'function')
+      return { extra: [['DENOMINADOR: este arbol abre una fija desde la grilla', false, 'falta medFijaAbrirIdx']] };
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(220);
+      __t.set('peso', '72'); __t.set('talla', '172');
+      const cv = document.createElement('canvas'); cv.width = 400; cv.height = 300;
+      const c2 = cv.getContext('2d'); imgSlots.length = 0;
+      c2.fillStyle = '#123'; c2.fillRect(0, 0, 400, 300);
+      imgSlots.push({ dataURL: cv.toDataURL('image/jpeg', 0.7), calidad:'media', origen:'estudio' });
+      imgRender(); await esp(300);
+      medFijaAbrirIdx(0); await esp(1300);
+      if (!_medOn) { medToggle(); await esp(300); }
+      _medCalib = { mmPorPx: 0.5, mmPorPxY: 0.5 };
+      medHerramienta('simpson'); await esp(420);
+      const mk = r => { const p = []; for (let k = 0; k < 24; k++) {
+        const a = Math.PI * k / 23; p.push({ x: 200 + r * Math.cos(a), y: 150 + r * 1.6 * Math.sin(a) }); } return p; };
+      const e1 = _simpAceptar(mk(55)); await esp(140); medSimpsonConfirmar(); await esp(520);
+      const P = _simp.pares[_simp.vista];
+      const PD = _simpFilasParciales();
+      ex.push(['(A1) DENOMINADOR: la diastole esta confirmada y la sistole NO',
+        !e1 && !!P.d && !P.s && PD.length === 1 && PD[0].m.vfd > 0,
+        'e=' + String(e1) + ' d=' + !!P.d + ' s=' + !!P.s + ' parc=' + PD.length]);
+      if (!P.d || P.s) { window.avisoProp = aReal; return { extra: ex }; }
+      const uni = g('cine-simp-uni');
+      const circ = gr => uni ? uni.querySelector('[data-simp-grp="' + gr + '"]') : null;
+      ex.push(['(A2) DENOMINADOR: el informe arranca con los tres campos vacios',
+        __t.val('vdfvi') === '' && __t.val('vsfvi') === '' && __t.val('fevi') === '',
+        'vdfvi=' + __t.val('vdfvi') + ' vsfvi=' + __t.val('vsfvi') + ' fevi=' + __t.val('fevi')]);
+      ex.push(['(B1) con solo la diastole hay UN circulo y es el del VFD',
+        uni.querySelectorAll('[data-simp-circ]').length === 1 && !!circ('vfd') && !circ('vfs') && !circ('fevi'),
+        'n=' + uni.querySelectorAll('[data-simp-circ]').length +
+        ' grp=' + Array.prototype.map.call(uni.querySelectorAll('[data-simp-circ]'),
+          b => b.getAttribute('data-simp-grp')).join(',')]);
+      ex.push(['(B2) nace ROJO: el dato todavia no esta en el informe',
+        !!circ('vfd') && circ('vfd').getAttribute('aria-pressed') === 'false',
+        'pressed=' + (circ('vfd') ? circ('vfd').getAttribute('aria-pressed') : 'NO HAY CIRCULO')]);
+      /* ⚠ SALIDA LIMPIA SI NO HAY CIRCULO: contra un arbol sin el circulo por dato el caso tiene
+         que caer por (B1) y (B2), que son lo que mide, y no por una excepcion al leer un nulo. */
+      if (!circ('vfd')) { window.avisoProp = aReal; return { extra: ex }; }
+      /* ⚠ EL METODO SE PONE EN OTRO VALOR ANTES DE TOCAR. Con el valor de fabrica --«Simpson
+         biplano»-- «no se toca» se cumple aunque el escritor lo escriba, porque escribiria el
+         mismo: medido, la mutacion que escribe el metodo sin escribir la FEVI sobrevivia entera. */
+      __t.set('fevi_met', 'Teicholz');
+      await esp(220);
+      const metAntes = __t.val('fevi_met');
+      ex.push(['(A3) DENOMINADOR: el metodo arranca en un valor distinto del de fabrica',
+        metAntes === 'Teicholz', 'met=' + metAntes]);
+      circ('vfd').click(); await esp(560);
+      ex.push(['(B3) tocarlo escribe vdfvi y NO toca vsfvi, fevi ni el metodo',
+        Math.abs(parseFloat(__t.val('vdfvi')) - PD[0].m.vfd) < 0.06 &&
+        __t.val('vsfvi') === '' && __t.val('fevi') === '' && __t.val('fevi_met') === metAntes,
+        'vdfvi=' + __t.val('vdfvi') + ' vsfvi=' + __t.val('vsfvi') + ' fevi=' + __t.val('fevi') +
+        ' met=' + __t.val('fevi_met') + ' (esperado ' + PD[0].m.vfd.toFixed(1) + ')']);
+      const c2v = g('cine-simp-uni').querySelector('[data-simp-grp="vfd"]');
+      ex.push(['(B4) y queda VERDE, que es la regla nueva: el VFD no espera a la sistole',
+        !!c2v && c2v.getAttribute('aria-pressed') === 'true',
+        'pressed=' + (c2v ? c2v.getAttribute('aria-pressed') : 'NO')]);
+      c2v.click(); await esp(560);
+      ex.push(['(B5) volver a tocarlo lo SACA del informe y no toca los otros dos',
+        __t.val('vdfvi') === '' && __t.val('vsfvi') === '' && __t.val('fevi') === '',
+        'vdfvi=' + __t.val('vdfvi') + ' vsfvi=' + __t.val('vsfvi') + ' fevi=' + __t.val('fevi')]);
+      const txt = (g('cine-simp-uni').textContent || '');
+      ex.push(['(C1) el bloque de la FEVI dice que falta una fase, y el de la sistole la suya',
+        txt.indexOf('Falta una de las dos fases.') >= 0 && txt.indexOf('Falta confirmar la sístole.') >= 0,
+        txt.replace(/\\s+/g, ' ').slice(0, 170)]);
+      ex.push(['(C2) y el pie ya no dice que un parcial no se integra al informe',
+        txt.indexOf('no se integra al informe') < 0 &&
+        txt.indexOf('no se guarda con el estudio') >= 0,
+        'integra=' + String(txt.indexOf('no se integra al informe') >= 0)]);
+
+      /* ══ (D) DOS VENTANAS, LAS DOS CON SOLO LA DIASTOLE ════════════════════════════════════
+         ⚠ ESTE BLOQUE LO PIDIO EL BARRIDO DE MUTACIONES, no la lectura: con UNA sola fila en el
+         bloque, un parcial SIN su clave de ventana se encuentra igual --la busqueda empareja la
+         cadena vacia con la cadena vacia-- asi que la mutacion que le saca la clave sobrevivia.
+         Con DOS ventanas parciales los dos circulos tendrian la misma marca vacia y el segundo
+         cargaria el numero del primero, que es el daño de verdad. */
+      /* ⚠ SE PASA A LA OTRA VENTANA POR EL SELECTOR Y NO POR «SEGUNDA VISTA»: esa funcion exige el
+         par de la ranura 0 COMPLETO --medido: con solo la diastole devuelve sin hacer nada--,
+         mientras el selector, con un contorno en curso, se pasa a la otra ranura y la declara. */
+      medSimpsonElegirVista('a2c'); await esp(340);
+      const e2d = _simpAceptar(mk(44)); await esp(140); medSimpsonConfirmar(); await esp(560);
+      const PD2 = _simpFilasParciales();
+      ex.push(['(D1) DENOMINADOR: hay DOS ventanas con la diastole sola y volumenes distintos',
+        !e2d && PD2.length === 2 && Math.abs(PD2[0].m.vfd - PD2[1].m.vfd) > 5,
+        'parc=' + PD2.length + ' vfd=' + PD2.map(f => f.m.vfd.toFixed(1)).join('/')]);
+      const uniD = g('cine-simp-uni');
+      const cD = Array.prototype.slice.call(uniD.querySelectorAll('[data-simp-grp="vfd"]'));
+      ex.push(['(D2) hay DOS circulos de VFD y cada uno nombra SU ventana, no la misma',
+        cD.length === 2 && cD[0].getAttribute('data-simp-circ') !== cD[1].getAttribute('data-simp-circ') &&
+        cD.every(b => (b.getAttribute('data-simp-circ') || '') !== ''),
+        'marcas=' + cD.map(b => JSON.stringify(b.getAttribute('data-simp-circ'))).join(',')]);
+      if (cD.length === 2) {
+        __t.set('vdfvi', ''); await esp(320);
+        /* Se toca el SEGUNDO: tiene que cargar SU numero y no el del primero.
+           ⚠ SE VUELVE A BUSCAR EL BOTON: vaciar el campo del informe repinta el panel, asi que el
+           nodo capturado arriba queda DESPRENDIDO del documento y su click no llega a nadie
+           --medido: «vdfvi=» vacio con la condicion en rojo--. Es la misma trampa de TC-1102. */
+        const cD2 = Array.prototype.slice.call(
+          (g('cine-simp-uni') || document.createElement('div')).querySelectorAll('[data-simp-grp="vfd"]'));
+        const k2 = (cD2[1] || cD[1]).getAttribute('data-simp-circ');
+        const esperado = PD2.filter(f => String(f.k || '') === String(k2))[0];
+        (cD2[1] || cD[1]).click(); await esp(560);
+        ex.push(['(D3) tocar el segundo carga SU volumen y no el de la otra ventana',
+          !!esperado && Math.abs(parseFloat(__t.val('vdfvi')) - esperado.m.vfd) < 0.06,
+          'vdfvi=' + __t.val('vdfvi') + ' esperado=' + (esperado ? esperado.m.vfd.toFixed(1) : '?') +
+          ' otras=' + PD2.map(f => f.m.vfd.toFixed(1)).join('/')]);
+      }
+
+      /* ══ (E) UNA VENTANA SIN DECLARAR: la marca sale VACIA y la busqueda tiene que emparejar ══
+         ⚠ TAMBIEN DEL BARRIDO. La fila de una ventana sin nombre se rotula «Vista A» y su clave es
+         nula, asi que el atributo del boton es la cadena vacia; comparando con === esa fila no se
+         encuentra a si misma y tocar su circulo no escribe nada. */
+      __t.set('vdfvi', ''); await esp(200);
+      try { _simp.nombres[0] = null; _simp.nombres[1] = null; _simp.vista = 0; } catch (e) {}
+      try { _simpUniPintar(); } catch (e) {}
+      await esp(320);
+      const PD3 = _simpFilasParciales();
+      const uniE = g('cine-simp-uni');
+      const cE = uniE ? uniE.querySelector('[data-simp-grp="vfd"]') : null;
+      ex.push(['(E1) DENOMINADOR: sin ventana declarada la fila se rotula por vista y su marca va vacia',
+        PD3.length >= 1 && !!cE && (cE.getAttribute('data-simp-circ') || '') === '' &&
+        (uniE.textContent || '').indexOf('Vista A') >= 0,
+        'marca=' + JSON.stringify(cE ? cE.getAttribute('data-simp-circ') : 'NO') +
+        ' txt=' + (uniE.textContent || '').replace(/\s+/g, ' ').slice(0, 80)]);
+      if (cE) { cE.click(); await esp(560); }
+      ex.push(['(E2) y su circulo igual encuentra su fila y carga el volumen',
+        PD3.length >= 1 && Math.abs(parseFloat(__t.val('vdfvi')) - PD3[0].m.vfd) < 0.06,
+        'vdfvi=' + __t.val('vdfvi') + ' esperado=' + (PD3[0] ? PD3[0].m.vfd.toFixed(1) : '?')]);
+    } catch (e) {
+      ex.push(['sin excepciones', false, String(e && e.message || e).slice(0, 160)]);
+    } finally {
+      window.avisoProp = aReal;
+      try { cineDescartar(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1263', 'Lote 53 (punto 1): con SOLO la sistole confirmada -un estado que antes no producia NADA- la tabla publica su VFS como parcial, con su circulo, y cargarlo escribe vsfvi sin tocar vdfvi ni la FEVI', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const aReal = window.avisoProp;
+    window.avisoProp = () => Promise.resolve(true);
+    /* ⚠ Sin guarda por el dueño nuevo: ver la nota de TC-1261. Las llamadas de abajo van
+       envueltas en typeof para que en un arbol sin el parcial el caso caiga MIDIENDO -lista
+       vacia- y no por una excepcion. */
+    if (typeof medFijaAbrirIdx !== 'function')
+      return { extra: [['DENOMINADOR: este arbol abre una fija desde la grilla', false, 'falta medFijaAbrirIdx']] };
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(220);
+      __t.set('peso', '72'); __t.set('talla', '172');
+      const cv = document.createElement('canvas'); cv.width = 400; cv.height = 300;
+      const c2 = cv.getContext('2d'); imgSlots.length = 0;
+      c2.fillStyle = '#123'; c2.fillRect(0, 0, 400, 300);
+      imgSlots.push({ dataURL: cv.toDataURL('image/jpeg', 0.7), calidad:'media', origen:'estudio' });
+      imgRender(); await esp(300);
+      medFijaAbrirIdx(0); await esp(1300);
+      if (!_medOn) { medToggle(); await esp(300); }
+      _medCalib = { mmPorPx: 0.5, mmPorPxY: 0.5 };
+      medHerramienta('simpson'); await esp(420);
+      /* Se va a la SISTOLE sin haber trazado la diastole, por la barra de dos pasos, que es el
+         camino de la pantalla. */
+      const bs = document.querySelector('[data-simp-paso="s"]');
+      ex.push(['(A1) DENOMINADOR: la barra ofrece el paso de la sistole',
+        !!bs, 'hay=' + String(!!bs)]);
+      if (bs) { bs.click(); await esp(340); }
+      const mk = r => { const p = []; for (let k = 0; k < 24; k++) {
+        const a = Math.PI * k / 23; p.push({ x: 200 + r * Math.cos(a), y: 150 + r * 1.6 * Math.sin(a) }); } return p; };
+      const e1 = _simpAceptar(mk(38)); await esp(140); medSimpsonConfirmar(); await esp(560);
+      const P = _simp.pares[_simp.vista];
+      const PS = (typeof _simpFilasParcSis === 'function') ? _simpFilasParcSis() : [];
+      ex.push(['(A2) DENOMINADOR: la sistole esta confirmada y la diastole NO',
+        !e1 && !P.d && !!P.s,
+        'e=' + String(e1) + ' d=' + !!P.d + ' s=' + !!P.s]);
+      /* ⚠ ESTA CONDICION VA **ANTES** DE LA SALIDA TEMPRANA, y es a proposito: sin ella el caso
+         cae contra un arbol sin el parcial de la sistole por su DENOMINADOR y no por lo que mide.
+         Con la sistole confirmada y la diastole no, la tabla tiene que publicar un NUMERO; en el
+         arbol anterior se quedaba en guiones sobre una sistole ya medida. */
+      /* ⚠ SE SALTEA LA PRIMERA CELDA DE CADA FILA, que es el ROTULO: «A4C» trae un 4 y hacia que
+         esta condicion pasara sobre una tabla de puros guiones --medido contra la linea base--.
+         Se cuentan solo las celdas de NUMEROS, y solo las que parsean a un valor positivo. */
+      const _cel = [];
+      Array.prototype.forEach.call(
+        (g('cine-simp-uni') || document.createElement('div')).querySelectorAll('table tbody tr'),
+        tr => Array.prototype.forEach.call(tr.children, (td, i) => {
+          if (i > 0) _cel.push((td.textContent || '').trim()); }));
+      const _conNum = _cel.filter(t => t !== '' && isFinite(parseFloat(t)) && parseFloat(t) > 0).length;
+      ex.push(['(A2b) con la sistole confirmada la tabla publica un NUMERO, no se queda en guiones',
+        _conNum > 0, 'celdasConNumero=' + _conNum + ' celdas=' + _cel.join(',').slice(0, 90)]);
+      ex.push(['(A2c) y el dueño publica el parcial de la sistole con su volumen',
+        PS.length === 1 && PS[0].m.vfs > 0,
+        'parc=' + PS.length + ' vfs=' + (PS[0] ? PS[0].m.vfs : 'n/a')]);
+      if (P.d || !P.s || !PS.length) { window.avisoProp = aReal; return { extra: ex }; }
+      ex.push(['(A3) y el par NO esta completo, asi que no hay fila viva ni nada que persistir',
+        _simpFilasVivas().length === 0 && _simpResumen() === null,
+        'vivas=' + _simpFilasVivas().length + ' resumen=' + String(_simpResumen())]);
+      const uni = g('cine-simp-uni');
+      const circ = gr => uni ? uni.querySelector('[data-simp-grp="' + gr + '"]') : null;
+      ex.push(['(B1) la tabla publica la fila de la sistole como PARCIAL, con su VFS',
+        (uni.textContent || '').indexOf('parcial') >= 0 &&
+        (uni.textContent || '').indexOf(PS[0].m.vfs.toFixed(1)) >= 0,
+        (uni.textContent || '').replace(/\\s+/g, ' ').slice(0, 150)]);
+      ex.push(['(B2) hay UN circulo y es el del VFS',
+        uni.querySelectorAll('[data-simp-circ]').length === 1 && !!circ('vfs') && !circ('vfd') && !circ('fevi'),
+        'n=' + uni.querySelectorAll('[data-simp-circ]').length +
+        ' grp=' + Array.prototype.map.call(uni.querySelectorAll('[data-simp-circ]'),
+          b => b.getAttribute('data-simp-grp')).join(',')]);
+      const metAntes = __t.val('fevi_met');
+      circ('vfs').click(); await esp(560);
+      ex.push(['(B3) cargarlo escribe vsfvi y NO toca vdfvi, fevi ni el metodo',
+        Math.abs(parseFloat(__t.val('vsfvi')) - PS[0].m.vfs) < 0.06 &&
+        __t.val('vdfvi') === '' && __t.val('fevi') === '' && __t.val('fevi_met') === metAntes,
+        'vdfvi=' + __t.val('vdfvi') + ' vsfvi=' + __t.val('vsfvi') + ' fevi=' + __t.val('fevi') +
+        ' met=' + __t.val('fevi_met') + ' (esperado ' + PS[0].m.vfs.toFixed(1) + ')']);
+      const c2v = g('cine-simp-uni').querySelector('[data-simp-grp="vfs"]');
+      ex.push(['(B4) y queda VERDE',
+        !!c2v && c2v.getAttribute('aria-pressed') === 'true',
+        'pressed=' + (c2v ? c2v.getAttribute('aria-pressed') : 'NO')]);
+      ex.push(['(C1) el bloque de la diastole dice que falta confirmarla',
+        (g('cine-simp-uni').textContent || '').indexOf('Falta confirmar la diástole.') >= 0,
+        (g('cine-simp-uni').textContent || '').replace(/\\s+/g, ' ').slice(0, 140)]);
+      /* El informe no inventa nada con un volumen solo: ni linea ni EN SUMA. */
+      generarInforme(); await esp(320);
+      const inf = (g('informe_texto') || {}).value || '';
+      ex.push(['(C2) y el informe NO escribe ninguna FEVI ni ningun metodo con el volumen solo',
+        inf.indexOf('FEVI') < 0 && inf.indexOf('Simpson') < 0,
+        inf.split('\\n').filter(x => x.indexOf('FEVI') >= 0 || x.indexOf('Simpson') >= 0).join(' / ').slice(0, 140)]);
+
+      /* == (D) DOS VENTANAS, LAS DOS CON SOLO LA SISTOLE ===================================
+         (!) ESTE BLOQUE LO PIDIO EL BARRIDO, igual que el (D) de TC-1262: con UNA sola fila en el
+         bloque, un parcial SIN su clave de ventana se encuentra igual --la busqueda empareja la
+         cadena vacia con la cadena vacia-- asi que la mutacion que le saca la clave sobrevivia.
+         Con DOS ventanas parciales los dos circulos tendrian la misma marca vacia y el segundo
+         cargaria el numero del primero, que es el daño de verdad.
+         (!) SE PASA POR EL SELECTOR Y NO POR «SEGUNDA VISTA», que exige el par de la ranura 0
+         COMPLETO; y se vuelve a pedir el paso de la sistole, porque la ranura nueva arranca en la
+         diastole. */
+      __t.set('vsfvi', ''); await esp(200);
+      medSimpsonElegirVista('a2c'); await esp(340);
+      const bs2 = document.querySelector('[data-simp-paso="s"]');
+      if (bs2) { bs2.click(); await esp(340); }
+      const e2s = _simpAceptar(mk(26)); await esp(140); medSimpsonConfirmar(); await esp(560);
+      const PS2 = _simpFilasParcSis();
+      ex.push(['(D1) DENOMINADOR: hay DOS ventanas con la sistole sola y volumenes distintos',
+        !e2s && PS2.length === 2 && Math.abs(PS2[0].m.vfs - PS2[1].m.vfs) > 3,
+        'parc=' + PS2.length + ' vfs=' + PS2.map(f => f.m.vfs.toFixed(1)).join('/')]);
+      const uniD = g('cine-simp-uni');
+      const cD = Array.prototype.slice.call(uniD.querySelectorAll('[data-simp-grp="vfs"]'));
+      ex.push(['(D2) hay DOS circulos de VFS y cada uno nombra SU ventana, no la misma',
+        cD.length === 2 && cD[0].getAttribute('data-simp-circ') !== cD[1].getAttribute('data-simp-circ') &&
+        cD.every(b => (b.getAttribute('data-simp-circ') || '') !== ''),
+        'marcas=' + cD.map(b => JSON.stringify(b.getAttribute('data-simp-circ'))).join(',')]);
+      if (cD.length === 2) {
+        __t.set('vsfvi', ''); await esp(320);
+        /* (!) SE VUELVE A BUSCAR EL BOTON: vaciar el campo repinta el panel y el nodo de arriba
+           queda DESPRENDIDO. Es la trampa de TC-1102. */
+        const cD2 = Array.prototype.slice.call(
+          (g('cine-simp-uni') || document.createElement('div')).querySelectorAll('[data-simp-grp="vfs"]'));
+        const k2 = (cD2[1] || cD[1]).getAttribute('data-simp-circ');
+        const esp2 = PS2.filter(f => String(f.k || '') === String(k2))[0];
+        (cD2[1] || cD[1]).click(); await esp(560);
+        ex.push(['(D3) tocar el segundo carga SU volumen y no el de la otra ventana',
+          !!esp2 && Math.abs(parseFloat(__t.val('vsfvi')) - esp2.m.vfs) < 0.06,
+          'vsfvi=' + __t.val('vsfvi') + ' esperado=' + (esp2 ? esp2.m.vfs.toFixed(1) : '?') +
+          ' otras=' + PS2.map(f => f.m.vfs.toFixed(1)).join('/')]);
+      }
+    } catch (e) {
+      ex.push(['sin excepciones', false, String(e && e.message || e).slice(0, 160)]);
+    } finally {
+      window.avisoProp = aReal;
+      try { cineDescartar(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1264', 'Lote 53 (punto 1): el circulo de la FEVI aparece SOLO con las dos fases confirmadas -con una sola no existe y tocarlo por codigo no escribe nada-, y cuando aparece escribe fevi y el metodo', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const aReal = window.avisoProp, tReal = window.toast;
+    window.avisoProp = () => Promise.resolve(true);
+    let avisos = [];
+    window.toast = t => { avisos.push(String(t)); };
+    /* ⚠ Sin guarda por el dueño nuevo: ver la nota de TC-1261. */
+    if (typeof medFijaAbrirIdx !== 'function')
+      return { extra: [['DENOMINADOR: este arbol abre una fija desde la grilla', false, 'falta medFijaAbrirIdx']] };
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(220);
+      __t.set('peso', '72'); __t.set('talla', '172');
+      const cv = document.createElement('canvas'); cv.width = 400; cv.height = 300;
+      const c2 = cv.getContext('2d'); imgSlots.length = 0;
+      c2.fillStyle = '#123'; c2.fillRect(0, 0, 400, 300);
+      imgSlots.push({ dataURL: cv.toDataURL('image/jpeg', 0.7), calidad:'media', origen:'estudio' });
+      imgRender(); await esp(300);
+      medFijaAbrirIdx(0); await esp(1300);
+      if (!_medOn) { medToggle(); await esp(300); }
+      _medCalib = { mmPorPx: 0.5, mmPorPxY: 0.5 };
+      medHerramienta('simpson'); await esp(420);
+      const mk = r => { const p = []; for (let k = 0; k < 24; k++) {
+        const a = Math.PI * k / 23; p.push({ x: 200 + r * Math.cos(a), y: 150 + r * 1.6 * Math.sin(a) }); } return p; };
+      const e1 = _simpAceptar(mk(55)); await esp(140); medSimpsonConfirmar(); await esp(520);
+      ex.push(['(A1) DENOMINADOR: hay UNA fase confirmada y el informe esta vacio',
+        !e1 && !!_simp.pares[_simp.vista].d && !_simp.pares[_simp.vista].s &&
+        __t.val('fevi') === '' && __t.val('vsfvi') === '',
+        'd=' + !!_simp.pares[_simp.vista].d + ' s=' + !!_simp.pares[_simp.vista].s]);
+      const uni = g('cine-simp-uni');
+      ex.push(['(B1) con una sola fase, el bloque de la FEVI NO tiene circulo',
+        !uni.querySelector('[data-simp-grp="fevi"]'),
+        'hay=' + String(!!uni.querySelector('[data-simp-grp="fevi"]'))]);
+      const _fd = (k, gr) => (typeof _simpFilaDe === 'function') ? _simpFilaDe(k, gr) : 'SIN DUEÑO';
+      ex.push(['(B2) y el dueño no encuentra fila para ese dato',
+        _fd('', 'fevi') === null && _fd('a4c', 'fevi') === null,
+        'vacio=' + String(_fd('', 'fevi')) + ' a4c=' + String(_fd('a4c', 'fevi'))]);
+      /* Por codigo, que es el camino que una mutacion podria abrir: tampoco escribe nada, y lo
+         DICE -- un control que no responde se vuelve a tocar. */
+      avisos = [];
+      if (typeof medSimpCircTocar === 'function') await medSimpCircTocar('a4c', false, 'fevi');
+      await esp(360);
+      ex.push(['(B3) tocarlo por codigo no escribe la FEVI y avisa que falta una fase',
+        __t.val('fevi') === '' && avisos.join(' ').indexOf('par diástole + sístole') >= 0,
+        'fevi=' + __t.val('fevi') + ' aviso=' + avisos.join(' | ').slice(0, 110)]);
+      /* Y el del VFD, en la MISMA escena, SI existe y SI escribe: es el contraste que separa la
+         regla nueva de la vieja. */
+      const cvfd = uni.querySelector('[data-simp-grp="vfd"]');
+      if (cvfd) { cvfd.click(); await esp(520); }
+      ex.push(['(B4) CONTRASTE: en esa misma escena el del VFD SI existe y SI escribe',
+        !!cvfd && __t.val('vdfvi') !== '' && __t.val('fevi') === '',
+        'vdfvi=' + __t.val('vdfvi') + ' fevi=' + __t.val('fevi')]);
+      /* La marca que los paneles leen para decir «ya esta en el informe» NO se pone con un volumen
+         solo: un volumen no es el resultado del Simpson. */
+      ex.push(['(B5) y la marca de «integrada» NO se pone: un volumen solo no es el resultado',
+        _vTodas().every(V => !V || !V.simp || V.simp.integrada !== true),
+        'integ=' + _vTodas().map(V => String(V && V.simp ? V.simp.integrada : 'n/a')).join(',')]);
+      /* Se confirma la sistole: recien ahi aparece el circulo de la FEVI. */
+      const e2 = _simpAceptar(mk(38)); await esp(140); medSimpsonConfirmar(); await esp(560);
+      const uni2 = g('cine-simp-uni');
+      const cf = uni2.querySelector('[data-simp-grp="fevi"]');
+      const F = _simpFilasVivas().filter(f => f.mono)[0];
+      ex.push(['(C1) con las DOS fases aparece el circulo de la FEVI',
+        !e2 && !!cf, 'e=' + String(e2) + ' hay=' + String(!!cf)]);
+      if (cf) { cf.click(); await esp(560); }
+      /* ⚠ DEL BARRIDO: con un solo campo cargado, «el verde saca solo el suyo» y «el verde saca
+         los tres» dan el mismo resultado. Hace falta OTRO campo cargado para distinguirlos. */
+      ex.push(['(C1b) DENOMINADOR: el informe tiene el VFD cargado de antes',
+        __t.val('vdfvi') !== '', 'vdfvi=' + __t.val('vdfvi')]);
+      ex.push(['(C2) y escribe fevi con el metodo, sin tocar los dos volumenes por su cuenta',
+        !!F && __t.val('fevi') === F.m.fevi.toFixed(0) &&
+        __t.val('fevi_met') === 'Simpson monoplano' && __t.val('vsfvi') === '',
+        'fevi=' + __t.val('fevi') + ' met=' + __t.val('fevi_met') + ' vsfvi=' + __t.val('vsfvi') +
+        ' (esperado ' + (F ? F.m.fevi.toFixed(0) : '?') + ')']);
+      /* El VERDE del VFD saca SOLO el VFD: la FEVI que acaba de entrar se queda. */
+      const cvd2 = g('cine-simp-uni').querySelector('[data-simp-grp="vfd"]');
+      ex.push(['(C3) DENOMINADOR: el circulo del VFD esta verde y la FEVI cargada',
+        !!cvd2 && cvd2.getAttribute('aria-pressed') === 'true' && __t.val('fevi') !== '',
+        'pressed=' + (cvd2 ? cvd2.getAttribute('aria-pressed') : 'NO') + ' fevi=' + __t.val('fevi')]);
+      if (cvd2) { cvd2.click(); await esp(560); }
+      ex.push(['(C4) sacar el verde del VFD se lleva SOLO el VFD: la FEVI y el metodo quedan',
+        __t.val('vdfvi') === '' && __t.val('fevi') !== '' && __t.val('fevi_met') === 'Simpson monoplano',
+        'vdfvi=' + __t.val('vdfvi') + ' fevi=' + __t.val('fevi') + ' met=' + __t.val('fevi_met')]);
+    } catch (e) {
+      ex.push(['sin excepciones', false, String(e && e.message || e).slice(0, 160)]);
+    } finally {
+      window.avisoProp = aReal; window.toast = tReal;
+      try { cineDescartar(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1265', 'Lote 53 (punto 2): con la medicion prendida, tocar otra MINIATURA de la tira la deja prendida y sin herramienta elegida -igual que el triangulo-, y con la medicion apagada sigue abriendo en modo minimo', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const aReal = window.avisoProp;
+    window.avisoProp = () => Promise.resolve(true);
+    if (typeof medFijaAbrirIdx !== 'function' || typeof medImagenAbrir !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae las dos puertas de la grilla', false, 'faltan funciones']] };
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(220);
+      const cv = document.createElement('canvas'); cv.width = 400; cv.height = 300;
+      const c2 = cv.getContext('2d'); imgSlots.length = 0;
+      for (let i = 0; i < 3; i++) { c2.fillStyle = ['#123', '#231', '#312'][i]; c2.fillRect(0, 0, 400, 300);
+        imgSlots.push({ dataURL: cv.toDataURL('image/jpeg', 0.7), calidad:'media', origen:'estudio' }); }
+      imgRender(); await esp(360);
+      const celda = n => document.querySelector('#img-grid > div[data-idx="' + n + '"]');
+      ex.push(['(A1) DENOMINADOR: la grilla dibujo las tres miniaturas',
+        !!celda(0) && !!celda(1) && !!celda(2), 'celdas=' +
+        [0,1,2].map(n => String(!!celda(n))).join(',')]);
+      if (!celda(0) || !celda(2)) { window.avisoProp = aReal; return { extra: ex }; }
+      /* Se abre la primera por la tira y se prende la medicion con una herramienta elegida. */
+      celda(0).click(); await esp(1500);
+      ex.push(['(A2) DENOMINADOR: la primera abrio en modo minimo, que es lo de siempre',
+        !!g('cine-ov') && g('cine-ov').style.display !== 'none' && !_medOn &&
+        g('cine-ov').classList.contains('cine-min'),
+        'medOn=' + _medOn + ' min=' + (g('cine-ov') ? g('cine-ov').classList.contains('cine-min') : '?')]);
+      if (!_medOn) { medToggle(); await esp(320); }
+      medHerramienta('area'); await esp(320);
+      ex.push(['(A3) DENOMINADOR: la medicion quedo prendida con la herramienta Area',
+        !!_medOn && _medHerr === 'area', 'medOn=' + _medOn + ' herr=' + _medHerr]);
+      /* EL CASO: tocar OTRA miniatura. */
+      celda(2).click(); await esp(1600);
+      ex.push(['(B1) el nav de la miniatura viene marcado como PASO, igual que el del triangulo',
+        !!(window._cineNav && window._cineNav.i === 2 && window._cineNav.paso === true),
+        'nav=' + JSON.stringify(window._cineNav)]);
+      ex.push(['(B2) la medicion SIGUE PRENDIDA y el visor no volvio al modo minimo',
+        !!_medOn && !g('cine-ov').classList.contains('cine-min'),
+        'medOn=' + _medOn + ' min=' + g('cine-ov').classList.contains('cine-min')]);
+      ex.push(['(B3) el boton dice que se puede SALIR de medicion, no entrar',
+        (g('cine-medir').textContent || '').indexOf('Salir') > -1 &&
+        g('cine-medir').getAttribute('aria-pressed') === 'true',
+        JSON.stringify((g('cine-medir') || {}).textContent)]);
+      ex.push(['(B4) y NO queda ninguna herramienta elegida ni ningun trazado a medias',
+        _medHerr === '' && _medTrazo == null && (_medPuntos || []).length === 0,
+        'herr=' + JSON.stringify(_medHerr) + ' trazo=' + String(_medTrazo == null) +
+        ' pts=' + (_medPuntos || []).length]);
+      ex.push(['(B5) el grupo NO se vacia: los cajones de medidas siguen a la vista',
+        _medGrupo === '2d', 'grupo=' + JSON.stringify(_medGrupo)]);
+      /* La SEGUNDA puerta de la grilla -- la del slot sin original DICOM -- tambien. */
+      medHerramienta('dist'); await esp(260);
+      await medImagenAbrir(1, true); await esp(1500);
+      ex.push(['(B6) la otra puerta de la grilla hace lo mismo: paso marcado y medicion prendida',
+        !!(window._cineNav && window._cineNav.paso === true) && !!_medOn && _medHerr === '',
+        'nav=' + JSON.stringify(window._cineNav) + ' medOn=' + _medOn + ' herr=' + JSON.stringify(_medHerr)]);
+      /* ══ LA TIRA «ARCHIVOS DEL ESTUDIO» — SUS DOS PUERTAS PROPIAS ═══════════════════════
+         Se intercepta la puerta unica del visor y se miran los nav que le llegan: eso mide el
+         CABLEADO de cada llamador sin necesitar un cineloop guardado de verdad. Con la marca de paso la
+         marca tiene que viajar; sin el, el nav queda como siempre. */
+      const abrirO = window._cineAbrir, leerO = CeiboCine.leer, desdeO = window._cineDesdeRegistro;
+      const navs = [];
+      try {
+        window._cineAbrir = function (l2, p2, nv) { navs.push(nv ? JSON.stringify(nv) : 'null'); };
+        CeiboCine.leer = async () => ({ nombre: 'ficticia guardada' });
+        window._cineDesdeRegistro = () => ({ nombre: 'ficticia guardada', cuadros: 1,
+          d: { frags: [], cols: 10, filas: 10, msCuadro: 0, regiones: [] } });
+        await medFijaAbrirGuardada('l53-ficticia', true);
+        await medFijaAbrirGuardada('l53-ficticia');
+      } finally {
+        window._cineAbrir = abrirO; CeiboCine.leer = leerO; window._cineDesdeRegistro = desdeO;
+      }
+      ex.push(['(B7) la miniatura de la tira marca el paso, y sin pedirlo el nav queda como siempre',
+        navs.length === 2 && navs[0].indexOf('"paso":true') >= 0 && navs[1] === 'null',
+        'navs=' + navs.join(' / ')]);
+      /* CONTROL NEGATIVO: con la medicion APAGADA, tocar una miniatura NO la prende. */
+      const bm = g('cine-medir'); if (bm) { bm.click(); await esp(400); }
+      ex.push(['(C1) DENOMINADOR del control: la medicion quedo apagada a mano',
+        !_medOn, 'medOn=' + _medOn]);
+      celda(0).click(); await esp(1600);
+      ex.push(['(C2) CONTROL NEGATIVO: con la medicion apagada, la miniatura abre en modo minimo',
+        !_medOn && g('cine-ov').classList.contains('cine-min'),
+        'medOn=' + _medOn + ' min=' + g('cine-ov').classList.contains('cine-min')]);
+      /* Y cerrar el visor la sigue apagando, que es lo que no cambia. */
+      try { cineDescartar(); } catch (e) {}
+      await esp(360);
+      ex.push(['(C3) cerrar el visor deja la medicion apagada',
+        !_medOn, 'medOn=' + _medOn]);
+    } catch (e) {
+      ex.push(['sin excepciones', false, String(e && e.message || e).slice(0, 160)]);
+    } finally {
+      window.avisoProp = aReal;
+      try { cineDescartar(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
 
 
 

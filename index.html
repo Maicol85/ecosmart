@@ -160757,10 +160757,25 @@ window.medSimpsonSegundaVista = medSimpsonSegundaVista;
    campo del informe firmado. Devuelve true si escribió. */
 function _simpEscribirFEVI(fevi, opts) {
   const O = opts || {};
+  /* ══ LOTE 53 · PUNTO 1 — `opts.campos`: QUE CAMPOS TOCA **ESTE** GESTO ════════════════════
+     Los tres circulos nuevos escriben UNO cada uno, y siguen pasando por aca y no por un segundo
+     escritor: el comentario de arriba explica por que —dos funciones tocando el campo del informe
+     firmado terminan con guardas distintas—. Sin `campos` escribe los tres de siempre, asi que
+     los cuatro llamadores anteriores (`medSimpsonIntegrar`, `_vBiplanoIntegrar`, el circulo de
+     terna y la bateria) no cambian en una letra.
+     ⚠️ SIN `'fevi'` EN LA LISTA NO SE TOCA NI `fevi` NI `fevi_met`, y de eso depende que cargar un
+     volumen solo no nombre un metodo: el informe publica el metodo PEGADO a la FEVI —medido, con
+     los dos volumenes cargados y la FEVI vacia el informe no escribe una palabra de ellos— asi que
+     escribir `fevi_met` sin FEVI declararia como se midio algo que no esta. */
+  const _qu = Array.isArray(O.campos) ? O.campos : ['fevi', 'vfd', 'vfs'];
+  const _haceFevi = _qu.indexOf('fevi') >= 0;
   const el = document.getElementById('fevi');
-  if (!el) { toast('❌ No se encontró el campo FEVI'); return false; }
-  const nuevo = fevi.toFixed(0);
-  const previo = String(el.value || '').trim();
+  if (_haceFevi && !el) { toast('❌ No se encontró el campo FEVI'); return false; }
+  /* ⚠️ `fevi` PUEDE VENIR `null` CUANDO NO SE LA ESCRIBE —un parcial no tiene fraccion— asi que el
+     `toFixed` va detras de la compuerta y no antes: leerlo siempre tiraba sobre el circulo de un
+     volumen parcial. */
+  const nuevo = (_haceFevi && fevi != null && isFinite(fevi)) ? Number(fevi).toFixed(0) : '';
+  if (_haceFevi && nuevo === '') { toast('❌ No hay una FEVI que integrar'); return false; }
   /* ⚠️ P12 · T1.2 · LA PREGUNTA SALIÓ DE ACÁ Y VIVE EN `_simpPisarFEVIOK`, y NO es un descuido.
      Esta función tiene un contrato que alguien LEE: devuelve `true` si escribió, y de eso
      cuelgan las dos marcas `integrada` de MEDIR-4b (C2) y una condición de la batería que la
@@ -160770,16 +160785,19 @@ function _simpEscribirFEVI(fevi, opts) {
      Así que la pregunta se hizo explícita y la hacen LOS DOS llamadores, por su dueño único; acá
      queda la escritura, sincrónica y sin diálogo. Los dos únicos caminos del producto pasan por
      la pregunta, censados. */
-  el.value = nuevo;
-  el.dispatchEvent(new Event('input', { bubbles:true }));
-  el.dispatchEvent(new Event('change', { bubbles:true }));
+  if (_haceFevi) {
+    el.value = nuevo;
+    el.dispatchEvent(new Event('input', { bubbles:true }));
+    el.dispatchEvent(new Event('change', { bubbles:true }));
+  }
   /* LOTE 22 - TAREA 1: los dos volumenes, cuando el llamador los trae. Van con UN decimal, que
      es el que `_medAppEscribir` usa para todos los campos numericos del informe, y con los dos
      eventos que la FEVI ya despachaba — sin ellos los derivados (el VSFVI automatico, el volumen
      latido, los indexados) no se enteran. */
   if (O.vfd != null || O.vfs != null) {
-    [['vdfvi', O.vfd], ['vsfvi', O.vfs]].forEach(par => {
+    [['vdfvi', O.vfd, 'vfd'], ['vsfvi', O.vfs, 'vfs']].forEach(par => {
       if (par[1] == null || !isFinite(par[1])) return;
+      if (_qu.indexOf(par[2]) < 0) return;
       const e2 = document.getElementById(par[0]);
       if (!e2) return;
       e2.value = Number(par[1]).toFixed(1);
@@ -160788,9 +160806,11 @@ function _simpEscribirFEVI(fevi, opts) {
     });
   }
   const _met = O.met || 'Simpson biplano';
-  const met = document.getElementById('fevi_met');
-  if (met) { met.value = _met; met.dispatchEvent(new Event('change', { bubbles:true })); }
-  if (!O.silencioso) toast('✅ FEVI ' + nuevo + ' % integrada al informe (' + _met + ')');
+  if (_haceFevi) {
+    const met = document.getElementById('fevi_met');
+    if (met) { met.value = _met; met.dispatchEvent(new Event('change', { bubbles:true })); }
+  }
+  if (!O.silencioso && _haceFevi) toast('✅ FEVI ' + nuevo + ' % integrada al informe (' + _met + ')');
   return true;
 }
 
@@ -160852,6 +160872,33 @@ const _SIMP_CIRC_CAMPOS = [
 ];
 window._SIMP_CIRC_CAMPOS = _SIMP_CIRC_CAMPOS;
 
+/* ══ LOTE 53 · PUNTO 1 — LOS TRES BLOQUES DE LA TABLA ══════════════════════════════════════
+   Orden del medico (2026-12-26): la tabla de Simpson se parte en tres —diastolico, sistolico y
+   FEVI—, cada uno con DOS columnas de numeros y SU circulo, porque las nueve columnas de la
+   version anterior no entraban en el panel. Medido antes de tocar nada, con la superficie
+   corporal cargada y una ventana medida: la tabla ocupaba **397 px** dentro de un panel de
+   **378**, con el borde derecho del circulo 23 px FUERA del panel y las nueve cabeceras
+   envueltas en dos renglones.
+   ⚠️ `k` ES LA MISMA CLAVE QUE `_SIMP_CIRC_CAMPOS`, a proposito: el bloque y el campo del
+   informe que su circulo escribe se nombran igual, asi que no hay una segunda tabla de
+   correspondencias que pueda quedar vieja.
+   ⚠️ Y LA SEGUNDA COLUMNA DEL BLOQUE DE LA FEVI NO ES UN INDEXADO: es la fraccion en por ciento,
+   que es lo que la orden pide («volumen de eyeccion (mL) y FEVI (%)»). Por eso cada bloque
+   declara SUS dos rotulos en vez de derivarlos de una regla comun.
+   ⚠️ EL VOLUMEN DE EYECCION INDEXADO SALE DE LA TABLA, y queda declarado en L53-a: la orden fija
+   dos columnas para ese bloque y la segunda es el por ciento. Ningun campo de la aplicacion lo
+   consumia —`vol_lat` no tiene indexado en ninguna superficie— asi que no se pierde un dato que
+   alguna salida publique; se pierde una celda de pantalla. Lo decide el medico.
+   ⚠️ Y LA COLUMNA 2 DE LOS DOS BLOQUES DE VOLUMEN SE **APAGA** SIN SUPERFICIE CORPORAL en vez de
+   mostrar un guion: con el rotulo puesto y la celda vacia, la tabla prometeria un indexado que no
+   existe. La linea del pie que explica por que ya estaba escrita. */
+const _SIMP_BLOQUES = [
+  { k:'vfd',  tit:'Diástole',  c1:'VFD mL',   c2:'VFD mL/m²' },
+  { k:'vfs',  tit:'Sístole',   c1:'VFS mL',   c2:'VFS mL/m²' },
+  { k:'fevi', tit:'FEVI',      c1:'VEyec mL', c2:'FEVI %'    }
+];
+window._SIMP_BLOQUES = _SIMP_BLOQUES;
+
 /* El estado de la terna. Las mismas cuatro respuestas que `_medCircEstado` da para una fila
    sola, para que el circulo signifique lo mismo en las dos clases de tabla:
      · `igual`     los tres campos tienen estos tres valores  -> VERDE
@@ -160860,13 +160907,27 @@ window._SIMP_CIRC_CAMPOS = _SIMP_CIRC_CAMPOS;
      · `vacio`     la fila no tiene terna que ofrecer         -> ROJO, tocar no escribe nada
    /!\ «IGUAL» EXIGE LOS TRES, no la mayoria: con dos de tres coincidiendo el informe NO tiene
    esta fila, tiene una mezcla, y pintarlo verde seria decirle al medico que ya esta cargada. */
-function _simpCircEstado(m) {
+/* ══ LOTE 53 · PUNTO 1 — EL MISMO ESTADO, ACOTADO A **UN** DATO ════════════════════════════
+   Orden del medico (2026-12-26): «cada circulo funciona POR SEPARADO. Rojo = el dato no va al
+   informe; verde = va al informe». `grupo` es `'vfd'`, `'vfs'` o `'fevi'`; SIN grupo mira los tres
+   —la conducta del lote 22—, que es la que conservan los llamadores programaticos y tres casos de
+   la bateria que llaman a esta funcion directo.
+   ⚠️ ES UN PARAMETRO Y NO UNA SEGUNDA FUNCION, y de eso depende que los cuatro casos
+   —`igual`, `cargar`, `difiere`, `vacio`— signifiquen lo mismo en los tres circulos: con un
+   evaluador por dato, el dia que uno gane una guarda los otros dos quedarian sin ella. Con la
+   lista de UN elemento, el conteo de abajo da exactamente las cuatro respuestas que
+   `_medCircEstado` da para una fila sola.
+   ⚠️ Y EL REDONDEO SIGUE SALIENDO DE `_SIMP_CIRC_CAMPOS`: la FEVI se compara con CERO decimales
+   porque es con los que se escribe, y los volumenes con uno. Filtrar la lista no toca eso. */
+function _simpCircEstado(m, grupo) {
   if (!m) return null;
   const r = (x, d) => (x == null || !isFinite(x)) ? null : Number(Number(x).toFixed(d));
   let vacios = 0, iguales = 0, hay = 0;
   const difieren = [];
-  for (let i = 0; i < _SIMP_CIRC_CAMPOS.length; i++) {
-    const c = _SIMP_CIRC_CAMPOS[i];
+  const _CS = grupo ? _SIMP_CIRC_CAMPOS.filter(c => c.k === grupo) : _SIMP_CIRC_CAMPOS;
+  if (!_CS.length) return null;
+  for (let i = 0; i < _CS.length; i++) {
+    const c = _CS[i];
     const vis = r(m[c.k], c.dec);
     /* ══ LOTE 52 · TAREA 3 — SIN TERNA COMPLETA EL CIRCULO EXISTE Y ESTA **ROJO** ═════════════
        ⚠️ ESTA LINEA DEVOLVIA `null` —«esta fila no lleva circulo»— Y ESO ERA LO QUE DEJABA A LA
@@ -160880,7 +160941,7 @@ function _simpCircEstado(m) {
        ⚠️ Y LA COMPUERTA NO SE MUEVE: `vacio` es `ok:false` y `medSimpCircTocar` no tiene camino de
        escritura para el —«solo se puede pasar a verde con el par diastole + sistole completo», que
        es la regla vigente—. */
-    if (vis == null) return { ok:false, caso:'vacio', difieren:[] };
+    if (vis == null) return { ok:false, caso:'vacio', difieren:[], grupo: grupo || '' };
     hay++;
     const el = document.getElementById(c.id);
     const app = el ? r(parseFloat(String(el.value == null ? '' : el.value).replace(',', '.')), c.dec) : null;
@@ -160888,40 +160949,66 @@ function _simpCircEstado(m) {
     if (app === vis) iguales++; else difieren.push(c.rot + ' ' + app.toFixed(c.dec));
   }
   if (!hay) return null;
-  if (iguales === hay) return { ok:true,  caso:'igual',   difieren:[] };
-  if (vacios === hay)  return { ok:false, caso:'cargar',  difieren:[] };
-  return { ok:false, caso:'difiere', difieren:difieren };
+  if (iguales === hay) return { ok:true,  caso:'igual',   difieren:[],       grupo: grupo || '' };
+  if (vacios === hay)  return { ok:false, caso:'cargar',  difieren:[],       grupo: grupo || '' };
+  return { ok:false, caso:'difiere', difieren:difieren, grupo: grupo || '' };
 }
 window._simpCircEstado = _simpCircEstado;
 
 /* El boton. MISMA pinta y MISMA area tactil que el circulo de una fila sola —`med-fbot`, 14 px
    visibles y 44 de toque— para que el medico no tenga que aprender dos cosas. Lo que cambia es la
    marca (`data-simp-circ`) y que el estado habla de los tres campos. */
-function _simpCircHTML(clave, m, bi) {
-  const e = _simpCircEstado(m);
+/* ══ LOTE 53 · PUNTO 1 — UN CIRCULO POR DATO, CON SU PROPIO GLOBO ══════════════════════════
+   `grupo` viaja al estado y al rotulo. SIN grupo queda la conducta del lote 22 —los tres campos
+   de un gesto— para los llamadores programaticos.
+   ⚠️ EL GLOBO NOMBRA EL DATO Y LA VENTANA, no «la fila»: con tres circulos en tres bloques, un
+   texto que dijera «esta fila» no distingue cual de los tres se esta tocando. */
+function _simpCircHTML(clave, m, bi, grupo) {
+  const e = _simpCircEstado(m, grupo);
   if (!e) return '';
   const rot = (bi ? 'Biplano' : String(clave).toUpperCase());
+  const _CG = grupo ? _SIMP_CIRC_CAMPOS.filter(c => c.k === grupo) : [];
+  const _dato = _CG.length ? _CG[0].rot : '';
+  /* El nombre con el que se le habla al medico de ESTE circulo. */
+  const _nom = _dato ? (_dato + ' de ' + rot) : rot;
   /* LOTE 41 · PUNTO 2 — el mismo apagado que el círculo de una fila sola, por el mismo dueño.
      ⚠️ LLEVA `data-med-circ` Y NO `data-simp-circ`, que es lo que lo deja inerte para el oyente
      del Simpson: la refusa la da `medCircTocar`, que es a donde ese atributo lleva, y así no hay
      que repetir la guarda en el segundo oyente. `medSimpCircTocar` la tiene igual, porque esta
      marca no es la única puerta a esa función. */
-  if (typeof _medAjeno === 'function' && _medAjeno()) return _medCircAjenoHTML('simpson', rot);
+  if (typeof _medAjeno === 'function' && _medAjeno()) return _medCircAjenoHTML('simpson', _nom || rot);
+  /* ══ LOTE 53 — QUE FALTA, DICHO POR DATO ════════════════════════════════════════════════
+     El `vacio` del VFD pide la DIASTOLE, el del VFS la SISTOLE y el de la FEVI las DOS, que es
+     exactamente la regla de habilitacion que el medico fijo. Con un solo texto para los tres, el
+     globo del VFD pediria la sistole que ese dato no necesita. */
+  const _falta = grupo === 'vfd'
+      ? 'Todavía no hay diástole confirmada en esta ventana. Trazá la diástole y confirmá con «Listo».'
+      : grupo === 'vfs'
+        ? 'Todavía no hay sístole confirmada en esta ventana. Trazá la sístole y confirmá con «Listo».'
+        : 'Todavía no hay un par diástole + sístole completo. Trazá las dos fases y confirmá cada ' +
+          'una con «Listo»; después tocá acá para cargarlo al informe.';
+  const _ponFevi = (!grupo || grupo === 'fevi');
   const tip = e.ok
-    ? ('En el informe: los dos volúmenes, la FEVI y el método. Tocá para SACARLOS (los números quedan acá).')
-    /* LOTE 52 · TAREA 3: la fila todavia no tiene nada que ofrecer, y el globo lo dice. */
+    ? (_dato
+        ? ('En el informe: el ' + _dato + ' de ' + rot + (grupo === 'fevi' ? ' y el método' : '') +
+           '. Tocá para SACARLO (el número queda acá).')
+        : 'En el informe: los dos volúmenes, la FEVI y el método. Tocá para SACARLOS (los números quedan acá).')
     : (e.caso === 'vacio'
-      ? ('Todavía no hay un par diástole + sístole completo. Trazá las dos fases y confirmá cada ' +
-         'una con «Listo»; después tocá acá para cargarlo al informe.')
+      ? _falta
       : e.caso === 'cargar'
-        ? ('Tocá para cargar al informe el VFD, el VFS y la FEVI de ' + rot + '.')
-        : ('El informe tiene ' + e.difieren.join(' · ') + '. Tocá para sustituirlo por ' + rot + '.'));
+        ? ('Tocá para cargar al informe el ' + (_dato || 'VFD, el VFS y la FEVI') + ' de ' + rot +
+           (_ponFevi ? ', con el método.' : '.'))
+        : ('El informe tiene ' + e.difieren.join(' · ') + '. Tocá para sustituirlo por el de ' + rot + '.'));
   const col = e.ok ? 'var(--green)' : 'var(--red)';
   return '<button type="button" class="btn btn-ghost med-fbot" ' +
     'style="padding:0 2px;background:none;border:none;" ' +
     'data-simp-circ="' + escHtml(clave) + '" ' +
+    /* LOTE 53: QUE dato carga este circulo. El oyente delegado lo lee de aca y no de la posicion
+       de la fila: con tres bloques, deducirlo del orden del DOM volveria a atar el gesto a la
+       maqueta — que es el defecto del `data-strip-i` que este archivo ya pago. */
+    'data-simp-grp="' + escHtml(grupo || '') + '" ' +
     'aria-pressed="' + (e.ok ? 'true' : 'false') + '" ' +
-    'title="' + escHtml(tip) + '" aria-label="' + escHtml(rot + ' — ' + tip) + '">' +
+    'title="' + escHtml(tip) + '" aria-label="' + escHtml((_nom || rot) + ' — ' + tip) + '">' +
     '<span style="display:block;width:14px;height:14px;border-radius:50%;background:' + col + ';' +
     'border:1px solid var(--border);"></span></button>';
 }
@@ -160936,9 +161023,9 @@ window._simpCircHTML = _simpCircHTML;
    informe y nada mas. No se recalcula nada.
    /!\ Y EL FORMATO SALE DE `_medCircNotaHTML`, el mismo que usan las otras cuatro familias: con
    el texto copiado acá, el dia que esa linea cambie de estilo o de palabras quedarian dos. */
-function _simpCircNota(m) {
+function _simpCircNota(m, grupo) {
   try {
-    const e = _simpCircEstado(m);
+    const e = _simpCircEstado(m, grupo);
     if (!e || e.ok || !e.difieren || !e.difieren.length) return '';
     return (typeof _medCircNotaHTML === 'function') ? _medCircNotaHTML(e.difieren.join(' · ')) : '';
   } catch (e) { return ''; }
@@ -160975,19 +161062,49 @@ function _simpCircFila(clave) {
    Con la lista vacia NO pregunta: ahi no hay ningun valor que reemplazar -los campos estan vacios-
    y preguntar por nada es el cuadro que se aprende a cerrar sin leer.
    `_simpPisarFEVIOK` NO se toca: sus dos llamadores de tandas anteriores siguen con su conducta. */
-function _simpPisarTernaOK(e, m, met) {
+/* LOTE 53: con un `grupo`, la pregunta nombra SOLO el dato que se esta por pisar. Nombrar los
+   tres sobre un gesto que escribe uno es pedirle al medico que acepte mas de lo que va a pasar. */
+function _simpPisarTernaOK(e, m, met, grupo) {
   if (!e || !e.difieren || !e.difieren.length) return true;
   const _m = met || 'Simpson biplano';
-  const nue = 'VFD ' + m.vfd.toFixed(1) + ' mL · VFS ' + m.vfs.toFixed(1) +
+  const nue = grupo === 'vfd'  ? ('VFD '  + m.vfd.toFixed(1) + ' mL')
+            : grupo === 'vfs'  ? ('VFS '  + m.vfs.toFixed(1) + ' mL')
+            : grupo === 'fevi' ? ('FEVI ' + m.fevi.toFixed(0) + ' %')
+            : 'VFD ' + m.vfd.toFixed(1) + ' mL · VFS ' + m.vfs.toFixed(1) +
               ' mL · FEVI ' + m.fevi.toFixed(0) + ' %';
+  const _conMet = (!grupo || grupo === 'fevi');
   return preguntaProp('El informe ya tiene valores cargados',
     ['El informe tiene ' + e.difieren.join(' · ') + '.',
-     'Reemplazarlos por ' + nue + ' (' + _m + ')?'],
+     'Reemplazar' + (grupo ? 'lo' : 'los') + ' por ' + nue + (_conMet ? (' (' + _m + ')') : '') + '?'],
     'Reemplazar', 'btn-primary');
 }
 window._simpPisarTernaOK = _simpPisarTernaOK;
 
-async function medSimpCircTocar(clave, pintado) {
+/* ══ LOTE 53 · PUNTO 1 — LA FILA DE **ESTE** DATO, PEDIDA AL MISMO ARMADOR QUE LA DIBUJA ═══
+   Con `grupo` sale de `_simpBloquesFilas`, que es el unico que arma los tres bloques; sin el,
+   de `_simpCircFila`, que es el camino del lote 22. Las dos leen los MISMOS tres dueños
+   (`_simpFilasVivas`, `_simpFilasParciales`, `_simpFilasParcSis`), que es lo que impide que el
+   circulo cargue un numero distinto del que la fila de al lado muestra. */
+function _simpFilaDe(clave, grupo) {
+  if (!grupo) return _simpCircFila(clave);
+  try {
+    const B = _simpBloquesFilas(null).filter(x => x.b.k === grupo)[0];
+    if (!B) return null;
+    for (let i = 0; i < B.filas.length; i++) {
+      const f = B.filas[i];
+      if (f.guardada) continue;
+      if (clave === 'bi') { if (!f.mono) return f; continue; }
+      /* ⚠️ SE COMPARA COMO CADENA: una ventana sin declarar tiene `k` en `null` y el atributo del
+         boton la escribe como cadena VACIA, asi que `f.k === clave` daria falso sobre su propia
+         fila. Es el mismo borde que el rotulo «Vista A» cubre del otro lado. */
+      if (f.mono && String(f.k == null ? '' : f.k) === String(clave == null ? '' : clave)) return f;
+    }
+  } catch (e) {}
+  return null;
+}
+window._simpFilaDe = _simpFilaDe;
+
+async function medSimpCircTocar(clave, pintado, grupo) {
   /* LOTE 41 · PUNTO 2 — la misma guarda dura que `medCircTocar`, por el mismo motivo: son dos
      escritores distintos del mismo informe y la refusa tiene que estar en los dos. */
   if (typeof _medAjeno === 'function' && _medAjeno()) {
@@ -160996,7 +161113,7 @@ async function medSimpCircTocar(clave, pintado) {
     else if (typeof toast === 'function') toast('ℹ ' + _m2);
     return;
   }
-  const f = _simpCircFila(clave);
+  const f = _simpFilaDe(clave, grupo);
   /* ══ LOTE 52 · TAREA 3 — EL CIRCULO DE LA TABLA VACIA SE TOCA Y CONTESTA ══════════════════
      Hasta esta tanda este `return` era inalcanzable desde la pantalla: el circulo solo se dibujaba
      sobre una fila completa. Con la tabla vacia el control existe desde el primer toque a
@@ -161005,20 +161122,31 @@ async function medSimpCircTocar(clave, pintado) {
      vuelve a tocar.
      ⚠️ NO ESCRIBE NADA, que es la regla vigente: un parcial no se integra al informe. */
   if (!f) {
+    /* LOTE 53: cada dato dice QUE le falta. El VFD pide la diastole, el VFS la sistole y la FEVI
+       las dos, que es la regla de habilitacion que el medico fijo. */
     if (typeof toast === 'function')
-      toast('Todavía no hay un par diástole + sístole completo: trazá las dos fases y confirmá cada una con «Listo».');
+      toast(grupo === 'vfd'
+        ? 'Todavía no hay diástole confirmada: trazá la diástole y confirmá con «Listo».'
+        : grupo === 'vfs'
+          ? 'Todavía no hay sístole confirmada: trazá la sístole y confirmá con «Listo».'
+          : 'Todavía no hay un par diástole + sístole completo: trazá las dos fases y confirmá cada una con «Listo».');
     return;
   }
   const m = f.m, bi = !f.mono;
-  const e = _simpCircEstado(m);
+  const e = _simpCircEstado(m, grupo);
   if (!e) return;
   const rot = bi ? 'Biplano' : String(clave).toUpperCase();
   const met = bi ? 'Simpson biplano' : 'Simpson monoplano';
+  /* LOTE 53: los campos del informe que este circulo gobierna. UNO por grupo; sin grupo, los
+     tres del lote 22. Sale de `_SIMP_CIRC_CAMPOS`, que es el dueño de la correspondencia. */
+  const _CS = grupo ? _SIMP_CIRC_CAMPOS.filter(c => c.k === grupo) : _SIMP_CIRC_CAMPOS;
+  const _dato = (grupo && _CS.length) ? _CS[0].rot : '';
+  const _nom = _dato ? (_dato + ' de ' + rot) : rot;
   /* LOTE 19 - TAREA 3, misma guarda: un circulo que se VE rojo no puede borrar nada. `pintado`
      es el estado con el que el boton se dibujo; ante un desacuerdo se le cree al medico. */
   if (e.ok && pintado === false) {
     _medCircRefrescar();
-    if (typeof toast === 'function') toast('🟢 ' + rot + ' ya está en el informe.');
+    if (typeof toast === 'function') toast('🟢 ' + _nom + ' ya está en el informe.');
     return;
   }
   if (e.ok) {
@@ -161028,7 +161156,7 @@ async function medSimpCircTocar(clave, pintado) {
        decidir a cual de las tres opciones volver, y ninguna es neutral: «Simpson biplano» es el
        valor de fabrica pero afirma un metodo que ya no tiene numero detras. Queda declarado. */
     let n = 0;
-    _SIMP_CIRC_CAMPOS.forEach(c => {
+    _CS.forEach(c => {
       const el = document.getElementById(c.id);
       if (!el) return;
       el.value = '';
@@ -161037,22 +161165,47 @@ async function medSimpCircTocar(clave, pintado) {
       n++;
     });
     if (typeof toast === 'function')
-      toast('🔴 ' + rot + ': los ' + n + ' valores se borraron del informe. Quedan acá, en la tabla del visor.');
+      toast(grupo
+        ? ('🔴 ' + _nom + ': se borró del informe. Queda acá, en la tabla del visor.')
+        : ('🔴 ' + rot + ': los ' + n + ' valores se borraron del informe. Quedan acá, en la tabla del visor.'));
     _medCircRefrescar();
     return;
   }
   const esc = () => {
-    const ok = _simpEscribirFEVI(m.fevi, { met:met, vfd:m.vfd, vfs:m.vfs, silencioso:true });
+    /* LOTE 53: un gesto, UN campo. El escritor es el mismo; lo que cambia es `campos`. */
+    /* ⚠️ LOS TRES PASAN LA TERNA ENTERA Y ES `campos` EL QUE DECIDE, a proposito: con cada rama
+       pasando solo lo suyo, la guarda de `campos` dentro del escritor no tendria ningun camino que
+       la ejerciera —queda como codigo defensivo que nadie prueba, y una mutacion que la saca
+       sobrevive entera (medido en el barrido de este lote)—. Asi hay UNA sola regla de que se
+       escribe, escrita en un solo lugar, y los tres gestos la atraviesan. */
+    const ok = grupo === 'vfd'
+      ? _simpEscribirFEVI(m.fevi, { campos:['vfd'], met:met, vfd:m.vfd, vfs:m.vfs, silencioso:true })
+      : grupo === 'vfs'
+        ? _simpEscribirFEVI(m.fevi, { campos:['vfs'], met:met, vfd:m.vfd, vfs:m.vfs, silencioso:true })
+        : grupo === 'fevi'
+          ? _simpEscribirFEVI(m.fevi, { campos:['fevi'], met:met, vfd:m.vfd, vfs:m.vfs, silencioso:true })
+          : _simpEscribirFEVI(m.fevi, { met:met, vfd:m.vfd, vfs:m.vfs, silencioso:true });
     if (ok && typeof toast === 'function')
-      toast('🟢 ' + rot + ' → informe: VFD ' + m.vfd.toFixed(1) + ' mL · VFS ' + m.vfs.toFixed(1) +
-            ' mL · FEVI ' + m.fevi.toFixed(0) + ' % (' + met + ')');
+      toast(grupo === 'vfd'
+        ? ('🟢 ' + rot + ' → informe: VFD ' + m.vfd.toFixed(1) + ' mL')
+        : grupo === 'vfs'
+          ? ('🟢 ' + rot + ' → informe: VFS ' + m.vfs.toFixed(1) + ' mL')
+          : grupo === 'fevi'
+            ? ('🟢 ' + rot + ' → informe: FEVI ' + m.fevi.toFixed(0) + ' % (' + met + ')')
+            : ('🟢 ' + rot + ' → informe: VFD ' + m.vfd.toFixed(1) + ' mL · VFS ' + m.vfs.toFixed(1) +
+               ' mL · FEVI ' + m.fevi.toFixed(0) + ' % (' + met + ')'));
     /* La marca de «integrada» de las dos vistas, que es lo que los paneles leen. Se pone solo si
-       se escribio, igual que en MEDIR-4b (C2). */
-    if (ok) { try { _vTodas().forEach(V => { if (V && V.simp) V.simp.integrada = true; }); } catch (x) {} }
+       se escribio, igual que en MEDIR-4b (C2).
+       ⚠️ LOTE 53 — SOLO CUANDO LA **FEVI** ENTRO: «integrada» significa que el resultado de este
+       Simpson esta en el informe, y un volumen solo no es el resultado. Ponerla al cargar el VFD
+       dejaria a los paneles afirmando que la FEVI ya esta cuando el campo sigue vacio. */
+    if (ok && (!grupo || grupo === 'fevi')) {
+      try { _vTodas().forEach(V => { if (V && V.simp) V.simp.integrada = true; }); } catch (x) {}
+    }
     _medCircRefrescar();
   };
   if (e.caso === 'cargar') { esc(); return; }
-  const g = _simpPisarTernaOK(e, m, met);
+  const g = _simpPisarTernaOK(e, m, met, grupo);
   if (g === true) { esc(); return; }
   g.then(si => { if (si) esc(); else _medCircRefrescar(); });
 }
@@ -161069,7 +161222,9 @@ try {
     ev.preventDefault(); ev.stopPropagation();
     const ap = b.getAttribute('aria-pressed');
     medSimpCircTocar(b.getAttribute('data-simp-circ'),
-      ap === 'true' ? true : (ap === 'false' ? false : null));
+      ap === 'true' ? true : (ap === 'false' ? false : null),
+      /* LOTE 53: el dato sale del propio boton. Vacio = el circulo de terna del lote 22. */
+      b.getAttribute('data-simp-grp') || '');
   }, true);
 } catch (e) {}
 
@@ -165524,12 +165679,37 @@ function _simpEnDestino(fn) {
    VEyec = VFD − VFS, que es el volumen sistólico. */
 /* La tabla a CANVAS, para las dos salidas. `fillText` no envuelve ni avisa, así que las
    columnas se posicionan a mano y el titulo lleva el mismo descargo que el resto del visor. */
+/* ══ LOTE 53 · PUNTO 1 — LA IMAGEN TAMBIEN EN TRES BLOQUES, Y AHORA COMPLETA ═══════════════
+   La orden pide revisar «como queda la imagen con el nuevo diseño en tres filas; que sea legible,
+   completa y SIN los circulos».
+   ⚠️ LOS CIRCULOS NUNCA ESTUVIERON ACA y siguen sin estar: este dibujo es otro renderizador
+   —`fillText` sobre un canvas— y el circulo es un `<button>` de la pantalla. Es correcto que no
+   entre: un circulo es el estado de la pantalla frente al informe, no un dato del paciente.
+   ⚠️ LO QUE SI FALTABA ERA LA MITAD INDEXADA. Medido antes de tocar: la imagen tenia CINCO
+   columnas —Ventana, VFD mL, VFS mL, VEyec mL, FEVI %— y ninguna en mL/m², mientras la pantalla
+   publicaba las tres indexadas. O sea que la tabla guardada en la biblioteca decia MENOS que la
+   que el medico acababa de mirar, y eso no estaba declarado en ninguna parte. Con los bloques
+   entran las dos columnas de cada uno y la imagen dice lo mismo que la pantalla.
+   ⚠️ Y SIGUE SIN PARCIALES, que es lo que la decision M5-a fija y lo que este lote NO toca: las
+   filas salen de `_simpBloquesFilas`, de donde se descartan las marcadas `parcial`. */
 function _simpTablaCanvas() {
   const D = _simpFilasTabla();
   if (!D.length) return null;
-  const W = 640, filaH = 30, top = 92;
+  let _bsa = null;
+  try { _bsa = (typeof getBSA === 'function') ? getBSA() : null; } catch (e) { _bsa = null; }
+  const _hayB = (_bsa != null && isFinite(_bsa) && _bsa > 0);
+  let BQ = [];
+  try { BQ = _simpBloquesFilas(null); } catch (e) { BQ = []; }
+  BQ = BQ.map(gr => ({ b: gr.b, filas: gr.filas.filter(f => !f.parcial) }))
+         .filter(gr => gr.filas.length);
+  if (!BQ.length) return null;
+  const _n1 = (k, m) => k === 'vfd' ? m.vfd : k === 'vfs' ? m.vfs : m.vey;
+  const _n2 = (k, m) => k === 'fevi' ? m.fevi
+                      : (_hayB ? ((k === 'vfd' ? m.vfd : m.vfs) / _bsa) : null);
+  const W = 640, filaH = 26, top = 92;
+  const _lineas = BQ.reduce((t, gr) => t + 1 + gr.filas.length, 0);
   const cv = document.createElement('canvas');
-  cv.width = W; cv.height = top + filaH * (D.length + 1) + 56;
+  cv.width = W; cv.height = top + 8 + filaH * _lineas + 62;
   const g = cv.getContext('2d');
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, cv.width, cv.height);
   g.fillStyle = '#111827'; g.textAlign = 'left';
@@ -165537,20 +165717,30 @@ function _simpTablaCanvas() {
   g.fillText('Simpson — volúmenes y fracción de eyección', 24, 38);
   g.fillStyle = '#4b5563'; g.font = '12px system-ui, sans-serif';
   g.fillText('Método de discos sobre contornos manuales en el visor.', 24, 60);
-  const col = [24, 250, 350, 452, 566];
-  const cab = ['Ventana', 'VFD mL', 'VFS mL', 'VEyec mL', 'FEVI %'];
-  g.fillStyle = '#6b7280'; g.font = 'bold 13px system-ui, sans-serif';
-  cab.forEach((t, i) => { g.textAlign = i ? 'right' : 'left'; g.fillText(t, col[i], top); });
-  g.strokeStyle = '#d1d5db'; g.lineWidth = 1;
-  g.beginPath(); g.moveTo(24, top + 8); g.lineTo(W - 24, top + 8); g.stroke();
-  D.forEach((f, k) => {
-    const y = top + 8 + filaH * (k + 1);
-    if (!f.mono) { g.beginPath(); g.moveTo(24, y - filaH + 10); g.lineTo(W - 24, y - filaH + 10); g.stroke(); }
-    g.fillStyle = '#111827';
-    g.font = (f.mono ? '' : 'bold ') + '14px system-ui, sans-serif';
-    g.textAlign = 'left'; g.fillText(f.rot, col[0], y);
-    g.textAlign = 'right';
-    [f.m.vfd, f.m.vfs, f.m.vey, f.m.fevi].forEach((v, i) => g.fillText(v.toFixed(1), col[i + 1], y));
+  if (_hayB) g.fillText('Indexado por la superficie corporal del estudio: ' + _bsa.toFixed(2) + ' m².', 24, 78);
+  const col = [24, 400, 560];
+  let y = top + 8;
+  BQ.forEach(gr => {
+    /* El sub-encabezado del bloque: su nombre a la izquierda y los dos rotulos de columna a la
+       derecha, que es la misma reparticion que la tabla de pantalla. */
+    g.strokeStyle = '#d1d5db'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(24, y - 16); g.lineTo(W - 24, y - 16); g.stroke();
+    g.fillStyle = '#111827'; g.font = 'bold 14px system-ui, sans-serif';
+    g.textAlign = 'left'; g.fillText(gr.b.tit, col[0], y);
+    g.fillStyle = '#6b7280'; g.font = 'bold 12px system-ui, sans-serif';
+    g.textAlign = 'right'; g.fillText(gr.b.c1, col[1], y);
+    if (gr.b.k === 'fevi' || _hayB) g.fillText(gr.b.c2, col[2], y);
+    y += filaH;
+    gr.filas.forEach(f => {
+      g.fillStyle = '#111827';
+      g.font = (f.mono ? '' : 'bold ') + '14px system-ui, sans-serif';
+      g.textAlign = 'left'; g.fillText(f.rot, col[0] + 14, y);
+      g.textAlign = 'right';
+      const n1 = _n1(gr.b.k, f.m), n2 = _n2(gr.b.k, f.m);
+      if (n1 != null && isFinite(n1)) g.fillText(Number(n1).toFixed(1), col[1], y);
+      if (n2 != null && isFinite(n2)) g.fillText(Number(n2).toFixed(1), col[2], y);
+      y += filaH;
+    });
   });
   g.fillStyle = '#92400e'; g.textAlign = 'center';
   g.font = 'bold 11px system-ui, sans-serif';
@@ -165708,7 +165898,13 @@ function _simpFilasParciales() {
       const W = nk ? _SIMP_VISTAS.filter(x => x.k === nk)[0] : null;
       /* LOTE 22 - TAREA 1: el parcial publica tambien el prefijo de su vista, por lo mismo que
          la fila definitiva — el panel de cada vista se queda con el suyo. */
-      out.push({ rot: W ? W.rot : (rotVista + (i ? ' · 2' : '')), m: m,
+      /* ⚠️ LOTE 53 — `k` ES NUEVO ACA Y HACE FALTA: es la CLAVE de la ventana, que es con lo que
+         el circulo vuelve a encontrar su fila (`_simpFilaDe`). Sin ella el boton del parcial salia
+         con `data-simp-circ=""`, el dueño no emparejaba y tocarlo contestaba «todavia no hay
+         diastole confirmada» sobre una diastole ya confirmada — medido antes de arreglarlo.
+         La fila definitiva ya la publicaba desde el lote 22; el parcial no, porque hasta hoy no
+         tenia circulo. Es aditivo: ningun lector anterior la mira. */
+      out.push({ rot: W ? W.rot : (rotVista + (i ? ' · 2' : '')), m: m, k: nk || null,
                  pfx: (V && V.pfx != null) ? V.pfx : null });
     });
   };
@@ -165716,6 +165912,82 @@ function _simpFilasParciales() {
   return out;
 }
 window._simpFilasParciales = _simpFilasParciales;
+
+/* ══ LOTE 53 · PUNTO 1 — EL PARCIAL DE LA **SISTOLE** ══════════════════════════════════════
+   Hermano exacto de `_simpVfdParcial`, y hace falta porque el estado «sistole confirmada sin
+   diastole» ES ALCANZABLE y hasta hoy no producia NADA: medido antes de tocar, tocando el paso
+   «2 Sistole» y confirmando, el par queda en `d=false s=true`, `_simpMonoDeS` devuelve null
+   —exige las dos— y `_simpVfdParcial` tambien —exige `P.d && !P.s`—, asi que la tabla seguia
+   mostrando su fila de guiones sobre una sistole ya medida.
+   La orden del medico pide que el circulo del VFS se pueda poner en verde «apenas confirmada la
+   sistole», asi que ese volumen tiene que existir en alguna parte.
+   ⚠️ TAMPOCO ENTRA EN `_simpFilasVivas`, por la misma razon que el de la diastole: esa funcion es
+   la que consume `_simpResumen` —o sea lo que se PERSISTE—, `_simpFilasTabla` y
+   `_simpTablaCanvas`. Metido ahi, un parcial se guardaria y saldria en la imagen. Lo que cambia
+   en este lote es que el parcial SI puede llegar al informe por su circulo; lo que NO cambia es
+   que no se guarda con el estudio ni va al PDF, que es el formato que la orden prohibe tocar.
+   El volumen sale de `_simpVolumenML` con el MISMO diametro en los dos ejes, igual que el de la
+   diastole: ninguna formula nueva. */
+function _simpVfsParcial(S, i) {
+  const P = S && S.pares && S.pares[i];
+  if (!P || !P.s || P.d) return null;
+  const vfs = _simpVolumenML(P.s.diamCm, P.s.diamCm, P.s.Lcm);
+  return (isFinite(vfs) && vfs > 0) ? { vfs: vfs } : null;
+}
+window._simpVfsParcial = _simpVfsParcial;
+
+/* El mismo recorrido y el mismo criterio de epoca que `_simpFilasParciales`, para la sistole. */
+function _simpFilasParcSis() {
+  const out = [];
+  const _ag = (V, rotVista) => {
+    const S = V && V.simp;
+    if (!S || !_vEpocaVigente(V)) return;
+    [0, 1].forEach(i => {
+      const m = _simpVfsParcial(S, i);
+      if (!m) return;
+      const nk = S.nombres && S.nombres[i];
+      const W = nk ? _SIMP_VISTAS.filter(x => x.k === nk)[0] : null;
+      out.push({ rot: W ? W.rot : (rotVista + (i ? ' · 2' : '')), m: m, k: nk || null,
+                 pfx: (V && V.pfx != null) ? V.pfx : null });
+    });
+  };
+  try { _ag(_vistaA, 'Vista A'); _ag(_vistaB, 'Vista B'); } catch (e) {}
+  return out;
+}
+window._simpFilasParcSis = _simpFilasParcSis;
+
+/* ══ LOTE 53 · PUNTO 1 — EL ARMADOR UNICO DE LOS TRES BLOQUES ══════════════════════════════
+   Devuelve `[{ b: <bloque>, filas: [...] }]`, una entrada por bloque, y lo consumen las TRES
+   superficies: la tabla de pantalla, el circulo —`_simpFilaDe`— y la imagen del canvas. Con un
+   armado por superficie, el circulo podria cargar al informe un numero distinto del que la fila
+   de al lado muestra, que es el defecto que el lote 22 ya cerro para la terna.
+   ⚠️ LAS FILAS SALEN DE LOS DUEÑOS QUE YA EXISTIAN y no se recalcula un solo volumen:
+   `_simpFilasTabla` —que es la sesion viva o, sin sesiones, lo guardado con el estudio—,
+   `_simpFilasParciales` y `_simpFilasParcSis`.
+   ⚠️ Y LA REGLA DE HABILITACION ES ESTRUCTURAL, no una condicion escrita al lado: una fila entra
+   al bloque de la FEVI SOLO si viene de un par completo, porque los parciales se agregan nada mas
+   que a su propio bloque. Asi «la FEVI solo con las dos fases» no depende de que nadie se acuerde
+   de chequearlo. */
+function _simpBloquesFilas(soloPfx) {
+  let base = [], pd = [], ps = [];
+  try { base = _simpFilasTabla(); } catch (e) { base = []; }
+  try { pd = (typeof _simpFilasParciales === 'function') ? _simpFilasParciales() : []; } catch (e) { pd = []; }
+  try { ps = (typeof _simpFilasParcSis === 'function') ? _simpFilasParcSis() : []; } catch (e) { ps = []; }
+  if (soloPfx != null) {
+    base = base.filter(f => f && f.mono && f.pfx === soloPfx);
+    pd = pd.filter(f => f && f.pfx === soloPfx);
+    ps = ps.filter(f => f && f.pfx === soloPfx);
+  }
+  const _p = (f) => ({ rot:f.rot, k:f.k || null, pfx:f.pfx, m:f.m, mono:true, parcial:true });
+  return _SIMP_BLOQUES.map(b => {
+    const filas = base.map(f => ({ rot:f.rot, k:f.k || null, pfx:f.pfx, m:f.m,
+                                   mono:!!f.mono, guardada:!!f.guardada, parcial:false }));
+    if (b.k === 'vfd') pd.forEach(f => filas.push(_p(f)));
+    if (b.k === 'vfs') ps.forEach(f => filas.push(_p(f)));
+    return { b: b, filas: filas };
+  });
+}
+window._simpBloquesFilas = _simpBloquesFilas;
 
 /* ══ LOTE 25 - TAREA 1 - `soloPfx` : LA MISMA TABLA, ACOTADA A UNA VISTA ════════════════════
    Con un prefijo devuelve SOLO las filas monoplanares de esa vista -TODAS, no la primera- y sin
@@ -165730,7 +166002,13 @@ window._simpFilasParciales = _simpFilasParciales;
    columna publicaba solo la A2C. */
 function _simpTablaHTML(soloPfx) {
   let filas = _simpFilasTabla();
+  /* LOTE 53: los parciales son LOS DOS —diastole sola y sistole sola—, porque desde esta tanda
+     cualquiera de los dos sostiene la tabla y tiene su circulo. Con solo el de la diastole,
+     una sistole confirmada sin diastole dejaba `vacia` en true y la tabla volvia a los guiones
+     sobre un volumen ya medido. */
   let parc = (typeof _simpFilasParciales === 'function') ? _simpFilasParciales() : [];
+  try { if (typeof _simpFilasParcSis === 'function') parc = parc.concat(_simpFilasParcSis()); }
+  catch (e) {}
   if (soloPfx != null) {
     filas = filas.filter(function (f) { return f && f.mono && f.pfx === soloPfx; });
     parc  = parc.filter(function (f) { return f && f.pfx === soloPfx; });
@@ -165783,78 +166061,83 @@ function _simpTablaHTML(soloPfx) {
   try { bsa = (typeof getBSA === 'function') ? getBSA() : null; } catch (e) { bsa = null; }
   const hayBsa = (bsa != null && isFinite(bsa) && bsa > 0);
   const ix = x => hayBsa ? (x / bsa).toFixed(1) : '—';
-  /* ══ LOTE 22 - TAREA 1 - CADA FILA LLEVA SU CIRCULO, Y EL VEyec **NO** ═════════════════════
-     Es la tabla «integrada en el medio» de la orden: A4C, A2C y Biplano, una fila cada una y un
-     circulo por fila. El circulo es el de la TERNA (`_simpCircHTML`): marca los dos volumenes, la
-     fraccion y el metodo de una vez, y los tres son del mismo par de contornos.
-     /!\ EL VOLUMEN EYECTIVO NO LLEVA CIRCULO, y es la orden literal: «la app lo calcula sola».
-     Y es cierto medido: el campo `vol_lat` del formulario es MANUAL y nadie lo escribe —ni el
-     Doppler, ni el visor, ni el Simpson—, mientras el `vauto-vol-lat` de al lado es un campo de
-     solo lectura que la app deriva de VDFVI − VSFVI. O sea que al cargar los dos volumenes el
-     latido aparece solo, y un circulo en esa columna ofreceria escribir un campo que la app ya
-     calcula.
-     /!\ UNA FILA GUARDADA NO LLEVA CIRCULO: `_simpFilasTabla` cae a la tabla persistida cuando
-     no hay sesiones vivas, y esas filas no tienen con que recalcular la terna. */
-  const cuerpo = filas.map(f =>
-    '<tr' + (f.mono ? '' : ' style="border-top:1px solid var(--border);"') + '>' +
-      /* LOTE 26 - TAREA 5: la nota va en la celda del ROTULO y no en una de las siete
-         columnas de numeros: esas son `text-align:right` y angostas, y la linea las ensancharia
-         -la tabla es de ancho fijo, asi que el numero se recortaria en silencio, que es la cuenta
-         que el lote 19 ya hizo para `_medTablaHTML`-. Acá va debajo del nombre de la ventana, que
-         es donde el medico lee de que fila se trata. */
-      '<td style="padding:2px 6px;' + (f.mono ? '' : 'font-weight:700;') + '">' + f.rot +
-        (f.guardada ? '' : ((typeof _simpCircNota === 'function') ? _simpCircNota(f.m) : '')) + '</td>' +
-      cel(num(f.m.vfd), !f.mono) + (hayBsa ? cel(ix(f.m.vfd), !f.mono) : '') +
-      cel(num(f.m.vfs), !f.mono) + (hayBsa ? cel(ix(f.m.vfs), !f.mono) : '') +
-      cel(num(f.m.vey), !f.mono) + (hayBsa ? cel(ix(f.m.vey), !f.mono) : '') +
-      cel(num(f.m.fevi), !f.mono) +
+  /* ══ LOTE 53 · PUNTO 1 — TRES BLOQUES DE DOS COLUMNAS, CADA UNO CON SU CIRCULO ════════════
+     Orden del medico (2026-12-26). Lo que habia eran NUEVE columnas —Ventana, VFD mL, VFD mL/m²,
+     VFS mL, VFS mL/m², VEyec mL, VEyec mL/m², FEVI % y el circulo— y no entraban: medido con la
+     superficie corporal cargada y una ventana medida, la tabla ocupaba 397 px dentro de un panel
+     de 378, con el circulo 23 px FUERA del borde derecho y las cabeceras envueltas en dos
+     renglones. Hoy son CUATRO columnas y la cabecera de cada bloque dice que publican sus dos
+     celdas de numeros.
+     ⚠️ UN BLOQUE ES UN SUB-ENCABEZADO MAS SUS FILAS, y no una fila sola: con las dos ventanas
+     apicales medidas hay A4C, A2C y Biplano, y cada una tiene SU VFD. Colapsar cada bloque a una
+     sola fila obligaria a elegir cual va —y eso es exactamente lo que la orden manda NO tocar:
+     «conserva exactamente la logica actual de que valor va a la app»—, que en esta aplicacion la
+     decide el medico tocando el circulo de la fila que quiere. Asi que cada fila sigue diciendo
+     que ventana aporta y sigue teniendo su propio circulo.
+     ⚠️ LA COLUMNA 2 DE LOS BLOQUES DE VOLUMEN SE APAGA SIN SUPERFICIE CORPORAL —rotulo vacio y
+     celda vacia— en vez de mostrar un guion: con el rotulo «VFD mL/m²» puesto y un guion debajo,
+     la tabla prometeria un indexado que no existe. La del bloque de la FEVI NO se apaga nunca:
+     es el por ciento, que no depende de la superficie. */
+  const _v1 = (k, m) => k === 'vfd' ? num(m.vfd) : k === 'vfs' ? num(m.vfs) : num(m.vey);
+  const _v2 = (k, m) => k === 'fevi' ? num(m.fevi)
+                      : (hayBsa ? ix(k === 'vfd' ? m.vfd : m.vfs) : '');
+  const _cab = (gr) => '<tr>' +
+      '<th style="text-align:left;padding:4px 6px 2px;font-weight:700;' +
+        'border-top:1px solid var(--border);">' + escHtml(gr.b.tit) + '</th>' +
+      '<th style="text-align:right;padding:4px 6px 2px;font-weight:600;color:var(--text2);' +
+        'border-top:1px solid var(--border);">' + escHtml(gr.b.c1) + '</th>' +
+      '<th style="text-align:right;padding:4px 6px 2px;font-weight:600;color:var(--text2);' +
+        'border-top:1px solid var(--border);">' +
+        escHtml((gr.b.k === 'fevi' || hayBsa) ? gr.b.c2 : '') + '</th>' +
+      '<th style="padding:4px 6px 2px;border-top:1px solid var(--border);"></th>' +
+    '</tr>';
+  const _fila = (gr, f) => {
+    const esBi = !f.mono;
+    return '<tr' + (f.parcial ? ' style="font-style:italic;color:var(--text2);"' : '') + '>' +
+      /* LOTE 26 - TAREA 5: la nota «en la app: …» va en la celda del ROTULO y no en una de las
+         columnas de numeros, que son angostas y de ancho fijo: ahi la linea las ensancharia y el
+         numero se recortaria en silencio. Con los tres bloques dice lo que la app tiene de ESTE
+         dato, que es lo unico que su circulo puede cargar. */
+      '<td style="padding:2px 6px;' + (esBi ? 'font-weight:700;' : '') + '">' +
+        escHtml(f.rot) + (f.parcial ? ' · parcial' : '') +
+        ((!f.guardada && typeof _simpCircNota === 'function') ? _simpCircNota(f.m, gr.b.k) : '') +
+      '</td>' +
+      cel(_v1(gr.b.k, f.m), esBi) + cel(_v2(gr.b.k, f.m), esBi) +
       '<td style="padding:2px 6px;white-space:nowrap;">' +
-        (f.guardada ? '' : _simpCircHTML(f.mono ? (f.k || '') : 'bi', f.m, !f.mono)) + '</td>' +
-    '</tr>').join('') +
-    /* ══ MEDIR-5 (M5-a) — LAS FILAS PARCIALES, AL FINAL Y EN CURSIVA ═══════════════════════
-       El VFD en su columna y un guion en las otras: el guion es el mismo recurso con que esta
-       tabla ya dice «no hay indexado» cuando falta la superficie, asi que se lee igual. Va en
-       CURSIVA y con la palabra «parcial» en el rotulo, que son las dos marcas con que el resto
-       del visor distingue un valor que todavia no es un resultado.
-       El pie dice que no se integra ni va al PDF; aca no se repite por fila. */
-    parc.map(f =>
-      '<tr style="font-style:italic;color:var(--text2);">' +
-        '<td style="padding:2px 6px;">' + f.rot + ' · parcial</td>' +
-        cel(num(f.m.vfd), false) + (hayBsa ? cel(ix(f.m.vfd), false) : '') +
-        cel('—', false) + (hayBsa ? cel('—', false) : '') +
-        cel('—', false) + (hayBsa ? cel('—', false) : '') +
-        cel('—', false) +
-        /* La celda del circulo, VACIA: un parcial no tiene terna que cargar -falta la sistole- y
-           la columna tiene que seguir alineada con las filas de arriba. */
-        '<td style="padding:2px 6px;"></td>' +
-      '</tr>').join('');
-  /* LOTE 52 · TAREA 3 — la fila de guiones. Mismo armador de celda (`cel`) y mismas columnas que
-     las filas de verdad, asi que la tabla no cambia de forma al llenarse: lo unico que cambia es
-     que los numeros reemplazan a los guiones. El circulo sale del MISMO dueño, en estado `vacio`. */
-  const filaVacia = '<tr>' +
-      '<td style="padding:2px 6px;">' + escHtml(_vacRot) + '</td>' +
-      cel('—', false) + (hayBsa ? cel('—', false) : '') +
-      cel('—', false) + (hayBsa ? cel('—', false) : '') +
-      cel('—', false) + (hayBsa ? cel('—', false) : '') +
-      cel('—', false) +
-      '<td style="padding:2px 6px;white-space:nowrap;">' +
-        ((typeof _simpCircHTML === 'function')
-          ? _simpCircHTML(_vacK, { vfd:null, vfs:null, vey:null, fevi:null }, false) : '') +
+        (f.guardada ? ''
+          : ((typeof _simpCircHTML === 'function')
+              ? _simpCircHTML(esBi ? 'bi' : (f.k || ''), f.m, esBi, gr.b.k) : '')) +
       '</td>' +
     '</tr>';
+  };
+  /* LOTE 52 · TAREA 3 — la fila de guiones, ahora una por bloque. Mismo armador de celda y mismas
+     columnas que las filas de verdad, asi que la tabla no cambia de forma al llenarse. El circulo
+     sale del MISMO dueño, en estado `vacio` y acotado al dato de su bloque. */
+  const _filaVacia = (gr) => '<tr>' +
+      '<td style="padding:2px 6px;">' + escHtml(_vacRot) + '</td>' +
+      cel('—', false) + cel((gr.b.k === 'fevi' || hayBsa) ? '—' : '', false) +
+      '<td style="padding:2px 6px;white-space:nowrap;">' +
+        ((typeof _simpCircHTML === 'function')
+          ? _simpCircHTML(_vacK, { vfd:null, vfs:null, vey:null, fevi:null }, false, gr.b.k) : '') +
+      '</td>' +
+    '</tr>';
+  let _bq = [];
+  try { _bq = _simpBloquesFilas(soloPfx == null ? null : soloPfx); } catch (e) { _bq = []; }
+  const cuerpo = _bq.map(gr => _cab(gr) +
+      (vacia ? _filaVacia(gr) : gr.filas.map(f => _fila(gr, f)).join('')) +
+      /* Un bloque sin ninguna fila —la FEVI mientras solo hay un parcial, o el VFS antes de
+         confirmar la sistole— dice QUE le falta en vez de quedar en blanco: un encabezado sin nada
+         debajo se lee como un defecto de dibujo. */
+      ((!vacia && !gr.filas.length)
+        ? '<tr><td colspan="4" style="padding:2px 6px;font-size:9.5px;color:var(--text2);">' +
+          escHtml(gr.b.k === 'vfs' ? 'Falta confirmar la sístole.'
+                : gr.b.k === 'fevi' ? 'Falta una de las dos fases.'
+                : 'Falta confirmar la diástole.') + '</td></tr>'
+        : '')
+    ).join('');
   return '<div style="margin-top:8px;">' +
     '<table style="width:100%;border-collapse:collapse;font-size:10.5px;line-height:1.5;">' +
-      '<thead><tr style="color:var(--text2);">' +
-        '<th style="text-align:left;padding:2px 6px;font-weight:600;">Ventana</th>' +
-        '<th style="text-align:right;padding:2px 6px;font-weight:600;">VFD mL</th>' +
-        (hayBsa ? '<th style="text-align:right;padding:2px 6px;font-weight:600;">VFD mL/m²</th>' : '') +
-        '<th style="text-align:right;padding:2px 6px;font-weight:600;">VFS mL</th>' +
-        (hayBsa ? '<th style="text-align:right;padding:2px 6px;font-weight:600;">VFS mL/m²</th>' : '') +
-        '<th style="text-align:right;padding:2px 6px;font-weight:600;">VEyec mL</th>' +
-        (hayBsa ? '<th style="text-align:right;padding:2px 6px;font-weight:600;">VEyec mL/m²</th>' : '') +
-        '<th style="text-align:right;padding:2px 6px;font-weight:600;">FEVI %</th>' +
-        '<th style="padding:2px 6px;"></th>' +
-      '</tr></thead><tbody>' + (vacia ? filaVacia : cuerpo) + '</tbody></table>' +
+      '<tbody>' + cuerpo + '</tbody></table>' +
     '<div style="font-size:9.5px;color:var(--text2);margin-top:4px;line-height:1.45;">' +
       /* ══ MEDIR-4b (C3) — LAS DOS NOTAS DE METODO DE ESTE PIE SE MUDARON AL GLOBO ⓘ ════════
          Salieron de acá «Cada ventana muestra SU monoplanar… No es el promedio de las dos… VEyec
@@ -165895,11 +166178,19 @@ function _simpTablaHTML(soloPfx) {
          pantalla se vuelve ruido y se deja de leer. Dice las tres cosas que la decision exige
          —que falta la sistole, que no hay FEVI y que no se integra ni va al PDF— y no promete
          nada sobre el VFD, que ese SI esta medido. */
+      /* ══ LOTE 53 — ESTA FRASE DECIA «Un parcial no se integra al informe ni va al PDF» Y LA
+         PRIMERA MITAD QUEDO FALSA. Orden del medico (2026-12-26): el circulo del VFD se puede
+         poner en verde «apenas esta confirmada la diastole, aunque la sistole no este», y el del
+         VFS apenas confirmada la sistole. Asi que un parcial SI llega al informe, por su circulo.
+         ⚠️ LA SEGUNDA MITAD SIGUE SIENDO CIERTA Y SE QUEDA: un parcial no entra en
+         `_simpFilasVivas`, que es lo que consumen `_simpResumen` —lo que se guarda con el
+         estudio— y `_simpTablaCanvas` —la imagen de la biblioteca y del PDF—. Eso es lo que la
+         orden manda NO tocar. */
       (parc.length
         ? '<b>' + (parc.length > 1 ? 'Las filas' : 'La fila') + ' en cursiva ' +
-          (parc.length > 1 ? 'son parciales' : 'es parcial') + ':</b> falta la sístole, así que ' +
-          'todavía no hay volumen de fin de sístole ni FEVI. Un parcial <b>no se integra al ' +
-          'informe</b> ni va al PDF. '
+          (parc.length > 1 ? 'son parciales' : 'es parcial') + ':</b> falta una de las dos fases, ' +
+          'así que todavía no hay FEVI. El volumen medido <b>sí</b> se puede cargar al informe ' +
+          'con su círculo; un parcial <b>no se guarda con el estudio</b> ni va al PDF. '
         : '') +
       /* LOTE 52 · TAREA 3 — con la tabla vacia, la linea dice QUE la llena. Es el mismo reparto
          que el pie ya hace con el parcial: una frase que sale SOLO en el estado que describe. */
@@ -170238,7 +170529,21 @@ function medFijaClic(ev) {
           'Capturá el cuadro desde el reproductor y medí sobre el DICOM del mismo plano.');
     return;
   }
-  medFijaAbrirIdx(idx);
+  /* ══ LOTE 53 · PUNTO 2 — TOCAR OTRA MINIATURA ES UN **PASO**, IGUAL QUE EL TRIANGULO ═══════
+     Orden del medico (2026-12-26): «con Medir prendido, tocar otra miniatura ... debe comportarse
+     EXACTAMENTE como la flecha del lote 52: Medir queda prendido, sin herramienta elegida, sin
+     trazados a medias, sin verdes arrastrados».
+     ⚠️ ES EL MISMO DUEÑO UNICO Y NO UNA REGLA NUEVA: lo unico que cambia es que esta puerta marca
+     su `nav` con `paso: true`, y quien decide es la misma linea de `_cineAbrir` que el lote 52
+     escribio. Sin eso habria dos reglas sobre cuando se apaga la medicion.
+     ⚠️ Y CON «MEDIR» APAGADO NO CAMBIA NADA, POR CONSTRUCCION: la rama del paso solo CONSERVA
+     `_medOn` —`if (_medOn) _medSoltarHerr()`— y nunca lo enciende, asi que tocar una miniatura con
+     la medicion apagada sigue abriendo en modo minimo. No hace falta una condicion para eso.
+     ⚠️ ESTO REDUCE L52-c: «abrir otro archivo desde la tira apaga la medicion» deja de valer para
+     las MINIATURAS —la grilla del estudio y la de arriba, la del PDF—. Las otras puertas que
+     ABREN el visor desde otra pantalla (la vista previa de CeiboLink, «Imagenes guardadas») no se
+     tocan: ahi el visor esta cerrado, `_medOn` ya es falso y la marca no cambiaria nada. */
+  medFijaAbrirIdx(idx, true);
 }
 
 /* ══ LOTE 41 · PUNTO 5 — LA PUERTA UNICA PARA ABRIR EL SLOT `idx` EN EL VISOR ══════════════
@@ -170356,12 +170661,14 @@ async function medImagenAbrir(idx, paso) {
 window.medImagenAbrir = medImagenAbrir;
 
 /* Abre una fija guardada, desde la tira. */
-async function medFijaAbrirGuardada(id) {
+/* LOTE 53 · PUNTO 2 — `paso` es opcional y solo lo pasa la tira de miniaturas. Sin el, la
+   conducta de siempre: el visor abre en modo minimo. */
+async function medFijaAbrirGuardada(id, paso) {
   const r = await CeiboCine.leer(id);
   if (!r) { toast('❌ No se pudo leer la imagen guardada'); return; }
   const l = _cineDesdeRegistro(r);
   l.nombre = (r.nombre || '') ;
-  _cineAbrir([l], 'bib');
+  _cineAbrir([l], 'bib', paso ? { paso: true } : undefined);
 }
 window.medFijaAbrirGuardada = medFijaAbrirGuardada;
 
@@ -176248,14 +176555,24 @@ async function cineStripRender() {
     const borrar = card.querySelector('.cine-borrar');
     const alPdfBtn = card.querySelector('.cine-alpdf');
     if (abrir) abrir.onclick = () => {
+      /* ══ LOTE 53 · PUNTO 2 — LAS MINIATURAS DE ESTA TIRA TAMBIEN SON UN **PASO** ════════════
+         Misma orden y mismo dueño unico que la grilla: con «Medir» prendido, tocar una miniatura
+         de «Archivos del estudio» conserva la medicion; con «Medir» apagado abre como siempre,
+         por construccion (la rama del paso solo conserva `_medOn`, nunca lo enciende).
+         ⚠️ EL `nav` DE LOS CINELOOPS Y DE LAS FIJAS GUARDADAS LLEVA **SOLO** `paso`, sin `tipo`:
+         esta tira no es una lista que los triangulos recorran —`_cineNavLista` devuelve vacio sin
+         `tipo`—, asi que el resultado es el mismo `null` de siempre para los triangulos y para el
+         boton de PDF, verificado en `_cineNavSync`. Inventarle un `tipo: 'estudio'` con el indice
+         de otra lista seria peor: los triangulos se moverian por posiciones que no son las suyas.
+         ⚠️ `videoAbrir` Y `_docVer` NO SE TOCAN: no abren este visor. */
       if (f.clase === 'video') { videoAbrir(f.idx); return; }
       if (f.clase === 'doc')   { _docVer(f.id); return; }
-      if (f.clase === 'cine')  { cineAbrirGuardado(f.id); return; }
+      if (f.clase === 'cine')  { cineAbrirGuardado(f.id, { paso: true }); return; }
       /* Un cineloop adjuntado y sin guardar vive EN MEMORIA, en la cola: se reabre desde ahí.
          No hay nada que leer del disco porque todavía no se escribió nada. */
       if (f.clase === 'cinepend') {
         const pl = ((typeof _cinePendientes !== 'undefined') ? _cinePendientes : [])[f.pend];
-        if (pl && pl.loop) { _cineAbrir([pl.loop], 'bib'); return; }
+        if (pl && pl.loop) { _cineAbrir([pl.loop], 'bib', { paso: true }); return; }
         toast('❌ Ese cineloop ya no está en memoria');
         return;
       }
@@ -176263,10 +176580,10 @@ async function cineStripRender() {
          guardado con el toggle apagado— se lee del disco. Y una imagen sin escala se abre para
          calibrar a mano. */
       if (f.clase === 'dicom') {
-        if (f.id && _medFijas[f.id]) { _cineAbrir([_medFijas[f.id]], 'bib'); return; }
-        if (f.id && f.deDisco) { medFijaAbrirGuardada(f.id); return; }
+        if (f.id && _medFijas[f.id]) { _cineAbrir([_medFijas[f.id]], 'bib', { paso: true }); return; }
+        if (f.id && f.deDisco) { medFijaAbrirGuardada(f.id, true); return; }
       }
-      if (typeof f.idx === 'number') { medImagenAbrir(f.idx); return; }
+      if (typeof f.idx === 'number') { medImagenAbrir(f.idx, true); return; }
       toast('❌ No se pudo abrir este archivo');
     };
     /* `stopPropagation` en los dos: los botones se superponen a `.cine-abrir`, así que sin
@@ -200096,8 +200413,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261226-0214';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1798262065481;                 /* eco-build-ms */
+const ECO_BUILD    = '20261226-0607';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1798276065785;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -200232,7 +200549,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261226-0214</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261226-0607</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

@@ -1,6 +1,45 @@
 # EcoSmart — pendientes vivos
 <!-- L1:INDICE -->
 
+## LOTE 53 (2026-12-26) — la tabla de Simpson en TRES bloques y la miniatura como la flecha
+
+Línea base: `0161a2f`, el cierre del **lote 52** —sello `v20261226-0214`, md5 `a1a8e2c7`,
+210.764 líneas, los tres verificados con `git show`—. Sello: **`v20261226-0607`**, md5
+**`919ed1d4`**, **211.081** líneas. El mapa, en `docs/mapa/l53-simpson-tres-bloques.md`; las
+fichas de los cinco casos, en `docs/mapa/tests-fichas-1261.md`.
+
+### L53-a — [A DECIDIR] el VEyec mL/m² salió de la pantalla
+
+La orden fija **dos columnas** para el bloque de la FEVI y la segunda es el **por ciento**, así que
+el indexado del volumen de eyección **sale de la pantalla**.
+
+⚠️ **Y ESTE RENGLÓN DECÍA QUE LA TABLA VIEJA TAMPOCO LO PUBLICABA, Y ERA FALSO: SÍ LO PUBLICABA.**
+Lo destapó la pasada completa de la batería, no la lectura: **TC-885** —de MEDIR-2— exige con todas
+las letras que la tabla traiga `VFD mL/m²`, `VFS mL/m²` **y `VEyec mL/m²`**, y salía rojo. O sea que
+este lote **retira de la pantalla un valor que se publicaba**, por orden del punto 1(c) del pedido.
+El caso se adaptó exigiendo los dos indexados que quedan **y** que el del volumen de eyección no
+esté, para que no afloje: si vuelve, rojo.
+
+**Ningún campo de la app lo consume**: el informe deriva el volumen latido por su cuenta
+(`vauto-vol-lat`, de sólo lectura), así que no se perdió ningún dato del papel.
+
+No se inventó una columna ni una fila: **queda a decisión del médico** si quiere el indexado del
+volumen de eyección y en qué lugar. Si lo quiere, la pieza es una línea en `_SIMP_BLOQUES` más una
+tercera columna sólo en ese bloque, y entonces **habría que volver a medir el ancho**, que es lo que
+esta tanda vino a arreglar.
+
+### L53-b — [DECLARADO 2026-12-26 · PREEXISTENTE, no es regresión] la tabla guardada y el parcial se duplican tras «Rehacer»
+
+Tras `medSimpsonRehacer('s')`, `_simpFilasTabla()` cae a la tabla **guardada** en `simpson_manual`,
+así que la misma ventana aparece **dos veces** en el bloque —la fila guardada y la parcial, con el
+mismo número— y los bloques de sístole y FEVI muestran los valores **guardados** de una sístole que
+el médico acaba de deshacer.
+
+**Medido idéntico en la línea base `0161a2f`**: el lote 53 no lo introduce ni lo empeora, sólo lo
+deja más a la vista porque ahora cada bloque muestra sus filas por separado. El arreglo es decidir
+qué gana cuando hay sesión viva **y** tabla guardada; es una decisión de conducta y **queda a
+decisión del médico**.
+
 ## LOTE 52 (2026-12-26) — el visor: «Medir» persistente, los círculos de las áreas, la tabla de Simpson desde el inicio y un solo «Guardar en biblioteca»
 
 Línea base: `d0ba879`, el cierre del **lote 51** —sello `v20261225-2112`, md5 `584b96c0`,
@@ -36,7 +75,15 @@ Y además **el par no es el mismo**: en las medidas múltiples no hay un segundo
 que «un solo botón» no describe nada ahí. Unificarlos sería un lote propio y **lo decide el
 médico**.
 
-### L52-c — [DECIDIDO 2026-12-26] abrir OTRO archivo desde la tira sigue apagando la medición
+### L52-c — [CERRADO 2026-12-26 · lote 53] abrir OTRO archivo desde la tira sigue apagando la medición
+
+⚠️ **CERRADO POR EL LOTE 53, que hizo exactamente lo que el último párrafo de esta entrada
+proponía**: la tira pasa a marcar el **paso**, con el mismo dueño único del lote 52 y sin lógica
+duplicada, así que tocar otra miniatura con «Medir» prendido lo deja prendido, sin herramienta
+elegida y sin trazados a medias. Con «Medir» apagado abre en modo mínimo, como siempre —control
+negativo medido, idéntico a la base—. Lo fija **TC-1265** y lo matan las mutaciones 26 a 30.
+El texto original queda abajo.
+
 
 La decisión de Maicol del **2026-10-01** —«el visor abre en modo mínimo, SIEMPRE»— declara en su
 propia nota que «siempre» incluye el reabrir y el cambio de archivo desde la tira. Este lote la
