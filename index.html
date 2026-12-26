@@ -32468,6 +32468,7 @@ AO_SEGS.forEach(function(sg){
      campos repartian los tres grados que la app ya no publica, y un centinela que compare dos
      numeros que nadie lee afirma —por su propio mensaje de error— que algo los gobierna. */
   if (!('mod' in sg)) console.warn('[AO_SEGS] ' + sg.k + ': sin `mod` salta de leve a SEVERA; declarar `mod:null` si es a propósito');
+
 });
 /* Devuelve los segmentos MEDIDOS con su grado. Un segmento vacío no entra: no se puede afirmar
    ni negar nada sobre él. Lo usan el narrativo y `calcAorta`, para que no puedan divergir. */
@@ -33002,6 +33003,132 @@ function aoSegsMedidos() {
   }).filter(Boolean);
 }
 window.aoSegsMedidos = aoSegsMedidos;
+/* ══ EL PAPEL DE LA AORTA — DUEÑO ÚNICO DE LA FRASE (LOTE 51, 2026-12-25) ════════════════════
+   ORDEN DEL MEDICO. Hasta hoy el informe afirmaba el calibre y DEBAJO listaba todos los
+   diametros medidos -«Aorta torácica de calibre normal (Raíz aórtica 34 mm, Unión sinotubular
+   30 mm, Aorta ascendente 32 mm).»-, y con un segmento dilatado listaba el dilatado Y los
+   normales. Desde esta tanda: con todo dentro de lo normal, UNA frase y ningun diametro; con
+   algun segmento dilatado, SOLO el dilatado con su valor.
+
+   ⚠️ EL SUJETO ES EL SEGMENTO, Y ES DECISION DEL MEDICO (25/12/2026). La orden daba tres
+   ejemplos con el mismo prefijo -«Raíz de aorta dilatada (porción sinusal de XX mm)», «… (unión
+   sinotubular de XX mm)», «… (aorta ascendente tubular de XX mm)»- y ese prefijo, aplicado a la
+   ascendente, al cayado y a la descendente, afirma que el segmento dilatado es la RAIZ, que no
+   lo es: la Figura 5 de la ESC 2024 dibuja la raiz como anillo + senos + union sinotubular, y la
+   ascendente arranca POR ENCIMA de la union. Consultado, el medico eligio sujeto propio por
+   segmento, con su redaccion literal para la porcion sinusal.
+
+   ⚠️ EL ADJETIVO NO SE ESCRIBE ACA: sale de `aoSegDicho`, que es su dueño desde AORTA-2
+   (30/10/2026). La union sinotubular y la aorta ascendente siguen diciendo «por encima del
+   limite superior de lo normal» y no «dilatada», porque la Figura 5 publica LIMITES SUPERIORES
+   DE LO NORMAL y no un umbral de dilatacion. La orden de esta tanda escribe «dilatada» para los
+   tres segmentos; manda la fuente y la decision vigente del medico, y queda declarado en
+   `docs/PENDIENTES.md` → **L51-e**.
+   ⚠️ LA CONCORDANCIA DE GENERO SIGUE AL SUJETO Y COINCIDE CON `sg.m`: el unico segmento
+   masculino es el cayado («Cayado aórtico dilatado») y es el unico con `m:true`.
+
+   ⚠️ UN SEGMENTO QUE NO SE PUEDE CLASIFICAR NO SE NOMBRA, Y TAMPOCO DEJA AFIRMAR NORMALIDAD
+   (decision del medico del 25/12/2026). Son dos: el valor FUERA de la ventana de plausibilidad
+   y la raiz SIN SEXO cargado entre 36 y 40 mm, donde el mismo numero es normal en el varon y
+   dilatado en la mujer. El informe no escribe nada de la aorta -ni frase ni diametro- porque no
+   hay nada que pueda afirmar, y «Aorta de calibre normal» no sale: eso seria declarar normal un
+   dato sin clasificar. ⚠️ EL NUMERO NO SE PIERDE DEL PAPEL: el cuadro «Aorta torácica» del PDF
+   imprime los cinco segmentos siempre, con su asterisco; y la PANTALLA conserva su capsula gris
+   y el aviso naranja de que falta el sexo.
+
+   ⚠️ EL INDICE SE NOMBRA SOLO CUANDO EL INDICE DIO EL VOTO, que es la regla del G-4 (punto iv) y
+   no cambia: con un diametro que ya alcanza el corte, agregar el indice afirmaria que el diametro
+   no alcanzaba. Lo decide `aoSegPorIda` y el numero sale de `aoIdaTxt`, con un decimal.
+
+   ⚠️ LA CONDUCTA SALE DEL PAPEL. La rama narrativa cerraba con «, hallazgo que amerita control
+   evolutivo del calibre aórtico», que es una recomendacion de seguimiento en un informe firmado:
+   choca con la regla fija «EL PAPEL DESCRIBE» del 31/10/2026, que prohibe recomendar conducta en
+   el papel. Se retira. El seguimiento vive en la pestaña Evidencia, que es su lugar.
+
+   ⚠️ NO DECIDE NI UN CORTE: `aoPapel` no compara un numero contra nada. Quien dice si un
+   segmento esta dilatado sigue siendo `aoSegDil` / `aoSegGrado`, con los cortes de la ESC 2024
+   por sexo y el indice de dimension aortica de la raiz. */
+const AO_PAPEL_SEG = Object.freeze({
+  ao_sin:           Object.freeze({ suj:'Ra\u00edz de aorta',              art:'la ', parte:'porci\u00f3n sinusal' }),
+  ao_st:            Object.freeze({ suj:'Uni\u00f3n sinotubular',          art:'la ' }),
+  ao_tub:           Object.freeze({ suj:'Aorta ascendente',           art:'la ' }),
+  diam_cayado:      Object.freeze({ suj:'Cayado a\u00f3rtico',             art:'el ' }),
+  diam_ao_toracica: Object.freeze({ suj:'Aorta tor\u00e1cica descendente', art:'la ' })
+});
+/* La frase de normalidad, LITERAL de la orden del medico: «Aorta de calibre normal». La version
+   narrativa es la misma afirmacion en prosa, que es lo que los tres estilos vienen haciendo
+   desde siempre; no hay dos criterios, hay dos redacciones de uno. */
+const AO_PAPEL_NORMAL     = 'Aorta de calibre normal.';
+const AO_PAPEL_NORMAL_NAR = 'La aorta es de calibre normal.';
+window.AO_PAPEL_SEG = AO_PAPEL_SEG;
+/* ⚠️ EL AVISO VA ACÁ Y NO EN EL BARRIDO DE `AO_SEGS`, Y NO ES UN GUSTO: ese barrido corre ~450
+   líneas ANTES de esta declaración, y `typeof` NO protege un `const` en zona muerta —tira
+   `ReferenceError: Cannot access 'AO_PAPEL_SEG' before initialization` y se lleva el `<script>`
+   COMPLETO—. Es la misma trampa que `MARFAN_FTE` y `AI_AREA_BANDAS` ya pagaron en este archivo, y
+   `check_js_inline.py` no la caza porque el archivo PARSEA igual.
+   Qué avisa: un segmento de `AO_SEGS` sin entrada acá NO SE NOMBRA en el informe —ni normal ni
+   dilatado—, porque `aoSegFrase` no sabe con qué sujeto escribirlo. El día que se agregue un sexto
+   segmento, el defecto sale en la consola y no en el papel. */
+AO_SEGS.forEach(function (sg) {
+  if (!Object.prototype.hasOwnProperty.call(AO_PAPEL_SEG, sg.k))
+    console.warn('[AO_PAPEL_SEG] ' + sg.k + ': sin entrada; el informe NO lo va a nombrar');
+});
+window.AO_PAPEL_NORMAL = AO_PAPEL_NORMAL; window.AO_PAPEL_NORMAL_NAR = AO_PAPEL_NORMAL_NAR;
+function _aoPapelIda(m) {
+  return (m && m.porIda && m.ida != null && typeof aoIdaTxt === 'function')
+    ? ', \u00edndice de dimensi\u00f3n a\u00f3rtica ' + aoIdaTxt(m.ida) + ' mm/m\u00b2' : '';
+}
+function _aoPapelIdaNar(m) {
+  return (m && m.porIda && m.ida != null && typeof aoIdaTxt === 'function')
+    ? ' e \u00edndice de dimensi\u00f3n a\u00f3rtica ' + aoIdaTxt(m.ida) + ' mm/m\u00b2' : '';
+}
+function aoSegFrase(m) {
+  if (!m || !m.sg) return null;
+  const d = AO_PAPEL_SEG[m.sg.k];
+  if (!d) return null;
+  return d.suj + ' ' + aoSegDicho(m.sg) + ' (' +
+         (d.parte ? d.parte + ' de ' : '') + m.val + ' mm' + _aoPapelIda(m) + ')';
+}
+/* El «a nivel de …» lo lleva SOLO la raiz, igual que la redaccion que esta tanda reemplaza: su
+   medicion se toma en los senos de Valsalva, que es un sitio distinto del segmento que se nombra.
+   En los otros cuatro el sitio y el segmento son el mismo y la clausula quedaba redundante. El
+   nombre del sitio sale de `sg.med`, que es su dueño en `AO_SEGS`. */
+function aoSegFraseNar(m) {
+  if (!m || !m.sg) return null;
+  const d = AO_PAPEL_SEG[m.sg.k];
+  if (!d) return null;
+  return d.art + d.suj.charAt(0).toLowerCase() + d.suj.slice(1) + ' se encuentra ' +
+         aoSegDicho(m.sg) +
+         (d.parte ? ', con un di\u00e1metro a nivel de los ' + m.sg.med + ' de ' : ', de ') +
+         m.val + ' mm' + _aoPapelIdaNar(m);
+}
+window.aoSegFrase = aoSegFrase; window.aoSegFraseNar = aoSegFraseNar;
+/* Devuelve `{ dil, txt, nar }` o null. `txt` es la redaccion de los estilos conciso y estandar y
+   `nar` la narrativa; `dil` es la lista de segmentos dilatados, que es de donde sale el EN SUMA.
+   `txt` en null con `dil` vacio significa «hay mediciones pero no hay nada que afirmar». */
+function aoPapel() {
+  const med = (typeof aoSegsMedidos === 'function') ? aoSegsMedidos() : [];
+  if (!med.length) return null;
+  const dil = med.filter(function (x) { return x.dil; });
+  if (dil.length) {
+    /* ⚠️ SIN ESTA GUARDA, UN SEGMENTO SIN ENTRADA EN `AO_PAPEL_SEG` PUBLICA UN PUNTO SOLO EN EL
+       INFORME FIRMADO. `aoSegFrase` devuelve null para una clave que no conoce, el `filter` lo
+       saca y el `join('. ') + '.'` deja la cadena «.», que es TRUTHY: el emisor la empuja como un
+       renglon. Hoy no es alcanzable -`AO_SEGS` esta congelado con cinco entradas y las cinco
+       estan en `AO_PAPEL_SEG`-, pero el dia que alguien agregue un sexto segmento el defecto
+       aparece en el papel y no en la consola. Con la guarda, ese segmento simplemente no se
+       nombra, que es la misma regla que el resto de este dueno aplica a lo que no puede afirmar.
+       El aviso al cargar vive en el barrido de `AO_SEGS`, al lado del de `mod`. */
+    if (!dil.map(aoSegFrase).filter(Boolean).length) return { dil: dil, txt: null, nar: null };
+    const nar = dil.map(aoSegFraseNar).filter(Boolean).join('; ') + '.';
+    return { dil: dil,
+             txt: dil.map(aoSegFrase).filter(Boolean).join('. ') + '.',
+             nar: nar.charAt(0).toUpperCase() + nar.slice(1) };
+  }
+  if (med.some(function (x) { return x.fuera || x.sinSexo; })) return { dil: [], txt: null, nar: null };
+  return { dil: [], txt: AO_PAPEL_NORMAL, nar: AO_PAPEL_NORMAL_NAR };
+}
+window.aoPapel = aoPapel;
 /* ══ LOS NOMOGRAMAS DE LOS SENOS DE VALSALVA (M1, 2026-10-16) ══════════════════════
    ASE/EACVI 2015 (Lang RM y col.), **Figura 13, folio 32, hoja 32 del PDF en ingles** —el pie
    impreso de esa pagina dice «32 / Lang et al», asi que folio = hoja—. Las tres ecuaciones, sus
@@ -69671,106 +69798,30 @@ function generarInforme(opts) {
   const _vabSumaTxt = (typeof vabSumaFrase === 'function') ? vabSumaFrase() : null;
 
   // ── 12) Aorta torácica (los CINCO segmentos) ──
-  /* Antes esta cascada miraba SÓLO `ao_sin`. Con el seno vacío caía al `else` y afirmaba «Aorta
-     torácica de calibre normal» aunque `ao_tub` tuviera 52 mm — y la tabla del PDF, dos páginas
-     después, marcaba «Ao asc 52* (* dilatado)» en el mismo informe. El documento firmado se
-     contradecía a sí mismo, y la contradicción caía del lado de callar el hallazgo.
-     Ahora los tres segmentos entran por `aoSegsMedidos()`, que es la misma fuente de las cápsulas
-     de pantalla y de las dos tablas. «Normal» sólo se afirma si NINGÚN segmento medido está
-     dilatado; un segmento vacío no cuenta ni a favor ni en contra, que es el criterio que pediste. */
+  /* ⚠️ ESTE BLOQUE YA NO REDACTA NADA (LOTE 51, 2026-12-25): la frase sale entera de `aoPapel`,
+     el dueño unico, y aca solo se emite. Hasta hoy la cascada tenia CINCO ramas con nueve
+     redacciones escritas a mano -fuera de rango, calibre normal, sin clasificar, dilatada y la
+     union con la bicuspide-, cada una repitiendo la lista de diametros con su propio `join`, y
+     la que se olvidara contaba distinto que el informe firmado sobre el mismo paciente.
+     Ver la nota larga de `aoPapel` para que dice cada caso y por que. */
   {
-    const aoM  = aoSegsMedidos().filter(x => !x.fuera);
-    const aoF  = aoSegsMedidos().filter(x =>  x.fuera);
-    const aoD  = aoM.filter(x => x.dil);
-    /* Concordancia de género: el adjetivo sigue al sustantivo del segmento (`sg.m`).
-       ⚠️ UN SOLO ADJETIVO (AJ2-6, 23/10/2026): los dos mapas repartian «levemente»,
-       «moderadamente» y «severamente» por el grado de `aoSegGrado`, que es la escala sin fuente
-       que esta tanda retira. El DIAMETRO se conserva en las dos redacciones. */
-    /* ⚠️ SALE DE `aoSegDicho`, EL DUENO UNICO (AORTA-2, commit 1, 2026-10-30): los dos
-       segmentos de la Figura 5 afirman «por encima del limite superior de lo normal» y los
-       otros tres conservan «dilatada/dilatado» con su concordancia. Sin cita: el papel firmado
-       no lleva citas, y la de la Figura 5 vive en la capsula de pantalla y en el globo ⓘ. */
-    const gTxt = m => aoSegDicho(m && m.sg);
-    /* ⚠️ EL PAPEL NOMBRA EL INDICE SOLO CUANDO EL INDICE DIO EL VOTO (G-4, punto iv).
-       Con un diametro que ya alcanza el corte, agregar «por indice» afirmaria que el diametro
-       no alcanzaba. `porIda` lo decide `aoSegPorIda`, que es el mismo dueno que usa la capsula.
-       El numero sale de `aoIdaTxt`, con UN decimal (B2-2c, 30/10/2026): hasta esa tanda era un
-       entero, y el redondeo es para MOSTRAR, nunca para decidir. */
-    const gFrase = m => gTxt(m) + (m.porIda && m.ida != null
-      ? ' por índice, ' + aoIdaTxt(m.ida) + ' mm/m²' : '');
-    /* ⚠️ LOS SEGMENTOS SIN CLASIFICAR NO SON NI NORMALES NI DILATADOS (G-4, punto iii).
-       Van en su propio conjunto: sin esto caerian en `okM` y el informe FIRMADO los llamaria
-       «de calibre normal», que es exactamente la afirmacion que esta tanda viene a retirar. */
-    const aoS  = aoM.filter(x => x.sinSexo);
-    const aoOK = aoM.filter(x => !x.dil && !x.sinSexo);
-    /* ⚠️ EL PAPEL DICE SOLO EL DIAMETRO (tanda Y, commit 3, punto i, pedido del medico del
-       29/10/2026). Hasta hoy esta cola agregaba «— no se puede clasificar sin el sexo.» al
-       informe FIRMADO. Es una nota sobre el ESTADO DE CARGA del formulario, no un hallazgo del
-       estudio: el documento firmado describe lo que se midio, y lo que falta cargar se le dice
-       al medico en la PANTALLA, que conserva su cartel naranja y su capsula gris con esa misma
-       frase. Lo que queda en el papel es el diametro, sin adjetivo, que es lo que la decision
-       del G-4 ya habia establecido para esta franja.
-       ⚠️ DOS REDACCIONES PORQUE EL NARRATIVO NO USA ROTULOS EN MAYUSCULA: la cola en version
-       conciso/estandar lleva `lblC` («Raiz aortica») y la narrativa lleva `lbl` en minuscula,
-       igual que la rama de calibre normal de dos lineas mas abajo. Antes la narrativa salia de
-       un `replace` sobre la frase que esta tanda retira, asi que tenia que dejar de depender de
-       ella. */
-    const sinC = aoS.length ? (' ' + aoS.map(x => x.sg.lblC + ' ' + x.val + ' mm').join(', ') + '.') : '';
-    const sinCNar = aoS.length ? (' ' + aoS.map(x => x.sg.lbl + ' ' + x.val + ' mm').join(', ') + '.') : '';
-    if (aoF.length && !aoD.length) {
-      /* Hay un valor fuera de escala y ninguno dilatado: NO se afirma normalidad. El médico ve
-         qué segmento revisar en vez de un informe que dice «normal» sobre un dato ilegible. */
-      inf.push('Aorta torácica: ' + aoF.map(x => x.sg.lblC + ' ' + x.val + ' mm').join(', ') +
-               ' — valor fuera de rango plausible, verificar la medición.' +
-               (aoOK.length ? ' ' + aoOK.map(x => x.sg.lblC + ' ' + x.val + ' mm').join(', ') + ' de calibre normal.' : '') +
-               sinC);
-    } else if (!aoM.length) {
-      /* SILENCIO. Antes afirmaba «Aorta torácica de calibre normal» sin un solo segmento medido:
-         una normalidad declarada en el informe firmado sobre algo que nadie midió. Es el mismo
-         criterio que el módulo pulmonar —no negar ni afirmar lo no evaluado— y acá pesa más,
-         porque no medir la aorta es lo habitual en un ETT de rutina. Si no hay medición, la
-         aorta no se nombra. */
-    } else if (!aoD.length && !aoS.length) {
-      const vals = aoOK.map(x => x.sg.lblC + ' ' + x.val + ' mm').join(', ');
-      inf.push(estiloPick(
-        'Aorta torácica de calibre normal (' + aoOK.map(x => x.val + ' mm').join(' · ') + ').' + _vabFenoCola(),
-        'Aorta torácica de calibre normal (' + vals + ').' + _vabFenoCola(),
-        'La aorta torácica es de calibre normal, con ' + vals.toLowerCase() + '.' + _vabFenoCola()));
-    } else if (!aoD.length) {
-      /* ⚠️ NINGUNO DILATADO PERO ALGUNO SIN CLASIFICAR: NO SE AFIRMA NORMALIDAD (G-4, iii).
-         El diametro sale SIN ADJETIVO, que es lo que la decision pide para el papel. La pantalla
-         dice ademas por que -«No se puede clasificar sin el sexo»- y el aviso naranja que ya
-         existia sigue nombrando a la raiz. */
-      const valsOK = aoOK.map(x => x.sg.lblC + ' ' + x.val + ' mm').join(', ');
-      const colaOK = aoOK.length ? (' ' + valsOK + ' de calibre normal.') : '';
-      inf.push(estiloPick(
-        'Aorta torácica:' + sinC + colaOK + _vabFenoCola(),
-        'Aorta torácica:' + sinC + colaOK + _vabFenoCola(),
-        'A nivel de la aorta torácica,' + sinCNar + colaOK + _vabFenoCola()));
-    } else {
-      const cad = aoD.map(x => x.sg.lblC + ' ' + x.val + ' mm (' + gFrase(x) + ')').join('; ');
-      /* Sólo la raíz lleva el «a nivel de …»: su medición se toma en los senos de Valsalva, que
-         es un sitio distinto del segmento que se nombra. En los otros dos el sitio y el segmento
-         son el mismo y la cláusula quedaba redundante («la unión sinotubular … a nivel de la
-         unión sinotubular»). */
-      const nar = aoD.map(x => (x.sg.m ? 'el ' : 'la ') + x.sg.lbl + ' se encuentra ' + gFrase(x) +
-                               (x.sg.k === 'ao_sin' ? ', con un diámetro a nivel de los ' + x.sg.med + ' de ' : ', de ') +
-                               x.val + ' mm').join('; ');
-      /* Los segmentos medidos y NORMALES se citan igual: sin ellos, «aorta ascendente dilatada»
-         sobre un informe que midió las tres deja al lector sin saber si las otras dos se vieron. */
-      /* ⚠️ `aoOK` Y NO `aoM.filter(x => !x.dil)`: ese filtro metia a los SIN CLASIFICAR entre
-         los normales y el informe firmado los llamaba «de calibre normal» (G-4, iii). */
-      const okM = aoOK;
-      const okC = okM.length ? ' ' + okM.map(x => x.sg.lblC + ' ' + x.val + ' mm').join(', ') + ' de calibre normal.' : '';
-      inf.push(estiloPick(
-        'Aorta torácica: ' + cad + '.' + okC + sinC + _vabFenoCola(),
-        'Aorta torácica: ' + cad + '.' + okC + sinC + _vabFenoCola(),
-        'A nivel de la aorta torácica, ' + nar + ', hallazgo que amerita control evolutivo del calibre aórtico.' +
-          (okM.length ? ' El resto de los segmentos medidos es de calibre normal (' +
-            okM.map(x => x.sg.lbl + ' ' + x.val + ' mm').join(', ') + ').' : '') + sinC + _vabFenoCola()));
-      /* Sin artículo, como las cuatro líneas que ya existían («Dilatación unión sinotubular»).
-         Agregarlo obligaba a reescribir las cuatro para que el En Suma no quedara con dos
-         estilos, y nada lo pedía. */
+    const _aoP = (typeof aoPapel === 'function') ? aoPapel() : null;
+    /* El fenotipo aortopatico de la bicuspide NO es un diametro y no entra en la regla de esta
+       tanda: es un hallazgo de la seccion de la VAB que esta linea viene publicando desde el
+       Y3d8. Va pegado a la frase de la aorta cuando la hay y en oracion propia cuando no, que
+       es el unico cambio: hasta hoy vivia DENTRO de las cinco ramas, asi que con la aorta
+       callada -sin medir, fuera de rango o sin sexo- el informe firmado no lo decia por ningun
+       camino. Declarado en `docs/PENDIENTES.md` → **L51-f**. */
+    const _aoFeno = (typeof _vabFenoCola === 'function') ? _vabFenoCola() : '';
+    if (_aoP && _aoP.txt) {
+      inf.push(estiloPick(_aoP.txt, _aoP.txt, _aoP.nar) + _aoFeno);
+    } else if (_aoFeno) {
+      inf.push(_aoFeno.replace(/^\s+/, ''));
+    }
+    if (_aoP && _aoP.dil.length) {
+      /* ⚠️ EL EN SUMA NO CAMBIA EN ESTA TANDA, y es por construccion: ya nombraba SOLO los
+         segmentos dilatados con su valor, que es justo lo que la orden pide. Lee la MISMA lista
+         `dil` que el cuerpo, asi que las dos superficies no pueden contar distinto. */
       /* ⚠️ LA BICUSPIDE SE UNE A LA PRIMERA LINEA DE DILATACION, NO A TODAS (AJ1-3a). Con dos
          segmentos dilatados, repetir la frase en cada uno la diria dos veces en el mismo
          resumen, que es lo que la orden prohibe. Las demas lineas salen como siempre.
@@ -69786,7 +69837,7 @@ function generarInforme(opts) {
          El sustantivo sale del mismo `sg.fig5` que decide el adjetivo del cuerpo; la rama de la
          bicuspide conserva su redaccion —«, con dilatación de la raíz aórtica (43 mm).»— porque
          la raiz NO es un segmento de la Figura 5 y su palabra no cambio. */
-      aoD.forEach((x, _i) => {
+      _aoP.dil.forEach((x, _i) => {
         const _n = (x.sg.k === 'ao_sin' ? 'raíz aórtica' : x.sg.lbl);
         const _v = x.val + ' mm' +
                    (x.porIda && x.ida != null ? ', por índice, ' + aoIdaTxt(x.ida) + ' mm/m²' : '');
@@ -199837,8 +199888,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261225-1708';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1798229317982;                 /* eco-build-ms */
+const ECO_BUILD    = '20261225-2112';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1798243928352;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -199973,7 +200024,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261225-1708</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261225-2112</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del

@@ -1252,9 +1252,13 @@ caso('TC-14', 'Seno de Valsalva 42 mm: dilatada, SIN grado', `
   __t.set('ao_sin','42');
   const r = __t.informe();
   return { inf: r.inf, suma: r.suma,
-    debe: ['Raíz aórtica 42 mm (dilatada)'],
-    noDebe: ['Aorta torácica de calibre normal', 'levemente dilatada',
-             'moderadamente dilatada', 'severamente dilatada'],
+  /* ADAPTADO el 2026-12-25 (LOTE 51): el informe nombra SOLO el segmento dilatado con su valor
+     y el sujeto es el segmento, no «Aorta toracica:». El corte NO se movio -42 mm sigue siendo
+     dilatada en el varon y el valor exacto sigue contando- y el EN SUMA tampoco. */
+    debe: ['Raíz de aorta dilatada (porción sinusal de 42 mm)'],
+    noDebe: ['Aorta torácica de calibre normal', 'Aorta de calibre normal', 'levemente dilatada',
+             'moderadamente dilatada', 'severamente dilatada',
+             'Aorta torácica: Raíz aórtica 42 mm (dilatada)'],
     debeSuma: ['Dilatación raíz aórtica'] };
 `);
 
@@ -1272,9 +1276,14 @@ caso('TC-15', 'Aorta ascendente 52 mm con seno vacio', `
      afirme «Aorta toracica de calibre normal» sobre una ascendente de 52 mm, y que el hallazgo
      llegue al EN SUMA con su diametro. Se agrega a noDebe la palabra retirada, para que el caso
      pueda volver a fallar si alguien la repone. */
+  /* ADAPTADO el 2026-12-25 (LOTE 51): el segmento es el SUJETO de su oracion y su valor va
+     entre parentesis. Lo que el caso vigila no cambio: que un seno VACIO no haga afirmar
+     normalidad sobre una ascendente de 52 mm, y que el hallazgo llegue al EN SUMA con su
+     diametro. La palabra «dilatada» sigue en noDebe, que es la decision de AORTA-2. */
   return { inf: r.inf, suma: r.suma,
-    debe: ['Aorta ascendente 52 mm', 'por encima del límite superior de lo normal'],
-    noDebe: ['Aorta torácica de calibre normal', 'Aorta ascendente 52 mm (dilatada)'],
+    debe: ['Aorta ascendente por encima del límite superior de lo normal (52 mm)'],
+    noDebe: ['Aorta torácica de calibre normal', 'Aorta de calibre normal',
+             'Aorta ascendente 52 mm (dilatada)', 'Aorta ascendente dilatada'],
     debeSuma: ['Por encima del límite superior de lo normal: aorta ascendente (52 mm).'] };
 `);
 
@@ -5876,14 +5885,19 @@ caso('TC-39', 'Aorta: cada segmento dilatado llega al narrativo Y al EN SUMA, si
      este caso cubre: el cayado es el unico masculino y sigue diciendo «dilatado».
      La escena es de VARON (limpiar deja el sexo vacio y el lector del corte devuelve el del varon),
      y los cinco valores siguen por encima de su corte en ese sexo: 44, 40, 47, 44 y 40. */
+  /* ADAPTADO el 2026-12-25 (LOTE 51): cada segmento es el SUJETO de su oracion y su valor va
+     entre parentesis; la lista de los normales salio del papel. Lo que este caso cubre sigue
+     entero: los CINCO segmentos llegan al cuerpo y al EN SUMA, y la CONCORDANCIA DE GENERO se
+     sigue probando por los dos lados -el cayado es el unico masculino y dice «dilatado»-. */
   return { inf: r.inf, suma: r.suma,
-    debe: ['Raíz aórtica 44 mm (dilatada)',
-           'Unión sinotubular 40 mm (por encima del límite superior de lo normal)',
-           'Aorta ascendente 47 mm (por encima del límite superior de lo normal)',
-           'Cayado aórtico 44 mm (dilatado)',
-           'Ao torácica descendente 40 mm (dilatada)'],
+    debe: ['Raíz de aorta dilatada (porción sinusal de 44 mm)',
+           'Unión sinotubular por encima del límite superior de lo normal (40 mm)',
+           'Aorta ascendente por encima del límite superior de lo normal (47 mm)',
+           'Cayado aórtico dilatado (44 mm)',
+           'Aorta torácica descendente dilatada (40 mm)'],
     noDebe: ['levemente dilatad', 'moderadamente dilatad', 'severamente dilatad',
-             'Unión sinotubular 40 mm (dilatada)', 'Aorta ascendente 47 mm (dilatada)'],
+             'Unión sinotubular dilatada', 'Aorta ascendente dilatada',
+             'Cayado aórtico dilatada', 'Aorta de calibre normal'],
     debeSuma: ['Dilatación raíz aórtica (44 mm).',
                'Por encima del límite superior de lo normal: unión sinotubular (40 mm).',
                'Por encima del límite superior de lo normal: aorta ascendente (47 mm).',
@@ -5895,10 +5909,11 @@ caso('TC-40', 'Cayado y aorta descendente solos, sin ningun otro segmento cargad
   __t.limpiar(); __t.set('diam_cayado','50'); const a = __t.informe();
   __t.limpiar(); __t.set('diam_ao_toracica','44'); const b = __t.informe();
   return { extra: [
-    /* ADAPTADO el 2026-10-23 (AJ2-6): «moderadamente» salio con la escala de gravedad. */
-    ['el cayado solo sale',      /Aorta torácica: Cayado aórtico 50 mm \\(dilatado\\)/.test(a.inf)],
+    /* ADAPTADO el 2026-10-23 (AJ2-6): «moderadamente» salio con la escala de gravedad.
+       ADAPTADO el 2026-12-25 (LOTE 51): el segmento es el sujeto y «Aorta toracica:» salio. */
+    ['el cayado solo sale',      /^Cayado aórtico dilatado \\(50 mm\\)\\.$/m.test(a.inf)],
     ['el cayado solo va al EN SUMA', a.suma.indexOf('Dilatación cayado aórtico (50 mm).') > -1],
-    ['la descendente sola sale', /Ao torácica descendente 44 mm \\(dilatada\\)/.test(b.inf)],
+    ['la descendente sola sale', /^Aorta torácica descendente dilatada \\(44 mm\\)\\.$/m.test(b.inf)],
     ['la descendente va al EN SUMA', b.suma.indexOf('Dilatación aorta torácica descendente (44 mm).') > -1]
   ] };
 `);
@@ -5914,10 +5929,16 @@ caso('TC-41', 'Aorta sin medir: silencio. Aorta medida y normal: se publica.', `
      cambio: lo que faltaba era el dato que la vuelve clasificable. Con el sexo cargado sigue
      pudiendo fallar si alguien mueve el corte o el texto. */
   __t.limpiar(); __t.set('sexo','M'); __t.set('ao_sin','36'); __t.set('ao_tub','34'); const b = __t.informe();
+  /* ADAPTADO el 2026-12-25 (LOTE 51): la aorta normal se afirma en UNA frase y SIN listar los
+     diametros, que es la orden del medico. El control de «sin medir no se nombra» pasa a mirar
+     tambien la frase nueva, porque «Aorta toracica» ya no aparece en ninguna de las dos ramas y
+     sin eso esa condicion quedaba verde por construccion. */
   return { extra: [
-    ['sin medir no se nombra', a.inf.indexOf('Aorta torácica') === -1],
-    ['medida y normal se publica',
-      b.inf.indexOf('Aorta torácica de calibre normal (Raíz aórtica 36 mm, Aorta ascendente 34 mm).') > -1],
+    ['sin medir no se nombra', a.inf.indexOf('Aorta torácica') === -1 &&
+                               a.inf.indexOf('Aorta de calibre normal') === -1],
+    ['medida y normal se publica, en UNA frase y sin diametros',
+      b.inf.indexOf('Aorta de calibre normal.') > -1 &&
+      b.inf.indexOf('36 mm') === -1 && b.inf.indexOf('34 mm') === -1],
     ['normal no va al EN SUMA', b.suma.indexOf('Dilatación') === -1]
   ] };
 `);
@@ -78022,7 +78043,10 @@ caso('TC-494', 'Tanda VS: el VD, la AD, la VCI y la RAIZ AORTICA alineados a la 
     '39,9=' + ao('ao_sin',39.9) + ' | 40=' + ao('ao_sin',40) + ' | 48=' + ao('ao_sin',48)]);
   ex.push(['y el 40,0 exacto llega al informe y al EN SUMA, con UN solo adjetivo',
     (function(){ const r = esc({ sexo:'M', ao_sin:'40' });
-      return /Raíz aórtica 40 mm \\(dilatada\\)/.test(r.inf)
+      /* ADAPTADO el 2026-12-25 (LOTE 51): el sujeto de la oracion es el segmento y el valor va
+         entre parentesis. El CORTE no se movio -40,0 exactos siguen contando como dilatada- que
+         es lo unico que esta condicion mide. */
+      return /^Raíz de aorta dilatada \\(porción sinusal de 40 mm\\)\\.$/m.test(r.inf)
         && r.inf.indexOf('levemente dilatada') === -1
         && r.suma.indexOf('Dilatación raíz aórtica (40 mm).') > -1; })(),
     esc({ sexo:'M', ao_sin:'40' }).suma.trim()]);
@@ -83175,9 +83199,33 @@ caso('TC-504', 'Tanda Y3d: los rotulos de feston visibles en las TRES vistas y e
     _est.inf.split(String.fromCharCode(10)).filter(l => l.indexOf('bicúspide') > -1)[0] || 'NO ESTA']);
   ex.push(['(H2) en ESPAÑOL: el informe ya no dice «fused type»',
     _est.inf.indexOf('fused type') < 0, 'hay fused type=' + (_est.inf.indexOf('fused type') > -1)]);
-  ex.push(['(H3) la RAIZ aparece UNA sola vez',
-    (_est.inf.match(/[Rr]a[ií]z a[oó]rtica/g) || []).length === 1,
-    'veces=' + (_est.inf.match(/[Rr]a[ií]z a[oó]rtica/g) || []).length]);
+  /* ⚠️ ADAPTADO (LOTE 51): la regex buscaba SOLO «raiz aortica» y el informe hoy la nombra
+     «Raiz de aorta», asi que contaba 0 sobre un texto que podria nombrarla igual -un denominador
+     vacio leido como «no se repite»-. Se cuentan LAS DOS grafias.
+     ⚠️ Y EN ESTA ESCENA EL INFORME NO LA NOMBRA, medido: sin sexo cargado, 38 mm cae en la franja
+     36-40 donde el mismo numero es normal en el varon y dilatado en la mujer, asi que el papel no
+     la clasifica. Lo que vigila esta condicion -que la raiz no se describa DOS veces, una en el
+     bloque de la bicuspide y otra en el renglon de la aorta- se mide en las dos mitades: el conteo
+     no pasa de uno, y la linea de la bicuspide no la nombra. (H3b) cubre el caso con sexo. */
+  const _h3veces = (_est.inf.match(/[Rr]a[ií]z (?:a[oó]rtica|de aorta)/g) || []).length;
+  const _h3lineaVab = _est.inf.split(String.fromCharCode(10))
+    .filter(l => l.indexOf('bicúspide') > -1)[0] || '';
+  ex.push(['(H3) la RAIZ no se describe dos veces: el conteo no pasa de uno y la linea de la bicuspide no la nombra',
+    _h3veces <= 1 && !/[Rr]a[ií]z (?:a[oó]rtica|de aorta)/.test(_h3lineaVab),
+    'veces=' + _h3veces + ' · vab=' + _h3lineaVab.slice(0, 90)]);
+  /* (H3b) LA MITAD QUE SI PUEDE CONTAR: con el sexo cargado la raiz queda dilatada por el corte
+     de la mujer, el papel la nombra, y tiene que nombrarla UNA sola vez. Sin esta, el conteo de
+     (H3) se cumple con cero y la condicion deja de poder ponerse roja. */
+  const _h3b = (function () { __t.limpiar(); SEL('va_morf','Bicúspide'); SEL('sexo','F');
+    __t.set('ao_sin','38'); __t.set('ao_tub','42');
+    SEL('vab_tipo','fused_rl'); SEL('vab_rafe','si'); SEL('vab_simetria','simetrica');
+    SEL('vab_funcion','normal'); __t.chk('vab_incluir_chk', true);
+    setEstiloInforme('estandar'); return __t.informe(); })();
+  ex.push(['(H3b) con el sexo cargado la raiz SI se nombra, y una sola vez',
+    (_h3b.inf.match(/[Rr]a[ií]z (?:a[oó]rtica|de aorta)/g) || []).length === 1
+      && _h3b.inf.indexOf('Raíz de aorta dilatada (porción sinusal de 38 mm)') > -1,
+    'veces=' + (_h3b.inf.match(/[Rr]a[ií]z (?:a[oó]rtica|de aorta)/g) || []).length + ' · ' +
+      (_h3b.inf.split(String.fromCharCode(10)).filter(l => /Ra[ií]z de aorta/.test(l))[0] || 'NO ESTA')]);
   ex.push(['(H4) sin «resolver la discrepancia» y sin el recordatorio de la coartacion',
     _est.inf.indexOf('resolver la discrepancia') < 0
       && _est.inf.indexOf('85 %') < 0 && _est.inf.indexOf('excluir coartación') < 0,
@@ -89727,13 +89775,19 @@ caso('TC-519', 'Tanda AJ2: «sin datos» no es «no medible» en las cinco super
   set({ ao_sin: '48' });
   try { calcAorta(); } catch (e) {}
   const capAo = txt('ao-interp') || '';
-  const iAo = inf().split('\\n').filter(l => norm(l).indexOf('aorta tor') > -1)[0] || '';
+  /* ⚠️ ADAPTADO (LOTE 51): el filtro buscaba «aorta tor» y el renglon ya no arranca con «Aorta
+     toracica»: con la raiz dilatada hoy dice «Raiz de aorta dilatada (porcion sinusal de 48 mm).».
+     Un filtro que no empareja devuelve '' y el DENOMINADOR se cae solo, que es lo que paso. */
+  const iAo = inf().split('\\n').filter(l => /^(Aorta|Ra[ií]z de aorta|Uni[oó]n sinotubular|Cayado a[oó]rtico|La |El )/.test(l.trim()))[0] || '';
   ex.push(['(J7) DENOMINADOR: el informe publica su linea de aorta', iAo.length > 20, iAo.slice(0, 80)]);
   ex.push(['(J8) la capsula dice «Dilatada» con su corte y sin grado',
     capAo.indexOf('Dilatada') > -1 && norm(capAo).indexOf('leve') === -1
     && norm(capAo).indexOf('moderada') === -1 && norm(capAo).indexOf('severa') === -1, capAo]);
-  ex.push(['(J9) el informe dice «(dilatada)» y no gradua',
-    iAo.indexOf('(dilatada)') > -1 && norm(iAo).indexOf('mente dilatad') === -1, iAo.slice(0, 110)]);
+  /* ⚠️ Y EL ADJETIVO SALIO DEL PARENTESIS: va junto al sujeto. Lo que la condicion vigila
+     -que el papel NO gradue la dilatacion- se conserva entero. */
+  ex.push(['(J9) el informe dice «dilatada» y no gradua',
+    iAo.indexOf('Raíz de aorta dilatada (porción sinusal de 48 mm)') > -1
+      && norm(iAo).indexOf('mente dilatad') === -1, iAo.slice(0, 110)]);
   /* El renglon del corte de la tarjeta i: con la clave vieja la busqueda no matchea y el
      renglon desaparece sin que nada lo señale. */
   const tarAo = (function(){
@@ -90486,7 +90540,11 @@ caso('TC-521', 'Tanda AJ4: la raiz aortica con UN SOLO criterio de dilatacion en
       if (F('setEstiloInforme')) setEstiloInforme(est || 'estandar');
       if (F('generarInforme')) generarInforme();
       const t = (EL('informe_texto') || {}).value || '';
-      return t.split('\\n').filter(l => /Aorta tor/i.test(l)).join(' // ');
+      /* ⚠️ ADAPTADO (LOTE 51): el filtro era /Aorta tor/i, y el renglon ya NO arranca con
+         «Aorta toracica»: hoy es «Aorta de calibre normal.» o «Raiz de aorta dilatada (...)».
+         Un filtro que no empareja devuelve la cadena vacia, y una condicion que compara contra
+         ella pasa en verde sobre un renglon que SI existe. Se filtra POR EL SUJETO. */
+      return t.split('\\n').filter(l => /^(Aorta|Ra[ií]z de aorta|Uni[oó]n sinotubular|Cayado a[oó]rtico|La aorta|La ra[ií]z de aorta|La uni[oó]n sinotubular|El cayado a[oó]rtico)/.test(l.trim())).join(' // ');
     } catch (e) { return 'EXC: ' + e.message; } };
   const sumaAo = () => { try {
       if (F('generarInforme')) generarInforme();
@@ -90601,9 +90659,14 @@ caso('TC-521', 'Tanda AJ4: la raiz aortica con UN SOLO criterio de dilatacion en
      ademas que nombra el indice: puede fallar por los dos lados. */
   /* ADAPTADO (TANDA NOCTURNA B2-2c): el indice del papel tambien lleva UN decimal, y la regex
      lo exige -con el entero de antes, esta condicion se pondria roja-. */
+  /* ⚠️ ADAPTADO (LOTE 51): el informe ya no escribe «33.2 mm (dilatada por indice, N mm/m2)».
+     El dueño es aoPapel y el renglon medido es, textual:
+       «Raiz de aorta dilatada (porcion sinusal de 33.2 mm, indice de dimension aortica 22,1 mm/m2).»
+     Lo que este caso vigila -que el votante sea el INDICE, que el papel lo nombre y que lleve UN
+     decimal- se conserva entero, y ahora ademas exige el sujeto propio del segmento. */
   ex.push(['(B4) y el informe la publica dilatada con esos 33,2 mm, nombrando el indice CON UN DECIMAL',
-    infAo('estandar').indexOf('33.2 mm (dilatada por índice,') > -1
-      && /33\\.2 mm \\(dilatada por índice, \\d+,\\d mm\\/m²\\)/.test(infAo('estandar')),
+    infAo('estandar').indexOf('Raíz de aorta dilatada (porción sinusal de 33.2 mm, índice de dimensión aórtica 22,1 mm/m²)') > -1
+      && /de 33\\.2 mm, índice de dimensión aórtica \\d+,\\d mm\\/m²\\)/.test(infAo('estandar')),
     infAo('estandar').slice(0, 170)]);
   /* CONTROL NEGATIVO: sin peso ni talla el indice no existe y 33 mm vuelve a ser normal. */
   __t.limpiar();
@@ -90620,9 +90683,15 @@ caso('TC-521', 'Tanda AJ4: la raiz aortica con UN SOLO criterio de dilatacion en
   set({ sexo: 'F', ao_sin: '38' });
   ex.push(['(C1) pantalla: la capsula dice Dilatada con el corte de la MUJER',
     TXT('ao-interp').indexOf('Dilatada') > -1 && TXT('ao-interp').indexOf('36mm') > -1, TXT('ao-interp')]);
+  /* ⚠️ ADAPTADO (LOTE 51): el adjetivo salio del parentesis y pasa a estar junto al sujeto.
+     Medido: estandar y conciso «Raiz de aorta dilatada (porcion sinusal de 38 mm).», narrativo
+     «La raiz de aorta se encuentra dilatada, con un diametro a nivel de los senos de Valsalva
+     de 38 mm.». Los tres siguen teniendo que decir «dilatada» y nombrar el diametro. */
   ex.push(['(C2) informe: los TRES estilos la publican dilatada',
-    infAo('estandar').indexOf('(dilatada)') > -1 && infAo('conciso').indexOf('(dilatada)') > -1
-      && infAo('narrativo').indexOf('dilatada') > -1,
+    infAo('estandar').indexOf('Raíz de aorta dilatada (porción sinusal de 38 mm)') > -1
+      && infAo('conciso').indexOf('Raíz de aorta dilatada (porción sinusal de 38 mm)') > -1
+      && infAo('narrativo').indexOf('se encuentra dilatada') > -1
+      && infAo('narrativo').indexOf('38 mm') > -1,
     infAo('estandar').slice(0, 140)]);
   if (F('setEstiloInforme')) setEstiloInforme('estandar');
   ex.push(['(C3) EN SUMA: la linea de dilatacion de la raiz',
@@ -100298,11 +100367,17 @@ caso('TC-549', 'Tanda Y (Parte 1): el resultado del strain del VD en el cuadro d
   const d36 = esc({ peso:'70', talla:'170', ao_sin:'36' });
   const d39 = esc({ peso:'70', talla:'170', ao_sin:'39' });
   const d40 = esc({ peso:'70', talla:'170', ao_sin:'40' });
-  ex.push(['(D1) sin sexo y en la franja de en medio, el papel dice SOLO el diametro en los TRES estilos',
-    d39.est === 'Aorta torácica: Raíz aórtica 39 mm.' &&
-    d39.con === 'Aorta torácica: Raíz aórtica 39 mm.' &&
-    d39.nar === 'A nivel de la aorta torácica, raíz aórtica 39 mm.',
-    d39.est + ' // ' + d39.nar]);
+  /* ADAPTADO el 2026-12-25 (LOTE 51), Y ES UN CAMBIO DE CONDUCTA QUE EL MEDICO DECIDIO: en la
+     franja sin clasificar el papel ya no publica ni siquiera el diametro. El G-4 habia sacado el
+     adjetivo y dejado el numero; esta tanda saca el renglon entero, porque «no escribe nada
+     sobre la aorta que no pueda afirmar». El numero NO se pierde del papel: el cuadro «Aorta
+     toracica» del PDF imprime los cinco segmentos siempre. La condicion vigila lo mismo de
+     siempre -que la app no afirme nada sobre un dato que no puede clasificar- con el texto de
+     hoy, y (D3) sigue probando que la PANTALLA si lo dice. */
+  ex.push(['(D1) sin sexo y en la franja de en medio, el papel NO nombra la aorta en ninguno de los tres estilos',
+    d39.est === '' && d39.con === '' && d39.nar === '' &&
+    d36.est === '' && d36.con === '' && d36.nar === '',
+    JSON.stringify([d39.est, d39.nar, d36.est])]);
   ex.push(['(D2) y NINGUNO de los tres lleva ya la frase de «no se puede clasificar»',
     [d36, d39].every(d => [d.est, d.nar, d.con].every(t => t.indexOf('no se puede clasificar') < 0)),
     d36.est + ' // ' + d36.nar]);
@@ -100311,13 +100386,15 @@ caso('TC-549', 'Tanda Y (Parte 1): el resultado del strain del VD en el cuadro d
     d39.cap.indexOf('No se puede clasificar sin el sexo') > -1,
     d36.cap + ' | ' + d39.cap]);
   ex.push(['(D4) CONTROL: por debajo de 36 sigue saliendo normal, y en 40 dilatada, sin sexo',
-    d35.est.indexOf('de calibre normal') > -1 &&
-    d40.est.indexOf('(dilatada)') > -1 && d40.sum.indexOf('Dilatación raíz aórtica (40 mm)') > -1,
+    d35.est === 'Aorta de calibre normal.' &&
+    d40.est === 'Raíz de aorta dilatada (porción sinusal de 40 mm).' &&
+    d40.sum.indexOf('Dilatación raíz aórtica (40 mm)') > -1,
     d35.est + ' // ' + d40.est + ' // ' + d40.sum]);
   ex.push(['(D5) CONTROL: con el sexo cargado el papel NO cambio — 39 mm es normal en el varon y dilatada en la mujer',
     (function () { const h = esc({ peso:'70', talla:'170', sexo:'M', ao_sin:'39' });
       const m = esc({ peso:'70', talla:'170', sexo:'F', ao_sin:'39' });
-      return h.est.indexOf('de calibre normal') > -1 && m.est.indexOf('(dilatada)') > -1; })(),
+      return h.est === 'Aorta de calibre normal.' &&
+             m.est === 'Raíz de aorta dilatada (porción sinusal de 39 mm).'; })(),
     'varon/mujer']);
   /* La segunda puerta: el indice. Peso 45 y talla 150 dan 1,369 m2, asi que 30 mm da 21,9 -no
      cruza- y 31 mm da 22,6 -cruza-. Los dos quedan MUY por debajo de 36, asi que el unico
@@ -100337,11 +100414,11 @@ caso('TC-549', 'Tanda Y (Parte 1): el resultado del strain del VD en el cuadro d
     i22.cap.indexOf('iDA de 22,6 mm/m\\u00b2') > -1 && i22.cap.indexOf('(dilatada, iDA >22 mm/m\\u00b2)') > -1,
     i22.cap]);
   ex.push(['(D7) y el papel lo nombra con el MISMO numero que la pantalla',
-    i22.est.indexOf('(dilatada por índice, 22,6 mm/m²)') > -1 &&
+    i22.est === 'Raíz de aorta dilatada (porción sinusal de 31 mm, índice de dimensión aórtica 22,6 mm/m²).' &&
     i22.sum.indexOf('por índice, 22,6 mm/m²') > -1,
     i22.est + ' // ' + i22.sum]);
   ex.push(['(D8) CONTROL: con el indice por debajo de 22 no vota nadie y la raiz sale normal',
-    i21.cap.indexOf('Normal') > -1 && i21.est.indexOf('de calibre normal') > -1,
+    i21.cap.indexOf('Normal') > -1 && i21.est === 'Aorta de calibre normal.',
     i21.cap + ' // ' + i21.est]);
 
   /* ══ E · EL CONTROL NEGATIVO DE LA TANDA ══════════════════════════════════════════════════
@@ -101547,14 +101624,20 @@ caso('TC-552', 'Tanda NOCTURNA B: el TRIV del VD en sus DOS referencias con los 
   const capsula = T('ao-interp');
   const informe = (EL('informe_texto') || {}).value || '';
   const suma = (EL('en_suma') || {}).value || '';
+  /* ⚠️ ADAPTADO (LOTE 51): el informe decia «(dilatada por indice, N mm/m2)» y hoy nombra el
+     indice con todas las letras. El DENOMINADOR sigue siendo el mismo -que vote el INDICE y no
+     el diametro-, leido en la capsula y en el papel. */
   ex.push(['(D0) DENOMINADOR: el votante es el INDICE y no el diametro -39 mm no llega a los 40 del varon-',
-    capsula.indexOf('iDA de') > -1 && informe.indexOf('por índice') > -1,
+    capsula.indexOf('iDA de') > -1 && informe.indexOf('índice de dimensión aórtica') > -1,
     capsula]);
   ex.push(['(D1) la pastilla publica el iDA con UN decimal',
     capsula.indexOf('iDA de 27,5 mm/m²') > -1, capsula]);
+  /* ⚠️ Y EL DISPLAY FILTRABA POR /Aorta/ CON MAYUSCULA: el renglon es «Raiz de aorta dilatada
+     (...)», con la aorta en minuscula, asi que el filtro devolvia «(sin linea)» sobre un renglon
+     que SI existia. Se filtra por el sujeto. El numero -27,5- no se movio. */
   ex.push(['(D2) el informe lo publica con el MISMO numero',
-    informe.indexOf('(dilatada por índice, 27,5 mm/m²)') > -1,
-    (informe.split('\\n').filter(l => /Aorta/.test(l))[0] || '(sin linea)')]);
+    informe.indexOf('Raíz de aorta dilatada (porción sinusal de 39 mm, índice de dimensión aórtica 27,5 mm/m²)') > -1,
+    (informe.split('\\n').filter(l => /^(Aorta|Ra[ií]z de aorta|La )/.test(l.trim()))[0] || '(sin linea)')]);
   ex.push(['(D3) y el EN SUMA tambien',
     suma.indexOf('por índice, 27,5 mm/m²') > -1,
     (suma.split('\\n').filter(l => /Dilataci/.test(l))[0] || '(sin linea)')]);
@@ -102605,9 +102688,16 @@ caso('TC-555', 'Tanda AORTA-2: la union sinotubular y la aorta ascendente por se
   await base(''); pon('ao_st', '35'); await esperar(260);
   const a9 = T('ao-st-interp'), a9i = inf();
   ex.push(['(A9) sin sexo y en la franja: la capsula no clasifica', /sin el sexo/i.test(a9), a9]);
-  ex.push(['(A9b) y el informe dice solo el diametro, sin adjetivo',
-    /sinotubular 35 mm\\./.test(a9i) && a9i.toLowerCase().indexOf(FRASE) === -1,
-    a9i.split('\\n').filter(function (l) { return /sinotubular/i.test(l) }).join(' | ')]);
+  /* ⚠️ ADAPTADO (LOTE 51): el informe publicaba «Union sinotubular 35 mm.» -el diametro pelado,
+     sin adjetivo- y hoy NO NOMBRA LA AORTA. Lo decidio el medico el 2026-12-25: lo que la app no
+     puede clasificar no se escribe en el informe firmado, porque el mismo 35 mm es normal en el
+     varon y esta por encima del limite en la mujer, y publicar el numero solo invita a leerlo como
+     normal. El numero NO se pierde del papel: el cuadro «Aorta toracica» del PDF lo sigue
+     imprimiendo, y la capsula de pantalla lo dice -lo mide (A9)-. */
+  ex.push(['(A9b) y el informe NO nombra la union sinotubular: lo que no se puede afirmar no se escribe',
+    !/sinotubular/i.test(a9i) && a9i.toLowerCase().indexOf(FRASE) === -1
+      && a9i.indexOf('Aorta de calibre normal') === -1,
+    a9i.split('\\n').filter(function (l) { return /sinotubular|[Aa]orta/.test(l) }).join(' | ') || '(sin linea de aorta)']);
   /* (A10) CONTROL NEGATIVO: sin sexo y FUERA de la franja -32 mm- si se clasifica. */
   await base(''); pon('ao_st', '32'); await esperar(260);
   const a10 = T('ao-st-interp');
@@ -191937,6 +192027,342 @@ caso('TC-1251', 'Lote 50-d: la fila «Funcion diastolica» del PPT publica lo qu
     return { extra: ex };
   })();
 `);
+
+/* ══════════════════════════════════════════════════════════════════════════════════════════
+   LOTE 51 (2026-12-25) — LA AORTA EN EL INFORME
+   Orden del medico: con todo dentro de lo normal, UNA frase y ningun diametro; con algun
+   segmento dilatado, SOLO el dilatado con su valor. El dueño unico es `aoPapel`.
+   ⚠️ LOS CINCO CASOS CAEN CONTRA `0b390d4` POR CONDICION MEDIDA y no por su guarda: los dueños
+   nuevos se consultan por `typeof` y lo que se mide es el TEXTO del papel.
+   ══════════════════════════════════════════════════════════════════════════════════════════ */
+/* ⚠️ EL FILTRO DEL RENGLON DE LA AORTA NO PUEDE SER /aorta/i, Y SE PAGO MIDIENDO: «Union
+   sinotubular por encima del limite superior de lo normal (38.1 mm).» y «Cayado aortico dilatado
+   (44 mm).» NO contienen la palabra «aorta», asi que ese filtro devolvia la cadena VACIA y las
+   condiciones que comparan contra '' pasaban en verde sobre un renglon que si existia. Tampoco
+   puede ser /aortic/i con tilde: eso se lleva puesta la linea «Valvula aortica trivalva
+   normal...». Se filtra por el SUJETO, que es lo unico con que la frase de la aorta puede
+   empezar. Va inline en cada cuerpo porque el cuerpo corre EN LA PAGINA. */
+/* El cambio de estilo pasa SIEMPRE por `setEstiloInforme`: `estiloInforme` es un `let` de nivel
+   de script y NO vive en window, asi que asignarle `window.estiloInforme` crea otra propiedad y
+   `estiloPick` sigue leyendo la lexica — los tres estilos saldrian identicos y el caso pasaria
+   en verde sobre una sola redaccion. Lo pago la sonda de esta misma tanda. */
+caso('TC-1252', 'Lote 51: la aorta NORMAL se afirma en UNA frase y SIN listar los diametros, en los tres estilos, y los cinco diametros siguen en el cuadro del PDF', `
+  const porEstilo = (campos) => {
+    const o = {};
+    ['conciso','estandar','narrativo'].forEach(function (e) {
+      __t.limpiar();
+      Object.keys(campos).forEach(function (k) { __t.set(k, campos[k]); });
+      try { calcBSA(); } catch (x) {}
+      try { calcAorta(); } catch (x) {}
+      try { setEstiloInforme(e); } catch (x) {}
+      const r = __t.informe();
+      o[e] = String(r.inf).split('\\n').filter(function (l) { return /^(Aorta|Raíz de aorta|Unión sinotubular|Cayado aórtico|La aorta|La raíz de aorta|La unión sinotubular|El cayado aórtico)/.test(l); }).join(' // ');
+      o[e + '_suma'] = String(r.suma);
+      o[e + '_inf'] = String(r.inf);
+    });
+    try { setEstiloInforme('estandar'); } catch (x) {}
+    return o;
+  };
+  /* DENOMINADOR: la escena tiene que tener los tres segmentos MEDIDOS y los tres NORMALES. Sin
+     esto el caso mediria sobre una aorta vacia, que no dice nada por otro motivo. */
+  const med = (typeof aoSegsMedidos === 'function') ? aoSegsMedidos() : [];
+  __t.limpiar(); __t.set('sexo','M'); __t.set('edad','70');
+  __t.set('ao_sin','34'); __t.set('ao_st','30'); __t.set('ao_tub','32');
+  try { calcAorta(); } catch (x) {}
+  const med2 = (typeof aoSegsMedidos === 'function') ? aoSegsMedidos() : [];
+
+  const H  = porEstilo({ sexo:'M', edad:'70', peso:'80', talla:'175', ao_sin:'34', ao_st:'30', ao_tub:'32' });
+  const M  = porEstilo({ sexo:'F', edad:'70', peso:'62', talla:'160', ao_sin:'30', ao_st:'28', ao_tub:'30' });
+  const HJ = porEstilo({ sexo:'M', edad:'25', peso:'80', talla:'175', ao_sin:'32', ao_st:'30', ao_tub:'31' });
+  const MJ = porEstilo({ sexo:'F', edad:'25', peso:'62', talla:'160', ao_sin:'29', ao_st:'27', ao_tub:'29' });
+  const C5 = porEstilo({ sexo:'M', edad:'70', ao_sin:'34', ao_st:'30', ao_tub:'32',
+                         diam_cayado:'30', diam_ao_toracica:'25' });
+
+  /* El cuadro «Aorta toracica» del PDF, que es donde los diametros SIGUEN estando. */
+  __t.limpiar(); __t.set('sexo','M'); __t.set('ao_sin','34'); __t.set('ao_st','30');
+  __t.set('ao_tub','32'); __t.set('diam_cayado','30'); __t.set('diam_ao_toracica','25');
+  try { calcAorta(); } catch (x) {}
+  let cuad = 'SIN cuadDefs';
+  try { const d = cuadDefs().find(function (x) { return x.id === 'ao'; });
+        cuad = d ? d.items.map(function (i) { return i.lbl + '=' + String(i.val); }).join('|') : 'sin ao';
+  } catch (x) { cuad = 'ERR ' + x.message; }
+
+  return { extra: [
+    ['(A0) DENOMINADOR: con los tres cargados hay TRES segmentos medidos y los tres normales',
+      med.length === 0 && med2.length === 3 &&
+      med2.every(function (m) { return m.grado === 'normal'; }),
+      med.length + ' -> ' + med2.map(function (m) { return m.sg.k + ':' + m.grado; }).join(' ')],
+    ['(A1) hombre mayor: conciso y estandar dicen exactamente «Aorta de calibre normal.»',
+      H.conciso === 'Aorta de calibre normal.' && H.estandar === 'Aorta de calibre normal.', H.conciso + ' // ' + H.estandar],
+    ['(A2) y el narrativo lo dice en prosa, tambien en UNA frase',
+      H.narrativo === 'La aorta es de calibre normal.', H.narrativo],
+    ['(A3) NINGUN estilo lista un diametro de los segmentos normales',
+      ['conciso','estandar','narrativo'].every(function (e) {
+        return H[e].indexOf('34 mm') < 0 && H[e].indexOf('30 mm') < 0 && H[e].indexOf('32 mm') < 0; }),
+      JSON.stringify([H.conciso, H.estandar, H.narrativo])],
+    ['(A4) mujer mayor, hombre joven y mujer joven: la MISMA frase unica',
+      [M, HJ, MJ].every(function (o) { return o.conciso === 'Aorta de calibre normal.' &&
+        o.estandar === 'Aorta de calibre normal.' && o.narrativo === 'La aorta es de calibre normal.'; }),
+      M.estandar + ' / ' + HJ.estandar + ' / ' + MJ.estandar],
+    ['(A5) con los CINCO segmentos medidos y normales, sigue siendo UNA frase y ningun diametro',
+      C5.estandar === 'Aorta de calibre normal.' &&
+      C5.estandar_inf.indexOf('25 mm') < 0 && C5.estandar_inf.indexOf('30 mm') < 0,
+      C5.estandar],
+    ['(A6) la aorta normal NO va al EN SUMA',
+      H.estandar_suma.indexOf('Dilataci') < 0 && H.estandar_suma.indexOf('calibre normal') < 0,
+      H.estandar_suma.slice(0, 120)],
+    ['(A7) y el cuadro «Aorta toracica» del PDF conserva los CINCO diametros',
+      cuad.indexOf('SV=34 mm') > -1 && cuad.indexOf('ST=30 mm') > -1 &&
+      cuad.indexOf('Ao asc=32 mm') > -1 && cuad.indexOf('Cayado=30 mm') > -1 &&
+      cuad.indexOf('Ao desc=25 mm') > -1, cuad]
+  ] };
+`);
+
+caso('TC-1253', 'Lote 51: con un segmento dilatado el informe nombra SOLO ese, con su valor y su sujeto propio, y los normales no se listan — los CINCO segmentos y sus bordes exactos', `
+  const linea = (campos) => { __t.limpiar();
+    Object.keys(campos).forEach(function (k) { __t.set(k, campos[k]); });
+    try { calcAorta(); } catch (x) {}
+    const r = __t.informe();
+    return { ao: String(r.inf).split('\\n').filter(function (l) { return /^(Aorta|Raíz de aorta|Unión sinotubular|Cayado aórtico|La aorta|La raíz de aorta|La unión sinotubular|El cayado aórtico)/.test(l); }).join(' // '),
+             inf: String(r.inf), suma: String(r.suma) }; };
+
+  const H = { sexo:'M' }, M = { sexo:'F' };
+  const mix = function (a, b) { return Object.assign({}, a, b); };
+
+  const sen = linea(mix(H, { ao_sin:'43', ao_st:'30', ao_tub:'32' }));
+  const stj = linea(mix(H, { ao_sin:'34', ao_st:'39', ao_tub:'32' }));
+  const asc = linea(mix(H, { ao_sin:'34', ao_st:'30', ao_tub:'45' }));
+  const cay = linea(mix(H, { ao_sin:'34', diam_cayado:'44' }));
+  const des = linea(mix(H, { ao_sin:'34', diam_ao_toracica:'38' }));
+
+  /* Los bordes EXACTOS de los seis cortes, justo debajo y justo encima. Ningun numero se
+     escribe dos veces: el corte lo decide aoSegDil, que es su dueño, y esto mide el TEXTO. */
+  const b = {
+    senH39:  linea(mix(H, { ao_sin:'39' })),   senH40:  linea(mix(H, { ao_sin:'40' })),
+    senM35:  linea(mix(M, { ao_sin:'35' })),   senM36:  linea(mix(M, { ao_sin:'36' })),
+    stH38:   linea(mix(H, { ao_st:'38' })),    stH381:  linea(mix(H, { ao_st:'38.1' })),
+    stM33:   linea(mix(M, { ao_st:'33' })),    stM331:  linea(mix(M, { ao_st:'33.1' })),
+    tubH40:  linea(mix(H, { ao_tub:'40' })),   tubH401: linea(mix(H, { ao_tub:'40.1' })),
+    tubM36:  linea(mix(M, { ao_tub:'36' })),   tubM361: linea(mix(M, { ao_tub:'36.1' })),
+    cay40:   linea(mix(H, { diam_cayado:'40' })),         cay401: linea(mix(H, { diam_cayado:'40.1' })),
+    des35:   linea(mix(H, { diam_ao_toracica:'35' })),    des351: linea(mix(H, { diam_ao_toracica:'35.1' }))
+  };
+
+  return { extra: [
+    ['(B1) senos: el sujeto es la raiz y la porcion sinusal va entre parentesis, con su valor',
+      sen.ao === 'Raíz de aorta dilatada (porción sinusal de 43 mm).', sen.ao],
+    ['(B2) y los DOS segmentos normales de esa misma escena NO se listan',
+      sen.ao.indexOf('30 mm') < 0 && sen.ao.indexOf('32 mm') < 0 &&
+      sen.ao.indexOf('calibre normal') < 0, sen.ao],
+    ['(B3) union sinotubular: sujeto propio, y sigue diciendo «por encima del limite superior de lo normal»',
+      stj.ao === 'Unión sinotubular por encima del límite superior de lo normal (39 mm).' &&
+      stj.ao.indexOf('34 mm') < 0, stj.ao],
+    ['(B4) aorta ascendente: sujeto propio, y NO dice «Raiz de aorta»',
+      asc.ao === 'Aorta ascendente por encima del límite superior de lo normal (45 mm).' &&
+      asc.ao.indexOf('Raíz de aorta') < 0, asc.ao],
+    ['(B5) cayado: concordancia MASCULINA y su valor',
+      cay.ao === 'Cayado aórtico dilatado (44 mm).', cay.ao],
+    ['(B6) descendente: concordancia femenina y su valor',
+      des.ao === 'Aorta torácica descendente dilatada (38 mm).', des.ao],
+    ['(B7) el EN SUMA sigue nombrando SOLO el dilatado con su valor',
+      sen.suma.indexOf('Dilatación raíz aórtica (43 mm).') > -1 &&
+      cay.suma.indexOf('Dilatación cayado aórtico (44 mm).') > -1 &&
+      stj.suma.indexOf('Por encima del límite superior de lo normal: unión sinotubular (39 mm).') > -1,
+      sen.suma.trim() + ' | ' + stj.suma.trim()],
+    ['(B7b) y el EN SUMA NO nombra los segmentos NORMALES de esa misma escena',
+      sen.suma.indexOf('sinotubular') < 0 && sen.suma.indexOf('ascendente') < 0 &&
+      sen.suma.indexOf('30 mm') < 0 && sen.suma.indexOf('32 mm') < 0 &&
+      cay.suma.indexOf('raíz aórtica') < 0 && cay.suma.indexOf('34 mm') < 0,
+      sen.suma.trim() + ' || ' + cay.suma.trim()],
+    ['(B8) BORDES de la raiz: 39 normal y 40 dilatada en el varon; 35 normal y 36 dilatada en la mujer',
+      b.senH39.ao === 'Aorta de calibre normal.' &&
+      b.senH40.ao === 'Raíz de aorta dilatada (porción sinusal de 40 mm).' &&
+      b.senM35.ao === 'Aorta de calibre normal.' &&
+      b.senM36.ao === 'Raíz de aorta dilatada (porción sinusal de 36 mm).',
+      b.senH39.ao + ' | ' + b.senH40.ao + ' | ' + b.senM35.ao + ' | ' + b.senM36.ao],
+    ['(B9) BORDES de la union sinotubular: 38 y 33 exactos son NORMALES (operador estricto)',
+      b.stH38.ao === 'Aorta de calibre normal.' && b.stM33.ao === 'Aorta de calibre normal.' &&
+      b.stH381.ao === 'Unión sinotubular por encima del límite superior de lo normal (38.1 mm).' &&
+      b.stM331.ao === 'Unión sinotubular por encima del límite superior de lo normal (33.1 mm).',
+      b.stH38.ao + ' | ' + b.stH381.ao + ' | ' + b.stM33.ao + ' | ' + b.stM331.ao],
+    ['(B10) BORDES de la ascendente: 40 y 36 exactos son NORMALES',
+      b.tubH40.ao === 'Aorta de calibre normal.' && b.tubM36.ao === 'Aorta de calibre normal.' &&
+      b.tubH401.ao === 'Aorta ascendente por encima del límite superior de lo normal (40.1 mm).' &&
+      b.tubM361.ao === 'Aorta ascendente por encima del límite superior de lo normal (36.1 mm).',
+      b.tubH40.ao + ' | ' + b.tubH401.ao + ' | ' + b.tubM36.ao + ' | ' + b.tubM361.ao],
+    ['(B11) BORDES del cayado y de la descendente: 40 y 35 exactos son NORMALES',
+      b.cay40.ao === 'Aorta de calibre normal.' && b.des35.ao === 'Aorta de calibre normal.' &&
+      b.cay401.ao === 'Cayado aórtico dilatado (40.1 mm).' &&
+      b.des351.ao === 'Aorta torácica descendente dilatada (35.1 mm).',
+      b.cay40.ao + ' | ' + b.cay401.ao + ' | ' + b.des35.ao + ' | ' + b.des351.ao]
+  ] };
+`);
+
+caso('TC-1254', 'Lote 51: con VARIOS segmentos dilatados se nombran TODOS, en oraciones separadas y sin los normales, y el narrativo los encadena con punto y coma', `
+  const esc = (campos, estilo) => { __t.limpiar();
+    Object.keys(campos).forEach(function (k) { __t.set(k, campos[k]); });
+    try { calcAorta(); } catch (x) {}
+    try { setEstiloInforme(estilo || 'estandar'); } catch (x) {}
+    const r = __t.informe();
+    try { setEstiloInforme('estandar'); } catch (x) {}
+    return { ao: String(r.inf).split('\\n').filter(function (l) { return /^(Aorta|Raíz de aorta|Unión sinotubular|Cayado aórtico|La aorta|La raíz de aorta|La unión sinotubular|El cayado aórtico)/.test(l); }).join(' // '),
+             suma: String(r.suma) }; };
+
+  const dos  = esc({ sexo:'M', ao_sin:'43', ao_st:'30', ao_tub:'45' });
+  const dosN = esc({ sexo:'M', ao_sin:'43', ao_st:'30', ao_tub:'45' }, 'narrativo');
+  const tres = esc({ sexo:'M', ao_sin:'43', ao_st:'39', diam_cayado:'44' });
+  /* El cayado es el UNICO segmento masculino de los cinco, asi que su articulo y su adjetivo
+     narrativos solo se prueban con una escena que lo tenga dilatado EN NARRATIVO. */
+  const cayN = esc({ sexo:'M', diam_cayado:'44' }, 'narrativo');
+  const desN = esc({ sexo:'M', diam_ao_toracica:'38' }, 'narrativo');
+
+  return { extra: [
+    ['(C0) DENOMINADOR: la escena de dos deja DOS dilatados y UNO normal',
+      (function () { __t.limpiar(); __t.set('sexo','M'); __t.set('ao_sin','43');
+        __t.set('ao_st','30'); __t.set('ao_tub','45'); try { calcAorta(); } catch (x) {}
+        const m = aoSegsMedidos();
+        return m.filter(function (x) { return x.dil; }).length === 2 &&
+               m.filter(function (x) { return !x.dil && !x.fuera && !x.sinSexo; }).length === 1; })(),
+      ''],
+    ['(C1) los dos dilatados salen, cada uno en su oracion',
+      dos.ao === 'Raíz de aorta dilatada (porción sinusal de 43 mm). Aorta ascendente por encima del límite superior de lo normal (45 mm).',
+      dos.ao],
+    ['(C2) y el que esta NORMAL no se nombra ni con su valor ni con su rotulo',
+      dos.ao.indexOf('30 mm') < 0 && dos.ao.indexOf('sinotubular') < 0, dos.ao],
+    ['(C3) el narrativo los encadena con punto y coma y arranca en mayuscula',
+      dosN.ao === 'La raíz de aorta se encuentra dilatada, con un diámetro a nivel de los senos de Valsalva de 43 mm; la aorta ascendente se encuentra por encima del límite superior de lo normal, de 45 mm.',
+      dosN.ao],
+    ['(C4) y el narrativo YA NO recomienda conducta: «amerita control evolutivo» salio del papel',
+      dosN.ao.indexOf('amerita control evolutivo') < 0 && dos.ao.indexOf('amerita') < 0, dosN.ao],
+    ['(C5) con TRES dilatados salen los tres, en tres oraciones',
+      tres.ao === 'Raíz de aorta dilatada (porción sinusal de 43 mm). Unión sinotubular por encima del límite superior de lo normal (39 mm). Cayado aórtico dilatado (44 mm).',
+      tres.ao],
+    ['(C5b) el cayado narrativo lleva su articulo y su adjetivo MASCULINOS, y la descendente los femeninos',
+      cayN.ao === 'El cayado aórtico se encuentra dilatado, de 44 mm.' &&
+      desN.ao === 'La aorta torácica descendente se encuentra dilatada, de 38 mm.',
+      cayN.ao + ' | ' + desN.ao],
+    ['(C6) y el EN SUMA sigue llevando UNA linea por segmento dilatado',
+      tres.suma.indexOf('Dilatación raíz aórtica (43 mm).') > -1 &&
+      tres.suma.indexOf('Por encima del límite superior de lo normal: unión sinotubular (39 mm).') > -1 &&
+      tres.suma.indexOf('Dilatación cayado aórtico (44 mm).') > -1,
+      tres.suma.trim()]
+  ] };
+`);
+
+caso('TC-1255', 'Lote 51: el indice de dimension aortica se nombra en el papel SOLO cuando fue el que voto, con el mismo numero que la pantalla, y con superficie corporal chica', `
+  const esc = (campos, estilo) => { __t.limpiar();
+    Object.keys(campos).forEach(function (k) { __t.set(k, campos[k]); });
+    try { calcBSA(); } catch (x) {}
+    try { calcAorta(); } catch (x) {}
+    try { setEstiloInforme(estilo || 'estandar'); } catch (x) {}
+    const r = __t.informe();
+    try { setEstiloInforme('estandar'); } catch (x) {}
+    return { ao: String(r.inf).split('\\n').filter(function (l) { return /^(Aorta|Raíz de aorta|Unión sinotubular|Cayado aórtico|La aorta|La raíz de aorta|La unión sinotubular|El cayado aórtico)/.test(l); }).join(' // '),
+             cap: __t.txt('ao-interp'), suma: String(r.suma) }; };
+
+  /* 45 kg y 150 cm dan 1,369 m2: con 31 mm el indice es 22,6 -cruza- y con 30 mm es 21,9 -no-.
+     Los dos quedan MUY por debajo de 36, asi que el unico votante posible es el indice. */
+  const bsa = (function () { __t.limpiar(); __t.set('peso','45'); __t.set('talla','150');
+    return (typeof getBSA === 'function') ? getBSA() : null; })();
+  const vota   = esc({ sexo:'F', peso:'45', talla:'150', ao_sin:'31' });
+  const votaN  = esc({ sexo:'F', peso:'45', talla:'150', ao_sin:'31' }, 'narrativo');
+  const noVota = esc({ sexo:'F', peso:'45', talla:'150', ao_sin:'30' });
+  /* CONTROL: con el DIAMETRO ya por encima del corte, el indice NO se nombra aunque tambien cruce. */
+  const porDiam = esc({ sexo:'F', peso:'45', talla:'150', ao_sin:'43' });
+
+  return { extra: [
+    ['(D0) DENOMINADOR: con 45 kg y 150 cm la superficie corporal es 1,369 m2',
+      bsa !== null && Math.abs(bsa - 1.3693) < 0.001, String(bsa)],
+    ['(D1) cuando vota el indice, el papel lo nombra dentro del parentesis, con UN decimal',
+      vota.ao === 'Raíz de aorta dilatada (porción sinusal de 31 mm, índice de dimensión aórtica 22,6 mm/m²).',
+      vota.ao],
+    ['(D2) y la PANTALLA publica el MISMO numero',
+      String(vota.cap).indexOf('22,6 mm/m\\u00b2') > -1, String(vota.cap)],
+    ['(D3) el narrativo tambien lo nombra, con la conjuncion en vez de la coma',
+      votaN.ao === 'La raíz de aorta se encuentra dilatada, con un diámetro a nivel de los senos de Valsalva de 31 mm e índice de dimensión aórtica 22,6 mm/m².',
+      votaN.ao],
+    ['(D4) CONTROL: con el indice por debajo de 22 no vota nadie y la frase es la de normalidad',
+      noVota.ao === 'Aorta de calibre normal.' && noVota.ao.indexOf('índice') < 0, noVota.ao],
+    ['(D5) CONTROL: con el DIAMETRO ya por encima del corte, el indice NO se nombra',
+      porDiam.ao === 'Raíz de aorta dilatada (porción sinusal de 43 mm).' &&
+      porDiam.ao.indexOf('índice') < 0, porDiam.ao],
+    ['(D6) y el EN SUMA conserva su propia redaccion del indice, sin tocarse',
+      vota.suma.indexOf('Dilatación raíz aórtica (31 mm, por índice, 22,6 mm/m²).') > -1,
+      vota.suma.trim()]
+  ] };
+`);
+
+caso('TC-1256', 'Lote 51: lo que la app NO puede afirmar no se nombra -- sin sexo en la franja, fuera de rango plausible y sin ningun diametro-, sin una sola frase por la negativa, y el fenotipo de la bicuspide sobrevive', `
+  const esc = (campos, estilo) => { __t.limpiar();
+    Object.keys(campos).forEach(function (k) { __t.set(k, campos[k]); });
+    try { calcBSA(); } catch (x) {}
+    try { calcAorta(); } catch (x) {}
+    try { setEstiloInforme(estilo || 'estandar'); } catch (x) {}
+    const r = __t.informe();
+    try { setEstiloInforme('estandar'); } catch (x) {}
+    return { ao: String(r.inf).split('\\n').filter(function (l) { return /^(Aorta|Raíz de aorta|Unión sinotubular|Cayado aórtico|La aorta|La raíz de aorta|La unión sinotubular|El cayado aórtico)/.test(l); }).join(' // '),
+             inf: String(r.inf), suma: String(r.suma), cap: __t.txt('ao-interp') }; };
+
+  const sinSexo  = esc({ edad:'70', peso:'80', talla:'175', ao_sin:'38', ao_st:'30' });
+  const sinSexoN = esc({ edad:'70', peso:'80', talla:'175', ao_sin:'38', ao_st:'30' }, 'narrativo');
+  const fuera    = esc({ sexo:'M', ao_sin:'5.2', ao_st:'30' });
+  const nada     = esc({ sexo:'M' });
+  /* CONTROLES por el otro lado: la MISMA escena sin sexo, por debajo y por encima de la franja,
+     SI se clasifica y SI se publica. Sin esto, «no se nombra» pasaria con el corte roto. */
+  const bajo = esc({ edad:'70', peso:'80', talla:'175', ao_sin:'34', ao_st:'30' });
+  const alto = esc({ edad:'70', peso:'80', talla:'175', ao_sin:'42', ao_st:'30' });
+  /* El fenotipo aortopatico de la bicuspide: con la aorta callada sale en oracion propia. */
+  const feno = esc({ sexo:'M', va_morf:'Bic\\u00faspide', vab_fenotipo:'raiz' });
+  const fenoSS = esc({ edad:'70', peso:'80', talla:'175', ao_sin:'38',
+                       va_morf:'Bic\\u00faspide', vab_fenotipo:'raiz' });
+
+  const NEG = ['no se puede','No se puede','datos insuficientes','Datos insuficientes',
+               'no clasificable','no se pudo','No se pudo','sin clasificar',
+               'verificar la medici','fuera de rango','no valorad','No valorad'];
+  const negEn = function (o) { return NEG.filter(function (f) {
+    return o.ao.indexOf(f) > -1 || o.suma.indexOf(f) > -1; }); };
+
+  return { extra: [
+    ['(E0) DENOMINADOR: la escena sin sexo deja la raiz en el grado «sinsexo» y el 5,2 en «fuera»',
+      (function () { __t.limpiar(); __t.set('edad','70'); __t.set('ao_sin','38');
+        try { calcAorta(); } catch (x) {}
+        const a = aoSegsMedidos().filter(function (m) { return m.sg.k === 'ao_sin'; })[0];
+        __t.limpiar(); __t.set('sexo','M'); __t.set('ao_sin','5.2');
+        try { calcAorta(); } catch (x) {}
+        const b = aoSegsMedidos().filter(function (m) { return m.sg.k === 'ao_sin'; })[0];
+        return !!a && a.grado === 'sinsexo' && !!b && b.grado === 'fuera'; })(), ''],
+    ['(E1) sin sexo y en la franja, el informe NO nombra la aorta ni en estandar ni en narrativo',
+      sinSexo.ao === '' && sinSexoN.ao === '' &&
+      sinSexo.inf.indexOf('38 mm') < 0 && sinSexoN.inf.indexOf('38 mm') < 0 &&
+      sinSexo.inf.indexOf('Raíz aórtica') < 0,
+      sinSexo.ao + ' | ' + sinSexoN.ao + ' | ' + sinSexo.inf.slice(0, 140)],
+    ['(E2) y TAMPOCO afirma «Aorta de calibre normal» sobre el segmento que si esta clasificado',
+      sinSexo.inf.indexOf('calibre normal') < 0, sinSexo.inf.slice(0, 160)],
+    ['(E3) pero la PANTALLA si lo dice: la pastilla conserva su motivo',
+      String(sinSexo.cap).indexOf('No se puede clasificar sin el sexo') > -1, String(sinSexo.cap)],
+    ['(E4) con un valor fuera de rango plausible tampoco se nombra, ni se afirma normalidad',
+      fuera.ao === '' && fuera.inf.indexOf('calibre normal') < 0, fuera.ao + ' | ' + fuera.inf.slice(0, 120)],
+    ['(E5) sin ningun diametro cargado, la aorta no se nombra',
+      nada.ao === '' && nada.inf.indexOf('Aorta') < 0, nada.inf.slice(0, 120)],
+    ['(E6) CONTROL: la misma escena sin sexo, por DEBAJO de la franja, si publica normalidad',
+      bajo.ao === 'Aorta de calibre normal.', bajo.ao],
+    ['(E7) CONTROL: y por ENCIMA de la franja si publica la dilatacion con su valor',
+      alto.ao === 'Raíz de aorta dilatada (porción sinusal de 42 mm).', alto.ao],
+    ['(E8) CERO frases por la negativa en las cuatro escenas, en el cuerpo y en el EN SUMA',
+      [sinSexo, sinSexoN, fuera, nada].every(function (o) { return negEn(o).length === 0; }),
+      JSON.stringify([negEn(sinSexo), negEn(fuera), negEn(nada)])],
+    ['(E9) el fenotipo aortopatico de la bicuspide sobrevive cuando la aorta no se nombra',
+      feno.inf.indexOf('Fenotipo aortopático de raíz.') > -1 &&
+      fenoSS.inf.indexOf('Fenotipo aortopático de raíz.') > -1,
+      feno.inf.slice(0, 200)],
+    ['(E10) y con la aorta nombrada va PEGADO a su frase, en el mismo renglon',
+      (function () { const o = esc({ sexo:'M', ao_sin:'34',
+        va_morf:'Bic\u00faspide', vab_fenotipo:'raiz' });
+        return o.ao === 'Aorta de calibre normal. Fenotipo aortopático de raíz.'; })(),
+      esc({ sexo:'M', ao_sin:'34', va_morf:'Bic\u00faspide', vab_fenotipo:'raiz' }).ao]
+  ] };
+`);
+
 
 
 try {

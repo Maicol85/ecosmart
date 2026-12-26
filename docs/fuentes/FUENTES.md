@@ -1,5 +1,78 @@
 <!-- registro armado sobre 5137c30, 2026-10-01; los números de línea no se guardan a propósito -->
 
+## El lote 51 (2026-12-25) — la aorta dilatada: el nomograma, el índice y «superficie corporal chica»
+
+Leído **en el PDF original**, hoja por hoja, lo que `FUENTES.md` todavía no tenía. Las reglas de
+folio son las que este archivo ya fija y se volvieron a comprobar en el pie impreso: **ESC 2024 de
+aorta (inglesa)** folio = hoja + 3537; **ACC/AHA 2022 (Isselbacher)** folio = «e» + hoja + 333;
+**Devereux 2012** se cita por **hoja**, porque el PDF de la biblioteca es el manuscrito de catorce
+hojas.
+
+### Lo que la ESC 2024 dice del índice y del nomograma
+
+| Dónde | Hoja / folio | Texto literal |
+|---|---|---|
+| Apartado **5.4.2 «Normal aortic values»** | 28 / **3565** | «Body surface area is the most used method to normalize aortic dimensions based on an individual's body size, thus an **ascending thoracic aorta >22 mm/m2** or a **DTA >16 mm/m2** is considered aortic dilatation.» |
+| El mismo apartado | 28 / **3565** | «To correlate measured diameter with the expected one based on **age, sex, and body surface, use nomograms or z-score calculation formulas**, especially in heritable thoracic aortic disease (HTAD).» |
+| El mismo apartado | 28 / **3565** | «Supplementary data online, **Figure S1 and Table S2**, presents nomograms developed for echocardiography» |
+| **Recommendation Table 3**, Clase **IIa · Nivel B** | 28 / **3565** | «Indexing aortic diameters to BSA, along with the use of nomograms, z-scores, or other indexing methods, should be considered for more accurate assessment of aortic size, **especially for body sizes at the lower end of the normal distribution**.» |
+| Apartado **9.2.1.1** | 66 / **3603** | «aortic root dilatation can be suspected in male adults when aortic diameter is **>40 mm** and in females at **>36 mm**, or with an indexed diameter/BSA (aortic size index [ASI]) **>22 mm/m2**. In **extreme BSA and age values**, use of z-scores is recommended» |
+
+⚠️ **EL 22 mm/m² NO ES SÓLO DE LA RAÍZ, y esta aplicación lo aplica sólo ahí.** El apartado 5.4.2 lo
+da para la **aorta ascendente** y agrega **16 mm/m² para la aorta torácica descendente**. Hoy esos
+dos segmentos se juzgan sólo por diámetro. Declarado en `docs/PENDIENTES.md` → **L51-c**: es
+contenido clínico y lo decide Maicol.
+⚠️ **LOS SUPLEMENTARIOS NO ESTÁN EN LA BIBLIOTECA.** La Figura S1 y la Tabla S2 —los nomogramas que
+la propia guía remite— se publican como «Supplementary data online» y el PDF de la biblioteca no las
+trae. **No se citan y no se usan.**
+
+### Lo que la ACC/AHA 2022 dice de normalizar el diámetro
+
+| Dónde | Hoja / folio | Texto literal |
+|---|---|---|
+| Apartado 2.3 | 11 / **e344** | los diámetros «are intended for those whose height, body surface area (BSA), or both is **within 1 to 2 standard deviations of the mean**. For male and female patients who are **significantly shorter or taller than average**, these diameters need to be adjusted downward or upward, accordingly.» |
+| «The Z-Score» | 11 / **e344** | «reports of outcome based on z-scores are limited, so the **z-score is not typically used** to report the degree of aortic dilation in adults» |
+| «The Aortic Size Index and Aortic Height Index» | 12 / **e345** | el ASI es «aortic diameter (cm)/BSA(m2)»; el AHI «aortic diameter (cm)/patient height (m)» y «performed at least as well as the ASI» |
+| «The Cross-Sectional Area to Height Ratio» | 12 / **e345** | «≥10 cm2/m (rather than >10 cm2/m) as the threshold predictive of increased risk» |
+
+⚠️ **NINGUNA DE LAS TRES FUENTES DEFINE «SUPERFICIE CORPORAL CHICA» CON UN NÚMERO.** Lo que dicen es
+cualitativo —«lower end of the normal distribution», «extreme BSA and age values», «significantly
+shorter or taller than average»— y las tres ofrecen varios índices sin decir cuál usar ni desde
+dónde. Declarado en **L51-a**: **no se inventó el corte y no se implementó la regla condicional**.
+
+### El nomograma de Devereux 2012 contra los cortes vigentes
+
+Las dos piezas —la ecuación de la **Tabla 1 (hoja 13)** y el criterio de la **hoja 4** («difference
+… **>1.96 standard errors of the estimate**», con SEE **0,261 cm**)— ya estaban verificadas en este
+archivo y la aplicación ya las calcula (`aorPredSenosCm` y `aorEspSenos`). Lo que esta tanda agrega
+es **la medición de lo que cambiaría si ese criterio decidiera la dilatación**, con la superficie de
+DuBois que la propia aplicación usa:
+
+| Paciente | Límite del nomograma | Corte vigente | Qué cambiaría |
+|---|---|---|---|
+| Varón 70 a · 80 kg · 175 cm (BSA 1,956 m²) | **42,0 mm** | 40 mm | 41 mm pasa de **dilatada** a normal |
+| Varón 25 a · 80 kg · 175 cm (BSA 1,956 m²) | **37,9 mm** | 40 mm | 38 mm pasa de normal a **dilatada** |
+| Mujer 25 a · 62 kg · 160 cm (BSA 1,645 m²) | **33,8 mm** | 36 mm | 34 mm pasa de normal a **dilatada** |
+| Mujer 70 a · 62 kg · 160 cm (BSA 1,645 m²) | **37,9 mm** | 36 mm | 37 mm pasa de **dilatada** a normal |
+
+⚠️ **Y EL CRITERIO DEL NOMOGRAMA SÓLO EXISTE PARA LOS SENOS DE VALSALVA.** Devereux 2012 publica una
+sola ecuación, la del diámetro de los senos; para la unión sinotubular, la ascendente, el cayado y la
+descendente **la biblioteca no tiene nomograma por edad**. Declarado en **L51-b**.
+⚠️ **Y LAS DOS GUÍAS NO ESCRIBEN EL MISMO DESVÍO**: la ESC 2024 define la dilatación como «**>2
+standard deviations** … (z-score >2)» (folio 3603) y Devereux usa «**>1.96** standard errors of the
+estimate» (hoja 4). No son el mismo número y la aplicación usa el 1,96, que es el que la orden de PR5
+fijó.
+
+### Cambios de evidencia
+
+| Qué | Antes | Después | Fuente | Fecha |
+|---|---|---|---|---|
+| La frase de la aorta en el informe | afirma el calibre y lista **todos** los diámetros | una frase sin diámetros si todo es normal; **sólo el dilatado** con su valor si hay alguno | orden de Maicol | 25/12/2026 |
+| El sujeto de la frase de cada segmento | «Aorta torácica: …» para los cinco | el **segmento** es el sujeto | decisión de Maicol del 25/12 + Figura 5 (folio 3565) | 25/12/2026 |
+| Un segmento sin clasificar en el papel | el diámetro sin adjetivo (G-4) | **no se nombra** | decisión de Maicol del 25/12 | 25/12/2026 |
+| «amerita control evolutivo del calibre aórtico» en el narrativo | estaba | **retirado** | regla fija «EL PAPEL DESCRIBE» del 31/10/2026 | 25/12/2026 |
+| Los cortes de dilatación de los cinco segmentos | ESC 2024 por sexo + iDA de la raíz | **sin cambios** | — | — |
+
 ## El lote 17 (2026-11-29) — el volumen de la aurícula izquierda por discos
 
 **Documento.** Lang RM y cols., *Recommendations for Cardiac Chamber Quantification by

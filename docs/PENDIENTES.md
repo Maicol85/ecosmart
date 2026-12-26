@@ -1,6 +1,195 @@
 # EcoSmart — pendientes vivos
 <!-- L1:INDICE -->
 
+## LOTE 51 (2026-12-25) — la aorta en el informe
+
+Línea base: `0b390d4`, el cierre del **lote 50 con su agregado L50-d** —sello `v20261225-1708`,
+md5 `1186b47b`, 210.505 líneas, los tres verificados con `git show`—. Sello: **`v20261225-2112`**,
+md5 **`584b96c0`**, **210.556** líneas. Diff: **154 líneas agregadas y 103 quitadas**, de las que
+**67 son código de verdad** —3 de ellas las del sello—, 80 comentario y 7 en blanco; las 154
+cierran exacto. **Sin push: lo corre Maicol.**
+
+⚠️ **ES EL SEGUNDO SELLO.** El primero, `v20261225-2102` / md5 `6c471cf8` / 210.534 líneas, es el
+del árbol con el que corrió la primera pasada del barrido; después entró la guarda de **L51-k**.
+
+### Lo que este lote CIERRA
+
+1. **La aorta normal se afirma en UNA frase y sin listar los diámetros**: «Aorta de calibre
+   normal.»
+2. **Con algún segmento dilatado se nombra SOLO el dilatado, con su valor y con su propio sujeto**:
+   «Raíz de aorta dilatada (porción sinusal de 43 mm).» Si hay más de uno, se nombran todos, cada
+   uno en su oración.
+3. **Lo que la app no puede afirmar no se nombra**: la raíz sin sexo en la franja de 36 a 40 mm y
+   el valor fuera de la ventana de plausibilidad salen del papel, y con ellos **ninguna frase por
+   la negativa**.
+4. **Un dueño único, `aoPapel`**, en vez de las cinco ramas con nueve redacciones escritas a mano.
+
+El mapa está en `docs/mapa/l51-aorta-papel.md` y las fichas de `TC-1252` a `TC-1256` en
+`docs/mapa/tests-fichas-1252.md`.
+
+**Adaptados DOCE casos** que afirmaban la conducta vieja, los doce verdes en el árbol vivo y
+**rojos** contra `0b390d4`: siete de la lectura —`TC-14`, `TC-15`, `TC-39`, `TC-40`, `TC-41`,
+`TC-494`, `TC-549`— y **cinco que destapó la pasada completa de la batería** —`TC-504`, `TC-519`,
+`TC-521`, `TC-552`, `TC-555`—, que fallaban **también aislados**. El reparto de qué afirmaba cada
+uno está en el mapa, § 7.
+
+**La suite completa: 1236/1264**, sobre el árbol ya sellado, md5 `584b96c0` idéntico antes y después,
+64 de 64 lotes corridos, ninguno cortado y ninguno con el md5 cambiado. **Los 28 rojos son todos
+conocidos: cero rojos nuevos** —18 del pendrive (`/Volumes` sólo lista `Macintosh HD`, así que **no
+son cobertura**), `TC-1199` por su denominador, `TC-376`/`TC-406`/`TC-574` por el CDN, y `TC-706`,
+`TC-899`, `TC-900`, `TC-957`, `TC-958` y `TC-1004`, los seis preexistentes—. `TC-1013` salió verde
+(la moneda de **L50-h**).
+
+### L51-a — [DECIDIDO POR LA FUENTE 2026-12-25] «superficie corporal chica» NO tiene definición numérica
+
+La orden pedía: «si la superficie corporal es chica, por índice aórtico ajustado por superficie
+corporal, **según lo que diga la fuente**». **Las tres fuentes recomiendan indexar cuando el tamaño
+corporal es bajo, y ninguna da un número**:
+
+- **ESC 2024 de aorta**, Recommendation Table 3, hoja 28, **folio 3565**, Clase **IIa · Nivel B**:
+  «Indexing aortic diameters to BSA, along with the use of nomograms, z-scores, or other indexing
+  methods, should be considered for more accurate assessment of aortic size, **especially for body
+  sizes at the lower end of the normal distribution**.»
+- La misma guía, apartado 9.2.1.1, hoja 66, **folio 3603**: «In **extreme BSA and age values**, use
+  of z-scores is recommended.»
+- **ACC/AHA 2022 de aorta** (Isselbacher), hoja 11, **folio e344**: los diámetros «are intended for
+  those whose height, body surface area (BSA), or both is **within 1 to 2 standard deviations of
+  the mean**. For male and female patients who are **significantly shorter or taller than average**,
+  these diameters need to be adjusted downward or upward, accordingly.»
+
+**NO se implementó una regla condicional por tamaño**, que es lo que la orden manda hacer cuando la
+fuente no define el corte. Lo que sí sigue aplicándose, sin condición y desde antes de esta tanda,
+es el **índice de dimensión aórtica > 22 mm/m² de la raíz**, que el apartado 9.2.1.1 escribe como
+una **alternativa** y no como una condición: «aortic root dilatation can be suspected in male
+adults when aortic diameter is >40 mm and in females at >36 mm, **or** with an indexed
+diameter/BSA (aortic size index [ASI]) >22 mm/m2.»
+
+### L51-b — el criterio por NOMOGRAMA DE EDAD Y SEXO no se cableó, y es decisión del médico
+
+La orden pide que la dilatación se decida «por nomograma de edad y sexo». **Tres cosas medidas:**
+
+1. **El nomograma de la biblioteca sólo cubre los senos de Valsalva.** Devereux 2012 (hoja 13,
+   Tabla 1) da una ecuación para el diámetro de los **senos** y nada más; para la unión
+   sinotubular, la ascendente, el cayado y la descendente **no hay nomograma por edad en la
+   biblioteca**. Los suplementarios de la ESC 2024 (Figure S1 y Table S2) **no están**: la guía los
+   publica como «Supplementary data online» y el PDF de la biblioteca no los trae.
+2. **La app ya calcula ese nomograma y lo publica como texto descriptivo**, no como criterio:
+   `aorEspSenos` devuelve el esperado, el z y `porEncima` (diferencia > 1,96 × SEE), y el informe
+   imprime «Senos de Valsalva 43,0 mm (esperado 36,9 mm para edad, sexo y superficie corporal).»
+3. **Cablearlo movería pacientes de lado en las DOS direcciones**, medido con la ecuación y la
+   superficie de DuBois:
+
+| Paciente | Límite del nomograma | Corte vigente | Qué cambiaría |
+|---|---|---|---|
+| Varón 70 a · 80 kg · 175 cm (BSA 1,956) | **42,0 mm** | 40 mm | 41 mm pasa de **dilatada** a normal |
+| Varón 25 a · 80 kg · 175 cm (BSA 1,956) | **37,9 mm** | 40 mm | 38 mm pasa de normal a **dilatada** |
+| Mujer 25 a · 62 kg · 160 cm (BSA 1,645) | **33,8 mm** | 36 mm | 34 mm pasa de normal a **dilatada** |
+| Mujer 70 a · 62 kg · 160 cm (BSA 1,645) | **37,9 mm** | 36 mm | 37 mm pasa de **dilatada** a normal |
+
+Y hay una tercera decisión adentro: la ESC 2024 define la dilatación como **«>2 standard
+deviations»** (z > 2) y Devereux escribe **«>1.96 standard errors of the estimate»**. No son el
+mismo número y hoy la app usa el 1,96 del artículo, que es el que su propia orden de PR5 fijó.
+**Mover un corte en el informe firmado es decisión de Maicol**: se reporta y se espera.
+
+### L51-c — [HALLAZGO NUEVO] la ESC 2024 da un índice por superficie para la ASCENDENTE y la DESCENDENTE
+
+Leyendo el apartado **5.4.2 «Normal aortic values»** (hoja 28, **folio 3565**) apareció un criterio
+que esta aplicación **no aplica hoy**:
+
+> «Body surface area is the most used method to normalize aortic dimensions based on an
+> individual's body size, thus an **ascending thoracic aorta >22 mm/m2** or a **DTA >16 mm/m2** is
+> considered aortic dilatation.»
+
+O sea que el 22 mm/m² no es sólo de la raíz —la app lo aplica allí, de la sección 9.2.1.1— sino
+también de la **aorta ascendente**, y que la **aorta torácica descendente** tiene su propio índice
+de **16 mm/m²**. Hoy esos dos segmentos se juzgan sólo por diámetro: la ascendente con la Figura 5
+por sexo (40 y 36 mm) y la descendente con el criterio propio de EcoSmart (35 mm, ficha `AOR-001`,
+sin fuente). **Aplicarlo agregaría una segunda puerta a dos segmentos y cambiaría qué pacientes se
+informan como dilatados: es contenido clínico y lo decide Maicol.**
+
+### L51-d — la oración del esperado de los senos sigue publicando un diámetro
+
+Con la aorta normal el informe dice hoy: «Aorta de calibre normal.» y, dos renglones más abajo,
+«Senos de Valsalva 34,0 mm (esperado 36,9 mm para edad, sexo y superficie corporal).» Ese segundo
+renglón es un `inf.push` **aparte**, de la tanda **PR5** (23/11/2026), y publica un diámetro
+—exactamente lo que este lote viene a retirar—. **No se tocó**: retirarlo desharía una decisión del
+médico de PR5, y es el único lugar del papel donde se compara lo medido con lo esperado por edad,
+sexo y superficie corporal. Queda para que lo decida Maicol: **se queda, se retira o se reescribe
+sin el diámetro medido**.
+
+### L51-e — [DECIDIDO POR LA FUENTE 2026-12-25] la unión sinotubular y la ascendente NO dicen «dilatada»
+
+La orden escribía «dilatada» para los tres segmentos del ejemplo. Manda la fuente y la decisión
+vigente del médico de **AORTA-2** (30/10/2026): la **Figura 5 de la ESC 2024** se titula «…and
+**UPPER NORMAL VALUES** for aortic dimensions», o sea que publica el límite superior de lo normal
+por tramo y por sexo, no un umbral de dilatación. Esos dos segmentos conservan «**por encima del
+límite superior de lo normal**». Los otros tres —la raíz por el apartado 9.2.1.1, el cayado y la
+descendente por el criterio propio— conservan «dilatada / dilatado». El dueño es `aoSegDicho`.
+
+### L51-f — [CERRADO 2026-12-25] el fenotipo aortopático de la bicúspide ya no se pierde
+
+`_vabFenoCola()` —«Fenotipo aortopático de raíz.»— vivía **dentro** de las cinco ramas viejas, así
+que con la aorta callada el informe firmado **no lo decía por ningún camino**. Medido contra la
+base: con la bicúspide cargada y sin un solo segmento de aorta medido, la base no lo publica y hoy
+sí, en oración propia. Con la aorta nombrada va pegado a su frase, como siempre.
+
+### L51-g — el valor se imprime con PUNTO decimal, y es preexistente
+
+«Unión sinotubular por encima del límite superior de lo normal (**38.1** mm).» El número sale de
+`v(sg.k)` sin pasar por un formateador, así que lleva el punto de JavaScript y no la coma de esta
+aplicación —que sí usan `aoIdaTxt` y `aorEspMmTxt`—. **Es idéntico al del árbol base** y no una
+regresión de esta tanda. Queda declarado por si el médico lo quiere con coma: es un formateador en
+`aoSegFrase` y `aoSegFraseNar`, y nada más.
+
+### L51-h — [CERRADO 2026-12-25] «amerita control evolutivo del calibre aórtico» salió del papel
+
+La rama narrativa del informe cerraba con «, hallazgo que amerita control evolutivo del calibre
+aórtico»: una **recomendación de seguimiento** en un informe firmado. Choca con la regla fija «EL
+PAPEL DESCRIBE» del 31/10/2026, que prohíbe recomendar conducta en el papel. Se retira; el
+seguimiento vive en la pestaña Evidencia.
+
+### L51-i — el cayado y la descendente siguen con criterio PROPIO, sin fuente
+
+No es de esta tanda y se reitera porque la orden lo pregunta. De los **cinco** segmentos que la app
+mide, **tres tienen criterio de dilatación respaldado** —la raíz por el apartado 9.2.1.1 de la ESC
+2024 (40 y 36 mm, más el iDA > 22 mm/m²) y la unión sinotubular y la ascendente por la Figura 5 (38
+y 33; 40 y 36)— y **dos no**: el **cayado** (> 40 mm) y la **aorta torácica descendente** (> 35 mm),
+que son criterio propio de EcoSmart y lo declaran con el chip gris. El motivo está en `AOR-001`: la
+Figura 5 parte cada uno en **dos tramos** con números distintos —cayado proximal 37/34 y medio
+34/31; descendente proximal 29/26 y distal 23/20— y esta aplicación los mide en **un** campo, así
+que no hay correspondencia directa. **Los dos siguen informándose como dilatados con ese criterio
+propio**, que es lo que la app viene haciendo; la orden pedía no informar como dilatado lo que no
+tenga criterio respaldado, y cambiar eso es retirar dos segmentos del papel. **Decisión de Maicol.**
+
+### L51-j — [DECIDIDO 2026-12-25] los estudios guardados no se migran
+
+Conservan su `campos.informe_texto` textual, así que reabrir un estudio viejo sigue mostrando la
+frase de ese día. Para que salga el texto nuevo hay que regenerar el informe. Es la misma decisión
+que **L50-e**.
+
+### L51-k — [CERRADO 2026-12-25] el punto solo del informe, y por qué su guarda no es matable
+
+**Lo encontró la revisión del propio diff, no una prueba**, y obligó al **segundo sello**. Con un
+segmento de `AO_SEGS` sin entrada en `AO_PAPEL_SEG`, `aoSegFrase` devuelve `null`, el `filter` lo
+saca y `join('. ') + '.'` deja la cadena **«.»**, que es **truthy** — o sea que `generarInforme`
+publicaría **un punto solo como renglón del informe firmado**. Hoy los cinco segmentos tienen
+entrada, así que **no es alcanzable**; el día que se agregue un sexto, sí.
+
+Lo que quedó: una **guarda** antes del `return` de `aoPapel` —si ninguna frase sobrevive al
+`filter`, devuelve `txt: null` y `nar: null`, que es lo mismo que «no se puede afirmar»— y un
+**`console.warn`** al cargar, por cada clave de `AO_SEGS` que no esté en el mapa.
+
+⚠️ **LA GUARDA NO ES MATABLE POR UNA MUTACIÓN, y se declara en vez de darla por probada**: actúa
+sobre un estado que hoy **no se puede alcanzar**, así que sacarla no pone ningún caso en rojo. Lo
+que **sí** está medido son las mutaciones **34** y **35** del barrido —sacarle su entrada a la
+ascendente y buscar el sujeto con una clave que no existe—, que prueban que el mapa se consume
+**por segmento** y que una clave faltante no se inventa.
+
+⚠️ **Y EL AVISO SE ESCRIBIÓ PRIMERO EN ZONA MUERTA**: iba en el barrido de `AO_SEGS`, que corre
+~450 líneas **antes** de que `AO_PAPEL_SEG` exista, y **`typeof` no protege un `const` en zona
+muerta** —tira `ReferenceError` y se lleva el `<script>` completo—. `check_js_inline.py` lo dio por
+bueno porque el archivo **parsea igual**. Hoy el aviso está justo después de la declaración del mapa.
+
 ## LOTE 50 (2026-12-25) — función diastólica y fibrilación auricular en el informe
 
 Línea base: `6b61ffe`, el cierre del **lote 49** —sello `v20261223-0323`, md5 `365b42d2`, 210.343
