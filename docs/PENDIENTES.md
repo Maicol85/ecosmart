@@ -1,6 +1,114 @@
 # EcoSmart — pendientes vivos
 <!-- L1:INDICE -->
 
+## LOTE 52 (2026-12-26) — el visor: «Medir» persistente, los círculos de las áreas, la tabla de Simpson desde el inicio y un solo «Guardar en biblioteca»
+
+Línea base: `d0ba879`, el cierre del **lote 51** —sello `v20261225-2112`, md5 `584b96c0`,
+210.556 líneas, los tres verificados con `git show`—. Sello: **`v20261226-0214`**, md5
+**`a1a8e2c7`**, **210.764** líneas. El mapa, en `docs/mapa/l52-visor-medir-simpson.md`; las
+fichas de los cuatro casos nuevos, en `docs/mapa/tests-fichas-1257.md`.
+
+### L52-a — [RESUELTO LEYENDO EL CÓDIGO 2026-12-26] el círculo del Simpson YA ERA la compuerta
+
+La orden pedía leer cómo se integra hoy Simpson al informe y, **si el par completo iba solo sin
+círculo**, convertir el círculo en compuerta. **No hacía falta: ya lo era.** Medido:
+`_simpEscribirFEVI` —el único escritor de `fevi` y `fevi_met` del Simpson— tiene **tres**
+llamadores y los tres son gestos del médico o caminos programáticos sin botón: `medSimpCircTocar`
+(el círculo), `medSimpsonIntegrar` y `_vBiplanoIntegrar`. **Confirmar una fase con «Listo» no
+escribe nada en el informe**, y lo fijan TC-1259 (B3) y (C2): con el par completo, el informe
+sigue sin FEVI hasta que el médico toca el círculo.
+
+Lo que esta tanda agregó es que el círculo **se vea desde el principio**, en rojo, con la tabla
+vacía: antes `_simpCircEstado` devolvía `null` sin par completo, o sea «esta fila no lleva
+círculo». **La compuerta no se movió**: `vacio` es `ok:false` y no tiene camino de escritura.
+
+### L52-b — [DECIDIDO 2026-12-26] el cambio de botones NO se extiende al strain/LARS ni a las medidas múltiples
+
+La orden lo pedía **sólo si comparten dueño con Simpson**. Medido: no lo comparten.
+
+| lugar | botones | dueño |
+|---|---|---|
+| tabla de Simpson | `cine-simp-limpiar-u`, `cine-simp-bib-u`, `cine-simp-pdf-u` | `_simpUniBotones` |
+| diana del strain / LARS | `cine-str-limpiar`, `cine-str-bib`, `cine-str-cap` | `medStrainCapturar` + `_strBullsCanvas` |
+| medidas múltiples (los dos cajones) | `data-*-acc="limpiar"` y `"guardar"` | `_medAccionesHTML` + `medGuardarMedidas` |
+
+Y además **el par no es el mismo**: en las medidas múltiples no hay un segundo botón de PDF, así
+que «un solo botón» no describe nada ahí. Unificarlos sería un lote propio y **lo decide el
+médico**.
+
+### L52-c — [DECIDIDO 2026-12-26] abrir OTRO archivo desde la tira sigue apagando la medición
+
+La decisión de Maicol del **2026-10-01** —«el visor abre en modo mínimo, SIEMPRE»— declara en su
+propia nota que «siempre» incluye el reabrir y el cambio de archivo desde la tira. Este lote la
+revierte **sólo para el paso de los triángulos**, que es lo que la orden nombra; tocar otra
+miniatura de la tira con la medición prendida **la sigue apagando**. Lo fija TC-1257 (B3)(B4) y
+lo mata la mutación 07, aplicada **de más**.
+
+Si el médico quiere que la tira se comporte igual que las flechas, es una línea: sacarle la
+condición al `else` de `_cineAbrir`. **Queda a su decisión.**
+
+### L52-d — [DECLARADO 2026-12-26] el bloque de salida del guardado viejo se retiró; sus funciones quedan
+
+Con el botón «Guardar en biblioteca» viejo se fue el renglón que **sólo aparecía después de ese
+guardado**: «📋 Guardada en los archivos del estudio» con «🗑️ Eliminar» (`cine-simp-del`) y
+«📄 Incluir en PDF» (`cine-simp-pdf2`). Era, literalmente, interfaz colgada del botón que se va:
+**inalcanzable desde la pantalla**.
+
+**Lo que NO se retiró**: `medSimpsonTablaBiblioteca`, `medSimpsonDocBorrar` y
+`medSimpsonDocAlPDF` siguen existiendo con su ruteo en el oyente delegado, como caminos
+programáticos —igual que `medSimpsonIntegrar`—, y **TC-239 llama a la primera directo**.
+`_simpUniDocId` también: lo sigue escribiendo esa función y lo sigue leyendo
+`_simpUniHerrActiva`. Un estudio que ya tenga una tabla guardada por ese camino **conserva su
+documento**; lo que no tiene es el renglón para verlo. Si el médico quiere recuperar ese acceso,
+es otra tanda.
+
+### L52-e — [DECLARADO 2026-12-26] la tabla vacía de Simpson sale SÓLO en la integrada del medio
+
+`_simpTablaHTML(soloPfx)` arma tres tablas: la integrada del medio (sin prefijo) y una por
+columna de vista. La columna de cada vista publica **las filas de SU ventana** (lote 25), así que
+una tabla vacía por columna prometería **dos** resultados donde el médico va a obtener uno. La
+vacía se dibuja sólo cuando `soloPfx == null`, y lo fija TC-1259 (A8).
+
+### L52-f — [DECLARADO 2026-12-26] «Limpiar» no cambia, y es coherente con el botón que queda
+
+La orden pedía revisar «Limpiar» y dejarlo coherente. **No hizo falta tocarlo**: borra la tabla
+guardada con el estudio (`simpson_manual`) y los trazados de la sesión, o sea **los datos**,
+mientras el botón que queda **exporta una imagen** a la biblioteca. Son dos objetos distintos y
+cada tooltip dice exactamente lo suyo. Que «Limpiar» borrara además la imagen exportada sería que
+un botón de la tabla saque una imagen de la grilla del estudio, que es lo que hace la ✕ de esa
+grilla.
+
+### L52-g — [CERRADO 2026-12-26] el globo del círculo prometía un borrado que ya no pasa
+
+`_medCircHTML`, en su rama de círculo verde, decía «Tocá para BORRARLO del informe (el número
+queda acá)» — **falso desde el lote 44 (L44-c)**, que sacó la escritura de esa rama. Hoy dice
+«Para cambiarlo o sacarlo, editá ese campo en el informe», que es **palabra por palabra** lo que
+el toque contesta. Se arregló en esta tanda porque el punto 2 pone ese globo a la vista en cuatro
+filas más.
+
+⚠️ **EL GLOBO DEL SIMPSON NO SE TOCÓ**: ahí la rama `e.ok` de `medSimpCircTocar` **sí** borra los
+tres campos, así que su texto es cierto.
+
+### L52-h — [DECLARADO 2026-12-26] el `paso` del visor de imágenes no tiene caso propio
+
+`_igGalIr` pone la marca `paso` **incondicionalmente** —sus dos llamadores son los triángulos del
+visor de imágenes y las teclas ← → del lote 49—, y eso es lo que hace que un paso en modo
+«galeria» también conserve la medición. **Los cuatro casos nuevos miden el modo «estudio»**, que
+es el que el médico describió (imágenes del ecógrafo adjuntadas al estudio abierto). La mutación
+01 del barrido cubre esa línea —muere—, pero **no hay un caso de la batería que recorra el paso
+desde la galería**: armar esa escena pide sembrar el índice de la galería con imágenes guardadas,
+que es otro fixture. **Queda para la próxima tanda que toque la galería.**
+
+### Lo que NO se tocó, por orden expresa
+
+- **Los contornos que quedan dibujados**: es la tanda 2 y va aparte.
+- **El transcriptor, Anahí y los otros proyectos.**
+- **`docs/3d` y `scripts/_lotes_l34.sh`.**
+- **Ningún campo guardado nuevo y ninguna columna de Excel**: 457, quietas por construcción.
+- **Ningún corte clínico, umbral, fórmula de severidad ni banda.**
+
+
+
 ## LOTE 51 (2026-12-25) — la aorta en el informe
 
 Línea base: `0b390d4`, el cierre del **lote 50 con su agregado L50-d** —sello `v20261225-1708`,

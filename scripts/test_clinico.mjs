@@ -32625,6 +32625,13 @@ caso('TC-239', 'Simpson: la tabla viaja con el estudio, vuelve al reabrirlo y no
       R.btnLimpiar = document.querySelectorAll('#cine-ov #cine-simp-limpiar-u').length;
       R.btnBib     = document.querySelectorAll('#cine-ov #cine-simp-bib-u').length;
       R.btnPdf     = document.querySelectorAll('#cine-ov #cine-simp-pdf-u').length;
+      /* ADAPTADO EN EL LOTE 52 (punto 4, orden del medico del 26/12): el boton que guardaba en
+         ceibomed_cine --cine-simp-bib-u-- se RETIRO porque exige el estudio guardado y termina en
+         el cartel «Todavia no se puede guardar en el estudio». El que queda, cine-simp-pdf-u, pasa
+         a llamarse «Guardar en biblioteca» y manda la tabla a las imagenes del estudio, que
+         funciona con el estudio sin guardar. Los DOS caminos programaticos siguen vivos y este
+         caso los sigue ejerciendo abajo, que es lo que lo deja midiendo las tres salidas. */
+      R.rotPdf = String((document.getElementById('cine-simp-pdf-u') || {}).textContent || '');
 
       /* BIBLIOTECA: a ceibomed_cine, y NI UN slot de mas */
       const slots0 = imgSlots.filter(x => x && x.dataURL).length;
@@ -32686,7 +32693,8 @@ caso('TC-239', 'Simpson: la tabla viaja con el estudio, vuelve al reabrirlo y no
       ['la tabla se persiste sola',                R.persistido === true, R.persistido],
       ['con las dos ventanas y el biplano',        R.vistasGuardadas === 2 && R.biplanoGuardado === true,
                                                    'vistas=' + R.vistasGuardadas + ' bip=' + R.biplanoGuardado],
-      ['estan los tres botones, UNO de cada uno',  R.btnLimpiar === 1 && R.btnBib === 1 && R.btnPdf === 1,
+      ['quedan DOS botones, uno de cada uno, sin el que exigia el estudio guardado',
+                                                   R.btnLimpiar === 1 && R.btnBib === 0 && R.btnPdf === 1,
                                                    [R.btnLimpiar,R.btnBib,R.btnPdf].join(',')],
       ['biblioteca guarda un documento',           R.docs === 1, 'docs=' + R.docs],
       ['y NO manda nada al PDF',                   R.bibNoTocaSlots === true, R.bibNoTocaSlots],
@@ -32697,6 +32705,8 @@ caso('TC-239', 'Simpson: la tabla viaja con el estudio, vuelve al reabrirlo y no
       ['limpiarCampos lo vacia',                   R.trasLimpiar === 0, 'largo=' + R.trasLimpiar],
       ['y vuelve al reabrir el estudio',           R.trasReabrir === true, R.trasReabrir],
       ['la tabla se redibuja sin sesion viva',     R.filasVuelven === 3, 'filas=' + R.filasVuelven],
+      ['y el que queda se llama «Guardar en biblioteca»',
+                                                   R.rotPdf.indexOf('Guardar en biblioteca') > -1, R.rotPdf],
       ['y se rotula como guardada',                R.diceGuardada === true, R.diceGuardada]
     ] };
   })();
@@ -33563,7 +33573,10 @@ caso('TC-245', 'Simpson: panel unico, y el TRAZADO manda sobre el selector al co
          haya exactamente UNA superficie para confirmar. */
       R.nListo = document.querySelectorAll('#cine-ov [data-simp-listo]').length;
       R.unaSolaConfirmacion = (R.nConf + (R.nListo > 0 ? 1 : 0)) === 1;
-      R.unJuego = R.unaSolaConfirmacion && R.nReset === 1 && R.nBib === 1 && R.nPdf === 1;
+      /* ADAPTADO EN EL LOTE 52 (punto 4): nBib pasa a CERO -ese boton se retiro- y el invariante
+         de «un solo juego» se exige sobre los que quedan. Lo que el caso mide sigue siendo lo
+         mismo: que no haya DOS controles para la misma accion compartida. */
+      R.unJuego = R.unaSolaConfirmacion && R.nReset === 1 && R.nBib === 0 && R.nPdf === 1;
 
       /* ── EL CASO: pendiente en B, selector apuntando a la A4C (vista A) ── */
       _simpSel = 'a4c';                                   // el selector dice A4C
@@ -33628,7 +33641,7 @@ caso('TC-245', 'Simpson: panel unico, y el TRAZADO manda sobre el selector al co
       ['el panel de Simpson se dibuja UNA vez',      R.nPanel === 1, R.nPanel],
       ['con la tabla adentro',                       R.tablaEnPanel === 1, R.tablaEnPanel],
       ['y CERO tablas en las barras de vista',       R.tablasEnBarras === 0, R.tablasEnBarras],
-      ['un solo juego de botones en todo el modal',  R.unJuego,
+      ['un solo juego de botones en todo el modal, sin el que se retiro',  R.unJuego,
                                                      [R.nConf,R.nReset,R.nBib,R.nPdf].join(',')],
       ['MANDA EL TRAZADO: el destino es la vista B', R.destinoEsB, R.destinoEsB],
       ['y el panel avisa que hay algo sin confirmar', R.selectorSigue, R.selectorSigue],
@@ -172406,9 +172419,12 @@ caso('TC-1099', 'Lote 17 (TAREA 2): el Simpson vive en el panel de la DERECHA --
         !!uni && (uni.textContent || '').indexOf('parcial') < 0,
         (uni ? (uni.textContent || '').slice(0, 140) : 'sin nodo')]);
       const bots = uni ? Array.from(uni.querySelectorAll('button')).map(b => b.id).filter(Boolean) : [];
-      ex.push(['(D3) los cuatro botones del pedido viven debajo de la tabla, en el panel',
-        ['cine-simp-reset-u','cine-simp-bib-u','cine-simp-limpiar-u','cine-simp-pdf-u']
-          .every(i2 => bots.indexOf(i2) >= 0), JSON.stringify(bots)]);
+      /* ADAPTADO EN EL LOTE 52 (punto 4): eran cuatro y hoy son TRES. cine-simp-bib-u se retiro
+         -- exigia el estudio guardado -- y ademas se exige que NO haya vuelto. */
+      ex.push(['(D3) los tres botones que quedan viven debajo de la tabla, en el panel, y el retirado no volvio',
+        ['cine-simp-reset-u','cine-simp-limpiar-u','cine-simp-pdf-u']
+          .every(i2 => bots.indexOf(i2) >= 0) && bots.indexOf('cine-simp-bib-u') < 0,
+        JSON.stringify(bots)]);
       const iT = uni ? uni.innerHTML.indexOf('<table') : -1;
       const iB = uni ? uni.innerHTML.indexOf('cine-simp-reset-u') : -1;
       ex.push(['(D4) y la tabla va ANTES que los botones', iT > -1 && iB > -1 && iT < iB,
@@ -177354,9 +177370,19 @@ caso('TC-1137', 'Lote 25 (TAREA 1): las tablas de Simpson y del volumen de la AI
       ex.push(['(A2) y lleva la clase que le saca su franja centrada de 780 px',
         !!(c && c.classList.contains('cine-simp-enpanel')), '']);
       const bs = Array.prototype.slice.call(document.querySelectorAll('#cine-simp-uni [data-simpu]'));
-      ex.push(['(A3) sus botones viajaron con ella: los cuatro dentro de la columna',
-        bs.length >= 4 && bs.every(b => !!b.closest('#' + sl)),
-        'n=' + bs.length + ' fuera=' + bs.filter(b => !b.closest('#' + sl)).length]);
+      /* LOTE 52 (punto 4) — ADAPTADO: eran CUATRO y hoy son TRES. El boton «Guardar en
+         biblioteca» que exigia el estudio ya guardado se retiro, y el que funciona con el estudio
+         sin guardar se quedo con ese nombre. Lo que esta condicion mide es DONDE viven, que no
+         cambio: adentro de la columna de su vista.
+         /!\ Y NO ALCANZA CON BAJAR EL NUMERO A «3 o mas»: con cuatro botones eso tambien pasa,
+         asi que el caso quedaria VERDE contra la base y no mediria el cambio, que se lee igual que
+         «no hay cobertura». Medido: base 4, vivo 3. Son TRES EXACTOS y el retirado no esta entre
+         ellos. */
+      ex.push(['(A3) sus botones viajaron con ella: los tres dentro de la columna, sin el retirado',
+        bs.length === 3 && bs.every(b => !!b.closest('#' + sl)) &&
+        !bs.some(b => b.getAttribute('data-simpu') === 'cine-simp-bib-u'),
+        'n=' + bs.length + ' fuera=' + bs.filter(b => !b.closest('#' + sl)).length +
+        ' ids=' + bs.map(b => b.getAttribute('data-simpu')).join(',')]);
       ex.push(['(A4) y NO hay una fila suelta al lado: seria el mismo numero dos veces',
         !g(pA + 'cine-simp-fila'), '']);
       const t1 = document.querySelector('#cine-simp-uni table');
@@ -179223,8 +179249,16 @@ caso('TC-1153', 'Lote 28 (TAREA 4): las filas de Area siguen el formato de todas
       ex.push(['(A1) la fila de Area de AI aparece al tocar su boton, con el guion',
         !!f1 && f1.txt.indexOf('Área de AI') === 0 && f1.txt.indexOf('—') > 0,
         f1 ? f1.txt : 'SIN FILA']);
-      ex.push(['(A2) y SIN circulo mientras este vacia: un verde al lado de un guion borraria el campo',
-        !!f1 && f1.circ === 0, f1 ? ('circ=' + f1.circ) : 'SIN FILA']);
+      /* LOTE 52 (punto 2) — ADAPTADO, Y LA RAZON ESCRITA ARRIBA YA NO ES CIERTA. Esta condicion
+         exigia que la fila de area NO llevara circulo mientras estuviera vacia, y su motivo era
+         que «un verde al lado de un guion borraria el campo». El lote 44 (L44-c) saco la escritura
+         de esa rama: hoy tocar un circulo verde solo AVISA que el valor ya esta y manda a editar el
+         campo en el informe. Asi que el motivo desaparecio, y el medico pidio que estas cuatro
+         filas se comporten como las demas del visor: circulo ROJO desde el principio, aun sin
+         valor. Lo que esta condicion mide ahora es eso. El verde-sin-valor y que NO borra lo mide
+         TC-1258 (C1)(C3). */
+      ex.push(['(A2) y CON circulo rojo desde el principio, como el resto de las filas del visor',
+        !!f1 && f1.circ === 1, f1 ? ('circ=' + f1.circ) : 'SIN FILA']);
       ex.push(['(A3) sin Medir y sin ✕, y el guion SI se puede tocar para escribir a mano',
         !!f1 && f1.medir === 0 && f1.borrar === 0 && f1.corr === 1,
         f1 ? ('medir=' + f1.medir + ' x=' + f1.borrar + ' corr=' + f1.corr) : 'SIN FILA']);
@@ -179280,8 +179314,11 @@ caso('TC-1153', 'Lote 28 (TAREA 4): las filas de Area siguen el formato de todas
       const bx2 = trAI4 ? trAI4.querySelector('[data-areas-borrar]') : null;
       if (bx2) { bx2.click(); await __t.l25Esp(560); }
       const f5 = leerFila('Área de AI');
-      ex.push(['(D2) con SI borra el valor y la fila vuelve al guion, sin circulo',
-        !!f5 && f5.txt.indexOf('—') > 0 && f5.circ === 0 && f5.borrar === 0,
+      /* LOTE 52 (punto 2) — ADAPTADO por lo mismo que (A2): la fila vuelve al guion y pierde la
+         ✕, pero el circulo se queda, porque desde este lote la fila lo tiene aun vacia. Lo que de
+         verdad prueba esta condicion es que el VALOR se fue, y eso no se movio. */
+      ex.push(['(D2) con SI borra el valor y la fila vuelve al guion, conservando su circulo',
+        !!f5 && f5.txt.indexOf('—') > 0 && f5.circ === 1 && f5.borrar === 0,
         f5 ? (f5.txt + ' circ=' + f5.circ) : 'SIN FILA']);
 
     } finally {
@@ -192361,6 +192398,501 @@ caso('TC-1256', 'Lote 51: lo que la app NO puede afirmar no se nombra -- sin sex
         return o.ao === 'Aorta de calibre normal. Fenotipo aortopático de raíz.'; })(),
       esc({ sexo:'M', ao_sin:'34', va_morf:'Bic\u00faspide', vab_fenotipo:'raiz' }).ao]
   ] };
+`);
+
+/* ══ LOTE 52 · TC-1257 a TC-1260 ══════════════════════════════════════════════════════════════
+   Las cuatro reglas del lote, con imagenes FICTICIAS -lienzos generados aca- y nunca reales.
+   ⚠ El cuerpo de un caso es un template literal: NI UN ACENTO GRAVE adentro, ni en un comentario.
+   ══════════════════════════════════════════════════════════════════════════════════════════ */
+
+caso('TC-1257', 'Lote 52 (punto 1): con la medicion prendida, pasar a otra imagen con el triangulo la deja PRENDIDA y sin ninguna herramienta elegida; abrir un archivo desde la tira sigue entrando en modo minimo; apagar a mano y cerrar el visor la apagan', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const vis = e => !!(e && e.style.display !== 'none');
+    /* El aviso de «el archivo no declara la escala» es un cartel propio y asincronico: sin
+       interceptarlo queda un overlay encima del visor durante todo el caso. */
+    const aReal = window.avisoProp;
+    window.avisoProp = () => Promise.resolve(true);
+    if (typeof medFijaAbrirIdx !== 'function' || typeof _cineNavLista !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae la navegacion por imagen', false, 'faltan funciones']] };
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(200);
+      /* Tres imagenes ficticias. imgSlots se vacia por LONGITUD: empujar sobre lo que deja
+         imgVaciar deja la primera en el indice 8 y medFijaAbrirIdx(0) devuelve false. */
+      const cv = document.createElement('canvas'); cv.width = 400; cv.height = 300;
+      const c2 = cv.getContext('2d');
+      imgSlots.length = 0;
+      for (let i = 0; i < 3; i++) {
+        c2.fillStyle = ['#123', '#231', '#312'][i]; c2.fillRect(0, 0, 400, 300);
+        imgSlots.push({ dataURL: cv.toDataURL('image/jpeg', 0.7), calidad: 'media', origen: 'estudio' });
+      }
+      /* ══ LAS DOS PUERTAS DE LA GRILLA, EN UNA SOLA ESCENA ════════════════════════════
+         ⚠ EL BARRIDO DE MUTACIONES OBLIGO A ESTO. medFijaAbrirIdx tiene DOS salidas y cada una
+         arma su propio nav: la del archivo con ORIGINAL DICOM -que abre la fija- y la del slot sin
+         original, que delega en medImagenAbrir. Con slots de puro dataURL el caso recorria solo la
+         segunda, asi que la mutacion que le saca la marca de paso a la PRIMERA sobrevivia entera.
+         La imagen 2 se registra como fija DICOM SIN regiones -asi la calibracion manual de (F)
+         sigue aplicando-, y entonces el paso 1 -> 2 entra por una puerta y la vuelta 2 -> 1 por la
+         otra. */
+      const jpeg = await new Promise(res => {
+        const c3 = document.createElement('canvas'); c3.width = 400; c3.height = 300;
+        const x3 = c3.getContext('2d'); x3.fillStyle = 'rgb(30,30,50)'; x3.fillRect(0, 0, 400, 300);
+        c3.toBlob(b3 => { const fr = new FileReader();
+          fr.onload = () => res(new Uint8Array(fr.result)); fr.readAsArrayBuffer(b3); }, 'image/jpeg', 0.9);
+      });
+      _medFijas['l52fija'] = { nombre: 'ficticia con original', cuadros: 1,
+        d: { frags: [jpeg], cols: 400, filas: 300, msCuadro: 0, fabricante: '', modelo: '', regiones: [] } };
+      imgSlots[1]._dcmId = 'l52fija';
+      imgRender();
+      await esp(400);
+      ex.push(['(A1) DENOMINADOR: el estudio tiene tres imagenes y la del medio trae original DICOM',
+        imgSlots.filter(Boolean).length === 3 && !!_medFijaDe(imgSlots[1]),
+        'slots=' + imgSlots.filter(Boolean).length + ' fija=' + !!_medFijaDe(imgSlots[1])]);
+
+      /* ── (B) CONTROL NEGATIVO: abrir un archivo desde la tira NO cambia ── */
+      medFijaAbrirIdx(0);
+      await esp(1400);
+      ex.push(['(B1) CONTROL NEGATIVO: abrir desde la tira sigue entrando en modo minimo',
+        vis(g('cine-ov')) && !_medOn && g('cine-ov').classList.contains('cine-min'),
+        'medOn=' + _medOn + ' min=' + g('cine-ov').classList.contains('cine-min')]);
+      ex.push(['(B2) y ese nav NO viene marcado como paso',
+        !!(window._cineNav && window._cineNav.paso === false),
+        'nav=' + JSON.stringify(window._cineNav)]);
+
+      /* ── (C) EL CASO: medir prendido + triangulo ── */
+      if (!_medOn) medToggle();
+      await esp(300);
+      medHerramienta('area');
+      await esp(300);
+      ex.push(['(C1) DENOMINADOR: la medicion quedo prendida y con la herramienta Area elegida',
+        !!_medOn && _medHerr === 'area', 'medOn=' + _medOn + ' herr=' + _medHerr]);
+      g('cine-imgsig').click();
+      await esp(1400);
+      ex.push(['(C1b) DENOMINADOR: el paso 1 -> 2 entra por la puerta del original DICOM',
+        !!_medFijaDe(imgSlots[1]), 'fija=' + !!_medFijaDe(imgSlots[1])]);
+      ex.push(['(C2) el triangulo paso a la imagen siguiente y el nav viene marcado como PASO',
+        !!(window._cineNav && window._cineNav.i === 1 && window._cineNav.paso === true),
+        'nav=' + JSON.stringify(window._cineNav)]);
+      ex.push(['(C3) y la medicion SIGUE PRENDIDA: el visor no volvio al modo minimo',
+        !!_medOn && !g('cine-ov').classList.contains('cine-min'),
+        'medOn=' + _medOn + ' min=' + g('cine-ov').classList.contains('cine-min')]);
+      ex.push(['(C4) el boton dice que se puede SALIR de medicion, no entrar',
+        (g('cine-medir').textContent || '').indexOf('Salir') > -1 &&
+        g('cine-medir').getAttribute('aria-pressed') === 'true',
+        JSON.stringify((g('cine-medir') || {}).textContent)]);
+      ex.push(['(C5) y NO queda ninguna herramienta elegida',
+        _medHerr === '', 'herr=' + JSON.stringify(_medHerr)]);
+      /* Ningun boton de HERRAMIENTA sale pintado. Los de GRUPO -nivel 1- si: el grupo no es una
+         herramienta y es lo que gobierna cual de los dos cajones se ve. */
+      /* ⚠ SIN EXPRESION REGULAR: dentro de un template literal una barra invertida se la come el
+         template -\s pasa a ser s y \( a (- asi que el patron mediria otra cosa, en silencio. Es
+         la misma familia de trampa que el acento grave. El estilo en linea de un boton activo trae
+         literalmente background:var(--...). */
+      const pint = Array.from(document.querySelectorAll('#cine-side .cine-selbtn'))
+        .filter(x => (x.getAttribute('style') || '').indexOf('background:var(--') >= 0)
+        .map(x => (x.textContent || '').trim());
+      ex.push(['(C6) ningun boton de herramienta sale pintado como activo',
+        pint.indexOf('Area') < 0 && pint.indexOf('Distancia') < 0 && pint.indexOf('Simpson') < 0,
+        'pintados=' + JSON.stringify(pint)]);
+      ex.push(['(C7) y no queda ningun trazado a medio hacer',
+        _medTrazo == null && (_medPuntos || []).length === 0,
+        'trazo=' + (_medTrazo == null) + ' pts=' + (_medPuntos || []).length]);
+      ex.push(['(C8) el grupo NO se vacia: los cajones de medidas siguen a la vista',
+        _medGrupo === '2d', 'grupo=' + JSON.stringify(_medGrupo)]);
+
+      /* ── (F) LA CALIBRACION DE LA IMAGEN NUEVA SIGUE COMO HOY ──────────────────────────
+         Estas imagenes son JPEG sin ninguna region declarada, asi que medAutoCalibrar entra sola
+         en calibracion al cambiar de imagen con la medicion prendida. Sin el manejador, el panel
+         pediria los dos puntos y el clic no los tomaria: con la herramienta suelta no hay a quien
+         rutear el clic. */
+      ex.push(['(F1) la imagen nueva sin escala sigue entrando sola en calibracion, con su aviso',
+        !!_medCalibrando &&
+        ((g('cine-med-barra') || {}).textContent || '').indexOf('milímetros') > -1,
+        'calibrando=' + _medCalibrando + ' txt=' +
+        ((g('cine-med-barra') || {}).textContent || '').slice(0, 90)]);
+      ex.push(['(F2) y sin herramienta elegida el clic TODAVIA calibra: el canvas tiene manejador',
+        typeof _medManejador === 'function' && _medHerr === '' && _medManejador() === _medClic,
+        'herr=' + JSON.stringify(_medHerr) + ' manejador=' +
+        (typeof _medManejador === 'function' ? String(_medManejador() === _medClic) : 'sin funcion')]);
+
+      /* ── (D) el triangulo de atras hace lo mismo ── */
+      medHerramienta('dist');
+      await esp(250);
+      g('cine-imgant').click();
+      await esp(1400);
+      ex.push(['(D0) DENOMINADOR: la vuelta 2 -> 1 entra por la OTRA puerta, la del slot sin original',
+        !_medFijaDe(imgSlots[0]), 'fija0=' + !!_medFijaDe(imgSlots[0])]);
+      ex.push(['(D1) volver con el otro triangulo tambien conserva la medicion y suelta la herramienta',
+        !!_medOn && _medHerr === '' && window._cineNav.i === 0,
+        'medOn=' + _medOn + ' herr=' + JSON.stringify(_medHerr) + ' i=' + window._cineNav.i]);
+
+      /* ══ (B3) EL CONTROL NEGATIVO DE VERDAD ═══════════════════════════════════════════
+         ⚠ (B1) NO ALCANZA, Y LO DESTAPO EL BARRIDO DE MUTACIONES: alli el visor esta CERRADO y la
+         medicion ya era falsa, asi que «abrir desde la tira la deja apagada» se cumple haga lo que
+         haga la rama. La mutacion que trata CUALQUIER apertura como un paso sobrevivia entera. El
+         control tiene que abrir otro archivo con la medicion YA PRENDIDA, que es la condicion en
+         que la decision del 2026-10-01 sigue mandando. */
+      if (!_medOn) medToggle();
+      await esp(300);
+      medHerramienta('dist');
+      await esp(250);
+      ex.push(['(B3) DENOMINADOR del control: la medicion esta prendida antes de abrir otro archivo',
+        !!_medOn && _medHerr === 'dist', 'medOn=' + _medOn + ' herr=' + _medHerr]);
+      medFijaAbrirIdx(2);
+      await esp(1500);
+      ex.push(['(B4) CONTROL NEGATIVO: abrir otro archivo desde la tira SI la apaga -no es un paso-',
+        !_medOn && g('cine-ov').classList.contains('cine-min') &&
+        !!(window._cineNav && window._cineNav.i === 2 && window._cineNav.paso === false),
+        'medOn=' + _medOn + ' min=' + g('cine-ov').classList.contains('cine-min') +
+        ' nav=' + JSON.stringify(window._cineNav)]);
+
+      /* ── (E) se apaga SOLO a mano o al cerrar ──────────────────────────────────────────
+         (B4) la dejo apagada a proposito -es su control negativo-, asi que se vuelve a prender
+         antes de medir el apagado a mano. Sin esto el clic de abajo la PRENDE y (E1) mide al
+         reves: pasaba verde con el arbol sano y rojo con el arbol sano tambien. */
+      if (!_medOn) medToggle();
+      await esp(300);
+      ex.push(['(E0) DENOMINADOR: la medicion esta prendida antes de apagarla a mano',
+        !!_medOn, 'medOn=' + _medOn]);
+      g('cine-medir').click();
+      await esp(500);
+      ex.push(['(E1) «Salir de medicion» la apaga',
+        !_medOn && g('cine-ov').classList.contains('cine-min'),
+        'medOn=' + _medOn]);
+      medToggle(); await esp(250);
+      medHerramienta('simpson'); await esp(300);
+      cineDescartar();
+      await esp(600);
+      ex.push(['(E2) y cerrar el visor tambien',
+        !_medOn, 'medOn=' + _medOn]);
+    } catch (e) {
+      ex.push(['sin excepciones', false, String(e && e.message || e)]);
+    } finally {
+      window.avisoProp = aReal;
+      try { delete _medFijas['l52fija']; } catch (e) {}
+      try { cineDescartar(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+      try { __t.resetVisor(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1258', 'Lote 52 (punto 2): las filas de Area de AI, Area de AD y las dos fases del VD llevan circulo ROJO desde el principio, aun sin valor; con el campo del informe cargado y la fila vacia el circulo es VERDE y tocarlo NO borra nada; el FAC sigue SIN circulo', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const toasts = []; const tReal = window.toast;
+    window.toast = m => { toasts.push(String(m)); };
+    if (typeof medFijaAbrirIdx !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae el visor', false, 'falta medFijaAbrirIdx']] };
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(200);
+      const cv = document.createElement('canvas'); cv.width = 400; cv.height = 300;
+      const c2 = cv.getContext('2d'); c2.fillStyle = '#123'; c2.fillRect(0, 0, 400, 300);
+      imgSlots.length = 0;
+      imgSlots.push({ dataURL: cv.toDataURL('image/jpeg', 0.7), calidad: 'media', origen: 'estudio' });
+      imgRender();
+      await esp(300);
+      medFijaAbrirIdx(0);
+      await esp(1400);
+      if (!_medOn) medToggle();
+      await esp(300);
+      medHerramienta('area');
+      await esp(350);
+      ex.push(['(A1) DENOMINADOR: el visor abrio con la herramienta Area',
+        !!_medOn && _medHerr === 'area', 'medOn=' + _medOn + ' herr=' + _medHerr]);
+      const circ = m => document.querySelector('#cine-med-barra [data-med-circ="area.' + m + '"]');
+      const estados = {};
+      for (const m of ['ai', 'ad', 'vdd', 'vds']) {
+        const b2 = g('cine-est-area-' + m);
+        if (!b2) { estados[m] = 'sin boton'; continue; }
+        b2.click(); await esp(350);
+        const c = circ(m);
+        estados[m] = !c ? 'SIN CIRCULO'
+          : (c.getAttribute('aria-pressed') === 'true' ? 'VERDE' : 'ROJO');
+        b2.click(); await esp(220);
+      }
+      ex.push(['(B1) las CUATRO filas llevan circulo ROJO sin ninguna medicion',
+        estados.ai === 'ROJO' && estados.ad === 'ROJO' &&
+        estados.vdd === 'ROJO' && estados.vds === 'ROJO',
+        JSON.stringify(estados)]);
+
+      /* ── (C) el caso vacio: tocarlo lo dice y no escribe ── */
+      g('cine-est-area-ai').click(); await esp(350);
+      toasts.length = 0;
+      const cAI = circ('ai');
+      if (cAI) cAI.click();
+      await esp(450);
+      ex.push(['(C1) tocar el ROJO sin valor dice que el informe no lo tiene, y no escribe',
+        toasts.join(' ').indexOf('El informe no tiene') > -1 &&
+        String((g('ai_area') || {}).value || '') === '',
+        'toast=' + JSON.stringify(toasts.join(' // ')) + ' campo=' +
+        JSON.stringify((g('ai_area') || {}).value)]);
+
+      /* ── (D) el caso solo-app: la MISMA regla que las demas filas ── */
+      const el = g('ai_area');
+      el.value = '21.5'; el.dispatchEvent(new Event('input', { bubbles: true }));
+      await esp(350); _medEstado(); await esp(300);
+      const c2b = circ('ai');
+      ex.push(['(D1) con el campo del informe cargado y la fila vacia, el circulo es VERDE',
+        !!c2b && c2b.getAttribute('aria-pressed') === 'true',
+        'estado=' + (c2b ? c2b.getAttribute('aria-pressed') : 'sin circulo')]);
+      ex.push(['(D2) y la fila dice QUE hay cargado, con el renglon «en la app»',
+        !!c2b && ((c2b.closest('tr') || {}).textContent || '').indexOf('en la app: 21.50') > -1,
+        c2b ? ((c2b.closest('tr') || {}).textContent || '') : 'sin fila']);
+      toasts.length = 0;
+      if (c2b) c2b.click();
+      await esp(450);
+      ex.push(['(D3) tocar ese VERDE **no borra** el campo del informe: lo dice y manda a editarlo alla',
+        String((g('ai_area') || {}).value) === '21.5' &&
+        toasts.join(' ').indexOf('ya est') > -1,
+        'campo=' + JSON.stringify((g('ai_area') || {}).value) + ' toast=' + JSON.stringify(toasts.join(' // '))]);
+      ex.push(['(D4) y el globo del circulo dice lo MISMO que el toque, no que va a borrar',
+        !!circ('ai') && (circ('ai').getAttribute('title') || '').indexOf('BORRARLO') < 0 &&
+        (circ('ai').getAttribute('title') || '').indexOf('editá ese campo') > -1,
+        JSON.stringify(circ('ai') ? circ('ai').getAttribute('title') : 'sin circulo')]);
+
+      /* ── (E) el FAC del VD sigue SIN circulo ──────────────────────────────────────────
+         ⚠ CON DENOMINADOR, Y LO DESTAPO EL BARRIDO: la fila del FAC no existe hasta tener las DOS
+         areas del VD, asi que sin medirlas la lista sale VACIA y every sobre un arreglo vacio da
+         VERDADERO — la condicion pasaba sobre nada y la mutacion que le da un par al FAC
+         sobrevivia. Se siembran las dos areas por el dueño del almacen, que es la misma puerta por
+         la que entra un area trazada. */
+      _medAreaValPoner('vdd', 22.5);
+      _medAreaValPoner('vds', 12.0);
+      await esp(80); _medEstado(); await esp(300);
+      const facs = Array.from(document.querySelectorAll('#cine-med-barra tr'))
+        .filter(tr => (tr.textContent || '').indexOf('FAC') > -1);
+      ex.push(['(E1) DENOMINADOR: con las dos areas del VD la fila del FAC existe',
+        facs.length === 1, 'filas=' + facs.length]);
+      ex.push(['(E2) y el FAC del VD sigue sin circulo: lo calcula la app',
+        facs.length === 1 && !facs[0].querySelector('[data-med-circ]'),
+        'filas=' + facs.length + ' conCirc=' +
+        facs.filter(tr => !!tr.querySelector('[data-med-circ]')).length]);
+      /* Y las dos filas del VD, que SI lo llevan: es la otra mitad de la misma tabla. */
+      const vdCirc = ['vdd', 'vds'].map(m =>
+        !!document.querySelector('#cine-med-barra [data-med-circ="area.' + m + '"]'));
+      ex.push(['(E3) mientras las dos fases del VD si llevan el suyo, ya con valor',
+        vdCirc[0] === true && vdCirc[1] === true, JSON.stringify(vdCirc)]);
+    } catch (e) {
+      ex.push(['sin excepciones', false, String(e && e.message || e)]);
+    } finally {
+      window.toast = tReal;
+      try { cineDescartar(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+      try { __t.limpiar(); } catch (e) {}
+      try { __t.resetVisor(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1259', 'Lote 52 (punto 3): al tocar Simpson la tabla aparece VACIA y con guiones, su circulo arranca en ROJO y tocarlo no escribe nada; con la diastole confirmada publica el VFD como parcial y con la sistole el par completo, y recien ahi el circulo puede ponerse verde', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const toasts = []; const tReal = window.toast;
+    window.toast = m => { toasts.push(String(m)); };
+    if (typeof _simpAceptar !== 'function' || typeof _simpTablaHTML !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae el Simpson del visor', false, 'faltan funciones']] };
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(200);
+      const jpeg = await new Promise(res => {
+        const c = document.createElement('canvas'); c.width = 400; c.height = 400;
+        const x = c.getContext('2d'); x.fillStyle = 'rgb(40,40,60)'; x.fillRect(0, 0, 400, 400);
+        c.toBlob(b2 => { const fr = new FileReader();
+          fr.onload = () => res(new Uint8Array(fr.result)); fr.readAsArrayBuffer(b2); }, 'image/jpeg', 0.9);
+      });
+      const loop = { nombre:'apical', cuadros:1,
+        d:{ frags:[jpeg], cols:400, filas:400, msCuadro:0, fabricante:'', modelo:'',
+            regiones:[{ x0:0, y0:0, x1:400, y1:400, ux:3, uy:3, dx:0.05, dy:0.05, tipo:1 }] } };
+      const contorno = (an, la) => { const pts = [];
+        for (let i = 0; i <= 40; i++) { const t = Math.PI * i / 40;
+          pts.push({ x: 200 - (an / 2) * Math.cos(t), y: 340 - la * Math.sin(t) }); } return pts; };
+      _cineAbrir([loop]);
+      await esp(900);
+      if (!_medOn) medToggle();
+      await esp(250);
+      medHerramienta('simpson');
+      await esp(600);
+      const uni = () => g('cine-simp-uni');
+      ex.push(['(A1) DENOMINADOR: el panel de Simpson esta a la vista y nada medido',
+        !!uni() && uni().style.display !== 'none' && _simpFilasTabla().length === 0,
+        'display=' + (uni() ? uni().style.display : 'sin nodo') + ' filas=' + _simpFilasTabla().length]);
+      ex.push(['(A2) la TABLA ya esta dibujada, con una fila',
+        !!uni() && uni().querySelectorAll('table').length === 1 &&
+        uni().querySelectorAll('table tbody tr').length === 1,
+        'tablas=' + (uni() ? uni().querySelectorAll('table').length : '?') +
+        ' filas=' + (uni() ? uni().querySelectorAll('table tbody tr').length : '?')]);
+      const cab = () => Array.from(uni().querySelectorAll('table thead th'))
+        .map(t => (t.textContent || '').trim()).filter(Boolean).join('|');
+      ex.push(['(A3) con las columnas del pedido',
+        cab().indexOf('VFD mL') > -1 && cab().indexOf('VFS mL') > -1 &&
+        cab().indexOf('VEyec mL') > -1 && cab().indexOf('FEVI %') > -1,
+        cab()]);
+      const celdas = () => Array.from(uni().querySelectorAll('table tbody td'))
+        .map(t => (t.textContent || '').trim());
+      ex.push(['(A4) y todos sus valores en GUIONES',
+        celdas().slice(1).filter(t => t !== '' && t !== '\u2014').length === 0,
+        JSON.stringify(celdas())]);
+      const cs = () => uni().querySelector('[data-simp-circ]');
+      ex.push(['(A5) la tabla vacia lleva su circulo, y arranca en ROJO',
+        !!cs() && cs().getAttribute('aria-pressed') === 'false',
+        cs() ? ('pressed=' + cs().getAttribute('aria-pressed')) : 'sin circulo']);
+      toasts.length = 0;
+      if (cs()) cs().click();
+      await esp(450);
+      ex.push(['(A6) tocarlo dice que todavia no hay par completo y NO escribe ningun campo',
+        toasts.join(' ').indexOf('par di') > -1 &&
+        String((g('fevi') || {}).value || '') === '' &&
+        String((g('vdfvi') || {}).value || '') === '',
+        'toast=' + JSON.stringify(toasts.join(' // ')) +
+        ' fevi=' + JSON.stringify((g('fevi') || {}).value) +
+        ' vdfvi=' + JSON.stringify((g('vdfvi') || {}).value)]);
+      ex.push(['(A7) y el pie dice QUE llena la tabla',
+        (uni().textContent || '').indexOf('Trazá la diástole') > -1,
+        (uni().textContent || '').slice(0, 130)]);
+      /* La tabla vacia vive SOLO en la integrada del medio: la columna de cada vista publica las
+         filas de SU ventana, asi que con dos vistas serian dos tablas vacias de una sola medicion.
+         Se le pregunta al armador, que es el dueño de la regla. */
+      ex.push(['(A8) la tabla vacia es SOLO la del medio: acotada a una vista no se dibuja',
+        _simpTablaHTML() !== '' && _simpTablaHTML('') === '' && _simpTablaHTML('b-') === '',
+        'medio=' + (_simpTablaHTML() !== '') + ' A=' + JSON.stringify(_simpTablaHTML('')) +
+        ' B=' + JSON.stringify(_simpTablaHTML('b-'))]);
+
+      /* ── (B) la diastole: aparece el VFD, como PARCIAL ── */
+      _simpAceptar(contorno(90, 180)); medSimpsonConfirmar();
+      await esp(500);
+      ex.push(['(B1) con la diastole confirmada la tabla publica el VFD y lo rotula parcial',
+        (uni().textContent || '').indexOf('parcial') > -1,
+        (uni().textContent || '').slice(0, 160)]);
+      ex.push(['(B2) un parcial NO lleva circulo: no hay terna que cargar',
+        uni().querySelectorAll('table tbody tr').length === 1 &&
+        uni().querySelectorAll('table tbody [data-simp-circ]').length === 0,
+        'filas=' + uni().querySelectorAll('table tbody tr').length +
+        ' circs=' + uni().querySelectorAll('table tbody [data-simp-circ]').length]);
+      ex.push(['(B3) y con el parcial el informe sigue sin FEVI',
+        String((g('fevi') || {}).value || '') === '', JSON.stringify((g('fevi') || {}).value)]);
+
+      /* ── (C) la sistole: par completo, y recien ahi se puede poner verde ── */
+      _simpAceptar(contorno(80, 165)); medSimpsonConfirmar();
+      await esp(600);
+      ex.push(['(C1) con el par completo la fila deja de ser parcial y gana su circulo',
+        (uni().textContent || '').indexOf('parcial') < 0 &&
+        uni().querySelectorAll('table tbody [data-simp-circ]').length >= 1,
+        'circs=' + uni().querySelectorAll('table tbody [data-simp-circ]').length +
+        ' txt=' + (uni().textContent || '').slice(0, 120)]);
+      const c3 = uni().querySelector('table tbody [data-simp-circ]');
+      ex.push(['(C2) que sigue en ROJO hasta que el medico lo toque',
+        !!c3 && c3.getAttribute('aria-pressed') === 'false',
+        c3 ? ('pressed=' + c3.getAttribute('aria-pressed')) : 'sin circulo']);
+      if (c3) c3.click();
+      await esp(600);
+      ex.push(['(C3) y tocandolo entran los dos volumenes y la FEVI al informe',
+        String((g('fevi') || {}).value || '') !== '' &&
+        String((g('vdfvi') || {}).value || '') !== '' &&
+        String((g('vsfvi') || {}).value || '') !== '',
+        'fevi=' + (g('fevi') || {}).value + ' vdfvi=' + (g('vdfvi') || {}).value +
+        ' vsfvi=' + (g('vsfvi') || {}).value]);
+    } catch (e) {
+      ex.push(['sin excepciones', false, String(e && e.message || e)]);
+    } finally {
+      window.toast = tReal;
+      try { cineDescartar(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+      try { __t.limpiar(); } catch (e) {}
+      try { __t.resetVisor(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
+`);
+
+caso('TC-1260', 'Lote 52 (punto 4): la tabla de Simpson tiene UN solo «Guardar en biblioteca» -el que manda la tabla a las imagenes del estudio y funciona con el estudio SIN guardar-, el que pedia el estudio guardado se retiro, y no sale ningun cartel nuevo al guardar', `
+  return (async () => {
+    const ex = [];
+    const esp = ms => new Promise(r => setTimeout(r, ms));
+    const g = id => document.getElementById(id);
+    const toasts = []; const avisos = [];
+    const tReal = window.toast, aReal = window.avisoProp, alReal = window.alert;
+    window.toast = m => { toasts.push(String(m)); };
+    window.avisoProp = (t, c) => { avisos.push(String(t) + ' :: ' + String(c)); return Promise.resolve(true); };
+    window.alert = m => { avisos.push('alert :: ' + String(m)); };
+    if (typeof _simpTablaHTML !== 'function')
+      return { extra: [['DENOMINADOR: este arbol trae el Simpson del visor', false, 'falta _simpTablaHTML']] };
+    try {
+      __t.resetVisor(); __t.limpiar(); imgVaciar();
+      await esp(200);
+      const cv = document.createElement('canvas'); cv.width = 400; cv.height = 300;
+      const c2 = cv.getContext('2d'); c2.fillStyle = '#123'; c2.fillRect(0, 0, 400, 300);
+      imgSlots.length = 0;
+      imgSlots.push({ dataURL: cv.toDataURL('image/jpeg', 0.7), calidad: 'media', origen: 'estudio' });
+      imgRender();
+      /* La tabla GUARDADA con el estudio: es lo que _simpFilasTabla lee sin sesion en curso, y
+         es la unica forma de tener tabla sin trazar nada. El estudio queda SIN guardar, que es
+         la condicion del pedido. */
+      g('simpson_manual').value = JSON.stringify({
+        vistas: [{ k:'a4c', vfd:120.4, vfs:50.2, vey:70.2, fevi:58.3 }],
+        biplano: { vfd:118.1, vfs:49.0, vey:69.1, fevi:58.5 } });
+      await esp(300);
+      medFijaAbrirIdx(0);
+      await esp(1400);
+      if (!_medOn) medToggle();
+      await esp(250);
+      medHerramienta('simpson');
+      await esp(700);
+      const uni = g('cine-simp-uni');
+      ex.push(['(A1) DENOMINADOR: la tabla guardada volvio, con sus dos filas',
+        !!uni && uni.querySelectorAll('table tbody tr').length === 2,
+        'filas=' + (uni ? uni.querySelectorAll('table tbody tr').length : '?')]);
+      ex.push(['(B1) el boton que pedia el estudio guardado se RETIRO',
+        document.querySelectorAll('#cine-ov #cine-simp-bib-u').length === 0,
+        'n=' + document.querySelectorAll('#cine-ov #cine-simp-bib-u').length]);
+      ex.push(['(B2) y queda UN solo «Guardar en biblioteca» en todo el modal',
+        Array.from(document.querySelectorAll('#cine-ov #cine-simp-uni button'))
+          .filter(b2 => (b2.textContent || '').indexOf('Guardar en biblioteca') > -1).length === 1,
+        'n=' + Array.from(document.querySelectorAll('#cine-ov #cine-simp-uni button'))
+          .filter(b2 => (b2.textContent || '').indexOf('Guardar en biblioteca') > -1).length]);
+      ex.push(['(B3) que es el de siempre -mismo id- con el rotulo nuevo',
+        document.querySelectorAll('#cine-ov #cine-simp-pdf-u').length === 1 &&
+        ((g('cine-simp-pdf-u') || {}).textContent || '').indexOf('Guardar en biblioteca') > -1,
+        JSON.stringify((g('cine-simp-pdf-u') || {}).textContent)]);
+      ex.push(['(B4) y ya no hay ningun «Incluir en PDF» en el panel',
+        (uni.textContent || '').indexOf('Incluir en PDF') < 0,
+        (uni.textContent || '').slice(0, 160)]);
+      ex.push(['(B5) «Limpiar» sigue en pie y sigue diciendo que borra la tabla y los trazados',
+        document.querySelectorAll('#cine-ov #cine-simp-limpiar-u').length === 1 &&
+        ((g('cine-simp-limpiar-u') || {}).title || '').indexOf('guardada con el estudio') > -1,
+        JSON.stringify((g('cine-simp-limpiar-u') || {}).title)]);
+
+      /* ── (C) el boton que queda, con el estudio SIN guardar ── */
+      const s0 = imgSlots.filter(x => x && x.dataURL).length;
+      toasts.length = 0; avisos.length = 0;
+      g('cine-simp-pdf-u').click();
+      await esp(1800);
+      ex.push(['(C1) guarda la tabla entre las imagenes del estudio aunque el estudio no este guardado',
+        imgSlots.filter(x => x && x.dataURL).length === s0 + 1,
+        'antes=' + s0 + ' despues=' + imgSlots.filter(x => x && x.dataURL).length]);
+      ex.push(['(C2) y NO sale ningun cartel: ni el de «Todavia no se puede guardar» ni ningun otro',
+        avisos.length === 0, JSON.stringify(avisos)]);
+    } catch (e) {
+      ex.push(['sin excepciones', false, String(e && e.message || e)]);
+    } finally {
+      window.toast = tReal; window.avisoProp = aReal; window.alert = alReal;
+      try { cineDescartar(); } catch (e) {}
+      try { imgVaciar(); } catch (e) {}
+      try { __t.limpiar(); } catch (e) {}
+      try { __t.resetVisor(); } catch (e) {}
+    }
+    return { extra: ex };
+  })();
 `);
 
 

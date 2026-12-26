@@ -252,9 +252,13 @@
      transparente y borde suave hasta que el puntero encima lo devuelve. */
   /* ⚠️ ACOTADO A LA COLUMNA DE ACCIONES. Escrito como `#cine-ov .btn-ghost` alcanzaba unos
      treinta botones que este cambio no vino a tocar: el reproductor, el conmutador de vista
-     —único acceso a la vista B en celular—, el cajón Doppler, y los TRES destructivos del panel
-     de Simpson («Eliminar», «Limpiar», «Guardar en biblioteca»). Bajarle el peso visual a un
-     botón destructivo es lo contrario de lo que se pidió.
+     —único acceso a la vista B en celular—, el cajón Doppler, y los destructivos del panel
+     de Simpson. Bajarle el peso visual a un botón destructivo es lo contrario de lo que se pidió.
+     ⚠️ ESTE RENGLÓN DECÍA «los TRES … («Eliminar», «Limpiar», «Guardar en biblioteca»)» Y EL LOTE
+     52 LO DEJÓ FALSO EN DOS DE LOS TRES: «Eliminar» vivía en el bloque del guardado en
+     `ceibomed_cine`, que se retiró con su botón, y «Guardar en biblioteca» es hoy el nombre del
+     que exporta la tabla como imagen —que no borra nada—. El destructivo que queda es «Limpiar».
+     La regla de CSS no se tocó: sigue acotada a la columna de acciones.
      Y la devolución NO puede ser sólo `:hover`: el visor se usa con el dedo y ahí el hover no
      existe, así que la afordancia no volvería nunca. El borde se atenúa poco —lo suficiente para
      que la columna no compita con la ecografía— y se mantiene visible sin puntero. */
@@ -134095,7 +134099,15 @@ function _igGalIr(n) {
   const L = Array.isArray(_igGalOrden) ? _igGalOrden : [];
   const t = L[n | 0];
   if (!t) return false;
-  const nav = { tipo: 'galeria', i: n | 0, sinEstudio: true };
+  /* ══ LOTE 52 · PUNTO 1 — `paso: true`: ESTE SALTO ES UN PASO DENTRO DE LA MISMA LISTA ═════
+     Los DOS llamadores de esta funcion son triangulos de navegacion —`igVisorIr` desde el visor
+     de imagenes y `_cineNavIr` desde el de cineloop—, asi que aca el paso es incondicional y no
+     hay un segundo camino que pueda olvidarse de marcarlo. Lo lee `_cineAbrir`, que es quien
+     decide si la medicion se apaga.
+     ⚠️ VA EN `nav` Y NO EN UNA BANDERA DE MODULO: `_cineAbrir` reescribe `_cineNav` en CADA
+     apertura, asi que la marca no puede sobrevivir a la apertura que no la puso — que es
+     exactamente lo que `_V.esFija` y `_clnkPorConfirmar` ya pagaron en este archivo. */
+  const nav = { tipo: 'galeria', i: n | 0, sinEstudio: true, paso: true };
   if (t.loop) {
     /* El de imagenes se cierra; el de cineloop, si ya estaba abierto, lo suelta `_cineAbrir`. */
     try { if (_igVisor) igImgVisorCerrar(); } catch (e) {}
@@ -155081,8 +155093,19 @@ function _medCircHTML(campo, visorVal) {
   /* LOTE 25 - TAREA 5: los textos dicen el MISMO numero que se escribe. Con `toFixed(1)` fijo, un
      area de 42,56 cm² se ofrecia como «cargar 42.6» y despues el campo quedaba en 42.56. */
   const _dt = (typeof _medDecDe === 'function') ? _medDecDe(campo) : 1;
+  /* ══ LOTE 52 — ESTE GLOBO PROMETIA UN BORRADO QUE EL LOTE 44 YA HABIA RETIRADO ═════════════
+     Decia «Tocá para BORRARLO del informe (el número queda acá)», y desde **L44-c** la rama `e.ok`
+     de `medCircTocar` NO escribe: avisa que el valor ya está y manda a editar el campo. O sea que
+     el globo prometía un gesto que no pasa, y el `toast` del toque decía lo contrario. Medido en
+     Chrome sobre un área en estado `solo-app`: el globo ofrecía borrar, el toque contestó «ya está
+     en el informe, para cambiarlo o sacarlo editá ese campo» y el campo quedó intacto.
+     ⚠️ SE ARREGLA EN ESTA TANDA PORQUE LA TAREA 2 LO PONE A LA VISTA EN CUATRO FILAS MÁS —las
+     áreas, que hasta hoy no dibujaban círculo sin valor— y porque el texto nuevo es el MISMO que
+     el toque ya dice, así que las dos superficies dejan de poder discrepar. Declarado en L52-g.
+     ⚠️ EL GLOBO DEL SIMPSON **NO** SE TOCA: ahí `e.ok` SÍ borra los tres campos
+     (`medSimpCircTocar`), así que su texto es cierto. */
   const tip = e.ok
-    ? ('En el informe: ' + e.app.toFixed(_dt) + '. Tocá para BORRARLO del informe (el número queda acá).')
+    ? ('En el informe: ' + e.app.toFixed(_dt) + '. Para cambiarlo o sacarlo, editá ese campo en el informe.')
     : (e.caso === 'vacio'
         ? ('El informe no tiene ' + rot + ' cargado. Medí o escribí el número y después tocá acá.')
         : e.caso === 'cargar'
@@ -155670,7 +155693,13 @@ function _medTablaHTML(filas, pfx, destino, sueltas) {
            toca para escribirlo a mano y la ✕ -- asi que la condicion de arriba las dejaria con
            circulo estando VACIAS, que es exactamente el defecto que esa nota describe. Lo que
            decide no es «tiene campo» sino «se puede cebar desde la app», y un area no se puede:
-           reconstruirla sin su contorno es inventarla. */
+           reconstruirla sin su contorno es inventarla.
+           /!\ LOTE 52 - TAREA 2 - **NINGUNA FILA DEL ARCHIVO PASA HOY `f[11]`**, y el mecanismo
+           se queda igual. Las cuatro areas dejaron de pasarlo por orden del medico, y el defecto
+           que lo justificaba lo cerro el lote 44: la rama `e.ok` de `medCircTocar` ya no escribe,
+           asi que un verde sobre un guion no borra nada. La guarda queda para la proxima fila que
+           no se pueda cebar Y cuyo verde si pueda hacer daño; sin ella, esa fila nacería con el
+           defecto que esta nota describe. */
         ((_cir && (f[1] != null || (f[3] != null && !f[11]))) ? _medCircHTML(_cir, f[1]) : '') + esc(f[0]) + '</td>' +
       /* ⚠️ `white-space` PASA A `normal` CUANDO HAY NOTA: con `nowrap` la linea «en la app: 20»
          no puede caer debajo del numero y ensancha la celda, que es `table-layout:fixed` — o sea
@@ -158094,7 +158123,22 @@ function _cineAbrir(loops, puerta, nav) {
      Se apagan las DOS vistas porque el modo es del visor. Lo que se perdió con esto es la rama
      «sin escala → entra solo en calibración», que vivía en `medToggle`: hoy el médico la alcanza
      al tocar Medir, un toque después. */
-  _vTodas().forEach(V => _vCon(V, () => { if (_medOn) medToggle(); }));
+  /* ══ LOTE 52 · PUNTO 1 — UN **PASO** DE LA NAVEGACION NO APAGA LA MEDICION ════════════════
+     Orden del medico (2026-12-26): «si el modo de medir estaba activo y el medico pasa a otra
+     imagen (flechas o teclas), el modo queda ACTIVO»; se apaga solo con «Salir de medicion» o al
+     cerrar el visor. Lo que entra es la DISTINCION entre abrir un archivo y dar un paso dentro de
+     la lista que ya se esta recorriendo — las dos cosas pasan por esta misma puerta.
+     ⚠️ LA DECISION DEL 2026-10-01 **NO** SE REVIERTE ENTERA, y por eso la rama de abajo sigue
+     intacta: «el visor abre en modo minimo, SIEMPRE» vale para las puertas que ABREN —la tira del
+     estudio, la vista previa, la biblioteca, «Imagenes guardadas»—, que es donde su razon (la
+     pantalla chica) sigue valiendo. Lo que el pedido nombra son las flechas. Queda declarado en
+     L52-c: abrir otro archivo desde la tira con la medicion prendida la sigue apagando.
+     ⚠️ Y NO SE ENCIENDE NADA: `_medOn` solo se CONSERVA. Con el visor cerrado —el caso de
+     `_igGalIr` saltando del visor de imagenes al de cineloop— `_medOn` ya es falso y esta rama no
+     lo cambia, asi que un paso nunca enciende una medicion que el medico no pidio. */
+  const _pasoDeLista = !!(nav && nav.paso);
+  if (_pasoDeLista) _vTodas().forEach(V => _vCon(V, () => { if (_medOn) _medSoltarHerr(); }));
+  else _vTodas().forEach(V => _vCon(V, () => { if (_medOn) medToggle(); }));
   _vModoSync();
   /* El cajón Doppler se muda a la ranura del visor. `_vActivarMedicion` ya dispara `_medEstado`,
      que repinta el cajón — esta línea cubre el caso en que la medición NO se encienda (sin
@@ -158903,7 +158947,8 @@ function _cineNavIr(d) {
     return false;
   }
   try {
-    if (typeof medFijaAbrirIdx === 'function') return !!medFijaAbrirIdx(lista[n]);
+    /* LOTE 52 · PUNTO 1 — el segundo argumento dice que esto es un PASO y no una apertura. */
+    if (typeof medFijaAbrirIdx === 'function') return !!medFijaAbrirIdx(lista[n], true);
   } catch (e) {}
   return false;
 }
@@ -160812,7 +160857,7 @@ window._SIMP_CIRC_CAMPOS = _SIMP_CIRC_CAMPOS;
      · `igual`     los tres campos tienen estos tres valores  -> VERDE
      · `cargar`    los tres campos estan vacios               -> rojo, tocar carga
      · `difiere`   alguno tiene otro valor                    -> rojo, tocar pregunta
-     · `vacio`     la fila no tiene terna que ofrecer         -> sin circulo
+     · `vacio`     la fila no tiene terna que ofrecer         -> ROJO, tocar no escribe nada
    /!\ «IGUAL» EXIGE LOS TRES, no la mayoria: con dos de tres coincidiendo el informe NO tiene
    esta fila, tiene una mezcla, y pintarlo verde seria decirle al medico que ya esta cargada. */
 function _simpCircEstado(m) {
@@ -160823,7 +160868,19 @@ function _simpCircEstado(m) {
   for (let i = 0; i < _SIMP_CIRC_CAMPOS.length; i++) {
     const c = _SIMP_CIRC_CAMPOS[i];
     const vis = r(m[c.k], c.dec);
-    if (vis == null) return null;                 // la fila no esta completa: no hay terna
+    /* ══ LOTE 52 · TAREA 3 — SIN TERNA COMPLETA EL CIRCULO EXISTE Y ESTA **ROJO** ═════════════
+       ⚠️ ESTA LINEA DEVOLVIA `null` —«esta fila no lleva circulo»— Y ESO ERA LO QUE DEJABA A LA
+       TABLA VACIA SIN CONTROL. Orden del medico: «la tabla lleva un circulo rojo/verde con la
+       misma logica que el resto del visor … arranca en rojo». Es el MISMO caso `vacio` que
+       `_medCircEstado` ya devuelve para una fila sola sin valor y con el campo del informe vacio,
+       con la misma consecuencia: rojo, y tocarlo no escribe nada.
+       ⚠️ NO CAMBIA UNA LETRA PARA LAS FILAS QUE YA EXISTIAN: `_simpFilasVivas` solo emite pares
+       COMPLETOS y las guardadas no dibujan circulo, asi que hasta hoy esta rama no se alcanzaba
+       desde ninguna fila de la tabla. La alcanza la fila vacia que esta tarea agrega.
+       ⚠️ Y LA COMPUERTA NO SE MUEVE: `vacio` es `ok:false` y `medSimpCircTocar` no tiene camino de
+       escritura para el —«solo se puede pasar a verde con el par diastole + sistole completo», que
+       es la regla vigente—. */
+    if (vis == null) return { ok:false, caso:'vacio', difieren:[] };
     hay++;
     const el = document.getElementById(c.id);
     const app = el ? r(parseFloat(String(el.value == null ? '' : el.value).replace(',', '.')), c.dec) : null;
@@ -160852,7 +160909,11 @@ function _simpCircHTML(clave, m, bi) {
   if (typeof _medAjeno === 'function' && _medAjeno()) return _medCircAjenoHTML('simpson', rot);
   const tip = e.ok
     ? ('En el informe: los dos volúmenes, la FEVI y el método. Tocá para SACARLOS (los números quedan acá).')
-    : (e.caso === 'cargar'
+    /* LOTE 52 · TAREA 3: la fila todavia no tiene nada que ofrecer, y el globo lo dice. */
+    : (e.caso === 'vacio'
+      ? ('Todavía no hay un par diástole + sístole completo. Trazá las dos fases y confirmá cada ' +
+         'una con «Listo»; después tocá acá para cargarlo al informe.')
+      : e.caso === 'cargar'
         ? ('Tocá para cargar al informe el VFD, el VFS y la FEVI de ' + rot + '.')
         : ('El informe tiene ' + e.difieren.join(' · ') + '. Tocá para sustituirlo por ' + rot + '.'));
   const col = e.ok ? 'var(--green)' : 'var(--red)';
@@ -160936,7 +160997,18 @@ async function medSimpCircTocar(clave, pintado) {
     return;
   }
   const f = _simpCircFila(clave);
-  if (!f) return;
+  /* ══ LOTE 52 · TAREA 3 — EL CIRCULO DE LA TABLA VACIA SE TOCA Y CONTESTA ══════════════════
+     Hasta esta tanda este `return` era inalcanzable desde la pantalla: el circulo solo se dibujaba
+     sobre una fila completa. Con la tabla vacia el control existe desde el primer toque a
+     «Simpson», asi que tocarlo tiene que decir POR QUE no hace nada — es el mismo mensaje que
+     `medCircTocar` da en su caso `vacio`, y por la misma razon: un control que no responde se
+     vuelve a tocar.
+     ⚠️ NO ESCRIBE NADA, que es la regla vigente: un parcial no se integra al informe. */
+  if (!f) {
+    if (typeof toast === 'function')
+      toast('Todavía no hay un par diástole + sístole completo: trazá las dos fases y confirmá cada una con «Listo».');
+    return;
+  }
   const m = f.m, bi = !f.mono;
   const e = _simpCircEstado(m);
   if (!e) return;
@@ -164478,6 +164550,15 @@ window.medSimpsonReiniciar = medSimpsonReiniciar;
    agregar una y olvidarse de la otra deja la herramienta muerta desde una de las dos puertas
    y viva desde la otra. */
 function _medManejador() {
+  /* ══ LOTE 52 · PUNTO 1 — SIN HERRAMIENTA NO SE MIDE, PERO SE SIGUE CALIBRANDO ═════════════
+     ⚠️ ESTA LINEA ES LA QUE CUMPLE «si la imagen nueva necesita calibracion manual, el aviso de
+     calibrar sigue como hoy». `medCambioDeImagen` llama a `_medAutoCalibrar`, que con un archivo
+     sin ninguna region enciende `medCalibrando`; sin esto el panel pediria los dos puntos y el
+     clic no los tomaria, porque con la herramienta vacia no hay manejador. El gesto de calibrar
+     es el de Distancia —`_medClic` tiene su rama— y no una herramienta elegida.
+     ⚠️ ACOTADO A `!_medHerr`: con una herramienta puesta manda ella, que es la conducta de
+     siempre. */
+  if (!_medHerr) return _medCalibrando ? _medClic : null;
   if (_medHerr === 'dist') return _medClic;
   if (_medHerr === 'vel') return _medVelClic;
   if (_medHerr === 'tiempo' || _medHerr === 'fc') return _medTiempoClic;
@@ -164501,6 +164582,28 @@ function _medEsDef(h) {
    sobrevive al cambio de Config, así que sin esto quedaría en 'strain' con su grupo ya fuera de
    la barra: el panel se seguiría dibujando debajo de una barra que no ofrece esa herramienta.
    Vuelve al defecto de fábrica, no apaga la medición: el médico estaba midiendo. */
+/* ══ LOTE 52 · PUNTO 1 — SOLTAR LA HERRAMIENTA SIN APAGAR LA MEDICION ══════════════════════
+   Orden del medico: al cambiar de imagen «NO queda ninguna herramienta elegida … El medico elige
+   que medir segun la imagen nueva». Asi que `medHerr` pasa a admitir la cadena VACIA, que es «no
+   hay ninguna».
+   ⚠️ ES UN VALOR MAS Y NO UN SEGUNDO ESTADO, y de eso depende que no haya nada que sincronizar:
+   las ~60 lecturas de `_medHerr` son comparaciones `=== 'x'` que con `''` dan falso, los dos
+   indices por herramienta (`_MED_GRUPO_DE`, `_MED_HERR_ARRASTRE`) devuelven `undefined` y sus
+   llamadores ya tratan eso como «ninguna», y `_medSideRender` no pinta ningun boton activo. Un
+   booleano «sin herramienta» al lado habria sido un dato que puede quedar en desacuerdo con
+   `medHerr`, que es el mismo argumento con que `_vModoSync` deriva el modo minimo de `medOn`.
+   ⚠️ `medGrupo` **NO** SE TOCA, a proposito: es lo que gobierna cual de los dos cajones se ve
+   (`_dopGrupoAbiertoEnAlguna`), y vaciarlo escondería las tablas de medidas justo cuando el
+   medico pasa a la imagen siguiente a seguir midiendo. La orden habla de la HERRAMIENTA.
+   ⚠️ Y SE SUELTA `medHerrVolver`: es la herramienta a la que volver despues de calibrar, y
+   apuntaria a una elegida para la imagen anterior. */
+function _medSoltarHerr() {
+  _medHerr = '';
+  _medTrazo = null; _medPuntos = [];
+  _medHerrVolver = null;
+}
+window._medSoltarHerr = _medSoltarHerr;
+
 function _medSoltarDef() {
   if (!_medEsDef(_medHerr)) return;
   _medHerr = 'dist';
@@ -165634,7 +165737,37 @@ function _simpTablaHTML(soloPfx) {
   }
   /* La tabla se dibuja tambien con SOLO parciales: antes salia vacia hasta cerrar una sistole, que
      es justo el hueco que esta decision viene a llenar. */
-  if (!filas.length && !parc.length) return '';
+  /* ══ LOTE 52 · TAREA 3 — LA TABLA SE VE DESDE QUE SE TOCA «SIMPSON», CON GUIONES ═══════════
+     Orden del medico (2026-12-26): «al tocar Simpson aparece la tabla (VFD, VFD/m², VFS, VFS/m²,
+     VEyec, VEyec/m², FEVI) VACIA, con guiones, y se va completando».
+     ⚠️ NO HACE FALTA NINGUNA COMPUERTA DE HERRAMIENTA ACA, y por eso no se agrega una: el unico
+     llamador sin prefijo es `_simpUniPintar0`, que ya sale temprano por `_simpUniHerrActiva()` y
+     por `_simpUniHay()`. Una segunda compuerta escrita al lado es como la tabla y el panel que la
+     contiene terminan discrepando sobre cuando se ven.
+     ⚠️ Y **SOLO EN LA TABLA INTEGRADA DEL MEDIO** (`soloPfx == null`): la columna de cada vista
+     publica las filas de SU ventana (lote 25), asi que una tabla vacia por columna prometeria dos
+     resultados donde hay uno. Con dos vistas abiertas serian dos tablas vacias de la misma
+     medicion. Declarado en L52-e.
+     ⚠️ UNA SOLA FILA Y NO TRES: esto NO repone la tabla vacia de cuatro filas que el lote 25 saco
+     de las areas. Alli eran CUATRO estructuras independientes prometiendo cuatro valores que nadie
+     midio; aca es UNA ventana —la que el medico esta por trazar— y su rotulo es el mismo con el que
+     su fila definitiva va a aparecer, que es el mismo criterio con que `_simpFilasParciales` nombra
+     un parcial. */
+  const vacia = (!filas.length && !parc.length);
+  if (vacia && soloPfx != null) return '';
+  /* La ventana de destino, para que la fila vacia se llame igual que su fila definitiva. Se
+     resuelve UNA vez y solo cuando hace falta: `_simpDestino` recorre las dos vistas. */
+  let _vacK = '', _vacRot = 'Ventana';
+  if (vacia) {
+    try {
+      const d = (typeof _simpDestino === 'function') ? _simpDestino() : null;
+      if (d) {
+        _vacK = _vCon(d.V, () => _simpNombre(d.i)) || '';
+        const W = _vacK ? _SIMP_VISTAS.filter(x => x.k === _vacK)[0] : null;
+        _vacRot = W ? W.rot : ((d.V && d.V.rot) ? d.V.rot : 'Ventana');
+      }
+    } catch (e) { _vacK = ''; _vacRot = 'Ventana'; }
+  }
   const guardada = filas.some(f => f.guardada);
   const num = x => x.toFixed(1);
   const cel = (t, b2) => '<td style="padding:2px 6px;text-align:right;font-variant-numeric:tabular-nums;' +
@@ -165695,6 +165828,20 @@ function _simpTablaHTML(soloPfx) {
            la columna tiene que seguir alineada con las filas de arriba. */
         '<td style="padding:2px 6px;"></td>' +
       '</tr>').join('');
+  /* LOTE 52 · TAREA 3 — la fila de guiones. Mismo armador de celda (`cel`) y mismas columnas que
+     las filas de verdad, asi que la tabla no cambia de forma al llenarse: lo unico que cambia es
+     que los numeros reemplazan a los guiones. El circulo sale del MISMO dueño, en estado `vacio`. */
+  const filaVacia = '<tr>' +
+      '<td style="padding:2px 6px;">' + escHtml(_vacRot) + '</td>' +
+      cel('—', false) + (hayBsa ? cel('—', false) : '') +
+      cel('—', false) + (hayBsa ? cel('—', false) : '') +
+      cel('—', false) + (hayBsa ? cel('—', false) : '') +
+      cel('—', false) +
+      '<td style="padding:2px 6px;white-space:nowrap;">' +
+        ((typeof _simpCircHTML === 'function')
+          ? _simpCircHTML(_vacK, { vfd:null, vfs:null, vey:null, fevi:null }, false) : '') +
+      '</td>' +
+    '</tr>';
   return '<div style="margin-top:8px;">' +
     '<table style="width:100%;border-collapse:collapse;font-size:10.5px;line-height:1.5;">' +
       '<thead><tr style="color:var(--text2);">' +
@@ -165707,7 +165854,7 @@ function _simpTablaHTML(soloPfx) {
         (hayBsa ? '<th style="text-align:right;padding:2px 6px;font-weight:600;">VEyec mL/m²</th>' : '') +
         '<th style="text-align:right;padding:2px 6px;font-weight:600;">FEVI %</th>' +
         '<th style="padding:2px 6px;"></th>' +
-      '</tr></thead><tbody>' + cuerpo + '</tbody></table>' +
+      '</tr></thead><tbody>' + (vacia ? filaVacia : cuerpo) + '</tbody></table>' +
     '<div style="font-size:9.5px;color:var(--text2);margin-top:4px;line-height:1.45;">' +
       /* ══ MEDIR-4b (C3) — LAS DOS NOTAS DE METODO DE ESTE PIE SE MUDARON AL GLOBO ⓘ ════════
          Salieron de acá «Cada ventana muestra SU monoplanar… No es el promedio de las dos… VEyec
@@ -165753,6 +165900,12 @@ function _simpTablaHTML(soloPfx) {
           (parc.length > 1 ? 'son parciales' : 'es parcial') + ':</b> falta la sístole, así que ' +
           'todavía no hay volumen de fin de sístole ni FEVI. Un parcial <b>no se integra al ' +
           'informe</b> ni va al PDF. '
+        : '') +
+      /* LOTE 52 · TAREA 3 — con la tabla vacia, la linea dice QUE la llena. Es el mismo reparto
+         que el pie ya hace con el parcial: una frase que sale SOLO en el estado que describe. */
+      (vacia
+        ? 'Trazá la diástole y confirmá con <b>«Listo»</b>: aparece el VFD. Al confirmar la ' +
+          'sístole aparecen el VFS, el volumen de eyección y la FEVI. '
         : '') +
       (soloPfx != null ? '' : (hayBsa
         ? 'Indexado por la superficie corporal del estudio: <b>' + bsa.toFixed(2) + ' m²</b>.'
@@ -166001,13 +166154,18 @@ function _simpUniBotones() {
      por `_bibAlSlot`, o sea desde lo YA guardado y no regenerando el canvas: con dos caminos,
      lo que queda en los archivos del estudio y lo que sale en el informe podrían comprimirse
      distinto. */
-  const guardado = _simpUniDocId
-    ? '<div style="margin-top:6px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;">' +
-        '<span style="font-size:10.5px;color:#22d36a;">📋 Guardada en los archivos del estudio.</span>' +
-        b('cine-simp-del', 'btn-ghost', '🗑️ Eliminar', 'Borra de los archivos del estudio la tabla que se acaba de guardar.') +
-        b('cine-simp-pdf2', 'btn-primary', '📄 Incluir en PDF', 'Manda al informe la tabla ya guardada.') +
-      '</div>'
-    : '';
+  /* ══ LAPIDA LOTE 52 · TAREA 4 — EL BLOQUE DE SALIDA DEL GUARDADO EN `ceibomed_cine` ═══════
+     Vivia aca: el renglon «📋 Guardada en los archivos del estudio.» con «🗑️ Eliminar»
+     (`cine-simp-del`) y «📄 Incluir en PDF» (`cine-simp-pdf2`). Solo aparecia DESPUES de que
+     `medSimpsonTablaBiblioteca` guardara con exito, o sea colgado del boton que esta tarea
+     retira: sin ese boton el bloque es UI inalcanzable desde la pantalla, que es justo lo que
+     este archivo persigue como «control muerto».
+     /!\ SUS DOS FUNCIONES —`medSimpsonDocBorrar` y `medSimpsonDocAlPDF`— NO se retiran, ni su
+     ruteo en el oyente delegado: son el camino programatico del guardado en biblioteca, igual que
+     `medSimpsonTablaBiblioteca`. El dia que vuelva a hacer falta un boton alcanza con emitirlo.
+     /!\ Y `_simpUniDocId` TAMPOCO: lo sigue escribiendo esa funcion y lo sigue leyendo
+     `_simpUniHerrActiva`. Declarado en L52-d. */
+  const guardado = '';
   /* ══ MEDIR-4b (A2) — EL «LISTO» DE RESCATE: UN SOLO BOTON, Y NUNCA INALCANZABLE ════════════
      El pedido quiere UN ÚNICO botón «Listo», y desde esta tanda ese botón vive en la barra de dos
      pasos, al lado del canvas que se está trazando. Pero `_simpPanel` se dibuja SÓLO con la
@@ -166042,9 +166200,30 @@ function _simpUniBotones() {
       rescate +
       avisoPend +
       b('cine-simp-reset-u', 'btn-ghost',   'Empezar de nuevo', 'Descarta los trazados de la ventana seleccionada y vuelve a empezar.') +
-      (hayTabla ? b('cine-simp-bib-u', 'btn-ghost', '💾 Guardar en biblioteca', 'Guarda la tabla como archivo del estudio. NO sale en el PDF.') : '') +
+      /* ══ LOTE 52 · TAREA 4 — UN SOLO «GUARDAR EN BIBLIOTECA», Y ES EL QUE FUNCIONA ═══════════
+         Orden del medico (2026-12-26), y las dos mitades estan MEDIDAS antes de tocar nada:
+           · `cine-simp-pdf-u` —que se llamaba «📄 Incluir en PDF»— manda la tabla como imagen a
+             las imagenes del estudio ABIERTO (`_dcmImgReservar` + `imgCompressLoad`), y eso
+             funciona con el estudio SIN guardar. Pasa a llamarse «Guardar en biblioteca» y
+             conserva su id, su marca `data-simpu` y su funcion: `medSimpsonTablaPDF`.
+           · `cine-simp-bib-u` guardaba en `ceibomed_cine` por `_docGuardarEnBiblioteca`, que pasa
+             por la compuerta `_cinePuedeGuardar` y, con el estudio sin guardar, termina en el
+             cartel «Todavia no se puede guardar en el estudio». ESE es el que se retira.
+         /!\ EL ID SE CONSERVA Y NO SE RENOMBRA A `-bib-u`, aunque ahora el rotulo sea ese: tres
+         condiciones de la bateria lo piden por id exacto, y renombrar un boton para que su id
+         "combine" con su rotulo es cambiar el nombre de la cosa por el de su etiqueta. Lo que
+         identifica al boton es lo que hace.
+         /!\ `medSimpsonTablaBiblioteca` NO se retira: es el camino programatico —igual que
+         `medSimpsonIntegrar` y `_vBiplanoIntegrar`— y un caso de la bateria la llama directo. Lo
+         que se fue es su boton. Declarado en L52-d.
+         /!\ NO SE AGREGA NINGUN AVISO NUEVO AL GUARDAR, que es la orden literal: el unico cartel
+         que habia en este camino —el de la compuerta— se va con el boton que lo producia, y el
+         `toast` de confirmacion de `medSimpsonTablaPDF` es el que ya estaba.
+         /!\ Y «LIMPIAR» NO CAMBIA: borra la tabla guardada con el estudio (`simpson_manual`) y
+         los trazados de la sesion, que son los DATOS; el boton que queda EXPORTA una imagen. Son
+         dos objetos distintos y su tooltip ya dice exactamente lo que hace cada uno. Ver L52-f. */
       (hayTabla ? b('cine-simp-limpiar-u', 'btn-ghost', '🗑️ Limpiar', 'Borra la tabla guardada con el estudio y los trazados de esta sesión.') : '') +
-      (hayTabla ? b('cine-simp-pdf-u', 'btn-ghost', '📄 Incluir en PDF', 'Agrega la tabla como imagen a las del estudio, que son las que salen en el PDF.') : '') +
+      (hayTabla ? b('cine-simp-pdf-u', 'btn-ghost', '💾 Guardar en biblioteca', 'Guarda la tabla como imagen entre las imágenes del estudio. Funciona con el estudio sin guardar.') : '') +
     '</div>' + guardado;
 }
 
@@ -166122,6 +166301,10 @@ try {
       if (a === 'cine-simp-conf-u')    { _simpEnDestino(medSimpsonConfirmar);    return; }
       if (a === 'cine-simp-reset-u')   { _simpEnDestino(medSimpsonReiniciar);    return; }
       if (a === 'cine-simp-limpiar-u') { _simpEnDestino(medSimpsonLimpiarTabla); return; }
+      /* ⚠️ LOTE 52 · TAREA 4 — ESTAS TRES RUTAS QUEDAN SIN BOTON EN LA PANTALLA, a proposito:
+         son el camino programatico del guardado en `ceibomed_cine` (ver la lapida de
+         `_simpUniBotones`). El oyente no cuesta nada y las deja vivas para el dia que vuelva a
+         emitirse un boton; retirarlas obligaria a reescribir el ruteo ademas del marcado. */
       if (a === 'cine-simp-bib-u')     { medSimpsonTablaBiblioteca();            return; }
       if (a === 'cine-simp-pdf-u')     { medSimpsonTablaPDF();                   return; }
       if (a === 'cine-simp-del')       { medSimpsonDocBorrar();                  return; }
@@ -166199,7 +166382,13 @@ const _MED_COMO = {
   vd:     'Mantené apretado y recorré SÓLO la pared libre del VD, del anillo tricuspídeo lateral hasta el ápex. El septo no entra. Se traza en diástole y en sístole.' + MED_RETRO_AYUDA,
   /* LOTE 26 - TAREA 6: la frase sigue valiendo para el 2D y el panel agrega la del modo M
      cuando la imagen trae un trazo asi -ver `_medEstado`-, que es donde el medico la necesita. */
-  dist:   'Hacé clic en dos puntos para medir.'
+  dist:   'Hacé clic en dos puntos para medir.',
+  /* ══ LOTE 52 · PUNTO 1 — LA FILA DE «NINGUNA HERRAMIENTA» ══════════════════════════════════
+     ⚠️ VA EN LA TABLA Y NO EN UN `if` DE `_medComo`, que es lo que la deja con UN solo dueño: esa
+     funcion cae a `dist` para cualquier clave que no conozca, asi que sin esta fila el panel
+     diria «Hace clic en dos puntos para medir» con la barra sin ninguna herramienta prendida —o
+     sea una instruccion para un gesto que no hace nada—. */
+  '':     'Elegí una herramienta de la barra para medir en esta imagen.'
 };
 const _medComo = () => _MED_COMO[_medHerr] || _MED_COMO.dist;
 
@@ -166950,11 +167139,27 @@ function _medEstado() {
          /!\ `f[4]` SIGUE EN FALSO: estas filas no llevan «Medir» porque el gesto de Area ya queda
          armado al tocar la estructura (TAREA 5), asi que un «Medir» ahi seria un boton que repite
          una decision ya tomada. La etiqueta «medida» de la celda de acciones se conserva.
-         /!\ `f[11]` EN VERDADERO: sin valor medido no se dibuja el circulo. Ver la nota de
-         `_medTablaHTML` -- un verde al lado de un guion, cuyo toque BORRA el campo del informe. */
+         ══ LOTE 52 · TAREA 2 — `f[11]` PASA A **FALSO**: EL CIRCULO SE DIBUJA DESDE EL PRINCIPIO
+         Orden del medico (2026-12-26): «hoy esas filas, mientras no tienen medida, aparecen con
+         «—» y sin circulo. Tienen que comportarse como las demas filas del visor: circulo rojo
+         desde el principio, aun sin valor».
+         /!\ EL MOTIVO POR EL QUE ESTABA EN VERDADERO YA NO EXISTE, Y ESO ES LO QUE HACE QUE ESTO
+         SEA SEGURO. La nota decia «un verde al lado de un guion, cuyo toque BORRA el campo del
+         informe», y era cierto en el lote 22. El **lote 44 (L44-c)** cerro esa puerta: hoy la rama
+         `e.ok` de `medCircTocar` no escribe NADA —avisa que el valor ya esta y manda a editar el
+         campo en el informe—, asi que un verde sobre un guion ya no puede sacarle un dato al
+         medico. Verificado leyendo esa rama, no de memoria.
+         /!\ LA REGLA ES LA MISMA QUE LA DE LAS OTRAS FILAS Y NO UNA NUEVA, que es lo que la orden
+         pide: con la fila vacia y el campo del informe VACIO el estado es `vacio` -> ROJO, y
+         tocarlo dice que el informe no lo tiene; con la fila vacia y el campo CARGADO es
+         `solo-app` -> VERDE, con el renglon «en la app: X» debajo, y tocarlo solo lo dice. Lo
+         unico propio de un area es que ese renglon no es un boton: `_medAppAFilaPosible` contesta
+         que no, porque un area no se puede cebar sin inventar su contorno.
+         /!\ EL MECANISMO `f[11]` **NO** SE RETIRA: queda disponible para la proxima fila que no
+         se pueda cebar y cuyo verde si pueda hacer daño. Hoy ninguna fila del archivo lo pasa. */
       fil.push([S.nom, v2 == null ? null
                   : v2.toFixed((typeof _medDecDe === 'function') ? _medDecDe('area.' + S.m) : 2),
-                'cm²', 'area.' + S.m, false, null, 0, 'medida', null, 'area.' + S.m, null, true]);
+                'cm²', 'area.' + S.m, false, null, 0, 'medida', null, 'area.' + S.m, null, false]);
     });
     /* ⚠️ MEDIR-3 — LA FILA DEL FAC NO SE DIBUJA HASTA TENER LAS DOS AREAS, que es el pedido
        literal: un FAC a partir de una sola area no existe, y un «—» en su lugar invita a leerlo
@@ -170046,7 +170251,10 @@ function medFijaClic(ev) {
    saberlo. Falla cerrado.
    ⚠️ Y DEVUELVE `true`/`false`: el triangulo necesita saber si abrio para no mover el contexto
    sobre una imagen que no se abrio. */
-function medFijaAbrirIdx(idx) {
+/* ⚠️ LOTE 52 · PUNTO 1 — `paso` ES OPCIONAL Y SOLO LO PASA LA NAVEGACION. Sus otros llamadores
+   —`medFijaClic`, la tira del estudio— lo dejan en falso, o sea con la conducta de siempre: el
+   visor abre en modo minimo. Lo unico que hace es viajar hasta `nav`. */
+function medFijaAbrirIdx(idx, paso) {
   var slot = null;
   try { slot = imgSlots[idx]; } catch (e) { slot = null; }
   if (!slot || !slot.dataURL || slot.videoId) return false;
@@ -170060,7 +170268,7 @@ function medFijaAbrirIdx(idx) {
      la regla de profundidad que el ecógrafo quema en los píxeles. Decisión de Maicol
      (2026-09-22). El visor lo declara: con cero regiones la barra dice que la calibración es
      manual, que es lo que separa esto de afirmar una escala que no está. */
-  if (!fija) { medImagenAbrir(idx); return true; }
+  if (!fija) { medImagenAbrir(idx, paso); return true; }
   if (!(fija.d.regiones || []).filter(_dcmImgRegionMedible).length) {
     avisoProp('El archivo no declara la escala',
           'Esta imagen viene de un DICOM pero el archivo no declara la escala.\n\n' +
@@ -170068,7 +170276,7 @@ function medFijaAbrirIdx(idx) {
           '«Recalibrar».\n\n' + MED_COMO_CALIBRAR_VEL);
   }
   /* El contexto de navegacion: de que lista salio esta imagen. */
-  _cineAbrir([fija], 'bib', { tipo: 'estudio', i: idx });
+  _cineAbrir([fija], 'bib', { tipo: 'estudio', i: idx, paso: !!paso });
   return true;
 }
 window.medFijaAbrirIdx = medFijaAbrirIdx;
@@ -170127,7 +170335,7 @@ async function _medLoopDeDataURL(url, nombre) {
 }
 window._medLoopDeDataURL = _medLoopDeDataURL;
 
-async function medImagenAbrir(idx) {
+async function medImagenAbrir(idx, paso) {
   const slot = imgSlots[idx];
   if (!slot || !slot.dataURL || slot.videoId) return false;
   const url = (typeof slot._orig === 'string' && _imgSrcOK(slot._orig)) ? slot._orig : slot.dataURL;
@@ -170142,7 +170350,7 @@ async function medImagenAbrir(idx) {
   _cineAbrir([_r.loop], 'bib',
               /* LOTE 41 · PUNTO 5 — el mismo contexto que `medFijaAbrirIdx`: esta es la otra
                  puerta de la grilla del estudio, la de una imagen SIN original DICOM. */
-              { tipo: 'estudio', i: idx });
+              { tipo: 'estudio', i: idx, paso: !!paso });
   return true;
 }
 window.medImagenAbrir = medImagenAbrir;
@@ -199888,8 +200096,8 @@ raf(loop);
    —o parsear la cadena local como si fuera UTC— es un error de tres horas que aparece y
    desaparece con el huso. Las escribe `scripts/sellar_version.py` desde la MISMA fecha.
    NO EDITAR A MANO. */
-const ECO_BUILD    = '20261225-2112';   /* eco-build-stamp */
-const ECO_BUILD_MS = 1798243928352;                 /* eco-build-ms */
+const ECO_BUILD    = '20261226-0214';   /* eco-build-stamp */
+const ECO_BUILD_MS = 1798262065481;                 /* eco-build-ms */
 
 /* LA DECISIÓN, SEPARADA DE LA RED Y DEL PINTADO. Es el mismo corte que `teerEstado`/`calcTEER`:
    así se puede probar por los DOS lados del umbral sin levantar un servidor ni fingir un fetch,
@@ -200024,7 +200232,7 @@ window.ecoVersionRechequear = ecoVersionRechequear;
 <!-- Footer global -->
 <footer style="text-align:center;padding:18px 12px;margin-top:20px;border-top:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.5;">
   © 2026 Dr. M. D. S. y col. · EcoSmart · Todos los derechos reservados · Uso clínico exclusivo
-  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261225-2112</span><!-- eco-build-pie --></div>
+  <div style="margin-top:5px;font-size:10px;opacity:.75;">EcoSmart · <span id="eco-build-sello">v20261226-0214</span><!-- eco-build-pie --></div>
 </footer>
 
 <!-- El aviso "🔒 Aviso de uso de datos" (#dataconsent-overlay) se eliminó: aparecía ANTES del
